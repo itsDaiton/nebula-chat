@@ -599,12 +599,12 @@ export type getUserResponse400 = {
 };
 
 export type getUserResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type getUserResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
@@ -614,7 +614,7 @@ export type getUserResponse404 = {
 };
 
 export type getUserResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -664,12 +664,12 @@ export type listUserSessionsResponse400 = {
 };
 
 export type listUserSessionsResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type listUserSessionsResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
@@ -679,7 +679,7 @@ export type listUserSessionsResponse404 = {
 };
 
 export type listUserSessionsResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -743,12 +743,12 @@ export type restoreUserResponse400 = {
 };
 
 export type restoreUserResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type restoreUserResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
@@ -763,7 +763,7 @@ export type restoreUserResponse409 = {
 };
 
 export type restoreUserResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -814,12 +814,12 @@ export type setUserRoleResponse400 = {
 };
 
 export type setUserRoleResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type setUserRoleResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
@@ -834,7 +834,7 @@ export type setUserRoleResponse409 = {
 };
 
 export type setUserRoleResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -907,12 +907,12 @@ export type banUserResponse400 = {
 };
 
 export type banUserResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type banUserResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
@@ -927,7 +927,7 @@ export type banUserResponse409 = {
 };
 
 export type banUserResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -1000,12 +1000,12 @@ export type unbanUserResponse400 = {
 };
 
 export type unbanUserResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type unbanUserResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
@@ -1020,7 +1020,7 @@ export type unbanUserResponse409 = {
 };
 
 export type unbanUserResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -1426,12 +1426,12 @@ export type changeAdminLogLevelResponse400 = {
 };
 
 export type changeAdminLogLevelResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type changeAdminLogLevelResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
@@ -1441,7 +1441,7 @@ export type changeAdminLogLevelResponse409 = {
 };
 
 export type changeAdminLogLevelResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 

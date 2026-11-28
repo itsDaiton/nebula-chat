@@ -10,9 +10,9 @@ const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
   name: `server-${layer.replace('|', '-')}-not-above`,
   comment: `A ${layer} file must not import a later layer.`,
   severity: 'error',
-  from: { path: `^apps/server/src/modules/[^/]+/[^/]+\\.(${layer})\\.ts$` },
+  from: { path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${layer})\\.ts$` },
   to: {
-    path: `^apps/server/src/modules/[^/]+/[^/]+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
+    path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
   },
 }));
 

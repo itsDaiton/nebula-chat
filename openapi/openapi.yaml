@@ -5784,14 +5784,16 @@ paths:
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '404':
           description: No User has that id
           content:
@@ -5802,7 +5804,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/users/{id}/sessions:
     get:
       operationId: listUserSessions
@@ -5865,14 +5868,16 @@ paths:
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '404':
           description: No User has that id
           content:
@@ -5883,7 +5888,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/users/{id}/restore:
     post:
       operationId: restoreUser
@@ -5923,14 +5929,16 @@ paths:
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '404':
           description: No User has that id
           content:
@@ -5947,7 +5955,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/users/{id}/role:
     post:
       operationId: setUserRole
@@ -6004,14 +6013,16 @@ paths:
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '404':
           description: No User has that id
           content:
@@ -6030,7 +6041,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/users/{id}/ban:
     post:
       operationId: banUser
@@ -6102,14 +6114,16 @@ paths:
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '404':
           description: No User has that id
           content:
@@ -6126,7 +6140,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/users/{id}/unban:
     post:
       operationId: unbanUser
@@ -6165,14 +6180,16 @@ paths:
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '404':
           description: No User has that id
           content:
@@ -6189,7 +6206,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/runs:
     get:
       operationId: listAllRuns
@@ -6829,14 +6847,16 @@ paths:
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '409':
           description: A revert with no temporary change to revert
           content:
@@ -6847,7 +6867,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/operations:
     get:
       operationId: getAdminOperations

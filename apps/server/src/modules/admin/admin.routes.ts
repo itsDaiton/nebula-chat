@@ -1,80 +1,25 @@
-import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
-import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { adminController } from '@server/modules/admin/admin.controller';
-import {
-  adminEmailParamsSchema,
-  adminSchema,
-  adminsSchema,
-  grantAdminSchema,
-} from '@server/modules/admin/admin.validation';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import type { FastifyPluginAsync } from 'fastify';
+import adminLogLevelsRoutes from '@server/modules/admin/logLevels/logLevels.routes';
+import adminModerationRoutes from '@server/modules/admin/moderation/moderation.routes';
+import adminOperationsRoutes from '@server/modules/admin/operations/operations.routes';
+import adminOverviewRoutes from '@server/modules/admin/overview/overview.routes';
+import adminRunsRoutes from '@server/modules/admin/runs/runs.routes';
+import adminSessionsRoutes from '@server/modules/admin/sessions/sessions.routes';
+import usageRoutes from '@server/modules/admin/usage/usage.routes';
+import adminUsersRoutes from '@server/modules/admin/users/users.routes';
+import auditRoutes from '@server/modules/audit/audit.routes';
 
-const operatorErrors = {
-  404: jsonResponse(
-    'Missing, wrong or unset operator token, or no user has that email',
-    errorEnvelopeSchema,
-  ),
-  500: jsonResponse('Internal server error', errorEnvelopeSchema),
-};
-
-const adminRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
-  app.get('', {
-    schema: {
-      description: 'List every Admin. Requires the operator token, not a User session.',
-      summary: 'List Admins',
-      tags: ['Operator'],
-      operationId: 'listAdmins',
-      response: {
-        200: jsonResponse('Every Admin, oldest account first', adminsSchema),
-        404: jsonResponse('Missing, wrong or unset operator token', errorEnvelopeSchema),
-        500: operatorErrors[500],
-      },
-    },
-    config: { access: 'operator' },
-    handler: adminController.list,
-  });
-
-  app.post('', {
-    schema: {
-      description:
-        'Make a verified Registered user an Admin, and record it in the Audit log with the Operator as actor. This is how the first Admin is made. Requires the operator token, not a User session.',
-      summary: 'Grant Admin',
-      tags: ['Operator'],
-      operationId: 'grantAdmin',
-      body: grantAdminSchema,
-      response: {
-        201: jsonResponse('The user is now an Admin', adminSchema),
-        400: jsonResponse(
-          'Invalid body, or the user is a Guest, unverified or banned',
-          errorEnvelopeSchema,
-        ),
-        409: jsonResponse('The user is already an Admin', errorEnvelopeSchema),
-        ...operatorErrors,
-      },
-    },
-    config: { access: 'operator' },
-    handler: adminController.grant,
-  });
-
-  app.delete('/:email', {
-    schema: {
-      description:
-        'Take the Admin role from a user, and record it in the Audit log with the Operator as actor. Requires the operator token, not a User session.',
-      summary: 'Revoke Admin',
-      tags: ['Operator'],
-      operationId: 'revokeAdmin',
-      params: adminEmailParamsSchema,
-      response: {
-        204: { description: 'The user is no longer an Admin' },
-        400: jsonResponse('Invalid email', errorEnvelopeSchema),
-        409: jsonResponse('The user is not an Admin', errorEnvelopeSchema),
-        ...operatorErrors,
-      },
-    },
-    config: { access: 'operator' },
-    handler: adminController.revoke,
-  });
-  done();
+// Every `/api/admin/*` feature; the order is the spec's path order.
+const adminRoutes: FastifyPluginAsync = async (app) => {
+  await app.register(adminOverviewRoutes, { prefix: '/overview' });
+  await app.register(usageRoutes, { prefix: '/usage' });
+  await app.register(adminUsersRoutes, { prefix: '/users' });
+  await app.register(adminModerationRoutes, { prefix: '/users' });
+  await app.register(adminRunsRoutes, { prefix: '/runs' });
+  await app.register(adminSessionsRoutes, { prefix: '/sessions' });
+  await app.register(auditRoutes, { prefix: '/audit' });
+  await app.register(adminLogLevelsRoutes, { prefix: '/log-levels' });
+  await app.register(adminOperationsRoutes, { prefix: '/operations' });
 };
 
 export default adminRoutes;
