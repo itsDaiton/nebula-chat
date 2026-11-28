@@ -216,10 +216,7 @@ describe('ArchivedSessionsSetting data states', () => {
     );
     release();
     expect(await screen.findByText('Second page')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: archived.loadMore })).not.toHaveAttribute(
-      'aria-busy',
-      'true',
-    );
+    expect(screen.queryByRole('button', { name: archived.loadMore })).not.toBeInTheDocument();
   });
 
   it('says so when the archived Sessions cannot be loaded', async () => {

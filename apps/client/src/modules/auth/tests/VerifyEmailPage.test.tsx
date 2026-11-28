@@ -4,7 +4,13 @@ import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resources } from '@/resources';
 import { API_ROUTE } from '@/test/api';
-import { aSession, holdSession, mockSendVerificationEmail } from '@/test/auth';
+import {
+  aSession,
+  holdSession,
+  mockSendVerificationEmail,
+  refreshSession,
+  resetSession,
+} from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
@@ -110,7 +116,9 @@ describe('VerifyEmailPage while the session loads', () => {
       }),
     );
 
+    resetSession();
     await renderRoute('/auth/verify-email');
+    await refreshSession();
 
     expect(await screen.findByRole('status', { name: verifyEmail.loading })).toBeInTheDocument();
     release();

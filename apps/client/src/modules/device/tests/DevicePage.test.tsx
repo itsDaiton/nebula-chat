@@ -13,6 +13,8 @@ import {
   mockDeviceRequest,
   mockEmailSignIn,
   mockGetSession,
+  refreshSession,
+  resetSession,
 } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
@@ -224,14 +226,19 @@ describe('DevicePage while it loads', () => {
 
   it('shows a named skeleton while the session loads, then the request', async () => {
     const { held, release } = hold();
+    let reads = 0;
     server.use(
       http.get(API_ROUTE.authSession, async () => {
-        await held;
+        // The route guard's read passes; the session store's own read is the one held.
+        reads += 1;
+        if (reads > 1) await held;
         return HttpResponse.json(aSession(ACTING_ADMIN));
       }),
     );
+    resetSession();
 
     await renderRoute(DEVICE_URL);
+    await refreshSession();
 
     expect(await screen.findByRole('status', { name: device.loading })).toBeInTheDocument();
     release();

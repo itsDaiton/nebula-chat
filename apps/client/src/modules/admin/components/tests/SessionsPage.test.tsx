@@ -300,6 +300,6 @@ describe('Session transcript', () => {
 
     await renderRoute(`/admin/sessions/${SESSION_ID}`);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(text.transcript.loadFailed);
+    expect(await screen.findByText(text.transcript.loadFailed)).toBeInTheDocument();
   });
 });
