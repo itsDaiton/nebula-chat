@@ -140,6 +140,7 @@ export const resources = {
     title: 'Sessions',
     loading: 'Loading sessions...',
     loadingMore: 'Loading more...',
+    loadFailed: "Your Sessions couldn't be loaded.",
     empty: 'No sessions yet',
     emptyHint: 'Start a new chat to create your first session',
     archive: 'Archive',
@@ -158,6 +159,7 @@ export const resources = {
   device: {
     title: 'Approve CLI sign-in',
     description: 'nebula CLI is asking to act as you.',
+    loading: 'Loading the sign-in request',
     checkCode: 'Check it matches the code in your terminal.',
     client: 'Client',
     signedInAs: 'Signed in as',
@@ -250,6 +252,7 @@ export const resources = {
       linkExpired: 'This verification link has expired. Send yourself a new one.',
       linkInvalid: 'This verification link is invalid or no longer works.',
       startChatting: 'Start chatting',
+      loading: 'Verifying your email',
     },
     emailVerification: {
       title: 'Verify your email',
@@ -384,6 +387,7 @@ export const resources = {
       loadFailed: 'Model usage could not be loaded.',
       loading: 'Loading Model usage',
       tilesLoading: 'Loading the totals',
+      tilesFailed: 'The totals could not be loaded.',
       tilesLabel: 'Totals',
       dataLabel: 'Model usage by Model',
       toolbar: 'Model usage filters',
@@ -431,6 +435,7 @@ export const resources = {
         detail: {
           empty: 'Pin an Agent to see its day.',
           loadFailed: 'This Agent’s detail could not be loaded.',
+          loading: 'Loading this Agent’s detail',
           close: 'Unpin Agent',
           trendLabel: 'Model calls per day for this Agent',
           calls: 'Model calls',
@@ -462,6 +467,7 @@ export const resources = {
         pinned: 'pinned',
         empty: 'Pin a Model to see its day.',
         loadFailed: 'This Model’s detail could not be loaded.',
+        loading: 'Loading this Model’s detail',
         close: 'Unpin Model',
         prompts: 'Prompts',
         input: 'Input / call',
@@ -761,6 +767,7 @@ export const resources = {
       panel: {
         owner: 'Owner',
         ownerFailed: 'The owner could not be loaded.',
+        ownerLoading: 'Loading the owner',
         openOwner: (name: string) => `Open ${name}`,
         session: 'Session',
         title: 'Title',
@@ -789,6 +796,8 @@ export const resources = {
         'Use your own provider key for a provider and its replies no longer count toward your monthly spend allowance. A provider without a key keeps using ours.',
       unverified: 'Verify your email to use your own API keys.',
       off: 'Own API keys are not available on this server.',
+      loading: 'Loading your API keys',
+      loadFailed: "Your API keys couldn't be loaded.",
       providers: { openai: 'OpenAI', anthropic: 'Anthropic' },
       label: (provider: string) => `${provider} API key`,
       inputLabel: (provider: string) => `${provider} API key (write-only)`,
@@ -893,6 +902,7 @@ export const resources = {
         'Archived Sessions are hidden from the list and search. Open one to read it, or restore it to keep chatting.',
       empty: 'No archived Sessions.',
       error: "Your archived Sessions couldn't be loaded.",
+      loading: 'Loading your archived Sessions',
       open: 'Open',
       restore: 'Restore',
       restoring: 'Restoring…',
@@ -949,6 +959,7 @@ export const resources = {
     },
     account: {
       deleteAccount: {
+        loading: 'Checking how you sign in',
         label: 'Delete account',
         description:
           'Removes your account and every Session 30 days from now. Sign in before then and nothing is lost.',

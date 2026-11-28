@@ -1,5 +1,4 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Loader2Icon } from 'lucide-react';
 import { useInfiniteScroll } from '@/modules/sessions/hooks/useInfiniteScroll';
 import { useSessionArchiving } from '@/modules/sessions/hooks/useSessionArchiving';
 import { useSessions } from '@/modules/sessions/hooks/useSessions';
@@ -60,9 +59,15 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {error && (
-          <p className="p-4 text-center text-sm break-words text-destructive">{error.message}</p>
+          <p role="alert" className="p-4 text-center text-sm break-words text-destructive">
+            {resources.sessions.loadFailed}
+          </p>
         )}
-        {!error && isLoading && <SessionSkeletons />}
+        {!error && isLoading && (
+          <output aria-label={resources.sessions.loading}>
+            <SessionSkeletons />
+          </output>
+        )}
         {!error && !isLoading && sessions.length === 0 && (
           <div className="flex flex-col items-center px-4 py-10 text-center text-muted-foreground">
             <p className="text-sm">{resources.sessions.empty}</p>
@@ -84,9 +89,10 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
               <div ref={observerTarget} />
             </li>
             {isLoadingMore && (
-              <li className="flex items-center justify-center gap-2 py-3 text-sm text-muted-foreground">
-                <Loader2Icon className="size-4 animate-spin" />
-                {resources.sessions.loadingMore}
+              <li>
+                <output aria-label={resources.sessions.loadingMore}>
+                  <SessionSkeletons count={2} />
+                </output>
               </li>
             )}
           </ul>

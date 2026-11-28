@@ -4,8 +4,9 @@ import { OwnKeySetting } from '@/modules/settings/components/OwnKeySetting';
 import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
 import { useOwnKeys } from '@/modules/settings/hooks/useOwnKeys';
 import { resources } from '@/resources';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 
-const { intro, unverified, off } = resources.settings.ownKeys;
+const { intro, unverified, off, loading, loadFailed } = resources.settings.ownKeys;
 
 const PROVIDERS = [OwnKeyProvider.openai, OwnKeyProvider.anthropic];
 
@@ -13,7 +14,7 @@ const PROVIDERS = [OwnKeyProvider.openai, OwnKeyProvider.anthropic];
 export const OwnKeysSetting = () => {
   const { user } = useAuth();
   const verified = Boolean(user?.emailVerified);
-  const { data } = useOwnKeys({ enabled: verified });
+  const { data, isPending, isError } = useOwnKeys({ enabled: verified });
 
   return (
     <div className="flex flex-col gap-4">
@@ -21,6 +22,18 @@ export const OwnKeysSetting = () => {
       {!verified && (
         <p role="note" className="text-sm">
           {unverified}
+        </p>
+      )}
+      {verified && isPending && (
+        <output aria-label={loading} className="flex flex-col gap-2">
+          {PROVIDERS.map((provider) => (
+            <Skeleton key={provider} className="h-[4.25rem] rounded-xl" />
+          ))}
+        </output>
+      )}
+      {verified && isError && (
+        <p role="alert" className="text-sm text-destructive">
+          {loadFailed}
         </p>
       )}
       {verified && data?.enabled === false && (

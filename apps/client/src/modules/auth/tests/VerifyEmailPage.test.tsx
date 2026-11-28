@@ -1,8 +1,10 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resources } from '@/resources';
-import { holdSession, mockSendVerificationEmail } from '@/test/auth';
+import { API_ROUTE } from '@/test/api';
+import { aSession, holdSession, mockSendVerificationEmail } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
@@ -92,5 +94,29 @@ describe('VerifyEmailPage', () => {
     expect(
       screen.queryByRole('button', { name: resources.auth.emailVerification.resend }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('VerifyEmailPage while the session loads', () => {
+  it('shows a named skeleton, then the result once the refreshed session arrives', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.get(API_ROUTE.authSession, async () => {
+        await held;
+        return HttpResponse.json(aSession({ isAnonymous: false, emailVerified: true }));
+      }),
+    );
+
+    await renderRoute('/auth/verify-email');
+
+    expect(await screen.findByRole('status', { name: verifyEmail.loading })).toBeInTheDocument();
+    release();
+    expect(
+      await screen.findByRole('heading', { name: verifyEmail.verifiedTitle }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: verifyEmail.loading })).not.toBeInTheDocument();
   });
 });

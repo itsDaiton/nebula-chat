@@ -3,6 +3,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import { XIcon } from 'lucide-react';
 import { getGetModelUsageDetailQueryOptions } from '@/libs/api/generated/admin/admin';
 import { UsageDetailBody } from '@/modules/admin/components/UsageDetailBody';
+import { UsageDetailSkeleton } from '@/modules/admin/components/UsageDetailSkeleton';
 import { useUsageSeries } from '@/modules/admin/hooks/useUsageSeries';
 import { useUsageHoverStore } from '@/modules/admin/stores/useUsageHoverStore';
 import type { UsageModelDetailPanelProps } from '@/modules/admin/types/types';
@@ -22,11 +23,15 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
 
   const { options, getModelLabel } = useModelCatalog();
   const hoveredDay = useUsageHoverStore((state) => state.day);
-  const { data: series } = useUsageSeries(params);
+  const { data: series, isPending: seriesPending } = useUsageSeries(params);
 
   const model = series ? highlightedKey(series, params.pinned) : null;
   const day = hoveredDay ?? series?.days.at(-1) ?? null;
-  const { data: detail, isError } = useQuery({
+  const {
+    data: detail,
+    isError,
+    isLoading: detailLoading,
+  } = useQuery({
     ...getGetModelUsageDetailQueryOptions({
       model: model ?? '',
       day: day ?? '',
@@ -63,7 +68,10 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
         </IconButton>
       </div>
       {day && <div className="text-[13px] text-foreground-secondary">{formatLongDay(day)}</div>}
-      {!model && <p className="text-[12.5px] text-muted-foreground">{text.empty}</p>}
+      {!model && !seriesPending && (
+        <p className="text-[12.5px] text-muted-foreground">{text.empty}</p>
+      )}
+      {(seriesPending || detailLoading) && <UsageDetailSkeleton label={text.loading} />}
       {isError && <p className="text-[12.5px] text-muted-foreground">{text.loadFailed}</p>}
       {detail && <UsageDetailBody detail={detail} />}
     </div>

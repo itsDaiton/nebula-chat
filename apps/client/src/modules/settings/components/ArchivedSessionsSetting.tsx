@@ -7,6 +7,7 @@ import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDia
 import { useSessionRestore } from '@/modules/sessions/hooks/useSessionRestore';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { formatRelativeTime } from '@/shared/utils/relativeTime';
 
 const { archived } = resources.settings;
@@ -30,6 +31,13 @@ export const ArchivedSessionsSetting = () => {
         <p role="alert" className="text-sm text-destructive">
           {archived.error}
         </p>
+      )}
+      {isLoading && (
+        <output aria-label={archived.loading} className="flex flex-col gap-2">
+          {Array.from({ length: 3 }, (_, index) => (
+            <Skeleton key={index} className="h-[4.25rem] rounded-xl" />
+          ))}
+        </output>
       )}
       {!isLoading && !error && sessions.length === 0 && (
         <p className="text-sm text-muted-foreground">{archived.empty}</p>
@@ -73,7 +81,7 @@ export const ArchivedSessionsSetting = () => {
       )}
       {hasMore && (
         <div>
-          <Button variant="outline" disabled={isLoadingMore} onClick={loadMore}>
+          <Button variant="outline" loading={isLoadingMore} onClick={loadMore}>
             {archived.loadMore}
           </Button>
         </div>

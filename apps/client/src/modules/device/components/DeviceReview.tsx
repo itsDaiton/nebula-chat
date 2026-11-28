@@ -1,3 +1,4 @@
+import { AuthCardSkeleton } from '@/modules/auth/components/AuthCardSkeleton';
 import { AuthStatus } from '@/modules/auth/components/AuthStatus';
 import { DeviceRequestCard } from '@/modules/device/components/DeviceRequestCard';
 import { DeviceUnavailable } from '@/modules/device/components/DeviceUnavailable';
@@ -26,7 +27,7 @@ export const DeviceReview = ({ userCode }: DeviceReviewProps) => {
       />
     );
   }
-  if (request.isPending) return null;
+  if (request.isPending) return <AuthCardSkeleton label={device.loading} />;
   if (request.isError || !request.data) {
     const refusal = serverRefusal(request.error);
     return <DeviceUnavailable message={refusal ? device[refusal] : device.invalid} />;

@@ -1,10 +1,10 @@
-import { Loader2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
 import { useAfterSignOut } from '@/modules/auth/hooks/useAfterSignOut';
 import { CONFIRM_DELETE_ACCOUNT_FORM, DELETE_ACCOUNT_FORM } from '@/modules/auth/utils/authForms';
 import { useHasPassword } from '@/modules/settings/hooks/useHasPassword';
 import { resources } from '@/resources';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 
 /** Confirms the deletion: with the password if the user has one, else with their recent sign-in. */
 export const DeleteAccountForm = () => {
@@ -16,7 +16,17 @@ export const DeleteAccountForm = () => {
     afterSignOut();
   };
 
-  if (isPending) return <Loader2Icon className="animate-spin" />;
+  if (isPending) {
+    return (
+      <output
+        aria-label={resources.settings.account.deleteAccount.loading}
+        className="flex flex-col gap-3"
+      >
+        <Skeleton className="h-9" />
+        <Skeleton className="h-9" />
+      </output>
+    );
+  }
 
   // If the lookup fails, ask for a password: most accounts have one, and the server checks anyway.
   return hasPassword === false ? (

@@ -151,3 +151,91 @@ describe('ArchivedSessionsSetting', () => {
     expect(sibling).not.toHaveAttribute('aria-busy');
   });
 });
+
+describe('ArchivedSessionsSetting data states', () => {
+  const hold = () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return { held, release };
+  };
+
+  it('shows a named skeleton while the list loads, then the Sessions', async () => {
+    await holdSession({ isAnonymous: false });
+    const { held, release } = hold();
+    server.use(
+      http.get(API_ROUTE.sessions, async ({ request }) => {
+        if (new URL(request.url).searchParams.get('archived') === 'true') await held;
+        return HttpResponse.json({ sessions: [], nextCursor: null, hasMore: false });
+      }),
+      getGetMessageAllowanceMockHandler({ metered: false }),
+    );
+
+    await renderRoute('/');
+
+    expect(await screen.findByRole('status', { name: archived.loading })).toBeInTheDocument();
+    expect(screen.queryByText(archived.empty)).not.toBeInTheDocument();
+    release();
+    expect(await screen.findByText(archived.empty)).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: archived.loading })).not.toBeInTheDocument();
+  });
+
+  it('marks Show more busy while the next page loads', async () => {
+    await holdSession({ isAnonymous: false });
+    const { held, release } = hold();
+    server.use(
+      http.get(API_ROUTE.sessions, async ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        if (params.get('archived') !== 'true') {
+          return HttpResponse.json({ sessions: [], nextCursor: null, hasMore: false });
+        }
+        if (params.get('cursor')) {
+          await held;
+          return HttpResponse.json({
+            sessions: [aSession('s2', 'Second page', true)],
+            nextCursor: null,
+            hasMore: false,
+          });
+        }
+        return HttpResponse.json({
+          sessions: [aSession('s1', 'First page', true)],
+          nextCursor: 'next',
+          hasMore: true,
+        });
+      }),
+      getGetMessageAllowanceMockHandler({ metered: false }),
+    );
+
+    await renderRoute('/');
+    await userEvent.click(await screen.findByRole('button', { name: archived.loadMore }));
+
+    expect(await screen.findByRole('button', { name: archived.loadMore })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    release();
+    expect(await screen.findByText('Second page')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: archived.loadMore })).not.toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+  });
+
+  it('says so when the archived Sessions cannot be loaded', async () => {
+    await holdSession({ isAnonymous: false });
+    server.use(
+      http.get(API_ROUTE.sessions, ({ request }) =>
+        new URL(request.url).searchParams.get('archived') === 'true'
+          ? HttpResponse.json({ message: 'boom' }, { status: 500 })
+          : HttpResponse.json({ sessions: [], nextCursor: null, hasMore: false }),
+      ),
+      getGetMessageAllowanceMockHandler({ metered: false }),
+    );
+
+    await renderRoute('/');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(archived.error);
+    expect(screen.queryByRole('status', { name: archived.loading })).not.toBeInTheDocument();
+  });
+});
