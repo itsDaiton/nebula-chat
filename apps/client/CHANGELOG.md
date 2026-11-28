@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.30.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v3.30.1...nebula-chat-client-v3.30.2) (2026-11-28)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 split modules/admin into feature folders ([#1013](https://github.com/itsDaiton/nebula-chat/issues/1013)) ([1c96ae9](https://github.com/itsDaiton/nebula-chat/commit/1c96ae934ab9f7df105781bcbe4727c7ebb6b528))
+
 ## [3.30.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v3.30.0...nebula-chat-client-v3.30.1) (2026-11-28)
 
 

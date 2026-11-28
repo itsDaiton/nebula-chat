@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.19.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.19.2...nebula-chat-v7.19.3) (2026-11-28)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 split modules/admin into feature folders ([#1013](https://github.com/itsDaiton/nebula-chat/issues/1013)) ([1c96ae9](https://github.com/itsDaiton/nebula-chat/commit/1c96ae934ab9f7df105781bcbe4727c7ebb6b528))
+
 ## [7.19.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.19.1...nebula-chat-v7.19.2) (2026-11-28)
 
 
