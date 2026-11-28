@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.19.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.19.0...nebula-chat-v7.19.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* decouple Dependabot TypeScript ignore rule from NEB-392 ([#999](https://github.com/itsDaiton/nebula-chat/issues/999)) ([5c8cb20](https://github.com/itsDaiton/nebula-chat/commit/5c8cb2098a1c1d40f1c3c6761998f19ff9fd31a7))
+
 ## [7.19.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.18.1...nebula-chat-v7.19.0) (2026-11-27)
 
 
