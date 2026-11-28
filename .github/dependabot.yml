@@ -13,7 +13,7 @@ updates:
     commit-message:
       prefix: "fix"
       include: "scope"
-    # TS 7 is blocked on typescript-eslint support (NEB-392); remove this then.
+    # typescript-eslint rejects TS 7 and would fail lint; drop once its parser's peerDependencies accept 7.x.
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
