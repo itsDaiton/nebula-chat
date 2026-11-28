@@ -53,7 +53,8 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
           aria-label={label}
           aria-busy={isPlaceholderData}
           className={cn(
-            'w-full min-w-[720px] border-collapse text-[12.5px] transition-opacity',
+            // Separate borders: under border-collapse a sticky header's borders leak and rows show through.
+            'w-full min-w-[720px] border-separate border-spacing-0 text-[12.5px] transition-opacity',
             isPlaceholderData && 'opacity-60',
           )}
         >
