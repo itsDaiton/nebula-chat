@@ -1135,7 +1135,7 @@ export const getGetUserQueryKey = (id: string) => {
 
 export const getGetUserQueryOptions = <
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   options?: {
@@ -1161,7 +1161,7 @@ export const getGetUserQueryOptions = <
 };
 
 export type GetUserQueryResult = NonNullable<Awaited<ReturnType<typeof getUser>>>;
-export type GetUserQueryError = ErrorType<ErrorEnvelope | unknown>;
+export type GetUserQueryError = ErrorType<ErrorEnvelope>;
 
 /**
  * Read one User: status, two-factor state, ban, Sessions and messages sent, and timestamps. Requires an Admin whose auth session passed two-factor authentication.
@@ -1171,7 +1171,7 @@ export type GetUserQueryError = ErrorType<ErrorEnvelope | unknown>;
  */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   options: {
@@ -1196,7 +1196,7 @@ export function useGetUser<
  */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   options?: {
@@ -1221,7 +1221,7 @@ export function useGetUser<
  */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   options?: {
@@ -1238,7 +1238,7 @@ export function useGetUser<
  */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   options?: {
@@ -1280,7 +1280,7 @@ export const getListUserSessionsQueryKey = (id: string, params?: ListUserSession
 
 export const getListUserSessionsQueryOptions = <
   TData = Awaited<ReturnType<typeof listUserSessions>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   params?: ListUserSessionsParams,
@@ -1307,7 +1307,7 @@ export const getListUserSessionsQueryOptions = <
 };
 
 export type ListUserSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof listUserSessions>>>;
-export type ListUserSessionsQueryError = ErrorType<ErrorEnvelope | unknown>;
+export type ListUserSessionsQueryError = ErrorType<ErrorEnvelope>;
 
 /**
  * List a User's Sessions, archived ones included and marked, newest first, a page at a time. Listing is not a content read, so it writes no Audit entry. Requires an Admin whose auth session passed two-factor authentication.
@@ -1317,7 +1317,7 @@ export type ListUserSessionsQueryError = ErrorType<ErrorEnvelope | unknown>;
  */
 export function useListUserSessions<
   TData = Awaited<ReturnType<typeof listUserSessions>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   params: undefined | ListUserSessionsParams,
@@ -1343,7 +1343,7 @@ export function useListUserSessions<
  */
 export function useListUserSessions<
   TData = Awaited<ReturnType<typeof listUserSessions>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   params?: ListUserSessionsParams,
@@ -1369,7 +1369,7 @@ export function useListUserSessions<
  */
 export function useListUserSessions<
   TData = Awaited<ReturnType<typeof listUserSessions>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   params?: ListUserSessionsParams,
@@ -1387,7 +1387,7 @@ export function useListUserSessions<
  */
 export function useListUserSessions<
   TData = Awaited<ReturnType<typeof listUserSessions>>,
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   id: string,
   params?: ListUserSessionsParams,
@@ -1426,7 +1426,7 @@ export const restoreUser = (
 export const getRestoreUserMutationKey = () => ['restoreUser'] as const;
 
 export const getRestoreUserMutationOptions = <
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1463,7 +1463,7 @@ export const getRestoreUserMutationOptions = <
 
 export type RestoreUserMutationResult = NonNullable<Awaited<ReturnType<typeof restoreUser>>>;
 
-export type RestoreUserMutationError = ErrorType<ErrorEnvelope | unknown>;
+export type RestoreUserMutationError = ErrorType<ErrorEnvelope>;
 export type RestoreUserMutationVariables = { id: string };
 
 /**
@@ -1472,7 +1472,7 @@ export type RestoreUserMutationVariables = { id: string };
  * Access: admin
  * @summary Restore a User
  */
-export const useRestoreUser = <TError = ErrorType<ErrorEnvelope | unknown>, TContext = unknown>(
+export const useRestoreUser = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof restoreUser>>,
@@ -1518,7 +1518,7 @@ export const setUserRole = (
 export const getSetUserRoleMutationKey = () => ['setUserRole'] as const;
 
 export const getSetUserRoleMutationOptions = <
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1555,7 +1555,7 @@ export const getSetUserRoleMutationOptions = <
 
 export type SetUserRoleMutationResult = NonNullable<Awaited<ReturnType<typeof setUserRole>>>;
 export type SetUserRoleMutationBody = BodyType<SetUserRoleBody>;
-export type SetUserRoleMutationError = ErrorType<ErrorEnvelope | unknown>;
+export type SetUserRoleMutationError = ErrorType<ErrorEnvelope>;
 export type SetUserRoleMutationVariables = { id: string; data: BodyType<SetUserRoleBody> };
 
 /**
@@ -1564,7 +1564,7 @@ export type SetUserRoleMutationVariables = { id: string; data: BodyType<SetUserR
  * Access: admin
  * @summary Grant or revoke Admin
  */
-export const useSetUserRole = <TError = ErrorType<ErrorEnvelope | unknown>, TContext = unknown>(
+export const useSetUserRole = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof setUserRole>>,
@@ -1610,7 +1610,7 @@ export const banUser = (
 export const getBanUserMutationKey = () => ['banUser'] as const;
 
 export const getBanUserMutationOptions = <
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1647,7 +1647,7 @@ export const getBanUserMutationOptions = <
 
 export type BanUserMutationResult = NonNullable<Awaited<ReturnType<typeof banUser>>>;
 export type BanUserMutationBody = BodyType<BanUserBody>;
-export type BanUserMutationError = ErrorType<ErrorEnvelope | unknown>;
+export type BanUserMutationError = ErrorType<ErrorEnvelope>;
 export type BanUserMutationVariables = { id: string; data: BodyType<BanUserBody> };
 
 /**
@@ -1656,7 +1656,7 @@ export type BanUserMutationVariables = { id: string; data: BodyType<BanUserBody>
  * Access: admin
  * @summary Ban a User
  */
-export const useBanUser = <TError = ErrorType<ErrorEnvelope | unknown>, TContext = unknown>(
+export const useBanUser = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof banUser>>,
@@ -1695,7 +1695,7 @@ export const unbanUser = (
 export const getUnbanUserMutationKey = () => ['unbanUser'] as const;
 
 export const getUnbanUserMutationOptions = <
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -1732,7 +1732,7 @@ export const getUnbanUserMutationOptions = <
 
 export type UnbanUserMutationResult = NonNullable<Awaited<ReturnType<typeof unbanUser>>>;
 
-export type UnbanUserMutationError = ErrorType<ErrorEnvelope | unknown>;
+export type UnbanUserMutationError = ErrorType<ErrorEnvelope>;
 export type UnbanUserMutationVariables = { id: string };
 
 /**
@@ -1741,7 +1741,7 @@ export type UnbanUserMutationVariables = { id: string };
  * Access: admin
  * @summary Unban a User
  */
-export const useUnbanUser = <TError = ErrorType<ErrorEnvelope | unknown>, TContext = unknown>(
+export const useUnbanUser = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof unbanUser>>,
@@ -2496,7 +2496,7 @@ export const changeAdminLogLevel = (
 export const getChangeAdminLogLevelMutationKey = () => ['changeAdminLogLevel'] as const;
 
 export const getChangeAdminLogLevelMutationOptions = <
-  TError = ErrorType<ErrorEnvelope | unknown>,
+  TError = ErrorType<ErrorEnvelope>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -2535,7 +2535,7 @@ export type ChangeAdminLogLevelMutationResult = NonNullable<
   Awaited<ReturnType<typeof changeAdminLogLevel>>
 >;
 export type ChangeAdminLogLevelMutationBody = BodyType<ChangeAdminLogLevelBody>;
-export type ChangeAdminLogLevelMutationError = ErrorType<ErrorEnvelope | unknown>;
+export type ChangeAdminLogLevelMutationError = ErrorType<ErrorEnvelope>;
 export type ChangeAdminLogLevelMutationVariables = { data: BodyType<ChangeAdminLogLevelBody> };
 
 /**
@@ -2544,10 +2544,7 @@ export type ChangeAdminLogLevelMutationVariables = { data: BodyType<ChangeAdminL
  * Access: admin
  * @summary Change log level
  */
-export const useChangeAdminLogLevel = <
-  TError = ErrorType<ErrorEnvelope | unknown>,
-  TContext = unknown,
->(
+export const useChangeAdminLogLevel = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof changeAdminLogLevel>>,

@@ -10,9 +10,9 @@ const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
   name: `server-${layer.replace('|', '-')}-not-above`,
   comment: `A ${layer} file must not import a later layer.`,
   severity: 'error',
-  from: { path: `^apps/server/src/modules/[^/]+/[^/]+\\.(${layer})\\.ts$` },
+  from: { path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${layer})\\.ts$` },
   to: {
-    path: `^apps/server/src/modules/[^/]+/[^/]+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
+    path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
   },
 }));
 
@@ -42,6 +42,17 @@ module.exports = {
         pathNot: '^apps/client/src/shared/components/layout/',
       },
       to: { path: '^apps/client/src/modules/' },
+    },
+    {
+      name: 'server-feature-no-cross-behaviour',
+      comment:
+        'An admin feature may read another feature’s types, validation and helpers, never its behaviour layers.',
+      severity: 'error',
+      from: { path: '^apps/server/src/modules/admin/([^/]+)/', pathNot: '/tests/' },
+      to: {
+        path: '^apps/server/src/modules/admin/[^/]+/[^/]+\\.(repository|service|controller|routes)\\.ts$',
+        pathNot: '^apps/server/src/modules/admin/$1/',
+      },
     },
     ...layerRules,
   ],
