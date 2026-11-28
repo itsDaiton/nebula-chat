@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.30.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v3.30.2...nebula-chat-client-v3.30.3) (2026-11-28)
+
+
+### Bug Fixes
+
+* **client:** show skeletons and error copy on surfaces that fetch ([#1015](https://github.com/itsDaiton/nebula-chat/issues/1015)) ([8c83053](https://github.com/itsDaiton/nebula-chat/commit/8c830531441080a9e4a31e2145884014aa90ece2))
+
 ## [3.30.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v3.30.1...nebula-chat-client-v3.30.2) (2026-11-28)
 
 
