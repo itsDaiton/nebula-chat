@@ -15,7 +15,9 @@ OpenAPI documentation is generated dynamically by `@fastify/swagger` in dynamic 
 route is the single source of truth:
 
 - `body`, `params`, `querystring` — Zod schemas for request validation and request docs
-- `response` — a `jsonResponse(description, schema)` per status code, for response serialization and response docs
+- `response` — a `jsonResponse(description, schema)` per status code, for response serialization and response docs.
+  Never share one response object between routes: the generator emits `schema: {}` for an object it has already
+  seen, so build shared responses from a function (`adminErrors()`)
 - `description`, `summary`, `tags`, `operationId` — OpenAPI metadata, inline on the route
 
 The generated spec is served at `/openapi.json`; Swagger UI at `/docs`. Both, and better-auth's `/api/auth/reference`, answer 404 unless `API_DOCS_ENABLED` is on (default: not in production); `@fastify/swagger` stays registered, so `generate:openapi` gives the same file either way.

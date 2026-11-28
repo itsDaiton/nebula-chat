@@ -100,6 +100,7 @@ when it reads a matching file; any other agent opens the file when it works in t
 | [server-error-handling](../../.claude/rules/server-error-handling.md) | `AppError` classes, the error envelope, the global handler |
 | [server-logging](../../.claude/rules/server-logging.md)               | `logEvent`, `req.log`, what never to log                   |
 | [server-access](../../.claude/rules/server-access.md)                 | Access levels: every route declares one, deny by default   |
+| [server-modules](../../.claude/rules/server-modules.md)               | Feature folders, what features may share, `shared/`        |
 | [server-validation](../../.claude/rules/server-validation.md)         | Zod schemas, `jsonResponse`, route `schema:` blocks        |
 | [server-database](../../.claude/rules/server-database.md)             | Drizzle schema, repositories, migrations                   |
 | [server-redis](../../.claude/rules/server-redis.md)                   | `@nebula-chat/redis` use, stream owners, the reply queue   |

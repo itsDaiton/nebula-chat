@@ -43,6 +43,17 @@ module.exports = {
       },
       to: { path: '^apps/client/src/modules/' },
     },
+    {
+      name: 'server-feature-no-cross-behaviour',
+      comment:
+        'An admin feature may read another feature’s types, validation and helpers, never its behaviour layers.',
+      severity: 'error',
+      from: { path: '^apps/server/src/modules/admin/([^/]+)/', pathNot: '/tests/' },
+      to: {
+        path: '^apps/server/src/modules/admin/[^/]+/[^/]+\\.(repository|service|controller|routes)\\.ts$',
+        pathNot: '^apps/server/src/modules/admin/$1/',
+      },
+    },
     ...layerRules,
   ],
   options: {
