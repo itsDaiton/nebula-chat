@@ -17,10 +17,12 @@ const text = resources.admin.sessions.panel;
 export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
   // Not strict: the panel can outlive its route for a render while the dashboard navigates away.
   const { sessionId = '' } = useParams({ strict: false });
-  const { data: session } = useSessionRead(sessionId);
-  const { data: owner, isError } = useGetUser(session?.userId ?? '', {
+  const { data: session, isError: sessionFailed } = useSessionRead(sessionId);
+  const { data: owner, isError: userFailed } = useGetUser(session?.userId ?? '', {
     query: { enabled: Boolean(session), meta: { inlineError: true } },
   });
+  // Without the Session there is no owner id to fetch, so its failure is the owner's too.
+  const isError = userFailed || sessionFailed;
 
   const facts: [string, React.ReactNode][] = session
     ? [
@@ -66,7 +68,11 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
           <ChevronRightIcon className="size-4 shrink-0 text-faint" />
         </Link>
       )}
-      {!owner && !isError && <Skeleton className="h-16" />}
+      {!owner && !isError && (
+        <output aria-label={text.ownerLoading}>
+          <Skeleton className="h-16" />
+        </output>
+      )}
       {isError && (
         <p role="alert" className="text-[12.5px] text-destructive">
           {text.ownerFailed}

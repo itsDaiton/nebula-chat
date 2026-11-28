@@ -1,4 +1,5 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
+import { AuthCardSkeleton } from '@/modules/auth/components/AuthCardSkeleton';
 import { AuthLayout } from '@/modules/auth/components/AuthLayout';
 import { AuthStatus } from '@/modules/auth/components/AuthStatus';
 import { ResendVerificationButton } from '@/modules/auth/components/ResendVerificationButton';
@@ -17,7 +18,13 @@ export const VerifyEmailPage = () => {
   const { error } = routeApi.useSearch();
   const { user, isPending, needsEmailVerification } = useAuth();
   // Wait for the refreshed session rather than flash a failure on a valid link.
-  if (!error && isPending) return null;
+  if (!error && isPending) {
+    return (
+      <AuthLayout>
+        <AuthCardSkeleton label={verifyEmail.loading} />
+      </AuthLayout>
+    );
+  }
 
   // Trust the session, not the bare URL: success means the email reads as verified.
   const isVerified = !error && user?.emailVerified === true;

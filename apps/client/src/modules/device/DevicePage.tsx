@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router';
+import { AuthCardSkeleton } from '@/modules/auth/components/AuthCardSkeleton';
 import { AuthLayout } from '@/modules/auth/components/AuthLayout';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { DeviceReview } from '@/modules/device/components/DeviceReview';
@@ -13,7 +14,13 @@ export const DevicePage = () => {
   const { user_code: userCode } = routeApi.useSearch();
   const auth = useAuth();
   // The guard has let a signed-in User through; wait for the session store to hold them.
-  if (auth.isPending) return null;
+  if (auth.isPending) {
+    return (
+      <AuthLayout wide>
+        <AuthCardSkeleton label={resources.device.loading} />
+      </AuthLayout>
+    );
+  }
 
   const refusal = sessionRefusal(auth);
 

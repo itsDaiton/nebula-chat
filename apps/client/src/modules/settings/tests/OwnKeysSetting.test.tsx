@@ -4,6 +4,7 @@ import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { resources } from '@/resources';
+import { mockApiError } from '@/test/api';
 import { holdSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
@@ -119,5 +120,38 @@ describe('API keys settings for an unverified user', () => {
 
     expect(await screen.findByText(copy.unverified)).toBeInTheDocument();
     expect(screen.queryByLabelText(copy.inputLabel('OpenAI'))).not.toBeInTheDocument();
+  });
+});
+
+describe('API keys settings data states', () => {
+  beforeEach(async () => {
+    await holdSession({ isAnonymous: false, emailVerified: true });
+  });
+
+  it('shows a named skeleton while the keys load, then the providers', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.get(OWN_KEYS, async () => {
+        await held;
+        return HttpResponse.json({ enabled: true, keys: [] });
+      }),
+    );
+    await open();
+
+    expect(await screen.findByRole('status', { name: copy.loading })).toBeInTheDocument();
+    release();
+    expect(await screen.findByLabelText(copy.inputLabel('OpenAI'))).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: copy.loading })).not.toBeInTheDocument();
+  });
+
+  it('says so when the keys cannot be loaded', async () => {
+    server.use(mockApiError('get', OWN_KEYS, 500));
+    await open();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(copy.loadFailed);
+    expect(screen.queryByRole('status', { name: copy.loading })).not.toBeInTheDocument();
   });
 });

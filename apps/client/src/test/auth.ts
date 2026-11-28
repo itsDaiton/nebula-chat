@@ -219,6 +219,15 @@ export const mockSendVerificationEmail = mockAuthPost(API_ROUTE.authSendVerifica
   status: true,
 });
 
+/** Puts better-auth's session store back to loading, as on a first visit; it outlives a test. */
+export const resetSession = () =>
+  authClient.$store.atoms.session.set({
+    data: null,
+    error: null,
+    isPending: true,
+    isRefetching: false,
+  });
+
 /** Refetches the session the way better-auth's own auth calls do; its store outlives a test. */
 export const refreshSession = () => act(() => authClient.$store.notify('$sessionSignal'));
 

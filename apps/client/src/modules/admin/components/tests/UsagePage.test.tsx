@@ -688,3 +688,68 @@ describe('Runs tab', () => {
     expect(await screen.findByText(text.runs.loadFailed)).toBeInTheDocument();
   });
 });
+
+describe('Model usage page data states', () => {
+  const hold = () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return { held, release };
+  };
+
+  it('says so, with no empty tile grid, when the totals cannot be loaded', async () => {
+    serveUsage();
+    server.use(
+      http.get('*/api/admin/usage/totals', () =>
+        HttpResponse.json({ error: 'Internal', message: 'boom' }, { status: 500 }),
+      ),
+    );
+
+    await renderRoute('/admin/usage');
+
+    expect(await screen.findByText(text.tilesFailed)).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: text.tilesLoading })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: text.tiles.tokens })).not.toBeInTheDocument();
+  });
+
+  it("shows a named skeleton in the Model panel while the day's detail loads", async () => {
+    serveUsage();
+    const { held, release } = hold();
+    server.use(
+      getGetModelUsageDetailMockHandler(async () => {
+        await held;
+        return aDetail();
+      }),
+    );
+
+    await renderRoute('/admin/usage');
+
+    expect(await screen.findByRole('status', { name: text.detail.loading })).toBeInTheDocument();
+    release();
+    expect(await screen.findByText('2,410 tokens')).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: text.detail.loading })).not.toBeInTheDocument();
+  });
+
+  it("shows a named skeleton in the Agent panel while the day's detail loads", async () => {
+    serveUsage();
+    const { held, release } = hold();
+    server.use(
+      getGetRunUsageAgentDetailMockHandler(async () => {
+        await held;
+        return anAgentDetail();
+      }),
+    );
+
+    await renderRoute('/admin/usage?metric=runs');
+
+    expect(
+      await screen.findByRole('status', { name: text.runs.detail.loading }),
+    ).toBeInTheDocument();
+    release();
+    expect(await screen.findByText('3,100 tokens')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('status', { name: text.runs.detail.loading }),
+    ).not.toBeInTheDocument();
+  });
+});

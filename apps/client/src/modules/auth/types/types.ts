@@ -106,6 +106,8 @@ export type AuthFormAlertProps = {
   status?: AuthAlertStatus;
 };
 
+export type AuthCardSkeletonProps = { label: string };
+
 export type AuthLayoutProps = {
   children: ReactNode;
   footer?: ReactNode;

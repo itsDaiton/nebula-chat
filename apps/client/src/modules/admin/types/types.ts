@@ -466,6 +466,8 @@ export type UsageTableState = { asTable: boolean; toggle: () => void };
 
 export type UsageDetailPanelProps = { onClose: () => void };
 
+export type UsageDetailSkeletonProps = { label: string };
+
 export type UsageModelDetailPanelProps = { params: UsageModelParams; onClose: () => void };
 
 export type UsageAgentDetailPanelProps = { params: UsageRunsParams; onClose: () => void };

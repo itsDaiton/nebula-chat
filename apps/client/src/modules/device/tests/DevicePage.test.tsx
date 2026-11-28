@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resources } from '@/resources';
 import { API_ROUTE, mockApiError } from '@/test/api';
@@ -12,6 +13,8 @@ import {
   mockDeviceRequest,
   mockEmailSignIn,
   mockGetSession,
+  refreshSession,
+  resetSession,
 } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
@@ -209,5 +212,53 @@ describe('DevicePage', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/device'), { timeout: 3000 });
     expect(router.state.location.search).toEqual({ user_code: 'WDJB-MJHT' });
     expect(await approveButton()).toBeInTheDocument();
+  });
+});
+
+describe('DevicePage while it loads', () => {
+  const hold = () => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return { held, release };
+  };
+
+  it('shows a named skeleton while the session loads, then the request', async () => {
+    const { held, release } = hold();
+    let reads = 0;
+    server.use(
+      http.get(API_ROUTE.authSession, async () => {
+        // The route guard's read passes; the session store's own read is the one held.
+        reads += 1;
+        if (reads > 1) await held;
+        return HttpResponse.json(aSession(ACTING_ADMIN));
+      }),
+    );
+    resetSession();
+
+    await renderRoute(DEVICE_URL);
+    await refreshSession();
+
+    expect(await screen.findByRole('status', { name: device.loading })).toBeInTheDocument();
+    release();
+    expect(await screen.findByRole('heading', { name: device.title })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: device.loading })).not.toBeInTheDocument();
+  });
+
+  it('shows a named skeleton while the device code loads, then the request', async () => {
+    const { held, release } = hold();
+    server.use(
+      mockDeviceRequest(aDeviceRequest(), async () => {
+        await held;
+      }),
+    );
+
+    await visitAs(ACTING_ADMIN);
+
+    expect(await screen.findByRole('status', { name: device.loading })).toBeInTheDocument();
+    release();
+    expect(await screen.findByRole('heading', { name: device.title })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: device.loading })).not.toBeInTheDocument();
   });
 });

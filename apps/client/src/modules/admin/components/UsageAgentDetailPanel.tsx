@@ -3,6 +3,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import { XIcon } from 'lucide-react';
 import { getGetRunUsageAgentDetailQueryOptions } from '@/libs/api/generated/admin/admin';
 import { UsageAgentDetailBody } from '@/modules/admin/components/UsageAgentDetailBody';
+import { UsageDetailSkeleton } from '@/modules/admin/components/UsageDetailSkeleton';
 import { useUsageRunSeries } from '@/modules/admin/hooks/useUsageRunSeries';
 import { useUsageHoverStore } from '@/modules/admin/stores/useUsageHoverStore';
 import type { UsageAgentDetailPanelProps } from '@/modules/admin/types/types';
@@ -19,11 +20,15 @@ const runText = resources.admin.usage.runs.detail;
 export const UsageAgentDetailPanel = ({ params, onClose }: UsageAgentDetailPanelProps) => {
   const navigate = route.useNavigate();
   const hoveredDay = useUsageHoverStore((state) => state.day);
-  const { data: series } = useUsageRunSeries(params);
+  const { data: series, isPending: seriesPending } = useUsageRunSeries(params);
 
   const agent = series ? highlightedAgent(series, params.pinned) : null;
   const day = hoveredDay ?? series?.days.at(-1) ?? null;
-  const { data: detail, isError } = useQuery({
+  const {
+    data: detail,
+    isError,
+    isLoading: detailLoading,
+  } = useQuery({
     ...getGetRunUsageAgentDetailQueryOptions({
       agent: agent ?? '',
       day: day ?? '',
@@ -52,7 +57,10 @@ export const UsageAgentDetailPanel = ({ params, onClose }: UsageAgentDetailPanel
         </IconButton>
       </div>
       {day && <div className="text-[13px] text-foreground-secondary">{formatLongDay(day)}</div>}
-      {!agent && <p className="text-[12.5px] text-muted-foreground">{runText.empty}</p>}
+      {!agent && !seriesPending && (
+        <p className="text-[12.5px] text-muted-foreground">{runText.empty}</p>
+      )}
+      {(seriesPending || detailLoading) && <UsageDetailSkeleton label={runText.loading} />}
       {isError && <p className="text-[12.5px] text-muted-foreground">{runText.loadFailed}</p>}
       {detail && <UsageAgentDetailBody detail={detail} />}
     </div>

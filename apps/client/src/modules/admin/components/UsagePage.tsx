@@ -22,6 +22,7 @@ export const UsagePage = () => {
   const {
     data: totals,
     isPending: totalsPending,
+    isError: totalsFailed,
     isPlaceholderData: totalsStale,
   } = useUsageTotals(params);
 
@@ -53,18 +54,24 @@ export const UsagePage = () => {
         aria-busy={totalsStale}
         className={cn('transition-opacity', totalsStale && 'opacity-60')}
       >
-        {totalsPending ? (
-          <output
-            aria-label={text.tilesLoading}
-            className="grid grid-cols-2 gap-2.5 px-5 pb-4 sm:grid-cols-3 xl:grid-cols-6"
-          >
-            {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-[5.5rem] rounded-xl" />
-            ))}
-          </output>
-        ) : (
-          <UsageTiles totals={totals} tab={params.metric} />
+        {totalsFailed && (
+          <p role="alert" className="px-5 pb-4 text-sm text-destructive">
+            {text.tilesFailed}
+          </p>
         )}
+        {!totalsFailed &&
+          (totalsPending ? (
+            <output
+              aria-label={text.tilesLoading}
+              className="grid grid-cols-2 gap-2.5 px-5 pb-4 sm:grid-cols-3 xl:grid-cols-6"
+            >
+              {Array.from({ length: 6 }, (_, index) => (
+                <Skeleton key={index} className="h-[5.5rem] rounded-xl" />
+              ))}
+            </output>
+          ) : (
+            <UsageTiles totals={totals} tab={params.metric} />
+          ))}
       </section>
       {params.metric === 'runs' ? (
         <UsageRunsView params={params} onPin={pin} />
