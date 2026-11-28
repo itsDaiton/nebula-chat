@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.30.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v3.30.0...nebula-chat-client-v3.30.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **client:** keep admin table header opaque while rows scroll ([#1003](https://github.com/itsDaiton/nebula-chat/issues/1003)) ([189c5af](https://github.com/itsDaiton/nebula-chat/commit/189c5afe3a6a3c0d56ca5e96c350d99023841325))
+
 ## [3.30.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v3.29.1...nebula-chat-client-v3.30.0) (2026-11-27)
 
 
