@@ -43,8 +43,15 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 (the only `process.env` reader), singletons (`db.ts`, `redis.ts`, `queue.ts`, `auth.ts`, `logger.ts`) and:
 
 - `modules/<name>/` — one 6-layer module each (below): `chat`, `stream`, `session`, `message`,
-  `models`, `profileImage`, `logLevel`, `admin` (one feature folder per admin surface, each its own 6-layer module, composed by `admin.routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/` (`/api/admin/users`: list, read, a User's Sessions), `moderation/` (restore, grant or revoke Admin, ban and unban, under the same prefix), `sessions/` (`/api/admin/sessions` and the audited `/api/admin/sessions/:id`),
-  `runs/` (every User's Runs, owner email left out; opening one is the audited `GET /api/runs/:runId`), `overview/` (activity KPIs from Users and Messages), `logLevels/` (the audited Admin path to the `logLevel` service), `operations/` (worker liveness from the log-level read plus BullMQ queue counts and the latest failed jobs), `usage/` (`/api/admin/usage/{series,detail,totals}`: per-Model prompts, tokens and estimated spend per UTC day from user Messages and the Model call ledger) and `shared/` for what several features use), `audit` (the Audit log
+  `models`, `profileImage`, `logLevel`, `admin` (one feature folder per admin surface, each its own 6-layer module,
+  composed by `admin.routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/`
+  (`/api/admin/users`: list, read, a User's Sessions), `moderation/` (restore, grant or revoke Admin, ban and unban,
+  under the same prefix), `sessions/` (`/api/admin/sessions` and the audited `/api/admin/sessions/:id`), `runs/`
+  (every User's Runs, owner email left out; opening one is the audited `GET /api/runs/:runId`), `overview/` (activity
+  KPIs from Users and Messages), `logLevels/` (the audited Admin path to the `logLevel` service), `operations/` (worker
+  liveness from the log-level read plus BullMQ queue counts and the latest failed jobs), `usage/`
+  (`/api/admin/usage/{series,detail,totals}`: per-Model prompts, tokens and estimated spend per UTC day from user
+  Messages and the Model call ledger) and `shared/` for what several features use), `audit` (the Audit log
   writer and `GET /api/admin/audit`),
   `run` (`GET /api/runs/:runId`: a Run with its Brief and Steps for its owner, or for an Admin, whose read is audited; and the service that cancels Runs waiting on a Clarifying question: stop,
   Archive, Ban), and `user` (only a repository so far: the send path records `lastActiveAt`), `modelCall` (only a repository: the Spend allowance's monthly cost sum, Own-key calls excluded), and `ownKey` (`/api/own-keys`: Own keys encrypted to the worker public key, and the selection that picks the key reference sent at enqueue).
