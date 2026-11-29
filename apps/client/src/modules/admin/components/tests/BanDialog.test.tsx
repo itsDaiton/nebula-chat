@@ -2,7 +2,7 @@ import { addMonths, format } from 'date-fns';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resources } from '@/resources';
 import { button, detailOf, openPanel, serve, setUpAdminActionsTests } from '@/test/adminActions';
 import { server } from '@/test/msw';
@@ -12,7 +12,31 @@ const actions = text.actions;
 
 setUpAdminActionsTests();
 
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
+
 describe('Ban dialog', () => {
+  it('offers no day the form would refuse, counting days in UTC as the server does', async () => {
+    // 20:00 on 29 Nov in Los Angeles is already 30 Nov in UTC, so 30 Nov is not a future day yet.
+    vi.stubEnv('TZ', 'America/Los_Angeles');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-30T04:00:00Z'));
+    serve(detailOf());
+    const panel = await openPanel();
+
+    await userEvent.click(button(panel, actions.ban));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: text.ban.untilDate }));
+    await userEvent.click(within(dialog).getByRole('button', { name: text.ban.date }));
+
+    expect(
+      await screen.findByRole('button', { name: /November 30(st|nd|rd|th), 2026/ }),
+    ).toBeDisabled();
+    expect(screen.getByRole('button', { name: /November 29(st|nd|rd|th), 2026/ })).toBeDisabled();
+  });
+
   it('bans permanently with a required reason', async () => {
     const bodies: unknown[] = [];
     serve(detailOf());

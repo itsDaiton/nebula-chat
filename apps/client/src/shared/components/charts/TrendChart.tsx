@@ -6,7 +6,8 @@ import { scaleUtc } from '@tanstack/charts/scales/time';
 import { Chart } from '@tanstack/charts/react/tooltip';
 import { tooltip } from '@tanstack/charts/tooltip';
 import type { TrendChartProps } from '@/shared/types/types';
-import { ACTIVE_PAINT, mutedPaint, dateIndexOf, toDateKey } from '@/shared/utils/chartSeries';
+import { ACTIVE_PAINT, mutedPaint, dateIndexOf } from '@/shared/utils/chartSeries';
+import { toDateKey } from '@/shared/utils/dayKey';
 
 const identityDate = (date: string) => date;
 

@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { resources } from '@/resources';
+import { todayKey } from '@/shared/utils/dayKey';
 
 const text = resources.admin.users.ban;
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 export const banSchema = z
   .object({
@@ -16,7 +15,7 @@ export const banSchema = z
   .superRefine(({ duration, until }, ctx) => {
     if (duration !== 'until') return;
     if (!until) ctx.addIssue({ code: 'custom', path: ['until'], message: text.dateRequired });
-    else if (until <= today()) {
+    else if (until <= todayKey()) {
       ctx.addIssue({ code: 'custom', path: ['until'], message: text.dateFuture });
     }
   });

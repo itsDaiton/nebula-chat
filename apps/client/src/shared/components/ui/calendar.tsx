@@ -9,6 +9,7 @@ import {
 } from 'react-day-picker';
 import { Button, buttonVariants } from '@/shared/components/ui/button';
 import { cn } from '@/shared/utils/cn';
+import { localDayKey } from '@/shared/utils/dayKey';
 
 const CHEVRONS = {
   left: ChevronLeftIcon,
@@ -120,7 +121,7 @@ const CalendarDayButton = ({
       ref={focusWhenMarked}
       variant="ghost"
       size="icon"
-      data-day={day.date.toISOString().slice(0, 10)}
+      data-day={localDayKey(day.date)}
       data-selected-single={modifiers.selected}
       className={cn(
         'relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground',

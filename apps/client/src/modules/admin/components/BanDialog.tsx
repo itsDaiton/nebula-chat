@@ -1,4 +1,4 @@
-import { addDays, format, parse, startOfToday } from 'date-fns';
+import { format, parse } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -20,6 +20,7 @@ import {
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/shared/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { Textarea } from '@/shared/components/ui/textarea';
+import { isAfterUtcToday } from '@/shared/utils/dayKey';
 
 const text = resources.admin.users.ban;
 
@@ -135,7 +136,7 @@ export const BanDialog = ({ user, open, onOpenChange }: BanDialogProps) => {
                             shouldValidate: true,
                           })
                         }
-                        disabled={{ before: addDays(startOfToday(), 1) }}
+                        disabled={(day) => !isAfterUtcToday(day)}
                       />
                     </PopoverContent>
                   </Popover>

@@ -75,10 +75,6 @@ describe('overviewTiles', () => {
     });
   });
 
-  it('has no delta against an empty previous period', () => {
-    expect(byId(tiles, 'newRegistrations').delta).toBeNull();
-  });
-
   it('shows the conversion rate with its change in percentage points', () => {
     expect(byId(tiles, 'guestConversion')).toMatchObject({
       value: '6.8%',

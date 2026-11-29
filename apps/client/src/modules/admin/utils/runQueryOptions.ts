@@ -3,7 +3,7 @@ import { getListAllRunsQueryOptions } from '@/libs/api/generated/admin/admin';
 import type { AdminRunListItem } from '@/libs/api/generated/model/adminRunListItem';
 import type { AdminRunListPage } from '@/libs/api/generated/model/adminRunListPage';
 import type { AdminPage, RunsSearch } from '@/modules/admin/types/types';
-import { startOfDay, startOfNextDay } from '@/modules/admin/utils/auditQueryOptions';
+import { startOfDay, startOfNextDay } from '@/shared/utils/dayKey';
 
 const RUNS_PAGE_SIZE = 50;
 

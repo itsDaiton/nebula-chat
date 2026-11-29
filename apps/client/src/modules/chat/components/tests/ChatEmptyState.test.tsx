@@ -1,12 +1,26 @@
 import { screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChatEmptyState } from '@/modules/chat/components/ChatEmptyState';
 import { resources } from '@/resources';
 import { aSession, mockGetSession, refreshSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('ChatEmptyState', () => {
+  it('greets by the hour of the clock', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 9, 27, 19, 10));
+    server.use(mockGetSession(aSession()));
+    renderWithProviders(<ChatEmptyState sessionId={undefined} />);
+    refreshSession();
+
+    expect(await screen.findByRole('heading', { name: 'Good evening' })).toBeInTheDocument();
+  });
+
   it('greets a Registered user by first name, with the Run hint', async () => {
     server.use(mockGetSession(aSession({ isAnonymous: false })));
     renderWithProviders(<ChatEmptyState sessionId={undefined} />);
