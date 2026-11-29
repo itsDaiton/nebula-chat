@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.0...nebula-chat-client-v5.0.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 format dates, numbers and amounts in one place ([#1030](https://github.com/itsDaiton/nebula-chat/issues/1030)) ([0fe3214](https://github.com/itsDaiton/nebula-chat/commit/0fe3214e25305a387b30e26972c1df96408f01c4))
+
 ## [5.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v4.0.1...nebula-chat-client-v5.0.0) (2026-11-29)
 
 
