@@ -6,7 +6,8 @@ import { scaleUtc } from '@tanstack/charts/scales/time';
 import { Chart } from '@tanstack/charts/react/tooltip';
 import { tooltip } from '@tanstack/charts/tooltip';
 import type { StackedAreaChartProps } from '@/shared/types/types';
-import { dateIndexOf, seriesPaints, sortedDates, toDateKey } from '@/shared/utils/chartSeries';
+import { dateIndexOf, seriesPaints, sortedDates } from '@/shared/utils/chartSeries';
+import { toDateKey } from '@/shared/utils/dayKey';
 
 // A module-level default keeps its identity; an inline one would rebuild the chart definition each render.
 const identityDate = (date: string) => date;

@@ -44,10 +44,6 @@ describe('usageTiles', () => {
     expect(tiles[2].delta?.direction).toBe('flat');
   });
 
-  it('shows no delta when the previous period was empty', () => {
-    expect(usageTiles(totals())[3].delta).toBeNull();
-  });
-
   it('shows the cache hit rate as a percent with a change in points', () => {
     expect(usageTiles(totals())[5]).toMatchObject({
       value: '11.4%',

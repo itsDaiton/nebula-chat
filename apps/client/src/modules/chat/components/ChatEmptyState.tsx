@@ -3,9 +3,11 @@ import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { getGreeting } from '@/modules/chat/utils/greeting';
 import { resources } from '@/resources';
 import type { ChatEmptyStateProps } from '@/modules/chat/types/types';
+import { useNow } from '@/shared/hooks/useNow';
 
 export const ChatEmptyState = ({ sessionId }: ChatEmptyStateProps) => {
   const { user, isGuest } = useAuth();
+  const now = useNow();
 
   if (sessionId) {
     return (
@@ -19,7 +21,7 @@ export const ChatEmptyState = ({ sessionId }: ChatEmptyStateProps) => {
   return (
     <div className="flex flex-col items-center text-center">
       <h1 className="text-[46px] leading-[1.05] font-light tracking-[-0.045em]">
-        {getGreeting(new Date(), isGuest ? null : user?.name)}
+        {getGreeting(new Date(now), isGuest ? null : user?.name)}
       </h1>
       <p className="mt-3.5 text-[13.5px] text-muted-foreground">
         {!isGuest && (

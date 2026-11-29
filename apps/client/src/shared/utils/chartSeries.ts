@@ -1,4 +1,5 @@
 import type { ChartDatum, ChartSeries } from '@/shared/types/types';
+import { toDateKey } from '@/shared/utils/dayKey';
 
 // Muted steps are a share of the foreground over the panel, so one list serves light and dark.
 const MUTED_STEPS = [58, 44, 33, 24, 17, 12, 8];
@@ -24,8 +25,6 @@ export const seriesPaints = (
 
 export const sortedDates = (data: readonly ChartDatum[]): string[] =>
   [...new Set(data.map((d) => d.date))].sort((a, b) => a.localeCompare(b));
-
-export const toDateKey = (date: Date): string => date.toISOString().slice(0, 10);
 
 export const dateIndexOf = (dates: readonly string[], date: Date | null): number | null => {
   if (!date) return null;
