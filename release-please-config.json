@@ -15,7 +15,8 @@
     "apps/server": {
       "release-type": "node",
       "component": "nebula-chat-server",
-      "include-component-in-tag": true
+      "include-component-in-tag": true,
+      "release-as": "5.0.0"
     },
     "apps/cli": {
       "release-type": "node",
@@ -76,7 +77,8 @@
           "path": "openapi.yaml",
           "jsonpath": "$.info.version"
         }
-      ]
+      ],
+      "release-as": "5.0.0"
     }
   }
 }
