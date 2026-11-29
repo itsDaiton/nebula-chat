@@ -5,6 +5,8 @@ The frontend is a React 19 + Vite SPA for Nebula Chat.
 It provides:
 - Chat UI with streaming assistant responses
 - Session list/search navigation
+- Run inspector for every step of an assistant reply
+- Admin console for users, sessions, runs, usage and operations
 - Responsive layout built with Tailwind and shadcn/ui
 
 ## Prerequisites
