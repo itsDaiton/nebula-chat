@@ -14,6 +14,7 @@ import { aSession, mockGetSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
+import { TICK_MARGIN_MS } from '@/test/time';
 
 const text = resources.admin.overview;
 
@@ -84,7 +85,7 @@ beforeEach(() => {
           targetId: 'tomas',
           targetLabel: 'tomas@example.com',
           detail: { role: { from: 'user', to: 'admin' } },
-          createdAt: new Date(Date.now() - 14 * 60_000).toISOString(),
+          createdAt: new Date(Date.now() - 14 * 60_000 - TICK_MARGIN_MS).toISOString(),
         },
         {
           id: '0190a1b2-0000-7000-8000-000000000002',
@@ -96,7 +97,7 @@ beforeEach(() => {
           targetId: 'worker',
           targetLabel: null,
           detail: { service: 'worker', target: 'llm', level: 'debug', ttlSeconds: 900 },
-          createdAt: new Date(Date.now() - 20 * 60_000).toISOString(),
+          createdAt: new Date(Date.now() - 20 * 60_000 - TICK_MARGIN_MS).toISOString(),
         },
       ],
       nextCursor: null,

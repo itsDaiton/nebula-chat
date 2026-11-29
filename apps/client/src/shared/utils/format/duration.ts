@@ -1,4 +1,5 @@
 import { formatFixed } from '@/shared/utils/format/number';
+import { plural } from '@/shared/utils/format/plural';
 
 /** `0.8s` under a minute, `2m 13s` from there. */
 export const formatDuration = (ms: number) => {
@@ -18,4 +19,14 @@ export const formatWait = (ms: number) => {
   const rest = minutes % 60;
   if (hours === 0) return `${rest}m`;
   return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
+};
+
+/** A wait in words: `5 minutes`, `1 hour`, `4 hours`. */
+export const formatWaitWords = (seconds: number) => {
+  const minutes = Math.round(seconds / 60);
+  if (minutes % 60 === 0) {
+    const hours = minutes / 60;
+    return `${hours} ${plural(hours, 'hour', 'hours')}`;
+  }
+  return `${minutes} ${plural(minutes, 'minute', 'minutes')}`;
 };

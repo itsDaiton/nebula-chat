@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/components/ui/select';
+import { formatWait, formatWaitWords } from '@/shared/utils/format/duration';
 
 const text = resources.admin.operations;
 const label = 'text-[13px] font-medium';
@@ -29,7 +30,7 @@ const serviceOptions = LOG_LEVEL_SERVICES.map((value) => ({ value, label: text.s
 const levelOptions = LOG_LEVEL_CHOICES.map((value) => ({ value, label: value }));
 const ttlOptions = LOG_LEVEL_TTLS.map((value) => ({
   value: String(value),
-  label: text.panel.ttls[value],
+  label: formatWait(value * 1000),
 }));
 
 /** The Operations page's right panel: changes one service's root or component level for a while. */
@@ -123,9 +124,7 @@ export const LogLevelPanel = ({ onClose }: LogLevelPanelProps) => {
       </div>
       <div className="flex gap-2.5 rounded-xl border border-border bg-raised px-3 py-2.5 text-[12.5px] text-foreground-secondary">
         <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
-        <p className="m-0">
-          {text.panel.notice(form.service, text.panel.ttlWords[form.ttlSeconds])}
-        </p>
+        <p className="m-0">{text.panel.notice(form.service, formatWaitWords(form.ttlSeconds))}</p>
       </div>
       <Button size="lg" loading={apply.isPending} onClick={submit}>
         {apply.isPending ? text.panel.applying : text.panel.apply(serviceLabel)}

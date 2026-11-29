@@ -14,6 +14,7 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 import { formatLongRelativeTime } from '@/shared/utils/format/relativeTime';
+import { useNow } from '@/shared/hooks/useNow';
 
 const { changePassword } = resources.settings;
 
@@ -21,6 +22,7 @@ const { changePassword } = resources.settings;
 export const PasswordSetting = () => {
   const { isPasswordFormOpen, togglePasswordForm, closePasswordForm } = usePasswordChangeStore();
   const { hidePassword } = usePasswordVisibilityStore();
+  const now = useNow();
   const queryClient = useQueryClient();
   const { data: hasPassword } = useHasPassword();
   const { data: changedAt } = usePasswordChangedAt();
@@ -42,7 +44,7 @@ export const PasswordSetting = () => {
   if (hasPassword === false) return null;
 
   const description = changedAt
-    ? changePassword.changedAgo(formatLongRelativeTime(changedAt, Date.now()))
+    ? changePassword.changedAgo(formatLongRelativeTime(changedAt, now))
     : changePassword.description;
 
   return (

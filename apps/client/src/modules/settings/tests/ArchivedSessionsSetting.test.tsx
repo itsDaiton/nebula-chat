@@ -10,6 +10,7 @@ import { holdSession } from '@/test/auth';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
+import { TICK_MARGIN_MS } from '@/test/time';
 
 const { archived } = resources.settings;
 
@@ -18,7 +19,9 @@ const aSession = (id: string, title: string, isArchived: boolean, messageCount =
   title,
   createdAt: '2026-06-15T11:00:00.000Z',
   archived: isArchived,
-  archivedAt: isArchived ? new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString() : null,
+  archivedAt: isArchived
+    ? new Date(Date.now() - 3 * 24 * 60 * 60 * 1000 - TICK_MARGIN_MS).toISOString()
+    : null,
   messageCount,
   replyMode: 'direct' as const,
 });

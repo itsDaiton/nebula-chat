@@ -17,6 +17,7 @@ import { setUpAdminActionsTests } from '@/test/adminActions';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
+import { formatWait, formatWaitWords } from '@/shared/utils/format/duration';
 
 const text = resources.admin.operations;
 const NOW = new Date('2026-10-27T21:42:05Z');
@@ -154,11 +155,11 @@ describe('Operations page', () => {
 
     await userEvent.click(within(side).getByRole('button', { name: text.services.worker }));
     await userEvent.click(within(side).getByRole('button', { name: 'trace' }));
-    await userEvent.click(within(side).getByRole('button', { name: text.panel.ttls[3600] }));
+    await userEvent.click(within(side).getByRole('button', { name: formatWait(3_600_000) }));
     await userEvent.click(within(side).getByRole('combobox', { name: text.panel.target }));
     await userEvent.click(await screen.findByRole('option', { name: 'llm' }));
     expect(
-      within(side).getByText(text.panel.notice('worker', text.panel.ttlWords[3600])),
+      within(side).getByText(text.panel.notice('worker', formatWaitWords(3600))),
     ).toBeInTheDocument();
     await userEvent.click(within(side).getByRole('button', { name: text.panel.apply('Worker') }));
 

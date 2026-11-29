@@ -6,6 +6,7 @@ import { AuditActorCell } from '@/modules/admin/components/AuditActorCell';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
+import { useNow } from '@/shared/hooks/useNow';
 
 const text = resources.admin.overview;
 const LATEST = 5;
@@ -14,7 +15,7 @@ export const LatestAuditEntries = () => {
   const { data, isPending, isError } = useQuery(
     getListAuditEntriesQueryOptions({ limit: LATEST, order: 'desc' }),
   );
-  const now = Date.now();
+  const now = useNow();
 
   return (
     <section className="pt-5.5">

@@ -11,11 +11,13 @@ import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 import { formatTokens } from '@/shared/utils/format/tokens';
+import { useNow } from '@/shared/hooks/useNow';
 
 const { session: text } = resources.inspector;
 
 export const SessionTab = () => {
   const { id } = useParams({ strict: false });
+  const now = useNow();
   const { selectedModel } = useModel();
   const { models } = useModelCatalog();
   const { data: session } = useGetSession(id ?? '', { query: { enabled: Boolean(id) } });
@@ -66,7 +68,7 @@ export const SessionTab = () => {
             <InspectorRow label={text.created} value={formatDateTime(session.createdAt)} />
             <InspectorRow
               label={text.lastActivity}
-              value={formatRelativeTime(lastMessage?.createdAt ?? session.createdAt, Date.now())}
+              value={formatRelativeTime(lastMessage?.createdAt ?? session.createdAt, now)}
             />
           </dl>
         </InspectorSection>

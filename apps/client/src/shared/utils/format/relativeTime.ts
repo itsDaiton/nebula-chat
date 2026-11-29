@@ -1,3 +1,7 @@
+import { resources } from '@/resources';
+
+const text = resources.relativeTime;
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -7,13 +11,13 @@ export const formatRelativeTime = (dateString: string, now: number): string => {
   const elapsed = Math.max(0, now - new Date(dateString).getTime());
   const days = Math.floor(elapsed / DAY);
 
-  if (elapsed < MINUTE) return 'now';
-  if (elapsed < HOUR) return `${Math.floor(elapsed / MINUTE)}m`;
-  if (elapsed < DAY) return `${Math.floor(elapsed / HOUR)}h`;
-  if (days < 7) return `${days}d`;
-  if (days < 30) return `${Math.floor(days / 7)}w`;
-  if (days < 365) return `${Math.floor(days / 30)}mo`;
-  return `${Math.floor(days / 365)}y`;
+  if (elapsed < MINUTE) return text.now;
+  if (elapsed < HOUR) return text.minutes(Math.floor(elapsed / MINUTE));
+  if (elapsed < DAY) return text.hours(Math.floor(elapsed / HOUR));
+  if (days < 7) return text.days(days);
+  if (days < 30) return text.weeks(Math.floor(days / 7));
+  if (days < 365) return text.months(Math.floor(days / 30));
+  return text.years(Math.floor(days / 365));
 };
 
 const LONG_FORMAT = new Intl.RelativeTimeFormat('en', { numeric: 'always' });
@@ -23,7 +27,7 @@ export const formatLongRelativeTime = (dateString: string, now: number): string 
   const elapsed = Math.max(0, now - new Date(dateString).getTime());
   const days = Math.floor(elapsed / DAY);
 
-  if (elapsed < MINUTE) return 'just now';
+  if (elapsed < MINUTE) return text.justNow;
   if (elapsed < HOUR) return LONG_FORMAT.format(-Math.floor(elapsed / MINUTE), 'minute');
   if (elapsed < DAY) return LONG_FORMAT.format(-Math.floor(elapsed / HOUR), 'hour');
   if (days < 7) return LONG_FORMAT.format(-days, 'day');

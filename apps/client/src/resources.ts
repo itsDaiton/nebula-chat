@@ -1,7 +1,18 @@
 import { formatCount } from '@/shared/utils/format/number';
 import { plural } from '@/shared/utils/format/plural';
+import { formatShortId } from '@/shared/utils/format/id';
 
 export const resources = {
+  relativeTime: {
+    now: 'now',
+    justNow: 'just now',
+    minutes: (count: number) => `${count}m`,
+    hours: (count: number) => `${count}h`,
+    days: (count: number) => `${count}d`,
+    weeks: (count: number) => `${count}w`,
+    months: (count: number) => `${count}mo`,
+    years: (count: number) => `${count}y`,
+  },
   chat: {
     appName: 'nebula chat',
     waitingForReply: 'Waiting for reply',
@@ -511,7 +522,7 @@ export const resources = {
         empty: 'No failed jobs.',
         openRun: 'Open Run',
         noRun: '—',
-        runLabel: (runId: string) => `${runId.slice(0, 8)}…`,
+        runLabel: (runId: string) => `${formatShortId(runId)}…`,
         columns: {
           failed: 'Failed',
           queue: 'Queue',
@@ -552,8 +563,6 @@ export const resources = {
         target: 'Target',
         level: 'Level',
         ttl: 'Reverts after',
-        ttls: { 300: '5m', 900: '15m', 3600: '1h', 14400: '4h' },
-        ttlWords: { 300: '5 minutes', 900: '15 minutes', 3600: '1 hour', 14400: '4 hours' },
         notice: (service: string, ttl: string) =>
           `Applies to every running ${service} instance and is logged under your name. It reverts to the boot level after ${ttl}.`,
         apply: (service: string) => `Apply to ${service}`,
