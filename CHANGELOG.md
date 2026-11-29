@@ -1,5 +1,16 @@
 # Changelog
 
+## [8.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.19.6...nebula-chat-v8.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **client:** release the client as 4.0.0 ([#1021](https://github.com/itsDaiton/nebula-chat/issues/1021))
+
+### Bug Fixes
+
+* **client:** release the client as 4.0.0 ([#1021](https://github.com/itsDaiton/nebula-chat/issues/1021)) ([defba61](https://github.com/itsDaiton/nebula-chat/commit/defba61e63f916741ebbcc2421a0c4715503654c))
+
 ## [7.19.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.19.5...nebula-chat-v7.19.6) (2026-11-29)
 
 
