@@ -8,7 +8,11 @@ import type {
   UsageRow,
   UsageTotals,
 } from '@server/modules/admin/usage/usage.types';
-import { operatorCostPerCall, operatorSpend } from '@server/modules/modelCall/modelCall.spend';
+import {
+  operatorCostPerCall,
+  operatorSpend,
+  rawCallColumns,
+} from '@server/modules/modelCall/modelCall.spend';
 import { inDays } from '@server/utils/utcDays';
 
 const audienceFilter = (audience: UsageAudience) => {
@@ -26,7 +30,7 @@ const modelFilter = (column: ReturnType<typeof sql.raw>, models?: string[]) =>
       )})`
     : sql`true`;
 
-const mc = { costUsd: sql.raw('mc.cost_usd'), ownKey: sql.raw('mc.own_key') };
+const mc = rawCallColumns('mc');
 
 const callMetric = {
   tokens: sql`sum(mc.input_tokens + mc.cached_input_tokens + mc.output_tokens)::float8`,

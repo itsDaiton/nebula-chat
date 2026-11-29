@@ -5,12 +5,20 @@ import {
   messageCost,
   operatorCostPerCall,
   operatorSpend,
+  rawCallColumns,
 } from '@server/modules/modelCall/modelCall.spend';
 
 const render = (query: Parameters<PgDialect['sqlToQuery']>[0]) =>
   new PgDialect().sqlToQuery(query).sql;
 
-const aliased = { costUsd: sql.raw('mc.cost_usd'), ownKey: sql.raw('mc.own_key') };
+const aliased = rawCallColumns('mc');
+
+describe('rawCallColumns', () => {
+  it('names the columns bare, or under an alias', () => {
+    expect(render(sql`${rawCallColumns().costUsd}`)).toBe('cost_usd');
+    expect(render(sql`${rawCallColumns('mc').ownKey}`)).toBe('mc.own_key');
+  });
+});
 
 describe('operatorSpend', () => {
   it('sums the calls the Operator paid for, leaving Own-key calls out', () => {
