@@ -5,6 +5,7 @@ paths:
   - 'apps/server/src/utils/query/**'
   - 'apps/server/src/utils/pagination.ts'
   - 'apps/server/src/utils/utcDays.ts'
+  - 'apps/server/src/modules/modelCall/**'
   - 'libs/db/**'
 ---
 
@@ -22,6 +23,9 @@ Schema lives at `libs/db/src/schema.ts` (`@nebula-chat/db`). The domain tables a
   (`utils/pagination`). A cursor that matches no row gives an empty page.
 - UTC-day ranges, day lists, zero-filling and the SQL day bound (`inDays`) come from `utils/utcDays`; a feature
   never redoes the day maths.
+- A Model call's cost is summed only through `modules/modelCall/modelCall.spend.ts`: `operatorSpend` (and
+  `operatorCostPerCall`) leave Own-key calls out, for the Spend allowance and the admin Overview, Usage and Runs;
+  `messageCost` counts every call, for a Message's meta. Never write `sum(cost_usd)` in a query.
 - A `from`/`to` filter is `inTimeRange`, and a search pattern comes from `containsPattern`, which escapes `%`, `_`
   and `\` (`utils/query`); never build `%${text}%` by hand.
 - The server loads no chat history: the worker loads the last 20 Messages into a Direct reply's context.

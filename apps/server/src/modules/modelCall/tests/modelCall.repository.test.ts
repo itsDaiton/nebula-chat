@@ -1,18 +1,21 @@
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it, vi } from 'vitest';
 
-const state = vi.hoisted(() => ({ where: undefined as unknown }));
+const state = vi.hoisted(() => ({ fields: undefined as unknown, where: undefined as unknown }));
 
 vi.mock('@server/db', () => ({
   db: {
-    select: () => ({
-      from: () => ({
-        where: async (condition: unknown) => {
-          state.where = condition;
-          return [{ total: 0.5 }];
-        },
-      }),
-    }),
+    select: (fields: unknown) => {
+      state.fields = fields;
+      return {
+        from: () => ({
+          where: async (condition: unknown) => {
+            state.where = condition;
+            return [{ total: 0.5 }];
+          },
+        }),
+      };
+    },
   },
 }));
 
@@ -26,9 +29,11 @@ describe('modelCallRepository.sumCostUsd', () => {
       new Date('2026-12-01T00:00:00Z'),
     );
 
-    const { sql, params } = new PgDialect().sqlToQuery(state.where as never);
+    const dialect = new PgDialect();
+    const selected = dialect.sqlToQuery((state.fields as { total: never }).total).sql;
+    const { sql: where } = dialect.sqlToQuery(state.where as never);
     expect(total).toBe(0.5);
-    expect(sql).toContain('"own_key" = $');
-    expect(params).toContain(false);
+    expect(selected).toContain('filter (where not "model_calls"."own_key")');
+    expect(where).toContain('"model_calls"."user_id" = $');
   });
 });

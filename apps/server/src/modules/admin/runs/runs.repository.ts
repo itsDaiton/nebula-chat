@@ -3,6 +3,7 @@ import { modelCalls, runs, sessions, steps, users } from '@nebula-chat/db';
 import type { RunStatus } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { RunFilters } from '@server/modules/admin/runs/runs.types';
+import { operatorSpend } from '@server/modules/modelCall/modelCall.spend';
 import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
 import { inTimeRange } from '@server/utils/query/time';
 
@@ -17,11 +18,7 @@ const runRows = (name: string, sortBy: RunFilters['sortBy']) => {
   const costs = db
     .select({
       runId: modelCalls.runId,
-      costUsd: sql<
-        number | null
-      >`(sum(${modelCalls.costUsd}) filter (where not ${modelCalls.ownKey}))::float8`.as(
-        'calls_cost',
-      ),
+      costUsd: operatorSpend().as('calls_cost'),
     })
     .from(modelCalls)
     .where(isNotNull(modelCalls.runId))

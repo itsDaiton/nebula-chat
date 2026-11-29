@@ -1,12 +1,15 @@
 import { sql } from 'drizzle-orm';
 import { db } from '@server/db';
 import type { DayCount, OverviewCounts } from '@server/modules/admin/overview/overview.types';
+import { operatorSpend } from '@server/modules/modelCall/modelCall.spend';
 import { inDays } from '@server/utils/utcDays';
 
 const countsByDay = async (query: ReturnType<typeof sql>): Promise<DayCount[]> => {
   const { rows } = await db.execute<DayCount>(query);
   return rows;
 };
+
+const modelCallRaw = { costUsd: sql.raw('cost_usd'), ownKey: sql.raw('own_key') };
 
 export const adminOverviewRepository = {
   async overviewCounts(from: string, to: string): Promise<OverviewCounts> {
@@ -49,7 +52,7 @@ export const adminOverviewRepository = {
           group by 1`),
         // `count` carries estimated USD here, summed from the Model call ledger.
         countsByDay(sql`
-          select to_char(created_at, 'YYYY-MM-DD') as day, (sum(cost_usd) filter (where not own_key))::float8 as count
+          select to_char(created_at, 'YYYY-MM-DD') as day, ${operatorSpend(modelCallRaw)} as count
           from model_calls
           where ${inDays(sql.raw('created_at'), from, to)}
           group by 1`),
