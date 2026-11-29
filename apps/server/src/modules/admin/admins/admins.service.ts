@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError, ValidationError } from '@nebula-chat/errors';
 import { adminsRepository } from '@server/modules/admin/admins/admins.repository';
+import { adminBlock } from '@server/modules/admin/users/users.eligibility';
 import { auditService } from '@server/modules/audit/audit.service';
 
 type UserRow = NonNullable<Awaited<ReturnType<typeof adminsRepository.findUserByEmail>>>;
@@ -11,6 +12,12 @@ const toAdmin = ({ id, email, name, twoFactorEnabled, createdAt }: UserRow) => (
   twoFactorEnabled,
   createdAt,
 });
+
+const NOT_ELIGIBLE = {
+  guest: 'A Guest cannot be an Admin.',
+  unverified: 'Only a user with a verified email can be an Admin.',
+  banned: 'A banned user cannot be an Admin.',
+};
 
 const findUser = async (email: string) => {
   const user = await adminsRepository.findUserByEmail(email);
@@ -24,17 +31,12 @@ const findUser = async (email: string) => {
 export const adminsService = {
   async grant(email: string) {
     const user = await findUser(email);
-    if (user.isAnonymous) {
-      throw new ValidationError('A Guest cannot be an Admin.');
-    }
-    if (!user.emailVerified) {
-      throw new ValidationError('Only a user with a verified email can be an Admin.');
-    }
-    if (user.banned) {
-      throw new ValidationError('A banned user cannot be an Admin.');
-    }
-    if (user.role === 'admin') {
+    const block = adminBlock(user);
+    if (block === 'alreadyAdmin') {
       throw new ConflictError('This user is already an Admin.');
+    }
+    if (block) {
+      throw new ValidationError(NOT_ELIGIBLE[block]);
     }
     await adminsRepository.setRole(user.id, 'admin');
     await auditService.append({

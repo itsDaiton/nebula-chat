@@ -27,3 +27,6 @@ This rule says where a file goes once a module grows.
   routes file. Editing another feature's files to add yours means the split is wrong.
 - **A per-User hourly cap comes from `utils/perUserLimit.hook.ts`.** A route declares `perUserLimit({ key, limit, action, subject })`
   in its routes file and lists it in `onRequest` after its gate; a module never writes its own Redis counter hook.
+- **A User's ban, status and Admin eligibility come from `admin/users`** (`isBannedNow` and `statusFilters` in
+  `users.status.ts`, `adminBlock` in `users.eligibility.ts`). Never test `user.banned` alone: a ban with a past
+  `banExpires` is over. Callers map the result to their own error and wording.

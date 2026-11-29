@@ -12,6 +12,7 @@ const userColumns = {
   emailVerified: users.emailVerified,
   isAnonymous: users.isAnonymous,
   banned: users.banned,
+  banExpires: users.banExpires,
   role: users.role,
   twoFactorEnabled: users.twoFactorEnabled,
   createdAt: users.createdAt,

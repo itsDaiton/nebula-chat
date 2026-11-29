@@ -36,6 +36,7 @@ const aUser = (overrides: Record<string, unknown> = {}) => ({
   emailVerified: true,
   isAnonymous: false,
   banned: false,
+  banExpires: null,
   role: 'user',
   twoFactorEnabled: false,
   createdAt: CREATED_AT,
@@ -130,6 +131,17 @@ describe('POST /api/internal/admins', () => {
     expect(res.json()).toMatchObject({ success: false, error: 'Validation' });
     expect(repo.setRole).not.toHaveBeenCalled();
     expect(audit.insert).not.toHaveBeenCalled();
+  });
+
+  it('grants Admin to a user whose ban has expired', async () => {
+    repo.findUserByEmail.mockResolvedValue(
+      aUser({ banned: true, banExpires: new Date('2020-01-01T00:00:00.000Z') }),
+    );
+
+    const res = await grant({ email: 'ada@example.com' });
+
+    expect(res.statusCode).toBe(201);
+    expect(repo.setRole).toHaveBeenCalledExactlyOnceWith(USER_ID, 'admin');
   });
 
   it('answers Conflict for someone already an Admin, and audits nothing', async () => {
