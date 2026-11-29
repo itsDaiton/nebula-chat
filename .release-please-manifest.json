@@ -1,7 +1,7 @@
 {
-  ".": "9.0.2",
-  "apps/client": "5.0.1",
-  "apps/server": "5.0.2",
+  ".": "9.0.3",
+  "apps/client": "5.0.2",
+  "apps/server": "5.0.3",
   "libs/db": "1.15.0",
   "openapi": "5.0.1",
   "libs/otel": "2.15.2",

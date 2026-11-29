@@ -1,5 +1,15 @@
 # Changelog
 
+## [9.0.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.2...nebula-chat-v9.0.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 count days in UTC in the ban picker and share day keys ([#1038](https://github.com/itsDaiton/nebula-chat/issues/1038)) ([c20ed18](https://github.com/itsDaiton/nebula-chat/commit/c20ed18e0b5d7c558b7ea0cc7122b5ef780b9936))
+* **client:** NEB-1009 tick relative times and derive log level waits ([#1036](https://github.com/itsDaiton/nebula-chat/issues/1036)) ([c45ed79](https://github.com/itsDaiton/nebula-chat/commit/c45ed792a870c61502a3c0bb3242c89986b49c9f))
+* **server:** NEB-1008 env helpers in src/env, one placeholder list ([#1037](https://github.com/itsDaiton/nebula-chat/issues/1037)) ([ae7f9c4](https://github.com/itsDaiton/nebula-chat/commit/ae7f9c4838df843c7352b5dd80da40b8f377b133))
+* **server:** NEB-1008 one Admin eligibility check, expired bans lift ([#1034](https://github.com/itsDaiton/nebula-chat/issues/1034)) ([c910d4a](https://github.com/itsDaiton/nebula-chat/commit/c910d4a3f19194112fd7069656b7a38c5f3286da))
+
 ## [9.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.1...nebula-chat-v9.0.2) (2026-11-29)
 
 
