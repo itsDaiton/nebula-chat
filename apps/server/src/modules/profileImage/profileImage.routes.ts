@@ -6,7 +6,6 @@ import {
   profileImageService,
   uploadsOffError,
 } from '@server/modules/profileImage/profileImage.service';
-import { limitProfileImageUploads } from '@server/modules/profileImage/profileImage.uploadLimit.hook';
 import {
   MAX_PROFILE_IMAGE_BYTES,
   PROFILE_IMAGE_CONTENT_TYPES,
@@ -15,6 +14,15 @@ import {
   profileImageSettingsSchema,
 } from '@server/modules/profileImage/profileImage.validation';
 import { jsonResponse } from '@server/utils/jsonResponse';
+import { perUserLimit } from '@server/utils/perUserLimit.hook';
+
+// Each upload costs image processing and a stored file.
+const limitProfileImageUploads = perUserLimit({
+  key: 'profile-image-uploads',
+  limit: 10,
+  action: 'upload',
+  subject: 'Profile images',
+});
 
 // onRequest, so a Guest or a server without storage is turned away before the body is read.
 const requireUploadsEnabled: onRequestHookHandler = (_req, _reply, done) => {

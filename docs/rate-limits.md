@@ -33,9 +33,9 @@ A limited call answers `429` with the standard error envelope (`TooManyRequests`
 
 Counted in Redis (`authStore`), so the limit holds across instances.
 
-| Route                         | Limit                | Bucket                 | Defined in                                 |
-| ----------------------------- | -------------------- | ---------------------- | ------------------------------------------ |
-| `PUT /api/own-keys/:provider` | 10 per hour per User | one per User, all keys | `modules/ownKey/ownKey.writeLimit.hook.ts` |
+| Route                         | Limit                | Bucket                 | Defined in                                                       |
+| ----------------------------- | -------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `PUT /api/own-keys/:provider` | 10 per hour per User | one per User, all keys | `modules/ownKey/ownKey.routes.ts` (`utils/perUserLimit.hook.ts`) |
 
 A save is also the validation request (it enqueues the worker's check), so this one limit stops the endpoint probing keys.
 
@@ -59,11 +59,11 @@ A limited call answers `429` with better-auth's own body and `X-Retry-After`, no
 
 ## Per-user caps (not per IP)
 
-| Cap                     | Limit                                                               | Counted in                        | Defined in                                              |
-| ----------------------- | ------------------------------------------------------------------- | --------------------------------- | ------------------------------------------------------- |
-| Profile image uploads   | 10 per hour per User, then `429`                                    | Redis (`profile-image-uploads:*`) | `modules/profileImage/profileImage.uploadLimit.hook.ts` |
-| Guest message allowance | `GUEST_MESSAGE_ALLOWANCE`, default 10 Messages in total, then `403` | database count of Messages        | [docs/auth.md](./auth.md#reading-the-allowance)         |
-| Spend allowance         | `SPEND_ALLOWANCE_USD`, default 1 USD/month, not Admins, then `403`  | the Model call ledger             | [docs/auth.md](./auth.md)                               |
+| Cap                     | Limit                                                               | Counted in                        | Defined in                                                                   |
+| ----------------------- | ------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| Profile image uploads   | 10 per hour per User, then `429`                                    | Redis (`profile-image-uploads:*`) | `modules/profileImage/profileImage.routes.ts` (`utils/perUserLimit.hook.ts`) |
+| Guest message allowance | `GUEST_MESSAGE_ALLOWANCE`, default 10 Messages in total, then `403` | database count of Messages        | [docs/auth.md](./auth.md#reading-the-allowance)                              |
+| Spend allowance         | `SPEND_ALLOWANCE_USD`, default 1 USD/month, not Admins, then `403`  | the Model call ledger             | [docs/auth.md](./auth.md)                                                    |
 
 The allowances are application quotas, not rate limits: they do not reset on a window and answer `403`.
 The Guest allowance is why `/sign-in/anonymous` is limited: a fresh Guest is a fresh allowance.
