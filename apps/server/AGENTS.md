@@ -39,7 +39,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 
 ## Directory Layout
 
-`src/` is `app.ts` (the `buildApp()` factory), `server.ts` (entry: `listen` plus signal handling), `env.ts`
+`src/` is `app.ts` (the `buildApp()` factory), `plugins.ts` (plugin registration order), `server.ts` (entry: `listen` plus signal handling), `env.ts`
 (the only `process.env` reader), singletons (`db.ts`, `redis.ts`, `queue.ts`, `auth.ts`, `logger.ts`) and:
 
 - `modules/<name>/` — one 6-layer module each (below): `chat`, `stream`, `session`, `message`,
@@ -88,7 +88,7 @@ New modules must be mounted in `buildApp()` in `src/app.ts` via `app.register(pl
 The one exception is `chat`, mounted at `/api`: sending lives under the Session it goes to
 (`/api/sessions/:sessionId/messages`, ADR-0014). No separate OpenAPI registry step — the `schema:` block on each route is the single source of truth for both validation and documentation.
 
-**`app.ts` is wiring only.** It registers plugins and route modules in order, so nothing new grows it: option objects, key generators, limit constants and groups of scoped routes go in a plugin under `plugins/` (or a helper under `utils/`) that `app.ts` imports and registers. A new route module is the one line it gains.
+**`app.ts` is wiring only.** It calls `registerPlugins` (`src/plugins.ts`, the plugin order) and registers route modules, so nothing new grows it: option objects, key generators, limit constants and groups of scoped routes go in a plugin under `plugins/` (or a helper under `utils/`) that `app.ts` imports and registers. A new route module is the one line it gains.
 
 ---
 

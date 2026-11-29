@@ -1,10 +1,7 @@
-import cors from '@fastify/cors';
-import sensible from '@fastify/sensible';
 import Fastify from 'fastify';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 import type { Logger } from '@nebula-chat/otel';
 import { serializerCompiler, validatorCompiler } from 'fastify-zod-openapi';
-import { corsOptions } from '@server/config/cors.config';
 import { errorHandler } from '@server/errors/error.handler';
 import { logger } from '@server/logger';
 import healthRoutes from '@server/modules/health/health.routes';
@@ -16,16 +13,8 @@ import messageRoutes from '@server/modules/message/message.routes';
 import modelRoutes from '@server/modules/models/models.routes';
 import ownKeyRoutes from '@server/modules/ownKey/ownKey.routes';
 import profileImageRoutes from '@server/modules/profileImage/profileImage.routes';
-import authGate from '@server/plugins/authGate.plugin';
-import dbPlugin from '@server/plugins/db.plugin';
-import openapiPlugin from '@server/plugins/openapi.plugin';
 import privilegedRoutes from '@server/plugins/privilegedRoutes.plugin';
-import originCheck from '@server/plugins/originCheck.plugin';
-import rateLimitPlugin from '@server/plugins/rateLimit.plugin';
-import redisPlugin from '@server/plugins/redis.plugin';
-import securityHeaders from '@server/plugins/securityHeaders.plugin';
-import underPressurePlugin from '@server/plugins/underPressure.plugin';
-import requestLogging from '@server/plugins/requestLogging.plugin';
+import { registerPlugins } from '@server/plugins';
 import { logController } from '@server/utils/logController';
 import { resolveTrustProxy } from '@server/utils/trustProxy';
 
@@ -54,20 +43,7 @@ export const buildApp = async (options?: BuildAppOptions): Promise<FastifyInstan
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  // First, so its root-level hooks wrap every route registered after it.
-  await app.register(requestLogging);
-
-  await app.register(dbPlugin);
-  await app.register(redisPlugin);
-  await app.register(authGate);
-  await app.register(sensible);
-  await app.register(cors, corsOptions);
-  await app.register(securityHeaders);
-  await app.register(originCheck);
-  await app.register(rateLimitPlugin);
-
-  await app.register(openapiPlugin);
-  await app.register(underPressurePlugin);
+  await registerPlugins(app);
 
   app.setErrorHandler(errorHandler);
 
