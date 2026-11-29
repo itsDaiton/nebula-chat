@@ -43,7 +43,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 (the only `process.env` reader), singletons (`db.ts`, `redis.ts`, `queue.ts`, `auth.ts`, `logger.ts`) and:
 
 - `modules/<name>/` — one 6-layer module each (below): `chat`, `stream`, `session`, `message`,
-  `models`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes), `admin` (one feature folder per admin surface, each its own 6-layer module,
+  `models`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation, controller and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 6-layer module,
   composed by `admin.routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/`
   (`/api/admin/users`: list, read, a User's Sessions), `moderation/` (restore, grant or revoke Admin, ban and unban,
   under the same prefix), `sessions/` (`/api/admin/sessions` and the audited `/api/admin/sessions/:id`), `runs/`
