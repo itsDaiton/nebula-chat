@@ -1,5 +1,6 @@
 import { createPublicKey } from 'node:crypto';
 import { z } from 'zod';
+import { allOrNone } from '@server/env/allOrNone';
 
 // Matches the worker's OAEP-SHA256 encryption: a smaller key would cut the longest key a User can store.
 const REQUIRED_MODULUS_BITS = 4096;
@@ -30,15 +31,8 @@ export const ownKeyPublicKeySchema = z.preprocess(
     .optional(),
 );
 
-type OwnKeyEnv = { OWN_KEY_PUBLIC_KEY?: string | undefined; OWN_KEY_VERSION?: number | undefined };
-
 /** Fails boot when only one of the public key and its version is set. */
-export const checkOwnKeyPair = (ctx: z.core.ParsePayload<OwnKeyEnv>) => {
-  if ((ctx.value.OWN_KEY_PUBLIC_KEY === undefined) !== (ctx.value.OWN_KEY_VERSION === undefined)) {
-    ctx.issues.push({
-      code: 'custom',
-      message: 'Set both OWN_KEY_PUBLIC_KEY and OWN_KEY_VERSION, or neither',
-      input: ctx.value,
-    });
-  }
-};
+export const checkOwnKeyPair = allOrNone(
+  ['OWN_KEY_PUBLIC_KEY', 'OWN_KEY_VERSION'],
+  'Set both OWN_KEY_PUBLIC_KEY and OWN_KEY_VERSION, or neither',
+);

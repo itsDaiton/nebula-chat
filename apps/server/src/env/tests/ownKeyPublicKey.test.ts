@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { checkOwnKeyPair, ownKeyPublicKeySchema } from '@server/utils/ownKeyPublicKey';
+import { checkOwnKeyPair, ownKeyPublicKeySchema } from '@server/env/ownKeyPublicKey';
 
 const pem = (modulusLength: number) =>
   generateKeyPairSync('rsa', {

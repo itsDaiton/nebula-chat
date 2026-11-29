@@ -1,6 +1,7 @@
 ---
 paths:
   - 'apps/server/src/env.ts'
+  - 'apps/server/src/env/**'
   - 'apps/server/src/test/setup.ts'
   - 'apps/server/.env*'
   - 'apps/server/nodemon.json'
@@ -51,7 +52,14 @@ be wrapped the same way. See [ADR-0019](../../docs/adr/0019-dotenvx-loads-env-fi
 | `SUPABASE_SECRET_KEY`              | Supabase secret key; server-only, writes the Profile image bucket                                                                                                      |
 | `PROFILE_IMAGE_BUCKET`             | Public bucket for Profile images: `profile-images-dev` locally, `profile-images` in production                                                                         |
 
-> **`env.ts` rule:** All env vars are Zod-validated in `src/env.ts` and fail loudly at startup before any listener is bound. Never read `process.env.*` directly anywhere in the backend — always import from `@server/env`. The only code that touches `process.env` is what runs before `env.ts` parses it: `src/test/setup.ts` and `src/scripts/generate-openapi.ts`, which fill placeholders with `??=`.
+> **Helpers live in `src/env/`.** An optional setting is `blankAsUnset(schema)`: `.env.example` ships them empty,
+> and empty means unset. A group that is all or nothing (the OAuth pairs, the Own-key pair, the Supabase trio) is
+> one `allOrNone(keys, message)` check. Never write a new `z.preprocess` for blank or a hand-rolled pair check.
+> A variable the schema requires gets its placeholder in `env/placeholders.ts`, the one list `test/setup.ts` and
+> `generate:openapi` both fill.
+>
+> **`env.ts` rule:** All env vars are Zod-validated in `src/env.ts` and fail loudly at startup before any listener is bound. Never read `process.env.*` directly anywhere in the backend — always import from `@server/env`.
+> The only code that touches `process.env` is what runs before `env.ts` parses it: `env/placeholders.ts`, which `src/test/setup.ts` and `src/scripts/generate-openapi.ts` call to fill placeholders with `??=`.
 >
 > **One exception:** `@nebula-chat/otel` reads the `OTEL_*` variables (`OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, `OTEL_LOG_LEVEL`) from `process.env` itself — a published lib can't depend on one consumer's env schema.
 > They are still declared in `src/env.ts`. See [ADR-0007](../../docs/adr/0007-otel-lib-and-fastify-native-logger.md) for why, and [docs/logging.md](../../docs/logging.md) for how logging works.

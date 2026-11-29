@@ -6,7 +6,7 @@ import { logger } from '@server/logger';
 import { deleteProfileImageOfDeletedUser } from '@server/modules/profileImage/profileImage.fileDeletion';
 import { profileImageStore } from '@server/profileImageStore';
 import { redis } from '@server/redis';
-import { socialProvidersFromEnv } from '@server/utils/socialProviders';
+import { socialProvidersFromEnv } from '@server/env/socialProviders';
 
 /**
  * The server's single better-auth instance: the lib owns the config, the server injects its env, DB, Redis `authStore`, email sender and cleanup callbacks.

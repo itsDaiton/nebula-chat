@@ -1,13 +1,14 @@
 import { z } from 'zod';
 import { telemetryEnvShape } from '@nebula-chat/otel';
-import { operatorTokenSchema } from '@server/utils/operatorToken';
-import { checkOwnKeyPair, ownKeyPublicKeySchema } from '@server/utils/ownKeyPublicKey';
+import { blankAsUnset } from '@server/env/blankAsUnset';
+import { operatorTokenSchema } from '@server/env/operatorToken';
+import { checkOwnKeyPair, ownKeyPublicKeySchema } from '@server/env/ownKeyPublicKey';
 import {
   checkProfileImageStorage,
   storageSettingSchema,
   supabaseUrlSchema,
-} from '@server/utils/profileImageStorage';
-import { checkSocialProviderPairs, oauthCredentialSchema } from '@server/utils/socialProviders';
+} from '@server/env/profileImageStorage';
+import { checkSocialProviderPairs, oauthCredentialSchema } from '@server/env/socialProviders';
 
 // CORS and better-auth match the browser's `Origin` header exactly, so keep only scheme://host:port.
 const originSchema = z.url({ protocol: /^https?$/ }).transform((url) => new URL(url).origin);
@@ -21,8 +22,6 @@ const emailFromSchema = z
   });
 
 const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]']);
-
-const unsetWhenEmpty = (raw: unknown) => (raw === '' ? undefined : raw);
 
 export const envSchema = z
   .object({
@@ -48,7 +47,7 @@ export const envSchema = z
     // Mean event loop delay over which requests are shed with a 503; tune it from the delay the shed line logs.
     MAX_EVENT_LOOP_DELAY_MS: z.coerce.number().int().positive().default(1_000),
     CLIENT_URL: originSchema.default('http://localhost:5173'),
-    SERVER_URL: z.preprocess((raw) => (raw === '' ? undefined : raw), originSchema.optional()),
+    SERVER_URL: blankAsUnset(originSchema),
     TRUST_PROXY: z.string().optional(),
     BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),
     BETTER_AUTH_URL: z.url(),
@@ -61,15 +60,12 @@ export const envSchema = z
       .min(0, 'GUEST_MESSAGE_ALLOWANCE must not be negative')
       .default(10),
     // Swagger UI, /openapi.json and better-auth's reference page; unset = on outside production.
-    API_DOCS_ENABLED: z.preprocess(unsetWhenEmpty, z.stringbool().optional()),
+    API_DOCS_ENABLED: blankAsUnset(z.stringbool()),
     // USD of Operator-key spend a verified Registered user may incur per UTC month.
     SPEND_ALLOWANCE_USD: z.coerce.number().nonnegative().default(1),
     // The worker public key a User's Own key is encrypted to, and its version; both or neither, neither turns Own keys off (ADR-0037).
     OWN_KEY_PUBLIC_KEY: ownKeyPublicKeySchema,
-    OWN_KEY_VERSION: z.preprocess(
-      (raw) => (raw === '' ? undefined : raw),
-      z.coerce.number().int().positive().optional(),
-    ),
+    OWN_KEY_VERSION: blankAsUnset(z.coerce.number().int().positive()),
     // Social sign-in OAuth apps; each provider is offered only when both its values are set.
     GOOGLE_CLIENT_ID: oauthCredentialSchema,
     GOOGLE_CLIENT_SECRET: oauthCredentialSchema,

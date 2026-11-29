@@ -1,14 +1,10 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fillEnvPlaceholders } from '@server/env/placeholders';
 
-// env.ts parses process.env on import, so these must be set before @server/app loads.
+// env.ts parses process.env on import, so the placeholders must be set before @server/app loads.
 // No connection is opened (pg, Redis and the job queue are lazy), so placeholders suffice; a real var wins.
-process.env['DATABASE_URL'] ??= 'postgresql://localhost:5432/openapi';
-process.env['REDIS_URL'] ??= 'redis://localhost:6379';
-process.env['BETTER_AUTH_SECRET'] ??= 'openapi-placeholder-secret-never-used-for-signing';
-process.env['BETTER_AUTH_URL'] ??= 'http://localhost:3000';
-process.env['RESEND_API_KEY'] ??= 'openapi-placeholder-resend-key';
-process.env['EMAIL_FROM'] ??= 'openapi@example.com';
+fillEnvPlaceholders();
 
 const main = async (): Promise<void> => {
   const { buildApp } = await import('@server/app.js');
