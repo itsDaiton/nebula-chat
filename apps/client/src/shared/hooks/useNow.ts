@@ -3,7 +3,10 @@ import { useSyncExternalStore } from 'react';
 const DEFAULT_TICK_MS = 30_000;
 
 // One stable subscribe/snapshot pair per tick length, so React never resubscribes between renders.
-const clocks = new Map<number, { subscribe: (onTick: () => void) => () => void; read: () => number }>();
+const clocks = new Map<
+  number,
+  { subscribe: (onTick: () => void) => () => void; read: () => number }
+>();
 
 const clockFor = (tickMs: number) => {
   const known = clocks.get(tickMs);
