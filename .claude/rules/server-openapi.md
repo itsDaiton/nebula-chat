@@ -2,6 +2,7 @@
 paths:
   - 'apps/server/src/scripts/**'
   - 'apps/server/src/**/*.routes.ts'
+  - 'apps/server/src/plugins/accessLevel.ts'
   - 'apps/client/orval.config.ts'
   - 'openapi/**'
 ---
@@ -15,9 +16,11 @@ OpenAPI documentation is generated dynamically by `@fastify/swagger` in dynamic 
 route is the single source of truth:
 
 - `body`, `params`, `querystring` — Zod schemas for request validation and request docs
-- `response` — a `jsonResponse(description, schema)` per status code, for response serialization and response docs.
+- `response` — a `jsonResponse(description, schema)` per status code the route itself answers (200, 400, 404, 429,
+  a route-specific 403), for response serialization and response docs. The 401/403/500 its Access level implies
+  come from `plugins/accessLevel.ts`, not from the route ([server-access](./server-access.md)).
   Never share one response object between routes: the generator emits `schema: {}` for an object it has already
-  seen, so build shared responses from a function (`adminErrors()`)
+  seen, so build a shared response from a function, as `accessErrors` does
 - `description`, `summary`, `tags`, `operationId` — OpenAPI metadata, inline on the route
 
 The generated spec is served at `/openapi.json`; Swagger UI at `/docs`. Both, and better-auth's `/api/auth/reference`, answer 404 unless `API_DOCS_ENABLED` is on (default: not in production); `@fastify/swagger` stays registered, so `generate:openapi` gives the same file either way.
