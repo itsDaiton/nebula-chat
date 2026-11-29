@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.2...nebula-chat-server-v5.0.3) (2026-11-29)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 env helpers in src/env, one placeholder list ([#1037](https://github.com/itsDaiton/nebula-chat/issues/1037)) ([ae7f9c4](https://github.com/itsDaiton/nebula-chat/commit/ae7f9c4838df843c7352b5dd80da40b8f377b133))
+* **server:** NEB-1008 one Admin eligibility check, expired bans lift ([#1034](https://github.com/itsDaiton/nebula-chat/issues/1034)) ([c910d4a](https://github.com/itsDaiton/nebula-chat/commit/c910d4a3f19194112fd7069656b7a38c5f3286da))
+
 ## [5.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.1...nebula-chat-server-v5.0.2) (2026-11-29)
 
 

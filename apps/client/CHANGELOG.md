@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.1...nebula-chat-client-v5.0.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 count days in UTC in the ban picker and share day keys ([#1038](https://github.com/itsDaiton/nebula-chat/issues/1038)) ([c20ed18](https://github.com/itsDaiton/nebula-chat/commit/c20ed18e0b5d7c558b7ea0cc7122b5ef780b9936))
+* **client:** NEB-1009 tick relative times and derive log level waits ([#1036](https://github.com/itsDaiton/nebula-chat/issues/1036)) ([c45ed79](https://github.com/itsDaiton/nebula-chat/commit/c45ed792a870c61502a3c0bb3242c89986b49c9f))
+
 ## [5.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.0...nebula-chat-client-v5.0.1) (2026-11-29)
 
 
