@@ -4,33 +4,20 @@ import type {
   UsageAgentDetailQuery,
   UsageAudience,
   UsageDetailQuery,
-  UsageRange,
   UsageRow,
   UsageRunSeriesQuery,
   UsageSeriesQuery,
   UsageTotals,
   UsageTotalsQuery,
 } from '@server/modules/admin/usage/usage.types';
+import { ratio, sum } from '@server/utils/stats';
+import { daysOf, zeroFill } from '@server/utils/utcDays';
 
-const DAY_MS = 86_400_000;
 const TOP_MODELS = 8;
-
-const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
 const first = (days: string[]) => days[0] ?? '';
 
 const last = (days: string[]) => days.at(-1) ?? '';
-
-const ratio = (part: number, whole: number) => (whole === 0 ? null : part / whole);
-
-// The `length` UTC days ending `offset` days before today, oldest first.
-const daysOf = (range: UsageRange, now: Date, offset = 0) => {
-  const length = Number.parseInt(range, 10);
-  const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
-  return Array.from({ length }, (_, i) => dayOf(today - (offset + length - 1 - i) * DAY_MS));
-};
 
 const seriesRows = (
   metric: UsageSeriesQuery['metric'],
@@ -51,9 +38,7 @@ const valuesOf = (rows: UsageRow[], days: string[]) => {
     perDay.set(day, (perDay.get(day) ?? 0) + value);
     byKey.set(key, perDay);
   }
-  return new Map(
-    [...byKey].map(([key, perDay]) => [key, days.map((day) => perDay.get(day) ?? 0)] as const),
-  );
+  return new Map([...byKey].map(([key, perDay]) => [key, zeroFill(perDay, days)] as const));
 };
 
 export const usageService = {

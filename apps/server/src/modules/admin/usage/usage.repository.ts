@@ -8,10 +8,7 @@ import type {
   UsageRow,
   UsageTotals,
 } from '@server/modules/admin/usage/usage.types';
-
-// Days are UTC `YYYY-MM-DD`, both ends inclusive; the timestamp columns hold UTC.
-const between = (column: ReturnType<typeof sql.raw>, from: string, to: string) =>
-  sql`${column} >= ${from}::timestamp and ${column} < (${to}::date + 1)::timestamp`;
+import { inDays } from '@server/utils/utcDays';
 
 const audienceFilter = (audience: UsageAudience) => {
   if (audience === 'guests') return sql`u.id is not null and coalesce(u.is_anonymous, false)`;
@@ -66,7 +63,7 @@ const dayStatsWhere = async (
       avg(mc.duration_ms)::float8 as "avgDurationMs"
     from model_calls mc
     left join users u on u.id = mc.user_id
-    where ${condition} and ${between(sql.raw('mc.created_at'), day, day)}
+    where ${condition} and ${inDays(sql.raw('mc.created_at'), day, day)}
       and ${audienceFilter(audience)}`);
   return rows[0] ?? emptyDayStats;
 };
@@ -82,7 +79,7 @@ export const usageRepository = {
       join sessions s on s.id = m.session_id
       join users u on u.id = s.user_id
       left join runs r on r.message_id = m.id
-      where m.role = 'user' and ${between(sql.raw('m.created_at'), from, to)}
+      where m.role = 'user' and ${inDays(sql.raw('m.created_at'), from, to)}
         and ${audienceFilter(audience)}
         and ${modelFilter(sql.raw("case when r.id is not null then 'run' else s.model end"), models)}
       group by 1, 2`);
@@ -98,7 +95,7 @@ export const usageRepository = {
       select to_char(mc.created_at, 'YYYY-MM-DD') as day, mc.model as key, ${callMetric[metric]} as value
       from model_calls mc
       left join users u on u.id = mc.user_id
-      where ${between(sql.raw('mc.created_at'), from, to)}
+      where ${inDays(sql.raw('mc.created_at'), from, to)}
         and ${audienceFilter(audience)} and ${modelFilter(sql.raw('mc.model'), models)}
       group by 1, 2`);
   },
@@ -108,7 +105,7 @@ export const usageRepository = {
       select to_char(r.created_at, 'YYYY-MM-DD') as day, r.status as key, count(*)::float8 as value
       from runs r
       join users u on u.id = r.user_id
-      where ${between(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}
+      where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}
       group by 1, 2`);
   },
   async agentCallsByDay(from: string, to: string, audience: UsageAudience) {
@@ -117,7 +114,7 @@ export const usageRepository = {
         coalesce(${callMetric.spend}, 0) as spend, ${callMetric.tokens} as tokens
       from model_calls mc
       left join users u on u.id = mc.user_id
-      where ${stepFilter} and ${between(sql.raw('mc.created_at'), from, to)}
+      where ${stepFilter} and ${inDays(sql.raw('mc.created_at'), from, to)}
         and ${audienceFilter(audience)}
       group by 1, 2`);
     return rows;
@@ -129,7 +126,7 @@ export const usageRepository = {
       from model_calls mc
       left join users u on u.id = mc.user_id
       where ${stepFilter} and coalesce(mc.agent, 'unknown') = ${agent}
-        and ${between(sql.raw('mc.created_at'), from, to)} and ${audienceFilter(audience)}
+        and ${inDays(sql.raw('mc.created_at'), from, to)} and ${audienceFilter(audience)}
       group by 1, 2`);
   },
   agentDayStats(agent: string, day: string, audience: UsageAudience) {
@@ -149,34 +146,34 @@ export const usageRepository = {
         from messages m
         join sessions s on s.id = m.session_id
         join users u on u.id = s.user_id
-        where m.role = 'user' and ${between(sql.raw('m.created_at'), from, to)}
+        where m.role = 'user' and ${inDays(sql.raw('m.created_at'), from, to)}
           and ${audienceFilter(audience)}`),
       db.execute<Pick<UsageTotals, 'tokens' | 'spend' | 'calls' | 'cacheReplays'>>(sql`
         select coalesce(${callMetric.tokens}, 0) as tokens, coalesce(${callMetric.spend}, 0) as spend,
           count(*)::float8 as calls, (count(*) filter (where mc.cached))::float8 as "cacheReplays"
         from model_calls mc
         left join users u on u.id = mc.user_id
-        where ${between(sql.raw('mc.created_at'), from, to)} and ${audienceFilter(audience)}`),
+        where ${inDays(sql.raw('mc.created_at'), from, to)} and ${audienceFilter(audience)}`),
       db.execute<Pick<UsageTotals, 'runs' | 'runDurationMs'>>(sql`
         select count(*)::float8 as runs,
           (avg(extract(epoch from (r.finished_at - r.started_at)) * 1000)
             filter (where r.finished_at is not null and r.started_at is not null))::float8 as "runDurationMs"
         from runs r
         join users u on u.id = r.user_id
-        where ${between(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
+        where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
       db.execute<Pick<UsageTotals, 'runSteps'>>(sql`
         select count(*)::float8 as "runSteps"
         from steps st
         join runs r on r.id = st.run_id
         join users u on u.id = r.user_id
-        where ${between(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
+        where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
       db.execute<Pick<UsageTotals, 'runCalls' | 'runTokens' | 'runSpend'>>(sql`
         select count(*)::float8 as "runCalls", coalesce(${callMetric.tokens}, 0) as "runTokens",
           coalesce(${callMetric.spend}, 0) as "runSpend"
         from model_calls mc
         join runs r on r.id = mc.run_id
         join users u on u.id = r.user_id
-        where ${between(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
+        where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
     ]);
     return {
       prompts: messageTotals.rows[0]?.prompts ?? 0,

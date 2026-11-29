@@ -1,26 +1,23 @@
 import { z } from 'zod';
+import { MAX_RANGE_DAYS, RANGES, rangeQuery } from '@server/utils/utcDays';
 
-const OVERVIEW_RANGES = ['7d', '14d', '30d', '90d'] as const;
-
-export const overviewQuerySchema = z.object({
-  range: z
-    .enum(OVERVIEW_RANGES)
-    .default('30d')
-    .describe('How many UTC days back, today included; the period before it is the comparison'),
-});
+export const overviewQuerySchema = z.object({ range: rangeQuery });
 
 const kpiSchema = z.object({
   total: z.number().describe('The value over the range'),
   previousTotal: z.number().describe('The same value over the period just before the range'),
-  series: z.array(z.number()).max(90).describe('One value per day of the range, oldest first'),
+  series: z
+    .array(z.number())
+    .max(MAX_RANGE_DAYS)
+    .describe('One value per day of the range, oldest first'),
 });
 
 export const overviewSchema = z
   .object({
-    range: z.enum(OVERVIEW_RANGES),
+    range: z.enum(RANGES),
     days: z
       .array(z.string())
-      .max(90)
+      .max(MAX_RANGE_DAYS)
       .describe('The UTC days of the range, oldest first, as `YYYY-MM-DD`'),
     kpis: z.object({
       dailyActiveUsers: kpiSchema.describe(
@@ -44,7 +41,10 @@ export const overviewSchema = z
             'Conversions over conversions plus Guests created in the range; `null` with neither',
           ),
         previousRate: z.number().nullable(),
-        series: z.array(z.number()).max(90).describe('Conversions per day, oldest first'),
+        series: z
+          .array(z.number())
+          .max(MAX_RANGE_DAYS)
+          .describe('Conversions per day, oldest first'),
       }),
     }),
   })

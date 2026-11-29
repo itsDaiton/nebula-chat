@@ -19,8 +19,6 @@ export type UsageAgentDetailQuery = z.infer<typeof usageAgentDetailQuerySchema>;
 
 export type UsageMetric = UsageSeriesQuery['metric'];
 
-export type UsageRange = UsageSeriesQuery['range'];
-
 export type UsageAudience = UsageSeriesQuery['audience'];
 
 export type UsageRow = { day: string; key: string; value: number };
