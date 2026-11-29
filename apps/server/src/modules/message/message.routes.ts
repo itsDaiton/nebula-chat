@@ -20,9 +20,7 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       response: {
         200: jsonResponse('Message retrieved successfully', messageResponseSchema),
         400: jsonResponse('Invalid message ID format', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse('Message not found or not owned by the caller', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: another user's message reads as 404, never 403 (no leak).
@@ -41,9 +39,7 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       response: {
         200: jsonResponse('List of messages owned by the caller', messagesArraySchema),
         400: jsonResponse('Invalid session ID format', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: only messages in the auth session's user's Sessions are listed,

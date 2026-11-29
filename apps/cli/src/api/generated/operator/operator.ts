@@ -219,7 +219,7 @@ export type grantAdminResponse409 = {
 };
 
 export type grantAdminResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -286,7 +286,7 @@ export type revokeAdminResponse400 = {
 };
 
 export type revokeAdminResponse404 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 404;
 };
 
@@ -296,7 +296,7 @@ export type revokeAdminResponse409 = {
 };
 
 export type revokeAdminResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 

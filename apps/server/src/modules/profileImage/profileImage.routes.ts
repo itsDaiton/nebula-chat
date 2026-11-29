@@ -38,8 +38,6 @@ const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done
       operationId: 'getProfileImageSettings',
       response: {
         200: jsonResponse('Profile image settings', profileImageSettingsSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'user' },
@@ -58,13 +56,11 @@ const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done
       response: {
         200: jsonResponse('Profile image stored', profileImageSchema),
         400: jsonResponse('The file is not a JPEG, PNG or WebP image', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         403: jsonResponse('A Guest cannot set a Profile image', errorEnvelopeSchema),
         404: jsonResponse('Profile image uploads are switched off', errorEnvelopeSchema),
         413: jsonResponse('The file is larger than 5 MB', errorEnvelopeSchema),
         415: jsonResponse('The body is not a JPEG, PNG or WebP', errorEnvelopeSchema),
         429: jsonResponse('Too many uploads this hour', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'registered' },
@@ -81,9 +77,7 @@ const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done
       operationId: 'removeProfileImage',
       response: {
         204: { description: 'Profile image removed' },
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         403: jsonResponse('A Guest cannot have a Profile image', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'registered' },

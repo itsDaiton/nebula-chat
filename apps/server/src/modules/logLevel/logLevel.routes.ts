@@ -13,7 +13,7 @@ const logLevelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) =>
   app.get('', {
     schema: {
       description:
-        "Report the root log level and every component's, with the expiry and operator of any runtime change, from every running instance of the service (the server unless `service` says the worker). Each instance answers for itself; one that does not answer within 2 seconds is left out, so `receivers` exceeds the number of reports. Requires the operator token, not a User session.",
+        "Report the root log level and every component's, with the expiry and operator of any runtime change, from every running instance of the service (the server unless `service` says the worker). Each instance answers for itself; one that does not answer within 2 seconds is left out, so `receivers` exceeds the number of reports.",
       summary: 'Get log levels',
       tags: ['Operator'],
       operationId: 'getLogLevels',
@@ -21,8 +21,6 @@ const logLevelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) =>
       response: {
         200: jsonResponse('The levels each instance applies', logLevelReportsResponseSchema),
         400: jsonResponse('Invalid query', errorEnvelopeSchema),
-        404: jsonResponse('Missing, wrong or unset operator token', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'operator' },
@@ -32,7 +30,7 @@ const logLevelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) =>
   app.post('', {
     schema: {
       description:
-        "Change the root log level, or one component's, on every running instance of the service (the server unless `service` says the worker). It reverts to the boot-time level after `ttlSeconds`. Requires the operator token, not a User session.",
+        "Change the root log level, or one component's, on every running instance of the service (the server unless `service` says the worker). It reverts to the boot-time level after `ttlSeconds`.",
       summary: 'Change log level',
       // orval.config.ts excludes this tag: the browser client gets no hook for it.
       tags: ['Operator'],
@@ -44,8 +42,6 @@ const logLevelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) =>
           logLevelChangeResponseSchema,
         ),
         400: jsonResponse('Invalid request body', errorEnvelopeSchema),
-        404: jsonResponse('Missing, wrong or unset operator token', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'operator' },

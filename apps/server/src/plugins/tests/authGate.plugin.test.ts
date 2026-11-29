@@ -4,19 +4,24 @@ import type {
   FastifyInstance,
   FastifyReply,
   FastifyRequest,
+  FastifySchema,
   onRequestAsyncHookHandler,
 } from 'fastify';
 import Fastify from 'fastify';
+import { serializerCompiler } from 'fastify-zod-openapi';
 import inject from 'light-my-request';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  errorEnvelopeSchema,
   ForbiddenError,
   INTERNAL_ERROR_ENVELOPE,
   NotFoundError,
   TwoFactorRequiredError,
   UnauthorizedError,
 } from '@nebula-chat/errors';
+import { errorHandler } from '@server/errors/error.handler';
 import { createTestApp } from '@server/test/app';
+import { jsonResponse } from '@server/utils/jsonResponse';
 import { captureLogger, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import {
   adminSession,
@@ -693,6 +698,9 @@ describe('Access level boot check', () => {
 
 describe('Access level gates', () => {
   const app = Fastify();
+  // The gate adds Zod error responses to a route's schema, which only this serializer can build.
+  app.setSerializerCompiler(serializerCompiler);
+  app.setErrorHandler(errorHandler);
   const bodyRoute = (access: 'user' | 'registered' | 'admin') =>
     app.post(
       `/${access}`,
@@ -795,5 +803,57 @@ describe('Access level gates', () => {
     await head.inject({ url: '/h', method: 'HEAD' });
 
     expect(mockedGetSession).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('documenting a route from its Access level', () => {
+  const ADMIN_SENTENCE = 'Requires an Admin whose auth session passed two-factor authentication.';
+
+  // The schemas the gate leaves on each route, read by a hook registered after it.
+  const schemasOf = async (schema: FastifySchema) => {
+    const app = Fastify();
+    app.setSerializerCompiler(serializerCompiler);
+    await app.register(authGate);
+    const seen: FastifySchema[] = [];
+    app.addHook('onRoute', (route) => {
+      if (route.url === '/doc' && route.schema) seen.push(route.schema);
+    });
+    app.get('/doc', { config: { access: 'admin' }, schema }, ok);
+    await app.ready();
+    await app.close();
+    return seen;
+  };
+
+  it("adds the level's error responses and closing sentence", async () => {
+    const [schema] = await schemasOf({ description: 'Does a thing.' });
+
+    expect(Object.keys(schema?.response as object)).toEqual(['401', '403', '500']);
+    expect(schema?.description).toBe(`Does a thing. ${ADMIN_SENTENCE}\n\nAccess: admin`);
+  });
+
+  it('keeps a response the route declares for a status', async () => {
+    const own = jsonResponse('Mine', errorEnvelopeSchema);
+
+    const [schema] = await schemasOf({ description: 'Does a thing.', response: { 401: own } });
+
+    expect((schema?.response as Record<string, unknown>)['401']).toBe(own);
+  });
+
+  it('documents the HEAD route Fastify derives from a GET once, not twice', async () => {
+    const schemas = await schemasOf({ description: 'Does a thing.' });
+
+    expect(schemas.length).toBeGreaterThan(1);
+    for (const schema of schemas) {
+      expect(schema.description?.split(ADMIN_SENTENCE)).toHaveLength(2);
+    }
+  });
+
+  it('builds a response object per route, so no two routes share one', async () => {
+    const [first] = await schemasOf({});
+    const [second] = await schemasOf({});
+
+    expect((first?.response as Record<string, unknown>)['500']).not.toBe(
+      (second?.response as Record<string, unknown>)['500'],
+    );
   });
 });

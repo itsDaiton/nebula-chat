@@ -5032,7 +5032,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/internal/admins/{email}:
     delete:
       operationId: revokeAdmin
@@ -5071,7 +5072,8 @@ paths:
           description: Missing, wrong or unset operator token, or no user has that email
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '409':
           description: The user is not an Admin
           content:
@@ -5082,7 +5084,8 @@ paths:
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/overview:
     get:
       operationId: getAdminOverview
@@ -5336,24 +5339,28 @@ paths:
           description: Invalid query
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '401':
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '500':
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/usage/runs/series:
     get:
       operationId: getRunUsageSeries
@@ -5414,24 +5421,28 @@ paths:
           description: Invalid query
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '401':
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '500':
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/usage/runs/detail:
     get:
       operationId: getRunUsageAgentDetail
@@ -5506,24 +5517,28 @@ paths:
           description: Invalid query
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '401':
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '500':
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/usage/totals:
     get:
       operationId: getModelUsageTotals
@@ -5582,24 +5597,28 @@ paths:
           description: Invalid query
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '401':
           description: Not signed in
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: >-
             An Admin short of two-factor (`TwoFactorRequired`); a signed-in
             non-Admin gets the unknown-route 404
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '500':
           description: Internal server error
           content:
             application/json:
-              schema: {}
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/users:
     get:
       operationId: listUsers

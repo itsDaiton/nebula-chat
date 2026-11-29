@@ -8,14 +8,13 @@ import {
   logLevelReportsResponseSchema,
   logLevelServiceQuerySchema,
 } from '@server/modules/logLevel/logLevel.validation';
-import { adminErrors } from '@server/modules/admin/shared/adminErrors';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const adminLogLevelsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {
     schema: {
       description:
-        "Report the root log level and every component's, with the expiry and setter of any temporary change, from every running instance of the service (the server unless `service` says the worker). An instance that does not answer within 2 seconds is left out, so `receivers` exceeds the number of reports. Requires an Admin whose auth session passed two-factor authentication.",
+        "Report the root log level and every component's, with the expiry and setter of any temporary change, from every running instance of the service (the server unless `service` says the worker). An instance that does not answer within 2 seconds is left out, so `receivers` exceeds the number of reports.",
       summary: 'Get log levels',
       tags: ['Admin'],
       operationId: 'getAdminLogLevels',
@@ -23,7 +22,6 @@ const adminLogLevelsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, do
       response: {
         200: jsonResponse('The levels each instance applies', logLevelReportsResponseSchema),
         400: jsonResponse('Invalid query', errorEnvelopeSchema),
-        ...adminErrors(),
       },
     },
     config: { access: 'admin' },
@@ -33,7 +31,7 @@ const adminLogLevelsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, do
   app.post('', {
     schema: {
       description:
-        "Change the root log level, or one component's, on every running instance of the service for `ttlSeconds`, or with `revert` return it to the boot-time level. The services log the change under the acting Admin's name, and it is recorded in the Audit log as `log_level.changed` before it is sent. Requires an Admin whose auth session passed two-factor authentication.",
+        "Change the root log level, or one component's, on every running instance of the service for `ttlSeconds`, or with `revert` return it to the boot-time level. The services log the change under the acting Admin's name, and it is recorded in the Audit log as `log_level.changed` before it is sent.",
       summary: 'Change log level',
       tags: ['Admin'],
       operationId: 'changeAdminLogLevel',
@@ -45,7 +43,6 @@ const adminLogLevelsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, do
         ),
         400: jsonResponse('Invalid request body', errorEnvelopeSchema),
         409: jsonResponse('A revert with no temporary change to revert', errorEnvelopeSchema),
-        ...adminErrors(),
       },
     },
     config: { access: 'admin' },

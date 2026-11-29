@@ -25,10 +25,8 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       response: {
         201: jsonResponse('Session created successfully', sessionResponseSchema),
         400: jsonResponse('Invalid request body', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         403: jsonResponse('A Guest asked for a Run Session', errorEnvelopeSchema),
         429: jsonResponse('Rate limit exceeded', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // A Session needs an owner (sessions.userId is NOT NULL), so an auth
@@ -48,8 +46,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       response: {
         200: jsonResponse('Matching sessions owned by the caller', sessionSearchResultsSchema),
         400: jsonResponse('Invalid search query', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: results are filtered to the auth session's user (ADR-0010 §2).
@@ -68,9 +64,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       response: {
         200: jsonResponse('Session archived', sessionResponseSchema),
         400: jsonResponse('Invalid session ID format', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: another user's session reads as 404, never 403 (no leak).
@@ -88,9 +82,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       response: {
         200: jsonResponse('Session restored', sessionResponseSchema),
         400: jsonResponse('Invalid session ID format', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: another user's session reads as 404, never 403 (no leak).
@@ -110,9 +102,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       response: {
         200: jsonResponse('Session renamed', sessionResponseSchema),
         400: jsonResponse('Invalid session ID or title', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: another user's session reads as 404, never 403 (no leak).
@@ -130,9 +120,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       response: {
         200: jsonResponse('Session retrieved successfully', sessionDetailResponseSchema),
         400: jsonResponse('Invalid session ID format', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: another user's session reads as 404, never 403 (no leak).
@@ -153,8 +141,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
           'Paginated list of sessions owned by the caller',
           paginatedSessionsResponseSchema,
         ),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: only the auth session's user's Sessions are listed (ADR-0010 §2).

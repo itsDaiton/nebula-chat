@@ -229,22 +229,22 @@ export type getModelUsageDetailResponse200 = {
 };
 
 export type getModelUsageDetailResponse400 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 400;
 };
 
 export type getModelUsageDetailResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type getModelUsageDetailResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
 export type getModelUsageDetailResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -301,22 +301,22 @@ export type getRunUsageSeriesResponse200 = {
 };
 
 export type getRunUsageSeriesResponse400 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 400;
 };
 
 export type getRunUsageSeriesResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type getRunUsageSeriesResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
 export type getRunUsageSeriesResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -373,22 +373,22 @@ export type getRunUsageAgentDetailResponse200 = {
 };
 
 export type getRunUsageAgentDetailResponse400 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 400;
 };
 
 export type getRunUsageAgentDetailResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type getRunUsageAgentDetailResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
 export type getRunUsageAgentDetailResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 
@@ -445,22 +445,22 @@ export type getModelUsageTotalsResponse200 = {
 };
 
 export type getModelUsageTotalsResponse400 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 400;
 };
 
 export type getModelUsageTotalsResponse401 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 401;
 };
 
 export type getModelUsageTotalsResponse403 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 403;
 };
 
 export type getModelUsageTotalsResponse500 = {
-  data: unknown;
+  data: ErrorEnvelope;
   status: 500;
 };
 

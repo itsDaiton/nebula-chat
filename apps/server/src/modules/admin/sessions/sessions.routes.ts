@@ -7,14 +7,13 @@ import {
   listSessionsQuerySchema,
   sessionIdParamsSchema,
 } from '@server/modules/admin/sessions/sessions.validation';
-import { adminErrors } from '@server/modules/admin/shared/adminErrors';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const adminSessionsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {
     schema: {
       description:
-        'List Sessions across all Users, most recently active first by default, filtered by a title search, owner, Model and archived state, a page at a time. Listing is not a content read, so nothing is audited. Requires an Admin whose auth session passed two-factor authentication.',
+        'List Sessions across all Users, most recently active first by default, filtered by a title search, owner, Model and archived state, a page at a time. Listing is not a content read, so nothing is audited.',
       summary: 'List Sessions',
       tags: ['Admin'],
       operationId: 'listAllSessions',
@@ -22,7 +21,6 @@ const adminSessionsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, don
       response: {
         200: jsonResponse('A page of Sessions', adminSessionListPageSchema),
         400: jsonResponse('Invalid query', errorEnvelopeSchema),
-        ...adminErrors(),
       },
     },
     config: { access: 'admin' },
@@ -32,7 +30,7 @@ const adminSessionsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, don
   app.get('/:id', {
     schema: {
       description:
-        'Read any Session with all its Messages, oldest first, and record the read in the Audit log. If the Audit entry cannot be written the request fails. Requires an Admin whose auth session passed two-factor authentication.',
+        'Read any Session with all its Messages, oldest first, and record the read in the Audit log. If the Audit entry cannot be written the request fails.',
       summary: 'Read a Session',
       tags: ['Admin'],
       operationId: 'readSession',
@@ -41,7 +39,6 @@ const adminSessionsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, don
         200: jsonResponse('The Session and its Messages', adminSessionDetailSchema),
         400: jsonResponse('Invalid id', errorEnvelopeSchema),
         404: jsonResponse('No Session has that id', errorEnvelopeSchema),
-        ...adminErrors(),
       },
     },
     config: { access: 'admin' },

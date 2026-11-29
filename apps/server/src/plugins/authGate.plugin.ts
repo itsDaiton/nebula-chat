@@ -7,6 +7,14 @@ import { auth } from '@server/auth';
 import { logRequestFailed } from '@server/errors/error.handler';
 import { recordErrorType } from '@server/errors/requestErrorType';
 import { forwardReplyHeaders } from '@server/utils/forwardReplyHeaders';
+import {
+  ACCESS_LEVELS,
+  ACCESS_SENTENCE,
+  SECURITY,
+  accessErrors,
+  isAccessLevel,
+} from '@server/plugins/accessLevel';
+import type { AccessLevel } from '@server/plugins/accessLevel';
 import { requireOperator } from '@server/utils/operatorGate.hook';
 import {
   ERROR_STATUS,
@@ -164,10 +172,6 @@ const isAdminPluginPath = (url: string): boolean => {
   return normalized === ADMIN_PLUGIN_PREFIX || normalized.startsWith(`${ADMIN_PLUGIN_PREFIX}/`);
 };
 
-const ACCESS_LEVELS = ['public', 'user', 'registered', 'admin', 'operator'] as const;
-
-type AccessLevel = (typeof ACCESS_LEVELS)[number];
-
 declare module 'fastify' {
   // Module augmentation can only merge into an interface, which the repo otherwise forbids.
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
@@ -191,17 +195,6 @@ export const DOCS_PREFIX = '/docs';
 // @fastify/cors adds `OPTIONS *`; a preflight carries no credentials, so it must stay public.
 const isPublicPlugin = (method: string | string[], url: string): boolean =>
   url === DOCS_PREFIX || url.startsWith(`${DOCS_PREFIX}/`) || (method === 'OPTIONS' && url === '*');
-
-const isAccessLevel = (value: unknown): value is AccessLevel =>
-  typeof value === 'string' && (ACCESS_LEVELS as readonly string[]).includes(value);
-
-const SECURITY: Record<AccessLevel, Record<string, string[]>[]> = {
-  public: [],
-  user: [{ cookieAuth: [] }],
-  registered: [{ cookieAuth: [] }],
-  admin: [{ cookieAuth: [] }],
-  operator: [{ operatorToken: [] }],
-};
 
 /**
  * Mounts better-auth at `GET|POST /api/auth/*` on the raw req/res (hidden from OpenAPI) and exposes the route gates.
@@ -237,13 +230,22 @@ export default fp(
       if (schema && !schema.hide) {
         const line = `Access: ${level}`;
         const description = schema.description ?? '';
+        // A HEAD route Fastify derives from a GET arrives here already documented.
+        const documented = description.endsWith(line);
+        const ownResponses = typeof schema.response === 'object' ? schema.response : {};
         route.schema = {
           ...schema,
           // A copy per route: shared arrays serialize as YAML anchors in the generated spec.
           security: structuredClone(SECURITY[level]),
-          description: description.endsWith(line)
+          // The route's own entries win, so one can describe an error more precisely.
+          response: { ...accessErrors(level), ...ownResponses },
+          description: documented
             ? description
-            : `${description}\n\n${line}`.trim(),
+            : [description, ACCESS_SENTENCE[level]]
+                .filter(Boolean)
+                .join(' ')
+                .concat(`\n\n${line}`)
+                .trim(),
         };
       }
     });

@@ -9,25 +9,22 @@ import {
 } from '@server/modules/admin/admins/admins.validation';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
-const operatorErrors = {
-  404: jsonResponse(
+// Built per route: the spec generator emits an empty schema for a response object it has already seen.
+const noSuchEmail = () =>
+  jsonResponse(
     'Missing, wrong or unset operator token, or no user has that email',
     errorEnvelopeSchema,
-  ),
-  500: jsonResponse('Internal server error', errorEnvelopeSchema),
-};
+  );
 
 const adminsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {
     schema: {
-      description: 'List every Admin. Requires the operator token, not a User session.',
+      description: 'List every Admin.',
       summary: 'List Admins',
       tags: ['Operator'],
       operationId: 'listAdmins',
       response: {
         200: jsonResponse('Every Admin, oldest account first', adminsSchema),
-        404: jsonResponse('Missing, wrong or unset operator token', errorEnvelopeSchema),
-        500: operatorErrors[500],
       },
     },
     config: { access: 'operator' },
@@ -37,7 +34,7 @@ const adminsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.post('', {
     schema: {
       description:
-        'Make a verified Registered user an Admin, and record it in the Audit log with the Operator as actor. This is how the first Admin is made. Requires the operator token, not a User session.',
+        'Make a verified Registered user an Admin, and record it in the Audit log with the Operator as actor. This is how the first Admin is made.',
       summary: 'Grant Admin',
       tags: ['Operator'],
       operationId: 'grantAdmin',
@@ -49,7 +46,7 @@ const adminsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
           errorEnvelopeSchema,
         ),
         409: jsonResponse('The user is already an Admin', errorEnvelopeSchema),
-        ...operatorErrors,
+        404: noSuchEmail(),
       },
     },
     config: { access: 'operator' },
@@ -59,7 +56,7 @@ const adminsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.delete('/:email', {
     schema: {
       description:
-        'Take the Admin role from a user, and record it in the Audit log with the Operator as actor. Requires the operator token, not a User session.',
+        'Take the Admin role from a user, and record it in the Audit log with the Operator as actor.',
       summary: 'Revoke Admin',
       tags: ['Operator'],
       operationId: 'revokeAdmin',
@@ -68,7 +65,7 @@ const adminsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         204: { description: 'The user is no longer an Admin' },
         400: jsonResponse('Invalid email', errorEnvelopeSchema),
         409: jsonResponse('The user is not an Admin', errorEnvelopeSchema),
-        ...operatorErrors,
+        404: noSuchEmail(),
       },
     },
     config: { access: 'operator' },
