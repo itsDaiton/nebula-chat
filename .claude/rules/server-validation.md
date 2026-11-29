@@ -6,6 +6,7 @@ paths:
   - 'apps/server/src/utils/isoDateTimeSchema.ts'
   - 'apps/server/src/utils/query/**'
   - 'apps/server/src/utils/pagination.ts'
+  - 'apps/server/src/utils/utcDays.ts'
 ---
 
 # Validation
@@ -84,3 +85,6 @@ boolean, repeated-key, search, ISO-time and id-param schemas (`limitQuery`, `cur
 `booleanQuery`, `repeatedQuery`, `searchQuery`, `isoTimeQuery`, `idParams`) and the page response
 (`pageSchema`) come from there; a module never re-declares one. Describe a schema at the call site, after any
 `.optional()` or `.default()`, since a description set inside a wrapped schema drops out of the spec.
+
+**Rule — a UTC-day range or day is `rangeQuery` or `dayQuery`, and its length bound `MAX_RANGE_DAYS`**
+(`utils/utcDays`), never a literal `7d`/`90` list or `.max(90)`.

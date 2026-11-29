@@ -4,33 +4,16 @@ import type {
   UsageAgentDetailQuery,
   UsageAudience,
   UsageDetailQuery,
-  UsageRange,
   UsageRow,
   UsageRunSeriesQuery,
   UsageSeriesQuery,
   UsageTotals,
   UsageTotalsQuery,
 } from '@server/modules/admin/usage/usage.types';
+import { ratio, sum } from '@server/utils/stats';
+import { daysOf, firstDay, lastDay, zeroFill } from '@server/utils/utcDays';
 
-const DAY_MS = 86_400_000;
 const TOP_MODELS = 8;
-
-const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
-
-const first = (days: string[]) => days[0] ?? '';
-
-const last = (days: string[]) => days.at(-1) ?? '';
-
-const ratio = (part: number, whole: number) => (whole === 0 ? null : part / whole);
-
-// The `length` UTC days ending `offset` days before today, oldest first.
-const daysOf = (range: UsageRange, now: Date, offset = 0) => {
-  const length = Number.parseInt(range, 10);
-  const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
-  return Array.from({ length }, (_, i) => dayOf(today - (offset + length - 1 - i) * DAY_MS));
-};
 
 const seriesRows = (
   metric: UsageSeriesQuery['metric'],
@@ -38,7 +21,7 @@ const seriesRows = (
   audience: UsageAudience,
   models?: string[],
 ): Promise<UsageRow[]> => {
-  const [from, to] = [first(days), last(days)];
+  const [from, to] = [firstDay(days), lastDay(days)];
   return metric === 'prompts'
     ? usageRepository.promptsByDay(from, to, audience, models)
     : usageRepository.callsByDay(metric, from, to, audience, models);
@@ -51,9 +34,7 @@ const valuesOf = (rows: UsageRow[], days: string[]) => {
     perDay.set(day, (perDay.get(day) ?? 0) + value);
     byKey.set(key, perDay);
   }
-  return new Map(
-    [...byKey].map(([key, perDay]) => [key, days.map((day) => perDay.get(day) ?? 0)] as const),
-  );
+  return new Map([...byKey].map(([key, perDay]) => [key, zeroFill(perDay, days)] as const));
 };
 
 export const usageService = {
@@ -106,7 +87,7 @@ export const usageService = {
   },
   async getRunSeries({ range, audience }: UsageRunSeriesQuery, now = new Date()) {
     const days = daysOf(range, now);
-    const [from, to] = [first(days), last(days)];
+    const [from, to] = [firstDay(days), lastDay(days)];
     const [runRows, agentRows] = await Promise.all([
       usageRepository.runsByDay(from, to, audience),
       usageRepository.agentCallsByDay(from, to, audience),
@@ -150,7 +131,7 @@ export const usageService = {
     const days = daysOf(range, now);
     const [stats, rows] = await Promise.all([
       usageRepository.agentDayStats(agent, day, audience),
-      usageRepository.agentTrendByDay(agent, first(days), last(days), audience),
+      usageRepository.agentTrendByDay(agent, firstDay(days), lastDay(days), audience),
     ]);
 
     return { agent, day, ...stats, trend: valuesOf(rows, days).get(agent) ?? days.map(() => 0) };
@@ -159,8 +140,8 @@ export const usageService = {
     const days = daysOf(range, now);
     const previousDays = daysOf(range, now, days.length);
     const [current, previous] = await Promise.all([
-      usageRepository.totals(first(days), last(days), audience),
-      usageRepository.totals(first(previousDays), last(previousDays), audience),
+      usageRepository.totals(firstDay(days), lastDay(days), audience),
+      usageRepository.totals(firstDay(previousDays), lastDay(previousDays), audience),
     ]);
     const pair = (key: 'prompts' | 'tokens' | 'spend' | 'activeUsers' | 'runs') => ({
       total: current[key],

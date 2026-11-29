@@ -59,7 +59,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 - `plugins/` — Fastify plugins: request logging, `db`, `redis`, `rateLimit` (the limiter, keyed on `CF-Connecting-IP`), `privilegedRoutes` (the `/api/internal/*` and `/api/admin/*` scopes with their rate limits), and `authGate` (mounts `/api/auth/*` and answers `/api/auth/admin/*`, dot segments resolved, with NotFound; `@nebula-chat/auth` refuses them too,
   its `onRoute` hook attaches the gate for each route's Access level and fails boot on a route without one; also exports `isActingAdmin` for a route an Admin may use more widely than a User).
 - `errors/` — the global error handler. `config/` — CORS allowlist, SSE headers, pagination. Security headers (helmet) and the mutation Origin check are root plugins in `plugins/`. `utils/` — small shared helpers,
-  including `pagination.ts` and `query/*` (the limit, cursor, order, boolean, search, time and id schemas, the page response, keyset cursors and page slicing every list builds from) and `operatorGate.hook.ts` (`requireOperator`, the gate of the `operator` Access level).
+  including `pagination.ts` and `query/*` (the limit, cursor, order, boolean, search, time and id schemas, the page response, keyset cursors and page slicing every list builds from), `utcDays.ts` and `stats.ts` (the UTC-day ranges, day lists, SQL day bound and `sum`/`ratio` that Overview and Usage share) and `operatorGate.hook.ts` (`requireOperator`, the gate of the `operator` Access level).
 - `test/` — the shared harness (`createTestApp`, in-memory pub/sub, reply streams, profile image store).
 
 Redis lives in the `@nebula-chat/redis` lib ([ADR-0009](../../docs/adr/0009-nebula-chat-redis-lib.md)),

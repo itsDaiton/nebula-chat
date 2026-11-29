@@ -1,14 +1,9 @@
 import { z } from 'zod';
 import { repeatedQuery } from '@server/utils/query/repeated';
+import { MAX_RANGE_DAYS, RANGES, dayQuery, rangeQuery } from '@server/utils/utcDays';
 
-const RANGES = ['7d', '14d', '30d', '90d'] as const;
 const AUDIENCES = ['all', 'guests', 'registered'] as const;
 const METRICS = ['prompts', 'tokens', 'spend'] as const;
-
-const rangeSchema = z
-  .enum(RANGES)
-  .default('30d')
-  .describe('How many UTC days back, today included; the period before it is the comparison');
 
 const audienceSchema = z
   .enum(AUDIENCES)
@@ -19,7 +14,7 @@ const audienceSchema = z
 
 export const usageSeriesQuerySchema = z.object({
   metric: z.enum(METRICS).default('prompts'),
-  range: rangeSchema,
+  range: rangeQuery,
   audience: audienceSchema,
   models: repeatedQuery(z.string().min(1).max(100), 50).describe(
     'Only these Model ids, as a repeated key; `run` selects the Run series',
@@ -28,39 +23,42 @@ export const usageSeriesQuerySchema = z.object({
 
 export const usageDetailQuerySchema = z.object({
   model: z.string().min(1).max(100).describe('The Model id'),
-  day: z.iso.date().describe('The UTC day, `YYYY-MM-DD`'),
-  range: rangeSchema.describe('How many UTC days the trend covers, ending today'),
+  day: dayQuery,
+  range: rangeQuery.describe('How many UTC days the trend covers, ending today'),
   audience: audienceSchema,
 });
 
 export const usageTotalsQuerySchema = z.object({
-  range: rangeSchema,
+  range: rangeQuery,
   audience: audienceSchema,
 });
 
 export const usageRunSeriesQuerySchema = z.object({
-  range: rangeSchema,
+  range: rangeQuery,
   audience: audienceSchema,
 });
 
 export const usageAgentDetailQuerySchema = z.object({
   agent: z.string().min(1).max(100).describe('The Agent name'),
-  day: z.iso.date().describe('The UTC day, `YYYY-MM-DD`'),
-  range: rangeSchema.describe('How many UTC days the trend covers, ending today'),
+  day: dayQuery,
+  range: rangeQuery.describe('How many UTC days the trend covers, ending today'),
   audience: audienceSchema,
 });
 
 const memberSchema = z.object({
   key: z.string().describe('A Model id'),
   total: z.number(),
-  values: z.array(z.number()).max(90),
+  values: z.array(z.number()).max(MAX_RANGE_DAYS),
 });
 
 const seriesSchema = z.object({
   key: z.string().describe('A Model id, `run`, or `other`'),
   kind: z.enum(['model', 'run', 'other']),
   total: z.number().describe('The sum of `values`'),
-  values: z.array(z.number()).max(90).describe('One value per day of `days`, zeros included'),
+  values: z
+    .array(z.number())
+    .max(MAX_RANGE_DAYS)
+    .describe('One value per day of `days`, zeros included'),
   members: z
     .array(memberSchema)
     .max(200)
@@ -71,7 +69,10 @@ export const usageSeriesSchema = z
   .object({
     metric: z.enum(METRICS),
     range: z.enum(RANGES),
-    days: z.array(z.string()).max(90).describe('The UTC days, oldest first, as `YYYY-MM-DD`'),
+    days: z
+      .array(z.string())
+      .max(MAX_RANGE_DAYS)
+      .describe('The UTC days, oldest first, as `YYYY-MM-DD`'),
     series: z
       .array(seriesSchema)
       .max(10)
@@ -91,7 +92,10 @@ export const usageDetailSchema = z
     cacheReplays: z.number().describe('Calls replayed from the response cache'),
     completionRate: z.number().nullable().describe('Completed calls over all calls'),
     avgDurationMs: z.number().nullable(),
-    trend: z.array(z.number()).max(90).describe('Prompts per day over the range, oldest first'),
+    trend: z
+      .array(z.number())
+      .max(MAX_RANGE_DAYS)
+      .describe('Prompts per day over the range, oldest first'),
   })
   .meta({ id: 'UsageDetail' });
 
@@ -99,13 +103,16 @@ export const RUN_OUTCOMES = ['completed', 'partial', 'failed', 'cancelled'] as c
 
 const valuesSchema = z
   .array(z.number())
-  .max(90)
+  .max(MAX_RANGE_DAYS)
   .describe('One value per day of `days`, zeros included');
 
 export const usageRunSeriesSchema = z
   .object({
     range: z.enum(RANGES),
-    days: z.array(z.string()).max(90).describe('The UTC days, oldest first, as `YYYY-MM-DD`'),
+    days: z
+      .array(z.string())
+      .max(MAX_RANGE_DAYS)
+      .describe('The UTC days, oldest first, as `YYYY-MM-DD`'),
     outcomes: z
       .array(
         z.object({
@@ -141,7 +148,7 @@ export const usageAgentDetailSchema = z
     cacheReplays: z.number().describe('Calls replayed from the response cache'),
     completionRate: z.number().nullable().describe('Completed calls over all calls'),
     avgDurationMs: z.number().nullable(),
-    trend: z.array(z.number()).max(90).describe('Model calls per day over the range'),
+    trend: z.array(z.number()).max(MAX_RANGE_DAYS).describe('Model calls per day over the range'),
   })
   .meta({ id: 'UsageAgentDetail' });
 
