@@ -8,8 +8,10 @@ export type Order = 'asc' | 'desc';
 export const directionOf = (order: Order) => (order === 'asc' ? asc : desc);
 
 // A row-value compare against the cursor row, so no timestamp is rounded to milliseconds on the way through JS.
-export const keysetAfter = (order: Order, keys: SQLWrapper[], cursorRow: SQL) =>
-  sql`(${sql.join(keys, sql`, `)}) ${sql.raw(order === 'asc' ? '>' : '<')} (${cursorRow})`;
+export const keysetAfter = (order: Order, keys: SQLWrapper[], cursorRow: SQL) => {
+  const columns = sql.join(keys, sql.raw(', '));
+  return sql`(${columns}) ${sql.raw(order === 'asc' ? '>' : '<')} (${cursorRow})`;
+};
 
 // A repository selects `limit + 1` rows; the extra one only says whether another page follows.
 export const slicePage = <T extends { id: string }>(rows: T[], limit: number) => {
