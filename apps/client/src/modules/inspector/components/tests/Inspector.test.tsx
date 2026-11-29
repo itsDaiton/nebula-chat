@@ -19,13 +19,15 @@ import { aSession, holdSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 import { aRun, RUN_ID } from '@/test/runs';
+import { TICK_MARGIN_MS } from '@/test/time';
 
 const layout = vi.hoisted(() => ({ isMobile: false, showSidePanels: true, showRightPanel: true }));
 vi.mock('@/shared/hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => layout }));
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 const MODEL_ID = 'gpt-4.1-mini';
-const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+const minutesAgo = (minutes: number) =>
+  new Date(Date.now() - minutes * 60_000 - TICK_MARGIN_MS).toISOString();
 const message = (id: string, createdAt: string) => ({
   id,
   sessionId: SESSION_ID,

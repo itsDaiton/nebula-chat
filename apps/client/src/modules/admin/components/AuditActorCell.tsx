@@ -2,6 +2,7 @@ import { ServerIcon, TerminalIcon, UserIcon } from 'lucide-react';
 import { resources } from '@/resources';
 import type { AuditActorCellProps } from '@/modules/admin/types/types';
 import { cn } from '@/shared/utils/cn';
+import { formatShortId } from '@/shared/utils/format/id';
 
 const pill =
   'inline-flex items-center gap-1.5 rounded-md border px-1.5 py-0.5 font-mono text-[11px]';
@@ -37,7 +38,7 @@ export const AuditActorCell = ({ entry }: AuditActorCellProps) => {
         <span title={entry.actorUserId ?? undefined}>{entry.actorName}</span>
       ) : (
         <span className="font-mono text-[11.5px]" title={entry.actorUserId ?? undefined}>
-          {entry.actorUserId?.slice(0, 8) ?? actors.admin}
+          {entry.actorUserId ? formatShortId(entry.actorUserId) : actors.admin}
         </span>
       )}
     </span>

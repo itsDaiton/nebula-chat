@@ -9,6 +9,7 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
+import { useNow } from '@/shared/hooks/useNow';
 
 const { archived } = resources.settings;
 
@@ -18,6 +19,7 @@ export const ArchivedSessionsSetting = () => {
   const { mutate: restore, isPending, variables } = useSessionRestore();
   const closeSettings = useSettingsDialogStore((state) => state.closeSettings);
   const navigate = useNavigate();
+  const now = useNow();
 
   const open = (id: string) => {
     closeSettings();
@@ -49,7 +51,7 @@ export const ArchivedSessionsSetting = () => {
               key={session.id}
               label={session.title}
               description={archived.meta(
-                formatRelativeTime(session.archivedAt ?? session.createdAt, Date.now()),
+                formatRelativeTime(session.archivedAt ?? session.createdAt, now),
                 session.messageCount,
               )}
             >
