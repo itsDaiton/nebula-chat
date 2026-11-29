@@ -39,11 +39,11 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 
 ## Directory Layout
 
-`src/` is `app.ts` (the `buildApp()` factory), `server.ts` (entry: `listen` plus signal handling), `env.ts`
+`src/` is `app.ts` (the `buildApp()` factory), `plugins.ts` (plugin registration order), `server.ts` (entry: `listen` plus signal handling), `env.ts`
 (the only `process.env` reader), singletons (`db.ts`, `redis.ts`, `queue.ts`, `auth.ts`, `logger.ts`) and:
 
 - `modules/<name>/` — one 6-layer module each (below): `chat`, `stream`, `session`, `message`,
-  `models`, `profileImage`, `logLevel`, `admin` (one feature folder per admin surface, each its own 6-layer module,
+  `models`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation, controller and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 6-layer module,
   composed by `admin.routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/`
   (`/api/admin/users`: list, read, a User's Sessions), `moderation/` (restore, grant or revoke Admin, ban and unban,
   under the same prefix), `sessions/` (`/api/admin/sessions` and the audited `/api/admin/sessions/:id`), `runs/`
@@ -57,7 +57,8 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
   Archive, Ban), and `user` (only a repository so far: the send path records `lastActiveAt`), `modelCall` (a repository for the Spend allowance's monthly cost sum, and `modelCall.spend.ts`, the one definition of a Model call's cost: Operator spend with Own-key calls excluded, and a Message's cost with every call),
   and `ownKey` (`/api/own-keys`: Own keys encrypted to the worker public key, and the selection that picks the key reference sent at enqueue).
   A module may add hooks (`*.hook.ts`) and helpers beside its layers.
-- `plugins/` — Fastify plugins: request logging, `db`, `redis`, `rateLimit` (the limiter, keyed on `CF-Connecting-IP`), `privilegedRoutes` (the `/api/internal/*` and `/api/admin/*` scopes with their rate limits), and `authGate` (mounts `/api/auth/*` and answers `/api/auth/admin/*`, dot segments resolved, with NotFound; `@nebula-chat/auth` refuses them too,
+- `plugins/` — Fastify plugins: request logging, `db`, `redis`, `openapi` (the Swagger config and tag list, Swagger UI and `/openapi.json`; boot fails on a route tag it does not declare),
+  `rateLimit` (the limiter, keyed on `CF-Connecting-IP`), `privilegedRoutes` (the `/api/internal/*` and `/api/admin/*` scopes with their rate limits), and `authGate` (mounts `/api/auth/*` and answers `/api/auth/admin/*`, dot segments resolved, with NotFound; `@nebula-chat/auth` refuses them too,
   its `onRoute` hook attaches the gate for each route's Access level, fills in the level's security, error responses and description sentence (`accessLevel.ts`), and fails boot on a route without one; also exports `isActingAdmin` for a route an Admin may use more widely than a User).
 - `errors/` — the global error handler. `config/` — CORS allowlist, SSE headers, pagination. Security headers (helmet) and the mutation Origin check are root plugins in `plugins/`. `utils/` — small shared helpers,
   including `pagination.ts` and `query/*` (the limit, cursor, order, boolean, search, time and id schemas, the page response, keyset cursors and page slicing every list builds from), `utcDays.ts` and `stats.ts` (the UTC-day ranges, day lists, SQL day bound and `sum`/`ratio` that Overview and Usage share) and `operatorGate.hook.ts` (`requireOperator`, the gate of the `operator` Access level).
@@ -87,7 +88,7 @@ New modules must be mounted in `buildApp()` in `src/app.ts` via `app.register(pl
 The one exception is `chat`, mounted at `/api`: sending lives under the Session it goes to
 (`/api/sessions/:sessionId/messages`, ADR-0014). No separate OpenAPI registry step — the `schema:` block on each route is the single source of truth for both validation and documentation.
 
-**`app.ts` is wiring only.** It registers plugins and route modules in order, so nothing new grows it: option objects, key generators, limit constants and groups of scoped routes go in a plugin under `plugins/` (or a helper under `utils/`) that `app.ts` imports and registers. A new route module is the one line it gains.
+**`app.ts` is wiring only.** It calls `registerPlugins` (`src/plugins.ts`, the plugin order) and registers route modules, so nothing new grows it: option objects, key generators, limit constants and groups of scoped routes go in a plugin under `plugins/` (or a helper under `utils/`) that `app.ts` imports and registers. A new route module is the one line it gains.
 
 ---
 

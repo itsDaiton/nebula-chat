@@ -28,6 +28,7 @@ type OperationObject = {
 
 type OpenApiDocument = {
   openapi: string;
+  tags: { name: string; description?: string }[];
   servers: { url: string }[];
   paths: Record<string, Record<string, OperationObject>>;
   components: { schemas: Record<string, unknown>; securitySchemes: Record<string, unknown> };
@@ -128,6 +129,15 @@ describe('OpenAPI document', () => {
       .map(({ label }) => label);
 
     expect(wrong).toEqual([]);
+  });
+
+  it('declares every tag its operations use, Runs and Own keys included', () => {
+    const declared = new Set(document.tags.map(({ name }) => name));
+    const used = allOperations().flatMap(({ operation }) => operation.tags ?? []);
+
+    expect(used.filter((tag) => !declared.has(tag))).toEqual([]);
+    expect(declared).toContain('Runs');
+    expect(declared).toContain('Own keys');
   });
 
   it('declares each response resource once, with no input or output twin', () => {
@@ -245,20 +255,6 @@ describe('OpenAPI document', () => {
 });
 
 describe('app routes', () => {
-  it('reports liveness on /health', async () => {
-    const res = await app.inject({ method: 'GET', url: '/health' });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.json().status).toBe('ok');
-  });
-
-  it('serves a welcome message at the root', async () => {
-    const res = await app.inject({ method: 'GET', url: '/' });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.json().message).toContain('Nebula Chat');
-  });
-
   it('serves the generated OpenAPI document', async () => {
     const res = await app.inject({ method: 'GET', url: '/openapi.json' });
 

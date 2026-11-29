@@ -3,6 +3,7 @@ paths:
   - 'apps/server/src/scripts/**'
   - 'apps/server/src/**/*.routes.ts'
   - 'apps/server/src/plugins/accessLevel.ts'
+  - 'apps/server/src/plugins/openapi.plugin.ts'
   - 'apps/client/orval.config.ts'
   - 'openapi/**'
 ---
@@ -47,3 +48,7 @@ The generator is Orval, configured at `apps/client/orval.config.ts`, driven by
 Regenerated files in `apps/client/src/libs/api/generated/` must be committed in the same PR as the
 backend/OpenAPI change — never ship an API change with a stale client. Do not hand-edit anything under
 `apps/client/src/libs/api/generated/`; always regenerate.
+
+The Swagger config, its tag list, Swagger UI and `/openapi.json` live in `plugins/openapi.plugin.ts`, not in `app.ts`.
+Every route tag is declared in that plugin's tag list: boot fails (and so does `generate:openapi`) on a route tagged
+with a name it does not declare, so a new tag is one row there.

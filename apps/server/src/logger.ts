@@ -1,15 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { hostname } from 'node:os';
-import { resolve } from 'node:path';
 import { createLogger } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import { env } from '@server/env';
+import { readPackageVersion } from '@server/utils/packageVersion';
 
-// Same cwd-relative read `src/app.ts` uses for the OpenAPI version: the server
-// always runs from its package directory.
-const { version } = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')) as {
-  version: string;
-};
+const version = readPackageVersion('package.json');
 
 /** The server's `service.name`: on every line, and what level changes target. */
 export const SERVICE_NAME = 'nebula-chat-server';

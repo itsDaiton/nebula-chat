@@ -1,23 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import cors from '@fastify/cors';
-import sensible from '@fastify/sensible';
-import swagger from '@fastify/swagger';
-import swaggerUi from '@fastify/swagger-ui';
 import Fastify from 'fastify';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 import type { Logger } from '@nebula-chat/otel';
-import {
-  fastifyZodOpenApiPlugin,
-  fastifyZodOpenApiTransformers,
-  serializerCompiler,
-  validatorCompiler,
-} from 'fastify-zod-openapi';
-import { corsOptions } from '@server/config/cors.config';
-import { env } from '@server/env';
+import { serializerCompiler, validatorCompiler } from 'fastify-zod-openapi';
 import { errorHandler } from '@server/errors/error.handler';
-import { apiRootSchema, healthSchema } from '@server/health.validation';
 import { logger } from '@server/logger';
+import healthRoutes from '@server/modules/health/health.routes';
 import chatRoutes from '@server/modules/chat/chat.routes';
 import runRoutes from '@server/modules/run/run.routes';
 import sessionRoutes from '@server/modules/session/session.routes';
@@ -26,22 +13,10 @@ import messageRoutes from '@server/modules/message/message.routes';
 import modelRoutes from '@server/modules/models/models.routes';
 import ownKeyRoutes from '@server/modules/ownKey/ownKey.routes';
 import profileImageRoutes from '@server/modules/profileImage/profileImage.routes';
-import authGate, { DOCS_PREFIX } from '@server/plugins/authGate.plugin';
-import dbPlugin from '@server/plugins/db.plugin';
 import privilegedRoutes from '@server/plugins/privilegedRoutes.plugin';
-import originCheck from '@server/plugins/originCheck.plugin';
-import rateLimitPlugin from '@server/plugins/rateLimit.plugin';
-import redisPlugin from '@server/plugins/redis.plugin';
-import securityHeaders from '@server/plugins/securityHeaders.plugin';
-import underPressurePlugin, { neverShed } from '@server/plugins/underPressure.plugin';
-import requestLogging from '@server/plugins/requestLogging.plugin';
+import { registerPlugins } from '@server/plugins';
 import { logController } from '@server/utils/logController';
 import { resolveTrustProxy } from '@server/utils/trustProxy';
-import { jsonResponse } from '@server/utils/jsonResponse';
-
-const { version } = JSON.parse(
-  readFileSync(resolve(process.cwd(), '../../openapi/package.json'), 'utf8'),
-) as { version: string };
 
 export type BuildAppOptions = {
   /**
@@ -68,122 +43,11 @@ export const buildApp = async (options?: BuildAppOptions): Promise<FastifyInstan
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  // First, so its root-level hooks wrap every route registered after it.
-  await app.register(requestLogging);
-
-  await app.register(dbPlugin);
-  await app.register(redisPlugin);
-  await app.register(authGate);
-  await app.register(sensible);
-  await app.register(cors, corsOptions);
-  await app.register(securityHeaders);
-  await app.register(originCheck);
-  await app.register(rateLimitPlugin);
-
-  // Before @fastify/swagger: it collects the schemas carrying `.meta({ id })`,
-  // which the transformers below emit as named components.
-  await app.register(fastifyZodOpenApiPlugin);
-  await app.register(swagger, {
-    openapi: {
-      // zod-openapi renders 3.1 at minimum.
-      openapi: '3.1.0',
-      info: {
-        title: 'Nebula Chat API',
-        version,
-        description: 'REST API for Nebula Chat',
-        contact: { name: 'Nebula Chat' },
-      },
-      // Nothing reads it: the client sets its own base URL and /docs is same-origin.
-      servers: [{ url: '/' }],
-      tags: [
-        { name: 'Health', description: 'Liveness and readiness probes' },
-        { name: 'Chat', description: 'Sending Messages and the message allowance' },
-        { name: 'Streams', description: 'Reply streams, relayed as server-sent events' },
-        { name: 'Sessions', description: 'Session management' },
-        { name: 'Messages', description: 'Message management' },
-        { name: 'Models', description: 'The model catalog: Models, limits and prices' },
-        { name: 'Profile image', description: "A Registered user's Profile image" },
-        { name: 'Operator', description: 'Operations for whoever runs the deployment' },
-        {
-          name: 'Admin',
-          description: 'The admin API, for Admins signed in with two-factor authentication',
-        },
-      ],
-      components: {
-        securitySchemes: {
-          cookieAuth: {
-            type: 'apiKey',
-            in: 'cookie',
-            name: 'better-auth.session_token',
-          },
-          // OPERATOR_TOKEN, sent as `Authorization: Bearer <token>`.
-          operatorToken: { type: 'http', scheme: 'bearer' },
-        },
-      },
-    },
-    ...fastifyZodOpenApiTransformers,
-  });
-
-  // `swagger` above stays on either way: `generate:openapi` reads `app.swagger()`.
-  if (env.API_DOCS_ENABLED) {
-    await app.register(swaggerUi, {
-      routePrefix: DOCS_PREFIX,
-      // swagger-ui's own CSP, minus what is wrong behind helmet: framing is denied everywhere, and http dev must work.
-      staticCSP: true,
-      transformStaticCSP: (header) =>
-        header
-          .replace("frame-ancestors 'self'", "frame-ancestors 'none'")
-          .replace('upgrade-insecure-requests;', '')
-          .trim(),
-    });
-  }
-
-  await app.register(underPressurePlugin);
-
-  // Public: the health and root probes answer anyone, so a load balancer needs no credentials.
-  app.get(
-    '/',
-    {
-      config: { access: 'public' },
-      schema: {
-        summary: 'API root',
-        description: 'Welcome endpoint — confirms the API is reachable.',
-        tags: ['Health'],
-        operationId: 'getApiRoot',
-        response: {
-          200: jsonResponse('API is reachable', apiRootSchema),
-        },
-      },
-    },
-    () => ({ message: 'Welcome to the Nebula Chat API' }),
-  );
-
-  app.get(
-    '/health',
-    {
-      config: { access: 'public', ...neverShed },
-      schema: {
-        summary: 'Health check',
-        description: 'Returns server liveness status and current UTC timestamp.',
-        tags: ['Health'],
-        operationId: 'getHealth',
-        response: {
-          200: jsonResponse('Server is healthy', healthSchema),
-        },
-      },
-    },
-    () => ({ status: 'ok' as const, timestamp: new Date().toISOString() }),
-  );
-
-  if (env.API_DOCS_ENABLED) {
-    // Public: the spec is the same for every caller.
-    app.get('/openapi.json', { config: { access: 'public' }, schema: { hide: true } }, () =>
-      app.swagger(),
-    );
-  }
+  await registerPlugins(app);
 
   app.setErrorHandler(errorHandler);
 
+  await app.register(healthRoutes);
   await app.register(chatRoutes, { prefix: '/api' });
   await app.register(sessionRoutes, { prefix: '/api/sessions' });
   await app.register(messageRoutes, { prefix: '/api/messages' });
