@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.34.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v4.34.1...nebula-chat-server-v4.34.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 share pagination and query schemas in utils ([#1018](https://github.com/itsDaiton/nebula-chat/issues/1018)) ([17cea94](https://github.com/itsDaiton/nebula-chat/commit/17cea948051bf63456b6262d9ba81919aca7f867))
+
 ## [4.34.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v4.34.0...nebula-chat-server-v4.34.1) (2026-11-28)
 
 
