@@ -1,11 +1,10 @@
 import { z } from 'zod';
+import { allOrNone } from '@server/env/allOrNone';
+import { blankAsUnset } from '@server/env/blankAsUnset';
 import type { SocialProviderCredentials } from '@nebula-chat/auth';
 
 /** One half of a provider's OAuth app; empty counts as unset, since `.env.example` ships them blank. */
-export const oauthCredentialSchema = z.preprocess(
-  (raw) => (raw === '' ? undefined : raw),
-  z.string().min(1).optional(),
-);
+export const oauthCredentialSchema = blankAsUnset(z.string().min(1));
 
 // The env vars holding each provider's OAuth app.
 const SOCIAL_PROVIDER_ENV = {
@@ -18,16 +17,14 @@ type SocialProviderEnvKey = (typeof SOCIAL_PROVIDER_ENV)[keyof typeof SOCIAL_PRO
 
 type SocialProviderEnv = Partial<Record<SocialProviderEnvKey, string | undefined>>;
 
+const providerPairChecks = Object.values(SOCIAL_PROVIDER_ENV).map(({ clientId, clientSecret }) =>
+  allOrNone([clientId, clientSecret], `Set both ${clientId} and ${clientSecret}, or neither`),
+);
+
 /** Fails boot on a provider with only one of its id and secret set. */
 export const checkSocialProviderPairs = (ctx: z.core.ParsePayload<SocialProviderEnv>) => {
-  for (const { clientId, clientSecret } of Object.values(SOCIAL_PROVIDER_ENV)) {
-    if ((ctx.value[clientId] === undefined) !== (ctx.value[clientSecret] === undefined)) {
-      ctx.issues.push({
-        code: 'custom',
-        message: `Set both ${clientId} and ${clientSecret}, or neither`,
-        input: ctx.value,
-      });
-    }
+  for (const check of providerPairChecks) {
+    check(ctx);
   }
 };
 

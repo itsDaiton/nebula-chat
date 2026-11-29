@@ -17,7 +17,7 @@ pnpm start            # node dist/src/server.js (production)
 pnpm generate:openapi # regenerate openapi/openapi.yaml from live route schemas
 ```
 
-`generate:openapi` needs no `.env` and no env vars. It fills a placeholder for every var `src/env.ts` requires before loading the app, a real var always wins, and no database or Redis connection is opened. The output does not depend on the environment.
+`generate:openapi` needs no `.env` and no env vars. It fills a placeholder for every var `src/env.ts` requires (`env/placeholders.ts`, the list `src/test/setup.ts` uses too) before loading the app, a real var always wins, and no database or Redis connection is opened. The output does not depend on the environment.
 
 `build` and `typecheck` must run via Turbo from the repo root, so workspace lib artifacts (`dist/*.d.ts`) build first: `pnpm turbo run build --filter=@nebula-chat/server` (and `typecheck` likewise).
 
@@ -40,7 +40,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 ## Directory Layout
 
 `src/` is `app.ts` (the `buildApp()` factory), `plugins.ts` (plugin registration order), `server.ts` (entry: `listen` plus signal handling), `env.ts`
-(the only `process.env` reader), singletons (`db.ts`, `redis.ts`, `queue.ts`, `auth.ts`, `logger.ts`) and:
+(the only `process.env` reader; its helpers sit in `env/`: `blankAsUnset`, `allOrNone`, one schema per optional group and the shared test and `generate:openapi` placeholders), singletons (`db.ts`, `redis.ts`, `queue.ts`, `auth.ts`, `logger.ts`) and:
 
 - `modules/<name>/` — one 6-layer module each (below): `chat`, `stream`, `session`, `message`,
   `models`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation, controller and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 6-layer module,

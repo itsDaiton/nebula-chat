@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { operatorTokenSchema } from '@server/utils/operatorToken';
+import { operatorTokenSchema } from '@server/env/operatorToken';
 
 const token = 'a'.repeat(32);
 

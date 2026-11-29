@@ -677,7 +677,7 @@ The client pages better-auth redirects to:
 
 Google and GitHub sign-in are better-auth `socialProviders`. The lib takes their OAuth
 credentials as `socialProviders` in `createAuth()`; the server builds that from the
-`GOOGLE_*` / `GITHUB_*` env vars ([`src/utils/socialProviders.ts`](../apps/server/src/utils/socialProviders.ts)),
+`GOOGLE_*` / `GITHUB_*` env vars ([`src/env/socialProviders.ts`](../apps/server/src/env/socialProviders.ts)),
 enabling a provider only when both its id and secret are set. Either one alone fails boot.
 
 Each provider's OAuth app registers the redirect URI
