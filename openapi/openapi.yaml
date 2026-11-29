@@ -6954,8 +6954,12 @@ tags:
     description: Session management
   - name: Messages
     description: Message management
+  - name: Runs
+    description: A Run's Brief and Steps, for its owner or an audited Admin
   - name: Models
     description: 'The model catalog: Models, limits and prices'
+  - name: Own keys
+    description: A Registered user's own provider keys
   - name: Profile image
     description: A Registered user's Profile image
   - name: Operator

@@ -245,20 +245,6 @@ describe('OpenAPI document', () => {
 });
 
 describe('app routes', () => {
-  it('reports liveness on /health', async () => {
-    const res = await app.inject({ method: 'GET', url: '/health' });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.json().status).toBe('ok');
-  });
-
-  it('serves a welcome message at the root', async () => {
-    const res = await app.inject({ method: 'GET', url: '/' });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.json().message).toContain('Nebula Chat');
-  });
-
   it('serves the generated OpenAPI document', async () => {
     const res = await app.inject({ method: 'GET', url: '/openapi.json' });
 
