@@ -4,9 +4,9 @@ import type { useSendMessage } from '@/libs/api/generated/chat/chat';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
 import type { useCreateSession } from '@/libs/api/generated/sessions/sessions';
+import type { Model } from '@/libs/api/generated/model/model';
 import type { Step } from '@/libs/api/generated/model/step';
 import type { StepStatus } from '@/libs/api/generated/model/stepStatus';
-import type { ModelProvider } from '@/shared/types/types';
 
 export type ChatMessage = {
   id: string;
@@ -234,20 +234,6 @@ export type ChatEmptyStateProps = {
   sessionId: string | undefined;
 };
 
-export type ModelOption = {
-  label: string;
-  value: string;
-  provider: ModelProvider;
-  contextWindow: number;
-  maxOutput: number;
-};
-
-export type ModelCatalogView = {
-  options: ModelOption[];
-  /** The Model a new chat starts on; absent while the catalog is empty. */
-  defaultModel: string | undefined;
-};
-
 export type ContextLevel = 'normal' | 'warning' | 'critical';
 
 export type ContextRingProps = {
@@ -259,7 +245,7 @@ export type ContextRingProps = {
 
 export type ContextUsage = {
   /** The Model the numbers came from, which may differ from the composer's current pick. */
-  model: ModelOption;
+  model: Model;
   used: number;
   /** The Model's context window minus the output it reserves for the reply. */
   budget: number;
@@ -284,7 +270,7 @@ export type FavoriteModelsState = {
 };
 
 export type ModelOptionRowProps = {
-  model: ModelOption;
+  model: Model;
   // Keeps the row's cmdk value unique when the same Model is listed in two groups.
   valuePrefix: string;
   isSelected: boolean;
@@ -311,7 +297,7 @@ export type ChatMessageListProps = {
 
 export type ModelState = {
   selectedModel: string;
-  setSelectedModel: Dispatch<SetStateAction<string>>;
+  setSelectedModel: (model: string) => void;
 };
 
 type Usage = {

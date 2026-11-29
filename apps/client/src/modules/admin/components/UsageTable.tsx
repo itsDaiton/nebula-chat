@@ -1,4 +1,4 @@
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { UsageTableProps } from '@/modules/admin/types/types';
 import { dayTotals, displayValue, usageSeriesLabel } from '@/modules/admin/utils/usageData';
 import { formatDay, formatSeriesValue } from '@/modules/admin/utils/usageFormat';

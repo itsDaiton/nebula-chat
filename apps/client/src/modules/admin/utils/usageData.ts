@@ -7,7 +7,8 @@ import type {
   UsageSearch,
   UsageView,
 } from '@/modules/admin/types/types';
-import type { ModelOption } from '@/modules/chat/types/types';
+import type { Model } from '@/libs/api/generated/model/model';
+import { findModel } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import type { ChartDatum, ChartSeries } from '@/shared/types/types';
 
@@ -68,12 +69,11 @@ export const rankRows = (
   series: UsageSeries,
   index: number,
   view: UsageView,
-  options: ModelOption[],
+  models: Model[],
   getModelLabel: (id: string) => string,
 ): UsageRankRow[] => {
   const total = dayTotals(series)[index] ?? 0;
-  const providerOf = (key: string) =>
-    options.find((option) => option.value === key)?.provider ?? null;
+  const providerOf = (key: string) => findModel(models, key)?.provider ?? null;
   const row = (key: string, label: string, kind: UsageRankRow['kind'], value: number) => ({
     key,
     label,

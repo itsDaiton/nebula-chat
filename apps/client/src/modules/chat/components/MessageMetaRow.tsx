@@ -1,6 +1,6 @@
 import { CheckIcon, CopyIcon, RefreshCwIcon } from 'lucide-react';
 import { MetaSeparator } from '@/modules/chat/components/MetaSeparator';
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { ChatMessageProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';

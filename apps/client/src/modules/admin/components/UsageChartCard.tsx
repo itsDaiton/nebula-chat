@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { UsageChartCardProps } from '@/modules/admin/types/types';
 import { toChartData, toChartSeries } from '@/modules/admin/utils/usageData';
 import { formatDay, formatSeriesValue } from '@/modules/admin/utils/usageFormat';

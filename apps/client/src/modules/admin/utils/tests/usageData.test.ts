@@ -12,7 +12,7 @@ import {
   toRunChartData,
   toRunChartSeries,
 } from '@/modules/admin/utils/usageData';
-import type { ModelOption } from '@/modules/chat/types/types';
+import { testCatalog } from '@/test/models';
 
 const series: UsageSeries = {
   metric: 'prompts',
@@ -31,9 +31,7 @@ const series: UsageSeries = {
   ],
 };
 
-const options: ModelOption[] = [
-  { value: 'gpt-4o', label: 'GPT-4o', provider: 'openai', contextWindow: 1, maxOutput: 1 },
-];
+const models = testCatalog.models.filter(({ id }) => id === 'gpt-4o');
 const label = (id: string) => (id === 'gpt-4o' ? 'GPT-4o' : id);
 
 describe('resolveUsageSearch', () => {
@@ -89,7 +87,7 @@ describe('toChartData', () => {
 
 describe('rankRows', () => {
   it('ranks a day by share with provider, label and the Other members', () => {
-    const rows = rankRows(series, 1, 'volume', options, label);
+    const rows = rankRows(series, 1, 'volume', models, label);
 
     expect(rows.map((row) => [row.key, row.value, Math.round(row.share * 100)])).toEqual([
       ['run', 3, 38],
@@ -106,7 +104,7 @@ describe('rankRows', () => {
   });
 
   it('gives a share of zero to every row on an empty day', () => {
-    const rows = rankRows(series, 5, 'share', options, label);
+    const rows = rankRows(series, 5, 'share', models, label);
 
     expect(rows.every((row) => row.share === 0 && row.value === 0)).toBe(true);
   });

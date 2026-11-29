@@ -3,7 +3,7 @@ import { AuditChoiceFilter } from '@/modules/admin/components/AuditChoiceFilter'
 import { SessionOwnerFilter } from '@/modules/admin/components/SessionOwnerFilter';
 import { UserSearchInput } from '@/modules/admin/components/UserSearchInput';
 import type { SessionFiltersProps, SessionsSearch } from '@/modules/admin/types/types';
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 
 const text = resources.admin.sessions;
@@ -15,8 +15,11 @@ const archivedOptions = [
 
 /** The Sessions toolbar: a title search, the owner while one is chosen, and Model and archived menus. */
 export const SessionFilters = ({ search, onChange }: SessionFiltersProps) => {
-  const { options } = useModelCatalog();
-  const modelOptions = options.map(({ value, label }) => ({ value, label }));
+  const { models } = useModelCatalog();
+  const modelOptions = models.map<{ value: string; label: string }>(({ id, label }) => ({
+    value: id,
+    label,
+  }));
   // A Model retired from the catalog still filters, under its id.
   if (search.model && !modelOptions.some(({ value }) => value === search.model)) {
     modelOptions.push({ value: search.model, label: search.model });

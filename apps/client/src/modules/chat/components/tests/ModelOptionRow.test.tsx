@@ -5,15 +5,10 @@ import { TooltipProvider } from '@/shared/components/ui/tooltip';
 import { ModelOptionRow } from '@/modules/chat/components/ModelOptionRow';
 import type { ModelOptionRowProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
+import { testCatalog } from '@/test/models';
 import { describe, expect, it, vi } from 'vitest';
 
-const model = {
-  value: 'gpt-5',
-  label: 'GPT-5',
-  provider: 'openai',
-  contextWindow: 400_000,
-  maxOutput: 128_000,
-} as const;
+const model = testCatalog.models.find(({ id }) => id === 'gpt-5')!;
 
 const renderRow = (props: Partial<ModelOptionRowProps> = {}) => {
   const onSelect = vi.fn();
