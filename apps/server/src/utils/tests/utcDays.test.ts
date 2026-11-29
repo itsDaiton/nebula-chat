@@ -5,7 +5,9 @@ import {
   MAX_RANGE_DAYS,
   dayQuery,
   daysOf,
+  firstDay,
   inDays,
+  lastDay,
   rangeQuery,
   zeroFill,
 } from '@server/utils/utcDays';
@@ -75,5 +77,19 @@ describe('inDays', () => {
       'm.created_at >= $1::timestamp and m.created_at < ($2::date + 1)::timestamp',
     );
     expect(query.params).toEqual(['2026-03-01', '2026-03-07']);
+  });
+});
+
+describe('firstDay and lastDay', () => {
+  it('read the ends of a day list', () => {
+    const days = daysOf('7d', NOW);
+
+    expect(firstDay(days)).toBe('2026-03-04');
+    expect(lastDay(days)).toBe('2026-03-10');
+  });
+
+  it('are empty for an empty list', () => {
+    expect(firstDay([])).toBe('');
+    expect(lastDay([])).toBe('');
   });
 });

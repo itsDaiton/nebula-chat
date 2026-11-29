@@ -6,11 +6,11 @@ const DAY_MS = 86_400_000;
 
 export const RANGES = ['7d', '14d', '30d', '90d'] as const;
 
-export type Range = (typeof RANGES)[number];
+type DayRange = (typeof RANGES)[number];
 
-const rangeLength = (range: Range) => Number.parseInt(range, 10);
+const rangeLength = (range: DayRange) => Number.parseInt(range, 10);
 
-export const MAX_RANGE_DAYS = rangeLength(RANGES.at(-1) ?? '90d');
+export const MAX_RANGE_DAYS = Math.max(...RANGES.map(rangeLength));
 
 export const rangeQuery = z
   .enum(RANGES)
@@ -22,11 +22,15 @@ export const dayQuery = z.iso.date().describe('The UTC day, `YYYY-MM-DD`');
 const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 // The range's UTC days ending `offset` days before today, oldest first.
-export const daysOf = (range: Range, now: Date, offset = 0) => {
+export const daysOf = (range: DayRange, now: Date, offset = 0) => {
   const length = rangeLength(range);
   const today = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
   return Array.from({ length }, (_, i) => dayOf(today - (offset + length - 1 - i) * DAY_MS));
 };
+
+export const firstDay = (days: string[]) => days[0] ?? '';
+
+export const lastDay = (days: string[]) => days.at(-1) ?? '';
 
 // One value per day, zero where the map has none.
 export const zeroFill = (perDay: Map<string, number>, days: string[]) =>

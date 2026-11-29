@@ -1,7 +1,7 @@
 import { adminOverviewRepository } from '@server/modules/admin/overview/overview.repository';
 import type { DayCount, OverviewRange } from '@server/modules/admin/overview/overview.types';
 import { ratio, sum } from '@server/utils/stats';
-import { daysOf, zeroFill } from '@server/utils/utcDays';
+import { daysOf, firstDay, lastDay, zeroFill } from '@server/utils/utcDays';
 
 // One decimal, so a quiet range doesn't round to 0 and hide its activity.
 const mean = (values: number[]) => Math.round((sum(values) / values.length) * 10) / 10;
@@ -17,8 +17,8 @@ export const adminOverviewService = {
     const days = daysOf(range, now);
     const previousDays = daysOf(range, now, days.length);
     const counts = await adminOverviewRepository.overviewCounts(
-      previousDays[0] ?? '',
-      days.at(-1) ?? '',
+      firstDay(previousDays),
+      lastDay(days),
     );
 
     const summed = (rows: DayCount[]) => {

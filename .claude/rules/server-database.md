@@ -5,7 +5,6 @@ paths:
   - 'apps/server/src/utils/query/**'
   - 'apps/server/src/utils/pagination.ts'
   - 'apps/server/src/utils/utcDays.ts'
-  - 'apps/server/src/utils/stats.ts'
   - 'libs/db/**'
 ---
 
@@ -21,8 +20,8 @@ Schema lives at `libs/db/src/schema.ts` (`@nebula-chat/db`). The domain tables a
 - Lists are keyset-paginated on a row's `id`: select `limit + 1` rows, compare with `keysetAfter` (a row-value
   compare against the cursor row in SQL, so no timestamp passes through JS), and cut the page with `slicePage`
   (`utils/pagination`). A cursor that matches no row gives an empty page.
-- UTC-day ranges, the 90-day maximum, day lists, zero-filling and the SQL day bound (`inDays`) come from
-  `utils/utcDays`, and `sum`/`ratio` from `utils/stats`; a feature never redoes the day maths.
+- UTC-day ranges, day lists, zero-filling and the SQL day bound (`inDays`) come from `utils/utcDays`; a feature
+  never redoes the day maths.
 - A `from`/`to` filter is `inTimeRange`, and a search pattern comes from `containsPattern`, which escapes `%`, `_`
   and `\` (`utils/query`); never build `%${text}%` by hand.
 - The server loads no chat history: the worker loads the last 20 Messages into a Direct reply's context.
