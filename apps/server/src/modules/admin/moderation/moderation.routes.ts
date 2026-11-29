@@ -5,7 +5,6 @@ import {
   banUserSchema,
   setRoleSchema,
 } from '@server/modules/admin/moderation/moderation.validation';
-import { adminErrors } from '@server/modules/admin/shared/adminErrors';
 import { userIdParamsSchema } from '@server/modules/admin/users/users.validation';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
@@ -13,8 +12,7 @@ import { jsonResponse } from '@server/utils/jsonResponse';
 const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.post('/:id/restore', {
     schema: {
-      description:
-        'Restore a User in Pending deletion in full, and record it in the Audit log. Requires an Admin whose auth session passed two-factor authentication.',
+      description: 'Restore a User in Pending deletion in full, and record it in the Audit log.',
       summary: 'Restore a User',
       tags: ['Admin'],
       operationId: 'restoreUser',
@@ -24,7 +22,6 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
         400: jsonResponse('Invalid id', errorEnvelopeSchema),
         404: jsonResponse('No User has that id', errorEnvelopeSchema),
         409: jsonResponse('The User is not pending deletion', errorEnvelopeSchema),
-        ...adminErrors(),
       },
     },
     config: { access: 'admin' },
@@ -36,7 +33,7 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
 
   app.post('/:id/role', {
     schema: {
-      description: `Grant or revoke the Admin role, and record it in the Audit log. A Guest, an unverified or a banned user cannot become an Admin (\`NotEligibleForAdmin\`), and the last Admin cannot be revoked (\`LastAdmin\`). Requires an Admin whose auth session passed two-factor authentication.`,
+      description: `Grant or revoke the Admin role, and record it in the Audit log. A Guest, an unverified or a banned user cannot become an Admin (\`NotEligibleForAdmin\`), and the last Admin cannot be revoked (\`LastAdmin\`).`,
       summary: 'Grant or revoke Admin',
       tags: ['Admin'],
       operationId: 'setUserRole',
@@ -50,7 +47,6 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
           'Already (or not) an Admin (`Conflict`), not eligible (`NotEligibleForAdmin`) or the last Admin (`LastAdmin`)',
           errorEnvelopeSchema,
         ),
-        ...adminErrors(),
       },
     },
     config: { access: 'admin' },
@@ -59,7 +55,7 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
 
   app.post('/:id/ban', {
     schema: {
-      description: `Ban a User with an optional reason (shown to them), an optional internal note (Admins only) and an optional end time, revoke every auth session of theirs, and record it in the Audit log. Their sign-in then fails with the reason (never the note) and end time until the ban ends or is lifted. The last Admin cannot be banned (\`LastAdmin\`). ${cacheNote} Requires an Admin whose auth session passed two-factor authentication.`,
+      description: `Ban a User with an optional reason (shown to them), an optional internal note (Admins only) and an optional end time, revoke every auth session of theirs, and record it in the Audit log. Their sign-in then fails with the reason (never the note) and end time until the ban ends or is lifted. The last Admin cannot be banned (\`LastAdmin\`). ${cacheNote}`,
       summary: 'Ban a User',
       tags: ['Admin'],
       operationId: 'banUser',
@@ -76,7 +72,6 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
           'Already banned (`Conflict`) or the last Admin (`LastAdmin`)',
           errorEnvelopeSchema,
         ),
-        ...adminErrors(),
       },
     },
     config: { access: 'admin' },
@@ -85,8 +80,7 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
 
   app.post('/:id/unban', {
     schema: {
-      description:
-        'Lift a ban, and record it in the Audit log. Requires an Admin whose auth session passed two-factor authentication.',
+      description: 'Lift a ban, and record it in the Audit log.',
       summary: 'Unban a User',
       tags: ['Admin'],
       operationId: 'unbanUser',
@@ -96,7 +90,6 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
         400: jsonResponse('Invalid id', errorEnvelopeSchema),
         404: jsonResponse('No User has that id', errorEnvelopeSchema),
         409: jsonResponse('The User is not banned', errorEnvelopeSchema),
-        ...adminErrors(),
       },
     },
     config: { access: 'admin' },

@@ -7,6 +7,7 @@ import type {
   onRequestAsyncHookHandler,
 } from 'fastify';
 import Fastify from 'fastify';
+import { serializerCompiler } from 'fastify-zod-openapi';
 import inject from 'light-my-request';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -16,6 +17,7 @@ import {
   TwoFactorRequiredError,
   UnauthorizedError,
 } from '@nebula-chat/errors';
+import { errorHandler } from '@server/errors/error.handler';
 import { createTestApp } from '@server/test/app';
 import { captureLogger, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import {
@@ -693,6 +695,9 @@ describe('Access level boot check', () => {
 
 describe('Access level gates', () => {
   const app = Fastify();
+  // The gate adds Zod error responses to a route's schema, which only this serializer can build.
+  app.setSerializerCompiler(serializerCompiler);
+  app.setErrorHandler(errorHandler);
   const bodyRoute = (access: 'user' | 'registered' | 'admin') =>
     app.post(
       `/${access}`,

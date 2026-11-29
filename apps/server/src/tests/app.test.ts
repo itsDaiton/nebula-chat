@@ -36,6 +36,14 @@ type OpenApiDocument = {
 const isInlineObject = (schema: SchemaObject | undefined) =>
   schema?.$ref === undefined && schema?.properties !== undefined;
 
+const allOperations = () =>
+  Object.entries(document.paths).flatMap(([path, item]) =>
+    Object.entries(item).map(([method, operation]) => ({
+      label: `${method.toUpperCase()} ${path}`,
+      operation,
+    })),
+  );
+
 let app: FastifyInstance;
 let document: OpenApiDocument;
 
@@ -70,6 +78,56 @@ describe('OpenAPI document', () => {
     );
 
     expect(inline).toEqual([]);
+  });
+
+  // The generator emits `{}` for a response object it has already seen, so one built once and shared across routes loses its schema.
+  it('documents every JSON response with a schema, never an empty one', () => {
+    const empty = allOperations().flatMap(({ label, operation }) =>
+      Object.entries(operation.responses ?? {})
+        .filter(([, response]) => {
+          const json = response.content?.['application/json'];
+          return json !== undefined && Object.keys(json.schema ?? {}).length === 0;
+        })
+        .map(([status]) => `${label} ${status}`),
+    );
+
+    expect(empty).toEqual([]);
+  });
+
+  it.each([
+    ['user', ['401', '500']],
+    ['registered', ['401', '500']],
+    ['admin', ['401', '403', '500']],
+    ['operator', ['404', '500']],
+  ])(
+    'documents the error responses of the %s Access level on each such route',
+    (level, statuses) => {
+      const missing = allOperations()
+        .filter(({ operation }) => operation.description?.endsWith(`Access: ${level}`))
+        .flatMap(({ label, operation }) =>
+          statuses
+            .filter((status) => operation.responses?.[status] === undefined)
+            .map((status) => `${label} ${status}`),
+        );
+
+      expect(missing).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['admin', 'Requires an Admin whose auth session passed two-factor authentication.'],
+    ['operator', 'Requires the operator token, not a User session.'],
+  ])('closes the description of each %s route with who may call it, once', (level, sentence) => {
+    const wrong = allOperations()
+      .filter(({ operation }) => operation.description?.endsWith(`Access: ${level}`))
+      .filter(
+        ({ operation }) =>
+          !operation.description?.endsWith(`${sentence}\n\nAccess: ${level}`) ||
+          operation.description.split(sentence).length !== 2,
+      )
+      .map(({ label }) => label);
+
+    expect(wrong).toEqual([]);
   });
 
   it('declares each response resource once, with no input or output twin', () => {

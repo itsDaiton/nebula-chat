@@ -26,7 +26,6 @@ const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       response: {
         202: jsonResponse('Message persisted and its reply queued', sentMessageSchema),
         400: jsonResponse('Invalid request body or session ID', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         403: jsonResponse(
           'Guest message allowance reached, monthly spend allowance reached (`SpendAllowanceReached`, with its reset date) — registration required',
           errorEnvelopeSchema,
@@ -35,7 +34,6 @@ const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         409: jsonResponse('Session is archived — restore it first', errorEnvelopeSchema),
         413: jsonResponse('Message exceeds the prompt token limit', errorEnvelopeSchema),
         429: jsonResponse('Rate limit exceeded', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: {
@@ -61,8 +59,6 @@ const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       operationId: 'getMessageAllowance',
       response: {
         200: jsonResponse("The caller's message allowance", messageAllowanceSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'user' },
@@ -78,8 +74,6 @@ const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       operationId: 'getSpendAllowance',
       response: {
         200: jsonResponse("The caller's spend allowance", spendAllowanceSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'user' },

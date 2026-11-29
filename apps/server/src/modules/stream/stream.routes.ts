@@ -26,12 +26,10 @@ const streamRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
           content: { 'text/event-stream': { schema: replyStreamSchema } },
         },
         400: jsonResponse('Invalid stream ID or Last-Event-ID format', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse(
           'Stream not found, expired, or not owned by the caller',
           errorEnvelopeSchema,
         ),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'user' },
@@ -48,9 +46,7 @@ const streamRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       response: {
         204: { description: 'Stop requested, or the reply had already finished' },
         400: jsonResponse('Invalid stream ID format', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse('Stream not found or not owned by the caller', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'user' },

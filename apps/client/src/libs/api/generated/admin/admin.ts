@@ -392,7 +392,7 @@ export const getGetModelUsageDetailQueryKey = (params?: GetModelUsageDetailParam
 
 export const getGetModelUsageDetailQueryOptions = <
   TData = Awaited<ReturnType<typeof getModelUsageDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetModelUsageDetailParams,
   options?: {
@@ -419,7 +419,7 @@ export const getGetModelUsageDetailQueryOptions = <
 export type GetModelUsageDetailQueryResult = NonNullable<
   Awaited<ReturnType<typeof getModelUsageDetail>>
 >;
-export type GetModelUsageDetailQueryError = ErrorType<unknown>;
+export type GetModelUsageDetailQueryError = ErrorType<ErrorEnvelope>;
 
 /**
  * One Model on one UTC day: averages per Model call, cache replays, completion rate and duration, with its Prompts trend over the range. Requires an Admin whose auth session passed two-factor authentication.
@@ -429,7 +429,7 @@ export type GetModelUsageDetailQueryError = ErrorType<unknown>;
  */
 export function useGetModelUsageDetail<
   TData = Awaited<ReturnType<typeof getModelUsageDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetModelUsageDetailParams,
   options: {
@@ -456,7 +456,7 @@ export function useGetModelUsageDetail<
  */
 export function useGetModelUsageDetail<
   TData = Awaited<ReturnType<typeof getModelUsageDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetModelUsageDetailParams,
   options?: {
@@ -483,7 +483,7 @@ export function useGetModelUsageDetail<
  */
 export function useGetModelUsageDetail<
   TData = Awaited<ReturnType<typeof getModelUsageDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetModelUsageDetailParams,
   options?: {
@@ -502,7 +502,7 @@ export function useGetModelUsageDetail<
  */
 export function useGetModelUsageDetail<
   TData = Awaited<ReturnType<typeof getModelUsageDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetModelUsageDetailParams,
   options?: {
@@ -545,7 +545,7 @@ export const getGetRunUsageSeriesQueryKey = (params?: GetRunUsageSeriesParams) =
 
 export const getGetRunUsageSeriesQueryOptions = <
   TData = Awaited<ReturnType<typeof getRunUsageSeries>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params?: GetRunUsageSeriesParams,
   options?: {
@@ -570,7 +570,7 @@ export const getGetRunUsageSeriesQueryOptions = <
 export type GetRunUsageSeriesQueryResult = NonNullable<
   Awaited<ReturnType<typeof getRunUsageSeries>>
 >;
-export type GetRunUsageSeriesQueryError = ErrorType<unknown>;
+export type GetRunUsageSeriesQueryError = ErrorType<ErrorEnvelope>;
 
 /**
  * One value per UTC day (today included, zeros filled in) for the last 7, 14, 30 or 90 days: Runs started that day by outcome, and the estimated spend and tokens of the Model calls Steps made, per Agent. Runs still queued, running or waiting are not counted by outcome. Requires an Admin whose auth session passed two-factor authentication.
@@ -580,7 +580,7 @@ export type GetRunUsageSeriesQueryError = ErrorType<unknown>;
  */
 export function useGetRunUsageSeries<
   TData = Awaited<ReturnType<typeof getRunUsageSeries>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: undefined | GetRunUsageSeriesParams,
   options: {
@@ -605,7 +605,7 @@ export function useGetRunUsageSeries<
  */
 export function useGetRunUsageSeries<
   TData = Awaited<ReturnType<typeof getRunUsageSeries>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params?: GetRunUsageSeriesParams,
   options?: {
@@ -630,7 +630,7 @@ export function useGetRunUsageSeries<
  */
 export function useGetRunUsageSeries<
   TData = Awaited<ReturnType<typeof getRunUsageSeries>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params?: GetRunUsageSeriesParams,
   options?: {
@@ -647,7 +647,7 @@ export function useGetRunUsageSeries<
  */
 export function useGetRunUsageSeries<
   TData = Awaited<ReturnType<typeof getRunUsageSeries>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params?: GetRunUsageSeriesParams,
   options?: {
@@ -688,7 +688,7 @@ export const getGetRunUsageAgentDetailQueryKey = (params?: GetRunUsageAgentDetai
 
 export const getGetRunUsageAgentDetailQueryOptions = <
   TData = Awaited<ReturnType<typeof getRunUsageAgentDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetRunUsageAgentDetailParams,
   options?: {
@@ -715,7 +715,7 @@ export const getGetRunUsageAgentDetailQueryOptions = <
 export type GetRunUsageAgentDetailQueryResult = NonNullable<
   Awaited<ReturnType<typeof getRunUsageAgentDetail>>
 >;
-export type GetRunUsageAgentDetailQueryError = ErrorType<unknown>;
+export type GetRunUsageAgentDetailQueryError = ErrorType<ErrorEnvelope>;
 
 /**
  * One Agent on one UTC day: averages per Model call, cache replays, completion rate and duration, with its Model calls per day over the range. Requires an Admin whose auth session passed two-factor authentication.
@@ -725,7 +725,7 @@ export type GetRunUsageAgentDetailQueryError = ErrorType<unknown>;
  */
 export function useGetRunUsageAgentDetail<
   TData = Awaited<ReturnType<typeof getRunUsageAgentDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetRunUsageAgentDetailParams,
   options: {
@@ -752,7 +752,7 @@ export function useGetRunUsageAgentDetail<
  */
 export function useGetRunUsageAgentDetail<
   TData = Awaited<ReturnType<typeof getRunUsageAgentDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetRunUsageAgentDetailParams,
   options?: {
@@ -779,7 +779,7 @@ export function useGetRunUsageAgentDetail<
  */
 export function useGetRunUsageAgentDetail<
   TData = Awaited<ReturnType<typeof getRunUsageAgentDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetRunUsageAgentDetailParams,
   options?: {
@@ -798,7 +798,7 @@ export function useGetRunUsageAgentDetail<
  */
 export function useGetRunUsageAgentDetail<
   TData = Awaited<ReturnType<typeof getRunUsageAgentDetail>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: GetRunUsageAgentDetailParams,
   options?: {
@@ -841,7 +841,7 @@ export const getGetModelUsageTotalsQueryKey = (params?: GetModelUsageTotalsParam
 
 export const getGetModelUsageTotalsQueryOptions = <
   TData = Awaited<ReturnType<typeof getModelUsageTotals>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params?: GetModelUsageTotalsParams,
   options?: {
@@ -868,7 +868,7 @@ export const getGetModelUsageTotalsQueryOptions = <
 export type GetModelUsageTotalsQueryResult = NonNullable<
   Awaited<ReturnType<typeof getModelUsageTotals>>
 >;
-export type GetModelUsageTotalsQueryError = ErrorType<unknown>;
+export type GetModelUsageTotalsQueryError = ErrorType<ErrorEnvelope>;
 
 /**
  * Totals over the range with those of the period just before it, for deltas. Requires an Admin whose auth session passed two-factor authentication.
@@ -878,7 +878,7 @@ export type GetModelUsageTotalsQueryError = ErrorType<unknown>;
  */
 export function useGetModelUsageTotals<
   TData = Awaited<ReturnType<typeof getModelUsageTotals>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params: undefined | GetModelUsageTotalsParams,
   options: {
@@ -905,7 +905,7 @@ export function useGetModelUsageTotals<
  */
 export function useGetModelUsageTotals<
   TData = Awaited<ReturnType<typeof getModelUsageTotals>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params?: GetModelUsageTotalsParams,
   options?: {
@@ -932,7 +932,7 @@ export function useGetModelUsageTotals<
  */
 export function useGetModelUsageTotals<
   TData = Awaited<ReturnType<typeof getModelUsageTotals>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params?: GetModelUsageTotalsParams,
   options?: {
@@ -951,7 +951,7 @@ export function useGetModelUsageTotals<
  */
 export function useGetModelUsageTotals<
   TData = Awaited<ReturnType<typeof getModelUsageTotals>>,
-  TError = ErrorType<unknown>,
+  TError = ErrorType<ErrorEnvelope>,
 >(
   params?: GetModelUsageTotalsParams,
   options?: {

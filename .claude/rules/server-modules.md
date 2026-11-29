@@ -21,7 +21,7 @@ This rule says where a file goes once a module grows.
   helpers: the feature that owns a concept owns its vocabulary (`users.status.ts` owns User status, in TS and
   SQL). It never imports another feature's repository, service, controller or routes; a dependency rule fails
   the build when it does. A query two features need lives with the feature that owns the data.
-- **`shared/` holds only what two or more features use** (`admin/shared/adminErrors.ts`). Code one feature uses
+- **`shared/` holds only what two or more features use** (`modules/admin` has none today). Code one feature uses
   stays in that feature, and moves to `shared/` the day a second feature needs it, never as a copy.
 - **A new feature is a new folder.** Add its six layers and `tests/`, then one `register` line in the module's
   routes file. Editing another feature's files to add yours means the split is wrong.

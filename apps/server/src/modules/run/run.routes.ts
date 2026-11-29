@@ -16,9 +16,7 @@ const runRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       response: {
         200: jsonResponse('The Run and its Steps', runResponseSchema),
         400: jsonResponse('Invalid Run ID format', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         404: jsonResponse('Run not found or not owned by the caller', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     // Owner-scoped: another user's Run reads as 404, never 403, so Run ids don't leak.

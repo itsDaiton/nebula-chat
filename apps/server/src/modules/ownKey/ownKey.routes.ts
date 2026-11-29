@@ -21,12 +21,10 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       operationId: 'listOwnKeys',
       response: {
         200: jsonResponse('The stored Own keys', ownKeyListSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         403: jsonResponse(
           'A Guest or an unverified user cannot hold an Own key',
           errorEnvelopeSchema,
         ),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'registered' },
@@ -46,14 +44,12 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       response: {
         200: jsonResponse('Key stored and queued for validation', ownKeySchema),
         400: jsonResponse('Invalid provider or key', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         403: jsonResponse(
           'A Guest or an unverified user cannot hold an Own key',
           errorEnvelopeSchema,
         ),
         404: jsonResponse('Own keys are switched off on this server', errorEnvelopeSchema),
         429: jsonResponse('Too many saves this hour', errorEnvelopeSchema),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'registered' },
@@ -72,12 +68,10 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       response: {
         204: { description: 'Own key removed' },
         400: jsonResponse('Invalid provider', errorEnvelopeSchema),
-        401: jsonResponse('No auth session', errorEnvelopeSchema),
         403: jsonResponse(
           'A Guest or an unverified user cannot hold an Own key',
           errorEnvelopeSchema,
         ),
-        500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
     config: { access: 'registered' },
