@@ -45,7 +45,7 @@ describe('useContextUsage', () => {
 
     await waitFor(() => expect(result.current).not.toBeNull());
     expect(result.current).toMatchObject({
-      model: expect.objectContaining({ value: MODEL, label: 'GPT-4.1 mini' }),
+      model: expect.objectContaining({ id: MODEL, label: 'GPT-4.1 mini' }),
       used: BUDGET / 2,
       budget: BUDGET,
       percent: 50,
@@ -83,7 +83,7 @@ describe('useContextUsage', () => {
       aMessage('m1', { model: 'gpt-4o', contextTokens: 1_000, contextMessages: 1 }),
     ]);
 
-    await waitFor(() => expect(result.current?.model.value).toBe('gpt-4o'));
+    await waitFor(() => expect(result.current?.model.id).toBe('gpt-4o'));
     expect(result.current?.budget).toBe(128_000 - 16_384);
   });
 

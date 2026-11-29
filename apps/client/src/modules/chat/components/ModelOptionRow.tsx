@@ -18,10 +18,10 @@ export const ModelOptionRow = ({
   onToggleFavorite,
 }: ModelOptionRowProps) => (
   <CommandItem
-    value={`${valuePrefix}${model.value}`}
+    value={`${valuePrefix}${model.id}`}
     keywords={[model.label, providerNames[model.provider]]}
     data-checked={isSelected}
-    onSelect={() => onSelect(model.value)}
+    onSelect={() => onSelect(model.id)}
     className="h-[42px] gap-2.5 rounded-lg px-2.5"
   >
     <span aria-hidden="true">
@@ -29,7 +29,7 @@ export const ModelOptionRow = ({
     </span>
     <span className="flex min-w-0 flex-1 flex-col">
       <span className="truncate text-[13px] leading-tight">{model.label}</span>
-      <span className="truncate font-mono text-[10.5px] text-faint">{model.value}</span>
+      <span className="truncate font-mono text-[10.5px] text-faint">{model.id}</span>
     </span>
     <IconButton
       type="button"
@@ -40,7 +40,7 @@ export const ModelOptionRow = ({
       label={isFavorite ? text.removeFavorite(model.label) : text.addFavorite(model.label)}
       onClick={(event) => {
         event.stopPropagation();
-        onToggleFavorite(model.value);
+        onToggleFavorite(model.id);
       }}
       className={cn(
         'text-muted-foreground opacity-0 group-hover/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100 pointer-coarse:opacity-100',

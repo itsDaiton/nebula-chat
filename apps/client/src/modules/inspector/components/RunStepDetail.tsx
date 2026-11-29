@@ -1,4 +1,4 @@
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { RunStepDialog } from '@/modules/inspector/components/RunStepDialog';
 import type { StepProps } from '@/modules/inspector/types/types';
@@ -15,10 +15,10 @@ const {
 
 /** A Step's facts and a clipped look at its input; the whole input and output open in a dialog. */
 export const RunStepDetail = ({ step }: StepProps) => {
-  const { options } = useModelCatalog();
+  const { models } = useModelCatalog();
   const { name, phase, turn, tokens, attempt, error, input } = step;
   const model = stepModel(input);
-  const provider = options.find((option) => option.value === model)?.provider;
+  const provider = findModel(models, model)?.provider;
   const duration = runDurationMs(step);
 
   return (

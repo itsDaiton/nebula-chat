@@ -8,7 +8,7 @@ import { useUsageTableStore } from '@/modules/admin/stores/useUsageTableStore';
 import type { UsageModelsViewProps } from '@/modules/admin/types/types';
 import { highlightedKey, rankRows } from '@/modules/admin/utils/usageData';
 import { formatDay, formatSeriesValue } from '@/modules/admin/utils/usageFormat';
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { cn } from '@/shared/utils/cn';
@@ -17,7 +17,7 @@ const text = resources.admin.usage;
 
 /** The Prompts, Tokens and Est. spend tabs: per-Model series, ranked list and chart. */
 export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewProps) => {
-  const { options, getModelLabel } = useModelCatalog();
+  const { models, getModelLabel } = useModelCatalog();
   const { data: series, isPending, isError, isPlaceholderData: stale } = useUsageSeries(params);
   const hoveredDay = useUsageHoverStore((state) => state.day);
   const setDay = useUsageHoverStore((state) => state.setDay);
@@ -75,7 +75,7 @@ export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewPr
                 highlighted={highlighted}
               />
               <UsageRankedList
-                rows={rankRows(series, dayIndex, params.view, options, getModelLabel)}
+                rows={rankRows(series, dayIndex, params.view, models, getModelLabel)}
                 dayLabel={formatDay(series.days[dayIndex])}
                 highlighted={highlighted}
                 pinned={params.pinned}

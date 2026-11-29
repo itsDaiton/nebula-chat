@@ -1,9 +1,10 @@
 import { ChevronDownIcon, StarIcon } from 'lucide-react';
+import type { Model } from '@/libs/api/generated/model/model';
 import { ModelOptionRow } from '@/modules/chat/components/ModelOptionRow';
 import { useFavoriteModelsStore } from '@/modules/chat/stores/useFavoriteModelsStore';
 import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
-import type { ModelOption, ModelSelectProps } from '@/modules/chat/types/types';
+import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
+import type { ModelSelectProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 import { ProviderLogo, providerNames } from '@/shared/components/ProviderLogo';
 import { Button } from '@/shared/components/ui/button';
@@ -23,8 +24,8 @@ import { cn } from '@/shared/utils/cn';
 // The mockup's key hints carry a border; Kbd's own fill matches the footer and would vanish.
 const kbdClass = 'border border-border-strong bg-raised';
 
-const groupByProvider = (options: ModelOption[]) => {
-  const groups = new Map<ModelProvider, ModelOption[]>();
+const groupByProvider = (options: Model[]) => {
+  const groups = new Map<ModelProvider, Model[]>();
   for (const option of options) {
     groups.set(option.provider, [...(groups.get(option.provider) ?? []), option]);
   }
@@ -41,21 +42,19 @@ const { modelPicker: text } = resources.chat;
 
 export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSelectProps) => {
   const { isOpen, search, setOpen, setSearch } = useModelPickerStore();
-  const { options, isPending, isError, refetch } = useModelCatalog();
-  const current = options.find((option) => option.value === selectedModel);
+  const { models, isPending, isError, refetch } = useModelCatalog();
+  const current = findModel(models, selectedModel);
   const { favorites, toggleFavorite } = useFavoriteModelsStore();
   // A stored id the catalog no longer serves is skipped, not pruned: it returns with the Model.
-  const favoriteOptions = favorites.flatMap(
-    (id) => options.find((option) => option.value === id) ?? [],
-  );
+  const favoriteOptions = favorites.flatMap((id) => findModel(models, id) ?? []);
 
-  const renderRow = (model: ModelOption, valuePrefix = '') => (
+  const renderRow = (model: Model, valuePrefix = '') => (
     <ModelOptionRow
-      key={`${valuePrefix}${model.value}`}
+      key={`${valuePrefix}${model.id}`}
       model={model}
       valuePrefix={valuePrefix}
-      isSelected={model.value === selectedModel}
-      isFavorite={favorites.includes(model.value)}
+      isSelected={model.id === selectedModel}
+      isFavorite={favorites.includes(model.id)}
       onSelect={(modelId) => {
         onModelChange(modelId);
         setOpen(false);
@@ -109,10 +108,10 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
         sideOffset={8}
         className="w-95 max-w-[calc(100vw-2rem)]"
       >
-        {options.length === 0 && isPending && (
+        {models.length === 0 && isPending && (
           <p className="px-3.5 py-4 text-[12.5px] text-faint">{text.loading}</p>
         )}
-        {options.length === 0 && isError && (
+        {models.length === 0 && isError && (
           <div className="flex items-center justify-between gap-3 px-3.5 py-3 text-[12.5px] text-faint">
             <p>{text.error}</p>
             <Button type="button" variant="secondary" size="sm" onClick={() => void refetch()}>
@@ -120,7 +119,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
             </Button>
           </div>
         )}
-        {options.length > 0 && (
+        {models.length > 0 && (
           <Command defaultValue={selectedModel} className="p-0">
             <CommandInput
               autoFocus
@@ -145,7 +144,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
                   {favoriteOptions.map((model) => renderRow(model, FAVORITE_VALUE_PREFIX))}
                 </CommandGroup>
               )}
-              {groupByProvider(options).map(([provider, models]) => (
+              {groupByProvider(models).map(([provider, group]) => (
                 <CommandGroup
                   key={provider}
                   className={groupClass}
@@ -158,7 +157,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
                     </span>
                   }
                 >
-                  {models.map((model) => renderRow(model))}
+                  {group.map((model) => renderRow(model))}
                 </CommandGroup>
               ))}
             </CommandList>

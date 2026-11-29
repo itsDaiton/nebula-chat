@@ -1,5 +1,5 @@
 import { useListMessages } from '@/libs/api/generated/messages/messages';
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { ContextLevel, ContextUsage } from '@/modules/chat/types/types';
 
 const WARNING_FROM = 70;
@@ -15,13 +15,13 @@ export const useContextUsage = (sessionId: string | undefined): ContextUsage | n
     { sessionId },
     { query: { enabled: Boolean(sessionId) } },
   );
-  const { options } = useModelCatalog();
+  const { models } = useModelCatalog();
 
   // Run answers and replies from before the numbers were kept carry none, so they never count.
   const reply = messages?.findLast(
     (message) => !message.runId && message.model && message.contextTokens != null,
   );
-  const model = options.find((option) => option.value === reply?.model);
+  const model = findModel(models, reply?.model);
   if (!sessionId || !messages || !reply || !model) return null;
 
   const { contextTokens: used, contextMessages: messagesIncluded } = reply;

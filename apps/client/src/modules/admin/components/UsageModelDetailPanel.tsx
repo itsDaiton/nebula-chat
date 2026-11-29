@@ -9,7 +9,7 @@ import { useUsageHoverStore } from '@/modules/admin/stores/useUsageHoverStore';
 import type { UsageModelDetailPanelProps } from '@/modules/admin/types/types';
 import { highlightedKey } from '@/modules/admin/utils/usageData';
 import { formatLongDay } from '@/modules/admin/utils/usageFormat';
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -21,7 +21,7 @@ const text = resources.admin.usage.detail;
 export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanelProps) => {
   const navigate = route.useNavigate();
 
-  const { options, getModelLabel } = useModelCatalog();
+  const { models, getModelLabel } = useModelCatalog();
   const hoveredDay = useUsageHoverStore((state) => state.day);
   const { data: series, isPending: seriesPending } = useUsageSeries(params);
 
@@ -41,7 +41,7 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
     enabled: model !== null && day !== null,
     meta: { inlineError: true },
   });
-  const provider = options.find((option) => option.value === model)?.provider;
+  const provider = findModel(models, model)?.provider;
   const pinned = model !== null && model === params.pinned;
 
   const unpin = () => {

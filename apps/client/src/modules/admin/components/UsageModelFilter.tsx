@@ -1,7 +1,7 @@
 import { FilterIcon } from 'lucide-react';
 import type { UsageModelFilterProps } from '@/modules/admin/types/types';
 import { FILTER_CHIP_TRIGGER } from '@/modules/admin/utils/filterChipTrigger';
-import { useModelCatalog } from '@/modules/chat/hooks/useModelCatalog';
+import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import {
   DropdownMenu,
@@ -16,10 +16,10 @@ const text = resources.admin.usage;
 
 /** Narrows the page to some Models, and to the Run series in Prompts. */
 export const UsageModelFilter = ({ selected, hasRun, onChange }: UsageModelFilterProps) => {
-  const { options } = useModelCatalog();
+  const { models } = useModelCatalog();
   const choices = [
     ...(hasRun ? [{ value: 'run', label: text.run }] : []),
-    ...options.map(({ value, label }) => ({ value, label })),
+    ...models.map(({ id, label }) => ({ value: id, label })),
   ];
   // A Model retired from the catalog still filters, under its id.
   for (const id of selected ?? []) {
