@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.0...nebula-chat-server-v5.0.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 define a Model call's cost once ([#1029](https://github.com/itsDaiton/nebula-chat/issues/1029)) ([d0af94b](https://github.com/itsDaiton/nebula-chat/commit/d0af94ba12ea07e031655e010b917fdcc185349d))
+
 ## [5.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v4.34.3...nebula-chat-server-v5.0.0) (2026-11-29)
 
 
