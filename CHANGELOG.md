@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.19.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.19.5...nebula-chat-v7.19.6) (2026-11-29)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 share UTC-day maths and stats in utils ([#1020](https://github.com/itsDaiton/nebula-chat/issues/1020)) ([ce6c9a9](https://github.com/itsDaiton/nebula-chat/commit/ce6c9a9cd8d042e18d04300f55605d0205db0ec9))
+
 ## [7.19.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.19.4...nebula-chat-v7.19.5) (2026-11-29)
 
 
