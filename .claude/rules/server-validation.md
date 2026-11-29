@@ -4,6 +4,8 @@ paths:
   - 'apps/server/src/**/*.routes.ts'
   - 'apps/server/src/utils/jsonResponse.ts'
   - 'apps/server/src/utils/isoDateTimeSchema.ts'
+  - 'apps/server/src/utils/query/**'
+  - 'apps/server/src/utils/pagination.ts'
 ---
 
 # Validation
@@ -76,3 +78,9 @@ On a request validation failure Fastify throws `FST_ERR_VALIDATION`, whose `vali
 RequestValidationError` and answers `400` with the `Validation` code. A reply that fails its response schema
 answers `500` `Internal`. Define schemas in `*.validation.ts` using plain Zod — no registry extensions needed.
 Use `.describe()` on schema fields for Swagger docs.
+
+**Rule — list endpoints build from `utils/query` and `utils/pagination`.** The `limit`, `cursor`, `order`,
+boolean, repeated-key, search, ISO-time and id-param schemas (`limitQuery`, `cursorQuery`, `orderQuery`,
+`booleanQuery`, `repeatedQuery`, `searchQuery`, `isoTimeQuery`, `idParams`) and the page response
+(`pageSchema`) come from there; a module never re-declares one. Describe a schema at the call site, after any
+`.optional()` or `.default()`, since a description set inside a wrapped schema drops out of the spec.

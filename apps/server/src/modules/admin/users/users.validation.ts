@@ -1,6 +1,12 @@
 import { z } from 'zod';
-import { paginationConfig } from '@server/config/pagination.config';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { pageSchema } from '@server/utils/pagination';
+import { booleanQuery } from '@server/utils/query/boolean';
+import { idParams } from '@server/utils/query/idParams';
+import { cursorQuery, limitQuery } from '@server/utils/query/limit';
+import { orderQuery } from '@server/utils/query/order';
+import { repeatedQuery } from '@server/utils/query/repeated';
+import { searchQuery } from '@server/utils/query/search';
 
 export const USER_STATUSES = [
   'registered',
@@ -14,29 +20,15 @@ export const USER_STATUSES = [
 const USER_SORTS = ['createdAt', 'lastActiveAt', 'messagesSent'] as const;
 
 export const listUsersQuerySchema = z.object({
-  search: z
-    .string()
-    .trim()
-    .min(1)
-    .max(100)
-    .optional()
-    .describe('Case-insensitive text to find in the name or email'),
-  // A key given once arrives as a string, so it is wrapped before the array is checked.
-  status: z
-    .preprocess(
-      (value) => (value === undefined || Array.isArray(value) ? value : [value]),
-      z.array(z.enum(USER_STATUSES)).min(1).max(USER_STATUSES.length).optional(),
-    )
-    .describe(
-      'Only Users in one of these statuses, as a repeated key; without it every User but Guests is listed',
-    ),
+  search: searchQuery.optional().describe('Case-insensitive text to find in the name or email'),
+  status: repeatedQuery(z.enum(USER_STATUSES), USER_STATUSES.length).describe(
+    'Only Users in one of these statuses, as a repeated key; without it every User but Guests is listed',
+  ),
   role: z
     .enum(['admin', 'user'])
     .optional()
     .describe('Only Users with this raw role, whatever their status'),
-  banned: z
-    .enum(['true', 'false'])
-    .transform((value) => value === 'true')
+  banned: booleanQuery()
     .optional()
     .describe(
       '`true` for Users under an active ban only, `false` for the rest, Pending-deletion included',
@@ -45,20 +37,12 @@ export const listUsersQuerySchema = z.object({
     .enum(USER_SORTS)
     .default('createdAt')
     .describe('`lastActiveAt` is the last update to the account until activity is tracked'),
-  order: z.enum(['asc', 'desc']).default('desc'),
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(paginationConfig.maxLimit)
-    .default(paginationConfig.defaultLimit)
-    .describe(
-      `Number of Users to fetch (1-${String(paginationConfig.maxLimit)}, default ${String(paginationConfig.defaultLimit)})`,
-    ),
-  cursor: z.uuid().optional().describe('The `nextCursor` of the previous page'),
+  order: orderQuery(),
+  limit: limitQuery('Users'),
+  cursor: cursorQuery(),
 });
 
-export const userIdParamsSchema = z.object({ id: z.uuid().describe('The User id') });
+export const userIdParamsSchema = idParams('id', 'The User id');
 
 const userSummaryShape = {
   id: z.uuid(),
@@ -80,13 +64,7 @@ const userSummaryShape = {
 
 const userSummarySchema = z.object(userSummaryShape).meta({ id: 'AdminUserSummary' });
 
-export const userPageSchema = z
-  .object({
-    users: z.array(userSummarySchema).max(paginationConfig.maxLimit),
-    nextCursor: z.uuid().nullable(),
-    hasMore: z.boolean(),
-  })
-  .meta({ id: 'AdminUserPage' });
+export const userPageSchema = pageSchema('AdminUserPage', 'users', userSummarySchema);
 
 export const userDetailSchema = z
   .object({
@@ -111,14 +89,6 @@ export const userDetailSchema = z
   .meta({ id: 'AdminUserDetail' });
 
 export const listUserSessionsQuerySchema = z.object({
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(paginationConfig.maxLimit)
-    .default(paginationConfig.defaultLimit)
-    .describe(
-      `Number of Sessions to fetch (1-${String(paginationConfig.maxLimit)}, default ${String(paginationConfig.defaultLimit)})`,
-    ),
-  cursor: z.uuid().optional().describe('The `nextCursor` of the previous page'),
+  limit: limitQuery('Sessions'),
+  cursor: cursorQuery(),
 });

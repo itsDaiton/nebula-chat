@@ -2,12 +2,11 @@ import { z } from 'zod';
 import { AUDIT_ACTIONS, AUDIT_ACTOR_TYPES } from '@nebula-chat/db';
 import type { AuditAction } from '@nebula-chat/db';
 import { LOG_COMPONENTS, LOG_LEVEL_SERVICES, LOG_LEVELS } from '@nebula-chat/otel';
-import { paginationConfig } from '@server/config/pagination.config';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
-
-const AUDIT_ORDERS = ['asc', 'desc'] as const;
-
-const timeQuerySchema = z.iso.datetime().transform((iso) => new Date(iso));
+import { pageSchema } from '@server/utils/pagination';
+import { cursorQuery, limitQuery } from '@server/utils/query/limit';
+import { orderQuery } from '@server/utils/query/order';
+import { isoTimeQuery } from '@server/utils/query/time';
 
 export const listAuditQuerySchema = z.object({
   actorType: z.enum(AUDIT_ACTOR_TYPES).optional().describe('Only entries by this kind of actor'),
@@ -20,22 +19,11 @@ export const listAuditQuerySchema = z.object({
     .optional()
     .describe('Only entries about this kind of record, e.g. `user`'),
   targetId: z.string().min(1).max(100).optional().describe('Only entries about this record'),
-  from: timeQuerySchema.optional().describe('Only entries at or after this time'),
-  to: timeQuerySchema.optional().describe('Only entries before this time'),
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(paginationConfig.maxLimit)
-    .default(paginationConfig.defaultLimit)
-    .describe(
-      `Number of entries to fetch (1-${String(paginationConfig.maxLimit)}, default ${String(paginationConfig.defaultLimit)})`,
-    ),
-  cursor: z.uuid().optional().describe('The `nextCursor` of the previous page'),
-  order: z
-    .enum(AUDIT_ORDERS)
-    .default('desc')
-    .describe('Sort by time: `desc` newest first (default) or `asc` oldest first'),
+  from: isoTimeQuery.optional().describe('Only entries at or after this time'),
+  to: isoTimeQuery.optional().describe('Only entries before this time'),
+  limit: limitQuery('entries'),
+  cursor: cursorQuery(),
+  order: orderQuery('Sort by time: `desc` newest first (default) or `asc` oldest first'),
 });
 
 const roleChange = { role: z.object({ from: z.string(), to: z.string() }) };
@@ -126,14 +114,9 @@ const auditEntrySchema = z
   ])
   .meta({ id: 'AuditEntry' });
 
-export const auditPageSchema = z
-  .object({
-    entries: z
-      .array(auditEntrySchema)
-      .max(paginationConfig.maxLimit)
-      .describe('In the requested `order`'),
-    nextCursor: z.uuid().nullable(),
+export const auditPageSchema = pageSchema('AuditPage', 'entries', auditEntrySchema, {
+  itemsDescription: 'In the requested `order`',
+  extra: {
     total: z.int().min(0).describe('Entries matching the filters, ignoring `cursor` and `limit`'),
-    hasMore: z.boolean(),
-  })
-  .meta({ id: 'AuditPage' });
+  },
+});

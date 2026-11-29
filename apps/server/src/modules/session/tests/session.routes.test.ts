@@ -505,6 +505,21 @@ describe('GET /api/sessions/search', () => {
     expect(res.json<{ snippet: string }[]>()[0]?.snippet).toBe('a Run job per message');
   });
 
+  it('trims the query before searching', async () => {
+    repo.search.mockResolvedValue(fromPartial([]));
+
+    await app.inject({ method: 'GET', url: '/api/sessions/search?q=%20hello%20' });
+
+    expect(repo.search).toHaveBeenCalledWith(REGISTERED_USER_ID, 'hello', false);
+  });
+
+  it.each(['%20%20', 'a'.repeat(101)])('rejects the query %j with 400', async (q) => {
+    const res = await app.inject({ method: 'GET', url: `/api/sessions/search?q=${q}` });
+
+    expect(res.statusCode).toBe(400);
+    expect(repo.search).not.toHaveBeenCalled();
+  });
+
   it('returns an empty list when nothing matches', async () => {
     repo.search.mockResolvedValue(fromPartial([]));
 

@@ -2,10 +2,9 @@ import { z } from 'zod';
 import { RUN_STATUSES, STEP_STATUSES } from '@nebula-chat/db';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { idParams } from '@server/utils/query/idParams';
 
-export const runIdParamsSchema = z.object({
-  runId: z.uuid(),
-});
+export const runIdParamsSchema = idParams('runId');
 
 const parametersSchema = z.object({
   temperature: z.number().optional(),

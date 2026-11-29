@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { idParams } from '@server/utils/query/idParams';
 
-export const getMessagesSchema = z.object({
-  messageId: z.uuid(),
-});
+export const getMessagesSchema = idParams('messageId');
 
 export const listMessagesQuerySchema = z.object({
   sessionId: z.uuid().optional().describe('Only list the messages of this session, oldest first'),

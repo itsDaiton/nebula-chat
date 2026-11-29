@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { sessions, users } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { adminSessionColumns } from '@server/modules/admin/sessions/sessions.columns';
@@ -9,6 +9,8 @@ import {
   statusFilters,
 } from '@server/modules/admin/users/users.status';
 import type { UserFilters } from '@server/modules/admin/users/users.types';
+import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
+import { containsPattern } from '@server/utils/query/search';
 
 const userSummaryColumns = {
   id: users.id,
@@ -47,21 +49,22 @@ const bannedFilter = (banned: boolean | undefined) => {
 };
 
 const searchFilter = (search: string) => {
-  const escaped = search.replace(/[\\%_]/g, String.raw`\$&`);
-  const pattern = `%${escaped}%`;
-  return or(sql`${users.name} ilike ${pattern}`, sql`${users.email} ilike ${pattern}`);
+  const pattern = containsPattern(search);
+  return or(ilike(users.name, pattern), ilike(users.email, pattern));
 };
 
 export const adminUsersRepository = {
   async listUsers(filters: UserFilters, limit: number, cursor?: string) {
     const sortKey = sortKeys[filters.sortBy];
-    const after = filters.order === 'asc' ? sql.raw('>') : sql.raw('<');
-    // Compared in SQL against the cursor row, so no timestamp is rounded to milliseconds on the way through JS.
     const cursorFilter = cursor
-      ? sql`(${sortKey}, ${users.id}) ${after} (select ${sortKey}, ${users.id} from ${users} where ${users.id} = ${cursor})`
+      ? keysetAfter(
+          filters.order,
+          [sortKey, users.id],
+          sql`select ${sortKey}, ${users.id} from ${users} where ${users.id} = ${cursor}`,
+        )
       : undefined;
 
-    const direction = filters.order === 'asc' ? asc : desc;
+    const direction = directionOf(filters.order);
     const rows = await db
       .select({ ...userSummaryColumns, messagesSent, sessionsCount })
       .from(users)
@@ -80,11 +83,8 @@ export const adminUsersRepository = {
       .orderBy(direction(sortKey), direction(users.id))
       .limit(limit + 1);
 
-    const hasMore = rows.length > limit;
-    const page = hasMore ? rows.slice(0, -1) : rows;
-    const nextCursor = hasMore ? (page.at(-1)?.id ?? null) : null;
-
-    return { users: page, nextCursor, hasMore };
+    const { items, nextCursor, hasMore } = slicePage(rows, limit);
+    return { users: items, nextCursor, hasMore };
   },
   async findUserDetail(id: string) {
     const [row] = await db
@@ -104,19 +104,13 @@ export const adminUsersRepository = {
     return row !== undefined;
   },
   async listUserSessions(userId: string, limit: number, cursor?: string) {
-    let cursorFilter;
-    if (cursor) {
-      const [cursorRow] = await db
-        .select({ createdAt: sessions.createdAt, id: sessions.id })
-        .from(sessions)
-        .where(and(eq(sessions.id, cursor), eq(sessions.userId, userId)));
-      cursorFilter = cursorRow
-        ? or(
-            lt(sessions.createdAt, cursorRow.createdAt),
-            and(eq(sessions.createdAt, cursorRow.createdAt), lt(sessions.id, cursorRow.id)),
-          )
-        : undefined;
-    }
+    const cursorFilter = cursor
+      ? keysetAfter(
+          'desc',
+          [sessions.createdAt, sessions.id],
+          sql`select ${sessions.createdAt}, ${sessions.id} from ${sessions} where ${sessions.id} = ${cursor} and ${sessions.userId} = ${userId}`,
+        )
+      : undefined;
 
     const rows = await db
       .select(adminSessionColumns)
@@ -125,10 +119,7 @@ export const adminUsersRepository = {
       .orderBy(desc(sessions.createdAt), desc(sessions.id))
       .limit(limit + 1);
 
-    const hasMore = rows.length > limit;
-    const page = hasMore ? rows.slice(0, -1) : rows;
-    const nextCursor = hasMore ? (page.at(-1)?.id ?? null) : null;
-
-    return { sessions: page, nextCursor, hasMore };
+    const { items, nextCursor, hasMore } = slicePage(rows, limit);
+    return { sessions: items, nextCursor, hasMore };
   },
 };

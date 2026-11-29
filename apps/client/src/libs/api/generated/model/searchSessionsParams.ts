@@ -10,6 +10,7 @@ export type SearchSessionsParams = {
   /**
    * Search query to filter sessions by title or Message content
    * @minLength 1
+   * @maxLength 100
    */
   q: string;
   /** Return only archived Sessions (`true`) instead of only active ones (default) */

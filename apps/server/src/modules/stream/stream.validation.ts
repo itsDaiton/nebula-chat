@@ -1,8 +1,7 @@
 import { z } from 'zod';
+import { idParams } from '@server/utils/query/idParams';
 
-export const streamParamsSchema = z.object({
-  streamId: z.uuid(),
-});
+export const streamParamsSchema = idParams('streamId');
 
 // A stream entry id (`<ms>-<seq>`), as each SSE event's `id` carries it.
 const streamEntryIdSchema = z.string().regex(/^\d+-\d+$/, 'Expected a stream entry id');

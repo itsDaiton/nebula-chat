@@ -2,6 +2,8 @@
 paths:
   - 'apps/server/src/**/*.repository.ts'
   - 'apps/server/src/db.ts'
+  - 'apps/server/src/utils/query/**'
+  - 'apps/server/src/utils/pagination.ts'
   - 'libs/db/**'
 ---
 
@@ -14,5 +16,9 @@ Schema lives at `libs/db/src/schema.ts` (`@nebula-chat/db`). The domain tables a
 - All Drizzle queries go in `*.repository.ts` files — never in services or controllers.
 - The DB client is created in `src/db.ts` via `createDbClient` from `@nebula-chat/db`. Always import `db` from `@server/db`.
 - After changing the schema run `pnpm --filter @nebula-chat/db db:generate` in dev or `pnpm --filter @nebula-chat/db db:migrate` in prod. Never edit an applied migration; write a follow-up one, and use `db:generate`, not `db:push`, whenever production needs the change.
-- Sessions are cursor-paginated using the session `id` as the cursor.
+- Lists are keyset-paginated on a row's `id`: select `limit + 1` rows, compare with `keysetAfter` (a row-value
+  compare against the cursor row in SQL, so no timestamp passes through JS), and cut the page with `slicePage`
+  (`utils/pagination`). A cursor that matches no row gives an empty page.
+- A `from`/`to` filter is `inTimeRange`, and a search pattern comes from `containsPattern`, which escapes `%`, `_`
+  and `\` (`utils/query`); never build `%${text}%` by hand.
 - The server loads no chat history: the worker loads the last 20 Messages into a Direct reply's context.

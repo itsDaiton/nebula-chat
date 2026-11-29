@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paginationConfig } from '@server/config/pagination.config';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 
 // Lowercased, as better-auth stores every email.
@@ -27,4 +28,4 @@ export const adminSchema = z
   .meta({ id: 'Admin' });
 
 // A bound for the spec (checkov CKV_OPENAPI_21), far above any Admin count we run.
-export const adminsSchema = z.array(adminSchema).max(100);
+export const adminsSchema = z.array(adminSchema).max(paginationConfig.maxLimit);

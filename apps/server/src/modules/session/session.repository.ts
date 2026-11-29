@@ -1,8 +1,10 @@
-import { eq, lt, desc, ilike, and, or, exists, isNull, isNotNull, sql } from 'drizzle-orm';
+import { eq, desc, ilike, and, or, exists, isNull, isNotNull, sql } from 'drizzle-orm';
 import { messages, sessions } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { paginationConfig } from '@server/config/pagination.config';
+import { keysetAfter, slicePage } from '@server/utils/pagination';
+import { containsPattern } from '@server/utils/query/search';
 import type { CreateSessionDTO, GetSessionParams } from '@server/modules/session/session.types';
 
 // Drizzle drops table names in a single-table select, so the count's join keys are qualified by hand.
@@ -44,24 +46,13 @@ export const sessionRepository = {
     cursor?: string,
     archived = false,
   ) {
-    let cursorCreatedAt: Date | undefined;
-    let cursorId: string | undefined;
-    if (cursor) {
-      const [cursorRow] = await db
-        .select({ createdAt: sessions.createdAt, id: sessions.id })
-        .from(sessions)
-        .where(and(eq(sessions.id, cursor), eq(sessions.userId, userId)));
-      cursorCreatedAt = cursorRow?.createdAt;
-      cursorId = cursorRow?.id;
-    }
-
-    const cursorFilter =
-      cursorCreatedAt && cursorId
-        ? or(
-            lt(sessions.createdAt, cursorCreatedAt),
-            and(eq(sessions.createdAt, cursorCreatedAt), lt(sessions.id, cursorId)),
-          )
-        : undefined;
+    const cursorFilter = cursor
+      ? keysetAfter(
+          'desc',
+          [sessions.createdAt, sessions.id],
+          sql`select ${sessions.createdAt}, ${sessions.id} from ${sessions} where ${sessions.id} = ${cursor} and ${sessions.userId} = ${userId}`,
+        )
+      : undefined;
 
     const rows = await db
       .select(sessionColumns)
@@ -70,10 +61,7 @@ export const sessionRepository = {
       .orderBy(desc(sessions.createdAt), desc(sessions.id))
       .limit(limit + 1);
 
-    const hasMore = rows.length > limit;
-    const items = hasMore ? rows.slice(0, -1) : rows;
-    const nextCursor = hasMore ? (items.at(-1)?.id ?? null) : null;
-
+    const { items, nextCursor, hasMore } = slicePage(rows, limit);
     return { sessions: items, nextCursor, hasMore };
   },
   async findByIdSimple(id: string, userId: string) {
@@ -95,7 +83,7 @@ export const sessionRepository = {
   },
   // Matches a Session's title or any of its Messages; `matchedContent` is the earliest matching Message's content, if any.
   async search(userId: string, query: string, archived = false, limit = paginationConfig.maxLimit) {
-    const pattern = `%${query}%`;
+    const pattern = containsPattern(query);
     const messageMatch = and(eq(messages.sessionId, sessions.id), ilike(messages.content, pattern));
     return db
       .select({

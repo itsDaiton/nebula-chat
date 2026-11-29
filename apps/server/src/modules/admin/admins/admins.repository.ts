@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { users } from '@nebula-chat/db';
 import { auth } from '@server/auth';
+import { paginationConfig } from '@server/config/pagination.config';
 import { db } from '@server/db';
 import type { AdminRole } from '@server/modules/admin/admins/admins.types';
 
@@ -27,7 +28,7 @@ export const adminsRepository = {
       .from(users)
       .where(eq(users.role, 'admin'))
       .orderBy(asc(users.createdAt))
-      .limit(100);
+      .limit(paginationConfig.maxLimit);
   },
   // The write `auth.api.setRole` makes, which also refreshes the user cached in their auth sessions;
   // the endpoint itself needs an Admin's session, which an Operator does not have.
