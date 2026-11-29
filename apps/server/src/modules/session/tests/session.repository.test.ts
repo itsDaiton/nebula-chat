@@ -36,10 +36,17 @@ describe('sessionRepository', () => {
     expect(query).toContain('"sessions"."user_id" = $1');
   });
 
-  it("looks a cursor up inside the owner's Sessions, so a foreign cursor yields the first page", async () => {
+  it("reads the cursor row from the owner's Sessions in the same query", async () => {
     const query = await sqlOf(() => sessionRepository.findAll(USER_ID, 10, SESSION_ID));
 
-    expect(query).toContain('"sessions"."id" = $1');
-    expect(query).toContain('"sessions"."user_id" = $2');
+    expect(query).toContain(
+      '("sessions"."created_at", "sessions"."id") < (select "sessions"."created_at", "sessions"."id" from "sessions" where "sessions"."id" = $2 and "sessions"."user_id" = $3)',
+    );
+  });
+
+  it('matches `%` and `_` in a search literally', async () => {
+    const query = await sqlOf(() => sessionRepository.search(USER_ID, '100%_done'));
+
+    expect(query).toContain(String.raw`%100\%\_done%`);
   });
 });

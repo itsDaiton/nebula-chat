@@ -2,6 +2,11 @@ import { z } from 'zod';
 import { REPLY_MODES } from '@nebula-chat/db';
 import { paginationConfig } from '@server/config/pagination.config';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { pageSchema } from '@server/utils/pagination';
+import { booleanQuery } from '@server/utils/query/boolean';
+import { idParams } from '@server/utils/query/idParams';
+import { cursorQuery, limitQuery } from '@server/utils/query/limit';
+import { searchQuery } from '@server/utils/query/search';
 
 const replyModeSchema = z
   .enum(REPLY_MODES)
@@ -20,9 +25,7 @@ export const renameSessionSchema = z.object({
   title: z.string().trim().min(1).max(SESSION_TITLE_MAX_LENGTH),
 });
 
-export const getSessionSchema = z.object({
-  sessionId: z.uuid(),
-});
+export const getSessionSchema = idParams('sessionId');
 
 export const sessionResponseSchema = z
   .object({
@@ -49,11 +52,9 @@ const sessionSearchResultSchema = sessionResponseSchema
   })
   .meta({ id: 'SessionSearchResult' });
 
-const archivedQuerySchema = z
-  .enum(['true', 'false'])
-  .default('false')
-  .transform((value) => value === 'true')
-  .describe('Return only archived Sessions (`true`) instead of only active ones (default)');
+const archivedQuerySchema = booleanQuery(false).describe(
+  'Return only archived Sessions (`true`) instead of only active ones (default)',
+);
 
 export const sessionDetailResponseSchema = sessionResponseSchema
   .extend({
@@ -81,34 +82,23 @@ export const sessionDetailResponseSchema = sessionResponseSchema
   })
   .meta({ id: 'SessionDetail' });
 
-const sessionsArraySchema = z.array(sessionResponseSchema).max(100);
-
-export const sessionSearchResultsSchema = z.array(sessionSearchResultSchema).max(100);
+export const sessionSearchResultsSchema = z
+  .array(sessionSearchResultSchema)
+  .max(paginationConfig.maxLimit);
 
 export const searchSessionsQuerySchema = z.object({
-  q: z.string().min(1).describe('Search query to filter sessions by title or Message content'),
+  q: searchQuery.describe('Search query to filter sessions by title or Message content'),
   archived: archivedQuerySchema,
 });
 
 export const getSessionsQuerySchema = z.object({
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(paginationConfig.maxLimit)
-    .optional()
-    .default(paginationConfig.defaultLimit)
-    .describe(
-      `Number of sessions to fetch (1-${String(paginationConfig.maxLimit)}, default ${String(paginationConfig.defaultLimit)})`,
-    ),
-  cursor: z.uuid().optional().describe('Pagination cursor for fetching the next page of sessions'),
+  limit: limitQuery('sessions'),
+  cursor: cursorQuery('Pagination cursor for fetching the next page of sessions'),
   archived: archivedQuerySchema,
 });
 
-export const paginatedSessionsResponseSchema = z
-  .object({
-    sessions: sessionsArraySchema,
-    nextCursor: z.uuid().nullable(),
-    hasMore: z.boolean(),
-  })
-  .meta({ id: 'SessionPage' });
+export const paginatedSessionsResponseSchema = pageSchema(
+  'SessionPage',
+  'sessions',
+  sessionResponseSchema,
+);

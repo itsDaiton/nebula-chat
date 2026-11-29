@@ -1,8 +1,10 @@
-import { and, asc, desc, eq, gte, inArray, isNotNull, lt, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { modelCalls, runs, sessions, steps, users } from '@nebula-chat/db';
 import type { RunStatus } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { RunFilters } from '@server/modules/admin/runs/runs.types';
+import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
+import { inTimeRange } from '@server/utils/query/time';
 
 // Steps and Model calls are summed in their own derived tables before the join, so neither multiplies the other.
 // A Run's sort value is never null (a missing duration or cost is -1), so the cursor row compare stays total.
@@ -60,14 +62,17 @@ export const adminRunsRepository = {
   // Listing is not a content read, so it is not audited; the owner's email is never selected.
   async listRuns(filters: RunFilters, limit: number, cursor?: string) {
     const base = runRows('runs_base', filters.sortBy);
-    const after = filters.order === 'asc' ? sql.raw('>') : sql.raw('<');
     let cursorFilter;
     if (cursor) {
       const cursorBase = runRows('runs_cursor', filters.sortBy);
-      cursorFilter = sql`(${base.sortValue}, ${base.id}) ${after} (select ${cursorBase.sortValue}, ${cursorBase.id} from ${cursorBase} where ${cursorBase.id} = ${cursor})`;
+      cursorFilter = keysetAfter(
+        filters.order,
+        [base.sortValue, base.id],
+        sql`select ${cursorBase.sortValue}, ${cursorBase.id} from ${cursorBase} where ${cursorBase.id} = ${cursor}`,
+      );
     }
 
-    const direction = filters.order === 'asc' ? asc : desc;
+    const direction = directionOf(filters.order);
     const rows = await db
       .select()
       .from(base)
@@ -75,16 +80,15 @@ export const adminRunsRepository = {
         and(
           filters.status ? inArray(base.status, filters.status) : undefined,
           filters.userId ? eq(base.userId, filters.userId) : undefined,
-          filters.from ? gte(base.startedAt, filters.from) : undefined,
-          filters.to ? lt(base.startedAt, filters.to) : undefined,
+          inTimeRange(base.startedAt, filters.from, filters.to),
           cursorFilter,
         ),
       )
       .orderBy(direction(base.sortValue), direction(base.id))
       .limit(limit + 1);
 
-    const hasMore = rows.length > limit;
-    const page = (hasMore ? rows.slice(0, -1) : rows).map((row) => ({
+    const { items, nextCursor, hasMore } = slicePage(rows, limit);
+    const page = items.map((row) => ({
       id: row.id,
       status: row.status,
       startedAt: row.startedAt,
@@ -96,7 +100,6 @@ export const adminRunsRepository = {
       owner: { id: row.userId, name: row.ownerName },
       session: { id: row.sessionId, title: row.sessionTitle },
     }));
-    const nextCursor = hasMore ? (page.at(-1)?.id ?? null) : null;
 
     return { runs: page, nextCursor, hasMore };
   },

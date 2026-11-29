@@ -1,9 +1,11 @@
-import { and, asc, count, desc, eq, gt, gte, lt, or, sql } from 'drizzle-orm';
+import { and, count, eq, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { SQL } from 'drizzle-orm';
 import { auditEntries, users } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { AuditEntryInput, AuditFilters, AuditOrder } from '@server/modules/audit/audit.types';
+import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
+import { inTimeRange } from '@server/utils/query/time';
 
 const when = <T>(value: T | undefined, filter: (present: T) => SQL) =>
   value === undefined ? undefined : filter(value);
@@ -14,8 +16,7 @@ const filterConditions = (filters: AuditFilters) => [
   when(filters.action, (v) => eq(auditEntries.action, v)),
   when(filters.targetType, (v) => eq(auditEntries.targetType, v)),
   when(filters.targetId, (v) => eq(auditEntries.targetId, v)),
-  when(filters.from, (v) => gte(auditEntries.createdAt, v)),
-  when(filters.to, (v) => lt(auditEntries.createdAt, v)),
+  inTimeRange(auditEntries.createdAt, filters.from, filters.to),
 ];
 
 const actor = alias(users, 'actor');
@@ -30,26 +31,14 @@ export const auditRepository = {
     await db.insert(auditEntries).values(entry);
   },
   async list(filters: AuditFilters, limit: number, order: AuditOrder, cursor?: string) {
-    const ascending = order === 'asc';
-    const compare = ascending ? gt : lt;
-    const sortBy = ascending ? asc : desc;
-
-    let cursorFilter;
-    if (cursor) {
-      const [cursorRow] = await db
-        .select({ createdAt: auditEntries.createdAt, id: auditEntries.id })
-        .from(auditEntries)
-        .where(eq(auditEntries.id, cursor));
-      cursorFilter =
-        cursorRow &&
-        or(
-          compare(auditEntries.createdAt, cursorRow.createdAt),
-          and(
-            eq(auditEntries.createdAt, cursorRow.createdAt),
-            compare(auditEntries.id, cursorRow.id),
-          ),
-        );
-    }
+    const sortBy = directionOf(order);
+    const cursorFilter = cursor
+      ? keysetAfter(
+          order,
+          [auditEntries.createdAt, auditEntries.id],
+          sql`select ${auditEntries.createdAt}, ${auditEntries.id} from ${auditEntries} where ${auditEntries.id} = ${cursor}`,
+        )
+      : undefined;
 
     const [rows, [totalRow]] = await Promise.all([
       db
@@ -73,15 +62,15 @@ export const auditRepository = {
         .where(and(...filterConditions(filters))),
     ]);
 
-    const hasMore = rows.length > limit;
-    const page = hasMore ? rows.slice(0, -1) : rows;
-    const entries = page.map(({ entry, actorName, targetLabel }) => ({
-      ...entry,
-      actorName: entry.actorType === 'admin' ? actorName : null,
-      targetLabel,
-    }));
-    const nextCursor = hasMore ? (entries.at(-1)?.id ?? null) : null;
+    const { items, nextCursor, hasMore } = slicePage(
+      rows.map(({ entry, actorName, targetLabel }) => ({
+        ...entry,
+        actorName: entry.actorType === 'admin' ? actorName : null,
+        targetLabel,
+      })),
+      limit,
+    );
 
-    return { entries, nextCursor, hasMore, total: totalRow?.total ?? 0 };
+    return { entries: items, nextCursor, hasMore, total: totalRow?.total ?? 0 };
   },
 };

@@ -1,10 +1,9 @@
 import { z } from 'zod';
 import { REPLY_MODES } from '@nebula-chat/db';
 import { modelIdSchema } from '@nebula-chat/contracts';
+import { idParams } from '@server/utils/query/idParams';
 
-export const sendMessageParamsSchema = z.object({
-  sessionId: z.uuid(),
-});
+export const sendMessageParamsSchema = idParams('sessionId');
 
 export const sendMessageSchema = z.object({
   content: z.string().min(1),

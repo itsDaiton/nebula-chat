@@ -3867,6 +3867,7 @@ paths:
         - schema:
             type: string
             minLength: 1
+            maxLength: 100
             description: Search query to filter sessions by title or Message content
           in: query
           name: q
