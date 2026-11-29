@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v5.0.0...nebula-chat-openapi-v5.0.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **server,openapi:** NEB-1008 app.ts is wiring only ([#1032](https://github.com/itsDaiton/nebula-chat/issues/1032)) ([f41757f](https://github.com/itsDaiton/nebula-chat/commit/f41757fc56a1895a2190bedd89fac93ce571ac9c))
+
 ## [5.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v4.31.2...nebula-chat-openapi-v5.0.0) (2026-11-29)
 
 

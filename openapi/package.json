@@ -1,6 +1,6 @@
 {
   "name": "nebula-chat-openapi",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "Generated OpenAPI contract for the Nebula Chat API",
   "private": true
 }

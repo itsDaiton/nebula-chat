@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.1...nebula-chat-server-v5.0.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **server,openapi:** NEB-1008 app.ts is wiring only ([#1032](https://github.com/itsDaiton/nebula-chat/issues/1032)) ([f41757f](https://github.com/itsDaiton/nebula-chat/commit/f41757fc56a1895a2190bedd89fac93ce571ac9c))
+* **server:** NEB-1008 one per-User limit hook factory ([#1033](https://github.com/itsDaiton/nebula-chat/issues/1033)) ([1e94d35](https://github.com/itsDaiton/nebula-chat/commit/1e94d3556e9e4f516852d0b224d13cac842a8c66))
+
 ## [5.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.0...nebula-chat-server-v5.0.1) (2026-11-29)
 
 
