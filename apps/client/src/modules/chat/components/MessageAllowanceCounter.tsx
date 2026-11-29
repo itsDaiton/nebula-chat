@@ -2,10 +2,11 @@ import { Link } from '@tanstack/react-router';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { useMessageAllowance } from '@/modules/chat/hooks/useMessageAllowance';
 import { useSpendAllowance } from '@/modules/chat/hooks/useSpendAllowance';
-import { formatResetDate } from '@/modules/chat/utils/formatResetDate';
+import { formatUtcDay } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { allowanceLinkClass } from '@/modules/chat/utils/allowanceLinkClass';
 import { cn } from '@/shared/utils/cn';
+import { formatUsd } from '@/shared/utils/format/money';
 
 const { messageAllowance, spendAllowance } = resources.chat;
 
@@ -25,10 +26,13 @@ export const MessageAllowanceCounter = () => {
           )}
         >
           {spend.isLow && <span aria-hidden className="size-1.5 rounded-full bg-warning" />}
-          {spendAllowance.remaining(spend.allowance.remaining, spend.allowance.limit)}
+          {spendAllowance.remaining(
+            formatUsd(spend.allowance.remaining),
+            formatUsd(spend.allowance.limit),
+          )}
         </span>
         <span className="text-faint">
-          {spendAllowance.resets(formatResetDate(spend.allowance.resetsAt))}
+          {spendAllowance.resets(formatUtcDay(spend.allowance.resetsAt))}
         </span>
       </output>
     );

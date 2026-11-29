@@ -103,16 +103,17 @@ The root rules apply (`@/` alias only, no barrels, `type` not `interface`, arrow
 Each topic lives in a path-scoped rule under [`.claude/rules/`](../../.claude/rules/). Claude Code loads one
 when it reads a matching file; any other agent opens the file when it works in that area.
 
-| Rule                                                                      | Covers                                                    |
-| ------------------------------------------------------------------------- | --------------------------------------------------------- |
-| [client-routing](../../.claude/rules/client-routing.md)                   | TanStack Router files, guards, loaders, search params     |
-| [client-state](../../.claude/rules/client-state.md)                       | react-query, Zustand, auth state, chat streaming          |
-| [client-components](../../.claude/rules/client-components.md)             | One component per file, shadcn/ui, `resources.ts` strings |
-| [client-data-states](../../.claude/rules/client-data-states.md)           | Skeletons, kept data on refetch, route pending UI         |
-| [client-loading-states](../../.claude/rules/client-loading-states.md)     | `loading` on buttons and menu items that fire a mutation  |
-| [client-forms](../../.claude/rules/client-forms.md)                       | react-hook-form with zod, `AuthForm`                      |
-| [client-hooks](../../.claude/rules/client-hooks.md)                       | Thin hooks over stores and queries                        |
-| [client-use-effect](../../.claude/rules/client-use-effect.md)             | No `useEffect`, and what to use instead                   |
-| [client-shared-utilities](../../.claude/rules/client-shared-utilities.md) | `@nebula-chat/errors`, server config, pagination          |
-| [client-env](../../.claude/rules/client-env.md)                           | `VITE_API_URL`, `VITE_ENABLE_DEVTOOLS`                    |
-| [client-testing](../../.claude/rules/client-testing.md)                   | Frontend test commands, MSW, `renderRoute`                |
+| Rule                                                                      | Covers                                                          |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| [client-routing](../../.claude/rules/client-routing.md)                   | TanStack Router files, guards, loaders, search params           |
+| [client-state](../../.claude/rules/client-state.md)                       | react-query, Zustand, auth state, chat streaming                |
+| [client-components](../../.claude/rules/client-components.md)             | One component per file, shadcn/ui, `resources.ts` strings       |
+| [client-data-states](../../.claude/rules/client-data-states.md)           | Skeletons, kept data on refetch, route pending UI               |
+| [client-loading-states](../../.claude/rules/client-loading-states.md)     | `loading` on buttons and menu items that fire a mutation        |
+| [client-forms](../../.claude/rules/client-forms.md)                       | react-hook-form with zod, `AuthForm`                            |
+| [client-formatting](../../.claude/rules/client-formatting.md)             | Dates, numbers, money, durations through `shared/utils/format/` |
+| [client-hooks](../../.claude/rules/client-hooks.md)                       | Thin hooks over stores and queries                              |
+| [client-use-effect](../../.claude/rules/client-use-effect.md)             | No `useEffect`, and what to use instead                         |
+| [client-shared-utilities](../../.claude/rules/client-shared-utilities.md) | `@nebula-chat/errors`, server config, pagination                |
+| [client-env](../../.claude/rules/client-env.md)                           | `VITE_API_URL`, `VITE_ENABLE_DEVTOOLS`                          |
+| [client-testing](../../.claude/rules/client-testing.md)                   | Frontend test commands, MSW, `renderRoute`                      |

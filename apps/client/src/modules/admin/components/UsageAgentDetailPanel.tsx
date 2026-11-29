@@ -8,7 +8,7 @@ import { useUsageRunSeries } from '@/modules/admin/hooks/useUsageRunSeries';
 import { useUsageHoverStore } from '@/modules/admin/stores/useUsageHoverStore';
 import type { UsageAgentDetailPanelProps } from '@/modules/admin/types/types';
 import { highlightedAgent } from '@/modules/admin/utils/usageData';
-import { formatLongDay } from '@/modules/admin/utils/usageFormat';
+import { formatUtcDate } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 
@@ -56,7 +56,7 @@ export const UsageAgentDetailPanel = ({ params, onClose }: UsageAgentDetailPanel
           <XIcon />
         </IconButton>
       </div>
-      {day && <div className="text-[13px] text-foreground-secondary">{formatLongDay(day)}</div>}
+      {day && <div className="text-[13px] text-foreground-secondary">{formatUtcDate(day)}</div>}
       {!agent && !seriesPending && (
         <p className="text-[12.5px] text-muted-foreground">{runText.empty}</p>
       )}

@@ -4,16 +4,15 @@ import { useListMessages } from '@/libs/api/generated/messages/messages';
 import { useGetSession } from '@/libs/api/generated/sessions/sessions';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { InspectorSection } from '@/modules/inspector/components/InspectorSection';
-import { formatSessionDate } from '@/modules/inspector/utils/formatSessionDate';
+import { formatDateTime } from '@/shared/utils/format/date';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
-import { formatRelativeTime } from '@/shared/utils/relativeTime';
+import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
+import { formatTokens } from '@/shared/utils/format/tokens';
 
 const { session: text } = resources.inspector;
-
-const formatTokens = (count: number) => text.tokens(count.toLocaleString('en-US'));
 
 export const SessionTab = () => {
   const { id } = useParams({ strict: false });
@@ -49,8 +48,14 @@ export const SessionTab = () => {
       {model && (
         <InspectorSection label={text.limits}>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 text-[12.5px]">
-            <InspectorRow label={text.contextWindow} value={formatTokens(model.contextWindow)} />
-            <InspectorRow label={text.maxOutput} value={formatTokens(model.maxOutput)} />
+            <InspectorRow
+              label={text.contextWindow}
+              value={text.tokens(formatTokens(model.contextWindow))}
+            />
+            <InspectorRow
+              label={text.maxOutput}
+              value={text.tokens(formatTokens(model.maxOutput))}
+            />
           </dl>
         </InspectorSection>
       )}
@@ -58,7 +63,7 @@ export const SessionTab = () => {
         <InspectorSection label={text.session}>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 text-[12.5px]">
             <InspectorRow label={text.messages} value={String(messages?.length ?? 0)} />
-            <InspectorRow label={text.created} value={formatSessionDate(session.createdAt)} />
+            <InspectorRow label={text.created} value={formatDateTime(session.createdAt)} />
             <InspectorRow
               label={text.lastActivity}
               value={formatRelativeTime(lastMessage?.createdAt ?? session.createdAt, Date.now())}

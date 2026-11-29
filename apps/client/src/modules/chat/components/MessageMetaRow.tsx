@@ -5,6 +5,8 @@ import type { ChatMessageProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
+import { formatTokens } from '@/shared/utils/format/tokens';
+import { formatUsd } from '@/shared/utils/format/money';
 
 const { meta } = resources.chat;
 
@@ -44,13 +46,17 @@ export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
       {tokenCount != null && (
         <>
           <MetaSeparator />
-          <span className="font-mono text-[11px] tabular-nums">{meta.tokens(tokenCount)}</span>
+          <span className="font-mono text-[11px] tabular-nums">
+            {meta.tokens(formatTokens(tokenCount))}
+          </span>
         </>
       )}
       {estimatedCostUsd != null && (
         <>
           <MetaSeparator />
-          <span className="font-mono text-[11px] tabular-nums">{meta.cost(estimatedCostUsd)}</span>
+          <span className="font-mono text-[11px] tabular-nums">
+            {meta.cost(formatUsd(estimatedCostUsd))}
+          </span>
         </>
       )}
     </div>

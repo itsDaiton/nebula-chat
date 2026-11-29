@@ -1,7 +1,8 @@
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { UsageTableProps } from '@/modules/admin/types/types';
 import { dayTotals, displayValue, usageSeriesLabel } from '@/modules/admin/utils/usageData';
-import { formatDay, formatSeriesValue } from '@/modules/admin/utils/usageFormat';
+import { formatSeriesValue } from '@/modules/admin/utils/usageFormat';
+import { formatUtcDay } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 
 const text = resources.admin.usage;
@@ -35,7 +36,7 @@ export const UsageTable = ({ series, metric, view }: UsageTableProps) => {
           {series.days.map((day, i) => (
             <tr key={day} className="border-t border-border">
               <th scope="row" className="px-3 py-1.5 text-left font-normal">
-                {formatDay(day)}
+                {formatUtcDay(day)}
               </th>
               {series.series.map((item) => (
                 <td key={item.key} className="px-3 py-1.5 text-right font-mono tabular-nums">

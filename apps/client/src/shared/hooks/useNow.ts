@@ -1,14 +1,30 @@
 import { useSyncExternalStore } from 'react';
 
-const TICK_MS = 30_000;
+const DEFAULT_TICK_MS = 30_000;
 
-const subscribe = (onTick: () => void) => {
-  const timer = setInterval(onTick, TICK_MS);
-  return () => clearInterval(timer);
+// One stable subscribe/snapshot pair per tick length, so React never resubscribes between renders.
+const clocks = new Map<
+  number,
+  { subscribe: (onTick: () => void) => () => void; read: () => number }
+>();
+
+const clockFor = (tickMs: number) => {
+  const known = clocks.get(tickMs);
+  if (known) return known;
+  const clock = {
+    subscribe: (onTick: () => void) => {
+      const timer = setInterval(onTick, tickMs);
+      return () => clearInterval(timer);
+    },
+    // Rounded to the tick so the snapshot is stable between ticks.
+    read: () => Math.floor(Date.now() / tickMs) * tickMs,
+  };
+  clocks.set(tickMs, clock);
+  return clock;
 };
 
-// Rounded to the tick so the snapshot is stable between ticks.
-const getSnapshot = () => Math.floor(Date.now() / TICK_MS) * TICK_MS;
-
-/** The current time in ms, re-read every 30 seconds so relative times keep moving. */
-export const useNow = () => useSyncExternalStore(subscribe, getSnapshot);
+/** The current time in ms, re-read every `tickMs` (30 seconds by default) so relative times keep moving. */
+export const useNow = (tickMs = DEFAULT_TICK_MS) => {
+  const { subscribe, read } = clockFor(tickMs);
+  return useSyncExternalStore(subscribe, read);
+};

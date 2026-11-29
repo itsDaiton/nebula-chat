@@ -2,7 +2,7 @@ import { useParams } from '@tanstack/react-router';
 import { useListMessages } from '@/libs/api/generated/messages/messages';
 import { useGetSession } from '@/libs/api/generated/sessions/sessions';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
-import { formatSessionDate } from '@/modules/inspector/utils/formatSessionDate';
+import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 
 const { session: text } = resources.inspector;
@@ -19,7 +19,7 @@ export const RunSessionHeader = () => {
 
   return (
     <dl className="mx-3.5 mt-3.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 border-b border-border pb-3.5 text-[12.5px]">
-      <InspectorRow label={text.created} value={formatSessionDate(session.createdAt)} />
+      <InspectorRow label={text.created} value={formatDateTime(session.createdAt)} />
       <InspectorRow label={text.messages} value={String(messages?.length ?? 0)} />
     </dl>
   );

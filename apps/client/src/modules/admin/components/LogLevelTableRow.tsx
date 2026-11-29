@@ -1,6 +1,6 @@
 import { LogLevelRevertButton } from '@/modules/admin/components/LogLevelRevertButton';
 import type { LogLevelTableRowProps } from '@/modules/admin/types/types';
-import { formatWait } from '@/modules/admin/utils/logLevels';
+import { formatWait } from '@/shared/utils/format/duration';
 import { USER_BADGE } from '@/modules/admin/utils/userBadge';
 import { resources } from '@/resources';
 import { Badge } from '@/shared/components/ui/badge';
@@ -34,7 +34,7 @@ export const LogLevelTableRow = ({ row, selected }: LogLevelTableRowProps) => {
         {row.expiresAt === null ? (
           <span className="text-faint">{text.logLevels.bootLevel}</span>
         ) : (
-          text.logLevels.revertsIn(formatWait(row.expiresAt))
+          text.logLevels.revertsIn(formatWait(Date.parse(row.expiresAt) - Date.now()))
         )}
       </td>
       <td className="px-4 py-3">{row.operator ?? <span className="text-faint">—</span>}</td>

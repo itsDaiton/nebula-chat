@@ -8,6 +8,24 @@ import nPlugin from 'eslint-plugin-n';
 import promisePlugin from 'eslint-plugin-promise';
 import prettierConfig from 'eslint-config-prettier';
 
+const NO_USE_STATE = {
+  selector:
+    "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='useState'], CallExpression[callee.object.name='React'][callee.property.name='useState']",
+  message:
+    'No useState: client state lives in a Zustand store, form fields in react-hook-form (client-state rule).',
+};
+
+const FORMATTING_MESSAGE =
+  'Format through shared/utils/format/, on one locale (client-formatting rule).';
+
+const NO_AD_HOC_FORMATTING = [
+  {
+    selector:
+      "NewExpression[callee.object.name='Intl'][callee.property.name=/Format$/], CallExpression[callee.property.name=/^(toLocaleString|toLocaleDateString|toLocaleTimeString|toFixed)$/]",
+    message: FORMATTING_MESSAGE,
+  },
+];
+
 export default [
   {
     ignores: [
@@ -105,15 +123,7 @@ export default [
         },
       ],
       // Selectors, not `paths`: `import * as React` in the shadcn files would trip an importNames ban.
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='useState'], CallExpression[callee.object.name='React'][callee.property.name='useState']",
-          message:
-            'No useState: client state lives in a Zustand store, form fields in react-hook-form (client-state rule).',
-        },
-      ],
+      'no-restricted-syntax': ['error', NO_USE_STATE, ...NO_AD_HOC_FORMATTING],
       'react/jsx-uses-react': 'off',
       'react/react-in-jsx-scope': 'off',
       'react/self-closing-comp': 'error',
@@ -123,6 +133,10 @@ export default [
       '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
     },
+  },
+  {
+    files: ['apps/client/src/shared/utils/format/**', 'apps/client/**/tests/**'],
+    rules: { 'no-restricted-syntax': ['error', NO_USE_STATE] },
   },
   {
     files: ['apps/server/**/*.{ts,js}'],

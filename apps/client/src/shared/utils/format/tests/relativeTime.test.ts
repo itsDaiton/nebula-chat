@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLongRelativeTime, formatRelativeTime } from '@/shared/utils/relativeTime';
+import { formatLongRelativeTime, formatRelativeTime } from '@/shared/utils/format/relativeTime';
 
 const NOW = new Date('2026-06-15T12:00:00.000Z').getTime();
 const MINUTE = 60_000;

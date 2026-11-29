@@ -754,7 +754,7 @@ describe('AuthPage', () => {
 
       expect(await reachPrompt()).toBeInTheDocument();
 
-      expect(screen.getByText('26 November 2026')).toBeInTheDocument();
+      expect(screen.getByText('26 Nov 2026')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: pendingDeletion.restore })).toBeInTheDocument();
     });
 
@@ -821,7 +821,7 @@ describe('AuthPage', () => {
       expect(
         await screen.findByRole('heading', { name: pendingDeletion.title }),
       ).toBeInTheDocument();
-      expect(screen.getByText('26 November 2026')).toBeInTheDocument();
+      expect(screen.getByText('26 Nov 2026')).toBeInTheDocument();
 
       await userEvent.click(screen.getByRole('button', { name: pendingDeletion.restore }));
 
@@ -876,7 +876,7 @@ describe('AuthPage', () => {
       await submitSignIn();
 
       expect(await screen.findByRole('heading', { name: banned.title })).toBeInTheDocument();
-      expect(screen.getByText('10 November 2026')).toBeInTheDocument();
+      expect(screen.getByText('10 Nov 2026')).toBeInTheDocument();
       expect(
         screen.getByText('Automated prompts at a rate that breaks the fair-use policy.'),
       ).toBeInTheDocument();
@@ -911,7 +911,7 @@ describe('AuthPage', () => {
       );
 
       expect(await screen.findByRole('heading', { name: banned.title })).toBeInTheDocument();
-      expect(screen.getByText('10 November 2026')).toBeInTheDocument();
+      expect(screen.getByText('10 Nov 2026')).toBeInTheDocument();
       expect(screen.getByText('Spam')).toBeInTheDocument();
     });
 

@@ -8,7 +8,7 @@ import { useUsageSeries } from '@/modules/admin/hooks/useUsageSeries';
 import { useUsageHoverStore } from '@/modules/admin/stores/useUsageHoverStore';
 import type { UsageModelDetailPanelProps } from '@/modules/admin/types/types';
 import { highlightedKey } from '@/modules/admin/utils/usageData';
-import { formatLongDay } from '@/modules/admin/utils/usageFormat';
+import { formatUtcDate } from '@/shared/utils/format/date';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
@@ -67,7 +67,7 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
           <XIcon />
         </IconButton>
       </div>
-      {day && <div className="text-[13px] text-foreground-secondary">{formatLongDay(day)}</div>}
+      {day && <div className="text-[13px] text-foreground-secondary">{formatUtcDate(day)}</div>}
       {!model && !seriesPending && (
         <p className="text-[12.5px] text-muted-foreground">{text.empty}</p>
       )}

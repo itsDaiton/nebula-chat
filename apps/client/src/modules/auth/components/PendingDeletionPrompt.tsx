@@ -5,7 +5,7 @@ import { AuthHeading } from '@/modules/auth/components/AuthHeading';
 import { OutcomeIcon } from '@/modules/auth/components/OutcomeIcon';
 import { useRestoreAccount } from '@/modules/auth/hooks/useRestoreAccount';
 import type { PendingDeletionPromptProps } from '@/modules/auth/types/types';
-import { formatAuthDate } from '@/modules/auth/utils/formatAuthDate';
+import { formatUtcDate } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { Button, buttonVariants } from '@/shared/components/ui/button';
 
@@ -23,7 +23,7 @@ export const PendingDeletionPrompt = ({ purgeDate, restoreToken }: PendingDeleti
         description={
           <>
             {pendingDeletion.scheduledOn}
-            <b className="font-medium text-foreground">{formatAuthDate(purgeDate)}</b>
+            <b className="font-medium text-foreground">{formatUtcDate(purgeDate)}</b>
             {pendingDeletion.restoreOrSignOut}
           </>
         }

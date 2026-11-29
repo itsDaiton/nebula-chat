@@ -1,6 +1,6 @@
 import { BanIcon } from 'lucide-react';
 import type { UserBanNoticeProps } from '@/modules/admin/types/types';
-import { formatUserDate } from '@/modules/admin/utils/formatUserDate';
+import { formatUtcDate } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 
 const { detail: text } = resources.admin.users;
@@ -13,7 +13,7 @@ export const UserBanNotice = ({ ban }: UserBanNoticeProps) => (
       {ban.expiresAt ? (
         <p>
           {text.bannedUntil}
-          <span className="font-medium text-foreground">{formatUserDate(ban.expiresAt)}</span>
+          <span className="font-medium text-foreground">{formatUtcDate(ban.expiresAt)}</span>
         </p>
       ) : (
         <p>{text.bannedPermanently}</p>

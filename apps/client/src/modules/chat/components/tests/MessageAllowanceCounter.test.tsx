@@ -74,7 +74,7 @@ describe('MessageAllowanceCounter', () => {
 
     const counter = await screen.findByRole('status');
     expect(counter).toHaveTextContent('$0.60 of $1.00 left this month');
-    expect(counter).toHaveTextContent('resets Dec 1');
+    expect(counter).toHaveTextContent('resets 1 Dec');
     expect(reads.count).toBe(0);
   });
 

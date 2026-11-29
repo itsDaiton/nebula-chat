@@ -3,7 +3,7 @@ import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import { AuditActorCell } from '@/modules/admin/components/AuditActorCell';
 import { AuditOrderHeader } from '@/modules/admin/components/AuditOrderHeader';
 import type { AdminTableFeatures } from '@/modules/admin/types/types';
-import { formatAuditTime } from '@/modules/admin/utils/formatAuditTime';
+import { formatTimestamp } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 
 const { columns: text } = resources.admin.audit;
@@ -14,7 +14,7 @@ export const auditColumns = column.columns([
     id: 'time',
     header: () => <AuditOrderHeader />,
     cell: (info) => (
-      <span className="font-mono text-[11.5px]">{formatAuditTime(info.getValue())}</span>
+      <span className="font-mono text-[11.5px]">{formatTimestamp(info.getValue())}</span>
     ),
   }),
   column.display({

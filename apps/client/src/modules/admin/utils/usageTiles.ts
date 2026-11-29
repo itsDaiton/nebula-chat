@@ -1,31 +1,12 @@
 import type { UsageTotals } from '@/libs/api/generated/model/usageTotals';
-import type { OverviewDelta, UsageTab, UsageTileData } from '@/modules/admin/types/types';
-import {
-  formatCount,
-  formatPercent,
-  formatSeconds,
-  formatSpend,
-  formatTokens,
-} from '@/modules/admin/utils/usageFormat';
-
-const direction = (change: number): OverviewDelta['direction'] => {
-  if (change > 0) return 'up';
-  if (change < 0) return 'down';
-  return 'flat';
-};
-
-/** The relative change against the previous period; none when that period had nothing to compare. */
-const percentDelta = (current: number, previous: number): OverviewDelta | null => {
-  if (previous === 0) return null;
-  const change = (current - previous) / previous;
-  return { direction: direction(change), text: `${Math.abs(change * 100).toFixed(1)}%` };
-};
-
-const pointDelta = (current: number | null, previous: number | null): OverviewDelta | null => {
-  if (current === null || previous === null) return null;
-  const points = Number(((current - previous) * 100).toFixed(1));
-  return { direction: direction(points), text: `${Math.abs(points).toFixed(1)} pt` };
-};
+import type { UsageTab, UsageTileData } from '@/modules/admin/types/types';
+import { pointDelta, percentDelta } from '@/modules/admin/utils/kpiDelta';
+import { DASH } from '@/shared/utils/format/dash';
+import { formatDuration } from '@/shared/utils/format/duration';
+import { formatUsd } from '@/shared/utils/format/money';
+import { formatCount, formatFixed } from '@/shared/utils/format/number';
+import { formatPercent } from '@/shared/utils/format/percent';
+import { formatCompactTokens } from '@/shared/utils/format/tokens';
 
 const runTiles = ({ runs, runAverages }: UsageTotals): UsageTileData[] => {
   const average = (
@@ -34,7 +15,7 @@ const runTiles = ({ runs, runAverages }: UsageTotals): UsageTileData[] => {
     format: (value: number) => string,
   ): UsageTileData => ({
     id,
-    value: value === null ? '—' : format(value),
+    value: value === null ? DASH : format(value),
     delta: value === null || previousValue === null ? null : percentDelta(value, previousValue),
   });
 
@@ -44,11 +25,11 @@ const runTiles = ({ runs, runAverages }: UsageTotals): UsageTileData[] => {
       value: formatCount(runs.total),
       delta: percentDelta(runs.total, runs.previousTotal),
     },
-    average('costPerRun', runAverages.costPerRun, formatSpend),
-    average('tokensPerRun', runAverages.tokensPerRun, formatTokens),
-    average('stepsPerRun', runAverages.stepsPerRun, (value) => value.toFixed(1)),
-    average('callsPerRun', runAverages.callsPerRun, (value) => value.toFixed(1)),
-    average('durationMs', runAverages.durationMs, formatSeconds),
+    average('costPerRun', runAverages.costPerRun, formatUsd),
+    average('tokensPerRun', runAverages.tokensPerRun, formatCompactTokens),
+    average('stepsPerRun', runAverages.stepsPerRun, (value) => formatFixed(value, 1)),
+    average('callsPerRun', runAverages.callsPerRun, (value) => formatFixed(value, 1)),
+    average('durationMs', runAverages.durationMs, formatDuration),
   ];
 };
 
@@ -67,13 +48,13 @@ export const usageTiles = (totals: UsageTotals, tab: UsageTab = 'prompts'): Usag
 
   return [
     counted('prompts', formatCount),
-    counted('tokens', formatTokens),
-    counted('spend', formatSpend),
+    counted('tokens', formatCompactTokens),
+    counted('spend', formatUsd),
     counted('activeUsers', formatCount),
     counted('runs', formatCount),
     {
       id: 'cacheHitRate',
-      value: rate === null ? '—' : formatPercent(rate * 100),
+      value: rate === null ? DASH : formatPercent(rate),
       delta: pointDelta(rate, previousRate),
     },
   ];

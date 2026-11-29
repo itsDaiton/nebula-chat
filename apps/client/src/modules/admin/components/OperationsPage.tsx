@@ -6,7 +6,7 @@ import { OperationsTiles } from '@/modules/admin/components/OperationsTiles';
 import { QueuesTable } from '@/modules/admin/components/QueuesTable';
 import { useLogLevels } from '@/modules/admin/hooks/useLogLevels';
 import { useOperations } from '@/modules/admin/hooks/useOperations';
-import { formatClock } from '@/modules/admin/utils/logLevels';
+import { formatClockTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
@@ -29,7 +29,7 @@ export const OperationsPage = () => {
         </div>
         {updatedAt > 0 && (
           <span className="font-mono text-[11.5px] text-faint">
-            {text.updated(formatClock(updatedAt))}
+            {text.updated(formatClockTime(updatedAt))}
           </span>
         )}
         <Button

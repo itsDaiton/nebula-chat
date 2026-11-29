@@ -68,7 +68,9 @@ describe('Context window ring', () => {
     await userEvent.tab();
     ring.focus();
 
-    expect(await screen.findByText('74% of context used · 142K / 192K tokens')).toBeInTheDocument();
+    expect(
+      await screen.findByText('74% of context used · 142.3K / 191.8K tokens'),
+    ).toBeInTheDocument();
   });
 
   it('opens a dialog with the details of the latest reply and its Model', async () => {

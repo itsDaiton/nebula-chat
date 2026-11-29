@@ -1,13 +1,13 @@
 import { useParams } from '@tanstack/react-router';
 import { ContextRing, levelColor } from '@/modules/chat/components/ContextRing';
 import { useContextUsage } from '@/modules/chat/hooks/useContextUsage';
-import { formatContextWindow } from '@/modules/chat/utils/formatContextWindow';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { Button } from '@/shared/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
 import { cn } from '@/shared/utils/cn';
+import { formatCompactTokens, formatTokens } from '@/shared/utils/format/tokens';
 
 const { contextUsage: text } = resources.chat;
 
@@ -40,7 +40,7 @@ export const ContextUsagePopover = () => {
           <ContextRing share={share} level={level} />
         </TooltipTrigger>
         <TooltipContent>
-          {text.tooltip(percent, formatContextWindow(used), formatContextWindow(budget))}
+          {text.tooltip(percent, formatCompactTokens(used), formatCompactTokens(budget))}
         </TooltipContent>
       </Tooltip>
       <PopoverContent
@@ -64,7 +64,7 @@ export const ContextUsagePopover = () => {
         <div className="mt-3.5 flex items-baseline justify-between gap-3 text-[12.5px]">
           <span className="text-foreground-secondary">{text.sent}</span>
           <span className="font-mono text-foreground-secondary">
-            {text.sentValue(used, budget)}
+            {text.sentValue(formatTokens(used), formatTokens(budget))}
           </span>
         </div>
         <div
@@ -79,7 +79,7 @@ export const ContextUsagePopover = () => {
         <dl className="mt-3.5 flex flex-col gap-2 text-[12.5px]">
           {[
             [text.included, text.includedValue(messagesIncluded, messagesTotal)],
-            [text.reserved, tokens(model.maxOutput)],
+            [text.reserved, tokens(formatTokens(model.maxOutput))],
           ].map(([label, value]) => (
             <div key={label} className="flex items-baseline justify-between gap-3">
               <dt className="text-muted-foreground">{label}</dt>

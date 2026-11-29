@@ -1,5 +1,5 @@
 import type { RunTokensProps } from '@/modules/admin/types/types';
-import { formatCount } from '@/modules/admin/utils/usageFormat';
+import { formatCount } from '@/shared/utils/format/number';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 
@@ -14,7 +14,11 @@ export const RunTokens = ({ used, budget }: RunTokensProps) => {
       {formatCount(used)}
       <span
         role="img"
-        aria-label={budget ? resources.admin.runs.budgetUsed(used, budget) : undefined}
+        aria-label={
+          budget
+            ? resources.admin.runs.budgetUsed(formatCount(used), formatCount(budget))
+            : undefined
+        }
         aria-hidden={budget ? undefined : true}
         className="h-1 w-10 overflow-hidden rounded-full bg-hover"
       >

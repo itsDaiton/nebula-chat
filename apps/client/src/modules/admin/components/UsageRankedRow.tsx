@@ -1,6 +1,6 @@
 import { WorkflowIcon } from 'lucide-react';
 import type { UsageRankedRowProps } from '@/modules/admin/types/types';
-import { formatPercent } from '@/modules/admin/utils/usageFormat';
+import { formatPercent } from '@/shared/utils/format/percent';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { ShareBar } from '@/shared/components/charts/ShareBar';
@@ -28,7 +28,7 @@ export const UsageRankedRow = ({
         <span className="grow truncate text-left">{row.label}</span>
         <span className="font-mono text-[12.5px] tabular-nums">{formatValue(row.value)}</span>
         <span className="w-12 text-right font-mono text-[11.5px] text-faint tabular-nums">
-          {formatPercent(row.share * 100)}
+          {formatPercent(row.share)}
         </span>
       </span>
       <ShareBar share={row.share} active={highlighted} />

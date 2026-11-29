@@ -4,7 +4,7 @@ import { UserLastActive } from '@/modules/admin/components/UserLastActive';
 import { UserSessionsList } from '@/modules/admin/components/UserSessionsList';
 import { UserStatusBadge } from '@/modules/admin/components/UserStatusBadge';
 import type { UserDetailProps } from '@/modules/admin/types/types';
-import { formatUserDate } from '@/modules/admin/utils/formatUserDate';
+import { formatDate } from '@/shared/utils/format/date';
 import { USER_BADGE } from '@/modules/admin/utils/userBadge';
 import { resources } from '@/resources';
 import { Badge } from '@/shared/components/ui/badge';
@@ -14,14 +14,11 @@ const { detail: text } = resources.admin.users;
 /** One User in the right panel: status, 2FA, the ban in force, counts and dates, and their Sessions. */
 export const UserDetail = ({ user }: UserDetailProps) => {
   const facts: [string, React.ReactNode][] = [
-    [text.created, formatUserDate(user.createdAt)],
+    [text.created, formatDate(user.createdAt)],
     [text.lastActive, <UserLastActive key="lastActive" at={user.updatedAt} long />],
     [text.sessions, user.sessionsCount],
     [text.messagesSent, user.messagesSent],
-    [
-      text.pendingDeletion,
-      user.pendingDeletionAt ? formatUserDate(user.pendingDeletionAt) : text.none,
-    ],
+    [text.pendingDeletion, user.pendingDeletionAt ? formatDate(user.pendingDeletionAt) : text.none],
   ];
 
   return (

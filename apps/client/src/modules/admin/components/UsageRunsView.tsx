@@ -7,7 +7,8 @@ import { useUsageHoverStore } from '@/modules/admin/stores/useUsageHoverStore';
 import { useUsageTableStore } from '@/modules/admin/stores/useUsageTableStore';
 import type { UsageRunsViewProps } from '@/modules/admin/types/types';
 import { hasRuns, highlightedAgent, rankAgentRows } from '@/modules/admin/utils/usageData';
-import { formatDay, formatSpend } from '@/modules/admin/utils/usageFormat';
+import { formatUtcDay } from '@/shared/utils/format/date';
+import { formatUsd } from '@/shared/utils/format/money';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { cn } from '@/shared/utils/cn';
@@ -64,10 +65,10 @@ export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
               />
               <UsageRankedList
                 rows={rankAgentRows(series, dayIndex)}
-                dayLabel={formatDay(series.days[dayIndex])}
+                dayLabel={formatUtcDay(series.days[dayIndex])}
                 highlighted={highlightedAgent(series, params.pinned)}
                 pinned={params.pinned}
-                formatValue={formatSpend}
+                formatValue={formatUsd}
                 onPin={onPin}
               />
             </div>

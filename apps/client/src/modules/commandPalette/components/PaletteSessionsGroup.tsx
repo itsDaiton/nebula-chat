@@ -11,7 +11,7 @@ import { windowAround } from '@/modules/commandPalette/utils/windowAround';
 import { groupClass, itemClass } from '@/modules/commandPalette/utils/paletteClasses';
 import { cn } from '@/shared/utils/cn';
 import { useNow } from '@/shared/hooks/useNow';
-import { formatRelativeTime } from '@/shared/utils/relativeTime';
+import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 
 const RECENT_COUNT = 5;
 

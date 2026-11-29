@@ -13,7 +13,7 @@ import { usePasswordChangeStore } from '@/modules/settings/stores/usePasswordCha
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
-import { formatLongRelativeTime } from '@/shared/utils/relativeTime';
+import { formatLongRelativeTime } from '@/shared/utils/format/relativeTime';
 
 const { changePassword } = resources.settings;
 

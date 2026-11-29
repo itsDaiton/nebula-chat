@@ -60,19 +60,3 @@ export const logLevelRows = (
     (a, b) => LOG_LEVEL_TARGETS.indexOf(a.target) - LOG_LEVEL_TARGETS.indexOf(b.target),
   );
 };
-
-/** How long until `expiresAt`, as `11m` or `1h 5m`; never less than a minute. */
-export const formatWait = (expiresAt: string, now = Date.now()) => {
-  const minutes = Math.max(1, Math.round((Date.parse(expiresAt) - now) / 60_000));
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  if (hours === 0) return `${rest}m`;
-  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`;
-};
-
-export const formatClock = (ms: number) =>
-  new Date(ms).toLocaleTimeString('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
