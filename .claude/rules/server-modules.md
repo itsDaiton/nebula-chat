@@ -25,3 +25,5 @@ This rule says where a file goes once a module grows.
   stays in that feature, and moves to `shared/` the day a second feature needs it, never as a copy.
 - **A new feature is a new folder.** Add its six layers and `tests/`, then one `register` line in the module's
   routes file. Editing another feature's files to add yours means the split is wrong.
+- **A per-User hourly cap comes from `utils/perUserLimit.hook.ts`.** A route declares `perUserLimit({ key, limit, action, subject })`
+  in its routes file and lists it in `onRequest` after its gate; a module never writes its own Redis counter hook.
