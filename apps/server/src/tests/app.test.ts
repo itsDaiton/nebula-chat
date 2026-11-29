@@ -28,6 +28,7 @@ type OperationObject = {
 
 type OpenApiDocument = {
   openapi: string;
+  tags: { name: string; description?: string }[];
   servers: { url: string }[];
   paths: Record<string, Record<string, OperationObject>>;
   components: { schemas: Record<string, unknown>; securitySchemes: Record<string, unknown> };
@@ -128,6 +129,15 @@ describe('OpenAPI document', () => {
       .map(({ label }) => label);
 
     expect(wrong).toEqual([]);
+  });
+
+  it('declares every tag its operations use, Runs and Own keys included', () => {
+    const declared = new Set(document.tags.map(({ name }) => name));
+    const used = allOperations().flatMap(({ operation }) => operation.tags ?? []);
+
+    expect(used.filter((tag) => !declared.has(tag))).toEqual([]);
+    expect(declared).toContain('Runs');
+    expect(declared).toContain('Own keys');
   });
 
   it('declares each response resource once, with no input or output twin', () => {
