@@ -3,6 +3,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { messages, modelCalls, sessions } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
+import { messageCost } from '@server/modules/modelCall/modelCall.spend';
 import type {
   CreateMessageDTO,
   GetMessageParams,
@@ -18,7 +19,7 @@ const messageMeta = (userId: string) => {
   const runCost = db
     .select({
       runId: modelCalls.runId,
-      costUsd: sql<number>`sum(${modelCalls.costUsd})::float8`.as('cost_usd'),
+      costUsd: messageCost().as('cost_usd'),
     })
     .from(modelCalls)
     .where(and(eq(modelCalls.userId, userId), isNotNull(modelCalls.runId)))

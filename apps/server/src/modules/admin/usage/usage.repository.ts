@@ -8,6 +8,11 @@ import type {
   UsageRow,
   UsageTotals,
 } from '@server/modules/admin/usage/usage.types';
+import {
+  operatorCostPerCall,
+  operatorSpend,
+  rawCallColumns,
+} from '@server/modules/modelCall/modelCall.spend';
 import { inDays } from '@server/utils/utcDays';
 
 const audienceFilter = (audience: UsageAudience) => {
@@ -25,10 +30,11 @@ const modelFilter = (column: ReturnType<typeof sql.raw>, models?: string[]) =>
       )})`
     : sql`true`;
 
-// The only place a Model call's estimated spend is summed, so a later filter lands in one spot.
+const mc = rawCallColumns('mc');
+
 const callMetric = {
   tokens: sql`sum(mc.input_tokens + mc.cached_input_tokens + mc.output_tokens)::float8`,
-  spend: sql`(sum(mc.cost_usd) filter (where not mc.own_key))::float8`,
+  spend: operatorSpend(mc),
 };
 
 const rowsOf = async (query: ReturnType<typeof sql>) => {
@@ -57,7 +63,7 @@ const dayStatsWhere = async (
     select count(*)::int as "calls",
       avg(mc.input_tokens + mc.cached_input_tokens)::float8 as "inputPerCall",
       avg(mc.output_tokens)::float8 as "outputPerCall",
-      (avg(mc.cost_usd) filter (where not mc.own_key))::float8 as "costPerCall",
+      ${operatorCostPerCall(mc)} as "costPerCall",
       (count(*) filter (where mc.cached))::int as "cacheReplays",
       (count(*) filter (where mc.outcome = 'completed'))::float8 / nullif(count(*), 0) as "completionRate",
       avg(mc.duration_ms)::float8 as "avgDurationMs"

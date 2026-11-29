@@ -54,7 +54,8 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
   Messages and the Model call ledger)), `audit` (the Audit log
   writer and `GET /api/admin/audit`),
   `run` (`GET /api/runs/:runId`: a Run with its Brief and Steps for its owner, or for an Admin, whose read is audited; and the service that cancels Runs waiting on a Clarifying question: stop,
-  Archive, Ban), and `user` (only a repository so far: the send path records `lastActiveAt`), `modelCall` (only a repository: the Spend allowance's monthly cost sum, Own-key calls excluded), and `ownKey` (`/api/own-keys`: Own keys encrypted to the worker public key, and the selection that picks the key reference sent at enqueue).
+  Archive, Ban), and `user` (only a repository so far: the send path records `lastActiveAt`), `modelCall` (a repository for the Spend allowance's monthly cost sum, and `modelCall.spend.ts`, the one definition of a Model call's cost: Operator spend with Own-key calls excluded, and a Message's cost with every call),
+  and `ownKey` (`/api/own-keys`: Own keys encrypted to the worker public key, and the selection that picks the key reference sent at enqueue).
   A module may add hooks (`*.hook.ts`) and helpers beside its layers.
 - `plugins/` — Fastify plugins: request logging, `db`, `redis`, `rateLimit` (the limiter, keyed on `CF-Connecting-IP`), `privilegedRoutes` (the `/api/internal/*` and `/api/admin/*` scopes with their rate limits), and `authGate` (mounts `/api/auth/*` and answers `/api/auth/admin/*`, dot segments resolved, with NotFound; `@nebula-chat/auth` refuses them too,
   its `onRoute` hook attaches the gate for each route's Access level, fills in the level's security, error responses and description sentence (`accessLevel.ts`), and fails boot on a route without one; also exports `isActingAdmin` for a route an Admin may use more widely than a User).
