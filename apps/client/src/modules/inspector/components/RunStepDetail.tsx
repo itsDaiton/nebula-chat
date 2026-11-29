@@ -2,11 +2,13 @@ import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { RunStepDialog } from '@/modules/inspector/components/RunStepDialog';
 import type { StepProps } from '@/modules/inspector/types/types';
-import { formatDuration, runDurationMs } from '@/modules/inspector/utils/formatDuration';
+import { runDurationMs } from '@/modules/inspector/utils/runDuration';
+import { formatDuration } from '@/shared/utils/format/duration';
 import { formatJson } from '@/modules/inspector/utils/formatJson';
 import { stepModel } from '@/modules/inspector/utils/stepModel';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
+import { formatTokens } from '@/shared/utils/format/tokens';
 
 const {
   run,
@@ -36,7 +38,9 @@ export const RunStepDetail = ({ step }: StepProps) => {
         <InspectorRow label={phase === 'tool' ? text.tool : text.agent} value={name} />
         <InspectorRow label={text.phase} value={phase} />
         {turn > 0 && <InspectorRow label={text.turn} value={String(turn)} />}
-        {tokens !== null && <InspectorRow label={text.tokens} value={run.tokens(tokens)} />}
+        {tokens !== null && (
+          <InspectorRow label={text.tokens} value={run.tokens(formatTokens(tokens))} />
+        )}
         {duration !== null && (
           <InspectorRow label={text.duration} value={formatDuration(duration)} />
         )}

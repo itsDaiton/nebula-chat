@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LogLevelReports } from '@/libs/api/generated/model/logLevelReports';
 import type { LogLevelState } from '@/libs/api/generated/model/logLevelState';
-import { formatWait, logLevelRows, nextRefreshMs } from '@/modules/admin/utils/logLevels';
+import { logLevelRows, nextRefreshMs } from '@/modules/admin/utils/logLevels';
 
 const NOW = Date.parse('2026-10-27T21:00:00Z');
 const inMinutes = (minutes: number) => new Date(NOW + minutes * 60_000).toISOString();
@@ -37,17 +37,6 @@ describe('logLevelRows', () => {
       { service: 'server', ...atBoot('root') },
       { service: 'server', ...change },
     ]);
-  });
-});
-
-describe('formatWait', () => {
-  it.each([
-    [inMinutes(11), '11m'],
-    [inMinutes(0.2), '1m'],
-    [inMinutes(60), '1h'],
-    [inMinutes(65), '1h 5m'],
-  ])('shows %s as %s', (expiresAt, expected) => {
-    expect(formatWait(expiresAt, NOW)).toBe(expected);
   });
 });
 

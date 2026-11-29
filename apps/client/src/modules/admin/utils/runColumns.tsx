@@ -5,8 +5,10 @@ import { RunSortHeader } from '@/modules/admin/components/RunSortHeader';
 import { RunTokens } from '@/modules/admin/components/RunTokens';
 import type { AdminTableFeatures } from '@/modules/admin/types/types';
 import { RunStatusBadge } from '@/modules/inspector/components/RunStatusBadge';
-import { formatDuration } from '@/modules/inspector/utils/formatDuration';
-import { formatSessionDate } from '@/modules/inspector/utils/formatSessionDate';
+import { DASH } from '@/shared/utils/format/dash';
+import { formatDuration } from '@/shared/utils/format/duration';
+import { formatUsd } from '@/shared/utils/format/money';
+import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 
 const { columns: text } = resources.admin.runs;
@@ -14,10 +16,8 @@ const column = createColumnHelper<AdminTableFeatures, AdminRunListItem>();
 const mono = 'font-mono text-[11.5px]';
 const link =
   'rounded-sm hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
-const NONE = '–';
 
 // Sub-cent costs matter on a Run, so three decimals rather than the usage page's two.
-const formatRunCost = (usd: number) => `$${usd.toFixed(3)}`;
 
 export const runColumns = column.columns([
   column.accessor('status', {
@@ -53,7 +53,7 @@ export const runColumns = column.columns([
   }),
   column.accessor('startedAt', {
     header: () => <RunSortHeader column="startedAt" label={text.started} />,
-    cell: (info) => <span className={mono}>{formatSessionDate(info.getValue())}</span>,
+    cell: (info) => <span className={mono}>{formatDateTime(info.getValue())}</span>,
   }),
   column.accessor('durationMs', {
     header: () => <RunSortHeader column="duration" label={text.duration} alignRight />,
@@ -61,7 +61,7 @@ export const runColumns = column.columns([
       const ms = info.getValue();
       return (
         <span className={`block text-right tabular-nums ${mono}`}>
-          {ms === null ? NONE : formatDuration(ms)}
+          {ms === null ? DASH : formatDuration(ms)}
         </span>
       );
     },
@@ -86,7 +86,7 @@ export const runColumns = column.columns([
       const usd = info.getValue();
       return (
         <span className={`block text-right tabular-nums ${mono}`}>
-          {usd === null ? NONE : formatRunCost(usd)}
+          {usd === null ? DASH : formatUsd(usd)}
         </span>
       );
     },

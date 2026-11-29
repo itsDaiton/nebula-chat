@@ -5,7 +5,7 @@ import { getListAuditEntriesQueryOptions } from '@/libs/api/generated/admin/admi
 import { AuditActorCell } from '@/modules/admin/components/AuditActorCell';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
-import { formatRelativeTime } from '@/shared/utils/relativeTime';
+import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 
 const text = resources.admin.overview;
 const LATEST = 5;

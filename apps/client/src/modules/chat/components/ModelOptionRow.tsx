@@ -1,5 +1,5 @@
 import { StarIcon } from 'lucide-react';
-import { formatContextWindow } from '@/modules/chat/utils/formatContextWindow';
+import { formatCompactTokens } from '@/shared/utils/format/tokens';
 import type { ModelOptionRowProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 import { ProviderLogo, providerNames } from '@/shared/components/ProviderLogo';
@@ -50,7 +50,7 @@ export const ModelOptionRow = ({
       <StarIcon className={cn('size-3', isFavorite && 'fill-current')} />
     </IconButton>
     <span className="font-mono text-[11px] text-muted-foreground">
-      {formatContextWindow(model.contextWindow)}
+      {formatCompactTokens(model.contextWindow)}
     </span>
   </CommandItem>
 );

@@ -1,5 +1,6 @@
 import type { UsageRunsTableProps } from '@/modules/admin/types/types';
-import { formatCount, formatDay } from '@/modules/admin/utils/usageFormat';
+import { formatUtcDay } from '@/shared/utils/format/date';
+import { formatCount } from '@/shared/utils/format/number';
 import { resources } from '@/resources';
 
 const text = resources.admin.usage;
@@ -29,7 +30,7 @@ export const UsageRunsTable = ({ series }: UsageRunsTableProps) => (
         {series.days.map((day, i) => (
           <tr key={day} className="border-t border-border">
             <th scope="row" className="px-3 py-1.5 text-left font-normal">
-              {formatDay(day)}
+              {formatUtcDay(day)}
             </th>
             {series.outcomes.map(({ outcome, values }) => (
               <td key={outcome} className="px-3 py-1.5 text-right font-mono tabular-nums">

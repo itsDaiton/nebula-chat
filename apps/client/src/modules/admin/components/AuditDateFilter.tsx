@@ -1,7 +1,7 @@
 import { CalendarIcon } from 'lucide-react';
 import { AuditFilterChip } from '@/modules/admin/components/AuditFilterChip';
 import type { AuditDateFilterProps } from '@/modules/admin/types/types';
-import { formatAuditDay } from '@/modules/admin/utils/formatAuditTime';
+import { formatUtcDay } from '@/shared/utils/format/date';
 import { FILTER_CHIP_TRIGGER } from '@/modules/admin/utils/filterChipTrigger';
 import { resources } from '@/resources';
 import { Input } from '@/shared/components/ui/input';
@@ -10,9 +10,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/
 const { filter: text } = resources.admin.audit;
 
 const rangeLabel = (from?: string, to?: string) => {
-  if (from && to) return `${formatAuditDay(from)} – ${formatAuditDay(to)}`;
-  if (from) return text.fromDay(formatAuditDay(from));
-  if (to) return text.untilDay(formatAuditDay(to));
+  if (from && to) return `${formatUtcDay(from)} – ${formatUtcDay(to)}`;
+  if (from) return text.fromDay(formatUtcDay(from));
+  if (to) return text.untilDay(formatUtcDay(to));
   return text.dates;
 };
 

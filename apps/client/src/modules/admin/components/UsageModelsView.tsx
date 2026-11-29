@@ -7,7 +7,8 @@ import { useUsageHoverStore } from '@/modules/admin/stores/useUsageHoverStore';
 import { useUsageTableStore } from '@/modules/admin/stores/useUsageTableStore';
 import type { UsageModelsViewProps } from '@/modules/admin/types/types';
 import { highlightedKey, rankRows } from '@/modules/admin/utils/usageData';
-import { formatDay, formatSeriesValue } from '@/modules/admin/utils/usageFormat';
+import { formatSeriesValue } from '@/modules/admin/utils/usageFormat';
+import { formatUtcDay } from '@/shared/utils/format/date';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
@@ -76,7 +77,7 @@ export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewPr
               />
               <UsageRankedList
                 rows={rankRows(series, dayIndex, params.view, models, getModelLabel)}
-                dayLabel={formatDay(series.days[dayIndex])}
+                dayLabel={formatUtcDay(series.days[dayIndex])}
                 highlighted={highlighted}
                 pinned={params.pinned}
                 formatValue={(value) =>

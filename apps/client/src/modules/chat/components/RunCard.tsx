@@ -8,7 +8,8 @@ import { groupProgressSteps } from '@/modules/chat/utils/groupProgressSteps';
 import { mapSavedRun } from '@/modules/chat/utils/mapSavedRun';
 import { useRun } from '@/modules/inspector/hooks/useRun';
 import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
-import { formatDuration, runDurationMs } from '@/modules/inspector/utils/formatDuration';
+import { runDurationMs } from '@/modules/inspector/utils/runDuration';
+import { formatDuration } from '@/shared/utils/format/duration';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 

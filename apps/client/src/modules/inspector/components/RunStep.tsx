@@ -1,7 +1,8 @@
 import { RunStepDetail } from '@/modules/inspector/components/RunStepDetail';
 import { StepStatusIcon } from '@/modules/inspector/components/StepStatusIcon';
 import type { RunStepRow } from '@/modules/inspector/types/types';
-import { formatDuration, runDurationMs } from '@/modules/inspector/utils/formatDuration';
+import { runDurationMs } from '@/modules/inspector/utils/runDuration';
+import { formatDuration } from '@/shared/utils/format/duration';
 import { stepLabel } from '@/modules/inspector/utils/stepLabel';
 import {
   Collapsible,

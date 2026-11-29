@@ -2,7 +2,8 @@ import { ShieldCheckIcon, TerminalIcon } from 'lucide-react';
 import { AuthFormAlert } from '@/modules/auth/components/AuthFormAlert';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import type { DeviceRequestCardProps } from '@/modules/device/types/types';
-import { formatCountdown, formatUserCode } from '@/modules/device/utils/deviceCode';
+import { formatUserCode } from '@/modules/device/utils/deviceCode';
+import { formatClock } from '@/shared/utils/format/duration';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 
@@ -42,7 +43,7 @@ export const DeviceRequestCard = ({
           {user?.name} · {device.admin}
         </dd>
         <dt>{device.expires}</dt>
-        <dd>{device.expiresIn(formatCountdown(secondsLeft))}</dd>
+        <dd>{device.expiresIn(formatClock(secondsLeft))}</dd>
       </dl>
       <div className="mt-4 flex gap-2.5 rounded-[10px] border border-border bg-raised px-3.5 py-3 text-[12.5px] text-foreground-secondary">
         <ShieldCheckIcon className="mt-0.5 size-[15px] shrink-0 text-muted-foreground" />

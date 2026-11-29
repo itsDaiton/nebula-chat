@@ -3,7 +3,7 @@ import { BanIcon } from 'lucide-react';
 import { AuthHeading } from '@/modules/auth/components/AuthHeading';
 import { OutcomeIcon } from '@/modules/auth/components/OutcomeIcon';
 import type { BannedNoticeProps } from '@/modules/auth/types/types';
-import { formatAuthDate } from '@/modules/auth/utils/formatAuthDate';
+import { formatUtcDate } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { buttonVariants } from '@/shared/components/ui/button';
 
@@ -19,7 +19,7 @@ export const BannedNotice = ({ reason, until }: BannedNoticeProps) => (
         until ? (
           <>
             {banned.bannedUntil}
-            <b className="font-medium text-foreground">{formatAuthDate(until)}</b>
+            <b className="font-medium text-foreground">{formatUtcDate(until)}</b>
             {banned.bannedUntilEnd}
           </>
         ) : (

@@ -1,6 +1,6 @@
 import { AuditActorCell } from '@/modules/admin/components/AuditActorCell';
 import type { AuditDetailProps } from '@/modules/admin/types/types';
-import { formatAuditTimeFull } from '@/modules/admin/utils/formatAuditTime';
+import { formatTimestampFull } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 
 const { detail: text } = resources.admin.audit;
@@ -8,7 +8,7 @@ const { detail: text } = resources.admin.audit;
 /** One Audit entry in the right panel: who did what to which record, and the entry's detail JSON. */
 export const AuditDetail = ({ entry }: AuditDetailProps) => {
   const facts: [string, React.ReactNode][] = [
-    [text.when, formatAuditTimeFull(entry.createdAt)],
+    [text.when, formatTimestampFull(entry.createdAt)],
     [text.actor, <AuditActorCell key="actor" entry={entry} />],
     [text.target, `${entry.targetType} ${entry.targetLabel ?? entry.targetId}`],
     [text.entry, entry.id],

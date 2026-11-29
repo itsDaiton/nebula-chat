@@ -207,8 +207,8 @@ describe('ChatPage', () => {
       }),
     );
     expect(rows.direct).toContain('GPT-4.1');
-    expect(rows.direct).toContain(resources.chat.meta.cost(0.0123));
-    expect(rows.replay).toContain(resources.chat.meta.cost(0));
+    expect(rows.direct).toContain(resources.chat.meta.cost('$0.0123'));
+    expect(rows.replay).toContain(resources.chat.meta.cost('$0.00'));
     expect(rows.run).toContain(resources.chat.meta.run);
     expect(rows.run).not.toContain('GPT-4.1');
     expect(rows.legacy).not.toMatch(/~\$|GPT/);

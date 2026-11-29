@@ -2,19 +2,9 @@ import { Link } from '@tanstack/react-router';
 import { ChevronRightIcon, WorkflowIcon } from 'lucide-react';
 import type { FailedJobsTableProps } from '@/modules/admin/types/types';
 import { resources } from '@/resources';
+import { formatTimestamp } from '@/shared/utils/format/date';
 
 const text = resources.admin.operations.failedJobs;
-const failedAt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-
-// `27 Oct 19:04`, in the viewer's time zone.
-const formatFailedAt = (iso: string) => failedAt.format(new Date(iso)).replace(',', '');
-
 const head = 'border-y border-border bg-raised px-4 py-2 text-left font-normal';
 
 export const FailedJobsTable = ({ jobs }: FailedJobsTableProps) => (
@@ -50,7 +40,7 @@ export const FailedJobsTable = ({ jobs }: FailedJobsTableProps) => (
             {jobs.map((job) => (
               <tr key={`${job.queue}|${job.id}`} className="border-b border-border">
                 <td className="px-4 py-3 font-mono whitespace-nowrap">
-                  {formatFailedAt(job.failedAt)}
+                  {formatTimestamp(job.failedAt)}
                 </td>
                 <td className="px-4 py-3 font-mono whitespace-nowrap">{job.queue}</td>
                 <td className="px-4 py-3 text-right font-mono tabular-nums">{job.attemptsMade}</td>

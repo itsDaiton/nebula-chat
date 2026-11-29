@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { UsageChartCardProps } from '@/modules/admin/types/types';
 import { toChartData, toChartSeries } from '@/modules/admin/utils/usageData';
-import { formatDay, formatSeriesValue } from '@/modules/admin/utils/usageFormat';
+import { formatSeriesValue } from '@/modules/admin/utils/usageFormat';
+import { formatUtcDay } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { StackedAreaChart } from '@/shared/components/charts/StackedAreaChart';
 
@@ -38,7 +39,7 @@ export const UsageChartCard = ({
         onHoverIndexChange={onHoverIndexChange}
         ariaLabel={text.chartLabel(title)}
         formatValue={formatValue}
-        formatDate={formatDay}
+        formatDate={formatUtcDay}
       />
     </div>
   );

@@ -5,7 +5,7 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
 import { cn } from '@/shared/utils/cn';
-import { formatRelativeTime } from '@/shared/utils/relativeTime';
+import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 
 /** A Session in the left panel: its title and age, with an Archive button taking the age's place on hover or focus. */
 export const SessionListItem = ({ session, now, onNavigate, onArchive }: SessionListItemProps) => {

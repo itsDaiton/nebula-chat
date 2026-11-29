@@ -1,8 +1,10 @@
 import { RunStatusBadge } from '@/modules/inspector/components/RunStatusBadge';
 import type { RunProps } from '@/modules/inspector/types/types';
-import { formatDuration, runDurationMs } from '@/modules/inspector/utils/formatDuration';
-import { formatSessionDate } from '@/modules/inspector/utils/formatSessionDate';
+import { runDurationMs } from '@/modules/inspector/utils/runDuration';
+import { formatDuration } from '@/shared/utils/format/duration';
+import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
+import { formatTokens } from '@/shared/utils/format/tokens';
 
 const { run: text } = resources.inspector;
 
@@ -12,7 +14,7 @@ export const RunHeader = ({ run }: RunProps) => {
   const facts = [
     text.steps(steps.length),
     ...(duration === null ? [] : [formatDuration(duration)]),
-    formatSessionDate(startedAt ?? createdAt),
+    formatDateTime(startedAt ?? createdAt),
   ];
 
   return (
@@ -27,7 +29,9 @@ export const RunHeader = ({ run }: RunProps) => {
         <div className="mb-2 flex items-center justify-between gap-2 text-[11.5px] font-medium text-muted-foreground">
           <span>{text.budget}</span>
           <span className="font-mono tabular-nums">
-            {tokenBudget ? text.budgetUsed(tokensUsed, tokenBudget) : text.tokens(tokensUsed)}
+            {tokenBudget
+              ? text.budgetUsed(formatTokens(tokensUsed), formatTokens(tokenBudget))
+              : text.tokens(formatTokens(tokensUsed))}
           </span>
         </div>
         {tokenBudget ? (

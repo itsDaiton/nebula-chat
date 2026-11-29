@@ -4,7 +4,7 @@ import { UserLastActive } from '@/modules/admin/components/UserLastActive';
 import { UserSortHeader } from '@/modules/admin/components/UserSortHeader';
 import { UserStatusBadge } from '@/modules/admin/components/UserStatusBadge';
 import type { AdminTableFeatures } from '@/modules/admin/types/types';
-import { formatUserDay } from '@/modules/admin/utils/formatUserDate';
+import { formatDay } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 
 const { columns: text } = resources.admin.users;
@@ -27,7 +27,7 @@ export const userColumns = column.columns([
   }),
   column.accessor('createdAt', {
     header: () => <UserSortHeader column="createdAt" label={text.created} />,
-    cell: (info) => <span className={mono}>{formatUserDay(info.getValue())}</span>,
+    cell: (info) => <span className={mono}>{formatDay(info.getValue())}</span>,
   }),
   column.accessor('updatedAt', {
     id: 'lastActive',

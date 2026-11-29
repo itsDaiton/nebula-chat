@@ -8,7 +8,7 @@ import { useSessionRestore } from '@/modules/sessions/hooks/useSessionRestore';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
-import { formatRelativeTime } from '@/shared/utils/relativeTime';
+import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 
 const { archived } = resources.settings;
 

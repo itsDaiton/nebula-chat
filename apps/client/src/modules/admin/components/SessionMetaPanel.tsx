@@ -3,7 +3,7 @@ import { ChevronRightIcon, XIcon } from 'lucide-react';
 import { useGetUser } from '@/libs/api/generated/admin/admin';
 import { useSessionRead } from '@/modules/admin/hooks/useSessionRead';
 import type { SessionMetaPanelProps } from '@/modules/admin/types/types';
-import { formatUserDateTime } from '@/modules/admin/utils/formatUserDate';
+import { formatDateTime } from '@/shared/utils/format/date';
 import { UserLastActive } from '@/modules/admin/components/UserLastActive';
 import { resources } from '@/resources';
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
@@ -29,7 +29,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
         [text.title, session.title],
         [text.model, session.model],
         [text.messages, session.messageCount],
-        [text.created, formatUserDateTime(session.createdAt)],
+        [text.created, formatDateTime(session.createdAt)],
         [text.lastActivity, <UserLastActive key="last" at={session.updatedAt} long />],
         [
           text.archived,

@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDuration, runDurationMs } from '@/modules/inspector/utils/formatDuration';
-
-describe('formatDuration', () => {
-  it('shows tenths of a second under a minute', () => {
-    expect(formatDuration(800)).toBe('0.8s');
-    expect(formatDuration(41_200)).toBe('41.2s');
-  });
-
-  it('shows minutes and whole seconds from a minute up', () => {
-    expect(formatDuration(60_000)).toBe('1m 0s');
-    expect(formatDuration(133_400)).toBe('2m 13s');
-  });
-});
+import { runDurationMs } from '@/modules/inspector/utils/runDuration';
 
 describe('runDurationMs', () => {
   it('measures from start to finish', () => {

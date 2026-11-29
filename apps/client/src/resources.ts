@@ -1,3 +1,6 @@
+import { formatCount } from '@/shared/utils/format/number';
+import { plural } from '@/shared/utils/format/plural';
+
 export const resources = {
   chat: {
     appName: 'nebula chat',
@@ -71,8 +74,7 @@ export const resources = {
         `${percent}% of context used · ${used} / ${budget} tokens`,
       title: 'Context window',
       sent: 'Sent with the last reply',
-      sentValue: (used: number, budget: number) =>
-        `${used.toLocaleString('en-US')} / ${budget.toLocaleString('en-US')}`,
+      sentValue: (used: string, budget: string) => `${used} / ${budget}`,
       included: 'Messages included',
       includedValue: (included: number, total: number) => `last ${included} of ${total}`,
       reserved: 'Reserved for the reply',
@@ -95,7 +97,7 @@ export const resources = {
     clarify: {
       label: 'Clarifying question',
       waitingRow: (steps: number) =>
-        `waiting for you · ${steps} ${steps === 1 ? 'Step' : 'Steps'} done`,
+        `waiting for you · ${steps} ${plural(steps, 'Step', 'Steps')} done`,
       waitingTitle: 'Waiting for your answer.',
       waitingNote:
         'If you don’t reply within 3 minutes, the Run carries on without it and the answer will be marked partial.',
@@ -107,8 +109,8 @@ export const resources = {
       copy: 'Copy',
       copied: 'Copied',
       regenerate: 'Regenerate',
-      tokens: (count: number) => `${count.toLocaleString('en-US')} tokens`,
-      cost: (usd: number) => `~$${usd < 0.01 ? usd.toFixed(4) : usd.toFixed(2)}`,
+      tokens: (count: string) => `${count} tokens`,
+      cost: (usd: string) => `~${usd}`,
       run: 'Run',
       openRun: 'Open this Run in the Inspector',
     },
@@ -123,7 +125,7 @@ export const resources = {
       counterAction: 'Sign up',
       toKeepChatting: 'to keep chatting',
       remaining: (remaining: number, limit: number) =>
-        `${remaining} of ${limit} ${remaining === 1 ? 'message' : 'messages'} left`,
+        `${remaining} of ${limit} ${plural(remaining, 'message', 'messages')} left`,
     },
     invalidOwnKeyAction: 'Open Settings',
     spendAllowance: {
@@ -131,8 +133,7 @@ export const resources = {
       useOwnKey: 'Use your own API key',
       resumes: (date?: string) =>
         date ? `Sending resumes ${date}.` : 'Sending resumes next month.',
-      remaining: (remaining: number, limit: number) =>
-        `$${remaining.toFixed(2)} of $${limit.toFixed(2)} left this month`,
+      remaining: (remaining: string, limit: string) => `${remaining} of ${limit} left this month`,
       resets: (date: string) => `resets ${date}`,
     },
   },
@@ -356,7 +357,7 @@ export const resources = {
       pagination: 'Pagination',
       previous: 'Previous',
       next: 'Next',
-      showing: (count: number) => `Showing ${count} ${count === 1 ? 'entry' : 'entries'}`,
+      showing: (count: number) => `Showing ${count} ${plural(count, 'entry', 'entries')}`,
       retry: 'Try again',
     },
     detail: { close: 'Close details', empty: 'Select an entry to see its detail.' },
@@ -399,7 +400,7 @@ export const resources = {
       views: { share: 'Share', volume: 'Volume' },
       audiences: { all: 'Registered + Guests', registered: 'Registered', guests: 'Guests' },
       allModels: 'All Models',
-      modelsSelected: (count: number) => `${count} ${count === 1 ? 'Model' : 'Models'}`,
+      modelsSelected: (count: number) => `${count} ${plural(count, 'Model', 'Models')}`,
       modelFilter: 'Filter by Model',
       clearModels: 'Show all Models',
       run: 'Run',
@@ -492,7 +493,7 @@ export const resources = {
       worker: {
         answering: 'answering',
         notAnswering: 'not answering',
-        instances: (count: number) => `${count} ${count === 1 ? 'instance' : 'instances'}`,
+        instances: (count: number) => `${count} ${plural(count, 'instance', 'instances')}`,
       },
       queues: {
         title: 'Queues',
@@ -541,7 +542,7 @@ export const resources = {
         instances: (service: string, answered: number, receivers: number) => {
           if (answered !== receivers)
             return `${service}: ${answered} of ${receivers} instances answered`;
-          return `${service}: ${answered} ${answered === 1 ? 'instance' : 'instances'}`;
+          return `${service}: ${answered} ${plural(answered, 'instance', 'instances')}`;
         },
       },
       panel: {
@@ -558,7 +559,7 @@ export const resources = {
         apply: (service: string) => `Apply to ${service}`,
         applying: 'Applying…',
         sent: (receivers: number) =>
-          `Sent to ${receivers} ${receivers === 1 ? 'instance' : 'instances'}`,
+          `Sent to ${receivers} ${plural(receivers, 'instance', 'instances')}`,
       },
     },
     audit: {
@@ -567,8 +568,7 @@ export const resources = {
       empty: 'No entries match these filters.',
       emptyHint: 'Widen the dates or clear a filter.',
       loadFailed: 'The Audit log could not be loaded.',
-      count: (total: number) =>
-        `${total.toLocaleString('en-US')} ${total === 1 ? 'entry' : 'entries'}`,
+      count: (total: number) => `${formatCount(total)} ${plural(total, 'entry', 'entries')}`,
       sort: (column: string, direction: 'asc' | 'desc') =>
         `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`,
       columns: { time: 'Time', actor: 'Actor', action: 'Action', target: 'Target' },
@@ -721,8 +721,7 @@ export const resources = {
         if (!direction) return `Sort by ${column}`;
         return `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`;
       },
-      budgetUsed: (used: number, budget: number) =>
-        `${used.toLocaleString('en-US')} of ${budget.toLocaleString('en-US')} tokens`,
+      budgetUsed: (used: string, budget: string) => `${used} / ${budget} tokens`,
       detail: {
         notice: 'Read-only. Opening this Run was recorded in the Audit log.',
       },
@@ -908,7 +907,7 @@ export const resources = {
       restoring: 'Restoring…',
       loadMore: 'Show more',
       meta: (age: string, count: number) =>
-        `Archived ${age} ago · ${count} ${count === 1 ? 'message' : 'messages'}`,
+        `Archived ${age} ago · ${count} ${plural(count, 'message', 'messages')}`,
       restored: (title?: string) => (title ? `“${title}” restored` : 'Session restored'),
       bar: 'Restore this Session to keep chatting.',
       notice: "Archived Session. It's hidden from your list and search.",
@@ -1085,11 +1084,10 @@ export const resources = {
         failed: 'failed',
         cancelled: 'cancelled',
       },
-      steps: (count: number) => `${count} ${count === 1 ? 'Step' : 'Steps'}`,
+      steps: (count: number) => `${count} ${plural(count, 'Step', 'Steps')}`,
       budget: 'Run budget',
-      budgetUsed: (used: number, budget: number) =>
-        `${used.toLocaleString('en-US')} / ${budget.toLocaleString('en-US')} tokens`,
-      tokens: (count: number) => `${count.toLocaleString('en-US')} tokens`,
+      budgetUsed: (used: string, budget: string) => `${used} / ${budget} tokens`,
+      tokens: (count: string) => `${count} tokens`,
       brief: 'Brief',
       briefMissing: 'Not available: this Agent failed.',
       briefShowFull: 'Show full Brief',

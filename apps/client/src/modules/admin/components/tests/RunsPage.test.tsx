@@ -129,8 +129,10 @@ describe('Runs page', () => {
     expect(done.getByText('41.2s')).toBeInTheDocument();
     expect(done.getByText('9')).toBeInTheDocument();
     expect(done.getByText('38,410')).toBeInTheDocument();
-    expect(done.getByRole('img', { name: text.budgetUsed(38_410, 60_000) })).toBeInTheDocument();
-    expect(done.getByText('$0.031')).toBeInTheDocument();
+    expect(
+      done.getByRole('img', { name: text.budgetUsed('38,410', '60,000') }),
+    ).toBeInTheDocument();
+    expect(done.getByText('$0.03')).toBeInTheDocument();
 
     const inFlight = within(within(table).getByRole('row', { name: /Index strategy/ }));
     expect(inFlight.getByText(status.running)).toBeInTheDocument();
