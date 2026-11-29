@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v4.31.2...nebula-chat-openapi-v5.0.0) (2026-11-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **server,openapi:** NEB-1008 error responses follow Access level ([#1025](https://github.com/itsDaiton/nebula-chat/issues/1025))
+
+### Bug Fixes
+
+* **server,openapi:** NEB-1008 error responses follow Access level ([#1025](https://github.com/itsDaiton/nebula-chat/issues/1025)) ([2bd5d3f](https://github.com/itsDaiton/nebula-chat/commit/2bd5d3f974ec75b85912785708d72a253ffa9df7))
+
 ## [4.31.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v4.31.1...nebula-chat-openapi-v4.31.2) (2026-11-29)
 
 
