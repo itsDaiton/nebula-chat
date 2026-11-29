@@ -9,6 +9,7 @@ import type { EventLogger } from '@nebula-chat/otel';
 import { adminApi } from '@server/modules/admin/moderation/moderation.betterAuthAdmin';
 import { adminModerationRepository } from '@server/modules/admin/moderation/moderation.repository';
 import type { BanUserDTO, SetRoleDTO } from '@server/modules/admin/moderation/moderation.types';
+import { adminBlock } from '@server/modules/admin/users/users.eligibility';
 import { isBannedNow } from '@server/modules/admin/users/users.status';
 import { auditService } from '@server/modules/audit/audit.service';
 import { runService } from '@server/modules/run/run.service';
@@ -16,6 +17,12 @@ import { runService } from '@server/modules/run/run.service';
 type ModerationTarget = NonNullable<
   Awaited<ReturnType<typeof adminModerationRepository.findModerationTarget>>
 >;
+
+const NOT_ELIGIBLE = {
+  guest: 'A Guest cannot be an Admin.',
+  unverified: 'Only a user with a verified email can be an Admin.',
+  banned: 'A banned user cannot be an Admin; unban them first.',
+};
 
 const findModerationTarget = async (id: string) => {
   const user = await adminModerationRepository.findModerationTarget(id);
@@ -40,17 +47,12 @@ export const adminModerationService = {
   async setRole(userId: string, { role }: SetRoleDTO, adminId: string, headers: Headers) {
     const user = await findModerationTarget(userId);
     if (role === 'admin') {
-      if (user.isAnonymous) {
-        throw new NotEligibleForAdminError('A Guest cannot be an Admin.');
-      }
-      if (!user.emailVerified) {
-        throw new NotEligibleForAdminError('Only a user with a verified email can be an Admin.');
-      }
-      if (isBannedNow(user)) {
-        throw new NotEligibleForAdminError('A banned user cannot be an Admin; unban them first.');
-      }
-      if (user.role === 'admin') {
+      const block = adminBlock(user);
+      if (block === 'alreadyAdmin') {
         throw new ConflictError('This user is already an Admin.');
+      }
+      if (block) {
+        throw new NotEligibleForAdminError(NOT_ELIGIBLE[block]);
       }
     } else {
       if (user.role !== 'admin') {
