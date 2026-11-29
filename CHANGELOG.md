@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v8.0.0...nebula-chat-v8.0.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 move the model catalog hook into shared ([#1026](https://github.com/itsDaiton/nebula-chat/issues/1026)) ([3dd5b58](https://github.com/itsDaiton/nebula-chat/commit/3dd5b580e04406c8148ff2aaa8dc9047d70cc570))
+
 ## [8.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v7.19.6...nebula-chat-v8.0.0) (2026-11-29)
 
 
