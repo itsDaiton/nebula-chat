@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.10...nebula-chat-v9.0.11) (2026-12-01)
+
+
+### Bug Fixes
+
+* **deps:** bump SonarSource/sonarqube-scan-action from 8.5.0 to 8.5.1 in the github-actions-dependencies group across 1 directory ([#1002](https://github.com/itsDaiton/nebula-chat/issues/1002)) ([6274d07](https://github.com/itsDaiton/nebula-chat/commit/6274d075d3a053f48cf1db59983c4be64aca2228))
+
 ## [9.0.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.9...nebula-chat-v9.0.10) (2026-12-01)
 
 
