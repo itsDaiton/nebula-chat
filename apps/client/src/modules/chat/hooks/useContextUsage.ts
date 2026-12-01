@@ -1,5 +1,5 @@
-import { useListMessages } from '@/libs/api/generated/messages/messages';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
+import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
 import type { ContextLevel, ContextUsage } from '@/modules/chat/types/types';
 
 const WARNING_FROM = 70;
@@ -11,10 +11,7 @@ const levelFor = (percent: number): ContextLevel => {
 };
 
 export const useContextUsage = (sessionId: string | undefined): ContextUsage | null => {
-  const { data: messages } = useListMessages(
-    { sessionId },
-    { query: { enabled: Boolean(sessionId) } },
-  );
+  const { data: messages } = useSessionMessages(sessionId);
   const { models } = useModelCatalog();
 
   // Run answers and replies from before the numbers were kept carry none, so they never count.

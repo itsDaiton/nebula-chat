@@ -1,20 +1,17 @@
 import { useParams } from '@tanstack/react-router';
-import { useListMessages } from '@/libs/api/generated/messages/messages';
-import { useGetSession } from '@/libs/api/generated/sessions/sessions';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
+import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
+import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
 
 const { session: text } = resources.inspector;
 
 /** What the Run view says about its Session: the Model is per Agent there, so only when and how much. */
 export const RunSessionHeader = () => {
   const { id } = useParams({ strict: false });
-  const { data: session } = useGetSession(id ?? '', { query: { enabled: Boolean(id) } });
-  const { data: messages } = useListMessages(
-    { sessionId: id },
-    { query: { enabled: Boolean(id) } },
-  );
+  const { data: session } = useSessionDetail(id);
+  const { data: messages } = useSessionMessages(id);
   if (!session) return null;
 
   return (

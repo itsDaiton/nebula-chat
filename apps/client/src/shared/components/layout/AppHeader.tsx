@@ -7,7 +7,6 @@ import {
   SunIcon,
 } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
-import { useGetSession } from '@/libs/api/generated/sessions/sessions';
 import { SessionTitle } from '@/modules/sessions/components/SessionTitle';
 import { resources } from '@/resources';
 import { NebulaLogo } from '@/shared/components/NebulaLogo';
@@ -18,6 +17,7 @@ import { Kbd } from '@/shared/components/ui/kbd';
 import { cn } from '@/shared/utils/cn';
 import { useKeyboardShortcut } from '@/shared/hooks/useKeyboardShortcut';
 import { useOS } from '@/shared/hooks/useOS';
+import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 import type { AppHeaderProps } from '@/shared/types/types';
 import { useThemeMode } from '@/shared/hooks/useThemeMode';
 
@@ -34,7 +34,7 @@ export const AppHeader = ({
   const { themeMode, toggleThemeMode } = useThemeMode();
   useKeyboardShortcut('y', toggleThemeMode, { ctrl: true, shift: true });
   const { id } = useParams({ strict: false });
-  const { data: session } = useGetSession(id ?? '', { query: { enabled: Boolean(id) } });
+  const { data: session } = useSessionDetail(id);
 
   return (
     <header

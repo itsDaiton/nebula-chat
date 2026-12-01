@@ -1,17 +1,18 @@
 import { InfoIcon } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
-import { useListMessages } from '@/libs/api/generated/messages/messages';
-import { useGetSession } from '@/libs/api/generated/sessions/sessions';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { InspectorSection } from '@/modules/inspector/components/InspectorSection';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { useModel } from '@/modules/chat/hooks/useModel';
+import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 import { formatTokens } from '@/shared/utils/format/tokens';
 import { useNow } from '@/shared/hooks/useNow';
+import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
+import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
 
 const { session: text } = resources.inspector;
 
@@ -20,14 +21,11 @@ export const SessionTab = () => {
   const now = useNow();
   const { selectedModel } = useModel();
   const { models } = useModelCatalog();
-  const { data: session } = useGetSession(id ?? '', { query: { enabled: Boolean(id) } });
-  const { data: messages } = useListMessages(
-    { sessionId: id },
-    { query: { enabled: Boolean(id) } },
-  );
+  const { data: session } = useSessionDetail(id);
+  const { data: messages } = useSessionMessages(id);
   const lastMessage = messages?.at(-1);
   // The Session shows the Model it actually used; the composer's pick only stands in when none is recorded.
-  const usedModel = messages?.findLast((message) => message.model)?.model ?? selectedModel;
+  const usedModel = (messages && findLastModel(messages)) ?? selectedModel;
   const model = findModel(models, usedModel);
 
   return (
