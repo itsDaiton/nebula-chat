@@ -2,7 +2,12 @@ import { z } from 'zod';
 import { ListAuditEntriesAction } from '@/libs/api/generated/model/listAuditEntriesAction';
 import { ListAuditEntriesActorType } from '@/libs/api/generated/model/listAuditEntriesActorType';
 import { ListAuditEntriesOrder } from '@/libs/api/generated/model/listAuditEntriesOrder';
-import { optionalSearchDay, optionalSearchEnum, optionalSearchText } from '@/routing/searchParams';
+import {
+  optionalSearchDay,
+  optionalSearchEnum,
+  optionalSearchText,
+  optionalSearchUuid,
+} from '@/routing/searchParams';
 
 export const auditSearchSchema = z.object({
   actor: optionalSearchEnum(Object.values(ListAuditEntriesActorType)),
@@ -11,5 +16,5 @@ export const auditSearchSchema = z.object({
   from: optionalSearchDay,
   to: optionalSearchDay,
   dir: optionalSearchEnum(Object.values(ListAuditEntriesOrder)),
-  cursor: optionalSearchText,
+  cursor: optionalSearchUuid,
 });
