@@ -1,0 +1,20 @@
+---
+paths:
+  - 'apps/client/src/modules/**'
+  - 'apps/client/src/shared/**'
+---
+
+# Modules and shared code
+
+A concept has one owning place. A piece a second module needs moves to `shared/` as one wrapper or hook, never a copy.
+
+- **The model catalog** is `shared/hooks/useModelCatalog.ts`: `useModelCatalog`, `findModel`, `modelLabel` and
+  `modelCatalogQueryOptions`, typed with the generated `Model`. Never `models.find(...)` by hand, and never rebuild the
+  query options in a route.
+- **Who may act as what** is `modules/auth/utils/accessFacts.ts`. `accessFacts(session)` is the one place the plugin
+  fields are read off a better-auth session, and `adminRequirement(facts)` is the server's Admin line (verified email,
+  2FA on, 2FA passed on this sign-in). `useAuth` returns both; the admin guard, the device guard and the device refusal
+  call them instead of reading `authClient.getSession()` themselves.
+- **Day keys and day bounds** are `shared/utils/dayKey.ts` (see [client-formatting](client-formatting.md)).
+- A new rule about the signed-in account is a new function beside `accessFacts` with a test, not a new check in a
+  component or a guard.

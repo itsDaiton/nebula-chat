@@ -1,6 +1,6 @@
-import { ShieldIcon } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { AccountIdSetting } from '@/modules/settings/components/AccountIdSetting';
+import { AdminRequirementNote } from '@/modules/settings/components/AdminRequirementNote';
 import { AppearanceSetting } from '@/modules/settings/components/AppearanceSetting';
 import { ArchivedSessionsSetting } from '@/modules/settings/components/ArchivedSessionsSetting';
 import { DeleteAccountSetting } from '@/modules/settings/components/DeleteAccountSetting';
@@ -12,17 +12,10 @@ import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
 import { SignOutEverywhereSetting } from '@/modules/settings/components/SignOutEverywhereSetting';
 import { TwoFactorSetting } from '@/modules/settings/components/TwoFactorSetting';
 import type { SettingsSectionId } from '@/modules/settings/types/types';
-import { resources } from '@/resources';
-
-const { adminNotice, adminVerifyNotice } = resources.settings.security;
 
 /** The body of the active section. */
 export const SettingsSectionContent = ({ section }: { section: SettingsSectionId }) => {
-  const { user, isAdmin, hasTwoFactor, isTwoFactorVerified } = useAuth();
-  // An Admin gets in only with 2FA on and passed on this sign-in: say which one is missing.
-  let adminRequirement: typeof adminNotice | null = null;
-  if (isAdmin && !hasTwoFactor) adminRequirement = adminNotice;
-  else if (isAdmin && !isTwoFactorVerified) adminRequirement = adminVerifyNotice;
+  const { user, adminRequirement } = useAuth();
 
   switch (section) {
     case 'profile':
@@ -35,18 +28,7 @@ export const SettingsSectionContent = ({ section }: { section: SettingsSectionId
     case 'security':
       return (
         <div className="flex flex-col gap-4">
-          {adminRequirement && (
-            <div
-              role="note"
-              className="flex gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
-            >
-              <ShieldIcon className="mt-0.5 size-4 shrink-0 text-warning" />
-              <p>
-                <strong className="font-medium">{adminRequirement.title}</strong>{' '}
-                {adminRequirement.body}
-              </p>
-            </div>
-          )}
+          <AdminRequirementNote requirement={adminRequirement} />
           <SettingsGroup>
             <PasswordSetting />
             <TwoFactorSetting />

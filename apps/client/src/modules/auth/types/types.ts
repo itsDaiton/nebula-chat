@@ -20,6 +20,20 @@ export type UserPluginFields = { role?: string | null; twoFactorEnabled?: boolea
 /** Set on the auth session once a second factor was verified on it; the admin gate reads it. */
 export type SessionPluginFields = { twoFactorVerified?: boolean | null };
 
+/** What the gates read off a session: who is signed in and how far past the Admin requirements they are. */
+export type AccessFacts = {
+  isGuest: boolean;
+  isRegistered: boolean;
+  isAdmin: boolean;
+  emailVerified: boolean;
+  hasTwoFactor: boolean;
+  /** 2FA can be on while this auth session never passed it (a trusted-device or social sign-in). */
+  isTwoFactorVerified: boolean;
+};
+
+/** The first thing an account lacks before it may act as an Admin; none when it may. */
+export type AdminRequirement = 'admin' | 'twoFactor' | 'verifySignIn';
+
 /** What better-auth's client resolves with: a sign-in's data says when it needs a second factor. */
 export type AuthResult = {
   data?: unknown;
