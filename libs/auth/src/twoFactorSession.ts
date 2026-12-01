@@ -1,9 +1,20 @@
+import { AUTH_PATHS } from './betterAuthInternals';
+
 // better-auth 1.7's two-factor plugin leaves no mark on the auth session it signs in, so we mark it ourselves.
 // TOTP and backup codes only: ADR-0027 §2 rules out emailed or texted codes.
-const TWO_FACTOR_VERIFY_PATHS = new Set([
-  '/two-factor/verify-totp',
-  '/two-factor/verify-backup-code',
-]);
+const TWO_FACTOR_VERIFY_PATHS = new Set<string>(AUTH_PATHS.twoFactorVerify);
+
+type SessionMarker = {
+  context: {
+    internalAdapter: {
+      updateSession: (token: string, session: { twoFactorVerified: boolean }) => Promise<unknown>;
+    };
+  };
+};
+
+/** Sets `twoFactorVerified` on the auth session behind `token`: the one mark both the code verify and the CLI approval write. */
+export const markSessionTwoFactorVerified = ({ context }: SessionMarker, token: string) =>
+  context.internalAdapter.updateSession(token, { twoFactorVerified: true });
 
 /** The slice of better-auth's after-hook context the marker reads. */
 export type TwoFactorHookContext = {
@@ -28,5 +39,5 @@ export const markTwoFactorVerifiedSession = async ({
   // A failed verify returns an APIError, which carries no token.
   const token = (context.returned as { token?: unknown } | null | undefined)?.token;
   if (typeof token !== 'string') return;
-  await context.internalAdapter.updateSession(token, { twoFactorVerified: true });
+  await markSessionTwoFactorVerified({ context }, token);
 };

@@ -1,10 +1,9 @@
 import type { BetterAuthPlugin } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { ADMIN_ROLE } from '@nebula-chat/contracts';
+import { AUTH_COOKIE_NAMES, AUTH_PATHS } from './betterAuthInternals';
 
-// better-auth's cookie names from its two-factor plugin, which it does not export.
-const TWO_FACTOR_COOKIE_NAME = 'two_factor';
-const TRUST_DEVICE_PATHS = new Set(['/two-factor/verify-totp', '/two-factor/verify-backup-code']);
+const TRUST_DEVICE_PATHS = new Set<string>(AUTH_PATHS.twoFactorVerify);
 
 // better-auth types its User without plugin fields, so `role` is read off a plain record.
 type ChallengedUser = object | null;
@@ -40,7 +39,7 @@ export const dropAdminTrustDevice = async ({
   const attempt = body as { trustDevice?: unknown } | undefined;
   if (!attempt?.trustDevice) return;
   const cookie = await getSignedCookie(
-    context.createAuthCookie(TWO_FACTOR_COOKIE_NAME).name,
+    context.createAuthCookie(AUTH_COOKIE_NAMES.twoFactor).name,
     context.secret,
   );
   if (!cookie) return;
@@ -65,7 +64,7 @@ export type CanTrustDeviceContext = {
 
 /** Adds `canTrustDevice` to a `/sign-in/email` two-factor challenge, so the client hides the checkbox for an Admin. */
 export const flagCanTrustDevice = async ({ path, body, json, context }: CanTrustDeviceContext) => {
-  if (path !== '/sign-in/email') return;
+  if (path !== AUTH_PATHS.signInEmail) return;
   const returned = context.returned as { twoFactorRedirect?: unknown } | null | undefined;
   if (returned?.twoFactorRedirect !== true) return;
   const email = (body as { email?: unknown } | undefined)?.email;
@@ -86,7 +85,7 @@ export const adminTrustDevicePlugin = (): BetterAuthPlugin => ({
     ],
     after: [
       {
-        matcher: ({ path }) => path === '/sign-in/email',
+        matcher: ({ path }) => path === AUTH_PATHS.signInEmail,
         handler: createAuthMiddleware(flagCanTrustDevice),
       },
     ],

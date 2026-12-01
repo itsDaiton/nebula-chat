@@ -249,7 +249,7 @@ A `before` hook in `@nebula-chat/auth` vets the new password while the token is 
 unspent, because better-auth consumes the token before it hashes the password. It answers
 `400 PASSWORD_COMPROMISED` (Have I Been Pwned) or `400 PASSWORD_REUSED` (the current
 password), and the same link can be retried with a different password. The guard is
-[`libs/auth/src/passwordRejection.ts`](../libs/auth/src/passwordRejection.ts).
+[`libs/auth/src/passwords/passwordRejection.ts`](../libs/auth/src/passwords/passwordRejection.ts).
 
 ```bash
 curl -i -X POST http://localhost:3000/api/auth/reset-password \
@@ -267,7 +267,7 @@ it expires). better-auth answers `400 INVALID_PASSWORD` for a wrong current pass
 `PASSWORD_TOO_SHORT` / `PASSWORD_TOO_LONG`, and `PASSWORD_COMPROMISED` (Have I Been Pwned).
 The `before` hook in `@nebula-chat/auth` adds `400 PASSWORD_REUSED` when the new password
 equals the current one (`findChangePasswordRejection` in
-[`libs/auth/src/passwordRejection.ts`](../libs/auth/src/passwordRejection.ts)). No email is sent.
+[`libs/auth/src/passwords/passwordRejection.ts`](../libs/auth/src/passwords/passwordRejection.ts)). No email is sent.
 
 ```bash
 curl -i -X POST http://localhost:3000/api/auth/change-password \
@@ -288,13 +288,13 @@ a credential password must send it — the `before` hook answers `400 PASSWORD_R
 don't (better-auth alone would accept a sign-in under a day old), and better-auth `400
 INVALID_PASSWORD` when it's wrong. A user without one (Google/GitHub only) sends nothing and
 needs an auth session younger than a day (`400 SESSION_EXPIRED` otherwise). The guard is
-[`libs/auth/src/deleteAccount.ts`](../libs/auth/src/deleteAccount.ts). The `before` hook then ends the request itself
+[`libs/auth/src/accountDeletion/deleteAccountRejection.ts`](../libs/auth/src/accountDeletion/deleteAccountRejection.ts). The `before` hook then ends the request itself
 (ADR-0028): it repeats better-auth's password or freshness check, sets `users.pending_deletion_at`, revokes every auth
 session, clears the cookie and answers `{ success: true, message: "User deleted" }`, the shape the client always got.
 Nothing is deleted: the User, their Sessions and Messages stay for the 30 days before the Purge. A `token` in the body is
 refused, since better-auth would honour one with a hard delete.
 
-`user.deleteUser`'s `beforeDelete`/`afterDelete` hooks ([`userDeletion.ts`](../libs/auth/src/userDeletion.ts)) and the
+`user.deleteUser`'s `beforeDelete`/`afterDelete` hooks ([`userDeletion.ts`](../libs/auth/src/accountDeletion/userDeletion.ts)) and the
 server's `onUserDeleted` callback (the Profile image file) are not reached by this endpoint any more; they stay for the Purge.
 
 ### Pending deletion: sign-in, restore and sign-up
@@ -449,7 +449,7 @@ sequenceDiagram
 ```
 
 - **Only an acting Admin reviews a code.** `cliLoginPlugin` (`libs/auth/src/cliLogin.ts`) holds
-  `GET /device`, `/device/approve` and `/device/deny` to the admin gate's own conditions, read past the cookie
+  `GET /device`, `/device/approve` and `/device/deny` to the admin gate's own rule (`findAdminRefusal`, which `/api/admin/*` calls too), read past the cookie
   cache: anyone else gets `403` `ADMIN_REQUIRED` or `TWO_FACTOR_REQUIRED`, and no auth session gets `401`
   `AUTHENTICATION_REQUIRED` (the plugin's own read trusts the cookie cache, which outlives a revoked session). Reading a code claims it for
   that Admin, which is why the read is guarded too.
@@ -617,7 +617,7 @@ change removes every query, so the next identity's allowance is read afresh.
 
 Verification and password-reset emails go through **Resend** (ADR-0021). The lib builds
 each message from one [React Email](https://react.email) layout
-([`libs/auth/src/AuthEmail.tsx`](../libs/auth/src/AuthEmail.tsx)), configured per email in
+([`libs/auth/src/authEmailLayout.tsx`](../libs/auth/src/authEmailLayout.tsx)), configured per email in
 [`libs/auth/src/authEmails.tsx`](../libs/auth/src/authEmails.tsx) and rendered to HTML plus a
 plain-text part. The logo travels as an inline attachment (`cid:`) rather than a remote
 image, so it shows without a hosted asset. The message goes to the

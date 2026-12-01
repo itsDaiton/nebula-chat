@@ -1,13 +1,12 @@
-import { BASE_ERROR_CODES, betterAuth } from 'better-auth';
+import { betterAuth } from 'better-auth';
 import type { Auth, User as BetterAuthUser, Session as BetterAuthSession } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { createAuthMiddleware } from 'better-auth/api';
 import {
   admin,
   anonymous,
   deviceAuthorization,
   haveIBeenPwned,
-  isPasswordCompromised,
   openAPI,
   twoFactor,
 } from 'better-auth/plugins';
@@ -26,43 +25,26 @@ import {
   PASSWORD_MIN_LENGTH,
   formatBanNotice,
 } from '@nebula-chat/contracts';
-import { adminAc, defaultAc, userAc } from 'better-auth/plugins/admin/access';
-import { deleteSessionCookie } from 'better-auth/cookies';
-import { randomBytes } from 'node:crypto';
 import type { DbClient } from '@nebula-chat/db';
 import type { AuthStore } from '@nebula-chat/redis';
 import type { Logger } from '@nebula-chat/otel';
+import { createPendingDeletionSessionHook } from './accountDeletion/pendingDeletionSession';
+import { pendingDeletionSignInPlugin } from './accountDeletion/pendingDeletionSignIn';
+import { restoreAccountPlugin } from './accountDeletion/restoreAccount';
+import type { OnUserDeleted } from './accountDeletion/userDeletion';
+import { userDeletionHooks } from './accountDeletion/userDeletion';
+import { adminTrustDevicePlugin } from './adminTrustDevice';
+import { ADMIN_ROLES } from './adminRoles';
 import { passwordResetEmail, verificationEmail } from './authEmails';
+import { createBeforeHook } from './beforeHook';
 import { claimSessions } from './claim';
-import { cliBearerPlugin, cliLoginPlugin, cliSessionLifetime } from './cliLogin';
+import { cliBearerPlugin, cliLoginPlugin } from './cliLogin';
 import { toBetterAuthLogHandler } from './logger';
 import { markEmailVerified } from './markEmailVerified';
-import {
-  PASSWORD_REJECTION_MESSAGES,
-  findChangePasswordRejection,
-  findPasswordRejection,
-} from './passwordRejection';
-import type { ChangePasswordAttempt, PasswordRejection } from './passwordRejection';
-import { DELETE_ACCOUNT_REJECTION_MESSAGES, findDeleteAccountRejection } from './deleteAccount';
 import type { EmailSender } from './resend';
-import { userDeletionHooks } from './userDeletion';
+import { withProviderImageKept } from './socialProviders';
+import type { SocialProviderCredentials } from './socialProviders';
 import { markTwoFactorVerifiedSession } from './twoFactorSession';
-import { adminTrustDevicePlugin } from './adminTrustDevice';
-import {
-  PENDING_DELETION_CODE,
-  PENDING_DELETION_MESSAGES,
-  PENDING_DELETION_SIGN_UP_CODE,
-  RESTORE_TOKEN_TTL_SECONDS,
-  findPendingUser,
-  findPendingUserByEmail,
-  isSessionFresh,
-  markPendingDeletion,
-  purgeDateOf,
-  restoreTokenIdentifier,
-} from './pendingDeletion';
-import { pendingDeletionSignInPlugin } from './pendingDeletionSignIn';
-import { restoreAccountPlugin } from './restoreAccount';
-import type { OnUserDeleted } from './userDeletion';
 
 // Per client IP, keyed by path; `window` is in seconds. A custom rule replaces better-auth's default for that path.
 const AUTH_RATE_LIMIT_RULES = {
@@ -105,97 +87,6 @@ export type CreateAuthConfig = {
   /** Deletes what a deleted User kept outside Postgres, once the row is gone; a rejection is only logged. */
   onUserDeleted?: OnUserDeleted;
 };
-
-/** A provider's OAuth app; it redirects back to `${baseURL}/api/auth/callback/<provider>`. */
-export type OAuthCredentials = {
-  clientId: string;
-  clientSecret: string;
-};
-
-/** The social sign-in providers Nebula Chat supports, each enabled by its credentials. */
-export type SocialProviderCredentials = {
-  google?: OAuthCredentials;
-  github?: OAuthCredentials;
-};
-
-// The plugin's admin role minus `impersonate` (ADR-0027 §5), so no role can start an impersonation.
-const adminWithoutImpersonation = defaultAc.newRole({
-  user: adminAc.statements.user.filter((action) => action !== 'impersonate'),
-  session: adminAc.statements.session,
-});
-
-type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
-
-type AuthSession = NonNullable<Awaited<ReturnType<typeof getSessionFromCtx>>>;
-
-// better-auth's own confirmation, repeated because the delete hook ends the request in its place.
-const assertConfirmed = async (
-  { context }: HookContext,
-  authSession: AuthSession,
-  candidate: string | undefined,
-  hash: string | null | undefined,
-) => {
-  if (candidate) {
-    const matches = hash && (await context.password.verify({ hash, password: candidate }));
-    if (!matches) throw APIError.from('BAD_REQUEST', BASE_ERROR_CODES.INVALID_PASSWORD);
-    return;
-  }
-  const createdAt = new Date(authSession.session.createdAt);
-  if (!isSessionFresh(createdAt, context.sessionConfig.freshAge, new Date())) {
-    throw APIError.from('BAD_REQUEST', BASE_ERROR_CODES.SESSION_EXPIRED);
-  }
-};
-
-/** Confirms an Account deletion, then starts its Pending deletion in place of better-auth's hard delete. */
-const startPendingDeletion = async (db: DbClient, ctx: HookContext) => {
-  const authSession = await getSessionFromCtx(ctx);
-  // No session is better-auth's own 401.
-  if (!authSession) return;
-  const body = ctx.body as { password?: string; token?: string } | undefined;
-  // No verification email is configured, so a token can only be a forgery.
-  if (body?.token) {
-    throw APIError.from('BAD_REQUEST', BASE_ERROR_CODES.INVALID_TOKEN);
-  }
-  const { internalAdapter } = ctx.context;
-  const credential = (await internalAdapter.findAccounts(authSession.user.id)).find(
-    ({ providerId }) => providerId === 'credential',
-  );
-  const rejection = findDeleteAccountRejection({
-    password: body?.password,
-    hasPassword: Boolean(credential),
-  });
-  if (rejection) {
-    throw APIError.from('BAD_REQUEST', {
-      code: rejection,
-      message: DELETE_ACCOUNT_REJECTION_MESSAGES[rejection],
-    });
-  }
-  await assertConfirmed(ctx, authSession, body?.password, credential?.password);
-  await markPendingDeletion(db, authSession.user.id, new Date());
-  await internalAdapter.deleteUserSessions(authSession.user.id);
-  deleteSessionCookie(ctx);
-  // The shape better-auth answers a delete with, so the client sees no change.
-  return ctx.json({ success: true, message: 'User deleted' });
-};
-
-/** The rejection as better-auth's own errors look: its code and message, with a 400. */
-const toRejectionError = (rejection: PasswordRejection) =>
-  APIError.from('BAD_REQUEST', {
-    code: rejection,
-    message: PASSWORD_REJECTION_MESSAGES[rejection],
-  });
-
-/**
- * Each provider with `overrideUserInfoOnSignIn` off: its profile image fills `image` when the user is
- * created and a later sign-in never refreshes it, so an uploaded Profile image sticks (NEB-473).
- */
-const withProviderImageKept = (providers: SocialProviderCredentials) =>
-  Object.fromEntries(
-    Object.entries(providers).map(([provider, credentials]) => [
-      provider,
-      { ...credentials, overrideUserInfoOnSignIn: false },
-    ]),
-  );
 
 /**
  * Builds the configured better-auth instance: Drizzle adapter over `@nebula-chat/db`, Redis `authStore` as secondary storage with rate limiting,
@@ -282,114 +173,15 @@ export const createAuth = ({
       sendVerificationEmail: async ({ user, url }) =>
         sendEmail(await verificationEmail({ user, url })),
     },
-    // Adapts `authStore` to better-auth's SecondaryStorage (get/getAndDelete/increment/set/delete), with ttl in seconds.
-    // `increment` sets its expiry only on create, the fixed window the rate limiter needs.
     hooks: {
-      // Require the password on /delete-user, refuse an unchanged one on /change-password,
-      // and a breached or unchanged one before /reset-password consumes the token.
-      before: createAuthMiddleware(async (ctx) => {
-        // `ctx.path` is the endpoint's own, however the URL spelled it; a server `auth.api.*` call carries no request.
-        if (ctx.request && ctx.path.startsWith('/admin/')) throw new APIError('NOT_FOUND');
-        if (ctx.path === '/delete-user') return startPendingDeletion(db, ctx);
-        if (ctx.path === '/sign-up/email') {
-          const email = (ctx.body as { email?: string } | undefined)?.email;
-          if (email && (await findPendingUserByEmail(db, email))) {
-            throw APIError.from('CONFLICT', {
-              code: PENDING_DELETION_SIGN_UP_CODE,
-              message: PENDING_DELETION_MESSAGES[PENDING_DELETION_SIGN_UP_CODE],
-            });
-          }
-          return;
-        }
-        if (ctx.path === '/change-password') {
-          const rejection = findChangePasswordRejection(
-            (ctx.body as ChangePasswordAttempt | undefined) ?? {},
-          );
-          if (rejection) throw toRejectionError(rejection);
-          return;
-        }
-        if (ctx.path !== '/reset-password') return;
-        const body = ctx.body as { token?: string; newPassword?: string } | undefined;
-        const token = body?.token ?? (ctx.query?.['token'] as string | undefined);
-        if (!token || !body?.newPassword) return;
-
-        const { internalAdapter, password } = ctx.context;
-        const rejection = await findPasswordRejection(
-          { token, newPassword: body.newPassword },
-          {
-            findResetToken: async (resetToken) => {
-              const record = await internalAdapter.findVerificationValue(
-                `reset-password:${resetToken}`,
-              );
-              return record && { userId: record.value, expiresAt: record.expiresAt };
-            },
-            findPasswordHash: async (userId) =>
-              (await internalAdapter.findAccounts(userId)).find(
-                (linked) => linked.providerId === 'credential',
-              )?.password ?? null,
-            verifyPassword: (hash, candidate) => password.verify({ hash, password: candidate }),
-            isPasswordCompromised,
-          },
-        );
-        if (rejection) throw toRejectionError(rejection);
-      }),
+      before: createBeforeHook(db),
       after: createAuthMiddleware(markTwoFactorVerifiedSession),
     },
     databaseHooks: {
-      session: {
-        create: {
-          // Every sign-in method ends in a session, so this one hook keeps a User in Pending deletion
-          // signed out with the Purge date and a restore token, and shortens the CLI's session.
-          before: async ({ userId }, ctx) => {
-            const pending = await findPendingUser(db, userId);
-            if (!pending) return cliSessionLifetime(ctx?.path, new Date());
-            if (!ctx) return false;
-            const purgeDate = purgeDateOf(pending.pendingDeletionAt).toISOString();
-            // Only a session made after a verified code (or a social sign-in, which never has one) may restore.
-            // A password sign-in's session is let through: the two-factor plugin swaps it for the code challenge.
-            if (pending.twoFactorEnabled && ctx.path === '/sign-in/email') return;
-            const afterSecondFactor = ctx.path.startsWith('/two-factor/');
-            if (
-              pending.twoFactorEnabled &&
-              !afterSecondFactor &&
-              !ctx.path.startsWith('/callback/')
-            ) {
-              throw new APIError('FORBIDDEN', {
-                code: PENDING_DELETION_CODE,
-                message: PENDING_DELETION_MESSAGES[PENDING_DELETION_CODE],
-                purgeDate,
-              });
-            }
-            const restoreToken = randomBytes(32).toString('hex');
-            await ctx.context.internalAdapter.createVerificationValue({
-              identifier: restoreTokenIdentifier(restoreToken),
-              value: userId,
-              expiresAt: new Date(Date.now() + RESTORE_TOKEN_TTL_SECONDS * 1000),
-            });
-            // A social sign-in or an email link arrives by redirect, so its outcome has to land on a client route.
-            if (errorURL && (ctx.path.startsWith('/callback/') || ctx.path === '/verify-email')) {
-              const target = new URL(errorURL);
-              target.searchParams.set('pending', purgeDate);
-              target.searchParams.set('restoreToken', restoreToken);
-              throw ctx.redirect(target.href);
-            }
-            throw new APIError('FORBIDDEN', {
-              code: PENDING_DELETION_CODE,
-              message: PENDING_DELETION_MESSAGES[PENDING_DELETION_CODE],
-              purgeDate,
-              restoreToken,
-            });
-          },
-        },
-      },
+      session: { create: { before: createPendingDeletionSessionHook(db, errorURL) } },
     },
-    secondaryStorage: {
-      get: (key) => authStore.get(key),
-      getAndDelete: (key) => authStore.getAndDelete(key),
-      increment: (key, ttl) => authStore.increment(key, ttl),
-      set: (key, value, ttl) => authStore.set(key, value, ttl),
-      delete: (key) => authStore.delete(key),
-    },
+    // `authStore` already has better-auth's SecondaryStorage shape; `increment` sets its expiry only on create, the fixed window the rate limiter needs.
+    secondaryStorage: authStore,
     session: {
       cookieCache: {
         enabled: true,
@@ -423,7 +215,7 @@ export const createAuth = ({
       // Impersonation stays off (ADR-0027 §5); the before hook refuses the plugin's HTTP endpoints, so only `auth.api.*` reaches it.
       admin({
         defaultRole: DEFAULT_USER_ROLE,
-        roles: { admin: adminWithoutImpersonation, user: userAc },
+        roles: ADMIN_ROLES,
         // The sign-in's `BANNED_USER` error carries this message, so the client can show the reason and end.
         bannedUserMessage: ({ banReason, banExpires }) =>
           formatBanNotice(banReason, banExpires ? new Date(banExpires as Date) : null),

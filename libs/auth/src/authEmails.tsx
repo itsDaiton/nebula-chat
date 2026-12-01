@@ -1,5 +1,5 @@
 import { render } from 'react-email';
-import { AuthEmail } from './AuthEmail';
+import { AuthEmail } from './authEmailLayout';
 import { LOGO } from './logo';
 import type { EmailMessage } from './resend';
 
