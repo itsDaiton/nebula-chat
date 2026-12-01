@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.0...nebula-chat-contracts-v1.11.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **contracts:** NEB-1007 contracts owns cross-process values ([#1042](https://github.com/itsDaiton/nebula-chat/issues/1042)) ([5484d45](https://github.com/itsDaiton/nebula-chat/commit/5484d4552f4aee0022769e8453b36ef55e83b201))
+
 ## [1.11.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.10.0...nebula-chat-contracts-v1.11.0) (2026-11-23)
 
 
