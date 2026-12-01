@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.4...nebula-chat-server-v5.0.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 split queue.ts into src/queue ([#1047](https://github.com/itsDaiton/nebula-chat/issues/1047)) ([0239eb2](https://github.com/itsDaiton/nebula-chat/commit/0239eb2a27da8c06cec08c5fd2c47a25aa5843d4))
+
 ## [5.0.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.3...nebula-chat-server-v5.0.4) (2026-12-01)
 
 
