@@ -56,7 +56,7 @@ const isAdminPluginPath = (url: string): boolean => {
 export const mountAuthRoutes = async (app: FastifyInstance) => {
   const authHandler = toNodeHandler(auth);
 
-  await app.register(async (authScope) => {
+  await app.register((authScope, _opts, registered) => {
     // Scoped to this child instance only: better-auth owns the raw body, so the
     // JSON/urlencoded parsers must hand the stream through untouched here.
     authScope.addContentTypeParser(
@@ -84,5 +84,6 @@ export const mountAuthRoutes = async (app: FastifyInstance) => {
         }
       },
     });
+    registered();
   });
 };
