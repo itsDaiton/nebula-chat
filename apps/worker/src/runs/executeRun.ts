@@ -1,7 +1,6 @@
 import { Command } from '@langchain/langgraph';
 import type { BaseCheckpointSaver } from '@langchain/langgraph';
-import type { ReplyStreamEvent, RunJob } from '@nebula-chat/contracts';
-import type { RunStatus } from '@nebula-chat/db';
+import type { ReplyStreamEvent, RunEndStatus, RunJob } from '@nebula-chat/contracts';
 import { NotFoundError, isAppError, toErrorEnvelope } from '@nebula-chat/errors';
 import type { AppError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
@@ -20,8 +19,6 @@ import type { RunStreamChunk } from '@worker/runs/streamEvents';
 
 /** The Messages loaded for the Session summary: the Session summary replaces raw history for a Run. */
 const MAX_HISTORY_MESSAGES = 20;
-
-type RunEndStatus = Extract<RunStatus, 'completed' | 'partial' | 'failed' | 'cancelled'>;
 
 /** Where a Run reads its Session's Messages and records its progress: Postgres in production. */
 export type RunStore = {

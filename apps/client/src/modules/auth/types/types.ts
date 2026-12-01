@@ -1,3 +1,4 @@
+import type { SocialProvider } from '@nebula-chat/contracts';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { FieldValues, Path, UseFormRegisterReturn } from 'react-hook-form';
@@ -197,9 +198,6 @@ export type PasswordVisibilityState = {
   togglePasswordVisibility: (field: string) => void;
   hidePassword: () => void;
 };
-
-/** The social sign-in providers the server can enable (`socialProviders` in `@nebula-chat/auth`). */
-export type SocialProvider = 'google' | 'github';
 
 export type SocialProviderConfig = {
   provider: SocialProvider;

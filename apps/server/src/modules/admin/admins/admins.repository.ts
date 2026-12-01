@@ -3,7 +3,7 @@ import { users } from '@nebula-chat/db';
 import { auth } from '@server/auth';
 import { paginationConfig } from '@server/config/pagination.config';
 import { db } from '@server/db';
-import type { AdminRole } from '@server/modules/admin/admins/admins.types';
+import type { UserRole } from '@nebula-chat/contracts';
 
 const userColumns = {
   id: users.id,
@@ -33,7 +33,7 @@ export const adminsRepository = {
   },
   // The write `auth.api.setRole` makes, which also refreshes the user cached in their auth sessions;
   // the endpoint itself needs an Admin's session, which an Operator does not have.
-  async setRole(userId: string, role: AdminRole) {
+  async setRole(userId: string, role: UserRole) {
     const { internalAdapter } = await auth.$context;
     await internalAdapter.updateUser(userId, { role });
   },

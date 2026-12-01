@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.0.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.3...nebula-chat-client-v5.0.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **contracts:** NEB-1007 contracts owns cross-process values ([#1042](https://github.com/itsDaiton/nebula-chat/issues/1042)) ([5484d45](https://github.com/itsDaiton/nebula-chat/commit/5484d4552f4aee0022769e8453b36ef55e83b201))
+
+## [5.0.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.2...nebula-chat-client-v5.0.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 read the account access rule in one place ([#1041](https://github.com/itsDaiton/nebula-chat/issues/1041)) ([0064d2f](https://github.com/itsDaiton/nebula-chat/commit/0064d2f1dec24a9a5c0e9718ac117924852ed781))
+
 ## [5.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.1...nebula-chat-client-v5.0.2) (2026-11-29)
 
 

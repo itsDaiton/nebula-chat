@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { USER_ROLES } from '@nebula-chat/contracts';
 
 export const setRoleSchema = z.object({
-  role: z.enum(['admin', 'user']).describe('`admin` grants the role, `user` revokes it'),
+  role: z.enum(USER_ROLES).describe('`admin` grants the role, `user` revokes it'),
 });
 
 export const banUserSchema = z.object({

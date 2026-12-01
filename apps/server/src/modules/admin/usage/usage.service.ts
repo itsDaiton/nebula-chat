@@ -1,5 +1,5 @@
+import { RUN_END_STATUSES } from '@nebula-chat/contracts';
 import { usageRepository } from '@server/modules/admin/usage/usage.repository';
-import { RUN_OUTCOMES } from '@server/modules/admin/usage/usage.validation';
 import type {
   UsageAgentDetailQuery,
   UsageAudience,
@@ -94,7 +94,7 @@ export const usageService = {
     ]);
 
     const byOutcome = valuesOf(runRows, days);
-    const outcomes = RUN_OUTCOMES.map((outcome) => {
+    const outcomes = RUN_END_STATUSES.map((outcome) => {
       const values = byOutcome.get(outcome) ?? days.map(() => 0);
       return { outcome, total: sum(values), values };
     });

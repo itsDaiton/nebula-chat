@@ -1,3 +1,4 @@
+import { PROFILE_IMAGE_CONTENT_TYPES } from '@nebula-chat/contracts';
 import { Loader2Icon } from 'lucide-react';
 import { useRef } from 'react';
 import type { ChangeEvent } from 'react';
@@ -7,10 +8,7 @@ import { SettingsRow } from '@/modules/settings/components/SettingsRow';
 import { useProfileImageRemoval } from '@/modules/settings/hooks/useProfileImageRemoval';
 import { useProfileImageUpload } from '@/modules/settings/hooks/useProfileImageUpload';
 import type { ProfileImageSettingProps } from '@/modules/settings/types/types';
-import {
-  PROFILE_IMAGE_TYPES,
-  profileImageErrorMessage,
-} from '@/modules/settings/utils/profileImage';
+import { profileImageErrorMessage } from '@/modules/settings/utils/profileImage';
 import { resources } from '@/resources';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
 import { Button } from '@/shared/components/ui/button';
@@ -64,7 +62,7 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
               <input
                 ref={inputRef}
                 type="file"
-                accept={PROFILE_IMAGE_TYPES.join(',')}
+                accept={PROFILE_IMAGE_CONTENT_TYPES.join(',')}
                 hidden
                 aria-label={copy.label}
                 onChange={onPick}

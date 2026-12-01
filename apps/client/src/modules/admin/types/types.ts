@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import type { QueryKey, UseQueryOptions } from '@tanstack/react-query';
 import type { ColumnDef, RowData } from '@tanstack/react-table';
 import type { adminTableFeatures } from '@/modules/admin/utils/adminTableFeatures';
-import type { ModelProvider } from '@/shared/types/types';
+import type { ModelProvider } from '@nebula-chat/contracts';
 import type { UsageSeries } from '@/libs/api/generated/model/usageSeries';
 import type { UsageSeriesSeriesItem } from '@/libs/api/generated/model/usageSeriesSeriesItem';
 import type { UsageTotals } from '@/libs/api/generated/model/usageTotals';

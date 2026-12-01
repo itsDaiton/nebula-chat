@@ -84,21 +84,23 @@ flowchart TD
     redislib[redis]
   end
 
-  client --> errors
+  client --> contracts & errors
+  cli --> contracts
   server --> auth & contracts & db & errors & otel & redislib
   worker --> contracts & db & errors & otel & redislib
-  auth --> db & otel & redislib
+  auth --> contracts & db & otel & redislib
   contracts --> errors
-  db --> otel
+  db --> contracts & otel
   redislib --> otel
+  otel --> contracts
 ```
 
 - `server` and `worker` never import each other. What they share is a lib: `contracts` for the
   job payload and reply stream events, `otel` for logging and process wiring, `db` and `redis` for
   the clients.
-- `cli` depends on no workspace package: it is a client of the public HTTP API
-  ([ADR-0029](./adr/0029-operator-cli-as-an-api-client.md)). So is `client`, apart from the
-  isomorphic error codes in `errors`.
+- `cli` is a client of the public HTTP API ([ADR-0029](./adr/0029-operator-cli-as-an-api-client.md)), and so is
+  `client`. Both import only vocabulary from a lib (limits, provider lists, auth codes from `contracts`; error codes
+  from `errors`), never server code.
 
 ## API contract
 

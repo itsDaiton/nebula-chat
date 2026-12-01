@@ -1,3 +1,4 @@
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@nebula-chat/contracts';
 import { z } from 'zod';
 import { resources } from '@/resources';
 
@@ -12,10 +13,6 @@ export type PasswordReplacement = { currentPassword: string; password: string };
 
 /** Where a rule comparing two fields reports, and what it says. */
 type FieldComparisonError<Values> = { path: keyof Values & string; message: string };
-
-// better-auth's default password bounds; the server enforces them again.
-const PASSWORD_MIN_LENGTH = 8;
-const PASSWORD_MAX_LENGTH = 128;
 
 const email = z
   .string()

@@ -1,6 +1,6 @@
 {
   "name": "@nebula-chat/otel",
-  "version": "2.15.2",
+  "version": "2.15.3",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -29,6 +29,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@nebula-chat/contracts": "workspace:*",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/auto-instrumentations-node": "^0.83.1",
     "@opentelemetry/core": "^3.1.1",

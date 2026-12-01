@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
+import type { OwnKeyProvider, OwnKeyStatus } from '@nebula-chat/contracts';
 import { ownKeys } from '@nebula-chat/db';
-import type { OwnKeyProvider, OwnKeyStatus } from '@nebula-chat/db';
 import { db } from '@server/db';
 
 export type OwnKeyRow = {

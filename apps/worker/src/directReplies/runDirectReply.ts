@@ -1,5 +1,10 @@
 import { findModel } from '@nebula-chat/contracts';
-import type { DirectReplyJob, ModelProvider, ReplyStreamEvent } from '@nebula-chat/contracts';
+import type {
+  DirectReplyJob,
+  ModelProvider,
+  ReplyStreamEvent,
+  ReplyUsage,
+} from '@nebula-chat/contracts';
 import { BadRequestError, NotFoundError, isAppError, toErrorEnvelope } from '@nebula-chat/errors';
 import { componentLogger, logEvent, SpanKind, withSpan } from '@nebula-chat/otel';
 import type { LogAttributes, Logger } from '@nebula-chat/otel';
@@ -21,8 +26,6 @@ const MAX_HISTORY_MESSAGES = 20;
 
 /** How often a streaming reply checks whether its User asked it to stop. */
 const DEFAULT_CANCEL_POLL_MS = 250;
-
-type Usage = Omit<Extract<ReplyStreamEvent, { type: 'usage' }>, 'type'>;
 
 export type StoredSession = { id: string; model: string };
 
@@ -125,7 +128,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
   const startMs = Date.now();
   let model: string | undefined;
   let provider: ModelProvider | undefined;
-  let usage: Usage | undefined;
+  let usage: ReplyUsage | undefined;
   let contextMessages = 0;
   // What the model has produced so far: the whole reply, or what a cancelled one keeps.
   let reply = '';

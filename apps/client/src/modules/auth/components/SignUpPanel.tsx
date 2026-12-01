@@ -1,3 +1,4 @@
+import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
 import { AuthHeading } from '@/modules/auth/components/AuthHeading';
 import { AuthSwitch } from '@/modules/auth/components/AuthSwitch';
@@ -33,7 +34,10 @@ export const SignUpPanel = () => {
         header="none"
         onSuccess={() => onIdentityChange()}
         onError={(error) => {
-          if (error instanceof AuthRequestError && error.authCode === 'EMAIL_PENDING_DELETION') {
+          if (
+            error instanceof AuthRequestError &&
+            error.authCode === AUTH_ERROR_CODES.emailPendingDeletion
+          ) {
             markEmailPendingDeletion();
           }
         }}

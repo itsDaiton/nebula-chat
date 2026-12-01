@@ -1,17 +1,13 @@
+import { MAX_PROFILE_IMAGE_BYTES, PROFILE_IMAGE_CONTENT_TYPES } from '@nebula-chat/contracts';
 import { AppError } from '@nebula-chat/errors';
 import { resources } from '@/resources';
 
 const { errors } = resources.settings.profile.image;
 
-/** The image types the server accepts, also the file picker's filter. */
-export const PROFILE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-/** The largest file the server accepts, before it processes it. */
-const MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024;
-
 /** Why `file` would be refused, checked before it is sent; `null` when it may go. */
 export const rejectProfileImageFile = (file: File): AppError | null => {
-  if (!PROFILE_IMAGE_TYPES.includes(file.type)) return new AppError('BadRequest', errors.wrongType);
+  if (!(PROFILE_IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type))
+    return new AppError('BadRequest', errors.wrongType);
   if (file.size > MAX_PROFILE_IMAGE_BYTES) return new AppError('PayloadTooLarge', errors.tooLarge);
   return null;
 };

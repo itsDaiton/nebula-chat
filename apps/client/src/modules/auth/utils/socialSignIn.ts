@@ -1,12 +1,17 @@
+import { SOCIAL_PROVIDERS as SOCIAL_PROVIDER_NAMES } from '@nebula-chat/contracts';
+import type { SocialProvider } from '@nebula-chat/contracts';
 import type { SocialProviderConfig } from '@/modules/auth/types/types';
 import { resources } from '@/resources';
 
 const { social } = resources.auth;
 
-export const SOCIAL_PROVIDERS: SocialProviderConfig[] = [
-  { provider: 'github', label: social.github },
-  { provider: 'google', label: social.google },
-];
+const LABELS: Record<SocialProvider, string> = { github: social.github, google: social.google };
+
+// In the order the buttons are shown.
+export const SOCIAL_PROVIDERS: SocialProviderConfig[] = SOCIAL_PROVIDER_NAMES.map((provider) => ({
+  provider,
+  label: LABELS[provider],
+}));
 
 // The `?error=` better-auth's OAuth callback (or the provider, for `access_denied`) redirects with.
 const CALLBACK_ERRORS: Partial<Record<string, string>> = {

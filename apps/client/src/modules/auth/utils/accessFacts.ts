@@ -1,3 +1,4 @@
+import { ADMIN_ROLE } from '@nebula-chat/contracts';
 import type {
   AccessFacts,
   AdminRequirement,
@@ -17,7 +18,7 @@ export const accessFacts = (data: SessionData): AccessFacts => {
   return {
     isGuest: user?.isAnonymous === true,
     isRegistered: user !== null && user.isAnonymous !== true,
-    isAdmin: user?.role === 'admin',
+    isAdmin: user?.role === ADMIN_ROLE,
     emailVerified: user?.emailVerified === true,
     hasTwoFactor: user?.twoFactorEnabled === true,
     isTwoFactorVerified: session?.twoFactorVerified === true,

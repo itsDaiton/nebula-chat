@@ -10,7 +10,8 @@ each package's own file — read the one you're about to touch:
 
 The server, client and worker keep their topic conventions (error handling, Drizzle, forms, env and so on) in
 path-scoped rules under [`.claude/rules/`](./.claude/rules/), one `<app>-<topic>.md` each. Claude Code loads a rule
-when it reads a matching file; each package's `AGENTS.md` links every rule for other agents.
+when it reads a matching file; each package's `AGENTS.md` links every rule for other agents. The shared libs have `libs-<topic>.md` rules
+the same way (`libs-contracts`: every value two processes agree on has one owner).
 
 How the pieces fit: [docs/architecture.md](./docs/architecture.md). Domain vocabulary: [GLOSSARY.md](./GLOSSARY.md).
 Local setup and env files: [README.md](./README.md).

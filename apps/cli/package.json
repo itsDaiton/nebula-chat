@@ -1,6 +1,6 @@
 {
   "name": "@nebula-chat/cli",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "type": "module",
   "bin": {
@@ -23,6 +23,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@nebula-chat/contracts": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "msw": "catalog:",

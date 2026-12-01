@@ -6,8 +6,8 @@ import type { CallbackManagerForLLMRun } from '@langchain/core/callbacks/manager
 import { ChatGenerationChunk } from '@langchain/core/outputs';
 import type { ChatResult } from '@langchain/core/outputs';
 import { FakeStreamingChatModel } from '@langchain/core/utils/testing';
+import type { StepPhase, StepStatus } from '@nebula-chat/contracts';
 import type { ErrorEnvelope } from '@nebula-chat/errors';
-import type { StepPhase, StepStatus } from '@nebula-chat/db';
 import type { StoredMessage } from '@worker/directReplies/runDirectReply';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { StructuredCall } from '@worker/llm/structuredOutput';

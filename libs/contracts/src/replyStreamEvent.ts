@@ -1,14 +1,19 @@
 import { z } from 'zod';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
+import { RUN_END_STATUSES, STEP_END_STATUSES, STEP_PHASES } from './statuses';
 
 const tokenEventSchema = z.object({ type: z.literal('token'), token: z.string() });
 
-const usageEventSchema = z.object({
-  type: z.literal('usage'),
+/** The tokens a reply used, as counted by the worker. */
+export const replyUsageSchema = z.object({
   promptTokens: z.number().int().nonnegative(),
   completionTokens: z.number().int().nonnegative(),
   totalTokens: z.number().int().nonnegative(),
 });
+
+export type ReplyUsage = z.infer<typeof replyUsageSchema>;
+
+export const usageEventSchema = replyUsageSchema.extend({ type: z.literal('usage') });
 
 // The same envelope the JSON error handler sends (ADR-0011), so a client reads errors one way.
 const errorEventSchema = errorEnvelopeSchema.extend({ type: z.literal('error') });
@@ -26,7 +31,7 @@ const stepStartedEventSchema = z.object({
   type: z.literal('step-started'),
   stepId: z.uuid(),
   attempt: z.number().int().positive(),
-  phase: z.enum(['intake', 'orchestrator', 'delegate', 'tool', 'output']),
+  phase: z.enum(STEP_PHASES),
   agent: z.string().min(1),
   /** A short label for the UI; the Step's input and output stay in Postgres. */
   label: z.string().min(1),
@@ -38,14 +43,14 @@ const stepStartedEventSchema = z.object({
 const stepFinishedEventSchema = z.object({
   type: z.literal('step-finished'),
   stepId: z.uuid(),
-  status: z.enum(['completed', 'failed']),
+  status: z.enum(STEP_END_STATUSES),
 });
 
 // The Run's end state, sent just before `end`; a failed Run carries what failed.
 const runFinishedEventSchema = z.object({
   type: z.literal('run-finished'),
   runId: z.uuid(),
-  status: z.enum(['completed', 'partial', 'failed', 'cancelled']),
+  status: z.enum(RUN_END_STATUSES),
   error: errorEnvelopeSchema.optional(),
 });
 

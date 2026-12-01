@@ -1,9 +1,9 @@
 import { auth } from '@server/auth';
-import type { AdminRole } from '@server/modules/admin/admins/admins.types';
+import type { UserRole } from '@nebula-chat/contracts';
 
 type AdminPluginApi = {
   setRole: (input: {
-    body: { userId: string; role: AdminRole };
+    body: { userId: string; role: UserRole };
     headers: Headers;
   }) => Promise<unknown>;
   banUser: (input: {

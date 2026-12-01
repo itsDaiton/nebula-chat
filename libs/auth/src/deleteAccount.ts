@@ -1,8 +1,10 @@
+import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
+
 /** Why an Account deletion is refused; a code the client maps to a field error. */
-export type DeleteAccountRejection = 'PASSWORD_REQUIRED';
+export type DeleteAccountRejection = typeof AUTH_ERROR_CODES.passwordRequired;
 
 export const DELETE_ACCOUNT_REJECTION_MESSAGES: Record<DeleteAccountRejection, string> = {
-  PASSWORD_REQUIRED: 'Enter your password to delete your account.',
+  [AUTH_ERROR_CODES.passwordRequired]: 'Enter your password to delete your account.',
 };
 
 /**
@@ -15,4 +17,5 @@ export const findDeleteAccountRejection = ({
 }: {
   password?: string;
   hasPassword: boolean;
-}): DeleteAccountRejection | null => (hasPassword && !password ? 'PASSWORD_REQUIRED' : null);
+}): DeleteAccountRejection | null =>
+  hasPassword && !password ? AUTH_ERROR_CODES.passwordRequired : null;

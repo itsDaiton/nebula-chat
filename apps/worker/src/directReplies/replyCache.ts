@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { replyUsageSchema } from '@nebula-chat/contracts';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import { buildKey, hashText } from '@nebula-chat/redis';
@@ -6,13 +7,7 @@ import { buildKey, hashText } from '@nebula-chat/redis';
 // Tokens, not SSE frames: the event shape belongs to contracts and the framing to the server.
 const cachedReplySchema = z.object({
   tokens: z.array(z.string()).min(1),
-  usage: z
-    .object({
-      promptTokens: z.number().int().nonnegative(),
-      completionTokens: z.number().int().nonnegative(),
-      totalTokens: z.number().int().nonnegative(),
-    })
-    .optional(),
+  usage: replyUsageSchema.optional(),
 });
 
 /** A Cache entry (GLOSSARY.md): what a completed Direct reply streamed. */
