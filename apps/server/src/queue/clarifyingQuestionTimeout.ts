@@ -2,9 +2,9 @@ import {
   CLARIFYING_QUESTION_TIMEOUT_QUEUE,
   clarifyingQuestionTimeoutJobId,
 } from '@nebula-chat/contracts';
-import type { EventLogger } from '@nebula-chat/otel';
 import { queue } from '@server/queue/queues';
 import { pingWorker } from '@server/queue/workerPing';
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 // The job may already be active or gone, which means the wait has ended: nothing to remove or promote.
 const timeoutJob = async (runId: string) =>
@@ -22,7 +22,7 @@ export const removeClarifyingQuestionTimeout = async (runId: string): Promise<vo
 /** Makes a waiting Run's timeout job fire now, so the worker ends it `cancelled`; pings a sleeping worker. */
 export const promoteClarifyingQuestionTimeout = async (
   runId: string,
-  logger: EventLogger<'warn'>,
+  logger: RequestLogger,
 ): Promise<void> => {
   try {
     await (await timeoutJob(runId))?.promote();

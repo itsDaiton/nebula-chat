@@ -1,6 +1,7 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { ownKeyController } from '@server/modules/ownKey/ownKey.controller';
+import { ownKeyWriteLimitHook } from '@server/modules/ownKey/ownKey.hook';
 import {
   ownKeyBodySchema,
   ownKeyListSchema,
@@ -8,15 +9,6 @@ import {
   ownKeySchema,
 } from '@server/modules/ownKey/ownKey.validation';
 import { jsonResponse } from '@server/utils/jsonResponse';
-import { perUserLimit } from '@server/utils/perUserLimit.hook';
-
-// Each save costs a provider call to validate, so the endpoint cannot be used to probe keys.
-const limitOwnKeyWrites = perUserLimit({
-  key: 'own-key-writes',
-  limit: 10,
-  action: 'save',
-  subject: 'API keys',
-});
 
 const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {
@@ -59,7 +51,7 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'verified' },
-    onRequest: [limitOwnKeyWrites],
+    onRequest: [ownKeyWriteLimitHook],
     handler: ownKeyController.save,
   });
 

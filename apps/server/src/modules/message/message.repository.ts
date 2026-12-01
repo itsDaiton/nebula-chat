@@ -7,7 +7,6 @@ import { messageCost } from '@server/modules/modelCall/modelCall.spend';
 import type {
   CreateMessageDTO,
   GetMessageParams,
-  MessageHistoryRow,
   MessageRow,
   MessageWithMetaRow,
 } from '@server/modules/message/message.types';
@@ -46,7 +45,6 @@ export const messageRepository: {
   findById: (params: GetMessageParams, userId: string) => Promise<MessageWithMetaRow | null>;
   findAll: (userId: string, sessionId?: string) => Promise<MessageWithMetaRow[]>;
   createTx: (tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) => Promise<MessageRow>;
-  findBySessionId: (sessionId: string, limit?: number) => Promise<MessageHistoryRow[]>;
   countUserMessagesByOwner: (userId: string) => Promise<number>;
 } = {
   // Reads are owner-scoped through the message's session (ADR-0010 §2): another user's message reads as absent.
@@ -85,20 +83,6 @@ export const messageRepository: {
       .values({ sessionId, content, role, tokenCount: tokenCount ?? null, runId: runId ?? null })
       .returning();
     return row!;
-  },
-  async findBySessionId(sessionId: string, limit?: number) {
-    const base = db
-      .select({
-        id: messages.id,
-        createdAt: messages.createdAt,
-        role: messages.role,
-        content: messages.content,
-        tokenCount: messages.tokenCount,
-      })
-      .from(messages)
-      .where(eq(messages.sessionId, sessionId))
-      .orderBy(desc(messages.createdAt));
-    return limit === undefined ? base : base.limit(limit);
   },
   async countUserMessagesByOwner(userId: string) {
     // Guest message allowance (ADR-0010 §4): the owner's live count of `user` messages, joined through their sessions.

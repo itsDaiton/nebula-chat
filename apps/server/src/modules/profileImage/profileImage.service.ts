@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { NotFoundError } from '@nebula-chat/errors';
-import type { EventLogger } from '@nebula-chat/otel';
 import { logEvent } from '@nebula-chat/otel';
 import { deleteUnusedProfileImage } from '@server/modules/profileImage/profileImage.fileDeletion';
 import { toProfileImage } from '@server/modules/profileImage/profileImage.processing';
@@ -11,8 +10,7 @@ import type {
   ProfileImageStore,
 } from '@server/modules/profileImage/profileImage.types';
 import { profileImageStore } from '@server/profileImageStore';
-
-type ServiceLogger = EventLogger<'warn'>;
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 /** What an upload gets while uploads are switched off. */
 export const uploadsOffError = () => new NotFoundError('Profile image storage');
@@ -36,7 +34,7 @@ export const profileImageService = {
   async upload(
     userId: string,
     bytes: Buffer | undefined,
-    log: ServiceLogger,
+    log: RequestLogger,
   ): Promise<ProfileImageDTO> {
     const store = requireStore();
     const webp = await toProfileImage(bytes);
@@ -61,7 +59,7 @@ export const profileImageService = {
    * Clears the user's Profile image, then deletes its file when it was our upload. A provider's
    * Profile image has no key and no file, so the store is never asked about it.
    */
-  async remove(userId: string, log: ServiceLogger): Promise<void> {
+  async remove(userId: string, log: RequestLogger): Promise<void> {
     const previous = await profileImageRepository.find(userId);
     if (!previous?.image && !previous?.key) return;
 

@@ -1,17 +1,15 @@
 import type { OnUserDeleted } from '@nebula-chat/auth';
-import type { EventLogger } from '@nebula-chat/otel';
 import { logEvent } from '@nebula-chat/otel';
 import type { ProfileImageStore } from '@server/modules/profileImage/profileImage.types';
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 // Imports nothing that imports `@server/auth`, so the auth singleton can use it without a cycle.
-
-type FileDeletionLogger = EventLogger<'warn'>;
 
 /** Deletes a file nothing points at any more; a failure leaves an orphan, never a failed request. */
 export const deleteUnusedProfileImage = async (
   store: ProfileImageStore,
   key: string,
-  log: FileDeletionLogger,
+  log: RequestLogger,
   userId?: string,
 ) => {
   try {
@@ -29,7 +27,7 @@ export const deleteUnusedProfileImage = async (
 
 /** The `onUserDeleted` callback: deletes a deleted User's upload. No key (a provider image) or no store asks nothing. */
 export const deleteProfileImageOfDeletedUser =
-  (store: ProfileImageStore | null, log: FileDeletionLogger): OnUserDeleted =>
+  (store: ProfileImageStore | null, log: RequestLogger): OnUserDeleted =>
   async ({ id, profileImageKey }) => {
     if (!store || !profileImageKey) return;
     await deleteUnusedProfileImage(store, profileImageKey, log, id);

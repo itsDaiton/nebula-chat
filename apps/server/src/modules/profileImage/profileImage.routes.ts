@@ -1,32 +1,17 @@
-import type { onRequestHookHandler } from 'fastify';
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { MAX_PROFILE_IMAGE_BYTES, PROFILE_IMAGE_CONTENT_TYPES } from '@nebula-chat/contracts';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { profileImageController } from '@server/modules/profileImage/profileImage.controller';
 import {
-  profileImageService,
-  uploadsOffError,
-} from '@server/modules/profileImage/profileImage.service';
+  profileImageUploadLimitHook,
+  uploadsEnabledHook,
+} from '@server/modules/profileImage/profileImage.hook';
 import {
   profileImageBodySchema,
   profileImageSchema,
   profileImageSettingsSchema,
 } from '@server/modules/profileImage/profileImage.validation';
 import { jsonResponse } from '@server/utils/jsonResponse';
-import { perUserLimit } from '@server/utils/perUserLimit.hook';
-
-// Each upload costs image processing and a stored file.
-const limitProfileImageUploads = perUserLimit({
-  key: 'profile-image-uploads',
-  limit: 10,
-  action: 'upload',
-  subject: 'Profile images',
-});
-
-// onRequest, so a Guest or a server without storage is turned away before the body is read.
-const requireUploadsEnabled: onRequestHookHandler = (_req, _reply, done) => {
-  done(profileImageService.settings().uploadsEnabled ? undefined : uploadsOffError());
-};
 
 const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   // Scoped to this plugin: an upload is the raw image bytes, and any other body type is a 415.
@@ -71,7 +56,7 @@ const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done
       },
     },
     config: { access: 'registered' },
-    onRequest: [requireUploadsEnabled, limitProfileImageUploads],
+    onRequest: [uploadsEnabledHook, profileImageUploadLimitHook],
     handler: profileImageController.upload,
   });
 

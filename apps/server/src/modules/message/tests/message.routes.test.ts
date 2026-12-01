@@ -10,7 +10,7 @@ vi.mock('@server/modules/message/message.repository', () => ({
   messageRepository: { findById: vi.fn(), findAll: vi.fn() },
 }));
 vi.mock('@server/modules/session/session.repository', () => ({
-  sessionRepository: { findByIdSimple: vi.fn() },
+  sessionRepository: { findOwned: vi.fn() },
 }));
 vi.mock('@server/db', () => ({ db: {}, closeDb: vi.fn(async () => undefined) }));
 
@@ -83,7 +83,7 @@ beforeEach(() => {
   // Default: an authenticated Registered user who owns the target session, so
   // the gated routes pass and the create's ownership check succeeds.
   mockedGetSession.mockResolvedValue(registeredSession() as never);
-  sessionRepo.findByIdSimple.mockResolvedValue(
+  sessionRepo.findOwned.mockResolvedValue(
     fromPartial({ id: SESSION_ID, userId: REGISTERED_USER_ID }),
   );
 });
@@ -252,7 +252,7 @@ describe('GET /api/messages', () => {
   });
 
   it('answers 404 for a Session the caller does not own or that is missing', async () => {
-    sessionRepo.findByIdSimple.mockResolvedValue(null);
+    sessionRepo.findOwned.mockResolvedValue(null);
 
     const res = await app.inject({
       method: 'GET',
@@ -261,7 +261,7 @@ describe('GET /api/messages', () => {
 
     expect(res.statusCode).toBe(404);
     expect(res.json()).toMatchObject({ success: false, error: 'NotFound' });
-    expect(sessionRepo.findByIdSimple).toHaveBeenCalledWith(SESSION_ID, REGISTERED_USER_ID);
+    expect(sessionRepo.findOwned).toHaveBeenCalledWith(SESSION_ID, REGISTERED_USER_ID);
     expect(repo.findAll).not.toHaveBeenCalled();
   });
 

@@ -2,12 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { ConflictError, NotFoundError, PayloadTooLargeError } from '@nebula-chat/errors';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
-import type {
-  ChatLogger,
-  ChatUser,
-  SendMessageDTO,
-  SentMessage,
-} from '@server/modules/chat/chat.types';
+import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat/chat.types';
 import { providersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
 import { messageRepository } from '@server/modules/message/message.repository';
 import { runRepository } from '@server/modules/run/run.repository';
@@ -18,6 +13,7 @@ import { enqueueDirectReply } from '@server/queue/directReply';
 import { enqueueRun } from '@server/queue/run';
 import { saveActiveStream, saveStreamOwner } from '@server/redis';
 import { countTokens } from '@server/utils/countTokens';
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 const MAX_PROMPT_TOKENS = 2000;
 
@@ -39,7 +35,7 @@ export const chatService = {
     sessionId: string,
     input: SendMessageDTO,
     user: ChatUser,
-    logger: ChatLogger,
+    logger: RequestLogger,
   ): Promise<SentMessage> {
     const userId = user.id;
     const tokens = countTokens(input.content);
@@ -52,7 +48,7 @@ export const chatService = {
     const { messageId, runId, answeredRun, providers } = await db.transaction(
       async (tx: DbTransaction) => {
         // Owner-scoped (ADR-0010 §2): another user's Session reads as absent.
-        const session = await sessionRepository.findByIdTx(tx, sessionId, userId);
+        const session = await sessionRepository.findOwned(sessionId, userId, tx);
         if (!session) {
           throw new NotFoundError('Session', sessionId);
         }

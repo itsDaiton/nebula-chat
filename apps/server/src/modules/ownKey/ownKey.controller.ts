@@ -8,15 +8,15 @@ export const ownKeyController = {
     const { user } = getSessionData(req);
     return reply.status(200).send(await ownKeyService.list(user.id));
   },
-  async save(req: FastifyRequest, reply: FastifyReply) {
+  async save(req: FastifyRequest<{ Params: OwnKeyParams; Body: OwnKeyBody }>, reply: FastifyReply) {
     const { user } = getSessionData(req);
-    const { provider } = req.params as OwnKeyParams;
-    const { key } = req.body as OwnKeyBody;
+    const { provider } = req.params;
+    const { key } = req.body;
     return reply.status(200).send(await ownKeyService.save(user.id, provider, key, req.log));
   },
-  async remove(req: FastifyRequest, reply: FastifyReply) {
+  async remove(req: FastifyRequest<{ Params: OwnKeyParams }>, reply: FastifyReply) {
     const { user } = getSessionData(req);
-    const { provider } = req.params as OwnKeyParams;
+    const { provider } = req.params;
     await ownKeyService.remove(user.id, provider);
     return reply.status(204).send();
   },

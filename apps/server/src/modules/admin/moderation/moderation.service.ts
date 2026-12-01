@@ -2,10 +2,8 @@ import {
   ConflictError,
   LastAdminError,
   NotEligibleForAdminError,
-  NotFoundError,
   ValidationError,
 } from '@nebula-chat/errors';
-import type { EventLogger } from '@nebula-chat/otel';
 import { adminApi } from '@server/modules/admin/moderation/moderation.betterAuthAdmin';
 import { adminModerationRepository } from '@server/modules/admin/moderation/moderation.repository';
 import type { BanUserDTO, SetRoleDTO } from '@server/modules/admin/moderation/moderation.types';
@@ -13,6 +11,8 @@ import { adminBlock } from '@server/modules/admin/users/users.eligibility';
 import { isBannedNow } from '@server/modules/admin/users/users.status';
 import { auditService } from '@server/modules/audit/audit.service';
 import { runService } from '@server/modules/run/run.service';
+import type { RequestLogger } from '@server/utils/requestLogger';
+import { orNotFound } from '@server/utils/orNotFound';
 
 type ModerationTarget = NonNullable<
   Awaited<ReturnType<typeof adminModerationRepository.findModerationTarget>>
@@ -24,13 +24,8 @@ const NOT_ELIGIBLE = {
   banned: 'A banned user cannot be an Admin; unban them first.',
 };
 
-const findModerationTarget = async (id: string) => {
-  const user = await adminModerationRepository.findModerationTarget(id);
-  if (!user) {
-    throw new NotFoundError('User', id);
-  }
-  return user;
-};
+const findModerationTarget = async (id: string) =>
+  orNotFound(await adminModerationRepository.findModerationTarget(id), 'User', id);
 
 const assertNotLastAdmin = async (user: ModerationTarget) => {
   if (
@@ -75,7 +70,7 @@ export const adminModerationService = {
     { reason, note, expiresAt }: BanUserDTO,
     adminId: string,
     headers: Headers,
-    logger: EventLogger<'warn'>,
+    logger: RequestLogger,
   ) {
     if (userId === adminId) {
       throw new ValidationError('You cannot ban yourself.');
@@ -103,7 +98,7 @@ export const adminModerationService = {
       detail: { reason: reason ?? null, note: note ?? null, expiresAt: expiresAt ?? null },
     });
     // A banned owner cannot answer, so their waiting Runs end instead of timing out into a banned account.
-    await runService.cancelWaitingRunsOfUser(userId, logger);
+    await runService.cancelWaitingRuns({ userId }, logger);
   },
   async unbanUser(userId: string, adminId: string, headers: Headers) {
     const user = await findModerationTarget(userId);
@@ -123,10 +118,11 @@ export const adminModerationService = {
   },
   // An Admin undoing an Account deletion (ADR-0028 §1); the User signing in restores through better-auth instead.
   async restoreUser(userId: string, adminId: string) {
-    const user = await adminModerationRepository.findPendingDeletion(userId);
-    if (!user) {
-      throw new NotFoundError('User', userId);
-    }
+    const user = orNotFound(
+      await adminModerationRepository.findPendingDeletion(userId),
+      'User',
+      userId,
+    );
     if (!user.pendingDeletionAt) {
       throw new ConflictError('This user is not pending deletion.');
     }

@@ -3,20 +3,11 @@ import { sessionService } from '@server/modules/session/session.service';
 import type {
   CreateSessionDTO,
   GetSessionParams,
+  GetSessionsQuery,
   RenameSessionDTO,
+  SearchSessionsQuery,
 } from '@server/modules/session/session.types';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-
-type GetSessionsQuery = {
-  limit: number;
-  cursor?: string;
-  archived: boolean;
-};
-
-type SearchSessionsQuery = {
-  q: string;
-  archived: boolean;
-};
 
 export const sessionController = {
   async create(req: FastifyRequest<{ Body: CreateSessionDTO }>, reply: FastifyReply) {
@@ -31,9 +22,8 @@ export const sessionController = {
     return reply.status(200).send(session);
   },
   async getAll(req: FastifyRequest<{ Querystring: GetSessionsQuery }>, reply: FastifyReply) {
-    const { limit, cursor, archived } = req.query;
     const { user } = getSessionData(req);
-    const result = await sessionService.getAllSessions(user.id, limit, cursor, archived);
+    const result = await sessionService.getAllSessions(user.id, req.query);
     return reply.status(200).send(result);
   },
   async search(req: FastifyRequest<{ Querystring: SearchSessionsQuery }>, reply: FastifyReply) {
