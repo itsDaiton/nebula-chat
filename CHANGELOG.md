@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.3...nebula-chat-v9.0.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* retry release-please once on transient GitHub 5xx ([#1040](https://github.com/itsDaiton/nebula-chat/issues/1040)) ([c078800](https://github.com/itsDaiton/nebula-chat/commit/c07880071bfc1f601054e94b1f08ffc502803221))
+
 ## [9.0.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.2...nebula-chat-v9.0.3) (2026-11-29)
 
 
