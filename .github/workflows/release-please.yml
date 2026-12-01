@@ -15,19 +15,33 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
+      # GitHub intermittently answers the history walk with a 5xx; one retry clears it.
       - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
+        continue-on-error: true
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_PAT }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Back off before retry
+        if: ${{ steps.release.outcome == 'failure' }}
+        run: sleep 30
+
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        id: release_retry
+        if: ${{ steps.release.outcome == 'failure' }}
         with:
           token: ${{ secrets.RELEASE_PLEASE_PAT }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
       - name: Enable auto-merge on release PR
-        if: ${{ steps.release.outputs.prs_created == 'true' }}
+        if: ${{ steps.release.outputs.prs_created == 'true' || steps.release_retry.outputs.prs_created == 'true' }}
         run: |
-          prs='${{ steps.release.outputs.prs }}'
+          prs='${{ steps.release.outputs.prs || steps.release_retry.outputs.prs }}'
           if [ -z "$prs" ] || [ "$prs" = "[]" ]; then
-            pr='${{ steps.release.outputs.pr }}'
+            pr='${{ steps.release.outputs.pr || steps.release_retry.outputs.pr }}'
             if [ -n "$pr" ] && [ "$pr" != "null" ]; then
               prs="[$pr]"
             fi
