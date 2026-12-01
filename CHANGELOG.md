@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.7...nebula-chat-v9.0.8) (2026-12-01)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 split queue.ts into src/queue ([#1047](https://github.com/itsDaiton/nebula-chat/issues/1047)) ([0239eb2](https://github.com/itsDaiton/nebula-chat/commit/0239eb2a27da8c06cec08c5fd2c47a25aa5843d4))
+
 ## [9.0.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.6...nebula-chat-v9.0.7) (2026-12-01)
 
 
