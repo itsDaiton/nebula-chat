@@ -20,16 +20,21 @@ export const optionalSearchDay = z
   .optional()
   .catch(undefined);
 
+// Compared as unknowns, since a search value arrives untyped.
+const isOneOf =
+  <T extends string>(values: readonly T[]) =>
+  (value: unknown): value is T => {
+    const allowed: readonly unknown[] = values;
+    return allowed.includes(value);
+  };
+
 /** An optional member of `values`; anything else falls back to absent. */
 export const optionalSearchEnum = <T extends string>(values: readonly T[]) =>
-  z
-    .custom<T>((value) => values.some((allowed) => allowed === value))
-    .optional()
-    .catch(undefined);
+  z.custom<T>(isOneOf(values)).optional().catch(undefined);
 
 /** An optional list of members of `values`; a list with any other member falls back to absent. */
 export const optionalSearchEnumList = <T extends string>(values: readonly T[]) =>
   z
-    .array(z.custom<T>((value) => values.some((allowed) => allowed === value)))
+    .array(z.custom<T>(isOneOf(values)))
     .optional()
     .catch(undefined);
