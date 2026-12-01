@@ -14,6 +14,11 @@ import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 
+const toggleThemeMode = vi.hoisted(() => vi.fn());
+vi.mock('@/shared/hooks/useThemeMode', () => ({
+  useThemeMode: () => ({ themeMode: 'dark', toggleThemeMode }),
+}));
+
 const layout = vi.hoisted(() => ({ isMobile: false, showSidePanels: true, showRightPanel: true }));
 vi.mock('@/shared/hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => layout }));
 
@@ -37,6 +42,7 @@ const sessionsPanel = () => screen.queryByText(resources.sessions.empty);
 const toggleLeft = () => screen.getByRole('button', { name: resources.shell.togglePanel.left });
 
 beforeEach(() => {
+  toggleThemeMode.mockClear();
   localStorage.clear();
   setDesktop(true);
   usePanelStore.setState({ leftOpen: true, rightOpen: true, sheetOpen: false });
@@ -84,6 +90,14 @@ describe('AppShell on desktop', () => {
 
     await userEvent.keyboard('{Control>}i{/Control}');
     expect(inspector()).toBeInTheDocument();
+  });
+
+  it('toggles the colour mode with its shortcut, bound once', async () => {
+    await renderRoute('/');
+
+    await userEvent.keyboard('{Control>}{Shift>}y{/Shift}{/Control}');
+
+    expect(toggleThemeMode).toHaveBeenCalledTimes(1);
   });
 
   it('keeps a collapsed panel collapsed after a reload', async () => {

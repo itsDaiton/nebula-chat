@@ -2,6 +2,7 @@ import type { InfiniteData, QueryKey } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 import type { Session } from '@/libs/api/generated/model/session';
 import type { SessionPage } from '@/libs/api/generated/model/sessionPage';
+import type { Shortcut } from '@/shared/types/types';
 
 export type SessionListItemProps = {
   session: Session;
@@ -27,14 +28,16 @@ export type SessionsListProps = {
   onNavigate?: () => void;
 };
 
-export type NavigationAction = {
+type NavigationRowBase = {
   id: string;
   icon: ReactElement;
   label: string;
   action: 'newChat' | 'search' | 'files' | 'aiStudio';
-  /** The letter of the Ctrl/⌘ shortcut; a row without one is not yet available. */
-  shortcut?: string;
 };
+
+export type NavigationAction =
+  | (NavigationRowBase & { shortcut: Shortcut; isSoon?: never })
+  | (NavigationRowBase & { isSoon: true; shortcut?: never });
 
 export type NavigationRowProps = {
   action: NavigationAction;

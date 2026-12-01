@@ -55,6 +55,9 @@ paths:
   called from a component that is always mounted (see `useSessionPaletteActions`, called by `AppShell`); they
   are listed while it stays mounted, and `visible: false` hides one (Open admin). Sessions come from the
   search API, not the registry.
+- **Shortcuts.** Every Ctrl/⌘ shortcut is one entry in `shared/config/shortcuts.ts` (`SHORTCUTS`). Bind it with
+  `useShortcut(SHORTCUTS.x, …)` where its action lives, pass the same entry as a palette action's `shortcut`, and
+  print it with `<ShortcutKeys>` or `useShortcutLabel`; never type a key letter or `⇧` twice.
 - **A surface that fetches shows its loading and refetch states** per [client-data-states](client-data-states.md).
 - **A control that fires a mutation passes `loading`** per [client-loading-states](client-loading-states.md).
 - Responsive layout decisions (`isMobile`, `showSidePanels`) come from `useResponsiveLayout`.

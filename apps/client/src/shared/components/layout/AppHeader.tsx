@@ -15,8 +15,8 @@ import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { Kbd } from '@/shared/components/ui/kbd';
 import { cn } from '@/shared/utils/cn';
-import { useKeyboardShortcut } from '@/shared/hooks/useKeyboardShortcut';
-import { useOS } from '@/shared/hooks/useOS';
+import { SHORTCUTS } from '@/shared/config/shortcuts';
+import { useShortcutLabel } from '@/shared/hooks/useShortcutLabel';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 import type { AppHeaderProps } from '@/shared/types/types';
 import { useThemeMode } from '@/shared/hooks/useThemeMode';
@@ -30,9 +30,11 @@ export const AppHeader = ({
   onOpenSearch,
   hideRightToggle = false,
 }: AppHeaderProps) => {
-  const modifier = resources.shell.modifier[useOS()];
+  const leftShortcut = useShortcutLabel(SHORTCUTS.toggleLeftPanel);
+  const rightShortcut = useShortcutLabel(SHORTCUTS.toggleRightPanel);
+  const searchShortcut = useShortcutLabel(SHORTCUTS.search);
+  const themeShortcut = useShortcutLabel(SHORTCUTS.toggleTheme);
   const { themeMode, toggleThemeMode } = useThemeMode();
-  useKeyboardShortcut('y', toggleThemeMode, { ctrl: true, shift: true });
   const { id } = useParams({ strict: false });
   const { data: session } = useSessionDetail(id);
 
@@ -47,7 +49,7 @@ export const AppHeader = ({
         {isDesktop && <NebulaLogo />}
         <IconAction
           label={isDesktop ? resources.shell.togglePanel.left : resources.shell.menu}
-          shortcut={`${modifier} B`}
+          shortcut={leftShortcut}
           pressed={leftOpen}
           onClick={onToggleLeft}
         >
@@ -70,7 +72,7 @@ export const AppHeader = ({
       >
         <SearchIcon />
         {resources.shell.search}
-        <Kbd className="ml-auto">{`${modifier} K`}</Kbd>
+        <Kbd className="ml-auto">{searchShortcut}</Kbd>
       </Button>
       <div className="flex flex-1 items-center justify-end gap-1">
         <IconButton
@@ -86,7 +88,7 @@ export const AppHeader = ({
         {!hideRightToggle && (
           <IconAction
             label={resources.shell.togglePanel.right}
-            shortcut={`${modifier} I`}
+            shortcut={rightShortcut}
             pressed={rightOpen}
             onClick={onToggleRight}
           >
@@ -95,7 +97,7 @@ export const AppHeader = ({
         )}
         <IconAction
           label={resources.shell.toggleThemeMode}
-          shortcut={`${modifier} ⇧ Y`}
+          shortcut={themeShortcut}
           onClick={toggleThemeMode}
         >
           {themeMode === 'dark' ? <SunIcon /> : <MoonIcon />}

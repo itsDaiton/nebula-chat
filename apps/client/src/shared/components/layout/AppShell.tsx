@@ -15,7 +15,8 @@ import { resources } from '@/resources';
 import { AppHeader } from '@/shared/components/layout/AppHeader';
 import { Sheet, SheetContent, SheetTitle } from '@/shared/components/ui/sheet';
 import { useDrawer } from '@/shared/hooks/useDrawer';
-import { useKeyboardShortcut } from '@/shared/hooks/useKeyboardShortcut';
+import { SHORTCUTS } from '@/shared/config/shortcuts';
+import { useShortcut } from '@/shared/hooks/useShortcut';
 import { useResponsiveLayout } from '@/shared/hooks/useResponsiveLayout';
 import { useViewportHeight } from '@/shared/hooks/useViewportHeight';
 import type { AppShellProps } from '@/shared/types/types';
@@ -52,9 +53,9 @@ export const AppShell = ({
 
   const onToggleLeft = isDesktop ? toggleLeft : toggleDrawer;
   const onToggleRight = isDesktop ? toggleRight : toggleSheet;
-  useKeyboardShortcut('b', onToggleLeft, { ctrl: true });
-  useKeyboardShortcut('i', onToggleRight, { ctrl: true });
-  useKeyboardShortcut('k', openSearch, { ctrl: true });
+  useShortcut(SHORTCUTS.toggleLeftPanel, onToggleLeft);
+  useShortcut(SHORTCUTS.toggleRightPanel, onToggleRight);
+  useShortcut(SHORTCUTS.search, openSearch);
   useSessionPaletteActions();
   useChatPaletteActions();
   useDefaultPaletteActions();

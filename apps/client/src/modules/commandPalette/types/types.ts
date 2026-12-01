@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Shortcut } from '@/shared/types/types';
 
 export type PaletteAction = {
   id: string;
@@ -6,8 +7,8 @@ export type PaletteAction = {
   label: string;
   keywords?: string[];
   icon: ReactNode;
-  /** Keys that follow the platform modifier in the hint, e.g. `['⇧', 'Y']`. */
-  shortcut?: string[];
+  /** Listed as the action's hint; the owner binds the same shortcut. */
+  shortcut?: Shortcut;
   /** A tag at the end of the row, e.g. `Admin`. */
   badge?: string;
   perform: () => void;
