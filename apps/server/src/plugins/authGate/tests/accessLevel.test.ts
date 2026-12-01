@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ACCESS_LEVELS, accessErrors, isAccessLevel } from '@server/plugins/accessLevel';
+import { ACCESS_LEVELS, accessErrors, isAccessLevel } from '@server/plugins/authGate/accessLevel';
 
 describe('accessErrors', () => {
   it.each([
     ['public', []],
     ['user', [401, 500]],
     ['registered', [401, 500]],
+    ['verified', [401, 403, 500]],
     ['admin', [401, 403, 500]],
     ['operator', [404, 500]],
   ] as const)('gives the %s level its statuses', (level, statuses) => {

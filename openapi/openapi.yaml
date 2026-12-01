@@ -4638,7 +4638,7 @@ paths:
         validation status. The key itself is never returned.
 
 
-        Access: registered
+        Access: verified
       security:
         - cookieAuth: []
       responses:
@@ -4679,7 +4679,7 @@ paths:
         used only once `valid`.
 
 
-        Access: registered
+        Access: verified
       requestBody:
         required: true
         content:
@@ -4758,7 +4758,7 @@ paths:
         Operator key again. Succeeds when there is none.
 
 
-        Access: registered
+        Access: verified
       parameters:
         - schema:
             type: string

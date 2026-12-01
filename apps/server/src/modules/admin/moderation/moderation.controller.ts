@@ -3,7 +3,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { adminModerationService } from '@server/modules/admin/moderation/moderation.service';
 import type { BanUserDTO, SetRoleDTO } from '@server/modules/admin/moderation/moderation.types';
 import type { UserIdParams } from '@server/modules/admin/users/users.types';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 export const adminModerationController = {
   async setRole(

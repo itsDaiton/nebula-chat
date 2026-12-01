@@ -62,11 +62,11 @@ sequenceDiagram
 
 ## Components
 
-| Piece                 | Location                                                                          | Responsibility                                                                                                                                    |
-| --------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@nebula-chat/auth`   | [`libs/auth`](../libs/auth)                                                       | Builds the configured better-auth instance. Takes all dependencies as injected config; never reads `process.env`.                                 |
-| Server auth singleton | [`src/auth.ts`](../apps/server/src/auth.ts)                                       | Constructs the one instance, injecting the resolved env, the `@nebula-chat/db` client, `redis.authStore`, the Pino logger, and the Resend sender. |
-| `authGate` plugin     | [`src/plugins/authGate.plugin.ts`](../apps/server/src/plugins/authGate.plugin.ts) | Mounts the `/api/auth/*` handler and exposes the route gates.                                                                                     |
+| Piece                 | Location                                                                                          | Responsibility                                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@nebula-chat/auth`   | [`libs/auth`](../libs/auth)                                                                       | Builds the configured better-auth instance. Takes all dependencies as injected config; never reads `process.env`.                                 |
+| Server auth singleton | [`src/auth.ts`](../apps/server/src/auth.ts)                                                       | Constructs the one instance, injecting the resolved env, the `@nebula-chat/db` client, `redis.authStore`, the Pino logger, and the Resend sender. |
+| `authGate` plugin     | [`src/plugins/authGate.plugin.ts`](../apps/server/src/plugins/authGate.plugin.ts) and `authGate/` | Mounts the `/api/auth/*` handler and exposes the route gates.                                                                                     |
 
 `createAuth()` receives its dependencies rather than importing them, matching the
 convention `@nebula-chat/otel` and `@nebula-chat/redis` follow:
@@ -393,7 +393,7 @@ that flag would move them there. The password hash lives on the `account` row
 ## Route protection
 
 Every route declares one Access level in `config.access` ([ADR-0036](./adr/0036-every-route-declares-its-access-level.md)):
-`public`, `user`, `registered`, `admin` or `operator`. The `authGate` plugin's `onRoute` hook attaches the matching gate
+`public`, `user`, `registered`, `verified`, `admin` or `operator`. The `authGate` plugin's `onRoute` hook attaches the matching gate
 as an `onRequest` hook, so a caller who is not allowed is turned away before the body is parsed, and refuses to boot
 when a route declares none. The session gates resolve the session with
 `auth.api.getSession({ headers: fromNodeHeaders(req.headers) })` and, on success,
@@ -484,7 +484,7 @@ or banned (`LastAdmin`). A ban revokes every auth session; cookie-cache holders 
 to five minutes. A banned sign-in is refused with the plugin's `BANNED_USER` error, whose message
 carries the reason and end time; once `banExpires` passes, the next sign-in lifts the ban.
 
-Handlers read the owner through `getSessionData(req)` rather than an untyped request
+Handlers read the owner through `getSessionData(req)` (`plugins/authGate/sessionData.ts`) rather than an untyped request
 property. A route picks its gate by declaring its level:
 
 ```ts

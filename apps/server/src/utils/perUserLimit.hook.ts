@@ -1,6 +1,6 @@
 import type { onRequestAsyncHookHandler } from 'fastify';
 import { TooManyRequestsError } from '@nebula-chat/errors';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { redis } from '@server/redis';
 
 const WINDOW_SECONDS = 60 * 60;

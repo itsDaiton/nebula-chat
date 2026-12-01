@@ -45,7 +45,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * The caller's stored Own keys: provider, last four characters and validation status. The key itself is never returned.
  *
- * Access: registered
+ * Access: verified
  * @summary List Own keys
  */
 export const listOwnKeys = (
@@ -86,7 +86,7 @@ export type ListOwnKeysQueryError = ErrorType<ErrorEnvelope>;
 /**
  * The caller's stored Own keys: provider, last four characters and validation status. The key itself is never returned.
  *
- * Access: registered
+ * Access: verified
  * @summary List Own keys
  */
 export function useListOwnKeys<
@@ -110,7 +110,7 @@ export function useListOwnKeys<
 /**
  * The caller's stored Own keys: provider, last four characters and validation status. The key itself is never returned.
  *
- * Access: registered
+ * Access: verified
  * @summary List Own keys
  */
 export function useListOwnKeys<
@@ -134,7 +134,7 @@ export function useListOwnKeys<
 /**
  * The caller's stored Own keys: provider, last four characters and validation status. The key itself is never returned.
  *
- * Access: registered
+ * Access: verified
  * @summary List Own keys
  */
 export function useListOwnKeys<
@@ -150,7 +150,7 @@ export function useListOwnKeys<
 /**
  * The caller's stored Own keys: provider, last four characters and validation status. The key itself is never returned.
  *
- * Access: registered
+ * Access: verified
  * @summary List Own keys
  */
 export function useListOwnKeys<
@@ -175,7 +175,7 @@ export function useListOwnKeys<
 /**
  * Store or replace the verified Registered user’s Own key for a provider. The key is encrypted to the worker’s public key and only its last four characters are kept readable; a worker job then validates it, and it is used only once `valid`.
  *
- * Access: registered
+ * Access: verified
  * @summary Save Own key
  */
 export const saveOwnKey = (
@@ -245,7 +245,7 @@ export type SaveOwnKeyMutationVariables = {
 /**
  * Store or replace the verified Registered user’s Own key for a provider. The key is encrypted to the worker’s public key and only its last four characters are kept readable; a worker job then validates it, and it is used only once `valid`.
  *
- * Access: registered
+ * Access: verified
  * @summary Save Own key
  */
 export const useSaveOwnKey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
@@ -270,7 +270,7 @@ export const useSaveOwnKey = <TError = ErrorType<ErrorEnvelope>, TContext = unkn
 /**
  * Remove the caller’s Own key for a provider, so its Model calls use the Operator key again. Succeeds when there is none.
  *
- * Access: registered
+ * Access: verified
  * @summary Remove Own key
  */
 export const removeOwnKey = (
@@ -327,7 +327,7 @@ export type RemoveOwnKeyMutationVariables = { provider: 'openai' | 'anthropic' }
 /**
  * Remove the caller’s Own key for a provider, so its Model calls use the Operator key again. Succeeds when there is none.
  *
- * Access: registered
+ * Access: verified
  * @summary Remove Own key
  */
 export const useRemoveOwnKey = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(

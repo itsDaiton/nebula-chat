@@ -6,7 +6,7 @@ import type {
   StreamParams,
 } from '@server/modules/stream/stream.types';
 import { streamService } from '@server/modules/stream/stream.service';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 export const streamController = {
   async relay(req: FastifyRequest, reply: FastifyReply): Promise<void> {

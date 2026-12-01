@@ -3,7 +3,7 @@ import swaggerUi from '@fastify/swagger-ui';
 import fp from 'fastify-plugin';
 import { fastifyZodOpenApiPlugin, fastifyZodOpenApiTransformers } from 'fastify-zod-openapi';
 import { env } from '@server/env';
-import { DOCS_PREFIX } from '@server/plugins/authGate.plugin';
+import { DOCS_PREFIX } from '@server/plugins/authGate/accessLevel';
 import { readPackageVersion } from '@server/utils/packageVersion';
 
 const TAGS = [

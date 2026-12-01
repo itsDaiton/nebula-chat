@@ -5,7 +5,7 @@ import type { SendMessageDTO, SendMessageParams } from '@server/modules/chat/cha
 import { providersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
 import { runRepository } from '@server/modules/run/run.repository';
 import { sessionRepository } from '@server/modules/session/session.repository';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 /**
  * Rejects a verified user who has spent the month's allowance with 403 `SpendAllowanceReached` before anything is persisted.

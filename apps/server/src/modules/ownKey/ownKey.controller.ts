@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { OwnKeyBody, OwnKeyParams } from '@server/modules/ownKey/ownKey.types';
 import { ownKeyService } from '@server/modules/ownKey/ownKey.service';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 export const ownKeyController = {
   async list(req: FastifyRequest, reply: FastifyReply) {
