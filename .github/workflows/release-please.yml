@@ -39,9 +39,9 @@ jobs:
       - name: Enable auto-merge on release PR
         if: ${{ steps.release.outputs.prs_created == 'true' || steps.release_retry.outputs.prs_created == 'true' }}
         run: |
-          prs='${{ steps.release.outputs.prs || steps.release_retry.outputs.prs }}'
+          prs="$PRS"
           if [ -z "$prs" ] || [ "$prs" = "[]" ]; then
-            pr='${{ steps.release.outputs.pr || steps.release_retry.outputs.pr }}'
+            pr="$PR"
             if [ -n "$pr" ] && [ "$pr" != "null" ]; then
               prs="[$pr]"
             fi
@@ -54,3 +54,5 @@ jobs:
           done
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_PAT }}
+          PRS: ${{ steps.release.outputs.prs || steps.release_retry.outputs.prs }}
+          PR: ${{ steps.release.outputs.pr || steps.release_retry.outputs.pr }}
