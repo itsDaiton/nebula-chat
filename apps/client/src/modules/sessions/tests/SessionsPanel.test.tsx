@@ -187,6 +187,9 @@ describe('archiving a Session', () => {
 
     await waitFor(() => expect(restored).toHaveBeenCalledWith(SECOND));
     expect(await screen.findByText(sessions[1].title)).toBeInTheDocument();
+    expect(
+      await screen.findByText(resources.settings.archived.restored(sessions[1].title)),
+    ).toBeVisible();
   });
 
   it('puts the Session back and tells the user when the server refuses', async () => {

@@ -5,8 +5,9 @@ import type { SessionPage } from '@/libs/api/generated/model/sessionPage';
 import {
   getListSessionsInfiniteQueryKey,
   useArchiveSession,
-  useRestoreSession,
 } from '@/libs/api/generated/sessions/sessions';
+import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';
+import { useSessionRestore } from '@/modules/sessions/hooks/useSessionRestore';
 import type { ArchiveContext } from '@/modules/sessions/types/types';
 import { resources } from '@/resources';
 
@@ -16,9 +17,8 @@ export const useSessionArchiving = () => {
   // Not `useParams`: subscribing the list to the router re-renders it as the cache is cleared on sign-out, refetching as nobody.
   const router = useRouter();
   const listKey = getListSessionsInfiniteQueryKey();
-  const refreshList = () => queryClient.invalidateQueries({ queryKey: listKey });
 
-  const { mutate: restore } = useRestoreSession({ mutation: { onSettled: refreshList } });
+  const { mutate: restore } = useSessionRestore();
 
   const { mutate } = useArchiveSession({
     mutation: {
@@ -52,10 +52,17 @@ export const useSessionArchiving = () => {
           void router.navigate({ to: '/' });
         }
         toast(resources.sessions.archived(context?.title), {
-          action: { label: resources.sessions.undo, onClick: () => restore({ sessionId }) },
+          action: {
+            label: resources.sessions.undo,
+            onClick: () =>
+              restore(
+                { sessionId },
+                { onSuccess: () => toast(resources.settings.archived.restored(context?.title)) },
+              ),
+          },
         });
       },
-      onSettled: refreshList,
+      onSettled: () => invalidateSessionList(queryClient),
     },
   });
 

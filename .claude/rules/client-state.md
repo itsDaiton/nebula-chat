@@ -61,7 +61,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
 - Import the generated hook (`useGetSession`, `useListSessionsInfinite`, …) from its per-resource
   file, e.g. `@/libs/api/generated/sessions/sessions`. Regenerate with `pnpm frontend
 generate:api` after any backend change; generated files are never hand-edited.
-- Wrap it in a module hook in `/hooks/` when the view needs another shape: `useSessions` flattens the
+- Wrap it in a module hook in `/hooks/` when the view needs another shape: `useSessionList` flattens the
   pages with `select`. Type the view with the generated models (`Session`, `Message`); never re-declare
   or alias them by hand. Components that call the same hook
   share one request (react-query dedupes by query key), so no provider distributes server state.

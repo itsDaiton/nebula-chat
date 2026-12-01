@@ -2,7 +2,7 @@ import { act, waitFor } from '@testing-library/react';
 import { AppError } from '@nebula-chat/errors';
 import { describe, expect, it } from 'vitest';
 import { getListSessionsMockHandler } from '@/libs/api/generated/sessions/sessions.msw';
-import { useSessions } from '@/modules/sessions/hooks/useSessions';
+import { useSessionList } from '@/modules/sessions/hooks/useSessionList';
 import { paginationConfig } from '@/shared/config/paginationConfig';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';
@@ -20,11 +20,11 @@ const aSession = (id: string) => ({
   replyMode: 'direct' as const,
 });
 
-describe('useSessions', () => {
+describe('useSessionList', () => {
   it('reports loading until the first page arrives', () => {
     server.use(getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }));
 
-    const { result } = renderHookWithQueryClient(() => useSessions());
+    const { result } = renderHookWithQueryClient(() => useSessionList());
 
     expect(result.current.isLoading).toBe(true);
   });
@@ -38,7 +38,7 @@ describe('useSessions', () => {
       }),
     );
 
-    const { result } = renderHookWithQueryClient(() => useSessions());
+    const { result } = renderHookWithQueryClient(() => useSessionList());
 
     await waitFor(() => expect(result.current.sessions.map((c) => c.id)).toEqual(['a']));
     expect(limit).toBe(String(paginationConfig.defaultLimit));
@@ -53,10 +53,10 @@ describe('useSessions', () => {
           : { sessions: [aSession('a')], nextCursor: FIRST_CURSOR, hasMore: true },
       ),
     );
-    const { result } = renderHookWithQueryClient(() => useSessions());
+    const { result } = renderHookWithQueryClient(() => useSessionList());
     await waitFor(() => expect(result.current.hasMore).toBe(true));
 
-    await act(() => result.current.loadMore());
+    await act(async () => result.current.loadMore());
 
     await waitFor(() => expect(result.current.sessions.map((c) => c.id)).toEqual(['a', 'b']));
     expect(result.current.hasMore).toBe(false);
@@ -71,7 +71,7 @@ describe('useSessions', () => {
       }),
     );
 
-    const { result } = renderHookWithQueryClient(() => useSessions());
+    const { result } = renderHookWithQueryClient(() => useSessionList());
 
     await waitFor(() => expect(result.current.error).toBeInstanceOf(AppError));
     expect(result.current.error?.message).toBe('No authenticated session');
