@@ -1,22 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { z } from 'zod';
-import { GetModelUsageSeriesAudience } from '@/libs/api/generated/model/getModelUsageSeriesAudience';
-import { GetModelUsageSeriesRange } from '@/libs/api/generated/model/getModelUsageSeriesRange';
 import { UsagePage } from '@/modules/admin/components/UsagePage';
-import { optionalSearchText } from '@/routing/searchParams';
+import { usageSearchSchema } from '@/modules/admin/utils/usageSearch';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 
-const searchSchema = z.object({
-  metric: z.enum(['prompts', 'tokens', 'spend', 'runs']).optional().catch(undefined),
-  range: z.enum(GetModelUsageSeriesRange).optional().catch(undefined),
-  view: z.enum(['share', 'volume']).optional().catch(undefined),
-  models: z.array(z.string()).optional().catch(undefined),
-  audience: z.enum(GetModelUsageSeriesAudience).optional().catch(undefined),
-  pinned: optionalSearchText(),
-});
-
 export const Route = createFileRoute('/_app/admin/usage')({
-  validateSearch: searchSchema,
+  validateSearch: usageSearchSchema,
   // A link that pins a Model opens its detail even if the panel was left closed.
   onEnter: ({ search }) => {
     if (search.pinned) usePanelStore.getState().openRight();
