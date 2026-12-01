@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { messageService } from '@server/modules/message/message.service';
 import type { GetMessageParams, ListMessagesQuery } from '@server/modules/message/message.types';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 export const messageController = {
   async get(req: FastifyRequest<{ Params: GetMessageParams }>, reply: FastifyReply) {

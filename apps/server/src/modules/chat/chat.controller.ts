@@ -3,7 +3,7 @@ import { getMessageAllowance as readMessageAllowance } from '@server/modules/cha
 import { getSpendAllowance as readSpendAllowance } from '@server/modules/chat/chat.spendAllowance.service';
 import type { SendMessageDTO, SendMessageParams } from '@server/modules/chat/chat.types';
 import { chatService } from '@server/modules/chat/chat.service';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 export const chatController = {
   async sendMessage(req: FastifyRequest, reply: FastifyReply) {

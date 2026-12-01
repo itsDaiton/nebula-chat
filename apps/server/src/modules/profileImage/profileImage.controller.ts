@@ -1,6 +1,6 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { profileImageService } from '@server/modules/profileImage/profileImage.service';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 export const profileImageController = {
   async settings(_req: FastifyRequest, reply: FastifyReply) {

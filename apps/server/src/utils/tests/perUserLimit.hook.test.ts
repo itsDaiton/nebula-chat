@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const increment = vi.hoisted(() => vi.fn());
 
 vi.mock('@server/redis', () => ({ redis: { authStore: { increment } } }));
-vi.mock('@server/plugins/authGate.plugin', () => ({
+vi.mock('@server/plugins/authGate/sessionData', () => ({
   getSessionData: () => ({ user: { id: 'user-1' } }),
 }));
 

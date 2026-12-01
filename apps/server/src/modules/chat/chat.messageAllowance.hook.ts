@@ -1,7 +1,7 @@
 import type { FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 import { MessageAllowanceReachedError } from '@nebula-chat/errors';
 import { getMessageAllowance } from '@server/modules/chat/chat.messageAllowance.service';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 /**
  * Rejects a metered user over the allowance with 403 `MessageAllowanceReached` before anything is persisted (ADR-0010 §4).

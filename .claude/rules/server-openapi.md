@@ -2,7 +2,7 @@
 paths:
   - 'apps/server/src/scripts/**'
   - 'apps/server/src/**/*.routes.ts'
-  - 'apps/server/src/plugins/accessLevel.ts'
+  - 'apps/server/src/plugins/authGate/accessLevel.ts'
   - 'apps/server/src/plugins/openapi.plugin.ts'
   - 'apps/client/orval.config.ts'
   - 'openapi/**'
@@ -19,7 +19,7 @@ route is the single source of truth:
 - `body`, `params`, `querystring` — Zod schemas for request validation and request docs
 - `response` — a `jsonResponse(description, schema)` per status code the route itself answers (200, 400, 404, 429,
   a route-specific 403), for response serialization and response docs. The 401/403/500 its Access level implies
-  come from `plugins/accessLevel.ts`, not from the route ([server-access](./server-access.md)).
+  come from `plugins/authGate/accessLevel.ts`, not from the route ([server-access](./server-access.md)).
   Never share one response object between routes: the generator emits `schema: {}` for an object it has already
   seen, so build a shared response from a function, as `accessErrors` does
 - `description`, `summary`, `tags`, `operationId` — OpenAPI metadata, inline on the route

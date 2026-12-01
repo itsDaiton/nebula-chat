@@ -61,12 +61,14 @@ vi.mock('@server/db', () => ({ db: {}, closeDb: vi.fn(async () => undefined) }))
 
 import { auth } from '@server/auth';
 import { env } from '@server/env';
-import authGate, {
-  getSessionData,
+import authGate from '@server/plugins/authGate.plugin';
+import {
   requireAdmin,
   requireAuthentication,
   requireRegistered,
-} from '@server/plugins/authGate.plugin';
+  requireVerified,
+} from '@server/plugins/authGate/gates';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 const mockedGetSession = vi.mocked(auth.api.getSession);
 
@@ -178,6 +180,29 @@ describe('requireRegistered', () => {
     mockedGetSession.mockResolvedValue(null);
 
     await expect(run(requireRegistered, makeReq())).rejects.toBeInstanceOf(UnauthorizedError);
+  });
+});
+
+describe('requireVerified', () => {
+  it('passes a Registered user with a verified email', async () => {
+    mockedGetSession.mockResolvedValue(registeredSession() as never);
+
+    await expect(run(requireVerified, makeReq())).resolves.toBeUndefined();
+  });
+
+  it.each([
+    ['a Guest', guestSession],
+    ['an unverified Registered user', unverifiedSession],
+  ])('rejects %s with ForbiddenError', async (_who, session) => {
+    mockedGetSession.mockResolvedValue(session() as never);
+
+    await expect(run(requireVerified, makeReq())).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
+  it('rejects an unauthenticated request with UnauthorizedError', async () => {
+    mockedGetSession.mockResolvedValue(null);
+
+    await expect(run(requireVerified, makeReq())).rejects.toBeInstanceOf(UnauthorizedError);
   });
 });
 

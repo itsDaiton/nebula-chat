@@ -4,7 +4,7 @@ import type {
   ListSessionsQuery,
   SessionIdParams,
 } from '@server/modules/admin/sessions/sessions.types';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 export const adminSessionsController = {
   async listSessions(req: FastifyRequest<{ Querystring: ListSessionsQuery }>, reply: FastifyReply) {

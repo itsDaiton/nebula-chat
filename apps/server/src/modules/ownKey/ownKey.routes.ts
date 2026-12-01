@@ -1,7 +1,6 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { ownKeyController } from '@server/modules/ownKey/ownKey.controller';
-import { requireVerified } from '@server/modules/ownKey/ownKey.verified.hook';
 import {
   ownKeyBodySchema,
   ownKeyListSchema,
@@ -35,8 +34,7 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         ),
       },
     },
-    config: { access: 'registered' },
-    onRequest: [requireVerified],
+    config: { access: 'verified' },
     handler: ownKeyController.list,
   });
 
@@ -60,8 +58,8 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         429: jsonResponse('Too many saves this hour', errorEnvelopeSchema),
       },
     },
-    config: { access: 'registered' },
-    onRequest: [requireVerified, limitOwnKeyWrites],
+    config: { access: 'verified' },
+    onRequest: [limitOwnKeyWrites],
     handler: ownKeyController.save,
   });
 
@@ -82,8 +80,7 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         ),
       },
     },
-    config: { access: 'registered' },
-    onRequest: [requireVerified],
+    config: { access: 'verified' },
     handler: ownKeyController.remove,
   });
   done();

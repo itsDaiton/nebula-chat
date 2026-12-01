@@ -1,7 +1,17 @@
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
-export const ACCESS_LEVELS = ['public', 'user', 'registered', 'admin', 'operator'] as const;
+export const ACCESS_LEVELS = [
+  'public',
+  'user',
+  'registered',
+  'verified',
+  'admin',
+  'operator',
+] as const;
+
+// Swagger UI registers its own routes, which can't declare a level; the docs are public (ADR-0036 §4).
+export const DOCS_PREFIX = '/docs';
 
 export type AccessLevel = (typeof ACCESS_LEVELS)[number];
 
@@ -12,6 +22,7 @@ export const SECURITY: Record<AccessLevel, Record<string, string[]>[]> = {
   public: [],
   user: [{ cookieAuth: [] }],
   registered: [{ cookieAuth: [] }],
+  verified: [{ cookieAuth: [] }],
   admin: [{ cookieAuth: [] }],
   operator: [{ operatorToken: [] }],
 };
@@ -36,6 +47,14 @@ const ERRORS: Record<AccessLevel, () => ErrorResponses> = {
   public: () => ({}),
   user: signedInErrors,
   registered: signedInErrors,
+  verified: () => ({
+    401: jsonResponse('No auth session', errorEnvelopeSchema),
+    403: jsonResponse(
+      'A Guest, or a Registered user whose email is unverified',
+      errorEnvelopeSchema,
+    ),
+    500: internalError(),
+  }),
   admin: () => ({
     401: jsonResponse('Not signed in', errorEnvelopeSchema),
     403: jsonResponse(

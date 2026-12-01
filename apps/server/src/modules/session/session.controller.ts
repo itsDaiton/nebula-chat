@@ -5,7 +5,7 @@ import type {
   GetSessionParams,
   RenameSessionDTO,
 } from '@server/modules/session/session.types';
-import { getSessionData } from '@server/plugins/authGate.plugin';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 type GetSessionsQuery = {
   limit: number;
