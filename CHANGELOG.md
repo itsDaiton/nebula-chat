@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.6...nebula-chat-v9.0.7) (2026-12-01)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 build search params from shared builders and open every settings section ([#1045](https://github.com/itsDaiton/nebula-chat/issues/1045)) ([2fe5293](https://github.com/itsDaiton/nebula-chat/commit/2fe529371f904150aa853e49daf361bfe003914e))
+
 ## [9.0.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.5...nebula-chat-v9.0.6) (2026-12-01)
 
 
