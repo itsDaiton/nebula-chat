@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { AUTH_ERROR_CODES, parseBanNotice } from '@nebula-chat/contracts';
-import type { AuthOutcome, AuthResult, SocialSignInLanding } from '@/modules/auth/types/types';
+import type { AuthOutcome, AuthResult, AuthSearch } from '@/modules/auth/types/types';
 import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
 
 const pendingDeletionBody = z.object({
@@ -28,8 +28,8 @@ export const socialSignInOutcome = ({
   pending,
   restoreToken,
   error,
-  errorDescription,
-}: SocialSignInLanding): AuthOutcome | null => {
+  error_description: errorDescription,
+}: AuthSearch): AuthOutcome | null => {
   if (pending && restoreToken && !Number.isNaN(Date.parse(pending))) {
     return { kind: 'pendingDeletion', purgeDate: pending, restoreToken };
   }

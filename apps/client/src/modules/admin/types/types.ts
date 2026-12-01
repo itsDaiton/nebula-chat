@@ -1,3 +1,8 @@
+import type { usageSearchSchema, USAGE_TABS, USAGE_VIEWS } from '@/modules/admin/utils/usageSearch';
+import type { runsSearchSchema } from '@/modules/admin/utils/runsSearch';
+import type { sessionsSearchSchema } from '@/modules/admin/utils/sessionsSearch';
+import type { usersSearchSchema } from '@/modules/admin/utils/usersSearch';
+import type { auditSearchSchema } from '@/modules/admin/utils/auditSearch';
 import type { z } from 'zod';
 import type { banSchema } from '@/modules/admin/utils/banSchema';
 import type { LucideIcon } from 'lucide-react';
@@ -22,18 +27,11 @@ import type { GetModelUsageSeriesMetric } from '@/libs/api/generated/model/getMo
 import type { GetModelUsageSeriesRange } from '@/libs/api/generated/model/getModelUsageSeriesRange';
 import type { AdminOverview } from '@/libs/api/generated/model/adminOverview';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
-import type { ListAuditEntriesActorType } from '@/libs/api/generated/model/listAuditEntriesActorType';
 import type { AdminUserDetail } from '@/libs/api/generated/model/adminUserDetail';
 import type { AdminUserSummaryStatus } from '@/libs/api/generated/model/adminUserSummaryStatus';
 import type { ErrorEnvelope } from '@/libs/api/generated/model/errorEnvelope';
-import type { ListAllRunsOrder } from '@/libs/api/generated/model/listAllRunsOrder';
 import type { ListAllRunsSortBy } from '@/libs/api/generated/model/listAllRunsSortBy';
-import type { ListAllRunsStatusItem } from '@/libs/api/generated/model/listAllRunsStatusItem';
-import type { ListAllSessionsArchived } from '@/libs/api/generated/model/listAllSessionsArchived';
-import type { ListAuditEntriesOrder } from '@/libs/api/generated/model/listAuditEntriesOrder';
-import type { ListAllSessionsOrder } from '@/libs/api/generated/model/listAllSessionsOrder';
 import type { GetAdminOverviewRange } from '@/libs/api/generated/model/getAdminOverviewRange';
-import type { ListUsersOrder } from '@/libs/api/generated/model/listUsersOrder';
 import type { ListUsersSortBy } from '@/libs/api/generated/model/listUsersSortBy';
 import type { ListUsersStatusItem } from '@/libs/api/generated/model/listUsersStatusItem';
 import type { ErrorType } from '@/libs/api/client';
@@ -41,16 +39,7 @@ import type { ErrorType } from '@/libs/api/client';
 export type AdminTableFeatures = typeof adminTableFeatures;
 
 /** What the Audit log's URL holds: its filters and the page cursor. */
-export type AuditSearch = {
-  actor?: ListAuditEntriesActorType;
-  action?: AuditEntry['action'];
-  target?: string;
-  /** A day, `YYYY-MM-DD`, read as UTC. */
-  from?: string;
-  to?: string;
-  dir?: ListAuditEntriesOrder;
-  cursor?: string;
-};
+export type AuditSearch = z.infer<typeof auditSearchSchema>;
 
 /** One server page of an admin table: its rows and where the next one starts. */
 export type AdminPage<TRow> = { rows: TRow[]; nextCursor: string | null; total?: number };
@@ -146,14 +135,7 @@ export type AuditDateFilterProps = {
 };
 
 /** What the Users page's URL holds: search, filters, sort, the page cursor and the open User. */
-export type UsersSearch = {
-  q?: string;
-  status?: ListUsersStatusItem[];
-  sort?: ListUsersSortBy;
-  dir?: ListUsersOrder;
-  cursor?: string;
-  selected?: string;
-};
+export type UsersSearch = z.infer<typeof usersSearchSchema>;
 
 export type UserFiltersProps = {
   search: UsersSearch;
@@ -187,15 +169,7 @@ export type UserBanNoticeProps = { ban: NonNullable<AdminUserDetail['ban']> };
 export type UserSessionsListProps = { userId: string };
 
 /** What the Sessions table's URL holds, and what the open transcript carries so going back keeps it. */
-export type SessionsSearch = {
-  q?: string;
-  /** The owner's id. */
-  user?: string;
-  model?: string;
-  archived?: ListAllSessionsArchived;
-  dir?: ListAllSessionsOrder;
-  cursor?: string;
-};
+export type SessionsSearch = z.infer<typeof sessionsSearchSchema>;
 
 export type SessionFiltersProps = {
   search: SessionsSearch;
@@ -204,18 +178,7 @@ export type SessionFiltersProps = {
 };
 
 /** What the Runs table's URL holds: filters, sort, the page cursor and the open Run. */
-export type RunsSearch = {
-  status?: ListAllRunsStatusItem[];
-  /** The owner's id. */
-  user?: string;
-  /** Days as `YYYY-MM-DD`, both included. */
-  from?: string;
-  to?: string;
-  sort?: ListAllRunsSortBy;
-  dir?: ListAllRunsOrder;
-  cursor?: string;
-  selected?: string;
-};
+export type RunsSearch = z.infer<typeof runsSearchSchema>;
 
 export type RunFiltersProps = {
   search: RunsSearch;
@@ -325,19 +288,12 @@ export type OverviewRangeSwitchProps = {
   onChange: (range: GetAdminOverviewRange) => void;
 };
 
-export type UsageView = 'share' | 'volume';
+export type UsageView = (typeof USAGE_VIEWS)[number];
+
+export type UsageTab = (typeof USAGE_TABS)[number];
 
 /** What the Model usage page's URL holds; every field falls back to a default. */
-export type UsageTab = GetModelUsageSeriesMetric | 'runs';
-
-export type UsageSearch = {
-  metric?: UsageTab;
-  range?: GetModelUsageSeriesRange;
-  view?: UsageView;
-  models?: string[];
-  audience?: GetModelUsageSeriesAudience;
-  pinned?: string;
-};
+export type UsageSearch = z.infer<typeof usageSearchSchema>;
 
 type UsageBaseParams = {
   range: GetModelUsageSeriesRange;

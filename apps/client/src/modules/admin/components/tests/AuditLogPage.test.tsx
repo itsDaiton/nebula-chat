@@ -13,6 +13,9 @@ import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 
+// The API issues only UUID cursors, and the search drops anything else.
+const CURSOR = '5c1c57b4-a6ef-4f6c-9d8c-3f0c8f2d1e11';
+
 const text = resources.admin.audit;
 
 // Overrides may switch the action, which the detail then has to follow, hence the cast.
@@ -171,7 +174,7 @@ describe('Audit log page', () => {
         return { entries: [anEntry()], nextCursor: null, hasMore: false, total: 1 };
       }),
     );
-    const { router } = await renderRoute('/admin/audit?cursor=abc');
+    const { router } = await renderRoute(`/admin/audit?cursor=${CURSOR}`);
 
     await userEvent.click(
       await screen.findByRole('button', { name: text.sort(text.columns.time, 'desc') }),
@@ -237,7 +240,7 @@ describe('Audit log page', () => {
 
   it('writes each filter choice to the URL and starts again from the newest entry', async () => {
     serveAudit([anEntry()]);
-    const { router } = await renderRoute('/admin/audit?cursor=abc');
+    const { router } = await renderRoute(`/admin/audit?cursor=${CURSOR}`);
     await screen.findByRole('table', { name: text.title });
 
     await userEvent.click(screen.getByRole('button', { name: 'Action: any' }));
@@ -287,7 +290,7 @@ describe('Audit log page', () => {
         cursors.push(cursor);
         return cursor
           ? { entries: [operatorEntry], nextCursor: null, hasMore: false, total: 2 }
-          : { entries: [anEntry()], nextCursor: 'next-cursor', hasMore: true, total: 2 };
+          : { entries: [anEntry()], nextCursor: CURSOR, hasMore: true, total: 2 };
       }),
     );
     const { router } = await renderRoute('/admin/audit');
@@ -297,8 +300,8 @@ describe('Audit log page', () => {
     await userEvent.click(await screen.findByRole('button', { name: resources.admin.table.next }));
 
     expect(await screen.findByRole('row', { name: /admin\.granted/ })).toBeInTheDocument();
-    expect(router.state.location.search).toEqual({ cursor: 'next-cursor' });
-    expect(cursors).toEqual([null, 'next-cursor']);
+    expect(router.state.location.search).toEqual({ cursor: CURSOR });
+    expect(cursors).toEqual([null, CURSOR]);
     expect(screen.getByRole('button', { name: resources.admin.table.next })).toBeDisabled();
 
     await userEvent.click(screen.getByRole('button', { name: resources.admin.table.previous }));
@@ -309,7 +312,7 @@ describe('Audit log page', () => {
 
   it('starts again from the newest entry when Previous has no page to go back to', async () => {
     serveAudit([anEntry()], null);
-    const { router } = await renderRoute('/admin/audit?cursor=pasted');
+    const { router } = await renderRoute(`/admin/audit?cursor=${CURSOR}`);
     const previous = await screen.findByRole('button', { name: resources.admin.table.previous });
     expect(previous).toBeEnabled();
 

@@ -946,6 +946,16 @@ describe('Settings dialog', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
+  it('opens /settings on every section the dialog lists, own keys included', async () => {
+    await holdSession({ isAnonymous: false });
+
+    await renderRoute('/settings?section=keys');
+
+    expect(
+      await screen.findByRole('button', { name: resources.settings.sections.keys }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
   it('searches the settings and jumps to the section that holds the match', async () => {
     await holdSession({ isAnonymous: false });
     await renderPage('profile');

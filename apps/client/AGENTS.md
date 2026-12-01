@@ -77,9 +77,13 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   hooks. A prefetch whose failure the page shows itself sets `meta: { inlineError: true }`
   (see `routes/_app/_chat/s/$id.tsx`) so it isn't toasted twice.
 - **Search params** are declared per route with a Zod schema as `validateSearch`, built from
-  `routing/searchParams.ts` so a malformed value never throws: `optionalSearchText()` falls back to
-  absent, `optionalSearchError()` to an unrecognised code (still an error). TanStack JSON-parses each
-  value (`?token=123` arrives as a number), and both turn a scalar back into text. A page reads them with
+  the `routing/searchParams.ts` builders so a malformed value never throws: `optionalSearchText` and `optionalSearchUuid`
+  and `optionalSearchDay` fall back to absent, `optionalSearchError` to an unrecognised code (still an error),
+  `optionalSearchEnum(values)` and `optionalSearchEnumList(values)` to absent for a value outside the list. TanStack
+  JSON-parses each value (`?token=123` arrives as a number); the text builders turn a scalar back into text. The schema
+  lives in its module (`modules/<module>/utils/<name>Search.ts`), the route file only passes it as `validateSearch`, the
+  page's search type is `z.infer` of it, and an enum list derives from the module's own list (`SETTINGS_SECTIONS`, the
+  generated Orval enums), never a hand copy. A page reads them with
   `getRouteApi('<route id>').useSearch()` (and writes them with that API's `useNavigate`), never by
   importing its route file.
 - **Testing.** Page tests go through the URL: `renderRoute('/s/abc')` (`test/renderRoute.tsx`) boots the real

@@ -14,6 +14,7 @@ import type {
   signUpSchema,
   totpCodeSchema,
 } from '@/modules/auth/utils/authSchemas';
+import type { authSearchSchema } from '@/modules/auth/utils/authSearch';
 
 /** The fields the admin and two-factor plugins add to the user once the server enables them. */
 export type UserPluginFields = { role?: string | null; twoFactorEnabled?: boolean | null };
@@ -141,13 +142,8 @@ export type AuthOutcome =
   | { kind: 'pendingDeletion'; purgeDate: string; restoreToken: string }
   | { kind: 'banned'; reason: string; until: string | null };
 
-/** The search params a social sign-in's redirect back to /auth can carry. */
-export type SocialSignInLanding = {
-  pending?: string;
-  restoreToken?: string;
-  error?: string;
-  errorDescription?: string;
-};
+/** The search params /auth carries: a social sign-in's redirect back, or the CLI code a Guest came to approve. */
+export type AuthSearch = z.infer<typeof authSearchSchema>;
 
 export type AuthOutcomeViewProps = { outcome: AuthOutcome };
 

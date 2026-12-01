@@ -13,13 +13,11 @@ const routeApi = getRouteApi('/_app/auth/');
 
 // Opt-in: a Guest can use the app without ever coming here.
 export const AuthPage = () => {
-  const { pending, restoreToken, error, error_description } = routeApi.useSearch();
+  const search = routeApi.useSearch();
   const { form, outcome, reset } = useAuthPageStore();
   const { hidePassword } = usePasswordVisibilityStore();
   const resetOnLeave = useOnUnmount(reset);
-  const shown =
-    outcome ??
-    socialSignInOutcome({ pending, restoreToken, error, errorDescription: error_description });
+  const shown = outcome ?? socialSignInOutcome(search);
   const panel = form === 'sign-in' ? <SignInPanel /> : <SignUpPanel />;
 
   return (

@@ -1,19 +1,14 @@
 import { GetModelUsageSeriesAudience } from '@/libs/api/generated/model/getModelUsageSeriesAudience';
-import { GetModelUsageSeriesMetric } from '@/libs/api/generated/model/getModelUsageSeriesMetric';
 import { GetModelUsageSeriesRange } from '@/libs/api/generated/model/getModelUsageSeriesRange';
 import { UsageModelFilter } from '@/modules/admin/components/UsageModelFilter';
 import { UsageSegmented } from '@/modules/admin/components/UsageSegmented';
 import type { UsageToolbarProps } from '@/modules/admin/types/types';
+import { USAGE_TABS } from '@/modules/admin/utils/usageSearch';
 import { resources } from '@/resources';
 
 const text = resources.admin.usage;
 
-const metricOptions = [...Object.values(GetModelUsageSeriesMetric), 'runs' as const].map(
-  (value) => ({
-    value,
-    label: text.metrics[value],
-  }),
-);
+const metricOptions = USAGE_TABS.map((value) => ({ value, label: text.metrics[value] }));
 const rangeOptions = Object.values(GetModelUsageSeriesRange).map((value) => ({
   value,
   label: value,
