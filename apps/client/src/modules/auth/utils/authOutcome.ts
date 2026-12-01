@@ -17,7 +17,10 @@ const secondFactorData = z.object({
 const bannedBody = z.object({ message: z.string() });
 
 /** The ban a refused sign-in's message describes; a social sign-in brings it back as `?error_description=`. */
-const bannedOutcome = (message: string): AuthOutcome => ({ kind: 'banned', ...parseBanNotice(message) });
+const bannedOutcome = (message: string): AuthOutcome => ({
+  kind: 'banned',
+  ...parseBanNotice(message),
+});
 
 // A social sign-in redirects a User in Pending deletion back with the Purge date and token, a banned one with its
 // message. A hand-edited date is ignored rather than crashing the page.
