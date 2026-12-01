@@ -1,4 +1,4 @@
-import type { OwnKeyProvider, OwnKeyStatus } from '@nebula-chat/db';
+import type { OwnKeyProvider, OwnKeyStatus } from '@nebula-chat/contracts';
 
 export type StoredOwnKey = {
   id: string;

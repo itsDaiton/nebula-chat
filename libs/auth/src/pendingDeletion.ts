@@ -1,19 +1,18 @@
 import { eq } from 'drizzle-orm';
+import { AUTH_ERROR_CODES, PENDING_DELETION_DAYS } from '@nebula-chat/contracts';
 import { ownKeys, users } from '@nebula-chat/db';
 import type { DbClient } from '@nebula-chat/db';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-const PENDING_DELETION_DAYS = 30;
-
 /** How long a restore token stays valid after a sign-in that found a Pending deletion. */
 export const RESTORE_TOKEN_TTL_SECONDS = 10 * 60;
 
 /** Sign-in refused because the User is in Pending deletion; the body carries the Purge date and restore token. */
-export const PENDING_DELETION_CODE = 'ACCOUNT_PENDING_DELETION';
+export const PENDING_DELETION_CODE = AUTH_ERROR_CODES.accountPendingDeletion;
 
 /** Sign-up refused because the email belongs to a User in Pending deletion. */
-export const PENDING_DELETION_SIGN_UP_CODE = 'EMAIL_PENDING_DELETION';
+export const PENDING_DELETION_SIGN_UP_CODE = AUTH_ERROR_CODES.emailPendingDeletion;
 
 export const PENDING_DELETION_MESSAGES = {
   [PENDING_DELETION_CODE]: 'This account is scheduled for deletion. Restore it to keep your data.',

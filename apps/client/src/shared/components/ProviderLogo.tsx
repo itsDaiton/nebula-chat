@@ -1,4 +1,5 @@
-import type { ModelProvider, ProviderLogoProps } from '@/shared/types/types';
+import type { ModelProvider } from '@nebula-chat/contracts';
+import type { ProviderLogoProps } from '@/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 
 export const providerNames: Record<ModelProvider, string> = {

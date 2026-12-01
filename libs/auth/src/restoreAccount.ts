@@ -1,6 +1,7 @@
 import { APIError, createAuthEndpoint } from 'better-auth/api';
 import { setSessionCookie } from 'better-auth/cookies';
 import type { BetterAuthPlugin } from 'better-auth';
+import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import type { DbClient } from '@nebula-chat/db';
 import { clearPendingDeletion, restoreTokenIdentifier } from './pendingDeletion';
 
@@ -22,7 +23,7 @@ export const restoreAccountPlugin = (db: DbClient): BetterAuthPlugin => ({
           : null;
       if (!user) {
         throw APIError.from('BAD_REQUEST', {
-          code: 'INVALID_RESTORE_TOKEN',
+          code: AUTH_ERROR_CODES.invalidRestoreToken,
           message: 'This restore link is invalid or has expired. Sign in again.',
         });
       }

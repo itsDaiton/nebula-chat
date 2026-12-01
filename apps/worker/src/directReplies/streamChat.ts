@@ -6,6 +6,7 @@ import {
 } from '@langchain/core/messages';
 import type { UsageMetadata } from '@langchain/core/messages';
 import { DEFAULT_MODELS, findModel } from '@nebula-chat/contracts';
+import type { ReplyUsage } from '@nebula-chat/contracts';
 import { logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import { toCallUsage } from '@worker/llm/callUsage';
@@ -35,7 +36,7 @@ export type ChatStreamConfig = LLMConfig & {
 export type ChatStreamCallbacks = {
   onToken: (token: string) => void;
   /** The reply stream's usage, counted by us. */
-  onUsage: (usage: { promptTokens: number; completionTokens: number; totalTokens: number }) => void;
+  onUsage: (usage: ReplyUsage) => void;
   /** What the call used, for the ledger: once it ends, stopped or failed too, unless it never streamed. */
   onCallUsage?: (usage: CallUsage) => void;
   /** How many history Messages `packHistory` kept for the call. */

@@ -1,3 +1,4 @@
+import { ADMIN_ROLE } from '@nebula-chat/contracts';
 import type { Command } from 'commander';
 import { adminTarget, bearerTarget } from '@cli/api/admin';
 import {
@@ -19,7 +20,7 @@ const SLOW_DOWN_MS = 5000;
 const formatUserCode = (code: string) =>
   code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
 
-const roleLabel = (user: AuthSessionUser) => (user.role === 'admin' ? 'Admin' : 'User');
+const roleLabel = (user: AuthSessionUser) => (user.role === ADMIN_ROLE ? 'Admin' : 'User');
 
 const loggedOutError = (profile: CliProfile) =>
   new AuthError(

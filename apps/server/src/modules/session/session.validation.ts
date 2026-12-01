@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
 import { REPLY_MODES } from '@nebula-chat/db';
 import { paginationConfig } from '@server/config/pagination.config';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
@@ -18,8 +19,6 @@ export const createSessionSchema = z.object({
   title: z.string().min(1),
   replyMode: replyModeSchema.default('direct'),
 });
-
-const SESSION_TITLE_MAX_LENGTH = 200;
 
 export const renameSessionSchema = z.object({
   title: z.string().trim().min(1).max(SESSION_TITLE_MAX_LENGTH),

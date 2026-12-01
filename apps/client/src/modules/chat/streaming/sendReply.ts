@@ -1,3 +1,4 @@
+import { SESSION_TITLE_FROM_MESSAGE_LENGTH } from '@nebula-chat/contracts';
 import { AppError } from '@nebula-chat/errors';
 import type { QueryClient } from '@tanstack/react-query';
 import { getGetMessageAllowanceQueryOptions } from '@/libs/api/generated/chat/chat';
@@ -27,7 +28,7 @@ export const createChatSession = async (
     throw new AppError(ErrorCode.MessageAllowanceReached, resources.chat.streamError);
   }
   const created = await createSession({
-    data: { title: content.slice(0, 50), replyMode: mode },
+    data: { title: content.slice(0, SESSION_TITLE_FROM_MESSAGE_LENGTH), replyMode: mode },
   });
   return created.id;
 };

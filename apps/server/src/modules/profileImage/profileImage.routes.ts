@@ -1,5 +1,6 @@
 import type { onRequestHookHandler } from 'fastify';
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
+import { MAX_PROFILE_IMAGE_BYTES, PROFILE_IMAGE_CONTENT_TYPES } from '@nebula-chat/contracts';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { profileImageController } from '@server/modules/profileImage/profileImage.controller';
 import {
@@ -7,8 +8,6 @@ import {
   uploadsOffError,
 } from '@server/modules/profileImage/profileImage.service';
 import {
-  MAX_PROFILE_IMAGE_BYTES,
-  PROFILE_IMAGE_CONTENT_TYPES,
   profileImageBodySchema,
   profileImageSchema,
   profileImageSettingsSchema,

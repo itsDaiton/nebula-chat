@@ -19,9 +19,11 @@ import {
   DIRECT_REPLY_QUEUE,
   OWN_KEY_REWRAP_QUEUE,
   OWN_KEY_VALIDATION_QUEUE,
+  PENDING_DELETION_DAYS,
   PURGE_QUEUE,
   PURGE_SCHEDULER_ID,
   RUN_QUEUE,
+  runJobOptions,
   serializeReplyStreamEvent,
 } from '@nebula-chat/contracts';
 import {
@@ -170,10 +172,11 @@ const start = async (): Promise<void> => {
       checkpointer,
       isCancelled: (runId) => redis.flags.isRaised(runCancelKey(runId)),
       enqueueRun: async (job) => {
-        await runQueue.add('run', job, {
-          attempts: env.RUN_JOB_ATTEMPTS,
-          backoff: { type: 'exponential', delay: env.RUN_JOB_BACKOFF_MS },
-        });
+        await runQueue.add(
+          'run',
+          job,
+          runJobOptions({ attempts: env.RUN_JOB_ATTEMPTS, backoffMs: env.RUN_JOB_BACKOFF_MS }),
+        );
       },
       logger,
     }),
@@ -183,7 +186,7 @@ const start = async (): Promise<void> => {
     store: purgeRepository,
     logger,
     now: () => new Date(),
-    pendingDeletionDays: env.PENDING_DELETION_DAYS,
+    pendingDeletionDays: PENDING_DELETION_DAYS,
     guestInactiveDays: env.GUEST_INACTIVE_DAYS,
   });
   const ownKeyValidations = new Worker(

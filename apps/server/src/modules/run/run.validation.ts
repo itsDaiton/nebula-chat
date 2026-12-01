@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { RUN_STATUSES, STEP_STATUSES } from '@nebula-chat/db';
+import { RUN_STATUSES, STEP_STATUSES } from '@nebula-chat/contracts';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 import { idParams } from '@server/utils/query/idParams';

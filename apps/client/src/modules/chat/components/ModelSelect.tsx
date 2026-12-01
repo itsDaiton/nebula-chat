@@ -18,7 +18,7 @@ import {
 import { Kbd } from '@/shared/components/ui/kbd';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
-import type { ModelProvider } from '@/shared/types/types';
+import type { ModelProvider } from '@nebula-chat/contracts';
 import { cn } from '@/shared/utils/cn';
 
 // The mockup's key hints carry a border; Kbd's own fill matches the footer and would vanish.

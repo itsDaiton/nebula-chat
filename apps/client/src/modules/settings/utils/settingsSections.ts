@@ -1,7 +1,14 @@
+import { OWN_KEY_PROVIDERS } from '@nebula-chat/contracts';
+import type { OwnKeyProvider } from '@nebula-chat/contracts';
 import { ArchiveIcon, KeyIcon, KeyRoundIcon, LockIcon, MonitorIcon, UserIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { SettingsSectionId } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
+
+const OWN_KEY_KEYWORDS: Record<OwnKeyProvider, string> = {
+  openai: 'gpt provider',
+  anthropic: 'claude provider',
+};
 
 const { sections } = resources.settings;
 
@@ -34,12 +41,11 @@ export const SETTINGS_INDEX = [
   },
   { section: 'archived', label: archived.restore, keywords: 'archive restore sessions' },
   { section: 'keys', label: sections.keys, keywords: 'openai anthropic own key byok bring' },
-  { section: 'keys', label: ownKeys.label(ownKeys.providers.openai), keywords: 'gpt provider' },
-  {
-    section: 'keys',
-    label: ownKeys.label(ownKeys.providers.anthropic),
-    keywords: 'claude provider',
-  },
+  ...OWN_KEY_PROVIDERS.map((provider) => ({
+    section: 'keys' as const,
+    label: ownKeys.label(ownKeys.providers[provider]),
+    keywords: OWN_KEY_KEYWORDS[provider],
+  })),
   { section: 'appearance', label: appearance.theme.label, keywords: 'dark light mode color' },
   { section: 'appearance', label: appearance.font.label, keywords: 'geist typeface' },
   {

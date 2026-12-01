@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { authClient } from '@/libs/auth/client';
-import type { SocialProvider } from '@/modules/auth/types/types';
+import type { SocialProvider } from '@nebula-chat/contracts';
 import {
   socialSignInCallbackUrl,
   socialSignInErrorCallbackUrl,

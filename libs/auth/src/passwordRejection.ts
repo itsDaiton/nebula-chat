@@ -1,10 +1,13 @@
+import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
+
 /** Why a new password is refused, on a Password reset or a Password change; the codes the client maps to field errors. */
-export type PasswordRejection = 'PASSWORD_COMPROMISED' | 'PASSWORD_REUSED';
+export type PasswordRejection =
+  typeof AUTH_ERROR_CODES.passwordCompromised | typeof AUTH_ERROR_CODES.passwordReused;
 
 export const PASSWORD_REJECTION_MESSAGES: Record<PasswordRejection, string> = {
-  PASSWORD_COMPROMISED:
+  [AUTH_ERROR_CODES.passwordCompromised]:
     'The password you entered has been compromised. Please choose a different password.',
-  PASSWORD_REUSED: 'Choose a password different from your current one.',
+  [AUTH_ERROR_CODES.passwordReused]: 'Choose a password different from your current one.',
 };
 
 /** A stored reset token; Redis returns the expiry as a JSON string. */
@@ -33,10 +36,11 @@ export const findPasswordRejection = async (
   // An unknown or expired token is better-auth's to reject, as INVALID_TOKEN.
   if (!resetToken || new Date(resetToken.expiresAt) <= now) return null;
 
-  if (await checks.isPasswordCompromised(newPassword)) return 'PASSWORD_COMPROMISED';
+  if (await checks.isPasswordCompromised(newPassword)) return AUTH_ERROR_CODES.passwordCompromised;
 
   const hash = await checks.findPasswordHash(resetToken.userId);
-  if (hash && (await checks.verifyPassword(hash, newPassword))) return 'PASSWORD_REUSED';
+  if (hash && (await checks.verifyPassword(hash, newPassword)))
+    return AUTH_ERROR_CODES.passwordReused;
 
   return null;
 };
@@ -54,5 +58,5 @@ export const findChangePasswordRejection = ({
 }: ChangePasswordAttempt): PasswordRejection | null => {
   // A missing field is better-auth's own validation error.
   if (!currentPassword || !newPassword) return null;
-  return newPassword === currentPassword ? 'PASSWORD_REUSED' : null;
+  return newPassword === currentPassword ? AUTH_ERROR_CODES.passwordReused : null;
 };

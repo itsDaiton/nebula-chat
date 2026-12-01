@@ -1,3 +1,4 @@
+import type { ModelProvider } from '@nebula-chat/contracts';
 import type { ComponentProps, ReactNode } from 'react';
 
 export type MarkdownContentProps = {
@@ -45,8 +46,6 @@ export type AppShellProps = {
   renderRightPanel?: (onClose: () => void) => ReactNode;
   hideRightPanel?: boolean;
 };
-
-export type ModelProvider = 'anthropic' | 'openai';
 
 export type ProviderLogoProps = {
   provider: ModelProvider;

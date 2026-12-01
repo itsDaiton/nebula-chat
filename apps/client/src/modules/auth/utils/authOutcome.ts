@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AUTH_ERROR_CODES, parseBanNotice } from '@nebula-chat/contracts';
 import type { AuthOutcome, AuthResult, SocialSignInLanding } from '@/modules/auth/types/types';
 import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
 
@@ -15,16 +16,11 @@ const secondFactorData = z.object({
 
 const bannedBody = z.object({ message: z.string() });
 
-// The server's `bannedUserMessage`: "… Reason: <reason>. The ban ends <ISO date>." or "… The ban has no end."
-const BANNED_MESSAGE = /Reason: ([\s\S]*)\. (?:The ban ends (\S+)\.|The ban has no end\.)$/;
-// What that message says when the Admin gave none.
-const NO_REASON = 'No reason';
-
 /** The ban a refused sign-in's message describes; a social sign-in brings it back as `?error_description=`. */
-const bannedOutcome = (message: string): AuthOutcome => {
-  const [, reason = '', until = null] = BANNED_MESSAGE.exec(message) ?? [];
-  return { kind: 'banned', reason: reason === NO_REASON ? '' : reason, until };
-};
+const bannedOutcome = (message: string): AuthOutcome => ({
+  kind: 'banned',
+  ...parseBanNotice(message),
+});
 
 // A social sign-in redirects a User in Pending deletion back with the Purge date and token, a banned one with its
 // message. A hand-edited date is ignored rather than crashing the page.
@@ -52,7 +48,7 @@ export const secondFactorOutcome = ({ data }: AuthResult): AuthOutcome | undefin
 export const authOutcomeOf = (error: Error): AuthOutcome | undefined => {
   if (!(error instanceof AuthRequestError)) return undefined;
 
-  if (error.authCode === 'ACCOUNT_PENDING_DELETION') {
+  if (error.authCode === AUTH_ERROR_CODES.accountPendingDeletion) {
     const body = pendingDeletionBody.safeParse(error.cause);
     return body.success ? { kind: 'pendingDeletion', ...body.data } : undefined;
   }

@@ -1,9 +1,7 @@
 import type { BetterAuthPlugin } from 'better-auth';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { bearer } from 'better-auth/plugins';
-
-/** The only OAuth client the device flow serves: the `nebula` CLI (ADR-0029). */
-export const CLI_CLIENT_ID = 'nebula-cli';
+import { ADMIN_ROLE, AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 
 /** How long an approved CLI login lasts, however it is used: a 2FA-blessed Admin token must not outlive a work day. */
 const CLI_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -12,8 +10,8 @@ const CLI_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
 const REVIEW_PATHS = new Set(['/device', '/device/approve', '/device/deny']);
 
 const CLI_LOGIN_REFUSAL_MESSAGES = {
-  ADMIN_REQUIRED: 'Only an Admin can approve a CLI sign-in.',
-  TWO_FACTOR_REQUIRED:
+  [AUTH_ERROR_CODES.adminRequired]: 'Only an Admin can approve a CLI sign-in.',
+  [AUTH_ERROR_CODES.twoFactorRequired]:
     'Sign in with two-factor authentication on this device to approve a CLI sign-in.',
 } as const;
 
@@ -36,10 +34,11 @@ export const findCliLoginRefusal = ({
   user,
   session,
 }: CliLoginReviewer): CliLoginRefusal | null => {
-  if (user.isAnonymous || !user.emailVerified || user.banned || user.role !== 'admin') {
-    return 'ADMIN_REQUIRED';
+  if (user.isAnonymous || !user.emailVerified || user.banned || user.role !== ADMIN_ROLE) {
+    return AUTH_ERROR_CODES.adminRequired;
   }
-  if (!user.twoFactorEnabled || !session.twoFactorVerified) return 'TWO_FACTOR_REQUIRED';
+  if (!user.twoFactorEnabled || !session.twoFactorVerified)
+    return AUTH_ERROR_CODES.twoFactorRequired;
   return null;
 };
 

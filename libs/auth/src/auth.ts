@@ -19,6 +19,13 @@ import {
   twoFactor as twoFactorTable,
   deviceCode,
 } from '@nebula-chat/db';
+import {
+  CLI_CLIENT_ID,
+  DEFAULT_USER_ROLE,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  formatBanNotice,
+} from '@nebula-chat/contracts';
 import { adminAc, defaultAc, userAc } from 'better-auth/plugins/admin/access';
 import { deleteSessionCookie } from 'better-auth/cookies';
 import { randomBytes } from 'node:crypto';
@@ -27,7 +34,7 @@ import type { AuthStore } from '@nebula-chat/redis';
 import type { Logger } from '@nebula-chat/otel';
 import { passwordResetEmail, verificationEmail } from './authEmails';
 import { claimSessions } from './claim';
-import { CLI_CLIENT_ID, cliBearerPlugin, cliLoginPlugin, cliSessionLifetime } from './cliLogin';
+import { cliBearerPlugin, cliLoginPlugin, cliSessionLifetime } from './cliLogin';
 import { toBetterAuthLogHandler } from './logger';
 import { markEmailVerified } from './markEmailVerified';
 import {
@@ -254,6 +261,8 @@ export const createAuth = ({
     },
     emailAndPassword: {
       enabled: true,
+      minPasswordLength: PASSWORD_MIN_LENGTH,
+      maxPasswordLength: PASSWORD_MAX_LENGTH,
       sendResetPassword: async ({ user, url }) =>
         sendEmail(await passwordResetEmail({ user, url })),
       revokeSessionsOnPasswordReset: true,
@@ -413,15 +422,11 @@ export const createAuth = ({
       ...(apiDocsEnabled ? [openAPI()] : []),
       // Impersonation stays off (ADR-0027 §5); the before hook refuses the plugin's HTTP endpoints, so only `auth.api.*` reaches it.
       admin({
-        defaultRole: 'user',
+        defaultRole: DEFAULT_USER_ROLE,
         roles: { admin: adminWithoutImpersonation, user: userAc },
         // The sign-in's `BANNED_USER` error carries this message, so the client can show the reason and end.
         bannedUserMessage: ({ banReason, banExpires }) =>
-          `You have been banned. Reason: ${String(banReason ?? 'No reason')}. ${
-            banExpires
-              ? `The ban ends ${new Date(banExpires as Date).toISOString()}.`
-              : 'The ban has no end.'
-          }`,
+          formatBanNotice(banReason, banExpires ? new Date(banExpires as Date) : null),
       }),
       restoreAccountPlugin(db),
       // TOTP and backup codes only; a trusted device lasts better-auth's default 30 days.

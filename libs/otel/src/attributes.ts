@@ -1,3 +1,4 @@
+import type { OwnKeyStatus, RunEndStatus } from '@nebula-chat/contracts';
 import type { LogLevel } from './logLevels';
 
 /**
@@ -75,12 +76,12 @@ export type LogAttributeValues = {
   'nebula.purge.failed': number;
   // Own keys: ids and outcomes only, never a key or ciphertext
   'nebula.own_key.id': string;
-  'nebula.own_key.status': 'valid' | 'invalid';
+  'nebula.own_key.status': Exclude<OwnKeyStatus, 'pending'>;
   'nebula.own_key.rewrapped': number;
   'nebula.own_key.failed': number;
   // Outcome
   'nebula.duration_ms': number;
-  'nebula.outcome': 'completed' | 'partial' | 'cancelled' | 'rate_limited' | 'failed';
+  'nebula.outcome': RunEndStatus | 'rate_limited';
   // Trace (stamped by createLogger's mixin inside an active span)
   trace_id: string;
   span_id: string;

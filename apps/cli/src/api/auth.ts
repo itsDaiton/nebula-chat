@@ -1,9 +1,9 @@
+import { CLI_CLIENT_ID } from '@nebula-chat/contracts';
 import { z } from 'zod';
 import { apiFetch, type ApiTarget } from '@cli/api/apiFetch';
 import { responseError } from '@cli/api/responseError';
 
 // better-auth's own routes are not in openapi.yaml, so Orval generates nothing for them.
-const CLI_CLIENT_ID = 'nebula-cli';
 const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
 
 const deviceCodeSchema = z.object({
