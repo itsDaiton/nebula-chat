@@ -1,7 +1,12 @@
 import type { BetterAuthPlugin } from 'better-auth';
 import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
 import { bearer } from 'better-auth/plugins';
-import { ADMIN_ROLE, AUTH_ERROR_CODES } from '@nebula-chat/contracts';
+import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
+import { findAdminRefusal } from './adminRefusal';
+import type { AdminCandidate } from './adminRefusal';
+import { AUTH_PATHS } from './betterAuthInternals';
+import type { HookContext } from './betterAuthInternals';
+import { markSessionTwoFactorVerified } from './twoFactorSession';
 
 /** How long an approved CLI login lasts, however it is used: a 2FA-blessed Admin token must not outlive a work day. */
 const CLI_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
@@ -15,35 +20,6 @@ const CLI_LOGIN_REFUSAL_MESSAGES = {
     'Sign in with two-factor authentication on this device to approve a CLI sign-in.',
 } as const;
 
-export type CliLoginRefusal = keyof typeof CLI_LOGIN_REFUSAL_MESSAGES;
-
-/** The plugin fields of an auth session's user and session that decide who may approve. */
-export type CliLoginReviewer = {
-  user: {
-    isAnonymous?: boolean | null;
-    emailVerified?: boolean | null;
-    banned?: boolean | null;
-    role?: string | null;
-    twoFactorEnabled?: boolean | null;
-  };
-  session: { twoFactorVerified?: boolean | null };
-};
-
-/** Why this auth session may not review a device code: the admin gate's own conditions (ADR-0027 §2). */
-export const findCliLoginRefusal = ({
-  user,
-  session,
-}: CliLoginReviewer): CliLoginRefusal | null => {
-  if (user.isAnonymous || !user.emailVerified || user.banned || user.role !== ADMIN_ROLE) {
-    return AUTH_ERROR_CODES.adminRequired;
-  }
-  if (!user.twoFactorEnabled || !session.twoFactorVerified)
-    return AUTH_ERROR_CODES.twoFactorRequired;
-  return null;
-};
-
-type HookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
-
 const requireActingAdmin = async (ctx: HookContext) => {
   // Past the cookie cache, so a revoked role or a ban applies at once.
   const authSession = await getSessionFromCtx(ctx, { disableCookieCache: true });
@@ -55,7 +31,7 @@ const requireActingAdmin = async (ctx: HookContext) => {
     });
   }
   // better-auth types the session without plugin fields.
-  const refusal = findCliLoginRefusal(authSession as CliLoginReviewer);
+  const refusal = findAdminRefusal(authSession as AdminCandidate);
   if (refusal) {
     throw APIError.from('FORBIDDEN', {
       code: refusal,
@@ -84,7 +60,7 @@ export const markDeviceSessionTwoFactorVerified = async ({
   // A pending, denied or expired poll returns an APIError, which carries no token.
   const token = (context.returned as { access_token?: unknown } | null | undefined)?.access_token;
   if (typeof token !== 'string') return;
-  await context.internalAdapter.updateSession(token, { twoFactorVerified: true });
+  await markSessionTwoFactorVerified({ context }, token);
 };
 
 /** The slice of better-auth's after-hook context the expiry reads. */
@@ -123,7 +99,7 @@ export const addDeviceCodeExpiry = async ({ query, json, context }: DeviceVerify
 
 /** The `session.create.before` result for the auth session a device code is traded for; any other sign-in keeps the default lifetime. */
 export const cliSessionLifetime = (path: string | undefined, now: Date) =>
-  path === '/device/token'
+  path === AUTH_PATHS.deviceToken
     ? { data: { expiresAt: new Date(now.getTime() + CLI_SESSION_TTL_MS) } }
     : undefined;
 
@@ -139,7 +115,7 @@ export const cliLoginPlugin = (): BetterAuthPlugin => ({
     ],
     after: [
       {
-        matcher: ({ path }) => path === '/device/token',
+        matcher: ({ path }) => path === AUTH_PATHS.deviceToken,
         handler: createAuthMiddleware(markDeviceSessionTwoFactorVerified),
       },
       {

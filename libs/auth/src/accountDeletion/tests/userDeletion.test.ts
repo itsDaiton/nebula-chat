@@ -3,7 +3,7 @@ import type { DbClient } from '@nebula-chat/db';
 import type { Logger } from '@nebula-chat/otel';
 import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
 import type { AuthStore } from '@nebula-chat/redis';
-import { createAuth } from '../auth';
+import { createAuth } from '../../auth';
 import type { DeletedUser } from '../userDeletion';
 
 /** A chainable fake of Drizzle's `select(fields).from(table).where(condition)`. */

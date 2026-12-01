@@ -1,7 +1,9 @@
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import type { FastifyReply, FastifyRequest, onRequestAsyncHookHandler } from 'fastify';
 import fp from 'fastify-plugin';
+import { findAdminRefusal } from '@nebula-chat/auth';
 import type { SessionData } from '@nebula-chat/auth';
+import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import { bindAttributes } from '@nebula-chat/otel';
 import { auth } from '@server/auth';
 import { logRequestFailed } from '@server/errors/error.handler';
@@ -88,17 +90,10 @@ export const requireRegistered: onRequestAsyncHookHandler = async (req, reply) =
 
 // Why the caller is not an acting Admin; null when they are one.
 // 'not-found' hides the route from everyone but an admin-role user.
-const adminRefusal = ({
-  user,
-  session,
-}: SessionData): 'not-found' | TwoFactorRequiredError | null => {
-  if (user.isAnonymous || !user.emailVerified || user.banned || user.role !== 'admin') {
-    return 'not-found';
-  }
-  if (!user.twoFactorEnabled || !session.twoFactorVerified) {
-    return new TwoFactorRequiredError();
-  }
-  return null;
+const adminRefusal = (data: SessionData): 'not-found' | TwoFactorRequiredError | null => {
+  const refusal = findAdminRefusal(data);
+  if (refusal === AUTH_ERROR_CODES.adminRequired) return 'not-found';
+  return refusal ? new TwoFactorRequiredError() : null;
 };
 
 /**

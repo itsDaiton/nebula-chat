@@ -1,19 +1,12 @@
-import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { createAuthMiddleware } from 'better-auth/api';
 import { deleteSessionCookie } from 'better-auth/cookies';
 import type { BetterAuthPlugin } from 'better-auth';
 import type { DbClient } from '@nebula-chat/db';
-import {
-  PENDING_DELETION_CODE,
-  PENDING_DELETION_MESSAGES,
-  findPendingUser,
-  findPendingUserByEmail,
-  purgeDateOf,
-} from './pendingDeletion';
+import { AUTH_COOKIE_NAMES, AUTH_PATHS } from '../betterAuthInternals';
+import { findPendingUser, findPendingUserByEmail, purgeDateOf } from './pendingDeletion';
+import { pendingDeletionError } from './pendingDeletionError';
 
-// The two-factor plugin's cookie, which lets a password sign-in skip the code challenge.
-const TRUST_DEVICE_COOKIE = 'trust_device';
-
-const isPasswordSignIn = (ctx: { path?: string }) => ctx.path === '/sign-in/email';
+const isPasswordSignIn = (ctx: { path?: string }) => ctx.path === AUTH_PATHS.signInEmail;
 
 // The session hook lets a 2FA User's password sign-in through so the two-factor plugin can swap it for a code
 // challenge; listed after that plugin, this keeps the challenge from being skipped for a User in Pending deletion.
@@ -27,7 +20,7 @@ export const pendingDeletionSignInPlugin = (db: DbClient): BetterAuthPlugin => (
         handler: createAuthMiddleware(async (ctx) => {
           const cookie = ctx.headers?.get('cookie');
           const email = (ctx.body as { email?: unknown } | undefined)?.email;
-          const trustName = ctx.context.createAuthCookie(TRUST_DEVICE_COOKIE).name;
+          const trustName = ctx.context.createAuthCookie(AUTH_COOKIE_NAMES.trustDevice).name;
           if (!cookie?.includes(trustName) || typeof email !== 'string') return;
           if (!(await findPendingUserByEmail(db, email))?.twoFactorEnabled) return;
           const kept = cookie
@@ -50,11 +43,7 @@ export const pendingDeletionSignInPlugin = (db: DbClient): BetterAuthPlugin => (
           await ctx.context.internalAdapter.deleteSession(signedIn.session.token);
           ctx.context.setNewSession(null);
           deleteSessionCookie(ctx);
-          throw new APIError('FORBIDDEN', {
-            code: PENDING_DELETION_CODE,
-            message: PENDING_DELETION_MESSAGES[PENDING_DELETION_CODE],
-            purgeDate: purgeDateOf(pending.pendingDeletionAt).toISOString(),
-          });
+          throw pendingDeletionError(purgeDateOf(pending.pendingDeletionAt).toISOString());
         }),
       },
     ],

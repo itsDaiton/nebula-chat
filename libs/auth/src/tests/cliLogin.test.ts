@@ -4,49 +4,8 @@ import {
   addDeviceCodeExpiry,
   cliBearerPlugin,
   cliSessionLifetime,
-  findCliLoginRefusal,
   markDeviceSessionTwoFactorVerified,
 } from '../cliLogin';
-
-const ADMIN = {
-  user: {
-    isAnonymous: false,
-    emailVerified: true,
-    banned: false,
-    role: 'admin',
-    twoFactorEnabled: true,
-  },
-  session: { twoFactorVerified: true },
-};
-
-describe('findCliLoginRefusal', () => {
-  it('lets an Admin whose auth session passed two-factor review a code', () => {
-    expect(findCliLoginRefusal(ADMIN)).toBeNull();
-  });
-
-  it.each([
-    ['a Registered user', { role: 'user' }],
-    ['a Guest', { role: 'user', isAnonymous: true }],
-    ['an unverified Admin', { emailVerified: false }],
-    ['a banned Admin', { banned: true }],
-  ])('refuses %s as not an Admin', (_who, user) => {
-    expect(findCliLoginRefusal({ ...ADMIN, user: { ...ADMIN.user, ...user } })).toBe(
-      'ADMIN_REQUIRED',
-    );
-  });
-
-  it('refuses an Admin without two-factor enabled', () => {
-    expect(
-      findCliLoginRefusal({ ...ADMIN, user: { ...ADMIN.user, twoFactorEnabled: false } }),
-    ).toBe('TWO_FACTOR_REQUIRED');
-  });
-
-  it('refuses an Admin whose auth session never passed two-factor', () => {
-    expect(findCliLoginRefusal({ ...ADMIN, session: { twoFactorVerified: false } })).toBe(
-      'TWO_FACTOR_REQUIRED',
-    );
-  });
-});
 
 describe('markDeviceSessionTwoFactorVerified', () => {
   const hookContext = (returned: unknown) => {
