@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.6...nebula-chat-client-v5.0.7) (2026-12-01)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 read the open Session through shared hooks ([#1055](https://github.com/itsDaiton/nebula-chat/issues/1055)) ([f88cf1a](https://github.com/itsDaiton/nebula-chat/commit/f88cf1afc85e916619c5fc12fcaf17ef211182e4))
+
 ## [5.0.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.5...nebula-chat-client-v5.0.6) (2026-12-01)
 
 
