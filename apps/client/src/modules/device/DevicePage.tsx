@@ -22,7 +22,7 @@ export const DevicePage = () => {
     );
   }
 
-  const refusal = sessionRefusal(auth);
+  const refusal = sessionRefusal(auth.adminRequirement);
 
   return (
     <AuthLayout wide>

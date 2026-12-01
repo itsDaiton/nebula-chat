@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { AdminRequirement } from '@/modules/auth/types/types';
 import type { OwnKey } from '@/libs/api/generated/model/ownKey';
 import type { OwnKeyProvider } from '@/libs/api/generated/model/ownKeyProvider';
 import type { z } from 'zod';
@@ -142,3 +143,5 @@ export type ThemePreviewProps = {
 export type ThemePreviewHalfProps = {
   dark: boolean;
 };
+
+export type AdminRequirementNoteProps = { requirement: AdminRequirement | null };
