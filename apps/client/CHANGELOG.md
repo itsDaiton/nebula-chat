@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.5...nebula-chat-client-v5.0.6) (2026-12-01)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 list Sessions through one hook and invalidate one way ([#1050](https://github.com/itsDaiton/nebula-chat/issues/1050)) ([8f7f8d9](https://github.com/itsDaiton/nebula-chat/commit/8f7f8d993213643e59886cb6621d8180c00d11c3))
+
 ## [5.0.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.4...nebula-chat-client-v5.0.5) (2026-12-01)
 
 

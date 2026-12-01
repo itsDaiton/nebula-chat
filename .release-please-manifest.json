@@ -1,6 +1,6 @@
 {
   ".": "9.0.8",
-  "apps/client": "5.0.5",
+  "apps/client": "5.0.6",
   "apps/server": "5.0.5",
   "libs/db": "1.15.1",
   "openapi": "5.0.1",
