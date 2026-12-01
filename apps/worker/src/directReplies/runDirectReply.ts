@@ -6,15 +6,13 @@ import type {
   ReplyUsage,
 } from '@nebula-chat/contracts';
 import { BadRequestError, NotFoundError, isAppError, toErrorEnvelope } from '@nebula-chat/errors';
-import { componentLogger, logEvent, SpanKind, withSpan } from '@nebula-chat/otel';
+import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes, Logger } from '@nebula-chat/otel';
 import { readCachedReply, replyCacheKey, writeCachedReply } from '@worker/directReplies/replyCache';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
-import type {
-  ChatStreamCallbacks,
-  ChatStreamConfig,
-  HistoryMessage,
-} from '@worker/directReplies/streamChat';
+import { callModel } from '@worker/llm/callModel';
+import type { ChatStreamCallbacks, ChatStreamConfig } from '@worker/directReplies/streamChat';
+import type { HistoryMessage } from '@worker/llm/history';
 import type { KeyResolverFactory } from '@worker/llm/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { Prompts } from '@worker/llm/prompts';
@@ -225,66 +223,56 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     stopWatching = watchForCancel(job.streamId, deps, cancel);
     const modelProvider = provider;
     const modelName = model;
-    await withSpan(
-      `chat ${modelName}`,
-      {
-        kind: SpanKind.CLIENT,
-        attributes: {
-          'gen_ai.operation.name': 'chat',
-          'gen_ai.provider.name': modelProvider,
-          'gen_ai.request.model': modelName,
-        },
-      },
-      () =>
-        recordModelCall(
-          deps.ledger,
-          logger,
-          subject,
-          (onCallUsage) =>
-            keys.guard(modelProvider, () =>
-              deps.streamChat(
-                {
-                  provider: modelProvider,
-                  apiKey,
-                  model: modelName,
-                  systemPrompt: deps.prompts.directReply,
-                  history,
-                  userMessage: userMessage.content,
-                  logger: componentLogger(logger, 'llm'),
-                  signal: cancel.signal,
+    await recordModelCall(
+      deps.ledger,
+      logger,
+      subject,
+      (onCallUsage) =>
+        keys.guard(modelProvider, () =>
+          callModel({ provider: modelProvider, model: modelName }, () =>
+            deps.streamChat(
+              {
+                provider: modelProvider,
+                apiKey,
+                model: modelName,
+                systemPrompt: deps.prompts.directReply,
+                history,
+                userMessage: userMessage.content,
+                logger: componentLogger(logger, 'llm'),
+                signal: cancel.signal,
+              },
+              {
+                onToken: (token) => {
+                  reply += token;
+                  tokens.push(token);
+                  enqueue({ type: 'token', token });
                 },
-                {
-                  onToken: (token) => {
-                    reply += token;
-                    tokens.push(token);
-                    enqueue({ type: 'token', token });
-                  },
-                  onUsage: (u) => {
-                    usage = u;
-                    enqueue({ type: 'usage', ...u });
-                  },
-                  onCallUsage,
-                  onContext: (count) => {
-                    contextMessages = count;
-                  },
+                onUsage: (u) => {
+                  usage = u;
+                  enqueue({ type: 'usage', ...u });
                 },
-              ),
+                onCallUsage,
+                onContext: (count) => {
+                  contextMessages = count;
+                },
+              },
             ),
-          cancel.signal,
-          async () => {
-            modelReturned = true;
-            stopWatching();
-            await appended;
-            if (!reply.trim()) throw new Error('The assistant did not generate a response.');
-            await store.createAssistantMessage({
-              id: job.streamId,
-              sessionId: job.sessionId,
-              content: reply,
-              tokenCount: usage?.totalTokens ?? null,
-            });
-            return { messageId: job.streamId, contextMessages };
-          },
+          ),
         ),
+      cancel.signal,
+      async () => {
+        modelReturned = true;
+        stopWatching();
+        await appended;
+        if (!reply.trim()) throw new Error('The assistant did not generate a response.');
+        await store.createAssistantMessage({
+          id: job.streamId,
+          sessionId: job.sessionId,
+          content: reply,
+          tokenCount: usage?.totalTokens ?? null,
+        });
+        return { messageId: job.streamId, contextMessages };
+      },
     );
     await endStream(job.streamId, { type: 'end' }, stream);
     await writeCachedReply(deps.cache, cacheKey, { tokens, ...(usage && { usage }) }, logger);

@@ -1,10 +1,14 @@
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { AIMessage, HumanMessage } from '@langchain/core/messages';
 import { RunnableLambda } from '@langchain/core/runnables';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { captureSpans } from '@nebula-chat/otel/testing';
 import { z } from 'zod';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import { invokeStructured } from '@worker/llm/structuredOutput';
+
+const spans = captureSpans();
+afterAll(() => spans.stop());
 
 const schema = z.object({ language: z.string() });
 
@@ -62,5 +66,13 @@ describe('invokeStructured', () => {
     const { createModel } = answering(null);
 
     await expect(invokeStructured(request, createModel)).rejects.toThrow();
+  });
+
+  it('runs in a model span, as every model call does', async () => {
+    const { createModel } = answering({ language: 'Czech' });
+
+    await invokeStructured(request, createModel);
+
+    expect(spans.spans().map((span) => span.name)).toContain('chat gpt-4o-mini');
   });
 });

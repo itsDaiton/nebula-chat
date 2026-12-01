@@ -1,28 +1,17 @@
-import {
-  AIMessage,
-  HumanMessage,
-  mergeUsageMetadata,
-  SystemMessage,
-} from '@langchain/core/messages';
-import type { UsageMetadata } from '@langchain/core/messages';
+import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { DEFAULT_MODELS, findModel } from '@nebula-chat/contracts';
 import type { ReplyUsage } from '@nebula-chat/contracts';
 import { logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
-import { toCallUsage } from '@worker/llm/callUsage';
-import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
+import { estimateUsage } from '@worker/llm/callUsage';
+import type { CallUsage } from '@worker/llm/callUsage';
 import { countTokens } from '@worker/llm/countTokens';
 import { createLLM } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
+import { toLangchainHistory } from '@worker/llm/history';
+import type { HistoryMessage } from '@worker/llm/history';
 import { getMessageContentText, packHistory } from '@worker/llm/packHistory';
-import type { CallUsage } from '@worker/modelCalls/recordModelCall';
-
-type HistoryRole = 'assistant' | 'user';
-
-export type HistoryMessage = {
-  role: HistoryRole;
-  content: string;
-};
+import { streamModel } from '@worker/llm/streamModel';
 
 export type ChatStreamConfig = LLMConfig & {
   systemPrompt: string;
@@ -71,20 +60,7 @@ export const streamChat = async (
     ? catalogModel.contextWindow - reservedOutputTokens
     : DEFAULT_MAX_INPUT_TOKENS;
 
-  const langchainHistory = history.map((message) => {
-    switch (message.role) {
-      case 'user':
-        return new HumanMessage(message.content);
-      case 'assistant':
-        return new AIMessage(message.content);
-      default: {
-        const unreachable: never = message.role;
-        throw new Error(`Unsupported history role: ${String(unreachable)}`);
-      }
-    }
-  });
-
-  const trimmedHistory = packHistory(langchainHistory, {
+  const trimmedHistory = packHistory(toLangchainHistory(history), {
     maxInputTokens,
     model: resolvedModel,
     systemPrompt,
@@ -93,14 +69,6 @@ export const streamChat = async (
 
   callbacks.onContext?.(trimmedHistory.length);
 
-  const promptTokens =
-    countTokens(systemPrompt, resolvedModel) +
-    countTokens(userMessage, resolvedModel) +
-    trimmedHistory.reduce(
-      (sum, m) => sum + countTokens(getMessageContentText(m), resolvedModel),
-      0,
-    );
-
   const llm = createLLM({ ...llmConfig, model: resolvedModel, streaming: true });
   const messages = [
     new SystemMessage(systemPrompt),
@@ -108,47 +76,39 @@ export const streamChat = async (
     new HumanMessage(userMessage),
   ];
 
-  try {
-    await llmConcurrencyLimiter(async () => {
-      let completionTokens = 0;
-      let reported: UsageMetadata | undefined;
+  const historyTexts = trimmedHistory.map(getMessageContentText);
+  const input = [systemPrompt, userMessage, ...historyTexts];
+  const promptTokens = input.reduce((sum, part) => sum + countTokens(part, resolvedModel), 0);
 
-      try {
-        const stream = await llm.stream(messages, signal ? { signal } : {});
-        for await (const chunk of stream) {
-          const token = chunk.text;
-          callbacks.onToken(token);
-          completionTokens += countTokens(token, resolvedModel);
-          if (chunk.usage_metadata) {
-            reported = mergeUsageMetadata(reported, chunk.usage_metadata);
-          }
-        }
-      } finally {
-        const usage = toCallUsage(reported, { promptTokens, completionTokens });
-        if (usage) callbacks.onCallUsage?.(usage);
-      }
+  const { chunks } = await streamModel(llm, messages, {
+    ...(signal && { config: { signal } }),
+    onToken: callbacks.onToken,
+    onEnd: ({ chunks: streamed, reported }) => {
+      const usage = estimateUsage(reported, {
+        model: resolvedModel,
+        input,
+        output: streamed,
+      });
+      if (usage) callbacks.onCallUsage?.(usage);
+    },
+  });
 
-      const totalTokens = promptTokens + completionTokens;
-      callbacks.onUsage({ promptTokens, completionTokens, totalTokens });
+  const completionTokens = chunks.reduce((sum, c) => sum + countTokens(c, resolvedModel), 0);
+  const totalTokens = promptTokens + completionTokens;
+  callbacks.onUsage({ promptTokens, completionTokens, totalTokens });
 
-      if (logger) {
-        logEvent(
-          logger,
-          'debug',
-          'llm.stream.finished',
-          {
-            ...genAi,
-            'gen_ai.usage.input_tokens': promptTokens,
-            'gen_ai.usage.output_tokens': completionTokens,
-            'nebula.duration_ms': Date.now() - startMs,
-          },
-          `LLM stream finished · ${resolvedModel} · ${totalTokens} tokens`,
-        );
-      }
-    });
-  } catch (err) {
-    // Rethrow only. The failure is the caller's to log, once, where it is
-    // handled — logging it here too wrote a second error line for it.
-    throw err instanceof Error ? err : new Error(String(err));
+  if (logger) {
+    logEvent(
+      logger,
+      'debug',
+      'llm.stream.finished',
+      {
+        ...genAi,
+        'gen_ai.usage.input_tokens': promptTokens,
+        'gen_ai.usage.output_tokens': completionTokens,
+        'nebula.duration_ms': Date.now() - startMs,
+      },
+      `LLM stream finished · ${resolvedModel} · ${totalTokens} tokens`,
+    );
   }
 };

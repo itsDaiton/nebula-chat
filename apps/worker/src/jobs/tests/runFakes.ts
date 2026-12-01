@@ -9,9 +9,10 @@ import { FakeStreamingChatModel } from '@langchain/core/utils/testing';
 import type { StepPhase, StepStatus } from '@nebula-chat/contracts';
 import type { ErrorEnvelope } from '@nebula-chat/errors';
 import type { StoredMessage } from '@worker/directReplies/runDirectReply';
+import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { StructuredCall } from '@worker/llm/structuredOutput';
-import type { CallUsage } from '@worker/modelCalls/recordModelCall';
+import type { CallUsage } from '@worker/llm/callUsage';
 import type { Brief } from '@worker/runs/brief';
 import type { RunStore } from '@worker/runs/executeRun';
 import type { RunModels } from '@worker/runs/delegateTool';
@@ -200,7 +201,13 @@ class PacedStreamingChatModel extends FakeStreamingChatModel {
   }
 }
 
-type ScriptedCall = { agent: string; messages: BaseMessage[]; tools: string[] };
+type ScriptedCall = {
+  agent: string;
+  messages: BaseMessage[];
+  tools: string[];
+  /** The model calls holding a concurrency slot as this one started. */
+  slots: number;
+};
 
 /** A tool-calling chat model whose reply is scripted per Agent, told apart by its system prompt. */
 class ScriptedChatModel extends BaseChatModel {
@@ -230,6 +237,7 @@ class ScriptedChatModel extends BaseChatModel {
       agent: delegate ?? 'orchestrator',
       messages: delegate ? messages : rest,
       tools: this.boundTools,
+      slots: llmConcurrencyLimiter.activeCount,
     });
     if (!delegate) {
       const message = this.script.orchestrator(rest);

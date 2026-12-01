@@ -1,5 +1,5 @@
-import { HumanMessage, mergeUsageMetadata, SystemMessage } from '@langchain/core/messages';
-import type { BaseMessage, UsageMetadata } from '@langchain/core/messages';
+import { HumanMessage, SystemMessage } from '@langchain/core/messages';
+import type { BaseMessage } from '@langchain/core/messages';
 import { Annotation, END, messagesStateReducer, START, StateGraph } from '@langchain/langgraph';
 import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
@@ -11,10 +11,11 @@ import { orchestratorInput } from '@worker/agentIo/orchestrator';
 import { outputInput } from '@worker/agentIo/output';
 import { sessionInput, sessionSchema } from '@worker/agentIo/session';
 import { AGENTS } from '@worker/runs/agentCatalog';
-import type { HistoryMessage } from '@worker/directReplies/streamChat';
-import { toCallUsage } from '@worker/llm/callUsage';
-import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
-import { countTokens } from '@worker/llm/countTokens';
+import type { HistoryMessage } from '@worker/llm/history';
+import { getModel } from '@nebula-chat/contracts';
+import { callModel } from '@worker/llm/callModel';
+import { estimateUsage } from '@worker/llm/callUsage';
+import { streamModel } from '@worker/llm/streamModel';
 import { buildBrief } from '@worker/runs/brief';
 import type { Brief, IntakeOutputs } from '@worker/runs/brief';
 import { AppError } from '@nebula-chat/errors';
@@ -114,31 +115,28 @@ const outputNode =
       { phase: 'output', agent, input: stepInput(agent, system, human) },
       config,
       (reportUsage) =>
-        llmConcurrencyLimiter(async () => {
+        callModel({ provider: getModel(agent.model).provider, model: agent.model }, async () => {
           const model = deps.models.chat({
             ...(await llmConfigFor(agent, deps.keys)),
             streaming: true,
           });
-          let answer = '';
-          let reported: UsageMetadata | undefined;
-          try {
-            // Passing the config lets the graph's `messages` stream see each token.
-            const stream = await model.stream(
-              [new SystemMessage(system), new HumanMessage(human)],
+          // Passing the config lets the graph's `messages` stream see each token.
+          const { chunks } = await streamModel(
+            model,
+            [new SystemMessage(system), new HumanMessage(human)],
+            {
               config,
-            );
-            for await (const chunk of stream) {
-              answer += chunk.text;
-              if (chunk.usage_metadata)
-                reported = mergeUsageMetadata(reported, chunk.usage_metadata);
-            }
-          } finally {
-            const usage = toCallUsage(reported, {
-              promptTokens: countTokens(system, agent.model) + countTokens(human, agent.model),
-              completionTokens: countTokens(answer, agent.model),
-            });
-            if (usage) reportUsage(usage);
-          }
+              onEnd: ({ chunks: streamed, reported }) => {
+                const usage = estimateUsage(reported, {
+                  model: agent.model,
+                  input: [system, human],
+                  output: [streamed.join('')],
+                });
+                if (usage) reportUsage(usage);
+              },
+            },
+          );
+          const answer = chunks.join('');
           if (!answer.trim()) throw new Error('The assistant did not generate a response.');
           return { answer };
         }),

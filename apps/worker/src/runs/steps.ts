@@ -11,7 +11,9 @@ import { scrubError } from '@worker/modelCalls/scrubError';
 import type { KeyResolver } from '@worker/llm/keyResolver';
 import type { AgentDefinition } from '@worker/runs/agentDefinition';
 import { recordModelCall } from '@worker/modelCalls/recordModelCall';
-import type { CallUsage, ModelCallLedger } from '@worker/modelCalls/recordModelCall';
+import type { ModelCallLedger } from '@worker/modelCalls/recordModelCall';
+import { billedTokens } from '@worker/llm/callUsage';
+import type { CallUsage } from '@worker/llm/callUsage';
 
 /** Where a Run's Steps are persisted: Postgres in production. */
 export type StepStore = {
@@ -57,9 +59,6 @@ export const stepIdFor = (runId: string, phase: StepPhase, key: string): string 
 /** The Orchestrator turn a message list is on: one reply per earlier turn, so it survives a resume. */
 export const turnsIn = (messages: BaseMessage[]): number =>
   messages.filter(AIMessage.isInstance).length;
-
-const tokensOf = (usage: CallUsage | undefined): number | null =>
-  usage ? usage.inputTokens + usage.cachedInputTokens + usage.outputTokens : null;
 
 export type ModelStep<T> = {
   phase: StepPhase;
@@ -157,7 +156,7 @@ export const runModelStep = async <T>(
       parentStepId,
       input,
       persist: step.persist,
-      tokens: () => tokensOf(usage),
+      tokens: () => billedTokens(usage),
     },
     config,
     (attempt) =>

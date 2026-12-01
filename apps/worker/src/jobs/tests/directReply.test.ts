@@ -13,7 +13,8 @@ import type { StreamChat } from '@worker/directReplies/runDirectReply';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
-import type { CallUsage, ModelCallLedger } from '@worker/modelCalls/recordModelCall';
+import type { CallUsage } from '@worker/llm/callUsage';
+import type { ModelCallLedger } from '@worker/modelCalls/recordModelCall';
 import {
   brokenCache,
   brokenLedger,

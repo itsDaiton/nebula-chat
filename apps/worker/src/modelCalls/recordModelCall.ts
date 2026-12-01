@@ -3,15 +3,7 @@ import type { ModelProvider } from '@nebula-chat/contracts';
 import type { ModelCallOutcome } from '@nebula-chat/db';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
-
-/** What a call used: `inputTokens` are those billed at the full rate, the cached ones are counted apart. */
-export type CallUsage = {
-  inputTokens: number;
-  cachedInputTokens: number;
-  outputTokens: number;
-  /** Our own count, because the provider reported none. */
-  estimated: boolean;
-};
+import type { CallUsage } from '@worker/llm/callUsage';
 
 /** Who and what a call was for; a Step later passes its own `runId`, `stepId` and `agent`. */
 export type ModelCallSubject = {
