@@ -22,11 +22,11 @@ vi.mock('@server/redis', async () => {
   };
 });
 
-vi.mock('@server/queue', () => ({
-  enqueueDirectReply: vi.fn(),
+vi.mock('@server/queue/directReply', () => ({ enqueueDirectReply: vi.fn() }));
+vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
   promoteClarifyingQuestionTimeout: vi.fn(async () => undefined),
-  closeQueue: vi.fn(async () => undefined),
 }));
+vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 vi.mock('@server/modules/run/run.repository', () => ({
   runRepository: { findWaiting: vi.fn(async () => []) },
@@ -34,7 +34,7 @@ vi.mock('@server/modules/run/run.repository', () => ({
 
 import { auth } from '@server/auth';
 import { runRepository } from '@server/modules/run/run.repository';
-import { promoteClarifyingQuestionTimeout } from '@server/queue';
+import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 
 const mockedGetSession = vi.mocked(auth.api.getSession);
 

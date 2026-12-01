@@ -1,14 +1,12 @@
 import { z } from 'zod';
 import {
-  CLARIFYING_QUESTION_TIMEOUT_QUEUE,
-  DIRECT_REPLY_QUEUE,
-  RUN_QUEUE,
-} from '@nebula-chat/contracts';
+  FAILED_REASON_MAX_LENGTH,
+  LATEST_FAILED_JOBS,
+} from '@server/modules/admin/operations/operations.limits';
+import { PRODUCED_QUEUES } from '@server/queue/producedQueues';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 
-const queueNameSchema = z
-  .enum([DIRECT_REPLY_QUEUE, RUN_QUEUE, CLARIFYING_QUESTION_TIMEOUT_QUEUE])
-  .meta({ id: 'OperationsQueueName' });
+const queueNameSchema = z.enum(PRODUCED_QUEUES).meta({ id: 'OperationsQueueName' });
 
 export const operationsResponseSchema = z
   .object({
@@ -34,7 +32,7 @@ export const operationsResponseSchema = z
           })
           .meta({ id: 'OperationsQueue' }),
       )
-      .max(3)
+      .max(PRODUCED_QUEUES.length)
       .describe('Counts as Redis holds them now, one per queue the server enqueues to'),
     failedJobs: z
       .array(
@@ -44,12 +42,15 @@ export const operationsResponseSchema = z
             queue: queueNameSchema,
             failedAt: isoDateTimeSchema,
             attemptsMade: z.int(),
-            error: z.string().max(500).describe("The job's failure reason, cut at 500 characters"),
+            error: z
+              .string()
+              .max(FAILED_REASON_MAX_LENGTH)
+              .describe(`The job's failure reason, cut at ${FAILED_REASON_MAX_LENGTH} characters`),
             runId: z.uuid().nullable().describe('The Run the job was for; `null` for other jobs'),
           })
           .meta({ id: 'OperationsFailedJob' }),
       )
-      .max(20)
+      .max(LATEST_FAILED_JOBS)
       .describe('The latest failed jobs across the queues, newest first'),
   })
   .meta({ id: 'Operations' });

@@ -18,13 +18,13 @@ vi.mock('@server/auth', () => ({
 }));
 
 // BullMQ sits behind the queue inspector, faked here; worker liveness runs over an in-memory pubsub.
-vi.mock('@server/queue', () => ({
-  inspectQueues: vi.fn(),
-  pingWorker: vi.fn(),
-  enqueueDirectReply: vi.fn(),
-  enqueueRun: vi.fn(),
-  closeQueue: vi.fn(async () => undefined),
+vi.mock('@server/modules/admin/operations/operations.repository', () => ({
+  adminOperationsRepository: { inspectQueues: vi.fn() },
 }));
+vi.mock('@server/queue/workerPing', () => ({ pingWorker: vi.fn() }));
+vi.mock('@server/queue/directReply', () => ({ enqueueDirectReply: vi.fn() }));
+vi.mock('@server/queue/run', () => ({ enqueueRun: vi.fn() }));
+vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 vi.mock('@server/redis', () => ({
   redis: { cache: {}, connection: {}, close: vi.fn(async () => undefined) },
@@ -32,17 +32,20 @@ vi.mock('@server/redis', () => ({
 }));
 
 import { auth } from '@server/auth';
-import { enqueueDirectReply, enqueueRun, inspectQueues, pingWorker } from '@server/queue';
+import { adminOperationsRepository } from '@server/modules/admin/operations/operations.repository';
+import { enqueueDirectReply } from '@server/queue/directReply';
+import { enqueueRun } from '@server/queue/run';
+import { pingWorker } from '@server/queue/workerPing';
 import { redis } from '@server/redis';
 
 const mockedGetSession = vi.mocked(auth.api.getSession);
-const inspect = vi.mocked(inspectQueues);
+const inspect = vi.mocked(adminOperationsRepository.inspectQueues);
 
 const ROUTE = '/api/admin/operations';
 const COOKIE = { cookie: 'better-auth.session_token=abc' };
 const RUN_ID = '55555555-5555-4555-8555-555555555555';
 
-const queueStats: Awaited<ReturnType<typeof inspectQueues>> = {
+const queueStats: Awaited<ReturnType<typeof adminOperationsRepository.inspectQueues>> = {
   queues: [
     { name: DIRECT_REPLY_QUEUE, waiting: 2, active: 1, delayed: 0, failed: 3 },
     { name: RUN_QUEUE, waiting: 1, active: 1, delayed: 0, failed: 4 },

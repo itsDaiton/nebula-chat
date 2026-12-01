@@ -6,7 +6,7 @@ import { ownKeyRepository } from '@server/modules/ownKey/ownKey.repository';
 import type { OwnKeyRow } from '@server/modules/ownKey/ownKey.repository';
 import type { OwnKeyDTO, OwnKeyListDTO } from '@server/modules/ownKey/ownKey.types';
 import { ownKeyConfig } from '@server/ownKeyConfig';
-import { enqueueOwnKeyValidation } from '@server/queue';
+import { enqueueOwnKeyValidation } from '@server/queue/ownKeyValidation';
 
 const toDTO = ({ provider, lastFour, status, updatedAt }: OwnKeyRow): OwnKeyDTO => ({
   provider,

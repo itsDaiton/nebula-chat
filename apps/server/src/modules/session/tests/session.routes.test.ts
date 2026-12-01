@@ -42,13 +42,13 @@ vi.mock('@server/modules/run/run.repository', () => ({
   runRepository: { findWaiting: vi.fn(async () => []), countCompletedSteps: vi.fn(async () => 0) },
 }));
 
-vi.mock('@server/queue', () => ({
+vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
   promoteClarifyingQuestionTimeout: vi.fn(async () => undefined),
-  closeQueue: vi.fn(async () => undefined),
 }));
+vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 import { runRepository } from '@server/modules/run/run.repository';
-import { promoteClarifyingQuestionTimeout } from '@server/queue';
+import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { auth } from '@server/auth';
 import { replyStreams } from '@server/test/memoryReplyStreams';
 import { sessionRepository } from '@server/modules/session/session.repository';
