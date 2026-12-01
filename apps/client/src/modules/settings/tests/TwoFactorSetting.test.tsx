@@ -183,7 +183,12 @@ describe('TwoFactorSetting', () => {
   });
 
   it('warns an Admin without two-factor that the dashboard needs it', async () => {
-    await holdSession({ isAnonymous: false, role: 'admin', twoFactorEnabled: false });
+    await holdSession({
+      isAnonymous: false,
+      role: 'admin',
+      emailVerified: true,
+      twoFactorEnabled: false,
+    });
     await renderSecurity();
 
     expect(
@@ -191,8 +196,23 @@ describe('TwoFactorSetting', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows an Admin whose email is unverified no two-factor notice, as they are not an Admin yet', async () => {
+    await holdSession({ isAnonymous: false, role: 'admin', twoFactorEnabled: false });
+    await renderSecurity();
+
+    await screen.findByRole('button', { name: twoFactor.turnOn });
+    expect(
+      screen.queryByText(resources.settings.security.adminNotice.title),
+    ).not.toBeInTheDocument();
+  });
+
   it('tells an Admin with two-factor on, but not passed on this sign-in, to sign in with a code', async () => {
-    await holdSession({ isAnonymous: false, role: 'admin', twoFactorEnabled: true });
+    await holdSession({
+      isAnonymous: false,
+      role: 'admin',
+      emailVerified: true,
+      twoFactorEnabled: true,
+    });
     await renderSecurity();
 
     expect(
@@ -217,10 +237,21 @@ describe('TwoFactorSetting', () => {
   });
   describe('verifying a code on a signed-in Admin session', () => {
     const adminSession = (twoFactorVerified: boolean) =>
-      aSession({ isAnonymous: false, role: 'admin', twoFactorEnabled: true, twoFactorVerified });
+      aSession({
+        isAnonymous: false,
+        role: 'admin',
+        emailVerified: true,
+        twoFactorEnabled: true,
+        twoFactorVerified,
+      });
 
     it('lets an Admin verify a code and clears the warning once the session passed', async () => {
-      await holdSession({ isAnonymous: false, role: 'admin', twoFactorEnabled: true });
+      await holdSession({
+        isAnonymous: false,
+        role: 'admin',
+        emailVerified: true,
+        twoFactorEnabled: true,
+      });
       let verified = false;
       const bodies: unknown[] = [];
       server.use(
@@ -244,7 +275,12 @@ describe('TwoFactorSetting', () => {
     });
 
     it('shows a wrong code inline and keeps the warning', async () => {
-      await holdSession({ isAnonymous: false, role: 'admin', twoFactorEnabled: true });
+      await holdSession({
+        isAnonymous: false,
+        role: 'admin',
+        emailVerified: true,
+        twoFactorEnabled: true,
+      });
       server.use(
         http.post(API_ROUTE.authTwoFactorVerifyTotp, () =>
           HttpResponse.json({ code: 'INVALID_CODE', message: 'Invalid code' }, { status: 400 }),
