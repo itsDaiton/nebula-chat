@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.3...nebula-chat-auth-v3.6.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **contracts:** NEB-1007 contracts owns cross-process values ([#1042](https://github.com/itsDaiton/nebula-chat/issues/1042)) ([5484d45](https://github.com/itsDaiton/nebula-chat/commit/5484d4552f4aee0022769e8453b36ef55e83b201))
+
 ## [3.6.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.2...nebula-chat-auth-v3.6.3) (2026-11-27)
 
 
