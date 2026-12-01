@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.4...nebula-chat-auth-v3.6.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* **auth:** NEB-1007 split auth by feature ([#1054](https://github.com/itsDaiton/nebula-chat/issues/1054)) ([5eb0ea4](https://github.com/itsDaiton/nebula-chat/commit/5eb0ea4393f93ca20c439419cafb26be5f07acc5))
+
 ## [3.6.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.3...nebula-chat-auth-v3.6.4) (2026-12-01)
 
 
