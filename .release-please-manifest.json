@@ -1,9 +1,9 @@
 {
-  ".": "9.0.11",
-  "apps/client": "5.0.7",
-  "apps/server": "5.0.6",
+  ".": "9.0.12",
+  "apps/client": "5.0.8",
+  "apps/server": "5.0.7",
   "libs/db": "1.15.1",
-  "openapi": "5.0.1",
+  "openapi": "5.0.2",
   "libs/otel": "2.15.3",
   "libs/redis": "0.2.10",
   "libs/auth": "3.6.5",
