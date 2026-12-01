@@ -5,11 +5,10 @@ import { createAgent, createMiddleware } from 'langchain';
 import pLimit from 'p-limit';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import { ASK_USER, askUserTool } from '@worker/runs/askUserTool';
-import { getModel } from '@nebula-chat/contracts';
 import { callModel } from '@worker/llm/callModel';
 import { estimateUsage } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-import { llmConfigFor } from '@worker/runs/agentDefinition';
+import { llmConfigFor, modelTargetOf } from '@worker/runs/agentDefinition';
 import { AGENTS, DELEGATES } from '@worker/runs/agentCatalog';
 import type { LoopEnding } from '@worker/runs/findings';
 import { delegateTool } from '@worker/runs/delegateTool';
@@ -58,7 +57,6 @@ export const createOrchestrator = async (deps: OrchestratorDeps) => {
   const { limits, runId } = deps;
   const agent = AGENTS.orchestrator;
   const system = deps.prompts[agent.prompt];
-  const { provider } = getModel(agent.model);
   const turnStepId = (turn: number): string => stepIdFor(runId, 'orchestrator', `turn:${turn}`);
   const nearBudget = (): boolean =>
     deps.tally.tokens >= limits.tokenBudget * limits.handoffThreshold;
@@ -99,13 +97,11 @@ export const createOrchestrator = async (deps: OrchestratorDeps) => {
         },
         request.runtime,
         async (reportUsage) => {
-          const reply = await callModel({ provider, model: agent.model }, async () =>
-            handler(request),
-          );
+          const reply = await callModel(modelTargetOf(agent), async () => handler(request));
           const usage = estimateUsage(reply.usage_metadata, {
             model: agent.model,
-            input: [system, ...request.messages.map((m) => m.text)],
-            output: [reply.text, JSON.stringify(reply.tool_calls ?? [])],
+            input: [[system, ...request.messages.map((m) => m.text)].join('\n')],
+            output: [reply.text + JSON.stringify(reply.tool_calls ?? [])],
           });
           if (usage) reportUsage(usage);
           return reply;

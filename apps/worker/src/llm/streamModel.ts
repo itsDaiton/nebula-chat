@@ -28,6 +28,9 @@ export const streamModel = async (
         streamed.reported = mergeUsageMetadata(streamed.reported, chunk.usage_metadata);
       }
     }
+  } catch (error) {
+    // Some providers reject with a bare value; callers read `.message`.
+    throw error instanceof Error ? error : new Error(String(error));
   } finally {
     onEnd?.(streamed);
   }

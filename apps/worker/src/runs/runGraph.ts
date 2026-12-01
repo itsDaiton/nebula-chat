@@ -4,7 +4,7 @@ import { Annotation, END, messagesStateReducer, START, StateGraph } from '@langc
 import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { z } from 'zod';
-import { llmConfigFor, stepInput } from '@worker/runs/agentDefinition';
+import { llmConfigFor, modelTargetOf, stepInput } from '@worker/runs/agentDefinition';
 import type { AgentDefinition } from '@worker/runs/agentDefinition';
 import { languageSchema } from '@worker/agentIo/language';
 import { orchestratorInput } from '@worker/agentIo/orchestrator';
@@ -12,7 +12,6 @@ import { outputInput } from '@worker/agentIo/output';
 import { sessionInput, sessionSchema } from '@worker/agentIo/session';
 import { AGENTS } from '@worker/runs/agentCatalog';
 import type { HistoryMessage } from '@worker/llm/history';
-import { getModel } from '@nebula-chat/contracts';
 import { callModel } from '@worker/llm/callModel';
 import { estimateUsage } from '@worker/llm/callUsage';
 import { streamModel } from '@worker/llm/streamModel';
@@ -115,7 +114,7 @@ const outputNode =
       { phase: 'output', agent, input: stepInput(agent, system, human) },
       config,
       (reportUsage) =>
-        callModel({ provider: getModel(agent.model).provider, model: agent.model }, async () => {
+        callModel(modelTargetOf(agent), async () => {
           const model = deps.models.chat({
             ...(await llmConfigFor(agent, deps.keys)),
             streaming: true,

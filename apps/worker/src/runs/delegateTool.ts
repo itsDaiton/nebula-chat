@@ -6,14 +6,13 @@ import type { ToolRuntime } from '@langchain/core/tools';
 import { createAgent, createMiddleware, toolCallLimitMiddleware } from 'langchain';
 import type { AgentMiddleware } from 'langchain';
 import { z } from 'zod';
-import { getModel } from '@nebula-chat/contracts';
 import { callModel } from '@worker/llm/callModel';
 import { estimateUsage, sumUsage } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { Prompts } from '@worker/llm/prompts';
 import type { StructuredCall } from '@worker/llm/structuredOutput';
-import { llmConfigFor, TOOL_LABELS } from '@worker/runs/agentDefinition';
+import { llmConfigFor, modelTargetOf, TOOL_LABELS } from '@worker/runs/agentDefinition';
 import type { DelegateDefinition, Toolbox, ToolName } from '@worker/runs/agentDefinition';
 import { runToolStep, stepIdFor, turnsIn } from '@worker/runs/steps';
 import type { StepContext } from '@worker/runs/steps';
@@ -64,7 +63,6 @@ const runToolLoop = async (
   signal: AbortSignal,
 ): Promise<{ text: string; usage: CallUsage | undefined }> => {
   const system = deps.prompts[agent.prompt];
-  const { provider } = getModel(agent.model);
   // The Orchestrator's tool-call id names the delegate's Step, as in its own middleware.
   const parentStepId = stepIdFor(deps.runId, 'delegate', runtime.toolCallId);
   const turn = turnsIn(runtime.state.messages);
@@ -78,11 +76,11 @@ const runToolLoop = async (
         .flatMap((m) => m.tool_calls ?? []).length;
       // At the cap it is offered no tools, so its next reply is its answer from what it has.
       const capped = used >= deps.toolCallCap ? { ...request, tools: [] } : request;
-      const reply = await callModel({ provider, model: agent.model }, async () => handler(capped));
+      const reply = await callModel(modelTargetOf(agent), async () => handler(capped));
       const called = estimateUsage(reply.usage_metadata, {
         model: agent.model,
-        input: [system, ...request.messages.map((m) => m.text)],
-        output: [reply.text, JSON.stringify(reply.tool_calls ?? [])],
+        input: [[system, ...request.messages.map((m) => m.text)].join('\n')],
+        output: [reply.text + JSON.stringify(reply.tool_calls ?? [])],
       });
       if (called) usage = sumUsage(usage, called);
       return reply;
@@ -170,16 +168,13 @@ export const delegateTool = (agent: DelegateDefinition, deps: DelegateToolDeps) 
       }
       const system = deps.prompts[agent.prompt];
       // The timeout starts once the call leaves the process-wide queue, so waiting there costs it nothing.
-      const reply = await callModel(
-        { provider: getModel(agent.model).provider, model: agent.model },
-        async () => {
-          const timeout = AbortSignal.timeout(deps.timeoutMs);
-          const signal = config.signal ? AbortSignal.any([config.signal, timeout]) : timeout;
-          return deps.models
-            .chat(await llmConfigFor(agent, deps.keys))
-            .invoke([new SystemMessage(system), new HumanMessage(task)], { signal });
-        },
-      );
+      const reply = await callModel(modelTargetOf(agent), async () => {
+        const timeout = AbortSignal.timeout(deps.timeoutMs);
+        const signal = config.signal ? AbortSignal.any([config.signal, timeout]) : timeout;
+        return deps.models
+          .chat(await llmConfigFor(agent, deps.keys))
+          .invoke([new SystemMessage(system), new HumanMessage(task)], { signal });
+      });
       const usage = estimateUsage(reply.usage_metadata, {
         model: agent.model,
         input: [system, task],

@@ -45,4 +45,12 @@ describe('streamModel', () => {
 
     expect(ended).toMatchObject([{ chunks: ['a'], reported: { input_tokens: 70 } }]);
   });
+
+  it('rejects with an Error even when the provider rejected with a bare value', async () => {
+    const model = {
+      stream: async () => Promise.reject('rate limited'),
+    } as unknown as BaseChatModel;
+
+    await expect(streamModel(model, [])).rejects.toThrow(new Error('rate limited'));
+  });
 });

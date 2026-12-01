@@ -29,6 +29,12 @@ const sentParameters = ({ model, parameters }: AgentDefinition): Partial<typeof 
   return sent;
 };
 
+/** Who serves the Agent's Model, for the model-call span and slot. */
+export const modelTargetOf = (agent: AgentDefinition) => ({
+  provider: getModel(agent.model).provider,
+  model: agent.model,
+});
+
 export const llmConfigFor = async (
   agent: AgentDefinition,
   keys: KeyResolver,
