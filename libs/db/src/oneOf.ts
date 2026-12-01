@@ -6,5 +6,6 @@ export const oneOf = (column: AnyColumn, values: readonly string[]) => {
   if (values.some((value) => value.includes("'"))) {
     throw new Error('oneOf values are written into SQL and must not contain a quote');
   }
-  return sql`${column} in (${sql.raw(values.map((value) => `'${value}'`).join(', '))})`;
+  const list = values.map((value) => `'${value}'`).join(', ');
+  return sql`${column} in (${sql.raw(list)})`;
 };
