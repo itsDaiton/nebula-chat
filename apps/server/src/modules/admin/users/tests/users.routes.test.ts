@@ -38,10 +38,10 @@ vi.mock('@server/modules/run/run.repository', () => ({
   runRepository: { findWaiting: vi.fn(async () => []), countCompletedSteps: vi.fn(async () => 0) },
 }));
 
-vi.mock('@server/queue', () => ({
+vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
   promoteClarifyingQuestionTimeout: vi.fn(async () => undefined),
-  closeQueue: vi.fn(async () => undefined),
 }));
+vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 vi.mock('@server/redis', () => ({
   requestRunCancel: vi.fn(async () => undefined),

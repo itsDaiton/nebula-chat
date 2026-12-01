@@ -13,7 +13,9 @@ import { messageRepository } from '@server/modules/message/message.repository';
 import { runRepository } from '@server/modules/run/run.repository';
 import { sessionRepository } from '@server/modules/session/session.repository';
 import { userRepository } from '@server/modules/user/user.repository';
-import { enqueueDirectReply, enqueueRun, removeClarifyingQuestionTimeout } from '@server/queue';
+import { removeClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
+import { enqueueDirectReply } from '@server/queue/directReply';
+import { enqueueRun } from '@server/queue/run';
 import { saveActiveStream, saveStreamOwner } from '@server/redis';
 import { countTokens } from '@server/utils/countTokens';
 

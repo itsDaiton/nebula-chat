@@ -36,17 +36,17 @@ vi.mock('@server/ownKeyConfig', () => ({
     return state.config;
   },
 }));
-vi.mock('@server/queue', () => ({
+vi.mock('@server/queue/ownKeyValidation', () => ({
   enqueueOwnKeyValidation: vi.fn(async () => undefined),
-  closeQueue: vi.fn(async () => undefined),
 }));
+vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 vi.mock('@server/modules/ownKey/ownKey.repository', () => ({
   ownKeyRepository: { list: vi.fn(), save: vi.fn(), remove: vi.fn(), findValid: vi.fn() },
 }));
 
 import { auth } from '@server/auth';
 import { ownKeyRepository } from '@server/modules/ownKey/ownKey.repository';
-import { enqueueOwnKeyValidation } from '@server/queue';
+import { enqueueOwnKeyValidation } from '@server/queue/ownKeyValidation';
 
 const repo = vi.mocked(ownKeyRepository);
 const mockedGetSession = vi.mocked(auth.api.getSession);

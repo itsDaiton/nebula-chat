@@ -1,6 +1,6 @@
 import { ServiceUnavailableError } from '@nebula-chat/errors';
 import { logLevelService } from '@server/modules/logLevel/logLevel.service';
-import { inspectQueues } from '@server/queue';
+import { adminOperationsRepository } from '@server/modules/admin/operations/operations.repository';
 
 // BullMQ and the subscriber queue commands while Redis is down, so the read is cut off, not awaited.
 const OPERATIONS_DEADLINE_MS = 5_000;
@@ -19,7 +19,7 @@ export const adminOperationsService = {
   async getOperations() {
     try {
       const [queues, { reports }] = await withinDeadline(
-        Promise.all([inspectQueues(), logLevelService.read('worker')]),
+        Promise.all([adminOperationsRepository.inspectQueues(), logLevelService.read('worker')]),
       );
       const instances = reports.length;
       return {

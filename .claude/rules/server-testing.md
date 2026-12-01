@@ -40,8 +40,8 @@ pnpm backend test:coverage
 - **Mock at the nearest boundary to an external system, and nothing above it.** For a CRUD route that
   is the repository: `vi.mock` the `*.repository.ts` module and leave the service and controller real —
   mocking a service to test its own controller tests nothing. The send and stream routes also reach Redis
-  and BullMQ, through `@server/redis` (`src/redis.ts`) and `@server/queue` (`src/queue.ts`), so their
-  route tests fake those two modules in memory (`src/test/memoryReplyStreams.ts`, an array of enqueued
+  and BullMQ, through `@server/redis` (`src/redis.ts`) and the queue producers (`src/queue/`), so their
+  route tests fake them in memory (`src/test/memoryReplyStreams.ts`, an array of enqueued
   jobs). The rule is the same one either way — fake the thing that would otherwise open a socket, keep
   everything between it and the HTTP boundary real — and the faked module gets its own unit test at its
   own seam (`src/tests/redis.test.ts`, `src/tests/queue.test.ts`; the lib's primitives are tested in

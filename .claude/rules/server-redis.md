@@ -1,7 +1,7 @@
 ---
 paths:
   - 'apps/server/src/redis.ts'
-  - 'apps/server/src/queue.ts'
+  - 'apps/server/src/queue/**'
   - 'apps/server/src/plugins/redis.plugin.ts'
   - 'libs/redis/**'
 ---
@@ -22,11 +22,14 @@ Redis access is provided by the **`@nebula-chat/redis`** lib, registered by
   reply (`session-stream:{sessionId}`) for `GET /api/sessions/:id`'s `activeStreamId`; `isStreamExpired`
   reads the worker's `stream-ended:{streamId}` flag against the stream's existence, so an expired stream
   404s while a queued one waits; `requestStreamCancel` raises `stream-cancel:{streamId}` for the worker.
-- **The Direct reply queue** (`src/queue.ts`): a BullMQ `Queue` on `redis.dedicatedConnection()`, built on
-  first use so nothing that only builds the app (the OpenAPI script, route tests) opens a connection.
-  `inspectQueues` reads those same queues for `GET /api/admin/operations` (counts and the latest failed jobs,
-  allowlisted to id, time, attempts, error and Run id). Its dedicated connection waits out an outage, so the
-  admin service cuts the read off at a deadline and answers `Unavailable`.
+- **The job queues** (`src/queue/`): `queues.ts` builds each BullMQ `Queue` on `redis.dedicatedConnection()` on
+  first use, so nothing that only builds the app (the OpenAPI script, route tests) opens a connection. One file
+  per producer (`directReply`, `run`, `ownKeyValidation`, `clarifyingQuestionTimeout`) validates its payload and
+  publishes through `publish.ts`; `workerPing.ts` wakes a sleeping worker. A new producer is a new file there, and
+  a queue Operations should show joins `PRODUCED_QUEUES` (`producedQueues.ts`). The admin Operations feature reads
+  those queues itself (`admin/operations/operations.repository.ts`: counts and the latest failed jobs, allowlisted
+  to id, time, attempts, error and Run id), so the queue folder never shapes an admin response. Its dedicated
+  connection waits out an outage, so the admin service cuts the read off at a deadline and answers `Unavailable`.
 
 The connection is lazy with no offline queue, so a command sent before it is ready is rejected.
 `server.ts` therefore calls `redis.connect()` at startup without awaiting it (a failure logs

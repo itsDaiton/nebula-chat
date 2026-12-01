@@ -40,7 +40,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 ## Directory Layout
 
 `src/` is `app.ts` (the `buildApp()` factory), `plugins.ts` (plugin registration order), `server.ts` (entry: `listen` plus signal handling), `env.ts`
-(the only `process.env` reader; its helpers sit in `env/`: `blankAsUnset`, `allOrNone`, one schema per optional group and the shared test and `generate:openapi` placeholders), singletons (`db.ts`, `redis.ts`, `queue.ts`, `auth.ts`, `logger.ts`) and:
+(the only `process.env` reader; its helpers sit in `env/`: `blankAsUnset`, `allOrNone`, one schema per optional group and the shared test and `generate:openapi` placeholders), singletons (`db.ts`, `redis.ts`, `auth.ts`, `logger.ts`), `queue/` (one BullMQ producer per file, and the worker ping) and:
 
 - `modules/<name>/` — one 6-layer module each (below): `chat`, `stream`, `session`, `message`,
   `models`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation, controller and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 6-layer module,

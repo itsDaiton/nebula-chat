@@ -37,10 +37,10 @@ vi.mock('@server/modules/run/run.repository', () => ({
   runRepository: { findWaiting: vi.fn(async () => []), countCompletedSteps: vi.fn(async () => 0) },
 }));
 
-vi.mock('@server/queue', () => ({
+vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
   promoteClarifyingQuestionTimeout: vi.fn(async () => undefined),
-  closeQueue: vi.fn(async () => undefined),
 }));
+vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 vi.mock('@server/redis', () => ({
   requestRunCancel: vi.fn(async () => undefined),
@@ -53,7 +53,7 @@ import { auth } from '@server/auth';
 import { adminModerationRepository } from '@server/modules/admin/moderation/moderation.repository';
 import { auditRepository } from '@server/modules/audit/audit.repository';
 import { runRepository } from '@server/modules/run/run.repository';
-import { promoteClarifyingQuestionTimeout } from '@server/queue';
+import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 
 const repo = vi.mocked(adminModerationRepository);
 const audit = vi.mocked(auditRepository);

@@ -1,5 +1,5 @@
 import fp from 'fastify-plugin';
-import { closeQueue } from '@server/queue';
+import { closeQueue } from '@server/queue/queues';
 import { redis, closeRedis } from '@server/redis';
 
 export default fp(async (app) => {

@@ -60,23 +60,27 @@ vi.mock('@server/redis', async () => {
   };
 });
 
-// @server/queue is the boundary to BullMQ: enqueued jobs are kept in memory.
+// The queue producers are the boundary to BullMQ: enqueued jobs are kept in memory.
 const { enqueued, enqueuedRuns } = vi.hoisted(() => ({
   enqueued: [] as DirectReplyJob[],
   enqueuedRuns: [] as RunJob[],
 }));
-vi.mock('@server/queue', () => ({
+vi.mock('@server/queue/directReply', () => ({
   enqueueDirectReply: vi.fn(async (job: DirectReplyJob) => {
     enqueued.push(job);
   }),
+}));
+vi.mock('@server/queue/run', () => ({
   enqueueRun: vi.fn(async (job: RunJob) => {
     enqueuedRuns.push(job);
   }),
-  removeClarifyingQuestionTimeout: vi.fn(async () => undefined),
-  closeQueue: vi.fn(async () => undefined),
 }));
+vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
+  removeClarifyingQuestionTimeout: vi.fn(async () => undefined),
+}));
+vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
-import { removeClarifyingQuestionTimeout } from '@server/queue';
+import { removeClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { auth } from '@server/auth';
 import { messageRepository } from '@server/modules/message/message.repository';
 import { modelCallRepository } from '@server/modules/modelCall/modelCall.repository';
@@ -292,7 +296,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
   });
 
   it('answers 500 when the job cannot be enqueued', async () => {
-    const { enqueueDirectReply } = await import('@server/queue.js');
+    const { enqueueDirectReply } = await import('@server/queue/directReply.js');
     vi.mocked(enqueueDirectReply).mockRejectedValueOnce(new Error('redis down'));
 
     const res = await send(validBody);

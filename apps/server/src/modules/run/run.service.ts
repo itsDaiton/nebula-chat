@@ -3,7 +3,7 @@ import { NotFoundError } from '@nebula-chat/errors';
 import { auditService } from '@server/modules/audit/audit.service';
 import { runRepository } from '@server/modules/run/run.repository';
 import type { RunReader, RunWithSteps } from '@server/modules/run/run.types';
-import { promoteClarifyingQuestionTimeout } from '@server/queue';
+import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { findLastStream, requestRunCancel } from '@server/redis';
 
 type RunLogger = EventLogger<'warn'>;
