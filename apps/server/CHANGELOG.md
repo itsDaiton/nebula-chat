@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.6...nebula-chat-server-v5.0.7) (2026-12-01)
+
+
+### Bug Fixes
+
+* **server,openapi:** NEB-1008 split the authGate plugin ([#1057](https://github.com/itsDaiton/nebula-chat/issues/1057)) ([5115479](https://github.com/itsDaiton/nebula-chat/commit/51154790ccf782bdfbb66cc3beb3d2990d45538f))
+
 ## [5.0.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.5...nebula-chat-server-v5.0.6) (2026-12-01)
 
 
