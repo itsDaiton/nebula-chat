@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { OWN_KEY_PROVIDERS } from '../statuses';
 import catalogJson from './catalog.json';
 
 // Aligned with the worker's provider factory (`createLLM`).
-export const modelProviderSchema = z.enum(['openai', 'anthropic']);
+export const modelProviderSchema = z.enum(OWN_KEY_PROVIDERS);
 
 export type ModelProvider = z.infer<typeof modelProviderSchema>;
 

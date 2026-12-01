@@ -9,6 +9,7 @@ import {
   ownKeyValidationJobSchema,
   RUN_QUEUE,
   runJobSchema,
+  runJobOptions,
 } from '@nebula-chat/contracts';
 import type { DirectReplyJob, OwnKeyValidationJob, RunJob } from '@nebula-chat/contracts';
 import { injectTraceContext, logEvent, SpanKind, withSpan } from '@nebula-chat/otel';
@@ -121,10 +122,12 @@ export const enqueueDirectReply = async (
 
 /** Puts a Run on the queue (payload checked against the contract), then pings the worker. */
 export const enqueueRun = async (job: RunJob, logger: EventLogger<'warn'>): Promise<void> => {
-  await publish(RUN_QUEUE, 'run', runJobSchema.parse(job), {
-    attempts: env.RUN_JOB_ATTEMPTS,
-    backoff: { type: 'exponential', delay: env.RUN_JOB_BACKOFF_MS },
-  });
+  await publish(
+    RUN_QUEUE,
+    'run',
+    runJobSchema.parse(job),
+    runJobOptions({ attempts: env.RUN_JOB_ATTEMPTS, backoffMs: env.RUN_JOB_BACKOFF_MS }),
+  );
   void pingWorker(logger);
 };
 

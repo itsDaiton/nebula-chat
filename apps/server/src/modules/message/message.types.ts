@@ -1,4 +1,5 @@
 import type z from 'zod';
+import type { MessageRole } from '@nebula-chat/contracts';
 import type { messages } from '@nebula-chat/db';
 import type {
   getMessagesSchema,
@@ -7,7 +8,7 @@ import type {
 
 export type CreateMessageDTO = {
   sessionId: string;
-  role: 'user' | 'assistant';
+  role: MessageRole;
   content: string;
   tokenCount?: number | null;
 };

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { USER_ROLES } from '@nebula-chat/contracts';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 import { pageSchema } from '@server/utils/pagination';
 import { booleanQuery } from '@server/utils/query/boolean';
@@ -25,7 +26,7 @@ export const listUsersQuerySchema = z.object({
     'Only Users in one of these statuses, as a repeated key; without it every User but Guests is listed',
   ),
   role: z
-    .enum(['admin', 'user'])
+    .enum(USER_ROLES)
     .optional()
     .describe('Only Users with this raw role, whatever their status'),
   banned: booleanQuery()
@@ -53,7 +54,7 @@ const userSummaryShape = {
     .enum(USER_STATUSES)
     .describe('The first that applies: guest, banned, admin, unverified, registered'),
   role: z
-    .enum(['admin', 'user'])
+    .enum(USER_ROLES)
     .describe('The raw role; `status` hides it for a banned or Pending-deletion Admin'),
   twoFactorEnabled: z.boolean(),
   messagesSent: z.number().int().describe('Messages the User sent, across their Sessions'),

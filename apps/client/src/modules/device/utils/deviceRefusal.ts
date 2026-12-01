@@ -1,9 +1,10 @@
+import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
 import type { DeviceRefusal, DeviceReviewer } from '@/modules/device/types/types';
 
 const SERVER_REFUSALS: Partial<Record<string, DeviceRefusal>> = {
-  ADMIN_REQUIRED: 'adminRequired',
-  TWO_FACTOR_REQUIRED: 'twoFactorRequired',
+  [AUTH_ERROR_CODES.adminRequired]: 'adminRequired',
+  [AUTH_ERROR_CODES.twoFactorRequired]: 'twoFactorRequired',
 };
 
 /** Why this auth session cannot approve, as the client reads it; the server holds the same line. */

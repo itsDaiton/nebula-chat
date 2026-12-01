@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RUN_END_STATUSES } from '@nebula-chat/contracts';
 import { repeatedQuery } from '@server/utils/query/repeated';
 import { MAX_RANGE_DAYS, RANGES, dayQuery, rangeQuery } from '@server/utils/utcDays';
 
@@ -99,8 +100,6 @@ export const usageDetailSchema = z
   })
   .meta({ id: 'UsageDetail' });
 
-export const RUN_OUTCOMES = ['completed', 'partial', 'failed', 'cancelled'] as const;
-
 const valuesSchema = z
   .array(z.number())
   .max(MAX_RANGE_DAYS)
@@ -116,7 +115,7 @@ export const usageRunSeriesSchema = z
     outcomes: z
       .array(
         z.object({
-          outcome: z.enum(RUN_OUTCOMES),
+          outcome: z.enum(RUN_END_STATUSES),
           total: z.number(),
           values: valuesSchema.describe('Runs started that day and ended with this outcome'),
         }),

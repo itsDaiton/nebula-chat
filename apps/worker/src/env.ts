@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DEFAULT_RUN_JOB_ATTEMPTS, DEFAULT_RUN_JOB_BACKOFF_MS } from '@nebula-chat/contracts';
 import { telemetryEnvShape } from '@nebula-chat/otel';
 import { REPLY_STREAM_RECORD_TTL_SECONDS } from '@nebula-chat/redis';
 
@@ -43,14 +44,13 @@ const envSchema = z
     // Bounds a whole fetch or search.
     WEB_FETCH_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     WEB_FETCH_MAX_CHARS: z.coerce.number().int().positive().default(12_000),
-    // The Purge's thresholds (ADR-0028): how long a Pending deletion lasts, how long a Guest may idle.
-    PENDING_DELETION_DAYS: z.coerce.number().int().positive().default(30),
+    // How long a Guest may idle before the Purge (ADR-0028); a Pending deletion lasts the contracts' `PENDING_DELETION_DAYS`.
     GUEST_INACTIVE_DAYS: z.coerce.number().int().positive().default(30),
     // How long a Run waits for the answer to its Clarifying question before carrying on without it.
     CLARIFYING_QUESTION_TIMEOUT_MS: z.coerce.number().int().positive().default(180_000),
     // Tries of a Run job the worker enqueues itself (the resume after a timeout), as the server's.
-    RUN_JOB_ATTEMPTS: z.coerce.number().int().positive().default(3),
-    RUN_JOB_BACKOFF_MS: z.coerce.number().int().nonnegative().default(5_000),
+    RUN_JOB_ATTEMPTS: z.coerce.number().int().positive().default(DEFAULT_RUN_JOB_ATTEMPTS),
+    RUN_JOB_BACKOFF_MS: z.coerce.number().int().nonnegative().default(DEFAULT_RUN_JOB_BACKOFF_MS),
     RUN_TIMEOUT_MS: z.coerce
       .number()
       .int()

@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import type { RunStatus } from '@nebula-chat/contracts';
 import { modelCalls, runs, sessions, steps, users } from '@nebula-chat/db';
-import type { RunStatus } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { RunFilters } from '@server/modules/admin/runs/runs.types';
 import { operatorSpend } from '@server/modules/modelCall/modelCall.spend';

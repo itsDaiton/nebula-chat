@@ -1,4 +1,4 @@
-import { OwnKeyProvider } from '@/libs/api/generated/model/ownKeyProvider';
+import { OWN_KEY_PROVIDERS } from '@nebula-chat/contracts';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { OwnKeySetting } from '@/modules/settings/components/OwnKeySetting';
 import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
@@ -7,8 +7,6 @@ import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 
 const { intro, unverified, off, loading, loadFailed } = resources.settings.ownKeys;
-
-const PROVIDERS = [OwnKeyProvider.openai, OwnKeyProvider.anthropic];
 
 /** The API keys section: one row per provider, for a verified Registered user. */
 export const OwnKeysSetting = () => {
@@ -26,7 +24,7 @@ export const OwnKeysSetting = () => {
       )}
       {verified && isPending && (
         <output aria-label={loading} className="flex flex-col gap-2">
-          {PROVIDERS.map((provider) => (
+          {OWN_KEY_PROVIDERS.map((provider) => (
             <Skeleton key={provider} className="h-[4.25rem] rounded-xl" />
           ))}
         </output>
@@ -43,7 +41,7 @@ export const OwnKeysSetting = () => {
       )}
       {verified && data?.enabled && (
         <SettingsGroup>
-          {PROVIDERS.map((provider) => (
+          {OWN_KEY_PROVIDERS.map((provider) => (
             <OwnKeySetting
               key={provider}
               provider={provider}

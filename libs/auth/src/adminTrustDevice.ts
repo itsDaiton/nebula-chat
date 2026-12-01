@@ -1,5 +1,6 @@
 import type { BetterAuthPlugin } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
+import { ADMIN_ROLE } from '@nebula-chat/contracts';
 
 // better-auth's cookie names from its two-factor plugin, which it does not export.
 const TWO_FACTOR_COOKIE_NAME = 'two_factor';
@@ -23,7 +24,7 @@ export type TrustDeviceGuardContext = {
   };
 };
 
-const isAdmin = (user: ChallengedUser) => (user as { role?: unknown } | null)?.role === 'admin';
+const isAdmin = (user: ChallengedUser) => (user as { role?: unknown } | null)?.role === ADMIN_ROLE;
 
 /**
  * Admins cannot trust devices (ADR-0027 §2), so a sign-in challenge's verify drops `trustDevice` for them. The User

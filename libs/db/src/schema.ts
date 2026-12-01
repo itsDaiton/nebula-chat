@@ -13,6 +13,16 @@ import {
   unique,
 } from 'drizzle-orm/pg-core';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+import {
+  DEFAULT_USER_ROLE,
+  MESSAGE_ROLES,
+  OWN_KEY_PROVIDERS,
+  OWN_KEY_STATUSES,
+  RUN_STATUSES,
+  STEP_PHASES,
+  STEP_STATUSES,
+} from '@nebula-chat/contracts';
+import { oneOf } from './oneOf';
 
 // better-auth owns this table's shape (modelName `users`), so field names match its core user model exactly.
 // `isAnonymous` comes from the anonymous plugin, `role`/`banned*` from the admin plugin, `twoFactorEnabled` from the
@@ -27,7 +37,7 @@ export const users = pgTable(
     image: text('image'),
     profileImageKey: text('profile_image_key'),
     isAnonymous: boolean('is_anonymous').default(false),
-    role: text('role').notNull().default('user'),
+    role: text('role').notNull().default(DEFAULT_USER_ROLE),
     banned: boolean('banned').notNull().default(false),
     banReason: text('ban_reason'),
     // Admins only: never sent to the banned User, unlike `banReason`.
@@ -144,7 +154,7 @@ export const sessions = pgTable(
     updatedAt: timestamp('updated_at').defaultNow().notNull(),
   },
   (t) => [
-    check('sessions_reply_mode_check', sql`${t.replyMode} in ('direct', 'run')`),
+    check('sessions_reply_mode_check', oneOf(t.replyMode, REPLY_MODES)),
     index('session_user_idx').on(t.userId),
     // Serves the owner's default list: newest first, archived Sessions left out.
     index('session_user_active_idx')
@@ -160,7 +170,7 @@ export const messages = pgTable(
     sessionId: uuid('session_id')
       .references(() => sessions.id, { onDelete: 'cascade' })
       .notNull(),
-    role: text('role', { enum: ['user', 'assistant'] }).notNull(),
+    role: text('role', { enum: MESSAGE_ROLES }).notNull(),
     content: text('content').notNull(),
     tokenCount: integer('token_count'),
     cached: boolean('cached').default(false).notNull(),
@@ -172,25 +182,13 @@ export const messages = pgTable(
     index('msg_session_idx').on(t.sessionId),
     // Serves the admin Overview's per-day activity counts.
     index('msg_created_at_idx').on(t.createdAt),
-    check('messages_role_check', sql`${t.role} in ('user', 'assistant')`),
+    check('messages_role_check', oneOf(t.role, MESSAGE_ROLES)),
   ],
 );
 
 export const MODEL_CALL_OUTCOMES = ['completed', 'failed', 'cancelled'] as const;
 
 export type ModelCallOutcome = (typeof MODEL_CALL_OUTCOMES)[number];
-
-export const RUN_STATUSES = [
-  'queued',
-  'running',
-  'waiting',
-  'completed',
-  'partial',
-  'failed',
-  'cancelled',
-] as const;
-
-export type RunStatus = (typeof RUN_STATUSES)[number];
 
 // One Run per user Message that opted into it (ADR-0015); deleted with its Session.
 export const runs = pgTable(
@@ -219,20 +217,9 @@ export const runs = pgTable(
   (t) => [
     index('runs_session_idx').on(t.sessionId),
     index('runs_user_idx').on(t.userId),
-    check(
-      'runs_status_check',
-      sql`${t.status} in ('queued', 'running', 'waiting', 'completed', 'partial', 'failed', 'cancelled')`,
-    ),
+    check('runs_status_check', oneOf(t.status, RUN_STATUSES)),
   ],
 );
-
-export const STEP_PHASES = ['intake', 'orchestrator', 'delegate', 'tool', 'output'] as const;
-
-export type StepPhase = (typeof STEP_PHASES)[number];
-
-export const STEP_STATUSES = ['running', 'completed', 'failed'] as const;
-
-export type StepStatus = (typeof STEP_STATUSES)[number];
 
 // One unit of work in a Run, with its full input and output kept for inspection.
 export const steps = pgTable(
@@ -262,11 +249,8 @@ export const steps = pgTable(
   },
   (t) => [
     index('steps_run_idx').on(t.runId),
-    check(
-      'steps_phase_check',
-      sql`${t.phase} in ('intake', 'orchestrator', 'delegate', 'tool', 'output')`,
-    ),
-    check('steps_status_check', sql`${t.status} in ('running', 'completed', 'failed')`),
+    check('steps_phase_check', oneOf(t.phase, STEP_PHASES)),
+    check('steps_status_check', oneOf(t.status, STEP_STATUSES)),
   ],
 );
 
@@ -314,18 +298,9 @@ export const modelCalls = pgTable(
     index('model_calls_user_created_idx').on(t.userId, t.createdAt),
     index('model_calls_session_idx').on(t.sessionId),
     index('model_calls_message_idx').on(t.messageId),
-    check('model_calls_outcome_check', sql`${t.outcome} in ('completed', 'failed', 'cancelled')`),
+    check('model_calls_outcome_check', oneOf(t.outcome, MODEL_CALL_OUTCOMES)),
   ],
 );
-
-export const OWN_KEY_PROVIDERS = ['openai', 'anthropic'] as const;
-
-export type OwnKeyProvider = (typeof OWN_KEY_PROVIDERS)[number];
-
-// `pending` until a validation job passes it; only a `valid` key is ever used for a Model call.
-export const OWN_KEY_STATUSES = ['pending', 'valid', 'invalid'] as const;
-
-export type OwnKeyStatus = (typeof OWN_KEY_STATUSES)[number];
 
 // A User's Own key (ADR-0037): ciphertext only the worker can decrypt, one per User and provider.
 export const ownKeys = pgTable(
@@ -348,8 +323,8 @@ export const ownKeys = pgTable(
     unique('own_keys_user_provider_unique').on(t.userId, t.provider),
     // Serves the re-wrap job's walk over keys not at the current version.
     index('own_keys_key_version_idx').on(t.keyVersion),
-    check('own_keys_provider_check', sql`${t.provider} in ('openai', 'anthropic')`),
-    check('own_keys_status_check', sql`${t.status} in ('pending', 'valid', 'invalid')`),
+    check('own_keys_provider_check', oneOf(t.provider, OWN_KEY_PROVIDERS)),
+    check('own_keys_status_check', oneOf(t.status, OWN_KEY_STATUSES)),
   ],
 );
 
@@ -389,10 +364,7 @@ export const auditEntries = pgTable(
     index('audit_entries_created_idx').on(t.createdAt),
     index('audit_entries_actor_idx').on(t.actorUserId),
     index('audit_entries_target_idx').on(t.targetType, t.targetId),
-    check('audit_entries_actor_type_check', sql`${t.actorType} in ('admin', 'operator', 'system')`),
-    check(
-      'audit_entries_action_check',
-      sql`${t.action} in ('admin.granted', 'user.role_changed', 'user.banned', 'user.unbanned', 'user.restored', 'session.read', 'run.read', 'users.purged', 'log_level.changed')`,
-    ),
+    check('audit_entries_actor_type_check', oneOf(t.actorType, AUDIT_ACTOR_TYPES)),
+    check('audit_entries_action_check', oneOf(t.action, AUDIT_ACTIONS)),
   ],
 );

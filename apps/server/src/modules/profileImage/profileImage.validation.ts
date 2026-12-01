@@ -1,10 +1,5 @@
 import { z } from 'zod';
-
-/** The image types an upload may be, by what the bytes decode as rather than the declared type. */
-export const PROFILE_IMAGE_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
-
-/** The largest upload accepted, before processing. */
-export const MAX_PROFILE_IMAGE_BYTES = 5 * 1024 * 1024;
+import { PROFILE_IMAGE_CONTENT_TYPES } from '@nebula-chat/contracts';
 
 // The parser hands the handler a Buffer; the spec shows a binary body.
 const imageBytesSchema = z

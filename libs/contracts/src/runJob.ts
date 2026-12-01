@@ -24,3 +24,19 @@ export const runJobSchema = z.object({
 });
 
 export type RunJob = z.infer<typeof runJobSchema>;
+
+/** Tries BullMQ gives a Run job, and the base of its exponential backoff; a retry resumes the Run from its checkpoint. */
+export const DEFAULT_RUN_JOB_ATTEMPTS = 3;
+export const DEFAULT_RUN_JOB_BACKOFF_MS = 5_000;
+
+/** The job options every enqueue of a Run uses, whichever process adds the job. */
+export const runJobOptions = ({
+  attempts,
+  backoffMs,
+}: {
+  attempts: number;
+  backoffMs: number;
+}) => ({
+  attempts,
+  backoff: { type: 'exponential' as const, delay: backoffMs },
+});

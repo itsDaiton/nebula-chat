@@ -1,6 +1,6 @@
+import type { OwnKeyProvider } from '@nebula-chat/contracts';
 import { NotFoundError } from '@nebula-chat/errors';
 import type { EventLogger } from '@nebula-chat/otel';
-import type { OwnKeyProvider } from '@nebula-chat/db';
 import { encryptOwnKey } from '@server/modules/ownKey/ownKey.crypto';
 import { ownKeyRepository } from '@server/modules/ownKey/ownKey.repository';
 import type { OwnKeyRow } from '@server/modules/ownKey/ownKey.repository';

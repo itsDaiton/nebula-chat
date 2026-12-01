@@ -1,3 +1,4 @@
+import { SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
 import { useCallback, useRef } from 'react';
 import { useSessionRename } from '@/modules/sessions/hooks/useSessionRename';
 import { useSessionTitleEditStore } from '@/modules/sessions/stores/useSessionTitleEditStore';
@@ -7,7 +8,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/
 import type { SessionTitleProps } from '@/modules/sessions/types/types';
 
 const TITLE_CLASS = 'min-w-0 truncate text-[13px] font-normal text-foreground-secondary';
-const MAX_TITLE_LENGTH = 200;
 
 export const SessionTitle = ({ sessionId, title }: SessionTitleProps) => {
   const { editingSessionId, startEditing, stopEditing } = useSessionTitleEditStore();
@@ -58,7 +58,7 @@ export const SessionTitle = ({ sessionId, title }: SessionTitleProps) => {
       ref={focusAndSelect}
       aria-label={resources.sessions.rename.label}
       defaultValue={title}
-      maxLength={MAX_TITLE_LENGTH}
+      maxLength={SESSION_TITLE_MAX_LENGTH}
       className={`${TITLE_CLASS} w-64 max-w-full rounded-md bg-accent px-1.5 py-1 outline-none`}
       onBlur={(event) => finish(event.currentTarget.value)}
       onKeyDown={(event) => {
