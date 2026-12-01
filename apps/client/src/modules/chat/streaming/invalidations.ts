@@ -15,6 +15,12 @@ import {
 export const invalidateSessionList = (queryClient: QueryClient) =>
   void queryClient.invalidateQueries({ queryKey: getListSessionsInfiniteQueryKey() });
 
+// A Session's own change shows in its header and in the list, so both refetch.
+export const invalidateSession = (queryClient: QueryClient, sessionId: string) => {
+  invalidateSessionList(queryClient);
+  void queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(sessionId) });
+};
+
 // The server counts a message against the allowance once it persists it, so the counter refetches then.
 export const invalidateMessageAllowance = (queryClient: QueryClient) =>
   void queryClient.invalidateQueries({ queryKey: getGetMessageAllowanceQueryKey() });
@@ -64,9 +70,8 @@ export const invalidateRunThrottled = (queryClient: QueryClient, runId: string) 
 
 export const invalidateCompletedStream = (queryClient: QueryClient, sessionId: string) => {
   invalidateSpendAllowance(queryClient);
-  invalidateSessionList(queryClient);
+  invalidateSession(queryClient, sessionId);
   void queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey() });
-  void queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(sessionId) });
   // A Run cached before it ended (one waiting on a Clarifying question) has moved on; ended Runs never change.
   void queryClient.invalidateQueries({
     predicate: ({ queryKey, state }) =>

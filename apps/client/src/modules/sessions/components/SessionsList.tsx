@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useInfiniteScroll } from '@/modules/sessions/hooks/useInfiniteScroll';
 import { useSessionArchiving } from '@/modules/sessions/hooks/useSessionArchiving';
-import { useSessions } from '@/modules/sessions/hooks/useSessions';
+import { useSessionList } from '@/modules/sessions/hooks/useSessionList';
 import { NavigationRow } from '@/modules/sessions/components/NavigationRow';
 import { SessionListItem } from '@/modules/sessions/components/SessionListItem';
 import { SessionSkeletons } from '@/modules/sessions/components/SessionSkeletons';
@@ -13,7 +13,7 @@ import { useSearchStore } from '@/shared/stores/useSearchStore';
 
 /** The left panel's body: navigation rows, then the Sessions with their ages and the archive action. */
 export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
-  const { sessions, isLoading, isLoadingMore, error, hasMore, loadMore } = useSessions();
+  const { sessions, isLoading, isLoadingMore, error, hasMore, loadMore } = useSessionList();
   const openSearch = useSearchStore((state) => state.openSearch);
   const navigate = useNavigate();
   const now = useNow();

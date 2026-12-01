@@ -2,7 +2,7 @@ import { MessageSquareIcon } from 'lucide-react';
 import type { SessionSearchResult } from '@/libs/api/generated/model/sessionSearchResult';
 import { useSearchSessions } from '@/libs/api/generated/sessions/sessions';
 import { HighlightedText } from '@/modules/commandPalette/components/HighlightedText';
-import { useSessions } from '@/modules/sessions/hooks/useSessions';
+import { useSessionList } from '@/modules/sessions/hooks/useSessionList';
 import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
 import type { PaletteSessionsGroupProps } from '@/modules/commandPalette/types/types';
 import { resources } from '@/resources';
@@ -18,7 +18,7 @@ const RECENT_COUNT = 5;
 /** Recent Sessions while nothing is typed; otherwise the API's search results for the debounced text. */
 export const PaletteSessionsGroup = ({ onSelect }: PaletteSessionsGroupProps) => {
   const { query, debouncedQuery } = useCommandPaletteStore();
-  const { sessions: recent } = useSessions();
+  const { sessions: recent } = useSessionList();
   const now = useNow();
   const text = debouncedQuery.trim();
   const { data: found = [] } = useSearchSessions(

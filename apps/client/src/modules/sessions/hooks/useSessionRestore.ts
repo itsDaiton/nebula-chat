@@ -1,25 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import {
-  getGetSessionQueryKey,
-  getListSessionsInfiniteQueryKey,
-  useRestoreSession,
-} from '@/libs/api/generated/sessions/sessions';
-import { resources } from '@/resources';
+import { useRestoreSession } from '@/libs/api/generated/sessions/sessions';
+import { invalidateSession } from '@/modules/chat/streaming/invalidations';
 
-/** Restores an archived Session; the left panel's list and the Session itself refetch. */
+/** Restores an archived Session; the left panel's lists and the Session itself refetch. The caller says "restored". */
 export const useSessionRestore = () => {
   const queryClient = useQueryClient();
 
   return useRestoreSession({
     mutation: {
-      onSuccess: (_session, { sessionId }) => {
-        toast(resources.settings.archived.restored());
-        void queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(sessionId) });
-      },
-      // The prefix covers the active and the archived lists.
-      onSettled: () =>
-        queryClient.invalidateQueries({ queryKey: getListSessionsInfiniteQueryKey() }),
+      onSettled: (_session, _error, { sessionId }) => invalidateSession(queryClient, sessionId),
     },
   });
 };

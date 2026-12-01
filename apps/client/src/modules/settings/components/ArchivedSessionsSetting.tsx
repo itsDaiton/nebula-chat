@@ -1,8 +1,9 @@
 import { ArchiveRestoreIcon, EyeIcon } from 'lucide-react';
 import { useNavigate } from '@tanstack/react-router';
+import { toast } from 'sonner';
 import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
-import { useArchivedSessions } from '@/modules/settings/hooks/useArchivedSessions';
+import { useSessionList } from '@/modules/sessions/hooks/useSessionList';
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { useSessionRestore } from '@/modules/sessions/hooks/useSessionRestore';
 import { resources } from '@/resources';
@@ -15,7 +16,9 @@ const { archived } = resources.settings;
 
 /** The archived Sessions: Open reads one in the chat, Restore puts it back in the left panel. */
 export const ArchivedSessionsSetting = () => {
-  const { sessions, isLoading, error, hasMore, isLoadingMore, loadMore } = useArchivedSessions();
+  const { sessions, isLoading, error, hasMore, isLoadingMore, loadMore } = useSessionList({
+    archived: true,
+  });
   const { mutate: restore, isPending, variables } = useSessionRestore();
   const closeSettings = useSettingsDialogStore((state) => state.closeSettings);
   const navigate = useNavigate();
@@ -69,7 +72,12 @@ export const ArchivedSessionsSetting = () => {
                   aria-label={`${archived.restore} ${session.title}`}
                   disabled={isPending && variables?.sessionId !== session.id}
                   loading={isPending && variables?.sessionId === session.id}
-                  onClick={() => restore({ sessionId: session.id })}
+                  onClick={() =>
+                    restore(
+                      { sessionId: session.id },
+                      { onSuccess: () => toast(archived.restored()) },
+                    )
+                  }
                 >
                   <ArchiveRestoreIcon />
                   {isPending && variables?.sessionId === session.id
