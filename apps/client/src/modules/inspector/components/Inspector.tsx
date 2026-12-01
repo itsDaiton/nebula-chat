@@ -1,6 +1,5 @@
 import { XIcon } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
-import { useGetSession } from '@/libs/api/generated/sessions/sessions';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { RunSessionHeader } from '@/modules/inspector/components/RunSessionHeader';
 import { RunTab } from '@/modules/inspector/components/RunTab';
@@ -9,6 +8,7 @@ import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore'
 import type { InspectorProps } from '@/modules/inspector/types/types';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
+import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 
 const { views } = resources.inspector;
 
@@ -17,7 +17,7 @@ export const Inspector = ({ onClose }: InspectorProps) => {
   const { id } = useParams({ strict: false });
   const selectedRunId = useInspectorStore((state) => state.selectedRunId);
   const { isRunMode } = useRunMode();
-  const { data: session } = useGetSession(id ?? '', { query: { enabled: Boolean(id) } });
+  const { data: session } = useSessionDetail(id);
   // A Session on screen decides by its own mode; a new chat follows the toggle.
   const isRun = id ? session?.replyMode === 'run' : isRunMode;
 

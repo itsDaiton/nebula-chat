@@ -1,24 +1,20 @@
-import { useGetSession } from '@/libs/api/generated/sessions/sessions';
-import { useListMessages } from '@/libs/api/generated/messages/messages';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
+import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/utils/replyState';
 import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
+import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
 
 // Loads the routed session into the chat. Its messages come from the message
 // list narrowed to it, oldest first.
 export const useChatSession = (sessionId: string | undefined) => {
   const hasSession = Boolean(sessionId);
 
-  const detail = useGetSession(sessionId ?? '', {
-    query: { enabled: hasSession },
-  });
-  const messages = useListMessages(
-    { sessionId },
-    { query: { enabled: hasSession, select: mapSessionMessages } },
-  );
+  const detail = useSessionDetail(sessionId);
+  const messages = useSessionMessages(sessionId, mapSessionMessages);
 
   // A refetch in flight means the cached messages are stale (a stream just ended).
   const isSettled = detail.isSuccess && messages.isSuccess && !messages.isFetching;
@@ -50,7 +46,7 @@ export const useChatSession = (sessionId: string | undefined) => {
       );
       useInspectorStore.getState().restoreRun(newestRun?.runId ?? null);
       // Only on opening a Session, so a later pick or refetch never resets the composer.
-      const lastModel = history.findLast((message) => message.model)?.model;
+      const lastModel = findLastModel(history);
       if (lastModel) {
         useModelStore.setState({ selectedModel: lastModel });
       }

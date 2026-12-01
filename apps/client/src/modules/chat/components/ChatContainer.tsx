@@ -12,7 +12,7 @@ import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useHandleSendMessage } from '@/modules/chat/hooks/useHandleSendMessage';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
-import { useChatSession } from '@/modules/sessions/hooks/useChatSession';
+import { useChatSession } from '@/modules/chat/hooks/useChatSession';
 import { ChatScroller } from '@/shared/components/ui/chat-scroller';
 import { scrollToBottom } from '@/shared/utils/scrollUtils';
 import { resources } from '@/resources';
