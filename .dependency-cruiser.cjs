@@ -66,6 +66,17 @@ module.exports = {
       },
     },
     {
+      name: 'worker-runners-independent',
+      comment:
+        'The Direct reply and the Run share the reply files in replies/; neither imports the other (only the store port types cross).',
+      severity: 'error',
+      from: { path: '^apps/worker/src/(directReplies|runs)/', pathNot: '/tests/' },
+      to: {
+        path: '^apps/worker/src/(directReplies|runs)/',
+        pathNot: ['^apps/worker/src/$1/', 'directReplyStore\\.ts$'],
+      },
+    },
+    {
       name: 'server-repository-module-private',
       comment:
         'A module’s repository is read only inside that module; another module goes through its service.',

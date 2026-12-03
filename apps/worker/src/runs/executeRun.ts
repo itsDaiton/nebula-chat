@@ -1,12 +1,14 @@
 import { Command } from '@langchain/langgraph';
 import type { BaseCheckpointSaver } from '@langchain/langgraph';
 import type { ReplyStreamEvent, RunEndStatus, RunJob } from '@nebula-chat/contracts';
-import { NotFoundError, isAppError, toErrorEnvelope } from '@nebula-chat/errors';
-import type { AppError } from '@nebula-chat/errors';
+import { NotFoundError, isAppError } from '@nebula-chat/errors';
+import type { AppError, ErrorEnvelope } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes } from '@nebula-chat/otel';
-import { endStream, watchForCancel } from '@worker/directReplies/runDirectReply';
 import type { ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
+import { cancelReply, describeFailure, durationOf, failReply } from '@worker/replies/replyOutcome';
+import type { ReplyEnd } from '@worker/replies/replyOutcome';
+import { endStream, watchForCancel } from '@worker/replies/replyStream';
 import type { KeyResolverFactory } from '@worker/llm/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { ClarifyingAnswer, ClarifyingQuestion } from '@worker/runs/askUserTool';
@@ -77,11 +79,49 @@ export const executeRun = async (
     appended = appended.then(() => stream.append(job.streamId, event));
   };
 
-  const outcomeAttributes = (status: RunEndStatus): LogAttributes => ({
-    'nebula.run.id': job.runId,
-    'nebula.outcome': status,
-    'nebula.duration_ms': Date.now() - startMs,
-  });
+  const runEnd: ReplyEnd = {
+    stream,
+    logger,
+    streamId: job.streamId,
+    label: 'Run',
+    event: 'chat.run.completed',
+    attributes: () => ({
+      'nebula.run.id': job.runId,
+      'nebula.duration_ms': durationOf(startMs).ms,
+    }),
+  };
+
+  // A failed Run is recorded and told to its stream; before the Run was found there is nothing to record.
+  const settleFailed = async (envelope: ErrorEnvelope): Promise<void> => {
+    if (!runFound) return;
+    await runs.finishRun(job.runId, { status: 'failed', tokensUsed: tally.tokens });
+    await checkpointer.deleteThread(job.runId);
+    await stream.append(job.streamId, {
+      type: 'run-finished',
+      runId: job.runId,
+      status: 'failed',
+      error: envelope,
+    });
+  };
+  // Keeps the finished Steps and what the answer had streamed.
+  const keepPartialAnswer = async (): Promise<void> => {
+    if (answer.trim()) {
+      await runs.createAssistantMessage({
+        id: job.streamId,
+        sessionId: job.sessionId,
+        runId: job.runId,
+        content: answer,
+        tokenCount: tally.tokens,
+      });
+    }
+    await runs.finishRun(job.runId, { status: 'cancelled', tokensUsed: tally.tokens });
+    await checkpointer.deleteThread(job.runId);
+    await stream.append(job.streamId, {
+      type: 'run-finished',
+      runId: job.runId,
+      status: 'cancelled',
+    });
+  };
 
   try {
     runFound = (await runs.findRun(job.runId, job.userId)) !== null;
@@ -162,7 +202,7 @@ export const executeRun = async (
       .flatMap((t) => t.interrupts)
       .map((i) => i.value as ClarifyingQuestion)[0];
     if (question) {
-      await pauseForAnswer(job, question, tally.tokens, deps, outcomeAttributes);
+      await pauseForAnswer(job, question, tally.tokens, deps, runEnd.attributes());
       return;
     }
 
@@ -199,65 +239,38 @@ export const executeRun = async (
       componentLogger(logger, 'chat'),
       'info',
       'chat.run.completed',
-      outcomeAttributes(status),
-      `Run ${status} · ${tokensUsed} tokens · ${((Date.now() - startMs) / 1000).toFixed(1)} s`,
+      { ...runEnd.attributes(), 'nebula.outcome': status },
+      `Run ${status} · ${tokensUsed} tokens · ${durationOf(startMs).text}`,
     );
   } catch (error) {
     stopWatching();
     clearTimeout(timer);
     // Idempotent: a model error was already cleaned in its Step; this covers failures outside one.
     scrubError(error, keys);
+    await appended.catch(() => undefined);
     if (abort.signal.aborted && abort.signal.reason !== timedOut) {
-      await appended.catch(() => undefined);
-      await endCancelled(job, answer, tally.tokens, deps, outcomeAttributes);
+      await cancelReply(runEnd, keepPartialAnswer, settleFailed, ` · ${tally.tokens} tokens`);
       return;
     }
     const reported = findAppError(error) ?? error;
-    const envelope = toErrorEnvelope(reported);
-    const callerCaused = isAppError(reported) && reported.status < 500;
+    const { envelope, callerCaused } = describeFailure(reported);
     // A failure before the final attempt leaves the Run and its checkpoints for the retry; a caller error or timeout would only repeat.
     if (!finalAttempt && !callerCaused && abort.signal.reason !== timedOut) {
       logEvent(
         componentLogger(logger, 'chat'),
         'warn',
         'chat.run.retrying',
-        { ...outcomeAttributes('failed'), 'error.type': envelope.error, err: error },
+        {
+          ...runEnd.attributes(),
+          'nebula.outcome': 'failed',
+          'error.type': envelope.error,
+          err: error,
+        },
         `Run failed · ${envelope.error}; the job will resume it from its checkpoint`,
       );
-      await appended.catch(() => undefined);
       throw error;
     }
-    logEvent(
-      componentLogger(logger, 'chat'),
-      callerCaused ? 'warn' : 'error',
-      'chat.run.completed',
-      { ...outcomeAttributes('failed'), 'error.type': envelope.error, err: error },
-      `Run failed · ${envelope.error}`,
-    );
-    await appended.catch(() => undefined);
-    try {
-      await stream.append(job.streamId, { type: 'error', ...envelope });
-      if (runFound) {
-        await runs.finishRun(job.runId, { status: 'failed', tokensUsed: tally.tokens });
-        await checkpointer.deleteThread(job.runId);
-        await stream.append(job.streamId, {
-          type: 'run-finished',
-          runId: job.runId,
-          status: 'failed',
-          error: envelope,
-        });
-      }
-      await endStream(job.streamId, { type: 'end' }, stream);
-    } catch (err) {
-      // The Run's own failure is already logged; this is the record or stream it could not be told on.
-      logEvent(
-        componentLogger(logger, 'chat'),
-        'warn',
-        'chat.stream.end.failed',
-        { err },
-        'Could not end the Run after it failed',
-      );
-    }
+    await failReply(runEnd, reported, settleFailed);
   }
 };
 
@@ -267,7 +280,7 @@ const pauseForAnswer = async (
   { questionMessageId, question }: ClarifyingQuestion,
   tokensUsed: number,
   { runs, stream, logger, scheduleQuestionTimeout }: RunDeps,
-  outcomeAttributes: (status: RunEndStatus) => LogAttributes,
+  attributes: LogAttributes,
 ): Promise<void> => {
   // Scheduled either way: the job id is deterministic, and a job that finds the Run settled does nothing.
   await runs.markWaiting(job.runId, tokensUsed);
@@ -283,54 +296,7 @@ const pauseForAnswer = async (
     componentLogger(logger, 'chat'),
     'info',
     'chat.run.waiting',
-    {
-      'nebula.run.id': job.runId,
-      'nebula.duration_ms': outcomeAttributes('completed')['nebula.duration_ms'],
-    },
+    attributes,
     `Run waiting for an answer · ${tokensUsed} tokens`,
   );
-};
-
-/** Keeps the finished Steps and what the answer had streamed, then ends the Run and its stream `cancelled`. */
-const endCancelled = async (
-  job: RunJob,
-  answer: string,
-  tokensUsed: number,
-  { runs, stream, logger, checkpointer }: RunDeps,
-  outcomeAttributes: (status: RunEndStatus) => LogAttributes,
-): Promise<void> => {
-  try {
-    if (answer.trim()) {
-      await runs.createAssistantMessage({
-        id: job.streamId,
-        sessionId: job.sessionId,
-        runId: job.runId,
-        content: answer,
-        tokenCount: tokensUsed,
-      });
-    }
-    await runs.finishRun(job.runId, { status: 'cancelled', tokensUsed });
-    await checkpointer.deleteThread(job.runId);
-    await stream.append(job.streamId, {
-      type: 'run-finished',
-      runId: job.runId,
-      status: 'cancelled',
-    });
-    await endStream(job.streamId, { type: 'end', reason: 'cancelled' }, stream);
-    logEvent(
-      componentLogger(logger, 'chat'),
-      'info',
-      'chat.run.completed',
-      outcomeAttributes('cancelled'),
-      `Run cancelled by its User · ${tokensUsed} tokens`,
-    );
-  } catch (err) {
-    logEvent(
-      componentLogger(logger, 'chat'),
-      'error',
-      'chat.run.completed',
-      { ...outcomeAttributes('failed'), err },
-      'Cancelled Run failed to finish',
-    );
-  }
 };
