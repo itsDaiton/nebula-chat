@@ -43,7 +43,11 @@ const messageMeta = (userId: string) => {
 
 export const messageRepository: {
   findById: (params: GetMessageParams, userId: string) => Promise<MessageWithMetaRow | null>;
-  findAll: (userId: string, sessionId?: string) => Promise<MessageWithMetaRow[]>;
+  findAll: (
+    userId: string,
+    order: 'asc' | 'desc',
+    sessionId?: string,
+  ) => Promise<MessageWithMetaRow[]>;
   createTx: (tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) => Promise<MessageRow>;
   countUserMessagesByOwner: (userId: string) => Promise<number>;
 } = {
@@ -59,8 +63,8 @@ export const messageRepository: {
       .where(and(eq(messages.id, messageId), eq(sessions.userId, userId)));
     return row ?? null;
   },
-  // Narrowing to one session stays inside the owner join; one session is oldest first.
-  async findAll(userId: string, sessionId?: string) {
+  // Narrowing to one session stays inside the owner join.
+  async findAll(userId: string, order: 'asc' | 'desc', sessionId?: string) {
     const { runCost, columns } = messageMeta(userId);
     return db
       .select(columns)
@@ -74,7 +78,7 @@ export const messageRepository: {
           sessionId === undefined ? undefined : eq(messages.sessionId, sessionId),
         ),
       )
-      .orderBy(sessionId === undefined ? desc(messages.createdAt) : asc(messages.createdAt));
+      .orderBy(order === 'asc' ? asc(messages.createdAt) : desc(messages.createdAt));
   },
   async createTx(tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) {
     const { sessionId, content, role, tokenCount, runId } = data;

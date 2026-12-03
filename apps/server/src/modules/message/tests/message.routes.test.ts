@@ -234,7 +234,7 @@ describe('GET /api/messages', () => {
 
     await app.inject({ method: 'GET', url: '/api/messages' });
 
-    expect(repo.findAll).toHaveBeenCalledWith(REGISTERED_USER_ID, undefined);
+    expect(repo.findAll).toHaveBeenCalledWith(REGISTERED_USER_ID, 'desc');
   });
 
   it('narrows the caller’s messages to one session', async () => {
@@ -248,7 +248,7 @@ describe('GET /api/messages', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toHaveLength(1);
     // Owner-scoped: the filter is applied inside the auth session's user's messages.
-    expect(repo.findAll).toHaveBeenCalledWith(REGISTERED_USER_ID, SESSION_ID);
+    expect(repo.findAll).toHaveBeenCalledWith(REGISTERED_USER_ID, 'asc', SESSION_ID);
   });
 
   it('answers 404 for a Session the caller does not own or that is missing', async () => {

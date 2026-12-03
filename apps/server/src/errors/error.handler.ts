@@ -65,6 +65,19 @@ const toAppError = (err: Error): AppError => {
   return new AppError(frameworkCode, ERROR_MESSAGE[frameworkCode], { cause: err });
 };
 
+const requestFailureFields = (
+  err: unknown,
+  req: FastifyRequest,
+  errorType: ErrorCode,
+  status: number,
+) => ({
+  err,
+  'error.type': errorType,
+  'http.request.method': req.method,
+  'url.path': requestPath(req),
+  'http.response.status_code': status,
+});
+
 /**
  * The one `error` line a failed request writes, `http.request.failed`. Exported
  * for a hijacked reply, which never reaches `errorHandler` but fails the same way.
@@ -80,13 +93,7 @@ export const logRequestFailed = (
     componentLogger(reply.log, 'http'),
     'error',
     'http.request.failed',
-    {
-      err,
-      'error.type': errorType,
-      'http.request.method': req.method,
-      'url.path': requestPath(req),
-      'http.response.status_code': status,
-    },
+    requestFailureFields(err, req, errorType, status),
     `${req.method} ${requestPath(req)} failed · ${errorType}`,
   );
 };
@@ -108,13 +115,7 @@ export const errorHandler = (err: Error, req: FastifyRequest, reply: FastifyRepl
       componentLogger(reply.log, 'http'),
       'warn',
       'http.request.rejected',
-      {
-        err,
-        'error.type': appError.code,
-        'http.request.method': req.method,
-        'url.path': requestPath(req),
-        'http.response.status_code': status,
-      },
+      requestFailureFields(err, req, appError.code, status),
       `${req.method} ${requestPath(req)} rejected · ${appError.code}`,
     );
   }

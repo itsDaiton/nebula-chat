@@ -19,7 +19,7 @@ const sqlOf = async (run: () => Promise<unknown>) => {
 
 describe('messageRepository', () => {
   it('qualifies the Run cost, so it cannot clash with the direct call cost', async () => {
-    const query = await sqlOf(() => messageRepository.findAll(USER_ID, SESSION_ID));
+    const query = await sqlOf(() => messageRepository.findAll(USER_ID, 'asc', SESSION_ID));
 
     expect(query).toContain('coalesce("direct_call"."cost_usd", "run_cost"."cost_usd")');
     expect(query).not.toContain('"direct_call"."cost_usd", "cost_usd")');

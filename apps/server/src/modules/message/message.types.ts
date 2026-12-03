@@ -1,8 +1,8 @@
-import type z from 'zod';
+import type { z } from 'zod';
 import type { MessageRole } from '@nebula-chat/contracts';
 import type { messages } from '@nebula-chat/db';
 import type {
-  getMessagesSchema,
+  messageIdParamsSchema,
   listMessagesQuerySchema,
 } from '@server/modules/message/message.validation';
 
@@ -13,7 +13,7 @@ export type CreateMessageDTO = {
   tokenCount?: number | null;
 };
 
-export type GetMessageParams = z.infer<typeof getMessagesSchema>;
+export type GetMessageParams = z.infer<typeof messageIdParamsSchema>;
 
 export type ListMessagesQuery = z.infer<typeof listMessagesQuerySchema>;
 

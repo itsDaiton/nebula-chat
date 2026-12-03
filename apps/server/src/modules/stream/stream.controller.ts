@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { setSseHeaders } from '@server/config/headers.config';
+import { setSseHeaders } from '@server/utils/sse';
 import type {
   ReplyStreamHeaders,
   ReplyStreamQuery,
