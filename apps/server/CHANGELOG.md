@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.8...nebula-chat-server-v5.0.9) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 keep each module repository private ([#1066](https://github.com/itsDaiton/nebula-chat/issues/1066)) ([504379d](https://github.com/itsDaiton/nebula-chat/commit/504379dbd1848aaed8804fb0389ea4160d5d5550))
+
 ## [5.0.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.7...nebula-chat-server-v5.0.8) (2026-12-03)
 
 
