@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.21](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.20...nebula-chat-v9.0.21) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-dependencies group across 1 directory with 35 updates ([#1077](https://github.com/itsDaiton/nebula-chat/issues/1077)) ([5ccb866](https://github.com/itsDaiton/nebula-chat/commit/5ccb8668dc702eeae2643d2a65c84898d10ddaae))
+
 ## [9.0.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.19...nebula-chat-v9.0.20) (2026-12-03)
 
 
