@@ -1,6 +1,6 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
-import { modelController } from '@server/modules/models/models.controller';
-import { modelCatalogResponseSchema } from '@server/modules/models/models.validation';
+import { modelController } from '@server/modules/model/model.controller';
+import { modelCatalogResponseSchema } from '@server/modules/model/model.validation';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const modelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {

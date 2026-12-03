@@ -1,13 +1,11 @@
 import { sql } from 'drizzle-orm';
-import { db } from '@server/db';
+import type { SQL } from 'drizzle-orm';
 import type { DayCount, OverviewCounts } from '@server/modules/admin/overview/overview.types';
 import { operatorSpend, rawCallColumns } from '@server/modules/modelCall/modelCall.spend';
+import { rowsOf } from '@server/utils/query/rows';
 import { inDays } from '@server/utils/utcDays';
 
-const countsByDay = async (query: ReturnType<typeof sql>): Promise<DayCount[]> => {
-  const { rows } = await db.execute<DayCount>(query);
-  return rows;
-};
+const countsByDay = (query: SQL): Promise<DayCount[]> => rowsOf<DayCount>(query);
 
 export const adminOverviewRepository = {
   async overviewCounts(from: string, to: string): Promise<OverviewCounts> {

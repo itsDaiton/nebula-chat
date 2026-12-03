@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { AUDIT_ACTIONS, AUDIT_ACTOR_TYPES } from '@nebula-chat/db';
 import type { AuditAction } from '@nebula-chat/db';
-import { LOG_COMPONENTS, LOG_LEVEL_SERVICES, LOG_LEVELS } from '@nebula-chat/otel';
+import { LOG_LEVELS } from '@nebula-chat/otel';
+import {
+  logLevelServiceSchema,
+  logTargetSchema,
+} from '@server/modules/logLevel/logLevel.validation';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 import { pageSchema } from '@server/utils/pagination';
 import { cursorQuery, limitQuery } from '@server/utils/query/limit';
@@ -30,47 +34,50 @@ const roleChange = { role: z.object({ from: z.string(), to: z.string() }) };
 
 // Ids and changed fields only, never Message content: the one place a key is allowed on an entry.
 const detailShapes = {
-  adminGranted: roleChange,
-  roleChanged: roleChange,
-  banned: {
+  'admin.granted': roleChange,
+  'user.role_changed': roleChange,
+  'user.banned': {
     reason: z.string().nullable(),
     note: z.string().nullable(),
     expiresAt: z.string().nullable(),
   },
-  unbanned: { reason: z.string().nullable() },
-  restored: { pendingDeletionAt: z.string() },
-  sessionRead: { userId: z.string() },
-  runRead: { userId: z.string(), sessionId: z.string() },
-  purged: { pendingUsers: z.int(), guests: z.int(), failed: z.int() },
-  logLevelChanged: {
-    service: z.enum(Object.keys(LOG_LEVEL_SERVICES) as [keyof typeof LOG_LEVEL_SERVICES]),
-    target: z.enum(['root', ...LOG_COMPONENTS]),
+  'user.unbanned': { reason: z.string().nullable() },
+  'user.restored': { pendingDeletionAt: z.string() },
+  'session.read': { userId: z.string() },
+  'run.read': { userId: z.string(), sessionId: z.string() },
+  'users.purged': { pendingUsers: z.int(), guests: z.int(), failed: z.int() },
+  'log_level.changed': {
+    service: logLevelServiceSchema,
+    target: logTargetSchema,
     level: z.enum(LOG_LEVELS),
     ttlSeconds: z.int(),
   },
-} satisfies Record<string, z.ZodRawShape>;
+} satisfies Record<AuditAction, z.ZodRawShape>;
+
+type DetailShapes = typeof detailShapes;
+
+/** What a write carries: an action and exactly the detail keys that action allows. */
+export type AuditEntryDetail = {
+  [A in AuditAction]: {
+    action: A;
+    detail: z.input<z.ZodObject<DetailShapes[A], z.core.$strict>>;
+  };
+}[AuditAction];
+
+const actionShapes = Object.entries(detailShapes) as [AuditAction, z.ZodRawShape][];
+
+const unionOf = <V extends z.ZodObject>(
+  variant: (action: AuditAction, shape: z.ZodRawShape) => V,
+) =>
+  z.discriminatedUnion(
+    'action',
+    actionShapes.map(([action, shape]) => variant(action, shape)) as [V, ...V[]],
+  );
 
 // Strict, so a key the action does not allow fails the write.
-export const auditEntryDetailSchema = z.discriminatedUnion('action', [
-  z.object({
-    action: z.literal('admin.granted'),
-    detail: z.strictObject(detailShapes.adminGranted),
-  }),
-  z.object({
-    action: z.literal('user.role_changed'),
-    detail: z.strictObject(detailShapes.roleChanged),
-  }),
-  z.object({ action: z.literal('user.banned'), detail: z.strictObject(detailShapes.banned) }),
-  z.object({ action: z.literal('user.unbanned'), detail: z.strictObject(detailShapes.unbanned) }),
-  z.object({ action: z.literal('user.restored'), detail: z.strictObject(detailShapes.restored) }),
-  z.object({ action: z.literal('session.read'), detail: z.strictObject(detailShapes.sessionRead) }),
-  z.object({ action: z.literal('run.read'), detail: z.strictObject(detailShapes.runRead) }),
-  z.object({ action: z.literal('users.purged'), detail: z.strictObject(detailShapes.purged) }),
-  z.object({
-    action: z.literal('log_level.changed'),
-    detail: z.strictObject(detailShapes.logLevelChanged),
-  }),
-]);
+export const auditEntryDetailSchema = unionOf((action, shape) =>
+  z.object({ action: z.literal(action), detail: z.strictObject(shape) }),
+) as unknown as z.ZodType<AuditEntryDetail>;
 
 const auditEntryBaseShape = {
   id: z.uuid(),
@@ -92,7 +99,7 @@ const auditEntryBaseShape = {
   createdAt: isoDateTimeSchema,
 };
 
-const readVariant = <A extends AuditAction, S extends z.ZodRawShape>(action: A, shape: S) =>
+const readVariant = (action: AuditAction, shape: z.ZodRawShape) =>
   z.object({
     ...auditEntryBaseShape,
     action: z.literal(action),
@@ -100,19 +107,7 @@ const readVariant = <A extends AuditAction, S extends z.ZodRawShape>(action: A, 
   });
 
 // A row carrying a key its action does not allow is stripped of it on the way out.
-const auditEntrySchema = z
-  .discriminatedUnion('action', [
-    readVariant('admin.granted', detailShapes.adminGranted),
-    readVariant('user.role_changed', detailShapes.roleChanged),
-    readVariant('user.banned', detailShapes.banned),
-    readVariant('user.unbanned', detailShapes.unbanned),
-    readVariant('user.restored', detailShapes.restored),
-    readVariant('session.read', detailShapes.sessionRead),
-    readVariant('run.read', detailShapes.runRead),
-    readVariant('users.purged', detailShapes.purged),
-    readVariant('log_level.changed', detailShapes.logLevelChanged),
-  ])
-  .meta({ id: 'AuditEntry' });
+const auditEntrySchema = unionOf(readVariant).meta({ id: 'AuditEntry' });
 
 export const auditPageSchema = pageSchema('AuditPage', 'entries', auditEntrySchema, {
   itemsDescription: 'In the requested `order`',

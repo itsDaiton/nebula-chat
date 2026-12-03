@@ -12,9 +12,9 @@ export type OwnKeyParams = z.infer<typeof ownKeyParamsSchema>;
 export type OwnKeyBody = z.infer<typeof ownKeyBodySchema>;
 
 /** What a User may read of a stored key: never the key or its ciphertext. */
-export type OwnKeyDTO = z.infer<typeof ownKeySchema>;
+export type OwnKeyDTO = z.input<typeof ownKeySchema>;
 
-export type OwnKeyListDTO = z.infer<typeof ownKeyListSchema>;
+export type OwnKeyListDTO = z.input<typeof ownKeyListSchema>;
 
 /** A stored key as the repository reads it: the ciphertext is never selected. */
 export type OwnKeyRow = {

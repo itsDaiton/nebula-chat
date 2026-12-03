@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { captureLogger, captureSpans } from '@nebula-chat/otel/testing';
+import { captureLogger, captureSpans, eventLines } from '@nebula-chat/otel/testing';
 
 const bull = vi.hoisted(() => ({
   constructed: [] as { name: string; options: unknown }[],
@@ -61,7 +61,7 @@ describe('the Clarifying question timeout job', () => {
     const remove = vi.fn(async () => undefined);
     bull.getJob.mockResolvedValueOnce({ remove });
 
-    await removeClarifyingQuestionTimeout(RUN_ID);
+    await removeClarifyingQuestionTimeout(RUN_ID, captureLogger().logger);
 
     expect(bull.getJob).toHaveBeenCalledWith(JOB_ID);
     expect(remove).toHaveBeenCalledOnce();
@@ -69,10 +69,14 @@ describe('the Clarifying question timeout job', () => {
 
   it('tolerates a job that is already active or gone when removing it', async () => {
     bull.getJob.mockResolvedValueOnce({ remove: vi.fn().mockRejectedValue(new Error('locked')) });
-    await expect(removeClarifyingQuestionTimeout(RUN_ID)).resolves.toBeUndefined();
+    await expect(
+      removeClarifyingQuestionTimeout(RUN_ID, captureLogger().logger),
+    ).resolves.toBeUndefined();
 
     bull.getJob.mockResolvedValueOnce(undefined);
-    await expect(removeClarifyingQuestionTimeout(RUN_ID)).resolves.toBeUndefined();
+    await expect(
+      removeClarifyingQuestionTimeout(RUN_ID, captureLogger().logger),
+    ).resolves.toBeUndefined();
   });
 
   it('is promoted to fire now on a cancel, and the sleeping worker is pinged', async () => {
@@ -93,5 +97,25 @@ describe('the Clarifying question timeout job', () => {
     await expect(
       promoteClarifyingQuestionTimeout(RUN_ID, captureLogger().logger),
     ).resolves.toBeUndefined();
+  });
+
+  it('logs a failure that is not the wait having ended, and still resolves', async () => {
+    bull.getJob.mockResolvedValueOnce({
+      remove: vi.fn().mockRejectedValue(new Error('redis down')),
+    });
+    const { logger, lines } = captureLogger();
+
+    await expect(removeClarifyingQuestionTimeout(RUN_ID, logger)).resolves.toBeUndefined();
+
+    expect(eventLines(lines, 'job.queue.failed')).toHaveLength(1);
+  });
+
+  it('stays quiet when the wait had simply ended', async () => {
+    bull.getJob.mockResolvedValueOnce({ remove: vi.fn().mockRejectedValue(new Error('locked')) });
+    const { logger, lines } = captureLogger();
+
+    await removeClarifyingQuestionTimeout(RUN_ID, logger);
+
+    expect(eventLines(lines, 'job.queue.failed')).toHaveLength(0);
   });
 });

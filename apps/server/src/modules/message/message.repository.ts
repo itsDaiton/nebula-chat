@@ -3,10 +3,11 @@ import { alias } from 'drizzle-orm/pg-core';
 import { messages, modelCalls, sessions } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
+import { whenDefined } from '@server/utils/query/whenDefined';
 import { messageCost } from '@server/modules/modelCall/modelCall.spend';
 import type {
   CreateMessageDTO,
-  GetMessageParams,
+  MessageIdParams,
   MessageRow,
   MessageWithMetaRow,
 } from '@server/modules/message/message.types';
@@ -42,7 +43,7 @@ const messageMeta = (userId: string) => {
 };
 
 export const messageRepository: {
-  findById: (params: GetMessageParams, userId: string) => Promise<MessageWithMetaRow | null>;
+  findById: (params: MessageIdParams, userId: string) => Promise<MessageWithMetaRow | null>;
   findAll: (
     userId: string,
     order: 'asc' | 'desc',
@@ -52,7 +53,7 @@ export const messageRepository: {
   countUserMessagesByOwner: (userId: string) => Promise<number>;
 } = {
   // Reads are owner-scoped through the message's session (ADR-0010 §2): another user's message reads as absent.
-  async findById({ messageId }: GetMessageParams, userId: string) {
+  async findById({ messageId }: MessageIdParams, userId: string) {
     const { runCost, columns } = messageMeta(userId);
     const [row] = await db
       .select(columns)
@@ -75,7 +76,7 @@ export const messageRepository: {
       .where(
         and(
           eq(sessions.userId, userId),
-          sessionId === undefined ? undefined : eq(messages.sessionId, sessionId),
+          whenDefined(sessionId, (id) => eq(messages.sessionId, id)),
         ),
       )
       .orderBy(order === 'asc' ? asc(messages.createdAt) : desc(messages.createdAt));

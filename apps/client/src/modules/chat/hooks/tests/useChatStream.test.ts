@@ -904,7 +904,7 @@ describe('useChatStream — a Run', () => {
 
     await sendRun(result);
 
-    expect(received).toMatchObject({ content: 'what is 2+2?', mode: 'run' });
+    expect(received).toMatchObject({ content: 'what is 2+2?' });
     expect(history().at(-1)?.runId).toBe(RUN_ID);
     expect(useInspectorStore.getState()).toMatchObject({ selectedRunId: RUN_ID });
   });
@@ -1374,7 +1374,7 @@ describe('useChatStream — send, then subscribe', () => {
       });
     });
 
-    expect(received).toEqual({ content: 'newest', mode: 'direct', model: 'gpt-4o' });
+    expect(received).toEqual({ content: 'newest', model: 'gpt-4o' });
   });
 
   it('subscribes to the stream the send answered with', async () => {

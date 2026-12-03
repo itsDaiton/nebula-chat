@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { AuditActorType } from '@nebula-chat/db';
 import type {
-  auditEntryDetailSchema,
+  AuditEntryDetail,
   listAuditQuerySchema,
 } from '@server/modules/audit/audit.validation';
 
@@ -17,4 +17,4 @@ export type AuditEntryInput = {
   actorUserId?: string | null;
   targetType: string;
   targetId: string;
-} & z.input<typeof auditEntryDetailSchema>;
+} & AuditEntryDetail;

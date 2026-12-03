@@ -20,7 +20,7 @@ export type SentMessage = z.infer<typeof sentMessageSchema>;
 export type MessageAllowance = z.infer<typeof messageAllowanceSchema>;
 
 /** What is left of the caller's Spend allowance; `capped: false` for a Metered user. */
-export type SpendAllowance = z.infer<typeof spendAllowanceSchema>;
+export type SpendAllowance = z.input<typeof spendAllowanceSchema>;
 
 /** Who is sending: a Guest (`isAnonymous`) may not start a Run. */
 export type ChatUser = { id: string; isAnonymous?: boolean | null | undefined };

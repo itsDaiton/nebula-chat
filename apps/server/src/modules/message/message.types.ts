@@ -13,7 +13,7 @@ export type CreateMessageDTO = {
   tokenCount?: number | null;
 };
 
-export type GetMessageParams = z.infer<typeof messageIdParamsSchema>;
+export type MessageIdParams = z.infer<typeof messageIdParamsSchema>;
 
 export type ListMessagesQuery = z.infer<typeof listMessagesQuerySchema>;
 

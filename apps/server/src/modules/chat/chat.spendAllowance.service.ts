@@ -24,7 +24,7 @@ export const spendAllowanceService = {
       limit,
       used,
       remaining: roundUsd(Math.max(0, limit - used)),
-      resetsAt: resetsAt.toISOString(),
+      resetsAt,
     };
   },
 };

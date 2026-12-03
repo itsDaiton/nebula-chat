@@ -4,17 +4,11 @@
  * Nebula Chat API
  * REST API for Nebula Chat
  */
-import type { SendMessageBodyMode } from './sendMessageBodyMode';
 import type { SendMessageBodyModel } from './sendMessageBodyModel';
 
 export type SendMessageBody = {
   /** @minLength 1 */
   content: string;
-  /**
-   * Deprecated and ignored: the Session's Reply mode decides whether the reply is a Direct reply or a Run. Removed in a later release.
-   * @deprecated
-   */
-  mode?: SendMessageBodyMode;
   /** Binds the Session to this Model before replying; omitted keeps the Session's Model */
   model?: SendMessageBodyModel;
 };

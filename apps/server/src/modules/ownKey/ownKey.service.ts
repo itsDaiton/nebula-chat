@@ -11,8 +11,16 @@ const toDTO = ({ provider, lastFour, status, updatedAt }: OwnKeyRow): OwnKeyDTO 
   provider,
   lastFour,
   status,
-  updatedAt: updatedAt.toISOString(),
+  updatedAt,
 });
+
+/** What a save gets while Own key storage is switched off. */
+export const ownKeyStorageOffError = () => new NotFoundError('Own key storage');
+
+const requireConfig = () => {
+  if (!ownKeyConfig) throw ownKeyStorageOffError();
+  return ownKeyConfig;
+};
 
 export const ownKeyService = {
   async list(userId: string): Promise<OwnKeyListDTO> {
@@ -27,10 +35,10 @@ export const ownKeyService = {
     key: string,
     logger: RequestLogger,
   ): Promise<OwnKeyDTO> {
-    if (!ownKeyConfig) throw new NotFoundError('Own key storage');
+    const config = requireConfig();
     const row = await ownKeyRepository.save(userId, provider, {
-      ciphertext: encryptOwnKey(key, ownKeyConfig.publicKey),
-      keyVersion: ownKeyConfig.version,
+      ciphertext: encryptOwnKey(key, config.publicKey),
+      keyVersion: config.version,
       lastFour: key.slice(-4),
     });
     await enqueueOwnKeyValidation({ ownKeyId: row.id }, logger);

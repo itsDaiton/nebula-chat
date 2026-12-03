@@ -42,8 +42,15 @@ This rule says where a file goes once a module grows.
 - **A reply's providers come from `replyProvidersOf`** (`ownKey.selection.ts`), for the allowance hook and the send alike.
 - **A service that only forwards stays,** because the controller calls the service, never the repository. It
   forwards the whole validated query and repeats no default the schema or the repository already holds.
-- **Names:** a params schema is `<entity>IdParamsSchema` (`messageIdParamsSchema`), and a list's sort order is a parameter,
-  never inferred from whether a filter was passed.
+- **Names.** A helper file is `<module>.<job>.ts` (`ownKey.crypto.ts`, `profileImage.processing.ts`), and a hook file is
+  `<module>.hook.ts`; nothing else carries a suffix. A schema is `<verb><Entity>Schema` for a body, `list<Entities>QuerySchema` for a
+  list's query and `<entity>IdParamsSchema` for its params, each with a `z.infer` type in `<module>.types.ts` (`ListSessionsQuery`,
+  `SessionIdParams`). A controller handler is the bare verb (`get`, `list`, `create`), with the noun only where one controller serves
+  several (`listUsers`, `getUser`); a list is `list`, never `getAll`, and every handler ends `reply.status(n).send(...)`.
+  A list's sort order is a parameter, never inferred from whether a filter was passed.
+- **A feature that can be switched off** (Own key storage, Profile image uploads) is turned away by an `onRequest` hook
+  (`<feature>EnabledHook`) built on one exported `…OffError()` (a `NotFoundError`); the service's `require…` guard throws the same error.
+- **A SQL fragment or conditional filter two repositories need** comes from `utils/query` (`whenDefined`, `rowsOf`), never a local copy.
 - **A missing row is `orNotFound(row, 'Entity', id)`** (`utils/orNotFound.ts`), not an `if (!row) throw` per method.
 - **A logger a service or producer takes is `RequestLogger`** (`utils/requestLogger.ts`); no module aliases its own.
 - **A User's ban, status and Admin eligibility come from `admin/users`** (`isBannedNow` and `statusFilters` in

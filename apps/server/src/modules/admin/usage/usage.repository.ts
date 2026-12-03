@@ -1,5 +1,4 @@
 import { sql } from 'drizzle-orm';
-import { db } from '@server/db';
 import type {
   UsageAudience,
   UsageAgentRow,
@@ -13,6 +12,7 @@ import {
   operatorSpend,
   rawCallColumns,
 } from '@server/modules/modelCall/modelCall.spend';
+import { rowsOf } from '@server/utils/query/rows';
 import { inDays } from '@server/utils/utcDays';
 
 const audienceFilter = (audience: UsageAudience) => {
@@ -37,11 +37,6 @@ const callMetric = {
   spend: operatorSpend(mc),
 };
 
-const rowsOf = async (query: ReturnType<typeof sql>) => {
-  const { rows } = await db.execute<UsageRow>(query);
-  return rows;
-};
-
 const stepFilter = sql`mc.run_id is not null`;
 
 const emptyDayStats: UsageDayStats = {
@@ -59,7 +54,7 @@ const dayStatsWhere = async (
   day: string,
   audience: UsageAudience,
 ): Promise<UsageDayStats> => {
-  const { rows } = await db.execute<UsageDayStats>(sql`
+  const rows = await rowsOf<UsageDayStats>(sql`
     select count(*)::int as "calls",
       avg(mc.input_tokens + mc.cached_input_tokens)::float8 as "inputPerCall",
       avg(mc.output_tokens)::float8 as "outputPerCall",
@@ -77,7 +72,7 @@ const dayStatsWhere = async (
 export const usageRepository = {
   // A user Message counts once: under the Session's Model, or under `run` when it started a Run.
   promptsByDay(from: string, to: string, audience: UsageAudience, models?: string[]) {
-    return rowsOf(sql`
+    return rowsOf<UsageRow>(sql`
       select to_char(m.created_at, 'YYYY-MM-DD') as day,
         case when r.id is not null then 'run' else s.model end as key,
         count(*)::float8 as value
@@ -97,7 +92,7 @@ export const usageRepository = {
     audience: UsageAudience,
     models?: string[],
   ) {
-    return rowsOf(sql`
+    return rowsOf<UsageRow>(sql`
       select to_char(mc.created_at, 'YYYY-MM-DD') as day, mc.model as key, ${callMetric[metric]} as value
       from model_calls mc
       left join users u on u.id = mc.user_id
@@ -107,7 +102,7 @@ export const usageRepository = {
   },
   // Runs by the day they were created and how they ended; unfinished ones are left to the caller.
   runsByDay(from: string, to: string, audience: UsageAudience) {
-    return rowsOf(sql`
+    return rowsOf<UsageRow>(sql`
       select to_char(r.created_at, 'YYYY-MM-DD') as day, r.status as key, count(*)::float8 as value
       from runs r
       join users u on u.id = r.user_id
@@ -115,7 +110,7 @@ export const usageRepository = {
       group by 1, 2`);
   },
   async agentCallsByDay(from: string, to: string, audience: UsageAudience) {
-    const { rows } = await db.execute<UsageAgentRow>(sql`
+    const rows = await rowsOf<UsageAgentRow>(sql`
       select to_char(mc.created_at, 'YYYY-MM-DD') as day, coalesce(mc.agent, 'unknown') as key,
         coalesce(${callMetric.spend}, 0) as spend, ${callMetric.tokens} as tokens
       from model_calls mc
@@ -126,7 +121,7 @@ export const usageRepository = {
     return rows;
   },
   agentTrendByDay(agent: string, from: string, to: string, audience: UsageAudience) {
-    return rowsOf(sql`
+    return rowsOf<UsageRow>(sql`
       select to_char(mc.created_at, 'YYYY-MM-DD') as day, coalesce(mc.agent, 'unknown') as key,
         count(*)::float8 as value
       from model_calls mc
@@ -147,33 +142,33 @@ export const usageRepository = {
   },
   async totals(from: string, to: string, audience: UsageAudience): Promise<UsageTotals> {
     const [messageTotals, callTotals, runTotals, stepTotals, runCallTotals] = await Promise.all([
-      db.execute<Pick<UsageTotals, 'prompts' | 'activeUsers'>>(sql`
+      rowsOf<Pick<UsageTotals, 'prompts' | 'activeUsers'>>(sql`
         select count(*)::float8 as prompts, count(distinct s.user_id)::float8 as "activeUsers"
         from messages m
         join sessions s on s.id = m.session_id
         join users u on u.id = s.user_id
         where m.role = 'user' and ${inDays(sql.raw('m.created_at'), from, to)}
           and ${audienceFilter(audience)}`),
-      db.execute<Pick<UsageTotals, 'tokens' | 'spend' | 'calls' | 'cacheReplays'>>(sql`
+      rowsOf<Pick<UsageTotals, 'tokens' | 'spend' | 'calls' | 'cacheReplays'>>(sql`
         select coalesce(${callMetric.tokens}, 0) as tokens, coalesce(${callMetric.spend}, 0) as spend,
           count(*)::float8 as calls, (count(*) filter (where mc.cached))::float8 as "cacheReplays"
         from model_calls mc
         left join users u on u.id = mc.user_id
         where ${inDays(sql.raw('mc.created_at'), from, to)} and ${audienceFilter(audience)}`),
-      db.execute<Pick<UsageTotals, 'runs' | 'runDurationMs'>>(sql`
+      rowsOf<Pick<UsageTotals, 'runs' | 'runDurationMs'>>(sql`
         select count(*)::float8 as runs,
           (avg(extract(epoch from (r.finished_at - r.started_at)) * 1000)
             filter (where r.finished_at is not null and r.started_at is not null))::float8 as "runDurationMs"
         from runs r
         join users u on u.id = r.user_id
         where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
-      db.execute<Pick<UsageTotals, 'runSteps'>>(sql`
+      rowsOf<Pick<UsageTotals, 'runSteps'>>(sql`
         select count(*)::float8 as "runSteps"
         from steps st
         join runs r on r.id = st.run_id
         join users u on u.id = r.user_id
         where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
-      db.execute<Pick<UsageTotals, 'runCalls' | 'runTokens' | 'runSpend'>>(sql`
+      rowsOf<Pick<UsageTotals, 'runCalls' | 'runTokens' | 'runSpend'>>(sql`
         select count(*)::float8 as "runCalls", coalesce(${callMetric.tokens}, 0) as "runTokens",
           coalesce(${callMetric.spend}, 0) as "runSpend"
         from model_calls mc
@@ -182,18 +177,18 @@ export const usageRepository = {
         where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
     ]);
     return {
-      prompts: messageTotals.rows[0]?.prompts ?? 0,
-      activeUsers: messageTotals.rows[0]?.activeUsers ?? 0,
-      tokens: callTotals.rows[0]?.tokens ?? 0,
-      spend: callTotals.rows[0]?.spend ?? 0,
-      calls: callTotals.rows[0]?.calls ?? 0,
-      cacheReplays: callTotals.rows[0]?.cacheReplays ?? 0,
-      runs: runTotals.rows[0]?.runs ?? 0,
-      runDurationMs: runTotals.rows[0]?.runDurationMs ?? null,
-      runSteps: stepTotals.rows[0]?.runSteps ?? 0,
-      runCalls: runCallTotals.rows[0]?.runCalls ?? 0,
-      runTokens: runCallTotals.rows[0]?.runTokens ?? 0,
-      runSpend: runCallTotals.rows[0]?.runSpend ?? 0,
+      prompts: messageTotals[0]?.prompts ?? 0,
+      activeUsers: messageTotals[0]?.activeUsers ?? 0,
+      tokens: callTotals[0]?.tokens ?? 0,
+      spend: callTotals[0]?.spend ?? 0,
+      calls: callTotals[0]?.calls ?? 0,
+      cacheReplays: callTotals[0]?.cacheReplays ?? 0,
+      runs: runTotals[0]?.runs ?? 0,
+      runDurationMs: runTotals[0]?.runDurationMs ?? null,
+      runSteps: stepTotals[0]?.runSteps ?? 0,
+      runCalls: runCallTotals[0]?.runCalls ?? 0,
+      runTokens: runCallTotals[0]?.runTokens ?? 0,
+      runSpend: runCallTotals[0]?.runSpend ?? 0,
     };
   },
 };

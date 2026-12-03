@@ -37,5 +37,5 @@ export const spendAllowanceHook: preHandlerAsyncHookHandler<
     if ((await selectOwnKeys(user.id, providers)).exempt) return;
   }
 
-  throw new SpendAllowanceReachedError(new Date(allowance.resetsAt));
+  throw new SpendAllowanceReachedError(allowance.resetsAt);
 };

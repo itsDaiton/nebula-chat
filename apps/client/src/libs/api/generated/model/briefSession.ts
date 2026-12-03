@@ -9,5 +9,6 @@
  * The Session Agent’s output; null when it failed
  */
 export type BriefSession = {
+  /** What the conversation so far established for the latest message */
   summary: string;
 } | null;

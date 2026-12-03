@@ -53,10 +53,19 @@ export type Step =
       };
       output:
         | {
+            /**
+             * The language the message is written in, by English name
+             * @minLength 1
+             */
             language: string;
+            /**
+             * The message restated faithfully in English
+             * @minLength 1
+             */
             englishRestatement: string;
           }
         | {
+            /** What the conversation so far established for the latest message */
             summary: string;
           }
         | null;

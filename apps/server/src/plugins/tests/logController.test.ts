@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { recordedErrorType } from '@server/errors/requestErrorType';
 import { captureLogger, LEVEL } from '@nebula-chat/otel/testing';
-import { logController } from '@server/utils/logController';
+import { logController } from '@server/plugins/logController';
 
 const exchange = () => {
   const { logger, lines } = captureLogger();

@@ -34,7 +34,7 @@ describe('spendAllowanceService', () => {
       limit: BUDGET,
       used: 0.4,
       remaining: BUDGET - 0.4,
-      resetsAt: '2026-12-01T00:00:00.000Z',
+      resetsAt: new Date('2026-12-01T00:00:00.000Z'),
     });
     expect(mockedSum).toHaveBeenCalledWith(
       USER_ID,
@@ -72,7 +72,7 @@ describe('spendAllowanceService', () => {
 
     const allowance = await spendAllowanceService.get(verified, new Date('2026-12-01T00:00:00Z'));
 
-    expect(allowance).toMatchObject({ resetsAt: '2027-01-01T00:00:00.000Z' });
+    expect(allowance).toMatchObject({ resetsAt: new Date('2027-01-01T00:00:00.000Z') });
     expect(mockedSum).toHaveBeenCalledWith(
       USER_ID,
       new Date('2026-12-01T00:00:00Z'),

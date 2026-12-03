@@ -6,8 +6,8 @@ import {
   sessionResponseSchema,
   sessionSearchResultsSchema,
   createSessionSchema,
-  getSessionSchema,
-  getSessionsQuerySchema,
+  sessionIdParamsSchema,
+  listSessionsQuerySchema,
   renameSessionSchema,
   paginatedSessionsResponseSchema,
   searchSessionsQuerySchema,
@@ -60,7 +60,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       summary: 'Archive session',
       tags: ['Sessions'],
       operationId: 'archiveSession',
-      params: getSessionSchema,
+      params: sessionIdParamsSchema,
       response: {
         200: jsonResponse('Session archived', sessionResponseSchema),
         400: jsonResponse('Invalid session ID format', errorEnvelopeSchema),
@@ -78,7 +78,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       summary: 'Restore session',
       tags: ['Sessions'],
       operationId: 'restoreSession',
-      params: getSessionSchema,
+      params: sessionIdParamsSchema,
       response: {
         200: jsonResponse('Session restored', sessionResponseSchema),
         400: jsonResponse('Invalid session ID format', errorEnvelopeSchema),
@@ -97,7 +97,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       summary: 'Rename session',
       tags: ['Sessions'],
       operationId: 'renameSession',
-      params: getSessionSchema,
+      params: sessionIdParamsSchema,
       body: renameSessionSchema,
       response: {
         200: jsonResponse('Session renamed', sessionResponseSchema),
@@ -116,7 +116,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       summary: 'Get session by ID',
       tags: ['Sessions'],
       operationId: 'getSession',
-      params: getSessionSchema,
+      params: sessionIdParamsSchema,
       response: {
         200: jsonResponse('Session retrieved successfully', sessionDetailResponseSchema),
         400: jsonResponse('Invalid session ID format', errorEnvelopeSchema),
@@ -135,7 +135,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       summary: 'List sessions',
       tags: ['Sessions'],
       operationId: 'listSessions',
-      querystring: getSessionsQuerySchema,
+      querystring: listSessionsQuerySchema,
       response: {
         200: jsonResponse(
           'Paginated list of sessions owned by the caller',
@@ -145,7 +145,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
     },
     // Owner-scoped: only the auth session's user's Sessions are listed (ADR-0010 §2).
     config: { access: 'user' },
-    handler: sessionController.getAll,
+    handler: sessionController.list,
   });
   done();
 };

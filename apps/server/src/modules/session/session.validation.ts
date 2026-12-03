@@ -15,16 +15,18 @@ const replyModeSchema = z
     "The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation",
   );
 
+const sessionTitleSchema = z.string().trim().min(1).max(SESSION_TITLE_MAX_LENGTH);
+
 export const createSessionSchema = z.object({
-  title: z.string().min(1),
+  title: sessionTitleSchema,
   replyMode: replyModeSchema.default('direct'),
 });
 
 export const renameSessionSchema = z.object({
-  title: z.string().trim().min(1).max(SESSION_TITLE_MAX_LENGTH),
+  title: sessionTitleSchema,
 });
 
-export const getSessionSchema = idParams('sessionId');
+export const sessionIdParamsSchema = idParams('sessionId');
 
 export const sessionResponseSchema = z
   .object({
@@ -90,7 +92,7 @@ export const searchSessionsQuerySchema = z.object({
   archived: archivedQuerySchema,
 });
 
-export const getSessionsQuerySchema = z.object({
+export const listSessionsQuerySchema = z.object({
   limit: limitQuery('sessions'),
   cursor: cursorQuery('Pagination cursor for fetching the next page of sessions'),
   archived: archivedQuerySchema,
