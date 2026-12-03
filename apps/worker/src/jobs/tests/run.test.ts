@@ -4,6 +4,7 @@ import { MemorySaver } from '@langchain/langgraph';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getModel } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
+import { TooManyRequestsError } from '@nebula-chat/errors';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import { createKeyResolver, operatorKeyResolver } from '@worker/llm/keyResolver';
 import {
@@ -1519,6 +1520,17 @@ describe('a Run on an Own key', () => {
     expect(own.rows.get(REF)?.status).toBe('invalid');
     expect(db.runs.get(RUN_ID)?.status).toBe('failed');
     expect(finished()?.error).toMatchObject({ error: 'InvalidOwnKey' });
+  });
+
+  it('ends the Run when a delegate fails with an Own key error that reaches it unconverted', async () => {
+    const { models } = scriptedModels(INTAKE, ANSWER, {
+      delegates: { analyst: { reply: new TooManyRequestsError('Out of quota.') } },
+    });
+
+    await run(models, payload);
+
+    expect(db.runs.get(RUN_ID)?.status).toBe('failed');
+    expect(finished()?.error).toMatchObject({ error: 'TooManyRequests' });
   });
 
   it('ends the Run when an Intake Agent’s key is rejected, rather than going on without its part of the Brief', async () => {

@@ -85,7 +85,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   Run ended, `runStatus.ts` decides `completed` or `partial`, `pauseForAnswer.ts`, `resumeInput.ts`); the graph (`runGraph.ts` wiring,
   `runState.ts`, `nodes/` one file per node); the Orchestrator's `createAgent` loop (`orchestrator/`: its turns, its delegate calls);
   the delegate Agent as a tool (`delegates/`: the adapter, its own tool loop); Step persistence (`steps.ts`) and the ids that name them
-  (`stepId.ts`); `runLimits.ts`, `runModels.ts`, `runErrors.ts` (`isRunFatal`), `toolResults.ts`; the Brief, the findings the Output
+  (`stepId.ts`); `runLimits.ts`, `runModels.ts`, `runErrors.ts` (`isRunFatal`), `toolResults.ts`, `turns.ts`, `ownFailure.ts`; the Brief, the findings the Output
   Agent reads, the mapping from the graph's stream to reply stream events, the Postgres checkpointer (its own `langgraph` schema, set
   up at boot), the Agent catalog loader (`agentCatalog.ts`: schema, `AGENTS` and `DELEGATES`; `agentHash.ts`: the hash, `node:crypto`
   only so the root stamp script can load it), the `AgentDefinition` types inferred from it, and the Run and Step repositories.
