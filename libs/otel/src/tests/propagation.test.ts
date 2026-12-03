@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SpanKind } from '@opentelemetry/api';
 import { captureSpans } from '../testing';
-import { extractTraceContext, injectTraceContext, withSpan } from '../propagation';
+import { extractTraceContext, injectTraceContext, withJobSpan, withSpan } from '../propagation';
 
 const capture = captureSpans();
 afterAll(() => capture.stop());
@@ -96,5 +96,33 @@ describe('withSpan', () => {
 
     expect(result).toBe('done');
     expect(capture.spans()[0]!.attributes).toEqual({ 'a.b': 1 });
+  });
+});
+
+describe('withJobSpan', () => {
+  it('opens a consumer span named for the queue, continuing the carrier trace', async () => {
+    capture.reset();
+
+    await withJobSpan('run', { traceparent }, async () => undefined);
+
+    const [span] = capture.spans();
+    expect(span).toMatchObject({
+      name: 'run process',
+      kind: SpanKind.CONSUMER,
+      attributes: {
+        'messaging.system': 'bullmq',
+        'messaging.destination.name': 'run',
+        'messaging.operation.type': 'process',
+      },
+    });
+    expect(span!.spanContext().traceId).toBe(TRACE_ID);
+  });
+
+  it('starts its own trace for a job with no carrier', async () => {
+    capture.reset();
+
+    await withJobSpan('purge', undefined, async () => undefined);
+
+    expect(capture.spans()[0]!.spanContext().traceId).not.toBe(TRACE_ID);
   });
 });

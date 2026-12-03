@@ -1,5 +1,5 @@
 import { OWN_KEY_REWRAP_QUEUE, ownKeyRewrapJobSchema } from '@nebula-chat/contracts';
-import { bindAttributes, componentLogger, logEvent, SpanKind, withSpan } from '@nebula-chat/otel';
+import { bindAttributes, componentLogger, logEvent, withJobSpan } from '@nebula-chat/otel';
 import type { QueuedJob } from '@worker/jobs/directReply';
 import { rewrapOwnKeys } from '@worker/ownKeys/rewrapOwnKeys';
 import type { RewrapDeps } from '@worker/ownKeys/rewrapOwnKeys';
@@ -19,17 +19,8 @@ export const createOwnKeyRewrapProcessor =
       return;
     }
     const logger = bindAttributes(deps.logger, { 'nebula.job.id': job.id });
-    const failed = await withSpan(
-      `${OWN_KEY_REWRAP_QUEUE} process`,
-      {
-        kind: SpanKind.CONSUMER,
-        attributes: {
-          'messaging.system': 'bullmq',
-          'messaging.destination.name': OWN_KEY_REWRAP_QUEUE,
-          'messaging.operation.type': 'process',
-        },
-      },
-      () => rewrapOwnKeys({ ...deps, logger }),
+    const failed = await withJobSpan(OWN_KEY_REWRAP_QUEUE, undefined, () =>
+      rewrapOwnKeys({ ...deps, logger }),
     );
     if (failed > 0) throw new Error(`Re-wrap left ${failed} Own key(s) behind`);
   };

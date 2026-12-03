@@ -9,7 +9,7 @@ import {
 import { env, ownKeyConfig } from '@worker/env';
 import { INSTANCE_ID, logger, SERVICE_NAME } from '@worker/logger';
 
-initTelemetry(SERVICE_NAME, { logger, diagLevel: env.OTEL_LOG_LEVEL });
+initTelemetry(SERVICE_NAME, { logger, telemetryEnv: env });
 
 import { createServer } from 'node:http';
 import { Queue, Worker } from 'bullmq';

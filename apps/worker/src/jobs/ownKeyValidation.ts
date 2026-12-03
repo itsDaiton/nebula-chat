@@ -1,5 +1,5 @@
 import { OWN_KEY_VALIDATION_QUEUE, ownKeyValidationJobSchema } from '@nebula-chat/contracts';
-import { bindAttributes, componentLogger, logEvent, SpanKind, withSpan } from '@nebula-chat/otel';
+import { bindAttributes, componentLogger, logEvent, withJobSpan } from '@nebula-chat/otel';
 import type { QueuedJob } from '@worker/jobs/directReply';
 import { validateOwnKey } from '@worker/ownKeys/validateOwnKey';
 import type { ValidateOwnKeyDeps } from '@worker/ownKeys/validateOwnKey';
@@ -23,16 +23,7 @@ export const createOwnKeyValidationProcessor =
       'nebula.job.id': job.id,
       'nebula.own_key.id': payload.data.ownKeyId,
     });
-    await withSpan(
-      `${OWN_KEY_VALIDATION_QUEUE} process`,
-      {
-        kind: SpanKind.CONSUMER,
-        attributes: {
-          'messaging.system': 'bullmq',
-          'messaging.destination.name': OWN_KEY_VALIDATION_QUEUE,
-          'messaging.operation.type': 'process',
-        },
-      },
-      () => validateOwnKey(payload.data.ownKeyId, { ...deps, logger }),
+    await withJobSpan(OWN_KEY_VALIDATION_QUEUE, undefined, () =>
+      validateOwnKey(payload.data.ownKeyId, { ...deps, logger }),
     );
   };

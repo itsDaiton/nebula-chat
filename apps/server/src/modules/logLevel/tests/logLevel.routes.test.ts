@@ -2,9 +2,8 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listenForLogLevelChanges } from '@nebula-chat/otel';
 import { createTestApp } from '@server/test/app';
-import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
+import { captureLogger, eventLines, memoryPubSub } from '@nebula-chat/otel/testing';
 import type { LogLine } from '@nebula-chat/otel/testing';
-import { memoryPubSub } from '@server/test/memoryPubSub';
 import { guestSession, registeredSession } from '@server/test/session';
 
 // No database in a unit test; this also keeps the real pg Pool out of the process.

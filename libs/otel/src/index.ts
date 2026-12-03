@@ -1,5 +1,6 @@
 // Logger
 export { createLogger } from './logger';
+export { createServiceLogger } from './serviceLogger';
 export type { CreateLoggerOptions, Logger } from './logger';
 export type { LevelOverrides, LogLevelChange, LogLevelState } from './levelControl';
 export { changeLogLevel } from './changeLogLevel';
@@ -13,7 +14,7 @@ export {
 export type { LogLevelPubSub, LogLevelReport, LogLevelReports } from './logLevelBroadcast';
 
 // Line conventions: the attribute + event catalogue and the typed writers
-export { ATTR, LOG_COMPONENTS } from './attributes';
+export { LOG_COMPONENTS } from './attributes';
 export type {
   KnownAttributes,
   LogAttributeKey,
@@ -35,11 +36,12 @@ export { scrubSecrets } from './scrubSecrets';
 
 // Process wiring: env validation and graceful exit
 export { logLevelOverridesSchema, telemetryEnvShape } from './env';
+export type { TelemetryEnv } from './env';
 export { createShutdown } from './shutdown';
 export type { ShutdownOptions } from './shutdown';
 
 // Tracing
 export { initTelemetry, shutdownTelemetry } from './tracing';
-export { extractTraceContext, injectTraceContext, withSpan } from './propagation';
+export { extractTraceContext, injectTraceContext, withJobSpan, withSpan } from './propagation';
 export type { TraceCarrier } from './propagation';
 export { SpanKind } from '@opentelemetry/api';

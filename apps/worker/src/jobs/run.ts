@@ -1,13 +1,6 @@
 import { RUN_QUEUE, runJobSchema } from '@nebula-chat/contracts';
 import type { RunJob } from '@nebula-chat/contracts';
-import {
-  bindAttributes,
-  componentLogger,
-  extractTraceContext,
-  logEvent,
-  SpanKind,
-  withSpan,
-} from '@nebula-chat/otel';
+import { bindAttributes, componentLogger, logEvent, withJobSpan } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import type { QueuedJob } from '@worker/jobs/directReply';
 import { executeRun } from '@worker/runs/executeRun';
@@ -40,22 +33,11 @@ export const createRunProcessor =
       return;
     }
     // A consumer span continuing the server's trace; a job with no trace context starts its own.
-    await withSpan(
-      `${RUN_QUEUE} process`,
-      {
-        kind: SpanKind.CONSUMER,
-        parent: extractTraceContext(payload.data),
-        attributes: {
-          'messaging.system': 'bullmq',
-          'messaging.destination.name': RUN_QUEUE,
-          'messaging.operation.type': 'process',
-        },
-      },
-      () =>
-        executeRun(
-          payload.data,
-          { ...deps, logger: jobLogger(deps.logger, payload.data, job.id) },
-          (job.attemptsMade ?? 0) + 1 >= (job.opts?.attempts ?? 1),
-        ),
+    await withJobSpan(RUN_QUEUE, payload.data, () =>
+      executeRun(
+        payload.data,
+        { ...deps, logger: jobLogger(deps.logger, payload.data, job.id) },
+        (job.attemptsMade ?? 0) + 1 >= (job.opts?.attempts ?? 1),
+      ),
     );
   };

@@ -46,6 +46,7 @@ export const telemetryEnvShape = {
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info'),
   LOG_LEVEL_OVERRIDES: logLevelOverridesSchema,
   OTEL_EXPORTER_OTLP_ENDPOINT: otlpEndpointSchema.optional(),
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: otlpEndpointSchema.optional(),
   // Log export over OTLP is opt-in (ADR-0023): `otlp` plus an endpoint, this one or the shared one.
   OTEL_LOGS_EXPORTER: z.enum(['otlp', 'none']).optional(),
   OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: otlpEndpointSchema.optional(),
@@ -53,3 +54,6 @@ export const telemetryEnvShape = {
     .enum(['none', 'error', 'warn', 'info', 'debug', 'verbose', 'all'])
     .default('error'),
 };
+
+/** What the otel lib reads from an app's parsed env: it never touches `process.env` itself. */
+export type TelemetryEnv = z.infer<z.ZodObject<typeof telemetryEnvShape>>;

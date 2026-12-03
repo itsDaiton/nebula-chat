@@ -1,10 +1,11 @@
 import { trace } from '@opentelemetry/api';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createLogger } from '../logger';
 import { initTelemetry } from '../tracing';
 import { captureDestination } from '../testing';
 import type { LogLine } from '../testing';
-import { setEnv } from './processEnv';
+import type { TelemetryEnv } from '../env';
+import { telemetryEnv } from './telemetryEnv';
 
 // The OTLP exporter is the network boundary: constructing one is what would
 // open a connection. Faked so the tests can see whether one was built, and so
@@ -38,14 +39,6 @@ vi.mock('@opentelemetry/exporter-logs-otlp-http', () => ({
 const ENDPOINT = 'OTEL_EXPORTER_OTLP_ENDPOINT';
 const LOGS_ENDPOINT = 'OTEL_EXPORTER_OTLP_LOGS_ENDPOINT';
 const LOGS_EXPORTER = 'OTEL_LOGS_EXPORTER';
-const TRACES_ENDPOINT = 'OTEL_EXPORTER_OTLP_TRACES_ENDPOINT';
-// Each test starts with nothing configured to export; the real values come back after.
-const NO_EXPORT = {
-  [ENDPOINT]: undefined,
-  [TRACES_ENDPOINT]: undefined,
-  [LOGS_ENDPOINT]: undefined,
-  [LOGS_EXPORTER]: undefined,
-};
 
 const capture = () => {
   const { lines, destination } = captureDestination();
@@ -59,9 +52,7 @@ describe('initTelemetry with no OTLP endpoint', () => {
   const { logger, lines } = capture();
 
   beforeAll(() => {
-    const restoreExportEnv = setEnv(NO_EXPORT);
-    initTelemetry('test-service', { logger });
-    restoreExportEnv();
+    initTelemetry('test-service', { logger, telemetryEnv: telemetryEnv() });
   });
 
   afterEach(() => {
@@ -116,43 +107,42 @@ describe('initTelemetry against a stubbed SDK', () => {
     return import('../tracing');
   };
 
-  let restoreExportEnv = (): void => undefined;
-
-  beforeEach(() => {
-    restoreExportEnv = setEnv(NO_EXPORT);
-  });
-
   afterEach(() => {
     vi.doUnmock('@opentelemetry/sdk-node');
-    restoreExportEnv();
     exporterConstructed.mockClear();
     logExporterConstructed.mockClear();
     sdkShutdown.mockClear();
   });
 
   it('builds the OTLP exporter when an endpoint is set', async () => {
-    process.env[ENDPOINT] = 'http://collector.invalid:4318';
     const { initTelemetry: init } = await stubSdk(() => undefined);
 
-    init('test-service', { logger: capture().logger });
+    init('test-service', {
+      logger: capture().logger,
+      telemetryEnv: telemetryEnv({ [ENDPOINT]: 'http://collector.invalid:4318' }),
+    });
 
     expect(exporterConstructed).toHaveBeenCalledOnce();
   });
 
   it('builds no log exporter for an endpoint alone: log export is opt-in', async () => {
-    process.env[ENDPOINT] = 'http://collector.invalid:4318';
     const { initTelemetry: init } = await stubSdk(() => undefined);
 
-    init('test-service', { logger: capture().logger });
+    init('test-service', {
+      logger: capture().logger,
+      telemetryEnv: telemetryEnv({ [ENDPOINT]: 'http://collector.invalid:4318' }),
+    });
 
     expect(logExporterConstructed).not.toHaveBeenCalled();
   });
 
   it('builds no log exporter for the opt-in alone, with nowhere to send to', async () => {
-    process.env[LOGS_EXPORTER] = 'otlp';
     const { initTelemetry: init } = await stubSdk(() => undefined);
 
-    init('test-service', { logger: capture().logger });
+    init('test-service', {
+      logger: capture().logger,
+      telemetryEnv: telemetryEnv({ [LOGS_EXPORTER]: 'otlp' }),
+    });
 
     expect(logExporterConstructed).not.toHaveBeenCalled();
   });
@@ -161,11 +151,15 @@ describe('initTelemetry against a stubbed SDK', () => {
     ['the shared endpoint', ENDPOINT],
     ['a logs-only endpoint', LOGS_ENDPOINT],
   ])('builds the OTLP log exporter for OTEL_LOGS_EXPORTER=otlp and %s', async (_label, key) => {
-    process.env[key] = 'http://collector.invalid:4318';
-    process.env[LOGS_EXPORTER] = 'otlp';
     const { initTelemetry: init } = await stubSdk(() => undefined);
 
-    init('test-service', { logger: capture().logger });
+    init('test-service', {
+      logger: capture().logger,
+      telemetryEnv: telemetryEnv({
+        [key]: 'http://collector.invalid:4318',
+        [LOGS_EXPORTER]: 'otlp',
+      }),
+    });
 
     expect(logExporterConstructed).toHaveBeenCalledOnce();
   });
@@ -174,11 +168,10 @@ describe('initTelemetry against a stubbed SDK', () => {
     const startedLines = (lines: LogLine[]) =>
       lines.filter((l) => l['event.name'] === 'otel.started');
 
-    const start = async (env: Partial<Record<string, string>>) => {
-      Object.assign(process.env, env);
+    const start = async (env: Partial<TelemetryEnv>) => {
       const { initTelemetry: init } = await stubSdk(() => undefined);
       const { logger, lines } = capture();
-      init('test-service', { logger });
+      init('test-service', { logger, telemetryEnv: telemetryEnv(env) });
       return startedLines(lines);
     };
 
@@ -257,7 +250,7 @@ describe('initTelemetry against a stubbed SDK', () => {
     });
     const { logger, lines } = capture();
 
-    expect(() => init('test-service', { logger })).not.toThrow();
+    expect(() => init('test-service', { logger, telemetryEnv: telemetryEnv() })).not.toThrow();
 
     const failures = lines.filter((l) => l['event.name'] === 'otel.start.failed');
     expect(lines.filter((l) => l['event.name'] === 'otel.started')).toEqual([]);
@@ -272,7 +265,7 @@ describe('initTelemetry against a stubbed SDK', () => {
 
   it('shuts the SDK down once, however many times shutdownTelemetry is called', async () => {
     const { initTelemetry: init, shutdownTelemetry } = await stubSdk(() => undefined);
-    init('test-service', { logger: capture().logger });
+    init('test-service', { logger: capture().logger, telemetryEnv: telemetryEnv() });
 
     await Promise.all([shutdownTelemetry(), shutdownTelemetry()]);
 
@@ -283,7 +276,7 @@ describe('initTelemetry against a stubbed SDK', () => {
     const { initTelemetry: init, shutdownTelemetry } = await stubSdk(() => {
       throw new Error('instrumentation exploded');
     });
-    init('test-service', { logger: capture().logger });
+    init('test-service', { logger: capture().logger, telemetryEnv: telemetryEnv() });
 
     await expect(shutdownTelemetry()).resolves.toBeUndefined();
     expect(sdkShutdown).not.toHaveBeenCalled();
@@ -298,7 +291,7 @@ describe('initTelemetry against a stubbed SDK', () => {
         SHUTDOWN_FLUSH_CAP_MS,
       } = await stubSdk(() => undefined);
       sdkShutdown.mockImplementationOnce(() => new Promise<void>(() => undefined));
-      init('test-service', { logger: capture().logger });
+      init('test-service', { logger: capture().logger, telemetryEnv: telemetryEnv() });
 
       const settled = vi.fn();
       void shutdownTelemetry().then(settled);
@@ -315,7 +308,7 @@ describe('initTelemetry against a stubbed SDK', () => {
   it('resolves when the flush fails: observability never fails the shutdown', async () => {
     const { initTelemetry: init, shutdownTelemetry } = await stubSdk(() => undefined);
     sdkShutdown.mockImplementationOnce(() => Promise.reject(new Error('collector refused')));
-    init('test-service', { logger: capture().logger });
+    init('test-service', { logger: capture().logger, telemetryEnv: telemetryEnv() });
 
     await expect(shutdownTelemetry()).resolves.toBeUndefined();
   });

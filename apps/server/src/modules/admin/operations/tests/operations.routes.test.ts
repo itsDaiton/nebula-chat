@@ -6,9 +6,8 @@ import {
   RUN_QUEUE,
 } from '@nebula-chat/contracts';
 import { listenForLogLevelChanges } from '@nebula-chat/otel';
-import { captureLogger } from '@nebula-chat/otel/testing';
+import { captureLogger, memoryPubSub } from '@nebula-chat/otel/testing';
 import { createTestApp } from '@server/test/app';
-import { memoryPubSub } from '@server/test/memoryPubSub';
 import { adminSession, adminWithout2FASession, registeredSession } from '@server/test/session';
 
 vi.mock('@server/db', () => ({ db: {}, closeDb: vi.fn(async () => undefined) }));

@@ -41,5 +41,5 @@ paths:
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, `OTEL_LOG_LEVEL` | As in the server ([docs/logging.md](../../docs/logging.md))                                                                                                             |
 
 > **`env.ts` rule:** every variable is Zod-validated in `src/env.ts` and fails boot loudly. Never read `process.env.*`
-> anywhere else in the worker; import from `@worker/env`. As in the server, `@nebula-chat/otel` reads the `OTEL_*`
-> variables itself ([server-env](./server-env.md) says why).
+> anywhere else in the worker; import from `@worker/env`. As in the server, `@nebula-chat/otel` is handed
+> the parsed telemetry env ([server-env](./server-env.md)).

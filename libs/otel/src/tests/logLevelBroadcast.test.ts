@@ -6,7 +6,7 @@ import {
 } from '../logLevelBroadcast';
 import type { LogLevelPubSub } from '../logLevelBroadcast';
 import { captureLogger } from './capture';
-import { memoryPubSub } from './memoryPubSub';
+import { memoryPubSub } from '../memoryPubSub';
 
 /** One running process: a logger at `info` and the lines it writes. */
 const instance = () => captureLogger();
