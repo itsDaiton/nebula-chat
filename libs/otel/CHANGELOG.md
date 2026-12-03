@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v2.15.3...nebula-chat-otel-v2.15.4) (2026-12-03)
+
+
+### Bug Fixes
+
+* **redis:** NEB-1007 own the reply-stream protocol in the lib ([#1092](https://github.com/itsDaiton/nebula-chat/issues/1092)) ([61950f5](https://github.com/itsDaiton/nebula-chat/commit/61950f5c17f59acfd8a2cf2e2f64f9a024cae681))
+
 ## [2.15.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v2.15.2...nebula-chat-otel-v2.15.3) (2026-12-01)
 
 

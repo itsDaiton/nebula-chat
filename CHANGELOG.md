@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.28](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.27...nebula-chat-v9.0.28) (2026-12-03)
+
+
+### Bug Fixes
+
+* **redis:** NEB-1007 own the reply-stream protocol in the lib ([#1092](https://github.com/itsDaiton/nebula-chat/issues/1092)) ([61950f5](https://github.com/itsDaiton/nebula-chat/commit/61950f5c17f59acfd8a2cf2e2f64f9a024cae681))
+
 ## [9.0.27](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.26...nebula-chat-v9.0.27) (2026-12-03)
 
 
