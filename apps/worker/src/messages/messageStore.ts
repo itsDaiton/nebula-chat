@@ -6,7 +6,7 @@ export type StoredMessage = { id: string; role: HistoryMessage['role']; content:
 export type MessageStore = {
   /** The Session's latest Messages, newest first. */
   findRecentMessages: (sessionId: string, limit: number) => Promise<StoredMessage[]>;
-  // Written once under its id: a retry after a crash finds its answer already there.
+  /** Written once under its id: a retry after a crash finds its answer already there. */
   createAssistantMessage: (message: {
     id: string;
     sessionId: string;
