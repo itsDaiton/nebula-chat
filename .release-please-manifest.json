@@ -1,5 +1,5 @@
 {
-  ".": "9.0.26",
+  ".": "9.0.27",
   "apps/client": "5.0.15",
   "apps/server": "5.0.12",
   "libs/db": "1.15.1",
@@ -7,8 +7,8 @@
   "libs/otel": "2.15.3",
   "libs/redis": "0.2.11",
   "libs/auth": "3.6.6",
-  "libs/errors": "0.2.10",
-  "apps/cli": "2.0.1",
+  "libs/errors": "0.2.11",
+  "apps/cli": "2.0.2",
   "libs/contracts": "1.11.2",
-  "apps/worker": "2.2.11"
+  "apps/worker": "2.2.12"
 }
