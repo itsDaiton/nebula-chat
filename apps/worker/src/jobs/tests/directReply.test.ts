@@ -463,6 +463,7 @@ describe('the Direct reply job', () => {
         'nebula.outcome': 'completed',
         'nebula.cache.key': [...responses.entries.keys()][0],
         'gen_ai.usage.output_tokens': 1,
+        'gen_ai.provider.name': 'openai',
       });
       expect(JSON.stringify(log.lines)).not.toContain('secret answer');
     });
