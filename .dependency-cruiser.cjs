@@ -62,7 +62,7 @@ module.exports = {
       from: { path: '^apps/worker/src/.+Repository\\.ts$', pathNot: '/tests/' },
       to: {
         path: '^apps/worker/src/',
-        pathNot: ['(Store|modelCallLedger)\\.ts$', '^apps/worker/src/db\\.ts$'],
+        pathNot: ['(Store|modelCallLedger|messageRepository)\\.ts$', '^apps/worker/src/db\\.ts$'],
       },
     },
     {

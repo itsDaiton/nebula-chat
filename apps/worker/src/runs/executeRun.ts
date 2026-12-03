@@ -15,12 +15,10 @@ import type { ClarifyingAnswer, ClarifyingQuestion } from '@worker/runs/askUserT
 import type { RunStore } from '@worker/runs/runStore';
 import type { LoopEnding } from '@worker/runs/findings';
 import { createRunGraph } from '@worker/runs/runGraph';
+import { loadConversation } from '@worker/messages/loadConversation';
 import type { RunGraphDeps } from '@worker/runs/runGraph';
 import { toReplyStreamEvents } from '@worker/runs/streamEvents';
 import type { RunStreamChunk } from '@worker/runs/streamEvents';
-
-/** The Messages loaded for the Session summary: the Session summary replaces raw history for a Run. */
-const MAX_HISTORY_MESSAGES = 20;
 
 export type RunDeps = Pick<
   RunGraphDeps,
@@ -127,13 +125,11 @@ export const executeRun = async (
     runFound = (await runs.findRun(job.runId, job.userId)) !== null;
     if (!runFound) throw new NotFoundError('Run', job.runId);
 
-    const recent = await runs.findRecentMessages(job.sessionId, MAX_HISTORY_MESSAGES);
-    const userMessage = recent.find((m) => m.id === job.messageId);
-    if (!userMessage) throw new NotFoundError('Message', job.messageId);
-    const history = recent
-      .filter((m) => m.id !== job.messageId)
-      .toReversed()
-      .map(({ role, content }) => ({ role, content }));
+    const { userMessage, history, recent } = await loadConversation(
+      runs,
+      job.sessionId,
+      job.messageId,
+    );
 
     await runs.markRunning(job.runId, deps.limits.tokenBudget);
     const graph = createRunGraph({

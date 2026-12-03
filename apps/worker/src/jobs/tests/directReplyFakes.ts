@@ -2,35 +2,21 @@ import type { ReplyStreamEvent } from '@nebula-chat/contracts';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
 import type { CallUsage } from '@worker/llm/callUsage';
 import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
-import type {
-  DirectReplyStore,
-  StoredMessage,
-  StoredSession,
-} from '@worker/directReplies/directReplyStore';
+import type { DirectReplyStore, StoredSession } from '@worker/directReplies/directReplyStore';
+import { memoryMessages } from '@worker/messages/tests/messageFakes';
 import type { StreamChat } from '@worker/directReplies/runDirectReply';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
-
-type StoredAssistantMessage = Parameters<DirectReplyStore['createAssistantMessage']>[0];
 
 /** Postgres in memory: Sessions keyed by id with their owner, Messages oldest first. */
 export const memoryStore = () => {
   const sessions = new Map<string, StoredSession & { userId: string }>();
-  const messages: (StoredMessage & { sessionId: string })[] = [];
-  const created: StoredAssistantMessage[] = [];
+  const { store: messageStore, messages, created } = memoryMessages();
   const store: DirectReplyStore = {
     findSession: async (sessionId, userId) => {
       const session = sessions.get(sessionId);
       return session?.userId === userId ? { id: session.id, model: session.model } : null;
     },
-    findRecentMessages: async (sessionId, limit) =>
-      messages
-        .filter((m) => m.sessionId === sessionId)
-        .toReversed()
-        .slice(0, limit)
-        .map(({ id, role, content }) => ({ id, role, content })),
-    createAssistantMessage: async (message) => {
-      created.push(message);
-    },
+    ...messageStore,
   };
   return { store, sessions, messages, created };
 };
