@@ -137,7 +137,7 @@ describe('TwoFactorSetting', () => {
     await userEvent.type(await screen.findByLabelText(twoFactor.code), '000000');
     await userEvent.click(screen.getByRole('button', { name: twoFactor.verify }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(twoFactor.invalidCode);
+    expect(await screen.findByRole('alert')).toHaveTextContent(resources.auth.errors.invalidCode);
     expect(screen.queryByRole('list', { name: twoFactor.backupCodes })).not.toBeInTheDocument();
   });
 
@@ -292,7 +292,7 @@ describe('TwoFactorSetting', () => {
       await userEvent.type(screen.getByLabelText(twoFactor.code), '000000');
       await userEvent.click(screen.getByRole('button', { name: twoFactor.verify }));
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(twoFactor.invalidCode);
+      expect(await screen.findByRole('alert')).toHaveTextContent(resources.auth.errors.invalidCode);
       expect(screen.getByRole('note')).toBeInTheDocument();
     });
 

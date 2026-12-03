@@ -704,9 +704,7 @@ describe('AuthPage', () => {
       await verify();
 
       await waitFor(() =>
-        expect(codeField()).toHaveAccessibleErrorMessage(
-          resources.settings.security.twoFactor.invalidCode,
-        ),
+        expect(codeField()).toHaveAccessibleErrorMessage(resources.auth.errors.invalidCode),
       );
       expect(screen.getByRole('heading', { name: twoFactor.title })).toBeInTheDocument();
     });

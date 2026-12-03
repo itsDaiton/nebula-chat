@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
 import { useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { AuthFormAlert } from '@/modules/auth/components/AuthFormAlert';
+import { FormAlert } from '@/shared/components/form/FormAlert';
 import { useVerifySecondFactor } from '@/modules/auth/hooks/useVerifySecondFactor';
 import type { TwoFactorCodeFormProps, TwoFactorCodeValues } from '@/modules/auth/types/types';
 import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
@@ -71,7 +71,7 @@ export const TwoFactorCodeForm = ({
       onSubmit={(event) => void handleSubmit(onSubmit)(event)}
       className="mt-[18px] flex flex-col gap-4"
     >
-      <AuthFormAlert message={errors.root?.server?.message} />
+      <FormAlert message={errors.root?.server?.message} />
       <div className="flex flex-col gap-2">
         <label htmlFor={codeId} className="sr-only">
           {method === 'totp' ? twoFactor.code : twoFactor.backupCode}

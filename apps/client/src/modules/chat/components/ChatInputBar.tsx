@@ -1,5 +1,5 @@
 import { AnswerHintRow } from '@/modules/chat/components/AnswerHintRow';
-import { EmailVerificationPrompt } from '@/modules/auth/components/EmailVerificationPrompt';
+import { EmailVerificationPrompt } from '@/modules/chat/components/EmailVerificationPrompt';
 import { ChatComposerFooter } from '@/modules/chat/components/ChatComposerFooter';
 import { ChatInput } from '@/modules/chat/components/ChatInput';
 import { MessageAllowancePrompt } from '@/modules/chat/components/MessageAllowancePrompt';

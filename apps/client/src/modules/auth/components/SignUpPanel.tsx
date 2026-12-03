@@ -1,6 +1,6 @@
 import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
-import { AuthHeading } from '@/modules/auth/components/AuthHeading';
+import { CardHeading } from '@/shared/components/form/CardHeading';
 import { AuthSwitch } from '@/modules/auth/components/AuthSwitch';
 import { OrDivider } from '@/modules/auth/components/OrDivider';
 import { SocialSignIn } from '@/modules/auth/components/SocialSignIn';
@@ -26,7 +26,7 @@ export const SignUpPanel = () => {
 
   return (
     <>
-      <AuthHeading title={signUp.title} description={signUp.description} />
+      <CardHeading title={signUp.title} description={signUp.description} />
       <SocialSignIn />
       <OrDivider />
       <AuthForm

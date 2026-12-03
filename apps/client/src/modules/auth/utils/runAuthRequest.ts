@@ -29,7 +29,7 @@ const AUTH_ERRORS: Partial<Record<string, AuthErrorDescription>> = {
     field: 'currentPassword',
     message: validation.passwordRequired,
   },
-  INVALID_CODE: { field: 'code', message: resources.settings.security.twoFactor.invalidCode },
+  INVALID_CODE: { field: 'code', message: errors.invalidCode },
   INVALID_BACKUP_CODE: { field: 'code', message: errors.invalidBackupCode },
   // The sign-in's challenge cookie lasts ten minutes; its attempts are capped.
   INVALID_TWO_FACTOR_COOKIE: { field: 'root', message: errors.twoFactorExpired },

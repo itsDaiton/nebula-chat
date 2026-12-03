@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { toast as sonner } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
-import { EmailVerificationPrompt } from '@/modules/auth/components/EmailVerificationPrompt';
+import { EmailVerificationPrompt } from '@/modules/chat/components/EmailVerificationPrompt';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { resources } from '@/resources';
 import { API_ROUTE, mockApiError } from '@/test/api';

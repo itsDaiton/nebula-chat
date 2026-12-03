@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { BanIcon } from 'lucide-react';
-import { AuthHeading } from '@/modules/auth/components/AuthHeading';
+import { CardHeading } from '@/shared/components/form/CardHeading';
 import { OutcomeIcon } from '@/modules/auth/components/OutcomeIcon';
 import type { BannedNoticeProps } from '@/modules/auth/types/types';
 import { formatUtcDate } from '@/shared/utils/format/date';
@@ -13,7 +13,7 @@ const { banned } = resources.auth;
 export const BannedNotice = ({ reason, until }: BannedNoticeProps) => (
   <div className="flex flex-col">
     <OutcomeIcon icon={BanIcon} className="text-destructive" />
-    <AuthHeading
+    <CardHeading
       title={banned.title}
       description={
         until ? (

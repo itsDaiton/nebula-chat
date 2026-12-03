@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type FieldValues, type Path } from 'react-hook-form';
-import { AuthFormAlert } from '@/modules/auth/components/AuthFormAlert';
+import { FormAlert } from '@/shared/components/form/FormAlert';
 import { AuthFormField } from '@/modules/auth/components/AuthFormField';
-import { AuthHeading } from '@/modules/auth/components/AuthHeading';
-import { AuthStatus } from '@/modules/auth/components/AuthStatus';
+import { CardHeading } from '@/shared/components/form/CardHeading';
+import { CardStatus } from '@/shared/components/form/CardStatus';
 import { useAuthMutation } from '@/modules/auth/hooks/useAuthMutation';
 import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import type { AuthFormProps } from '@/modules/auth/types/types';
@@ -69,15 +69,15 @@ export const AuthForm = <Values extends FieldValues>({
     });
 
   if (isSuccess && successMessage) {
-    return <AuthStatus title={title} status="success" message={successMessage} />;
+    return <CardStatus title={title} status="success" message={successMessage} />;
   }
 
   return (
     <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} aria-label={label} noValidate>
       <div className="flex flex-col gap-4">
-        {header === 'full' && <AuthHeading title={title} description={description} />}
+        {header === 'full' && <CardHeading title={title} description={description} />}
         {header === 'description' && <p className="text-sm text-muted-foreground">{description}</p>}
-        <AuthFormAlert message={errors.root?.server?.message} />
+        <FormAlert message={errors.root?.server?.message} />
         {fields.map((field) => (
           <AuthFormField
             key={field.name}

@@ -164,3 +164,24 @@ export type ShortcutKeysProps = {
   /** Classes for each key cap. */
   kbdClassName?: string;
 };
+
+type AlertStatus = 'error' | 'success';
+
+export type FormAlertProps = {
+  message?: string;
+  status?: AlertStatus;
+};
+
+export type CardSkeletonProps = { label: string };
+
+export type CardHeadingProps = {
+  title: string;
+  description?: ReactNode;
+};
+
+export type CardStatusProps = {
+  title: string;
+  status: AlertStatus;
+  message: string;
+  children?: ReactNode;
+};

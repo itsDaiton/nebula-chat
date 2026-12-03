@@ -1,7 +1,10 @@
 import { toast } from 'sonner';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
 import { useAfterSignOut } from '@/modules/auth/hooks/useAfterSignOut';
-import { CONFIRM_DELETE_ACCOUNT_FORM, DELETE_ACCOUNT_FORM } from '@/modules/auth/utils/authForms';
+import {
+  CONFIRM_DELETE_ACCOUNT_FORM,
+  DELETE_ACCOUNT_FORM,
+} from '@/modules/settings/utils/settingsForms';
 import { useHasPassword } from '@/modules/settings/hooks/useHasPassword';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';

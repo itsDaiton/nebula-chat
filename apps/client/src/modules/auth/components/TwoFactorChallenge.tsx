@@ -1,4 +1,4 @@
-import { AuthHeading } from '@/modules/auth/components/AuthHeading';
+import { CardHeading } from '@/shared/components/form/CardHeading';
 import { TwoFactorCodeForm } from '@/modules/auth/components/TwoFactorCodeForm';
 import { useAuthPageStore } from '@/modules/auth/stores/useAuthPageStore';
 import type { TwoFactorChallengeProps } from '@/modules/auth/types/types';
@@ -14,7 +14,7 @@ export const TwoFactorChallenge = ({ canTrustDevice }: TwoFactorChallengeProps) 
 
   return (
     <div className="flex flex-col">
-      <AuthHeading
+      <CardHeading
         title={twoFactor.title}
         description={isTotp ? twoFactor.description : twoFactor.backupDescription}
       />

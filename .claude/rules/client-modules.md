@@ -18,3 +18,8 @@ A concept has one owning place. A piece a second module needs moves to `shared/`
 - **Day keys and day bounds** are `shared/utils/dayKey.ts` (see [client-formatting](client-formatting.md)).
 - A new rule about the signed-in account is a new function beside `accessFacts` with a test, not a new check in a
   component or a guard.
+- **Module imports run one way.** `auth` imports no other module: a per-user store registers its reset with
+  `onIdentityChange` (`auth/utils/identityReset.ts`) instead of `useIdentityChange` importing it, and a feature that
+  belongs to Settings, chat or Admin lives there (`settings/utils/settingsForms.ts`, chat's `EmailVerificationPrompt`,
+  `useAdminPaletteActions`). Card-page pieces (`FormAlert`, `CardHeading`, `CardStatus`, `CardSkeleton`) are in
+  `shared/components/form/`.

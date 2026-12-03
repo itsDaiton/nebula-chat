@@ -1,5 +1,5 @@
-import { AuthCardSkeleton } from '@/modules/auth/components/AuthCardSkeleton';
-import { AuthStatus } from '@/modules/auth/components/AuthStatus';
+import { CardSkeleton } from '@/shared/components/form/CardSkeleton';
+import { CardStatus } from '@/shared/components/form/CardStatus';
 import { DeviceRequestCard } from '@/modules/device/components/DeviceRequestCard';
 import { DeviceUnavailable } from '@/modules/device/components/DeviceUnavailable';
 import { useDeviceDecision } from '@/modules/device/hooks/useDeviceDecision';
@@ -20,14 +20,14 @@ export const DeviceReview = ({ userCode }: DeviceReviewProps) => {
   if (decision.isSuccess) {
     const approved = decision.variables === 'approve';
     return (
-      <AuthStatus
+      <CardStatus
         title={approved ? device.approvedTitle : device.deniedTitle}
         status={approved ? 'success' : 'error'}
         message={approved ? device.approved : device.denied}
       />
     );
   }
-  if (request.isPending) return <AuthCardSkeleton label={device.loading} />;
+  if (request.isPending) return <CardSkeleton label={device.loading} />;
   if (request.isError || !request.data) {
     const refusal = serverRefusal(request.error);
     return <DeviceUnavailable message={refusal ? device[refusal] : device.invalid} />;

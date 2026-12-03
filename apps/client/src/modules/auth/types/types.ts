@@ -5,9 +5,6 @@ import type { FieldValues, Path, UseFormRegisterReturn } from 'react-hook-form';
 import type { z } from 'zod';
 import type {
   backupCodeSchema,
-  changePasswordSchema,
-  confirmDeleteAccountSchema,
-  deleteAccountSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   signInSchema,
@@ -49,12 +46,6 @@ export type SignUpCredentials = z.infer<typeof signUpSchema>;
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
-
-export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
-
-export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>;
-
-export type ConfirmDeleteAccountValues = z.infer<typeof confirmDeleteAccountSchema>;
 
 export type TwoFactorCodeValues = z.infer<typeof totpCodeSchema> | z.infer<typeof backupCodeSchema>;
 
@@ -115,25 +106,11 @@ export type AuthFormFieldProps = {
   labelAction?: ReactNode;
 };
 
-type AuthAlertStatus = 'error' | 'success';
-
-export type AuthFormAlertProps = {
-  message?: string;
-  status?: AuthAlertStatus;
-};
-
-export type AuthCardSkeletonProps = { label: string };
-
 export type AuthLayoutProps = {
   children: ReactNode;
   footer?: ReactNode;
   /** The CLI device page's card is 420px wide, not 380px. */
   wide?: boolean;
-};
-
-export type AuthHeadingProps = {
-  title: string;
-  description?: ReactNode;
 };
 
 /** Why a sign-in stopped short of a session, and what the page shows in place of the form. */
@@ -185,13 +162,6 @@ export type AuthPageState = {
 };
 
 /** A titled outcome shown in place of a form: its success, or a link that failed. */
-export type AuthStatusProps = {
-  title: string;
-  status: AuthAlertStatus;
-  message: string;
-  children?: ReactNode;
-};
-
 export type PasswordVisibilityState = {
   /** Unmasked password fields by name; each field's toggle reveals only that field. */
   visibleFields: Record<string, boolean>;

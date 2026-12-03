@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
-import { AuthHeading } from '@/modules/auth/components/AuthHeading';
+import { CardHeading } from '@/shared/components/form/CardHeading';
 import { AuthSwitch } from '@/modules/auth/components/AuthSwitch';
 import { OrDivider } from '@/modules/auth/components/OrDivider';
 import { SocialSignIn } from '@/modules/auth/components/SocialSignIn';
@@ -21,7 +21,7 @@ export const SignInPanel = () => {
 
   return (
     <>
-      <AuthHeading title={signIn.title} description={signIn.description} />
+      <CardHeading title={signIn.title} description={signIn.description} />
       <SocialSignIn />
       <OrDivider />
       <AuthForm

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
 import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
-import { CHANGE_PASSWORD_FORM } from '@/modules/auth/utils/authForms';
+import { CHANGE_PASSWORD_FORM } from '@/modules/settings/utils/settingsForms';
 import {
   ACCOUNTS_KEY,
   useHasPassword,

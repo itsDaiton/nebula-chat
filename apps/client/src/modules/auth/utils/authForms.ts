@@ -2,9 +2,6 @@ import { authClient } from '@/libs/auth/client';
 import type {
   AuthFieldConfig,
   AuthFormConfig,
-  ChangePasswordValues,
-  ConfirmDeleteAccountValues,
-  DeleteAccountValues,
   ForgotPasswordValues,
   ResetPasswordValues,
   SignInCredentials,
@@ -13,9 +10,6 @@ import type {
 import type { PasswordConfirmation } from '@/modules/auth/utils/authSchemas';
 import { authCallbackUrl, verifyEmailCallbackUrl } from '@/modules/auth/utils/authCallbackUrl';
 import {
-  changePasswordSchema,
-  confirmDeleteAccountSchema,
-  deleteAccountSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
   signInSchema,
@@ -24,8 +18,6 @@ import {
 import { resources } from '@/resources';
 
 const { fields, forms, actions, signIn, signUp, forgotPassword, resetPassword } = resources.auth;
-const { changePassword, account } = resources.settings;
-const { deleteAccount } = account;
 
 const emailField = {
   name: 'email',
@@ -34,7 +26,7 @@ const emailField = {
   autoComplete: 'email',
 } satisfies AuthFieldConfig<SignInCredentials>;
 
-const passwordField = (autoComplete: 'current-password' | 'new-password') =>
+export const passwordField = (autoComplete: 'current-password' | 'new-password') =>
   ({
     name: 'password',
     label: fields.password,
@@ -43,7 +35,7 @@ const passwordField = (autoComplete: 'current-password' | 'new-password') =>
   }) satisfies AuthFieldConfig<SignInCredentials>;
 
 /** Repeats the new password; the schema rule `confirmsPassword` checks the two match. */
-const confirmPasswordField = (label: string) =>
+export const confirmPasswordField = (label: string) =>
   ({
     name: 'confirmPassword',
     label,
@@ -107,63 +99,3 @@ export const resetPasswordForm = (token: string): AuthFormConfig<ResetPasswordVa
   ],
   request: ({ password }) => authClient.resetPassword({ newPassword: password, token }),
 });
-
-/** A Registered user's Password change; the new password keeps the name `password` the error map targets. */
-export const CHANGE_PASSWORD_FORM: AuthFormConfig<ChangePasswordValues> = {
-  label: changePassword.open,
-  title: changePassword.title,
-  description: changePassword.description,
-  submitLabel: changePassword.submit,
-  schema: changePasswordSchema,
-  fields: [
-    {
-      name: 'currentPassword',
-      label: fields.currentPassword,
-      type: 'password',
-      autoComplete: 'current-password',
-    },
-    {
-      ...passwordField('new-password'),
-      label: fields.newPassword,
-      comparedWith: 'currentPassword',
-    },
-    confirmPasswordField(fields.confirmNewPassword),
-  ],
-  request: ({ currentPassword, password }) =>
-    authClient.changePassword({
-      currentPassword,
-      newPassword: password,
-      revokeOtherSessions: true,
-    }),
-};
-
-/** Deleting the account of a user with a password; field name matches INVALID_PASSWORD's mapping. */
-export const DELETE_ACCOUNT_FORM: AuthFormConfig<DeleteAccountValues> = {
-  label: deleteAccount.label,
-  title: deleteAccount.dialogTitle,
-  description: deleteAccount.passwordHint,
-  submitLabel: deleteAccount.confirm,
-  schema: deleteAccountSchema,
-  fields: [
-    {
-      name: 'currentPassword',
-      label: fields.password,
-      type: 'password',
-      autoComplete: 'current-password',
-    },
-  ],
-  request: ({ currentPassword }) => authClient.deleteUser({ password: currentPassword }),
-  destructive: true,
-};
-
-/** Deleting the account of a Google/GitHub-only user: their recent sign-in confirms it. */
-export const CONFIRM_DELETE_ACCOUNT_FORM: AuthFormConfig<ConfirmDeleteAccountValues> = {
-  label: deleteAccount.label,
-  title: deleteAccount.dialogTitle,
-  description: deleteAccount.noPasswordHint,
-  submitLabel: deleteAccount.confirm,
-  schema: confirmDeleteAccountSchema,
-  fields: [],
-  request: () => authClient.deleteUser({}),
-  destructive: true,
-};

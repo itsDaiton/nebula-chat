@@ -1,5 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router';
-import { AuthCardSkeleton } from '@/modules/auth/components/AuthCardSkeleton';
+import { CardSkeleton } from '@/shared/components/form/CardSkeleton';
 import { AuthLayout } from '@/modules/auth/components/AuthLayout';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { DeviceReview } from '@/modules/device/components/DeviceReview';
@@ -17,7 +17,7 @@ export const DevicePage = () => {
   if (auth.isPending) {
     return (
       <AuthLayout wide>
-        <AuthCardSkeleton label={resources.device.loading} />
+        <CardSkeleton label={resources.device.loading} />
       </AuthLayout>
     );
   }

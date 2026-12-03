@@ -8,7 +8,7 @@ paths:
 
 Forms use [react-hook-form](https://react-hook-form.com) with a [zod](https://zod.dev) schema through
 `zodResolver`. `AuthForm` in `modules/auth/components/` is the reference: sign-in, sign-up, forgot and
-reset, change password and delete account are one component fed its configs (`utils/authForms.ts`), not copies —
+reset, change password and delete account are one component fed its configs (`auth/utils/authForms.ts`; the Settings ones in `settings/utils/settingsForms.ts`), not copies —
 variants of a form differ by config. A config with a `successMessage` replaces the form with it once
 submitted; one without clears its fields and calls `onSuccess` (the change-password form stays on `/settings`
 and toasts). `header` trims the form's own heading where the page already labels it: `description` under a
