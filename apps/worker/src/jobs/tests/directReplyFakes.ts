@@ -4,11 +4,11 @@ import type { CallUsage } from '@worker/llm/callUsage';
 import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import type {
   DirectReplyStore,
-  ReplyStreamWriter,
   StoredMessage,
   StoredSession,
 } from '@worker/directReplies/directReplyStore';
 import type { StreamChat } from '@worker/directReplies/runDirectReply';
+import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 
 type StoredAssistantMessage = Parameters<DirectReplyStore['createAssistantMessage']>[0];
 

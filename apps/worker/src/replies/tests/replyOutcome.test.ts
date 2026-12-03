@@ -62,6 +62,17 @@ describe('failReply', () => {
     expect(seen).toEqual(['error']);
   });
 
+  it('still ends the stream when `settle` throws', async () => {
+    const { redis, log, end } = setup();
+
+    await failReply(end, new Error('boom'), async () => {
+      throw new Error('postgres down');
+    });
+
+    expect(redis.events.get('s1')?.map((e) => e.type)).toEqual(['error', 'end']);
+    expect(eventLines(log.lines, 'chat.stream.end.failed')).toMatchObject([{ level: LEVEL.warn }]);
+  });
+
   it('warns, and resolves, when the stream cannot be ended', async () => {
     const { redis, log, end } = setup();
     redis.stream.append = async () => {
@@ -79,7 +90,7 @@ describe('cancelReply', () => {
     const { redis, log, end } = setup();
     const finish = vi.fn(async () => undefined);
 
-    await cancelReply(end, finish);
+    await cancelReply(end, { finish });
 
     expect(finish).toHaveBeenCalledOnce();
     expect(redis.events.get('s1')).toEqual([{ type: 'end', reason: 'cancelled' }]);
@@ -91,8 +102,10 @@ describe('cancelReply', () => {
   it('fails the reply, still ending its stream, when it cannot be finished', async () => {
     const { redis, log, end } = setup();
 
-    await cancelReply(end, async () => {
-      throw new Error('postgres down');
+    await cancelReply(end, {
+      finish: async () => {
+        throw new Error('postgres down');
+      },
     });
 
     expect(redis.events.get('s1')?.map((e) => e.type)).toEqual(['error', 'end']);

@@ -17,10 +17,11 @@ import { scrubError } from '@worker/modelCalls/scrubError';
 import type { Prompts } from '@worker/llm/prompts';
 import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/modelCallLedger';
 import { recordCachedModelCall, runModelCall } from '@worker/modelCalls/recordModelCall';
-import type { DirectReplyStore, ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
+import type { DirectReplyStore } from '@worker/directReplies/directReplyStore';
 import { cancelReply, durationOf, failReply } from '@worker/replies/replyOutcome';
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
 import { endStream, watchForCancel } from '@worker/replies/replyStream';
+import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 
 /** The most recent Messages loaded into a Direct reply's context. */
 const MAX_HISTORY_MESSAGES = 20;
@@ -126,7 +127,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     // A reply stopped while its job waited in the queue never reaches the model.
     if (await stream.isCancelled(job.streamId)) {
       cancel.abort();
-      await cancelReply(replyEnd, keepPartialReply);
+      await cancelReply(replyEnd, { finish: keepPartialReply });
       return;
     }
 
@@ -236,7 +237,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     // Tokens still queued go out first, or `end` would overtake them and the relay would drop them.
     await appended.catch(() => undefined);
     if (cancel.signal.aborted && !modelReturned) {
-      await cancelReply(replyEnd, keepPartialReply);
+      await cancelReply(replyEnd, { finish: keepPartialReply });
       return;
     }
     await failReply(replyEnd, error);

@@ -1,5 +1,15 @@
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
-import type { ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
+
+/** The reply stream the server relays: a Redis Stream in production. */
+export type ReplyStreamWriter = {
+  append: (streamId: string, event: ReplyStreamEvent) => Promise<void>;
+  /** Gives a stream its TTL once it has its terminal event; Postgres holds the durable reply. */
+  expire: (streamId: string) => Promise<void>;
+  /** Whether the User asked to stop the reply (the server's cancel flag). */
+  isCancelled: (streamId: string) => Promise<boolean>;
+  /** Records that the stream has its terminal event, so the server stops naming it in flight. */
+  markEnded: (streamId: string) => Promise<void>;
+};
 
 /** How often a streaming reply checks whether its User asked it to stop. */
 const DEFAULT_CANCEL_POLL_MS = 250;

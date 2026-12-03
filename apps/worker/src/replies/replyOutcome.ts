@@ -2,8 +2,8 @@ import { isAppError, toErrorEnvelope } from '@nebula-chat/errors';
 import type { ErrorEnvelope } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes, Logger } from '@nebula-chat/otel';
-import type { ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
 import { endStream } from '@worker/replies/replyStream';
+import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 
 export type ReplyEnd = {
   stream: ReplyStreamWriter;
@@ -28,23 +28,31 @@ export const describeFailure = (
   callerCaused: isAppError(error) && error.status < 500,
 });
 
-// `settle` runs between the `error` event and `end`: a Run records its own failure there.
+// `settle` runs between the `error` event and `end`: a Run records its own failure there. `end` goes out even if it fails.
 const endWithError = async (
   end: ReplyEnd,
   envelope: ErrorEnvelope,
   settle?: (envelope: ErrorEnvelope) => Promise<void>,
 ): Promise<void> => {
+  let failure: unknown;
   try {
     await end.stream.append(end.streamId, { type: 'error', ...envelope });
     await settle?.(envelope);
+  } catch (err) {
+    failure = err;
+  }
+  try {
     await endStream(end.streamId, { type: 'end' }, end.stream);
   } catch (err) {
-    // The reply's own failure is already logged; this is the stream it could not be told on.
+    failure ??= err;
+  }
+  // The reply's own failure is already logged; this is the stream or record it could not be told on.
+  if (failure !== undefined) {
     logEvent(
       componentLogger(end.logger, 'chat'),
       'warn',
       'chat.stream.end.failed',
-      { err },
+      { err: failure },
       `Could not end the ${end.label} after it failed`,
     );
   }
@@ -73,9 +81,16 @@ export const failReply = async (
  */
 export const cancelReply = async (
   end: ReplyEnd,
-  finish: () => Promise<void>,
-  settleFailed?: (envelope: ErrorEnvelope) => Promise<void>,
-  detail = '',
+  {
+    finish,
+    settleFailed,
+    detail = '',
+  }: {
+    finish: () => Promise<void>;
+    settleFailed?: (envelope: ErrorEnvelope) => Promise<void>;
+    /** Appended to the log line, separator included. */
+    detail?: string;
+  },
 ): Promise<void> => {
   try {
     await finish();

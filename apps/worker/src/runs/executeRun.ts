@@ -5,10 +5,10 @@ import { NotFoundError, isAppError } from '@nebula-chat/errors';
 import type { AppError, ErrorEnvelope } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes } from '@nebula-chat/otel';
-import type { ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
 import { cancelReply, describeFailure, durationOf, failReply } from '@worker/replies/replyOutcome';
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
 import { endStream, watchForCancel } from '@worker/replies/replyStream';
+import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 import type { KeyResolverFactory } from '@worker/llm/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { ClarifyingAnswer, ClarifyingQuestion } from '@worker/runs/askUserTool';
@@ -249,7 +249,11 @@ export const executeRun = async (
     scrubError(error, keys);
     await appended.catch(() => undefined);
     if (abort.signal.aborted && abort.signal.reason !== timedOut) {
-      await cancelReply(runEnd, keepPartialAnswer, settleFailed, ` · ${tally.tokens} tokens`);
+      await cancelReply(runEnd, {
+        finish: keepPartialAnswer,
+        settleFailed,
+        detail: ` · ${tally.tokens} tokens`,
+      });
       return;
     }
     const reported = findAppError(error) ?? error;
@@ -264,7 +268,7 @@ export const executeRun = async (
           ...runEnd.attributes(),
           'nebula.outcome': 'failed',
           'error.type': envelope.error,
-          err: error,
+          err: reported,
         },
         `Run failed · ${envelope.error}; the job will resume it from its checkpoint`,
       );
