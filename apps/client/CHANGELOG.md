@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.11...nebula-chat-client-v5.0.12) (2026-12-03)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 simplify the composer send chain ([#1072](https://github.com/itsDaiton/nebula-chat/issues/1072)) ([7feaf76](https://github.com/itsDaiton/nebula-chat/commit/7feaf7614484d7754d283432dafad4ad7d9629e8))
+
 ## [5.0.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.10...nebula-chat-client-v5.0.11) (2026-12-03)
 
 
