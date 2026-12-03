@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { RunJob } from '@nebula-chat/contracts';
 import { captureLogger } from '@nebula-chat/otel/testing';
 import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/clarifyingQuestionTimeout';
-import type { WaitingRun, WaitingRunStore } from '@worker/runs/endClarifyingWait';
+import type { WaitingRun, WaitingRunStore } from '@worker/runs/waitingRunStore';
 
 const RUN_ID = '55555555-5555-4555-8555-555555555555';
 const IDS: WaitingRun = {

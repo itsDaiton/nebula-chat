@@ -24,11 +24,12 @@ import {
   scriptedModels,
 } from '@worker/jobs/tests/runFakes';
 import type { DelegateTurn, OrchestratorScript } from '@worker/jobs/tests/runFakes';
-import type { RunDeps, RunStore } from '@worker/runs/executeRun';
+import type { RunDeps } from '@worker/runs/executeRun';
+import type { RunStore } from '@worker/runs/runStore';
 import type { RunLimits } from '@worker/runs/orchestrator';
 import type { RunModels } from '@worker/runs/delegateTool';
 import { stepIdFor } from '@worker/runs/steps';
-import type { StepStore } from '@worker/runs/steps';
+import type { StepStore } from '@worker/runs/stepStore';
 import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
 

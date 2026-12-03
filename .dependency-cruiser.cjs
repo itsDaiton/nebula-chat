@@ -54,6 +54,17 @@ module.exports = {
         pathNot: '^apps/server/src/modules/admin/$1/',
       },
     },
+    {
+      name: 'worker-repository-implements-a-port',
+      comment:
+        'A worker repository implements a port (*Store.ts, modelCallLedger.ts) and never imports a runner.',
+      severity: 'error',
+      from: { path: '^apps/worker/src/.+Repository\\.ts$', pathNot: '/tests/' },
+      to: {
+        path: '^apps/worker/src/',
+        pathNot: ['(Store|modelCallLedger)\\.ts$', '^apps/worker/src/db\\.ts$'],
+      },
+    },
     ...layerRules,
   ],
   options: {

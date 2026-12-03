@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { captureLogger, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import { createPurgeProcessor } from '@worker/jobs/purge';
-import type { PurgeCounts, PurgeCutoffs, PurgeStore } from '@worker/purge/runPurge';
+import type { PurgeCounts, PurgeCutoffs, PurgeStore } from '@worker/purge/purgeStore';
 
 const NOW = new Date('2026-11-30T03:00:00Z');
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);

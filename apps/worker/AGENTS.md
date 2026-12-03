@@ -182,7 +182,8 @@ the Drizzle repository, as in the server. The list lives in `vitest.config.mts` 
 Each topic lives in a path-scoped rule under [`.claude/rules/`](../../.claude/rules/). Claude Code loads one
 when it reads a matching file; any other agent opens the file when it works in that area.
 
-| Rule                                                            | Covers                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------- |
-| [worker-env](../../.claude/rules/worker-env.md)                 | `.env` loading, `env.ts`, every variable                |
-| [worker-model-calls](../../.claude/rules/worker-model-calls.md) | the one model-call wrapper, usage accounting, streaming |
+| Rule                                                            | Covers                                                              |
+| --------------------------------------------------------------- | ------------------------------------------------------------------- |
+| [worker-env](../../.claude/rules/worker-env.md)                 | `.env` loading, `env.ts`, every variable                            |
+| [worker-model-calls](../../.claude/rules/worker-model-calls.md) | the one model-call wrapper, usage accounting, streaming             |
+| [worker-stores](../../.claude/rules/worker-stores.md)           | a port file per store, repositories implement it, the ledger writer |

@@ -1,14 +1,14 @@
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
 import type { CallUsage } from '@worker/llm/callUsage';
-import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/recordModelCall';
+import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import type {
   DirectReplyStore,
   ReplyStreamWriter,
   StoredMessage,
   StoredSession,
-  StreamChat,
-} from '@worker/directReplies/runDirectReply';
+} from '@worker/directReplies/directReplyStore';
+import type { StreamChat } from '@worker/directReplies/runDirectReply';
 
 type StoredAssistantMessage = Parameters<DirectReplyStore['createAssistantMessage']>[0];
 

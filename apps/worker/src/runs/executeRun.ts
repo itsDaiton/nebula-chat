@@ -6,11 +6,11 @@ import type { AppError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes } from '@nebula-chat/otel';
 import { endStream, watchForCancel } from '@worker/directReplies/runDirectReply';
-import type { ReplyStreamWriter, StoredMessage } from '@worker/directReplies/runDirectReply';
+import type { ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
 import type { KeyResolverFactory } from '@worker/llm/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { ClarifyingAnswer, ClarifyingQuestion } from '@worker/runs/askUserTool';
-import type { Brief } from '@worker/runs/brief';
+import type { RunStore } from '@worker/runs/runStore';
 import type { LoopEnding } from '@worker/runs/findings';
 import { createRunGraph } from '@worker/runs/runGraph';
 import type { RunGraphDeps } from '@worker/runs/runGraph';
@@ -19,26 +19,6 @@ import type { RunStreamChunk } from '@worker/runs/streamEvents';
 
 /** The Messages loaded for the Session summary: the Session summary replaces raw history for a Run. */
 const MAX_HISTORY_MESSAGES = 20;
-
-/** Where a Run reads its Session's Messages and records its progress: Postgres in production. */
-export type RunStore = {
-  /** The Run, only when `userId` owns it. */
-  findRun: (runId: string, userId: string) => Promise<{ id: string } | null>;
-  /** The Session's latest Messages, newest first. */
-  findRecentMessages: (sessionId: string, limit: number) => Promise<StoredMessage[]>;
-  markRunning: (runId: string, tokenBudget: number) => Promise<void>;
-  /** Moves a `running` Run to `waiting`; false when something else (a cancel) already settled it. */
-  markWaiting: (runId: string, tokensUsed: number) => Promise<boolean>;
-  saveBrief: (runId: string, brief: Brief) => Promise<void>;
-  finishRun: (runId: string, end: { status: RunEndStatus; tokensUsed: number }) => Promise<void>;
-  createAssistantMessage: (message: {
-    id: string;
-    sessionId: string;
-    runId: string;
-    content: string;
-    tokenCount: number;
-  }) => Promise<void>;
-};
 
 export type RunDeps = Pick<
   RunGraphDeps,
