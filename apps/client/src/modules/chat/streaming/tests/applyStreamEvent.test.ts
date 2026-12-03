@@ -42,16 +42,13 @@ describe('applyStreamEvent — token', () => {
 });
 
 describe('applyStreamEvent — usage', () => {
-  it('reports the counts and puts the total on the reply', () => {
+  it('puts the total on the reply', () => {
     const result = applyStreamEvent(
       [user, reply({ content: '4' })],
       frame('usage', { promptTokens: 10, completionTokens: 2, totalTokens: 12 }),
     );
 
-    expect(result).toEqual({
-      history: [user, reply({ content: '4', tokenCount: 12 })],
-      usage: { promptTokens: 10, completionTokens: 2, totalTokens: 12 },
-    });
+    expect(result).toEqual({ history: [user, reply({ content: '4', tokenCount: 12 })] });
   });
 });
 

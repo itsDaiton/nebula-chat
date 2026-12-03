@@ -70,7 +70,6 @@ beforeEach(() => {
   useChatStreamStore.setState({
     history: [],
     reply: IDLE_REPLY,
-    usage: null,
     sessionId: undefined,
     isMessageAllowanceReached: false,
     streamId: null,
@@ -184,24 +183,6 @@ describe('useChatStream — token streaming', () => {
 });
 
 describe('useChatStream — usage and errors', () => {
-  it('records the reported usage', async () => {
-    streamFrames(
-      frame('usage', { promptTokens: 10, completionTokens: 4, totalTokens: 14 }),
-      frame('end', {}),
-    );
-    const { result } = renderHookWithQueryClient(() => useChatStream(NO_BACKOFF));
-
-    await sendMessage(result);
-
-    await waitFor(() =>
-      expect(useChatStreamStore.getState().usage).toEqual({
-        promptTokens: 10,
-        completionTokens: 4,
-        totalTokens: 14,
-      }),
-    );
-  });
-
   it('shows the reply token count on its meta row as soon as the stream reports it', async () => {
     streamFrames(
       frame('token', { token: 'hi' }),
@@ -1604,46 +1585,11 @@ describe('useChatStream — lifecycle', () => {
     expect(reply()).toEqual({ status: 'stopped' });
   });
 
-  it('abort stops the stream without recording an error', () => {
-    const { result } = renderHookWithQueryClient(() => useChatStream(NO_BACKOFF));
-
-    act(() => result.current.abort());
-
-    expect(inFlight()).toBe(false);
-    expect(replyError()).toBeNull();
-  });
-
-  it('aborting while the reply streams ends it without recording an error', async () => {
+  it('stops reading when the server never hears the cancel, without recording an error', async () => {
     useChatStreamStore.setState({ sessionId: EXISTING_ID });
-    server.use(http.get(API_ROUTE.replyStream, () => new Promise<Response>(() => {})));
-    const { result } = renderHookWithQueryClient(() => useChatStream(NO_BACKOFF));
-
-    let sent: Promise<void> | undefined;
-    act(() => {
-      sent = result.current.streamMessage({
-        model: 'gpt-4o-mini',
-        messages: [{ id: 'u1', role: 'user', content: 'hi' }],
-      });
-    });
-    expect(inFlight()).toBe(true);
-
-    act(() => result.current.abort());
-    await act(async () => {
-      await sent;
-    });
-
-    expect(inFlight()).toBe(false);
-    expect(replyError()).toBeNull();
-  });
-
-  it('never opens the stream when aborted while the send is in flight', async () => {
-    useChatStreamStore.setState({ sessionId: EXISTING_ID });
-    let opened = false;
     server.use(
-      http.get(API_ROUTE.replyStream, () => {
-        opened = true;
-        return new HttpResponse(frame('end', {}));
-      }),
+      http.get(API_ROUTE.replyStream, () => new Promise<Response>(() => {})),
+      http.post(`${API_ROUTE.replyStream}/cancel`, () => HttpResponse.error()),
     );
     const { result } = renderHookWithQueryClient(() => useChatStream(NO_BACKOFF));
 
@@ -1654,12 +1600,15 @@ describe('useChatStream — lifecycle', () => {
         messages: [{ id: 'u1', role: 'user', content: 'hi' }],
       });
     });
-    act(() => result.current.abort());
+    await waitFor(() => expect(useChatStreamStore.getState().streamId).not.toBeNull());
+
+    await act(() => result.current.stop());
     await act(async () => {
       await sent;
     });
 
-    expect(opened).toBe(false);
+    expect(inFlight()).toBe(false);
+    expect(replyError()).toBeNull();
   });
 });
 

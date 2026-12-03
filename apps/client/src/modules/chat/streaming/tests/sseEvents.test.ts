@@ -1,9 +1,10 @@
+import { replyStreamEventSchema } from '@nebula-chat/contracts';
 import { describe, expect, it } from 'vitest';
 import { SSE_EVENTS } from '@/modules/chat/streaming/sseEvents';
 
 describe('SSE_EVENTS', () => {
-  it.each(['token', 'usage', 'error', 'end', 'step-started', 'step-finished', 'run-finished'])(
-    'recognises %s',
+  it.each(replyStreamEventSchema.options.map((option) => option.shape.type.value))(
+    'recognises %s, an event the contract defines',
     (name) => {
       expect(SSE_EVENTS.has(name)).toBe(true);
     },

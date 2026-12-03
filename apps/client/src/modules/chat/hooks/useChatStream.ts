@@ -29,15 +29,13 @@ const RECONNECT_DELAYS_MS = [500, 1_000, 2_000, 4_000, 8_000];
 export const useChatStream = ({
   reconnectDelaysMs = RECONNECT_DELAYS_MS,
 }: UseChatStreamOptions = {}) => {
-  const { history, reply, usage, sessionId, setHistory, setUsage, setSessionId } =
-    useChatStreamStore();
+  const { history, reply, sessionId, setHistory, setSessionId } = useChatStreamStore();
   const queryClient = useQueryClient();
   const { mutateAsync: createSession } = useCreateSession(INLINE_ERROR);
   const { mutateAsync: sendMessage } = useSendMessage(INLINE_ERROR);
   const {
     begin,
     release,
-    abort,
     requestCancel,
     stop,
     settle,
@@ -61,13 +59,12 @@ export const useChatStream = ({
         sink: {
           getHistory: () => useChatStreamStore.getState().history,
           setHistory,
-          setUsage,
           isCurrent: (id) => sessionIdRef.current === id,
         },
       });
       if (end) settle(end, isNew ? followedSessionId : undefined);
     },
-    [queryClient, reconnectDelaysMs, setHistory, setUsage, settle],
+    [queryClient, reconnectDelaysMs, setHistory, settle],
   );
 
   // A new chat gets its Session first; the send names the reply's stream, then the reply is followed.
@@ -84,7 +81,6 @@ export const useChatStream = ({
       const isNewSession = !activeSessionId;
       useChatStreamStore.setState({
         reply: { status: 'sending', stopRequested: false },
-        usage: null,
         streamId: null,
         isMessageAllowanceReached: false,
         isSpendAllowanceReached: false,
@@ -161,7 +157,6 @@ export const useChatStream = ({
       const controller = begin();
       useChatStreamStore.setState({
         reply: { status: 'streaming' },
-        usage: null,
         sessionId: resumedSessionId,
         streamId,
         // A reload just after the worker persisted the reply already lists it; the replay replaces it.
@@ -183,14 +178,10 @@ export const useChatStream = ({
     isStreaming: isReplyInFlight(reply),
     isPostStreamNavigation: reply.status === 'navigating',
     isReplyStopped: reply.status === 'stopped',
-    usage,
     streamMessage,
     resumeStream,
     stop,
-    abort,
     clearPostStream,
-    setSessionId,
-    setHistory,
     sessionId,
   };
 };
