@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.19...nebula-chat-v9.0.20) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 give each store a port file ([#1073](https://github.com/itsDaiton/nebula-chat/issues/1073)) ([eb9ae91](https://github.com/itsDaiton/nebula-chat/commit/eb9ae91bac6739c9a1a8a9fed308138aefc47450))
+
 ## [9.0.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.18...nebula-chat-v9.0.19) (2026-12-03)
 
 

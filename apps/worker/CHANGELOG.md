@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.6...nebula-chat-worker-v2.2.7) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 give each store a port file ([#1073](https://github.com/itsDaiton/nebula-chat/issues/1073)) ([eb9ae91](https://github.com/itsDaiton/nebula-chat/commit/eb9ae91bac6739c9a1a8a9fed308138aefc47450))
+
 ## [2.2.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.5...nebula-chat-worker-v2.2.6) (2026-12-03)
 
 
