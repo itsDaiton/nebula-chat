@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.26](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.25...nebula-chat-v9.0.26) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 load a reply's conversation in one place ([#1088](https://github.com/itsDaiton/nebula-chat/issues/1088)) ([5c6f01a](https://github.com/itsDaiton/nebula-chat/commit/5c6f01aeeda8d1a3cdc68d0407b097e64ebdd899))
+
 ## [9.0.25](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.24...nebula-chat-v9.0.25) (2026-12-03)
 
 
