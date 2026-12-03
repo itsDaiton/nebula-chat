@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Nebula Chat API
-  version: 5.0.2
+  version: 5.0.3
   description: REST API for Nebula Chat
   contact:
     name: Nebula Chat
@@ -687,7 +687,9 @@ components:
               properties:
                 summary:
                   type: string
-                  description: What the conversation so far established for the latest message
+                  description: >-
+                    What the conversation so far established for the latest
+                    message
               required:
                 - summary
               additionalProperties: false
@@ -808,7 +810,9 @@ components:
                         language:
                           type: string
                           minLength: 1
-                          description: The language the message is written in, by English name
+                          description: >-
+                            The language the message is written in, by English
+                            name
                         englishRestatement:
                           type: string
                           minLength: 1
@@ -821,7 +825,9 @@ components:
                       properties:
                         summary:
                           type: string
-                          description: What the conversation so far established for the latest message
+                          description: >-
+                            What the conversation so far established for the
+                            latest message
                       required:
                         - summary
                       additionalProperties: false

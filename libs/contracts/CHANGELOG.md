@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.1...nebula-chat-contracts-v1.11.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 close the remaining server findings ([#1084](https://github.com/itsDaiton/nebula-chat/issues/1084)) ([f2fe8d7](https://github.com/itsDaiton/nebula-chat/commit/f2fe8d7b22abed96ee04d6ad592478c8768aff81))
+
 ## [1.11.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.0...nebula-chat-contracts-v1.11.1) (2026-12-01)
 
 
