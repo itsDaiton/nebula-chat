@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { errorCodeSchema, GENERIC_ERROR_MESSAGE } from '../errorEnvelope';
+import { GENERIC_ERROR_MESSAGE } from '../errorCodes';
+import { errorCodeSchema } from '../errorEnvelope';
 import { ERROR_MESSAGE } from '../errorMessages';
 
 describe('ERROR_MESSAGE', () => {

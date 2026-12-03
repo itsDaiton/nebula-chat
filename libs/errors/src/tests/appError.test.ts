@@ -17,7 +17,8 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '../appError';
-import { errorEnvelopeSchema, GENERIC_ERROR_MESSAGE } from '../errorEnvelope';
+import { GENERIC_ERROR_MESSAGE } from '../errorCodes';
+import { errorEnvelopeSchema } from '../errorEnvelope';
 
 describe('AppError', () => {
   it('takes its status from its code', () => {

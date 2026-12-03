@@ -1,4 +1,5 @@
 import { writeFile } from 'node:fs/promises';
+import { ERROR_MESSAGE } from '@nebula-chat/errors';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { getGetUserUrl } from '@cli/api/generated/admin/admin';
@@ -151,7 +152,7 @@ describe('nebula users list', () => {
 
   it('tells a non-Admin from the unknown-route 404', async () => {
     const cli = await loggedIn();
-    listAnswers(404, envelope('NotFound', 'Route GET:/api/admin/users not found'));
+    listAnswers(404, envelope('NotFound', ERROR_MESSAGE.NotFound));
 
     expect(await cli.run('users', 'list')).toBe(3);
     expect(cli.stderr()).toContain('not an Admin');

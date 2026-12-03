@@ -3,6 +3,9 @@ paths:
   - 'apps/server/src/errors/**'
   - 'apps/server/src/**/*.service.ts'
   - 'libs/errors/**'
+  - 'apps/cli/src/api/**'
+  - 'apps/cli/src/commands/**'
+  - 'apps/worker/src/**/executeRun.ts'
 ---
 
 # Error Handling
@@ -28,7 +31,7 @@ subclass that matches the situation, imported from `@nebula-chat/errors`:
 | `ServiceUnavailableError`      | 503         | `Unavailable`             | Redis did not answer a read that needs it   |
 | `MissingConfigurationError`    | 500         | `Internal`                | Required env var not set                    |
 
-The code decides the status (`ERROR_STATUS` in `libs/errors/src/errorStatus.ts`), so the two cannot disagree.
+The code decides the status: `ERROR_CODES` (`libs/errors/src/errorCodes.ts`) holds each code's status and fixed message, and the enum, `ERROR_STATUS` and `ERROR_MESSAGE` derive from it, so they cannot disagree.
 
 Throw from the service layer; the `errorHandler` exported from `errors/error.handler.ts` and registered in
 `buildApp()` catches everything and answers with the shared **error envelope**:
@@ -52,8 +55,13 @@ Throw from the service layer; the `errorHandler` exported from `errors/error.han
 - The `/api/auth/*` catch-all hijacks its reply too. A throw from better-auth's handler is logged through
   `logRequestFailed` and answered `500` `Internal` on `reply.raw`; once headers are out, the connection is
   dropped instead.
-- To add a code, add it to `errorCodeSchema` in `libs/errors/src/errorEnvelope.ts` and give it a status in
-  `ERROR_STATUS` (the compiler insists on both). Then regenerate the OpenAPI spec and the Orval client.
+- To add a code, add one row to `ERROR_CODES` (status and message) and, for a class worth naming, an `AppError` subclass.
+  Then regenerate the OpenAPI spec and the Orval clients.
+- A caller decides on the code, never on message text or a bare HTTP status. The CLI reads a response through
+  `parseErrorEnvelope`; a framework 404 is the one case it tells apart by `ERROR_MESSAGE.NotFound`, because it shares the
+  `NotFound` code with a resource's own 404.
+- A cause chain is walked with `causeChain` from `@nebula-chat/errors` (cycle-safe, depth-capped, AggregateError members
+  included), never with a hand-written loop.
 
 Never return raw error objects to the client. Never throw from controllers — let the global handler do it.
 ESLint rejects `new …Error(err.message)` (a caught error's message into a client-facing error class).

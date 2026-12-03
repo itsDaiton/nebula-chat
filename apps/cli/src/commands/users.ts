@@ -1,3 +1,4 @@
+import { ERROR_MESSAGE, parseErrorEnvelope } from '@nebula-chat/errors';
 import { Option, type Command } from 'commander';
 import type { ApiTarget } from '@cli/api/apiFetch';
 import { adminTarget } from '@cli/api/admin';
@@ -7,11 +8,6 @@ import { ListUsersStatusItem } from '@cli/api/generated/model/listUsersStatusIte
 import { responseError } from '@cli/api/responseError';
 import type { Context } from '@cli/context';
 import { AuthError, CliError, UsageError } from '@cli/errors';
-
-const envelopeField = (data: unknown, field: 'error' | 'message') =>
-  typeof data === 'object' && data !== null && field in data
-    ? (data as Record<string, unknown>)[field]
-    : undefined;
 
 const adminError = (response: { status: number; data: unknown }): CliError => {
   const { status, data } = response;
@@ -24,14 +20,14 @@ const adminError = (response: { status: number; data: unknown }): CliError => {
     );
   }
   if (status === 404) {
-    const message = envelopeField(data, 'message');
-    // A non-Admin gets the unknown-route 404, so the route's own message tells the two apart.
-    if (typeof message === 'string' && message.startsWith('Route ')) {
+    const envelope = parseErrorEnvelope(data);
+    // A non-Admin gets the unknown-route 404, which carries the code's fixed message.
+    if (envelope?.message === ERROR_MESSAGE.NotFound) {
       return new AuthError(
         'This account is not an Admin, so it cannot read Users. Run `nebula login` as an Admin.',
       );
     }
-    return new CliError(typeof message === 'string' ? message : 'User not found');
+    return new CliError(envelope?.message ?? 'User not found');
   }
   return responseError(response);
 };

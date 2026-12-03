@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@nebula-chat/contracts": "workspace:*",
+    "@nebula-chat/errors": "workspace:*",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "msw": "catalog:",
