@@ -1,4 +1,4 @@
-import type { DelegateToolDeps } from '@worker/runs/delegates/delegateTool';
+import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
 import type { LoopEnding } from '@worker/runs/findings';
 import type { RunLimits } from '@worker/runs/runLimits';
 

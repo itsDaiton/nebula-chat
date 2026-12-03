@@ -1,22 +1,25 @@
-import { Command } from '@langchain/langgraph';
 import type { BaseCheckpointSaver } from '@langchain/langgraph';
-import type { ReplyStreamEvent, RunEndStatus, RunJob } from '@nebula-chat/contracts';
-import { NotFoundError, isAppError } from '@nebula-chat/errors';
-import type { AppError, ErrorEnvelope } from '@nebula-chat/errors';
+import type { ReplyStreamEvent, RunJob } from '@nebula-chat/contracts';
+import { NotFoundError } from '@nebula-chat/errors';
+import type { ErrorEnvelope } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
-import type { LogAttributes } from '@nebula-chat/otel';
 import { cancelReply, describeFailure, durationOf, failReply } from '@worker/replies/replyOutcome';
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
 import { endStream, watchForCancel } from '@worker/replies/replyStream';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 import type { KeyResolverFactory } from '@worker/llm/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
-import type { ClarifyingAnswer, ClarifyingQuestion } from '@worker/runs/askUserTool';
-import type { RunStore } from '@worker/runs/runStore';
-import type { LoopEnding } from '@worker/runs/findings';
-import { createRunGraph } from '@worker/runs/runGraph';
+import type { ClarifyingQuestion } from '@worker/runs/askUserTool';
 import { loadConversation } from '@worker/messages/loadConversation';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
+import { pauseForAnswer } from '@worker/runs/pauseForAnswer';
+import { resumeInput } from '@worker/runs/resumeInput';
+import { findAppError } from '@worker/runs/runErrors';
+import { createRunGraph } from '@worker/runs/runGraph';
+import type { RunStateValues } from '@worker/runs/runState';
+import { endStatusOf } from '@worker/runs/runStatus';
+import type { RunStore } from '@worker/runs/runStore';
+import { settleRun } from '@worker/runs/settleRun';
 import { toReplyStreamEvents } from '@worker/runs/streamEvents';
 import type { RunStreamChunk } from '@worker/runs/streamEvents';
 
@@ -34,17 +37,6 @@ export type RunDeps = Pick<
   scheduleQuestionTimeout: (runId: string, keyRefs: RunJob['keyRefs']) => Promise<void>;
   /** How often a Run checks for a cancel request. Default 250 ms. */
   cancelPollMs?: number;
-};
-
-// The graph wraps a node's error in a MiddlewareError and parallel branches' in an AggregateError;
-// an error that speaks for itself, such as an Own key's, is the one to report.
-const findAppError = (error: unknown, depth = 0): AppError | undefined => {
-  if (isAppError(error)) return error;
-  if (depth > 5) return undefined;
-  if (error instanceof AggregateError) {
-    return error.errors.map((e) => findAppError(e, depth + 1)).find(Boolean);
-  }
-  return error instanceof Error ? findAppError(error.cause, depth + 1) : undefined;
 };
 
 /** Executes one Run as its graph, streaming Step events and the answer, then ends the stream with the Run's status. */
@@ -89,37 +81,18 @@ export const executeRun = async (
     }),
   };
 
-  // A failed Run is recorded and told to its stream; before the Run was found there is nothing to record.
+  // Before the Run was found there is nothing to record.
   const settleFailed = async (envelope: ErrorEnvelope): Promise<void> => {
     if (!runFound) return;
-    await runs.finishRun(job.runId, { status: 'failed', tokensUsed: tally.tokens });
-    await checkpointer.deleteThread(job.runId);
-    await stream.append(job.streamId, {
-      type: 'run-finished',
-      runId: job.runId,
-      status: 'failed',
-      error: envelope,
-    });
+    await settleRun(deps, job, { status: 'failed', tokensUsed: tally.tokens, error: envelope });
   };
   // Keeps the finished Steps and what the answer had streamed.
-  const keepPartialAnswer = async (): Promise<void> => {
-    if (answer.trim()) {
-      await runs.createAssistantMessage({
-        id: job.streamId,
-        sessionId: job.sessionId,
-        runId: job.runId,
-        content: answer,
-        tokenCount: tally.tokens,
-      });
-    }
-    await runs.finishRun(job.runId, { status: 'cancelled', tokensUsed: tally.tokens });
-    await checkpointer.deleteThread(job.runId);
-    await stream.append(job.streamId, {
-      type: 'run-finished',
-      runId: job.runId,
+  const keepPartialAnswer = async (): Promise<void> =>
+    settleRun(deps, job, {
       status: 'cancelled',
+      tokensUsed: tally.tokens,
+      ...(answer.trim() ? { answer: { content: answer } } : {}),
     });
-  };
 
   try {
     runFound = (await runs.findRun(job.runId, job.userId)) !== null;
@@ -161,21 +134,9 @@ export const executeRun = async (
     stopWatching = watchForCancel(job.streamId, deps, abort);
     timer = setTimeout(() => abort.abort(timedOut), deps.runTimeoutMs);
     if (!hasCheckpoint || checkpoint.next.length > 0) {
-      // A resume job answers the pending question; a retry after the answer was taken just carries on.
       const asking = checkpoint.tasks.some((t) => t.interrupts.length > 0);
-      let input: Command | null | Record<string, never> = hasCheckpoint ? null : {};
-      if (asking && job.resume) {
-        const reply = job.resume.answerMessageId
-          ? recent.find((m) => m.id === job.resume?.answerMessageId)
-          : undefined;
-        if (job.resume.answerMessageId && !reply) {
-          throw new NotFoundError('Message', job.resume.answerMessageId);
-        }
-        const resume: ClarifyingAnswer = reply
-          ? { answered: true, text: reply.content }
-          : { answered: false };
-        input = new Command({ resume });
-      }
+      const input =
+        asking && job.resume ? resumeInput(job.resume, recent) : hasCheckpoint ? null : {};
       const chunks = await graph.stream(input as Parameters<typeof graph.stream>[0], {
         ...thread,
         streamMode: ['messages', 'custom'],
@@ -194,7 +155,8 @@ export const executeRun = async (
     clearTimeout(timer);
 
     // The interrupt shows once per graph level in the stream; the root's pending task is the one place to read it.
-    const question = (await graph.getState(thread)).tasks
+    const final = await graph.getState(thread);
+    const question = final.tasks
       .flatMap((t) => t.interrupts)
       .map((i) => i.value as ClarifyingQuestion)[0];
     if (question) {
@@ -202,33 +164,10 @@ export const executeRun = async (
       return;
     }
 
-    const state = (await graph.getState(thread)).values as {
-      answer: string;
-      missing: string[];
-      ending: LoopEnding | null;
-      failedDelegates: string[];
-    };
+    const state = final.values as RunStateValues;
     const tokensUsed = tally.tokens;
-    // A forced handoff still answers, from partial findings.
-    const status: RunEndStatus =
-      state.missing.length > 0 ||
-      state.failedDelegates.length > 0 ||
-      state.ending !== 'handoff' ||
-      job.resume?.answerMessageId === null
-        ? 'partial'
-        : 'completed';
-
-    await runs.createAssistantMessage({
-      id: job.streamId,
-      sessionId: job.sessionId,
-      runId: job.runId,
-      content: state.answer,
-      tokenCount: tokensUsed,
-    });
-    await runs.finishRun(job.runId, { status, tokensUsed });
-    // Checkpoints are resume state, not storage: the Steps are the record (ADR-0033 §4).
-    await checkpointer.deleteThread(job.runId);
-    await stream.append(job.streamId, { type: 'run-finished', runId: job.runId, status });
+    const status = endStatusOf(state, job.resume?.answerMessageId === null);
+    await settleRun(deps, job, { status, tokensUsed, answer: { content: state.answer } });
     await endStream(job.streamId, { type: 'end' }, stream);
 
     logEvent(
@@ -272,31 +211,4 @@ export const executeRun = async (
     }
     await failReply(runEnd, reported, settleFailed);
   }
-};
-
-// The job completes normally: a pause is not an error, and the Run holds no job while it waits.
-const pauseForAnswer = async (
-  job: RunJob,
-  { questionMessageId, question }: ClarifyingQuestion,
-  tokensUsed: number,
-  { runs, stream, logger, scheduleQuestionTimeout }: RunDeps,
-  attributes: LogAttributes,
-): Promise<void> => {
-  // Scheduled either way: the job id is deterministic, and a job that finds the Run settled does nothing.
-  await runs.markWaiting(job.runId, tokensUsed);
-  await stream.append(job.streamId, {
-    type: 'run-waiting',
-    runId: job.runId,
-    questionMessageId,
-    question,
-  });
-  await endStream(job.streamId, { type: 'end' }, stream);
-  await scheduleQuestionTimeout(job.runId, job.keyRefs);
-  logEvent(
-    componentLogger(logger, 'chat'),
-    'info',
-    'chat.run.waiting',
-    attributes,
-    `Run waiting for an answer · ${tokensUsed} tokens`,
-  );
 };

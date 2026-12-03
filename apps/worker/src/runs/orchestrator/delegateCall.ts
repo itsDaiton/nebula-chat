@@ -5,6 +5,7 @@ import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { CallUsage } from '@worker/llm/callUsage';
 import type { DelegateDefinition } from '@worker/runs/agentDefinition';
 import type { LoopOutcome, OrchestratorDeps } from '@worker/runs/orchestrator/deps';
+import { trackOwnFailure } from '@worker/runs/ownFailure';
 import { isRunFatal } from '@worker/runs/runErrors';
 import { nearBudget } from '@worker/runs/runLimits';
 import { delegateStepId, turnStepId } from '@worker/runs/stepId';
@@ -31,7 +32,7 @@ export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome)
     }
     const toolCallId = toolCall.id ?? '';
     const turn = turnsIn(request.state.messages);
-    let delegateError: unknown;
+    const own = trackOwnFailure();
     const task = typeof toolCall.args['task'] === 'string' ? toolCall.args['task'] : '';
     try {
       const { output } = await slots(() =>
@@ -54,15 +55,10 @@ export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome)
           },
           request.runtime,
           async (reportUsage) => {
-            try {
-              const result = await run();
-              const usage = result.artifact as CallUsage | undefined;
-              if (usage) reportUsage(usage);
-              return result;
-            } catch (err) {
-              delegateError = err;
-              throw err;
-            }
+            const result = await own.run(run);
+            const usage = result.artifact as CallUsage | undefined;
+            if (usage) reportUsage(usage);
+            return result;
           },
         ),
       );
@@ -70,7 +66,7 @@ export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome)
     } catch (err) {
       // A stopped Run stops here too, as does a fatal Own key failure or a failure of our own plumbing
       // rather than the Agent's call: only the Agent's own failure is the Orchestrator's to work around.
-      if (request.runtime.signal?.aborted || isRunFatal(err) || err !== delegateError) throw err;
+      if (request.runtime.signal?.aborted || isRunFatal(err) || !own.owns(err)) throw err;
       outcome.failedDelegates.push(delegate.name);
       const result = err instanceof Error && err.name === 'TimeoutError' ? 'timed out' : 'failed';
       logEvent(

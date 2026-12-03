@@ -6,21 +6,10 @@ import { z } from 'zod';
 import { callModel } from '@worker/llm/callModel';
 import { estimateUsage } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-import type { Prompts } from '@worker/llm/prompts';
 import { llmConfigFor, modelTargetOf } from '@worker/runs/agentDefinition';
-import type { DelegateDefinition, Toolbox } from '@worker/runs/agentDefinition';
+import type { DelegateDefinition } from '@worker/runs/agentDefinition';
+import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
 import { runToolLoop } from '@worker/runs/delegates/toolLoop';
-import type { RunModels } from '@worker/runs/runModels';
-import type { StepContext } from '@worker/runs/steps';
-
-export type DelegateToolDeps = StepContext & {
-  models: RunModels;
-  prompts: Prompts;
-  timeoutMs: number;
-  toolbox: Toolbox;
-  /** The tool calls one delegate execution may make; past it the delegate answers with what it has. */
-  toolCallCap: number;
-};
 
 const taskSchema = z.object({
   task: z

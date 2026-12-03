@@ -8,7 +8,8 @@ import { estimateUsage, sumUsage } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
 import { llmConfigFor, modelTargetOf, TOOL_LABELS } from '@worker/runs/agentDefinition';
 import type { DelegateDefinition, ToolName } from '@worker/runs/agentDefinition';
-import type { DelegateToolDeps } from '@worker/runs/delegates/delegateTool';
+import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
+import { trackOwnFailure } from '@worker/runs/ownFailure';
 import { delegateStepId, toolStepId } from '@worker/runs/stepId';
 import { runToolStep } from '@worker/runs/steps';
 import { errorToolMessage } from '@worker/runs/toolResults';
@@ -60,7 +61,7 @@ export const runToolLoop = async (
     wrapToolCall: async (request, handler) => {
       const { toolCall } = request;
       const name = toolCall.name as ToolName;
-      let toolError: unknown;
+      const own = trackOwnFailure();
       try {
         const { output } = await runToolStep(
           deps,
@@ -75,19 +76,12 @@ export const runToolLoop = async (
           },
           // The inner loop's own runtime has no writer; the delegate's carries Step events to the Run's stream.
           runtime.writer ? { writer: runtime.writer } : {},
-          async () => {
-            try {
-              return (await handler(request)) as ToolMessage;
-            } catch (err) {
-              toolError = err;
-              throw err;
-            }
-          },
+          () => own.run(async () => (await handler(request)) as ToolMessage),
         );
         return output;
       } catch (err) {
         // A stopped Run, or a Step that could not be recorded, fails the delegate; only the tool's own failure is its to handle.
-        if (signal.aborted || err !== toolError) throw err;
+        if (signal.aborted || !own.owns(err)) throw err;
         return toolErrorResult(err, toolCall);
       }
     },
