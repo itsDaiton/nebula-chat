@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.15](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.14...nebula-chat-v9.0.15) (2026-12-03)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 take the stream vocabulary from the contract and drop unused reply state ([#1067](https://github.com/itsDaiton/nebula-chat/issues/1067)) ([b769c4a](https://github.com/itsDaiton/nebula-chat/commit/b769c4ab0e201750c489b9e1a57dc1dbc843d753))
+
 ## [9.0.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.13...nebula-chat-v9.0.14) (2026-12-03)
 
 
