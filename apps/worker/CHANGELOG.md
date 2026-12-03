@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.10...nebula-chat-worker-v2.2.11) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 load a reply's conversation in one place ([#1088](https://github.com/itsDaiton/nebula-chat/issues/1088)) ([5c6f01a](https://github.com/itsDaiton/nebula-chat/commit/5c6f01aeeda8d1a3cdc68d0407b097e64ebdd899))
+
 ## [2.2.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.9...nebula-chat-worker-v2.2.10) (2026-12-03)
 
 
