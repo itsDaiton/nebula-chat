@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.10...nebula-chat-client-v5.0.11) (2026-12-03)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the allowance counter, notice and state ([#1069](https://github.com/itsDaiton/nebula-chat/issues/1069)) ([df3a146](https://github.com/itsDaiton/nebula-chat/commit/df3a146e19855be1bf1d4cb5b970e4a1b1938892))
+
 ## [5.0.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.9...nebula-chat-client-v5.0.10) (2026-12-03)
 
 
