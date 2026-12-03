@@ -8,7 +8,6 @@ beforeEach(() => {
   useChatStreamStore.setState({
     history: [],
     reply: IDLE_REPLY,
-    usage: null,
     sessionId: undefined,
   });
 });
@@ -26,12 +25,6 @@ describe('useChatStreamStore', () => {
     store().setHistory((previous) => previous.map((m) => ({ ...m, content: `${m.content}llo` })));
 
     expect(store().history[0]?.content).toBe('Hello');
-  });
-
-  it('records usage', () => {
-    store().setUsage({ promptTokens: 1, completionTokens: 2, totalTokens: 3 });
-
-    expect(store().usage).toEqual({ promptTokens: 1, completionTokens: 2, totalTokens: 3 });
   });
 
   it('records and clears the session id', () => {

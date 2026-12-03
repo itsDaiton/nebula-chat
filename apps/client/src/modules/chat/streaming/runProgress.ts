@@ -1,3 +1,4 @@
+import { RUN_END_STATUSES, STEP_END_STATUSES, STEP_PHASES } from '@nebula-chat/contracts';
 import { z } from 'zod';
 import type {
   ChatMessage,
@@ -12,7 +13,7 @@ const runEventSchema = z.discriminatedUnion('type', [
     type: z.literal('step-started'),
     stepId: z.string(),
     attempt: z.number(),
-    phase: z.enum(['intake', 'orchestrator', 'delegate', 'tool', 'output']),
+    phase: z.enum(STEP_PHASES),
     agent: z.string(),
     label: z.string(),
     turn: z.number(),
@@ -21,12 +22,12 @@ const runEventSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('step-finished'),
     stepId: z.string(),
-    status: z.enum(['completed', 'failed']),
+    status: z.enum(STEP_END_STATUSES),
   }),
   z.object({
     type: z.literal('run-finished'),
     runId: z.string(),
-    status: z.enum(['completed', 'partial', 'failed', 'cancelled']),
+    status: z.enum(RUN_END_STATUSES),
   }),
 ]);
 

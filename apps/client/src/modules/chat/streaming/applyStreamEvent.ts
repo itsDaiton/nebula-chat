@@ -7,16 +7,9 @@ import type {
 } from '@/modules/chat/types/types';
 import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
 import { applyRunEvent, parseRunEvent } from '@/modules/chat/streaming/runProgress';
+import { parseJson } from '@/modules/chat/streaming/parseJson';
 import { failReply, withReply } from '@/modules/chat/streaming/replyHistory';
 import { resources } from '@/resources';
-
-const parseJson = (raw: string): unknown => {
-  try {
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-};
 
 const endReply = (history: ChatMessage[], parsed: unknown): StreamEventResult => {
   const last = history.at(-1);
@@ -43,12 +36,9 @@ export const applyStreamEvent = (
     return { history: withReply(history, (last) => ({ ...last, content: last.content + token })) };
   }
   if (event === 'usage') {
-    const { promptTokens, completionTokens, totalTokens } = parsed as Record<string, number>;
+    const { totalTokens } = parsed as Record<string, number>;
     // The saved Message carries this count, so the meta row shows it now rather than after a reload.
-    return {
-      history: withReply(history, (last) => ({ ...last, tokenCount: totalTokens })),
-      usage: { promptTokens, completionTokens, totalTokens },
-    };
+    return { history: withReply(history, (last) => ({ ...last, tokenCount: totalTokens })) };
   }
   if (event === 'step-started' || event === 'step-finished' || event === 'run-finished') {
     const runEvent = parseRunEvent(event, parsed);

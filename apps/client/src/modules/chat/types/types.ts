@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from 'react';
-import type { RunStatus } from '@/libs/api/generated/model/runStatus';
+import type { ReplyStreamEventType, RunEndStatus } from '@nebula-chat/contracts';
 import type { useSendMessage } from '@/libs/api/generated/chat/chat';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
@@ -60,8 +60,6 @@ export type RunProgressStepProps = {
   /** A delegate under its turn: `last` closes the rail that joins the turn's delegates. */
   rail?: 'mid' | 'last';
 };
-
-type RunEndStatus = Extract<RunStatus, 'completed' | 'partial' | 'failed' | 'cancelled'>;
 
 /** A Run's Steps in the order they first started, and its end status once the stream reports it. */
 export type RunProgress = {
@@ -143,7 +141,6 @@ export type ReplyState =
 export type StreamEventResult = {
   history: ChatMessage[];
   end?: ReplyEnd;
-  usage?: NonNullable<Usage>;
   /** A Step or the Run finished, so the cached Run read the Inspector shows must refetch. */
   staleRunId?: string;
 };
@@ -166,7 +163,6 @@ export type FollowStreamOptions = {
 export type ReplySink = {
   getHistory: () => ChatMessage[];
   setHistory: Dispatch<SetStateAction<ChatMessage[]>>;
-  setUsage: (usage: Usage) => void;
   isCurrent: (sessionId: string) => boolean;
 };
 
@@ -300,17 +296,10 @@ export type ModelState = {
   setSelectedModel: (model: string) => void;
 };
 
-type Usage = {
-  promptTokens: number;
-  completionTokens: number;
-  totalTokens: number;
-} | null;
-
 export type ChatStreamState = {
   history: ChatMessage[];
   /** `stopped` is kept in the client only: the server persists no marker. */
   reply: ReplyState;
-  usage: Usage;
   sessionId?: string;
   /** The reply stream being followed (or last followed): what the stop button cancels. */
   streamId: string | null;
@@ -321,7 +310,6 @@ export type ChatStreamState = {
   /** The waiting Run the User just cancelled: the worker settles it after the cancel is accepted. */
   cancelledRunId: string | null;
   setHistory: Dispatch<SetStateAction<ChatMessage[]>>;
-  setUsage: (usage: Usage) => void;
   setSessionId: (id: string | undefined) => void;
   clearMessageAllowanceReached: () => void;
 };
@@ -336,15 +324,7 @@ export type MessageState = {
 };
 
 /** The events a reply stream carries (`GET /api/streams/{streamId}`). */
-export type SseEvent =
-  | 'token'
-  | 'usage'
-  | 'error'
-  | 'end'
-  | 'step-started'
-  | 'step-finished'
-  | 'run-finished'
-  | 'run-waiting';
+export type SseEvent = ReplyStreamEventType;
 
 /** One SSE event off a reply stream: its name, its raw `data` line and its stream entry id. */
 export type SseFrame = {

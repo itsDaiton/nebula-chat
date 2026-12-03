@@ -43,7 +43,6 @@ describe('ChatContainer regenerate', () => {
     useChatStreamStore.setState({
       history: [],
       reply: IDLE_REPLY,
-      usage: null,
       sessionId: undefined,
       streamId: null,
       cancelledRunId: null,

@@ -1,12 +1,6 @@
-import type { SseEvent } from '@/modules/chat/types/types';
+import { replyStreamEventSchema } from '@nebula-chat/contracts';
 
-export const SSE_EVENTS: ReadonlySet<string> = new Set<SseEvent>([
-  'token',
-  'usage',
-  'error',
-  'end',
-  'step-started',
-  'step-finished',
-  'run-finished',
-  'run-waiting',
-]);
+// The names the contract gives its events, so a frame the contract does not know is never acted on.
+export const SSE_EVENTS: ReadonlySet<string> = new Set(
+  replyStreamEventSchema.options.map((option) => option.shape.type.value),
+);

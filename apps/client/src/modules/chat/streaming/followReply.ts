@@ -18,7 +18,6 @@ const applyFrame = (
   offerSettingsForInvalidKey(frame);
   const current = sink.getHistory();
   const result = applyStreamEvent(current, frame);
-  if (result.usage) sink.setUsage(result.usage);
   // A frame that changes nothing writes nothing, so the store's subscribers stay quiet.
   if (result.history !== current) sink.setHistory(result.history);
   if (result.staleRunId) {

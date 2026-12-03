@@ -6,7 +6,7 @@ import type { Message } from '@/libs/api/generated/model/message';
 import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { getGetRunQueryKey } from '@/libs/api/generated/runs/runs';
-import type { ChatMessage, ChatStreamState, ReplySink } from '@/modules/chat/types/types';
+import type { ChatMessage, ReplySink } from '@/modules/chat/types/types';
 import { followReply } from '@/modules/chat/streaming/followReply';
 import { API_ROUTE } from '@/test/api';
 import { mockReplyStream, sseFrame } from '@/test/chat';
@@ -40,15 +40,12 @@ const saved = (
 
 /** A sink over plain values, recording every history write. */
 const sinkOf = (initial: ChatMessage[], isCurrent = true) => {
-  const state = { history: initial, usage: null as ChatStreamState['usage'], writes: 0 };
+  const state = { history: initial, writes: 0 };
   const sink: ReplySink = {
     getHistory: () => state.history,
     setHistory: (next: SetStateAction<ChatMessage[]>) => {
       state.writes += 1;
       state.history = typeof next === 'function' ? next(state.history) : next;
-    },
-    setUsage: (usage) => {
-      state.usage = usage;
     },
     isCurrent: () => isCurrent,
   };
@@ -89,7 +86,6 @@ describe('followReply', () => {
 
     await expect(follow(sink)).resolves.toEqual({ status: 'idle' });
 
-    expect(state.usage).toEqual({ promptTokens: 10, completionTokens: 2, totalTokens: 12 });
     await expect
       .poll(() => state.history.at(-1))
       .toMatchObject({
