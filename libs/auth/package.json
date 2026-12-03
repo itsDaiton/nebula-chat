@@ -32,8 +32,8 @@
     "drizzle-orm": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-email": "^6.11.13",
-    "resend": "^6.38.1"
+    "react-email": "^6.11.16",
+    "resend": "^6.39.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",
