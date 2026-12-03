@@ -1,7 +1,7 @@
 {
-  ".": "9.0.16",
-  "apps/client": "5.0.11",
-  "apps/server": "5.0.8",
+  ".": "9.0.19",
+  "apps/client": "5.0.12",
+  "apps/server": "5.0.9",
   "libs/db": "1.15.1",
   "openapi": "5.0.2",
   "libs/otel": "2.15.3",
@@ -10,5 +10,5 @@
   "libs/errors": "0.2.10",
   "apps/cli": "2.0.1",
   "libs/contracts": "1.11.1",
-  "apps/worker": "2.2.5"
+  "apps/worker": "2.2.6"
 }

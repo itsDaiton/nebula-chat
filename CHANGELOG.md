@@ -1,5 +1,26 @@
 # Changelog
 
+## [9.0.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.18...nebula-chat-v9.0.19) (2026-12-03)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 simplify the composer send chain ([#1072](https://github.com/itsDaiton/nebula-chat/issues/1072)) ([7feaf76](https://github.com/itsDaiton/nebula-chat/commit/7feaf7614484d7754d283432dafad4ad7d9629e8))
+
+## [9.0.18](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.17...nebula-chat-v9.0.18) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 keep each module repository private ([#1066](https://github.com/itsDaiton/nebula-chat/issues/1066)) ([504379d](https://github.com/itsDaiton/nebula-chat/commit/504379dbd1848aaed8804fb0389ea4160d5d5550))
+
+## [9.0.17](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.16...nebula-chat-v9.0.17) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 route every model call through one wrapper ([#1061](https://github.com/itsDaiton/nebula-chat/issues/1061)) ([29c3d6a](https://github.com/itsDaiton/nebula-chat/commit/29c3d6a310139532d1637235621074227c3fb5ba))
+
 ## [9.0.16](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.15...nebula-chat-v9.0.16) (2026-12-03)
 
 

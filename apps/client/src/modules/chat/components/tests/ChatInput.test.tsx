@@ -7,8 +7,7 @@ import { renderInRouter } from '@/test/renderRoute';
 
 const baseProps = {
   onSendMessage: vi.fn(),
-  selectedModel: 'gpt-4o-mini',
-  onModelChange: vi.fn(),
+  isLoading: false,
 };
 
 beforeEach(() => {
@@ -38,7 +37,7 @@ describe('ChatInput', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /send message/i }));
 
-    expect(onSendMessage).toHaveBeenCalledWith('hello', 'direct');
+    expect(onSendMessage).toHaveBeenCalledWith('hello');
     expect(useMessageStore.getState().message).toBe('');
   });
 

@@ -84,7 +84,7 @@ Every feature module follows this strict 6-layer convention. Add files in this o
 6. <module>.routes.ts       — FastifyPluginCallbackZodOpenApi default export; schema blocks + hook chain
 ```
 
-A module that serves several independent surfaces splits into feature folders (`modules/admin/<feature>/<feature>.<layer>.ts`), each with its own layers, so a change to one feature touches only its folder. The layer rules in `.dependency-cruiser.cjs` cover both depths.
+A module that serves several independent surfaces splits into feature folders (`modules/admin/<feature>/<feature>.<layer>.ts`), each with its own layers, so a change to one feature touches only its folder. The layer rules in `.dependency-cruiser.cjs` cover both depths. A module reads another module's data through that module's service, never its repository (same file).
 
 New modules must be mounted in `buildApp()` in `src/app.ts` via `app.register(plugin, { prefix: '/api/<module>' })`.
 The one exception is `chat`, mounted at `/api`: sending lives under the Session it goes to

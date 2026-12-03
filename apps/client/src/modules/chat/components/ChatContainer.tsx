@@ -38,7 +38,7 @@ export const ChatContainer = () => {
     clearPostStream,
     sessionId: chatSessionId,
   } = useChatStream();
-  const { selectedModel, setSelectedModel } = useModel();
+  const { selectedModel } = useModel();
   const { replyMode } = useRunMode();
 
   const { handleSendMessage } = useHandleSendMessage({ history, streamMessage });
@@ -68,10 +68,8 @@ export const ChatContainer = () => {
       <ArchivedSessionBar sessionId={sessionId} />
     ) : (
       <ChatInputBar
-        onSend={(msg, mode) => void handleSendMessage(msg, selectedModel, mode)}
+        onSend={(msg) => void handleSendMessage(msg, selectedModel, replyMode)}
         isLoading={isStreaming}
-        selectedModel={selectedModel}
-        onModelChange={setSelectedModel}
         onStop={() => void stop()}
       />
     );

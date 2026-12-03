@@ -7,9 +7,9 @@ import type {
 import { SpendAllowanceReachedError } from '@nebula-chat/errors';
 import { spendAllowanceService } from '@server/modules/chat/chat.spendAllowance.service';
 import type { SendMessageRoute } from '@server/modules/chat/chat.types';
-import { providersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
-import { runRepository } from '@server/modules/run/run.repository';
-import { sessionRepository } from '@server/modules/session/session.repository';
+import { replyProvidersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
+import { runService } from '@server/modules/run/run.service';
+import { sessionService } from '@server/modules/session/session.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 /**
@@ -27,14 +27,13 @@ export const spendAllowanceHook: preHandlerAsyncHookHandler<
   if (!allowance.capped || allowance.remaining > 0) return;
 
   const { sessionId } = req.params;
-  const waiting = await runRepository.findWaiting({ sessionId, userId: user.id });
+  const waiting = await runService.findWaiting({ sessionId, userId: user.id });
   if (waiting.length > 0) return;
 
   // Owner-scoped; a missing Session is left for the send to answer 404.
-  const session = await sessionRepository.findOwned(sessionId, user.id);
+  const session = await sessionService.findOwned(sessionId, user.id);
   if (session) {
-    const { model } = req.body;
-    const providers = providersOf({ model: model ?? session.model, replyMode: session.replyMode });
+    const providers = replyProvidersOf(session, req.body.model, false);
     if ((await selectOwnKeys(user.id, providers)).exempt) return;
   }
 

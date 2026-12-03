@@ -35,6 +35,11 @@ This rule says where a file goes once a module grows.
 - **A controller reads its request through typed route generics:** `FastifyRequest<{ Params: P; Body: B }>` with
   the `z.infer` types from `<module>.types.ts`, never `req.params as P`. A query type is `z.infer` of its schema,
   never hand-written in the controller.
+- **A module's repository is private to it.** Another module (a chat send reading a Session, a Run or a User) calls
+  that module's service, which may only forward: `sessionService.findOwned`, `runService.claimWaitingTx`,
+  `userService.touchLastActive`. The `server-repository-module-private` dependency rule fails the build otherwise.
+  What a module does for its own rows (the last-active write, a waiting-Run claim) lives in its service, not in the caller.
+- **A reply's providers come from `replyProvidersOf`** (`ownKey.selection.ts`), for the allowance hook and the send alike.
 - **A service that only forwards stays,** because the controller calls the service, never the repository. It
   forwards the whole validated query and repeats no default the schema or the repository already holds.
 - **A missing row is `orNotFound(row, 'Entity', id)`** (`utils/orNotFound.ts`), not an `if (!row) throw` per method.

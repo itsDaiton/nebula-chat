@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.5...nebula-chat-worker-v2.2.6) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 route every model call through one wrapper ([#1061](https://github.com/itsDaiton/nebula-chat/issues/1061)) ([29c3d6a](https://github.com/itsDaiton/nebula-chat/commit/29c3d6a310139532d1637235621074227c3fb5ba))
+
 ## [2.2.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.4...nebula-chat-worker-v2.2.5) (2026-12-01)
 
 

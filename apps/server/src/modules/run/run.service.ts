@@ -1,3 +1,4 @@
+import type { DbTransaction } from '@nebula-chat/db';
 import { NotFoundError } from '@nebula-chat/errors';
 import { auditService } from '@server/modules/audit/audit.service';
 import { runRepository } from '@server/modules/run/run.repository';
@@ -14,6 +15,14 @@ const cancelWaitingRun = async (runId: string, logger: RequestLogger): Promise<v
 };
 
 export const runService = {
+  findWaiting: (filter: { sessionId?: string; userId?: string }) =>
+    runRepository.findWaiting(filter),
+  countCompletedSteps: (runId: string) => runRepository.countCompletedSteps(runId),
+  claimWaitingTx: (tx: DbTransaction, sessionId: string, userId: string) =>
+    runRepository.claimWaitingTx(tx, sessionId, userId),
+  createTx: (tx: DbTransaction, data: { userId: string; sessionId: string; messageId: string }) =>
+    runRepository.createTx(tx, data),
+
   /** A Run for its owner, or for an acting Admin, whose read of someone else's Run is audited before it is served. */
   async getRun(runId: string, reader: RunReader): Promise<RunWithSteps> {
     const own = await runRepository.findOwnedWithSteps(runId, reader.userId);

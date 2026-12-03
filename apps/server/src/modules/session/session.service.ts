@@ -6,13 +6,16 @@ import type {
   GetSessionsQuery,
   SessionOwner,
 } from '@server/modules/session/session.types';
-import { runRepository } from '@server/modules/run/run.repository';
 import { runService } from '@server/modules/run/run.service';
 import { findActiveStream, findLastStream } from '@server/redis';
 import { orNotFound } from '@server/utils/orNotFound';
 import type { RequestLogger } from '@server/utils/requestLogger';
 
 export const sessionService = {
+  /** The whole row of a Session its user owns, or null; pass the transaction to read inside one. */
+  findOwned: sessionRepository.findOwned,
+  setModelTx: sessionRepository.updateModelTx,
+
   async createSession(data: CreateSessionDTO, user: SessionOwner) {
     // Runs are Registered-only (GLOSSARY.md); a Guest's Session is always Direct.
     if (data.replyMode === 'run' && user.isAnonymous) {
@@ -30,13 +33,13 @@ export const sessionService = {
     );
     // The in-flight reply lives in Redis until the worker ends it; Postgres has only finished ones.
     const activeStreamId = await findActiveStream(sessionId);
-    const [waiting] = await runRepository.findWaiting({ sessionId, userId });
+    const [waiting] = await runService.findWaiting({ sessionId, userId });
     // A Run waiting on its question has no job and no live stream: the last stream is where the question was asked.
     const waitingRun = waiting
       ? {
           id: waiting.id,
           streamId: await findLastStream(sessionId),
-          stepsCompleted: await runRepository.countCompletedSteps(waiting.id),
+          stepsCompleted: await runService.countCompletedSteps(waiting.id),
         }
       : null;
     return { ...session, activeStreamId, waitingRun };
