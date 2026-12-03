@@ -1,25 +1,16 @@
-import type { EventLogger } from '@nebula-chat/otel';
 import { NotFoundError } from '@nebula-chat/errors';
 import { auditService } from '@server/modules/audit/audit.service';
 import { runRepository } from '@server/modules/run/run.repository';
 import type { RunReader, RunWithSteps } from '@server/modules/run/run.types';
 import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { findLastStream, requestRunCancel } from '@server/redis';
-
-type RunLogger = EventLogger<'warn'>;
+import type { RequestLogger } from '@server/utils/requestLogger';
+import { orNotFound } from '@server/utils/orNotFound';
 
 // A waiting Run holds no job, so cancelling it is a flag plus making its timeout job fire now; the worker ends it.
-const cancelWaitingRun = async (runId: string, logger: RunLogger): Promise<void> => {
+const cancelWaitingRun = async (runId: string, logger: RequestLogger): Promise<void> => {
   await requestRunCancel(runId);
   await promoteClarifyingQuestionTimeout(runId, logger);
-};
-
-const cancelWaitingRuns = async (
-  filter: { sessionId?: string; userId: string },
-  logger: RunLogger,
-): Promise<void> => {
-  const waiting = await runRepository.findWaiting(filter);
-  await Promise.all(waiting.map((run) => cancelWaitingRun(run.id, logger)));
 };
 
 export const runService = {
@@ -33,10 +24,7 @@ export const runService = {
     if (!(await reader.isActingAdmin())) {
       throw new NotFoundError('Run', runId);
     }
-    const run = await runRepository.findAnyWithSteps(runId);
-    if (!run) {
-      throw new NotFoundError('Run', runId);
-    }
+    const run = orNotFound(await runRepository.findAnyWithSteps(runId), 'Run', runId);
     await auditService.append({
       actorType: 'admin',
       actorUserId: reader.userId,
@@ -48,25 +36,20 @@ export const runService = {
     return run;
   },
 
-  /** Cancels the Session's waiting Run, if any: archiving a Session must leave it unchanged. */
-  async cancelWaitingRunsInSession(
-    sessionId: string,
-    userId: string,
-    logger: RunLogger,
+  /** Cancels the waiting Runs a Session (archiving it must leave it unchanged) or a User (Ban; Pending deletion will) holds. */
+  async cancelWaitingRuns(
+    filter: { sessionId?: string; userId: string },
+    logger: RequestLogger,
   ): Promise<void> {
-    await cancelWaitingRuns({ sessionId, userId }, logger);
-  },
-
-  /** Cancels every waiting Run of a User who can no longer act; Ban calls it, Pending deletion will. */
-  async cancelWaitingRunsOfUser(userId: string, logger: RunLogger): Promise<void> {
-    await cancelWaitingRuns({ userId }, logger);
+    const waiting = await runRepository.findWaiting(filter);
+    await Promise.all(waiting.map((run) => cancelWaitingRun(run.id, logger)));
   },
 
   /** The stop button on a stream that ended on a question: cancels the Run waiting behind it. */
   async cancelWaitingRunOfStream(
     streamId: string,
     userId: string,
-    logger: RunLogger,
+    logger: RequestLogger,
   ): Promise<void> {
     const waiting = await runRepository.findWaiting({ userId });
     const behind = await Promise.all(

@@ -1,23 +1,16 @@
 import { sessionRepository } from '@server/modules/session/session.repository';
-import { ForbiddenError, NotFoundError } from '@nebula-chat/errors';
-import type { EventLogger } from '@nebula-chat/otel';
-import { paginationConfig } from '@server/config/pagination.config';
-import type { CreateSessionDTO, SessionOwner } from '@server/modules/session/session.types';
+import { ForbiddenError } from '@nebula-chat/errors';
+import { snippetAround } from '@server/modules/session/session.snippet';
+import type {
+  CreateSessionDTO,
+  GetSessionsQuery,
+  SessionOwner,
+} from '@server/modules/session/session.types';
 import { runRepository } from '@server/modules/run/run.repository';
 import { runService } from '@server/modules/run/run.service';
 import { findActiveStream, findLastStream } from '@server/redis';
-
-const SNIPPET_CONTEXT = 40;
-
-// Whitespace is collapsed so a multi-line Message reads as one line in the palette.
-const snippetAround = (content: string, query: string) => {
-  const text = content.replace(/\s+/g, ' ').trim();
-  const start = text.toLowerCase().indexOf(query.toLowerCase());
-  if (start === -1) return undefined;
-  const from = Math.max(0, start - SNIPPET_CONTEXT);
-  const to = Math.min(text.length, start + query.length + SNIPPET_CONTEXT);
-  return `${from > 0 ? '…' : ''}${text.slice(from, to)}${to < text.length ? '…' : ''}`;
-};
+import { orNotFound } from '@server/utils/orNotFound';
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 export const sessionService = {
   async createSession(data: CreateSessionDTO, user: SessionOwner) {
@@ -30,10 +23,11 @@ export const sessionService = {
     return sessionRepository.create(data, user.id);
   },
   async getSession(sessionId: string, userId: string) {
-    const session = await sessionRepository.findById({ sessionId }, userId);
-    if (!session) {
-      throw new NotFoundError('Session', sessionId);
-    }
+    const session = orNotFound(
+      await sessionRepository.findById({ sessionId }, userId),
+      'Session',
+      sessionId,
+    );
     // The in-flight reply lives in Redis until the worker ends it; Postgres has only finished ones.
     const activeStreamId = await findActiveStream(sessionId);
     const [waiting] = await runRepository.findWaiting({ sessionId, userId });
@@ -47,12 +41,7 @@ export const sessionService = {
       : null;
     return { ...session, activeStreamId, waitingRun };
   },
-  async getAllSessions(
-    userId: string,
-    limit = paginationConfig.defaultLimit,
-    cursor?: string,
-    archived = false,
-  ) {
+  getAllSessions(userId: string, { limit, cursor, archived }: GetSessionsQuery) {
     return sessionRepository.findAll(userId, limit, cursor, archived);
   },
   async searchSessions(userId: string, query: string, archived = false) {
@@ -62,27 +51,24 @@ export const sessionService = {
       return snippet ? { ...session, snippet } : session;
     });
   },
-  async archiveSession(sessionId: string, userId: string, logger: EventLogger<'warn'>) {
-    const session = await sessionRepository.archive(sessionId, userId);
-    if (!session) {
-      throw new NotFoundError('Session', sessionId);
-    }
+  async archiveSession(sessionId: string, userId: string, logger: RequestLogger) {
+    const session = orNotFound(
+      await sessionRepository.archive(sessionId, userId),
+      'Session',
+      sessionId,
+    );
     // An archived Session stays unchanged, so a Run waiting in it must not resume or time out into it.
-    await runService.cancelWaitingRunsInSession(sessionId, userId, logger);
+    await runService.cancelWaitingRuns({ sessionId, userId }, logger);
     return session;
   },
   async restoreSession(sessionId: string, userId: string) {
-    const session = await sessionRepository.restore(sessionId, userId);
-    if (!session) {
-      throw new NotFoundError('Session', sessionId);
-    }
-    return session;
+    return orNotFound(await sessionRepository.restore(sessionId, userId), 'Session', sessionId);
   },
   async renameSession(sessionId: string, userId: string, title: string) {
-    const session = await sessionRepository.rename(sessionId, userId, title);
-    if (!session) {
-      throw new NotFoundError('Session', sessionId);
-    }
-    return session;
+    return orNotFound(
+      await sessionRepository.rename(sessionId, userId, title),
+      'Session',
+      sessionId,
+    );
   },
 };

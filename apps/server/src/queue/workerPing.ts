@@ -1,6 +1,6 @@
 import { logEvent } from '@nebula-chat/otel';
-import type { EventLogger } from '@nebula-chat/otel';
 import { env } from '@server/env';
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 // A cold start on Render's free plan takes up to a minute; the ping only has to start it.
 const WORKER_PING_TIMEOUT_MS = 90_000;
@@ -41,7 +41,7 @@ const pingAttempt = async (attempt: number): Promise<void> => {
 
 // Wakes a sleeping free-plan worker (ADR-0013). Never rejects: a failed ping is only logged,
 // since the job waits in the queue either way.
-export const pingWorker = async (logger: EventLogger<'warn'>): Promise<void> => {
+export const pingWorker = async (logger: RequestLogger): Promise<void> => {
   try {
     await pingAttempt(1);
   } catch (err) {

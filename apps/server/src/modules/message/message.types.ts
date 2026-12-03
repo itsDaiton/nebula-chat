@@ -19,11 +19,6 @@ export type ListMessagesQuery = z.infer<typeof listMessagesQuerySchema>;
 
 export type MessageRow = typeof messages.$inferSelect;
 
-export type MessageHistoryRow = Pick<
-  MessageRow,
-  'id' | 'createdAt' | 'role' | 'content' | 'tokenCount'
->;
-
 export type MessageWithMetaRow = MessageRow & {
   model: string | null;
   estimatedCostUsd: number | null;

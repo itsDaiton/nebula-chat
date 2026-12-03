@@ -1,6 +1,6 @@
 import { eq, desc, ilike, and, or, exists, isNull, isNotNull, sql } from 'drizzle-orm';
 import { messages, sessions } from '@nebula-chat/db';
-import type { DbTransaction } from '@nebula-chat/db';
+import type { DbClient, DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { paginationConfig } from '@server/config/pagination.config';
 import { keysetAfter, slicePage } from '@server/utils/pagination';
@@ -64,15 +64,9 @@ export const sessionRepository = {
     const { items, nextCursor, hasMore } = slicePage(rows, limit);
     return { sessions: items, nextCursor, hasMore };
   },
-  async findByIdSimple(id: string, userId: string) {
-    const [row] = await db
-      .select()
-      .from(sessions)
-      .where(and(eq(sessions.id, id), eq(sessions.userId, userId)));
-    return row ?? null;
-  },
-  async findByIdTx(tx: DbTransaction, id: string, userId: string) {
-    const [row] = await tx
+  // The whole row, for a send; pass the transaction to read it inside one.
+  async findOwned(id: string, userId: string, executor: DbClient | DbTransaction = db) {
+    const [row] = await executor
       .select()
       .from(sessions)
       .where(and(eq(sessions.id, id), eq(sessions.userId, userId)));

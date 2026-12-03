@@ -7,7 +7,7 @@ vi.mock('@server/modules/message/message.repository', () => ({
   messageRepository: { countUserMessagesByOwner: vi.fn() },
 }));
 
-import { getMessageAllowance } from '@server/modules/chat/chat.messageAllowance.service';
+import { messageAllowanceService } from '@server/modules/chat/chat.messageAllowance.service';
 import { messageRepository } from '@server/modules/message/message.repository';
 
 const mockedCount = vi.mocked(messageRepository.countUserMessagesByOwner);
@@ -22,11 +22,11 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe('getMessageAllowance', () => {
+describe('messageAllowanceService', () => {
   it('meters a Guest against the configured limit with their live count', async () => {
     mockedCount.mockResolvedValue(3);
 
-    await expect(getMessageAllowance(guest)).resolves.toEqual({
+    await expect(messageAllowanceService.get(guest)).resolves.toEqual({
       metered: true,
       limit: LIMIT,
       used: 3,
@@ -38,7 +38,7 @@ describe('getMessageAllowance', () => {
   it('meters a Registered user whose email is unverified like a Guest', async () => {
     mockedCount.mockResolvedValue(0);
 
-    await expect(getMessageAllowance(unverified)).resolves.toEqual({
+    await expect(messageAllowanceService.get(unverified)).resolves.toEqual({
       metered: true,
       limit: LIMIT,
       used: 0,
@@ -47,20 +47,20 @@ describe('getMessageAllowance', () => {
   });
 
   it('leaves a verified Registered user unmetered without counting', async () => {
-    await expect(getMessageAllowance(verified)).resolves.toEqual({ metered: false });
+    await expect(messageAllowanceService.get(verified)).resolves.toEqual({ metered: false });
     expect(mockedCount).not.toHaveBeenCalled();
   });
 
   it('reports 0 remaining exactly at the limit', async () => {
     mockedCount.mockResolvedValue(LIMIT);
 
-    await expect(getMessageAllowance(guest)).resolves.toMatchObject({ remaining: 0 });
+    await expect(messageAllowanceService.get(guest)).resolves.toMatchObject({ remaining: 0 });
   });
 
   it('clamps remaining at 0 but reports the raw count when used exceeds the limit', async () => {
     mockedCount.mockResolvedValue(LIMIT + 4);
 
-    await expect(getMessageAllowance(guest)).resolves.toEqual({
+    await expect(messageAllowanceService.get(guest)).resolves.toEqual({
       metered: true,
       limit: LIMIT,
       used: LIMIT + 4,

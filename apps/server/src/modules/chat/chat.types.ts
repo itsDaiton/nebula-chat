@@ -1,4 +1,3 @@
-import type { EventLogger } from '@nebula-chat/otel';
 import type { z } from 'zod';
 import type {
   messageAllowanceSchema,
@@ -8,9 +7,12 @@ import type {
   spendAllowanceSchema,
 } from './chat.validation';
 
-export type SendMessageParams = z.infer<typeof sendMessageParamsSchema>;
+type SendMessageParams = z.infer<typeof sendMessageParamsSchema>;
 
 export type SendMessageDTO = z.infer<typeof sendMessageSchema>;
+
+/** The route generics of the send, for a controller or hook that reads its params and body. */
+export type SendMessageRoute = { Params: SendMessageParams; Body: SendMessageDTO };
 
 export type SentMessage = z.infer<typeof sentMessageSchema>;
 
@@ -22,6 +24,3 @@ export type SpendAllowance = z.infer<typeof spendAllowanceSchema>;
 
 /** Who is sending: a Guest (`isAnonymous`) may not start a Run. */
 export type ChatUser = { id: string; isAnonymous?: boolean | null | undefined };
-
-/** What the send path logs through: the request's `req.log` in production. */
-export type ChatLogger = EventLogger<'warn'>;

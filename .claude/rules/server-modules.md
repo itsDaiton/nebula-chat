@@ -25,8 +25,20 @@ This rule says where a file goes once a module grows.
   stays in that feature, and moves to `shared/` the day a second feature needs it, never as a copy.
 - **A new feature is a new folder.** Add its six layers and `tests/`, then one `register` line in the module's
   routes file. Editing another feature's files to add yours means the split is wrong.
-- **A per-User hourly cap comes from `utils/perUserLimit.hook.ts`.** A route declares `perUserLimit({ key, limit, action, subject })`
-  in its routes file and lists it in `onRequest` after its gate; a module never writes its own Redis counter hook.
+- **A per-User hourly cap comes from `utils/perUserLimit.hook.ts`.** The module declares `perUserLimit({ key, limit, action, subject })`
+  in its `<module>.hook.ts` and lists it in `onRequest` after its gate; a module never writes its own Redis counter hook.
+- **A route hook is `<what>Hook`, in the module's `<module>.hook.ts`,** typed as the async handler of its phase
+  (`onRequestAsyncHookHandler`, `preHandlerAsyncHookHandler`, with the route generics when it reads params or a
+  body). Never inline in a routes file, never a callback-style `done` hook. A gate is an Access level, not a hook.
+- **A service is an `xService` object** of named methods, even with one method, so a caller writes
+  `messageAllowanceService.get(user)` and never renames an import.
+- **A controller reads its request through typed route generics:** `FastifyRequest<{ Params: P; Body: B }>` with
+  the `z.infer` types from `<module>.types.ts`, never `req.params as P`. A query type is `z.infer` of its schema,
+  never hand-written in the controller.
+- **A service that only forwards stays,** because the controller calls the service, never the repository. It
+  forwards the whole validated query and repeats no default the schema or the repository already holds.
+- **A missing row is `orNotFound(row, 'Entity', id)`** (`utils/orNotFound.ts`), not an `if (!row) throw` per method.
+- **A logger a service or producer takes is `RequestLogger`** (`utils/requestLogger.ts`); no module aliases its own.
 - **A User's ban, status and Admin eligibility come from `admin/users`** (`isBannedNow` and `statusFilters` in
   `users.status.ts`, `adminBlock` in `users.eligibility.ts`). Never test `user.banned` alone: a ban with a past
   `banExpires` is over. Callers map the result to their own error and wording.

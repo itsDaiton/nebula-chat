@@ -1,12 +1,12 @@
 import { RUN_QUEUE, runJobOptions, runJobSchema } from '@nebula-chat/contracts';
 import type { RunJob } from '@nebula-chat/contracts';
-import type { EventLogger } from '@nebula-chat/otel';
 import { env } from '@server/env';
 import { publish } from '@server/queue/publish';
 import { pingWorker } from '@server/queue/workerPing';
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 /** Puts a Run on the queue (payload checked against the contract), then pings the worker. */
-export const enqueueRun = async (job: RunJob, logger: EventLogger<'warn'>): Promise<void> => {
+export const enqueueRun = async (job: RunJob, logger: RequestLogger): Promise<void> => {
   await publish(
     RUN_QUEUE,
     'run',

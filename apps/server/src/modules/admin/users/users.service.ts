@@ -5,6 +5,7 @@ import type {
   ListUserSessionsQuery,
   ListUsersQuery,
 } from '@server/modules/admin/users/users.types';
+import { orNotFound } from '@server/utils/orNotFound';
 
 type SummaryRow = Awaited<ReturnType<typeof adminUsersRepository.listUsers>>['users'][number];
 
@@ -27,10 +28,7 @@ export const adminUsersService = {
     return { ...page, users: page.users.map(toUserSummary) };
   },
   async getUser(id: string) {
-    const user = await adminUsersRepository.findUserDetail(id);
-    if (!user) {
-      throw new NotFoundError('User', id);
-    }
+    const user = orNotFound(await adminUsersRepository.findUserDetail(id), 'User', id);
     return {
       ...toUserSummary(user),
       ban: isBannedNow(user)

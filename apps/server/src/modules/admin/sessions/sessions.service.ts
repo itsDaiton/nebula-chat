@@ -1,8 +1,8 @@
-import { NotFoundError } from '@nebula-chat/errors';
 import { adminSessionsRepository } from '@server/modules/admin/sessions/sessions.repository';
 import type { ListSessionsQuery } from '@server/modules/admin/sessions/sessions.types';
 import { auditService } from '@server/modules/audit/audit.service';
 import { messageRepository } from '@server/modules/message/message.repository';
+import { orNotFound } from '@server/utils/orNotFound';
 
 export const adminSessionsService = {
   listSessions({ limit, cursor, ...filters }: ListSessionsQuery) {
@@ -10,10 +10,11 @@ export const adminSessionsService = {
   },
   // Opening a Session is a content read: audited once, after it succeeds, and a failed Audit write fails the read.
   async readSession(sessionId: string, adminId: string) {
-    const session = await adminSessionsRepository.findSession(sessionId);
-    if (!session) {
-      throw new NotFoundError('Session', sessionId);
-    }
+    const session = orNotFound(
+      await adminSessionsRepository.findSession(sessionId),
+      'Session',
+      sessionId,
+    );
     const messages = await messageRepository.findAll(session.userId, sessionId);
     await auditService.append({
       actorType: 'admin',

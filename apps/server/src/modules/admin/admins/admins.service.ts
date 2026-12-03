@@ -1,7 +1,8 @@
-import { ConflictError, NotFoundError, ValidationError } from '@nebula-chat/errors';
+import { ConflictError, ValidationError } from '@nebula-chat/errors';
 import { adminsRepository } from '@server/modules/admin/admins/admins.repository';
 import { adminBlock } from '@server/modules/admin/users/users.eligibility';
 import { auditService } from '@server/modules/audit/audit.service';
+import { orNotFound } from '@server/utils/orNotFound';
 
 type UserRow = NonNullable<Awaited<ReturnType<typeof adminsRepository.findUserByEmail>>>;
 
@@ -19,13 +20,8 @@ const NOT_ELIGIBLE = {
   banned: 'A banned user cannot be an Admin.',
 };
 
-const findUser = async (email: string) => {
-  const user = await adminsRepository.findUserByEmail(email);
-  if (!user) {
-    throw new NotFoundError('User');
-  }
-  return user;
-};
+const findUser = async (email: string) =>
+  orNotFound(await adminsRepository.findUserByEmail(email), 'User');
 
 // The Operator's grants and revocations (ADR-0027 §7).
 export const adminsService = {

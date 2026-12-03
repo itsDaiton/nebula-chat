@@ -27,7 +27,7 @@ vi.mock('@server/auth', () => ({
 
 // The repositories are the boundary to Postgres; everything above them is real.
 vi.mock('@server/modules/session/session.repository', () => ({
-  sessionRepository: { findByIdTx: vi.fn(), findByIdSimple: vi.fn(), updateModelTx: vi.fn() },
+  sessionRepository: { findOwned: vi.fn(), updateModelTx: vi.fn() },
 }));
 
 vi.mock('@server/modules/message/message.repository', () => ({
@@ -142,7 +142,7 @@ beforeEach(() => {
   // Default: an authenticated Registered user (uncapped) sending to a Session they own.
   mockedGetSession.mockResolvedValue(registeredSession() as never);
   messageRepo.countUserMessagesByOwner.mockResolvedValue(0);
-  sessionRepo.findByIdTx.mockResolvedValue(
+  sessionRepo.findOwned.mockResolvedValue(
     fromPartial({
       id: SESSION_ID,
       userId: REGISTERED_USER_ID,
@@ -258,7 +258,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
   });
 
   it("answers 404 for a Session the caller doesn't own, persisting and enqueuing nothing", async () => {
-    sessionRepo.findByIdTx.mockResolvedValue(null);
+    sessionRepo.findOwned.mockResolvedValue(null);
 
     const res = await send(validBody);
 
@@ -269,7 +269,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
   });
 
   it('refuses a Message to an archived Session with a Conflict telling the client to restore it', async () => {
-    sessionRepo.findByIdTx.mockResolvedValue(
+    sessionRepo.findOwned.mockResolvedValue(
       fromPartial({
         id: SESSION_ID,
         userId: REGISTERED_USER_ID,
@@ -336,7 +336,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     const runBody = { ...validBody, mode: 'run' };
 
     beforeEach(() => {
-      sessionRepo.findByIdTx.mockResolvedValue(
+      sessionRepo.findOwned.mockResolvedValue(
         fromPartial({
           id: SESSION_ID,
           userId: REGISTERED_USER_ID,
@@ -398,7 +398,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('leaves a Direct reply Session without a Run, even when the body asks for one', async () => {
-      sessionRepo.findByIdTx.mockResolvedValue(
+      sessionRepo.findOwned.mockResolvedValue(
         fromPartial({
           id: SESSION_ID,
           userId: REGISTERED_USER_ID,
@@ -472,15 +472,14 @@ describe('POST /api/sessions/:sessionId/messages', () => {
   describe('Own keys', () => {
     const BUDGET = env.SPEND_ALLOWANCE_USD;
     const session = (model: string, replyMode: 'direct' | 'run') =>
-      fromPartial<Awaited<ReturnType<typeof sessionRepository.findByIdTx>>>({
+      fromPartial<Awaited<ReturnType<typeof sessionRepository.findOwned>>>({
         id: SESSION_ID,
         userId: REGISTERED_USER_ID,
         model,
         replyMode,
       });
     const useSession = (model: string, replyMode: 'direct' | 'run') => {
-      sessionRepo.findByIdTx.mockResolvedValue(session(model, replyMode));
-      sessionRepo.findByIdSimple.mockResolvedValue(session(model, replyMode));
+      sessionRepo.findOwned.mockResolvedValue(session(model, replyMode));
     };
 
     it('sends no reference without a usable key', async () => {

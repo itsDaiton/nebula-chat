@@ -1,12 +1,12 @@
 import type { OwnKeyProvider } from '@nebula-chat/contracts';
 import { NotFoundError } from '@nebula-chat/errors';
-import type { EventLogger } from '@nebula-chat/otel';
 import { encryptOwnKey } from '@server/modules/ownKey/ownKey.crypto';
 import { ownKeyRepository } from '@server/modules/ownKey/ownKey.repository';
 import type { OwnKeyRow } from '@server/modules/ownKey/ownKey.repository';
 import type { OwnKeyDTO, OwnKeyListDTO } from '@server/modules/ownKey/ownKey.types';
 import { ownKeyConfig } from '@server/ownKeyConfig';
 import { enqueueOwnKeyValidation } from '@server/queue/ownKeyValidation';
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 const toDTO = ({ provider, lastFour, status, updatedAt }: OwnKeyRow): OwnKeyDTO => ({
   provider,
@@ -26,7 +26,7 @@ export const ownKeyService = {
     userId: string,
     provider: OwnKeyProvider,
     key: string,
-    logger: EventLogger<'warn'>,
+    logger: RequestLogger,
   ): Promise<OwnKeyDTO> {
     if (!ownKeyConfig) throw new NotFoundError('Own key storage');
     const row = await ownKeyRepository.save(userId, provider, {
