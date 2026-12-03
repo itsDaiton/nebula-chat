@@ -5,8 +5,16 @@ import { ownKeyRepository } from '@server/modules/ownKey/ownKey.repository';
 type ReplyTarget = { model: string; replyMode: string };
 
 /** The providers a reply calls: a Run's Agents, or a Direct reply's Session Model. */
-export const providersOf = ({ model, replyMode }: ReplyTarget): readonly ModelProvider[] =>
+const providersOf = ({ model, replyMode }: ReplyTarget): readonly ModelProvider[] =>
   replyMode === 'run' ? RUN_PROVIDERS : [getModel(model).provider];
+
+/** The providers of the reply to a Message sent to a Session; a Message answering a waiting Run resumes a Run whatever the mode. */
+export const replyProvidersOf = (
+  session: ReplyTarget,
+  model: string | undefined,
+  answersRun: boolean,
+): readonly ModelProvider[] =>
+  providersOf({ model: model ?? session.model, replyMode: answersRun ? 'run' : session.replyMode });
 
 /** The references a job carries and whether the reply is exempt from the Spend allowance; only `valid` keys count (ADR-0037). */
 export const selectOwnKeys = async (
