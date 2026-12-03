@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { ReplyStreamEventType, RunEndStatus } from '@nebula-chat/contracts';
 import type { useSendMessage } from '@/libs/api/generated/chat/chat';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
@@ -311,7 +311,7 @@ export type ChatStreamState = {
   cancelledRunId: string | null;
   setHistory: Dispatch<SetStateAction<ChatMessage[]>>;
   setSessionId: (id: string | undefined) => void;
-  clearMessageAllowanceReached: () => void;
+  clearAllowanceReached: () => void;
 };
 
 export type MessageState = {
@@ -331,4 +331,9 @@ export type SseFrame = {
   event: SseEvent;
   data: string;
   id?: string;
+};
+
+export type AllowanceNoticeProps = {
+  title: string;
+  children: ReactNode;
 };
