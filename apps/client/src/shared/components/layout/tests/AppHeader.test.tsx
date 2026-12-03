@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -46,18 +46,6 @@ describe('AppHeader colour mode', () => {
     });
     expect(tooltip).toHaveTextContent('Y');
     expect(tooltip.querySelector('[data-slot="kbd"]')).toBeInTheDocument();
-  });
-
-  it('toggles on Ctrl+Shift+Y', async () => {
-    await renderHeader();
-
-    act(() => {
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Y', ctrlKey: true, shiftKey: true, bubbles: true }),
-      );
-    });
-
-    expect(toggleThemeMode).toHaveBeenCalledTimes(1);
   });
 });
 

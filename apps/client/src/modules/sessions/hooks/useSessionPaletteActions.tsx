@@ -2,11 +2,12 @@ import { useNavigate } from '@tanstack/react-router';
 import { SquarePenIcon } from 'lucide-react';
 import { useRegisterPaletteActions } from '@/modules/commandPalette/hooks/useRegisterPaletteActions';
 import { resources } from '@/resources';
-import { useKeyboardShortcut } from '@/shared/hooks/useKeyboardShortcut';
+import { SHORTCUTS } from '@/shared/config/shortcuts';
+import { useShortcut } from '@/shared/hooks/useShortcut';
 
 export const useSessionPaletteActions = () => {
   const navigate = useNavigate();
-  useKeyboardShortcut('e', () => void navigate({ to: '/' }), { ctrl: true });
+  useShortcut(SHORTCUTS.newChat, () => void navigate({ to: '/' }));
 
   useRegisterPaletteActions([
     {
@@ -15,7 +16,7 @@ export const useSessionPaletteActions = () => {
       label: resources.commandPalette.newChat,
       keywords: ['session', 'conversation'],
       icon: <SquarePenIcon />,
-      shortcut: ['E'],
+      shortcut: SHORTCUTS.newChat,
       perform: () => void navigate({ to: '/' }),
     },
   ]);

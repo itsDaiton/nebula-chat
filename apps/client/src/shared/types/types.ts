@@ -152,3 +152,15 @@ export type UseKeyboardHandlerProps = {
   isLoading: boolean;
   handleMessageSend: () => void;
 };
+
+/** A Ctrl/⌘ shortcut: the key, with Shift when `shift` is set. */
+export type Shortcut = {
+  key: string;
+  shift?: boolean;
+};
+
+export type ShortcutKeysProps = {
+  shortcut: Shortcut;
+  /** Classes for each key cap. */
+  kbdClassName?: string;
+};

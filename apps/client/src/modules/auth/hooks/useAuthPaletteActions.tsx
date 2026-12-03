@@ -3,13 +3,14 @@ import { LayoutDashboardIcon } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { useRegisterPaletteActions } from '@/modules/commandPalette/hooks/useRegisterPaletteActions';
 import { resources } from '@/resources';
-import { useKeyboardShortcut } from '@/shared/hooks/useKeyboardShortcut';
+import { SHORTCUTS } from '@/shared/config/shortcuts';
+import { useShortcut } from '@/shared/hooks/useShortcut';
 
 export const useAuthPaletteActions = () => {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const openAdmin = () => void navigate({ to: '/admin' });
-  useKeyboardShortcut('u', () => isAdmin && openAdmin(), { ctrl: true, shift: true });
+  useShortcut(SHORTCUTS.openAdmin, () => isAdmin && openAdmin());
 
   useRegisterPaletteActions([
     {
@@ -19,7 +20,7 @@ export const useAuthPaletteActions = () => {
       keywords: ['dashboard', 'users'],
       icon: <LayoutDashboardIcon />,
       badge: resources.account.admin,
-      shortcut: ['⇧', 'U'],
+      shortcut: SHORTCUTS.openAdmin,
       visible: isAdmin,
       perform: openAdmin,
     },

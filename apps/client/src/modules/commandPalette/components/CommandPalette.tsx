@@ -6,6 +6,7 @@ import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useComma
 import { groupClass, itemClass, kbdClass } from '@/modules/commandPalette/utils/paletteClasses';
 import { matchesQuery } from '@/modules/commandPalette/utils/matchesQuery';
 import { resources } from '@/resources';
+import { ShortcutKeys } from '@/shared/components/ShortcutKeys';
 import {
   CommandDialog,
   CommandEmpty,
@@ -17,8 +18,7 @@ import {
   Command,
 } from '@/shared/components/ui/command';
 import { Badge } from '@/shared/components/ui/badge';
-import { Kbd, KbdGroup } from '@/shared/components/ui/kbd';
-import { useOS } from '@/shared/hooks/useOS';
+import { Kbd } from '@/shared/components/ui/kbd';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 
 /** The Ctrl/⌘ K dialog: Sessions found through the API, then every action the modules registered. */
@@ -26,7 +26,6 @@ export const CommandPalette = () => {
   const { isSearchOpen, closeSearch } = useSearchStore();
   const { actions, query, setQuery, clearQuery } = useCommandPaletteStore();
   const navigate = useNavigate();
-  const modifier = resources.shell.modifier[useOS()];
 
   // The element focused when the palette opens; the render that sees the flag flip runs before the dialog takes focus.
   const openerRef = useRef<HTMLElement | null>(null);
@@ -95,13 +94,7 @@ export const CommandPalette = () => {
                     )}
                     {action.shortcut && (
                       <CommandShortcut className="tracking-normal">
-                        <KbdGroup>
-                          {[modifier, ...action.shortcut].map((key) => (
-                            <Kbd key={key} className={kbdClass}>
-                              {key}
-                            </Kbd>
-                          ))}
-                        </KbdGroup>
+                        <ShortcutKeys shortcut={action.shortcut} kbdClassName={kbdClass} />
                       </CommandShortcut>
                     )}
                   </CommandItem>
