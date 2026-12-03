@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.7...nebula-chat-server-v5.0.8) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 tidy the module layers ([#1063](https://github.com/itsDaiton/nebula-chat/issues/1063)) ([6f4da9c](https://github.com/itsDaiton/nebula-chat/commit/6f4da9cce4ba60450e9cc6a137b104f3130ce074))
+
 ## [5.0.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.6...nebula-chat-server-v5.0.7) (2026-12-01)
 
 
