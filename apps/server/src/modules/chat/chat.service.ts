@@ -1,31 +1,66 @@
 import { randomUUID } from 'node:crypto';
-import { ConflictError, NotFoundError, PayloadTooLargeError } from '@nebula-chat/errors';
+import { ConflictError, PayloadTooLargeError } from '@nebula-chat/errors';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat/chat.types';
-import { providersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
-import { messageRepository } from '@server/modules/message/message.repository';
-import { runRepository } from '@server/modules/run/run.repository';
-import { sessionRepository } from '@server/modules/session/session.repository';
-import { userRepository } from '@server/modules/user/user.repository';
+import { messageService } from '@server/modules/message/message.service';
+import { replyProvidersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
+import { runService } from '@server/modules/run/run.service';
+import { sessionService } from '@server/modules/session/session.service';
+import { userService } from '@server/modules/user/user.service';
 import { removeClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { enqueueDirectReply } from '@server/queue/directReply';
 import { enqueueRun } from '@server/queue/run';
 import { saveActiveStream, saveStreamOwner } from '@server/redis';
 import { countTokens } from '@server/utils/countTokens';
+import { orNotFound } from '@server/utils/orNotFound';
 import type { RequestLogger } from '@server/utils/requestLogger';
 
 const MAX_PROMPT_TOKENS = 2000;
 
-// The Purge only needs day precision (ADR-0028), so a send writes at most once an hour.
-const ACTIVITY_WRITE_INTERVAL_MS = 60 * 60 * 1000;
-
-const touchLastActive = async (userId: string): Promise<void> => {
-  const now = new Date();
-  const last = await userRepository.findLastActiveAt(userId);
-  if (last && now.getTime() - last.getTime() < ACTIVITY_WRITE_INTERVAL_MS) return;
-  await userRepository.setLastActiveAt(userId, now);
+const assertWithinTokenLimit = (content: string): void => {
+  const tokens = countTokens(content);
+  if (tokens > MAX_PROMPT_TOKENS) {
+    throw new PayloadTooLargeError(
+      `User message exceeds token limit. Message has ${tokens} tokens, maximum allowed is ${MAX_PROMPT_TOKENS} tokens.`,
+    );
+  }
 };
+
+/** What the transaction decided: which Run (if any) the Message belongs to and whether it answers a waiting one. */
+const persistMessage = (sessionId: string, userId: string, input: SendMessageDTO) =>
+  db.transaction(async (tx: DbTransaction) => {
+    // Owner-scoped (ADR-0010 §2): another user's Session reads as absent.
+    const session = orNotFound(
+      await sessionService.findOwned(sessionId, userId, tx),
+      'Session',
+      sessionId,
+    );
+    if (session.archivedAt) {
+      throw new ConflictError('This Session is archived. Restore it before sending a Message.');
+    }
+    // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
+    if (input.model !== undefined && input.model !== session.model) {
+      await sessionService.setModelTx(tx, sessionId, input.model);
+    }
+    // The next Message answers a Run waiting on its question, whatever its mode. Claiming the Run and
+    // saving the answer share this transaction, so the timeout job and the answer settle it once.
+    const waiting = await runService.claimWaitingTx(tx, sessionId, userId);
+    const message = await messageService.createTx(tx, {
+      sessionId,
+      role: 'user',
+      content: input.content,
+      ...(waiting && { runId: waiting.id }),
+    });
+    const providers = replyProvidersOf(session, input.model, waiting !== null);
+    if (waiting)
+      return { messageId: message.id, runId: waiting.id, answeredRun: waiting, providers };
+    const run =
+      session.replyMode === 'run'
+        ? await runService.createTx(tx, { userId, sessionId, messageId: message.id })
+        : undefined;
+    return { messageId: message.id, runId: run?.id, answeredRun: undefined, providers };
+  });
 
 export const chatService = {
   /**
@@ -38,66 +73,13 @@ export const chatService = {
     logger: RequestLogger,
   ): Promise<SentMessage> {
     const userId = user.id;
-    const tokens = countTokens(input.content);
-    if (tokens > MAX_PROMPT_TOKENS) {
-      throw new PayloadTooLargeError(
-        `User message exceeds token limit. Message has ${tokens} tokens, maximum allowed is ${MAX_PROMPT_TOKENS} tokens.`,
-      );
-    }
-
-    const { messageId, runId, answeredRun, providers } = await db.transaction(
-      async (tx: DbTransaction) => {
-        // Owner-scoped (ADR-0010 §2): another user's Session reads as absent.
-        const session = await sessionRepository.findOwned(sessionId, userId, tx);
-        if (!session) {
-          throw new NotFoundError('Session', sessionId);
-        }
-        if (session.archivedAt) {
-          throw new ConflictError('This Session is archived. Restore it before sending a Message.');
-        }
-        // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
-        if (input.model !== undefined && input.model !== session.model) {
-          await sessionRepository.updateModelTx(tx, sessionId, input.model);
-        }
-        // The next Message answers a Run waiting on its question, whatever its mode. Claiming the Run and
-        // saving the answer share this transaction, so the timeout job and the answer settle it once.
-        const waiting = await runRepository.claimWaitingTx(tx, sessionId, userId);
-        const message = await messageRepository.createTx(tx, {
-          sessionId,
-          role: 'user',
-          content: input.content,
-          ...(waiting && { runId: waiting.id }),
-        });
-        const replyProviders = providersOf({
-          model: input.model ?? session.model,
-          replyMode: waiting ? 'run' : session.replyMode,
-        });
-        if (waiting) {
-          return {
-            messageId: message.id,
-            runId: waiting.id,
-            answeredRun: waiting,
-            providers: replyProviders,
-          };
-        }
-        if (session.replyMode !== 'run')
-          return {
-            messageId: message.id,
-            runId: undefined,
-            answeredRun: undefined,
-            providers: replyProviders,
-          };
-        const run = await runRepository.createTx(tx, { userId, sessionId, messageId: message.id });
-        return {
-          messageId: message.id,
-          runId: run.id,
-          answeredRun: undefined,
-          providers: replyProviders,
-        };
-      },
+    assertWithinTokenLimit(input.content);
+    const { messageId, runId, answeredRun, providers } = await persistMessage(
+      sessionId,
+      userId,
+      input,
     );
-
-    await touchLastActive(userId);
+    await userService.touchLastActive(userId);
 
     // The assistant Message is persisted under the stream's id, so one id names both.
     const streamId = randomUUID();
@@ -108,27 +90,19 @@ export const chatService = {
     const refs = keyRefs && { keyRefs };
     await saveStreamOwner(streamId, userId);
     await saveActiveStream(sessionId, streamId);
+
+    const job = { userId, sessionId, messageId, streamId, ...refs };
     if (runId === undefined) {
-      await enqueueDirectReply({ userId, sessionId, messageId, streamId, ...refs }, logger);
-      return { messageId, streamId };
-    }
-    if (answeredRun) {
+      await enqueueDirectReply(job, logger);
+    } else if (answeredRun) {
       await removeClarifyingQuestionTimeout(runId);
       await enqueueRun(
-        {
-          userId,
-          sessionId,
-          messageId: answeredRun.messageId,
-          streamId,
-          runId,
-          ...refs,
-          resume: { answerMessageId: messageId },
-        },
+        { ...job, messageId: answeredRun.messageId, runId, resume: { answerMessageId: messageId } },
         logger,
       );
-      return { messageId, streamId, runId };
+    } else {
+      await enqueueRun({ ...job, runId }, logger);
     }
-    await enqueueRun({ userId, sessionId, messageId, streamId, runId, ...refs }, logger);
-    return { messageId, streamId, runId };
+    return { messageId, streamId, ...(runId !== undefined && { runId }) };
   },
 };

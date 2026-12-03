@@ -1,7 +1,7 @@
 import type { User } from '@nebula-chat/auth';
 import { env } from '@server/env';
 import type { SpendAllowance } from '@server/modules/chat/chat.types';
-import { modelCallRepository } from '@server/modules/modelCall/modelCall.repository';
+import { modelCallService } from '@server/modules/modelCall/modelCall.service';
 
 type AllowanceUser = Pick<User, 'id' | 'isAnonymous' | 'emailVerified' | 'role'>;
 
@@ -18,7 +18,7 @@ export const spendAllowanceService = {
     const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
     const resetsAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
     const limit = env.SPEND_ALLOWANCE_USD;
-    const used = roundUsd(await modelCallRepository.sumCostUsd(user.id, from, resetsAt));
+    const used = roundUsd(await modelCallService.sumCostUsd(user.id, from, resetsAt));
     return {
       capped: true,
       limit,

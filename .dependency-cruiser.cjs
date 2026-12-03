@@ -54,6 +54,17 @@ module.exports = {
         pathNot: '^apps/server/src/modules/admin/$1/',
       },
     },
+    {
+      name: 'server-repository-module-private',
+      comment:
+        'A module’s repository is read only inside that module; another module goes through its service.',
+      severity: 'error',
+      from: { path: '^apps/server/src/modules/(?:admin/)?([^/]+)/', pathNot: '/tests/' },
+      to: {
+        path: '^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.repository\\.ts$',
+        pathNot: '^apps/server/src/modules/(?:admin/)?$1/',
+      },
+    },
     ...layerRules,
   ],
   options: {

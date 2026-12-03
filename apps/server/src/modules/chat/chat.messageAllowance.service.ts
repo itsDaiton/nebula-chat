@@ -1,7 +1,7 @@
 import type { User } from '@nebula-chat/auth';
 import { env } from '@server/env';
 import type { MessageAllowance } from '@server/modules/chat/chat.types';
-import { messageRepository } from '@server/modules/message/message.repository';
+import { messageService } from '@server/modules/message/message.service';
 
 type AllowanceUser = Pick<User, 'id' | 'isAnonymous' | 'emailVerified'>;
 
@@ -16,7 +16,7 @@ export const messageAllowanceService = {
     }
 
     const limit = env.GUEST_MESSAGE_ALLOWANCE;
-    const used = await messageRepository.countUserMessagesByOwner(user.id);
+    const used = await messageService.countUserMessagesByOwner(user.id);
     return { metered: true, limit, used, remaining: Math.max(0, limit - used) };
   },
 };

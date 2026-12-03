@@ -1,7 +1,7 @@
 import { adminSessionsRepository } from '@server/modules/admin/sessions/sessions.repository';
 import type { ListSessionsQuery } from '@server/modules/admin/sessions/sessions.types';
 import { auditService } from '@server/modules/audit/audit.service';
-import { messageRepository } from '@server/modules/message/message.repository';
+import { messageService } from '@server/modules/message/message.service';
 import { orNotFound } from '@server/utils/orNotFound';
 
 export const adminSessionsService = {
@@ -15,7 +15,7 @@ export const adminSessionsService = {
       'Session',
       sessionId,
     );
-    const messages = await messageRepository.findAll(session.userId, sessionId);
+    const messages = await messageService.findAll(session.userId, sessionId);
     await auditService.append({
       actorType: 'admin',
       actorUserId: adminId,
