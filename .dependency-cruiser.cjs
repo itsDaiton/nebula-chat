@@ -62,7 +62,18 @@ module.exports = {
       from: { path: '^apps/worker/src/.+Repository\\.ts$', pathNot: '/tests/' },
       to: {
         path: '^apps/worker/src/',
-        pathNot: ['(Store|modelCallLedger)\\.ts$', '^apps/worker/src/db\\.ts$'],
+        pathNot: ['(Store|modelCallLedger|messageRepository)\\.ts$', '^apps/worker/src/db\\.ts$'],
+      },
+    },
+    {
+      name: 'worker-runners-independent',
+      comment:
+        'The Direct reply and the Run share the reply files in replies/; neither imports the other (only the store port types cross).',
+      severity: 'error',
+      from: { path: '^apps/worker/src/(directReplies|runs)/', pathNot: '/tests/' },
+      to: {
+        path: '^apps/worker/src/(directReplies|runs)/',
+        pathNot: ['^apps/worker/src/$1/', 'directReplyStore\\.ts$'],
       },
     },
     {

@@ -1093,6 +1093,26 @@ describe('the Run job', () => {
       );
       expect(streamed().at(-1)).toEqual({ type: 'end', reason: 'cancelled' });
     });
+
+    it('ends the stream with an error when a stopped Run cannot be finished', async () => {
+      const models = scriptedModels(INTAKE, ANSWER, { outputSleepMs: 50 });
+      const runs = {
+        ...db.store,
+        finishRun: async (...args: Parameters<RunStore['finishRun']>) => {
+          if (args[1].status === 'cancelled') throw new Error('postgres down');
+          return db.store.finishRun(...args);
+        },
+      };
+
+      await run(models.models, payload, {
+        runs,
+        stream: stoppingStream((e) => e.type === 'token'),
+        cancelPollMs: 5,
+      });
+
+      expect(types()).toContain('error');
+      expect(streamed().at(-1)).toEqual({ type: 'end' });
+    });
   });
 
   it('fails a Run that outlives its timeout', async () => {

@@ -35,7 +35,7 @@ import {
 } from '@nebula-chat/redis';
 import { closeDb, pool } from '@worker/db';
 import { directReplyRepository } from '@worker/directReplies/directReplyRepository';
-import type { ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
+import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 import { streamChat } from '@worker/directReplies/streamChat';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/clarifyingQuestionTimeout';

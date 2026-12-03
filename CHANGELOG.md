@@ -1,5 +1,26 @@
 # Changelog
 
+## [9.0.26](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.25...nebula-chat-v9.0.26) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 load a reply's conversation in one place ([#1088](https://github.com/itsDaiton/nebula-chat/issues/1088)) ([5c6f01a](https://github.com/itsDaiton/nebula-chat/commit/5c6f01aeeda8d1a3cdc68d0407b097e64ebdd899))
+
+## [9.0.25](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.24...nebula-chat-v9.0.25) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 end every reply through one failure and cancel path ([#1081](https://github.com/itsDaiton/nebula-chat/issues/1081)) ([7211c99](https://github.com/itsDaiton/nebula-chat/commit/7211c99f70b3b5cffb2d26f7fe0d8d2955ecab1c))
+
+## [9.0.24](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.23...nebula-chat-v9.0.24) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 close the remaining server findings ([#1084](https://github.com/itsDaiton/nebula-chat/issues/1084)) ([f2fe8d7](https://github.com/itsDaiton/nebula-chat/commit/f2fe8d7b22abed96ee04d6ad592478c8768aff81))
+
 ## [9.0.23](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.22...nebula-chat-v9.0.23) (2026-12-03)
 
 

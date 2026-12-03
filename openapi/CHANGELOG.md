@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v5.0.2...nebula-chat-openapi-v5.0.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 close the remaining server findings ([#1084](https://github.com/itsDaiton/nebula-chat/issues/1084)) ([f2fe8d7](https://github.com/itsDaiton/nebula-chat/commit/f2fe8d7b22abed96ee04d6ad592478c8768aff81))
+
 ## [5.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v5.0.1...nebula-chat-openapi-v5.0.2) (2026-12-01)
 
 

@@ -1,24 +1,18 @@
-import { and, desc, eq } from 'drizzle-orm';
-import { messages, runs } from '@nebula-chat/db';
+import { and, eq } from 'drizzle-orm';
+import { runs } from '@nebula-chat/db';
 import { db } from '@worker/db';
+import { messageRepository } from '@worker/messages/messageRepository';
 import type { RunStore } from '@worker/runs/runStore';
 
 /** The Postgres `RunStore`. Owner-scoped like the server's reads (ADR-0010 §2). */
 export const runRepository: RunStore = {
+  ...messageRepository,
   async findRun(runId, userId) {
     const [row] = await db
       .select({ id: runs.id })
       .from(runs)
       .where(and(eq(runs.id, runId), eq(runs.userId, userId)));
     return row ?? null;
-  },
-  async findRecentMessages(sessionId, limit) {
-    return db
-      .select({ id: messages.id, role: messages.role, content: messages.content })
-      .from(messages)
-      .where(eq(messages.sessionId, sessionId))
-      .orderBy(desc(messages.createdAt))
-      .limit(limit);
   },
   async markRunning(runId, tokenBudget) {
     await db
@@ -42,12 +36,5 @@ export const runRepository: RunStore = {
       .update(runs)
       .set({ status, tokensUsed, finishedAt: new Date() })
       .where(eq(runs.id, runId));
-  },
-  async createAssistantMessage({ id, sessionId, runId, content, tokenCount }) {
-    await db
-      .insert(messages)
-      .values({ id, sessionId, runId, role: 'assistant', content, tokenCount })
-      // A retry after a crash between this insert and `finishRun` finds its answer already written.
-      .onConflictDoNothing({ target: messages.id });
   },
 };

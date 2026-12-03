@@ -5,7 +5,7 @@ import type {
   ReplyStreamEvent,
   ReplyUsage,
 } from '@nebula-chat/contracts';
-import { BadRequestError, NotFoundError, isAppError, toErrorEnvelope } from '@nebula-chat/errors';
+import { BadRequestError, NotFoundError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes, Logger } from '@nebula-chat/otel';
 import { readCachedReply, replyCacheKey, writeCachedReply } from '@worker/directReplies/replyCache';
@@ -17,26 +17,12 @@ import { scrubError } from '@worker/modelCalls/scrubError';
 import type { Prompts } from '@worker/llm/prompts';
 import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/modelCallLedger';
 import { recordCachedModelCall, runModelCall } from '@worker/modelCalls/recordModelCall';
-import type { DirectReplyStore, ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
-
-/** The most recent Messages loaded into a Direct reply's context. */
-const MAX_HISTORY_MESSAGES = 20;
-
-/** How often a streaming reply checks whether its User asked it to stop. */
-const DEFAULT_CANCEL_POLL_MS = 250;
-
-type EndEvent = Extract<ReplyStreamEvent, { type: 'end' }>;
-
-/** Appends the terminal event: marked ended first, so a Session read after `end` never re-attaches. */
-export const endStream = async (
-  streamId: string,
-  end: EndEvent,
-  stream: ReplyStreamWriter,
-): Promise<void> => {
-  await stream.markEnded(streamId);
-  await stream.append(streamId, end);
-  await stream.expire(streamId);
-};
+import { loadConversation } from '@worker/messages/loadConversation';
+import type { DirectReplyStore } from '@worker/directReplies/directReplyStore';
+import { cancelReply, durationOf, failReply } from '@worker/replies/replyOutcome';
+import type { ReplyEnd } from '@worker/replies/replyOutcome';
+import { endStream, watchForCancel } from '@worker/replies/replyStream';
+import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 
 export type StreamChat = (
   config: ChatStreamConfig,
@@ -57,32 +43,6 @@ export type DirectReplyDeps = {
   logger: Logger;
   /** How often the model call checks for a cancel request. Default 250 ms. */
   cancelPollMs?: number;
-};
-
-/** Aborts `controller` once the reply's cancel flag is raised; call the returned function to stop watching. */
-export const watchForCancel = (
-  streamId: string,
-  {
-    stream,
-    cancelPollMs = DEFAULT_CANCEL_POLL_MS,
-  }: Pick<DirectReplyDeps, 'stream' | 'cancelPollMs'>,
-  controller: AbortController,
-): (() => void) => {
-  let checking = false;
-  const check = async (): Promise<void> => {
-    checking = true;
-    try {
-      if (await stream.isCancelled(streamId)) controller.abort();
-    } catch {
-      // A failed check is not a cancel: the reply carries on, and the next check tries again.
-    } finally {
-      checking = false;
-    }
-  };
-  const timer = setInterval(() => {
-    if (!checking) void check();
-  }, cancelPollMs);
-  return () => clearInterval(timer);
 };
 
 /**
@@ -110,8 +70,27 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     'gen_ai.request.model': model,
     'gen_ai.usage.input_tokens': usage?.promptTokens,
     'gen_ai.usage.output_tokens': usage?.completionTokens,
-    'nebula.duration_ms': Date.now() - startMs,
+    'nebula.duration_ms': durationOf(startMs).ms,
   });
+
+  const replyEnd: ReplyEnd = {
+    stream,
+    logger,
+    streamId: job.streamId,
+    label: 'Direct reply',
+    event: 'chat.reply.completed',
+    attributes: summary,
+  };
+  // Keeps what a stopped reply had produced; usage only arrives once a model call completes, so it has no token count.
+  const keepPartialReply = async (): Promise<void> => {
+    if (!reply.trim()) return;
+    await store.createAssistantMessage({
+      id: job.streamId,
+      sessionId: job.sessionId,
+      content: reply,
+      tokenCount: null,
+    });
+  };
 
   // Tokens arrive through a synchronous callback; chaining the appends keeps them in order.
   let appended: Promise<void> = Promise.resolve();
@@ -124,13 +103,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     if (!session) throw new NotFoundError('Session', job.sessionId);
     model = session.model;
 
-    const recent = await store.findRecentMessages(job.sessionId, MAX_HISTORY_MESSAGES);
-    const userMessage = recent.find((m) => m.id === job.messageId);
-    if (!userMessage) throw new NotFoundError('Message', job.messageId);
-    const history = recent
-      .filter((m) => m.id !== job.messageId)
-      .toReversed()
-      .map(({ role, content }) => ({ role, content }));
+    const { userMessage, history } = await loadConversation(store, job.sessionId, job.messageId);
 
     const catalogModel = findModel(model);
     if (!catalogModel) throw new BadRequestError(`Unsupported model: ${model}`);
@@ -146,7 +119,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     // A reply stopped while its job waited in the queue never reaches the model.
     if (await stream.isCancelled(job.streamId)) {
       cancel.abort();
-      await endCancelled(job, reply, deps, summary);
+      await cancelReply(replyEnd, { finish: keepPartialReply });
       return;
     }
 
@@ -169,18 +142,12 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
         contextMessages: history.length,
       });
       await endStream(job.streamId, { type: 'end' }, stream);
+      usage = hit.usage;
       logEvent(
         componentLogger(logger, 'chat'),
         'info',
         'chat.reply.completed',
-        {
-          'gen_ai.request.model': model,
-          'gen_ai.usage.input_tokens': hit.usage?.promptTokens,
-          'gen_ai.usage.output_tokens': hit.usage?.completionTokens,
-          'nebula.duration_ms': Date.now() - startMs,
-          'nebula.outcome': 'completed',
-          'nebula.cache.key': cacheKey,
-        },
+        { ...summary(), 'nebula.outcome': 'completed', 'nebula.cache.key': cacheKey },
         `Direct reply replayed from the cache · ${model} · ${hit.usage?.totalTokens ?? 0} tokens`,
       );
       return;
@@ -190,20 +157,18 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     const apiKey = await keys.keyFor(provider);
 
     stopWatching = watchForCancel(job.streamId, deps, cancel);
-    const modelProvider = provider;
-    const modelName = model;
     const { record } = await runModelCall(
       deps.ledger,
       logger,
       subject,
       (onCallUsage) =>
-        keys.guard(modelProvider, () =>
-          callModel({ provider: modelProvider, model: modelName }, () =>
+        keys.guard(catalogModel.provider, () =>
+          callModel({ provider: catalogModel.provider, model: session.model }, () =>
             deps.streamChat(
               {
-                provider: modelProvider,
+                provider: catalogModel.provider,
                 apiKey,
-                model: modelName,
+                model: session.model,
                 systemPrompt: deps.prompts.directReply,
                 history,
                 userMessage: userMessage.content,
@@ -255,88 +220,18 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
       'info',
       'chat.reply.completed',
       { ...summary(), 'nebula.outcome': 'completed' },
-      `Direct reply completed · ${model} · ${usage?.totalTokens ?? 0} tokens · ${((Date.now() - startMs) / 1000).toFixed(1)} s`,
+      `Direct reply completed · ${model} · ${usage?.totalTokens ?? 0} tokens · ${durationOf(startMs).text}`,
     );
   } catch (error) {
     stopWatching();
     // Provider text can echo a key; clean it before it is logged.
     scrubError(error, keys);
-    if (cancel.signal.aborted && !modelReturned) {
-      await appended.catch(() => undefined);
-      await endCancelled(job, reply, deps, summary);
-      return;
-    }
-    // The one handler for a failed reply: an AppError speaks for itself, anything else is generic.
-    const envelope = toErrorEnvelope(error);
-    const callerCaused = isAppError(error) && error.status < 500;
-    logEvent(
-      componentLogger(logger, 'chat'),
-      callerCaused ? 'warn' : 'error',
-      'chat.reply.completed',
-      { ...summary(), 'nebula.outcome': 'failed', 'error.type': envelope.error, err: error },
-      `Direct reply failed · ${envelope.error}`,
-    );
     // Tokens still queued go out first, or `end` would overtake them and the relay would drop them.
     await appended.catch(() => undefined);
-    await endWithError(job.streamId, envelope, deps);
-  }
-};
-
-/** Persists what a stopped reply had produced, if anything, then ends its stream as `cancelled`. */
-const endCancelled = async (
-  job: DirectReplyJob,
-  content: string,
-  deps: DirectReplyDeps,
-  summary: () => LogAttributes,
-): Promise<void> => {
-  const { store, stream, logger } = deps;
-  try {
-    if (content.trim()) {
-      // Usage only arrives once a model call completes, so a stopped reply has no token count.
-      await store.createAssistantMessage({
-        id: job.streamId,
-        sessionId: job.sessionId,
-        content,
-        tokenCount: null,
-      });
+    if (cancel.signal.aborted && !modelReturned) {
+      await cancelReply(replyEnd, { finish: keepPartialReply });
+      return;
     }
-    await endStream(job.streamId, { type: 'end', reason: 'cancelled' }, stream);
-    logEvent(
-      componentLogger(logger, 'chat'),
-      'info',
-      'chat.reply.completed',
-      { ...summary(), 'nebula.outcome': 'cancelled' },
-      'Direct reply cancelled by its User',
-    );
-  } catch (error) {
-    const envelope = toErrorEnvelope(error);
-    logEvent(
-      componentLogger(logger, 'chat'),
-      'error',
-      'chat.reply.completed',
-      { ...summary(), 'nebula.outcome': 'failed', 'error.type': envelope.error, err: error },
-      `Cancelled Direct reply failed to finish · ${envelope.error}`,
-    );
-    await endWithError(job.streamId, envelope, deps);
-  }
-};
-
-const endWithError = async (
-  streamId: string,
-  envelope: ReturnType<typeof toErrorEnvelope>,
-  { stream, logger }: DirectReplyDeps,
-): Promise<void> => {
-  try {
-    await stream.append(streamId, { type: 'error', ...envelope });
-    await endStream(streamId, { type: 'end' }, stream);
-  } catch (err) {
-    // The reply's own failure is already logged; this is the stream it could not be told on.
-    logEvent(
-      componentLogger(logger, 'redis'),
-      'warn',
-      'chat.stream.end.failed',
-      { err },
-      'Could not end the reply stream after a failed reply',
-    );
+    await failReply(replyEnd, error);
   }
 };
