@@ -3,6 +3,7 @@ import {
   InvalidOwnKeyError,
   MissingConfigurationError,
   TooManyRequestsError,
+  causeChain,
 } from '@nebula-chat/errors';
 import type { OwnKeyCrypto } from '@worker/ownKeys/ownKeyCrypto';
 import type { OwnKeyStore, StoredOwnKey } from '@worker/ownKeys/ownKeyStore';
@@ -32,13 +33,10 @@ const ENV_NAMES: Record<ModelProvider, string> = {
   anthropic: 'ANTHROPIC_API_KEY',
 };
 
-const statusOf = (error: unknown): number | undefined => {
-  for (let e = error, depth = 0; e instanceof Error && depth < 5; e = e.cause, depth++) {
-    const status = (e as { status?: unknown }).status;
-    if (typeof status === 'number') return status;
-  }
-  return undefined;
-};
+const statusOf = (error: unknown): number | undefined =>
+  causeChain(error)
+    .map((e) => (e as { status?: unknown }).status)
+    .find((status) => typeof status === 'number');
 
 export const createKeyResolver =
   (

@@ -1,3 +1,4 @@
+import { ERROR_MESSAGE } from '@nebula-chat/errors';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { Admin } from '@cli/api/generated/model/admin';
@@ -102,7 +103,7 @@ describe('nebula admins grant', () => {
 
   it('exits 3 when the server rejects the operator token or has none', async () => {
     const cli = await cliWith();
-    grantAnswers(404, envelope('NotFound', 'Route not found'));
+    grantAnswers(404, envelope('NotFound', ERROR_MESSAGE.NotFound));
 
     expect(await cli.run('admins', 'grant', EMAIL)).toBe(3);
     expect(cli.stderr()).toContain('rejected NEBULA_OPERATOR_TOKEN');
@@ -196,7 +197,7 @@ describe('nebula admins revoke', () => {
 
   it('exits 3 when the server rejects the operator token or has none', async () => {
     const cli = await cliWith();
-    revokeAnswers(404, envelope('NotFound', 'Route not found'));
+    revokeAnswers(404, envelope('NotFound', ERROR_MESSAGE.NotFound));
 
     expect(await cli.run('admins', 'revoke', EMAIL, '--yes')).toBe(3);
   });
@@ -246,7 +247,7 @@ describe('nebula admins list', () => {
     const cli = await cliWith();
     server.use(
       http.get(`${SERVER_URL}${getListAdminsUrl()}`, () =>
-        HttpResponse.json(envelope('NotFound', 'Route GET:/api/internal/admins not found'), {
+        HttpResponse.json(envelope('NotFound', ERROR_MESSAGE.NotFound), {
           status: 404,
         }),
       ),

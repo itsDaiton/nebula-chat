@@ -2,12 +2,14 @@
 export {
   errorEnvelopeSchema,
   errorCodeSchema,
-  GENERIC_ERROR_MESSAGE,
   INTERNAL_ERROR_ENVELOPE,
   isErrorEnvelope,
   parseErrorEnvelope,
 } from './errorEnvelope';
 export type { ErrorEnvelope, ErrorCode } from './errorEnvelope';
+
+// Every code's status and message, in one table
+export { ERROR_CODES, GENERIC_ERROR_MESSAGE } from './errorCodes';
 
 // Codes → HTTP statuses
 export { ERROR_STATUS, errorCodeForStatus } from './errorStatus';
@@ -39,3 +41,6 @@ export {
 
 // Classification of anything thrown
 export { toErrorEnvelope } from './toErrorEnvelope';
+
+// Everything under a thrown error, cause chain and AggregateError members
+export { causeChain } from './causeChain';

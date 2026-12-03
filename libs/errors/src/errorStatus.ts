@@ -1,25 +1,11 @@
+import { ERROR_CODES } from './errorCodes';
 import { errorCodeSchema } from './errorEnvelope';
 import type { ErrorCode } from './errorEnvelope';
 
-/** The HTTP status each code answers with. Typed so every code must have one. */
-export const ERROR_STATUS: Readonly<Record<ErrorCode, number>> = {
-  BadRequest: 400,
-  Validation: 400,
-  Unauthorized: 401,
-  Forbidden: 403,
-  MessageAllowanceReached: 403,
-  SpendAllowanceReached: 403,
-  InvalidOwnKey: 403,
-  TwoFactorRequired: 403,
-  NotFound: 404,
-  Conflict: 409,
-  LastAdmin: 409,
-  NotEligibleForAdmin: 409,
-  PayloadTooLarge: 413,
-  TooManyRequests: 429,
-  Internal: 500,
-  Unavailable: 503,
-};
+/** The HTTP status each code answers with. */
+export const ERROR_STATUS = Object.fromEntries(
+  Object.entries(ERROR_CODES).map(([code, { status }]) => [code, status]),
+) as Readonly<Record<ErrorCode, number>>;
 
 // Status → the first code listed for it, so 400 reads as BadRequest rather
 // than Validation, and 403 as Forbidden rather than MessageAllowanceReached.

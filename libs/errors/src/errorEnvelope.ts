@@ -1,35 +1,11 @@
 import { z } from 'zod';
+import { ERROR_CODES, GENERIC_ERROR_MESSAGE } from './errorCodes';
 
 // The on-wire error contract shared by the server's JSON handler and SSE `error` event and the client (ADR-0011);
 // each part's metadata `id` names it in the OpenAPI document and generated client types.
 
 export const errorCodeSchema = z
-  .enum([
-    'BadRequest',
-    'Validation',
-    'Unauthorized',
-    'Forbidden',
-    // A Guest has spent their message allowance and must register to continue.
-    'MessageAllowanceReached',
-    // A verified Registered user has spent this month's Spend allowance on the Operator key.
-    'SpendAllowanceReached',
-    // The User's stored Own key is missing, not yet validated, rejected by its provider or unreadable: they must update it in Settings.
-    'InvalidOwnKey',
-    // An Admin whose auth session has not passed two-factor authentication.
-    'TwoFactorRequired',
-    'NotFound',
-    'Conflict',
-    // Demoting or banning the only Admin left.
-    'LastAdmin',
-    // A Guest, unverified or banned user asked to become an Admin.
-    'NotEligibleForAdmin',
-    'PayloadTooLarge',
-    'TooManyRequests',
-    // A backing service (Redis) did not answer, so the read cannot be served right now.
-    'Unavailable',
-    // The escape hatch: anything the server did not classify.
-    'Internal',
-  ])
+  .enum(Object.keys(ERROR_CODES) as [keyof typeof ERROR_CODES, ...(keyof typeof ERROR_CODES)[]])
   .meta({ id: 'ErrorCode' });
 
 export const errorEnvelopeSchema = z
@@ -43,9 +19,6 @@ export const errorEnvelopeSchema = z
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
 export type ErrorEnvelope = z.infer<typeof errorEnvelopeSchema>;
-
-/** What the client is told about any error that is not its own fault. */
-export const GENERIC_ERROR_MESSAGE = 'An internal server error occurred';
 
 export const INTERNAL_ERROR_ENVELOPE: ErrorEnvelope = Object.freeze({
   success: false,
