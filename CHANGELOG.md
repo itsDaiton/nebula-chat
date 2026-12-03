@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.13...nebula-chat-v9.0.14) (2026-12-03)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 give each shortcut one entry that binds and prints it ([#1060](https://github.com/itsDaiton/nebula-chat/issues/1060)) ([4b6ea33](https://github.com/itsDaiton/nebula-chat/commit/4b6ea33781cf51f2438a3eca0a591578edb98d21))
+
 ## [9.0.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.12...nebula-chat-v9.0.13) (2026-12-03)
 
 
