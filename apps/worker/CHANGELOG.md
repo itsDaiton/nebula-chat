@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.11...nebula-chat-worker-v2.2.12) (2026-12-03)
+
+
+### Bug Fixes
+
+* **errors:** NEB-1007 derive every error code from one ERROR_CODES table ([#1086](https://github.com/itsDaiton/nebula-chat/issues/1086)) ([5ab3622](https://github.com/itsDaiton/nebula-chat/commit/5ab3622120fe978ab11b3d6bfd9f22809b0deff9))
+
 ## [2.2.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.10...nebula-chat-worker-v2.2.11) (2026-12-03)
 
 
