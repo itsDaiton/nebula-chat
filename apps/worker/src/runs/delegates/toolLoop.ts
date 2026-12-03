@@ -1,61 +1,33 @@
-import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
-import { AIMessage, HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
-import type { BaseMessage } from '@langchain/core/messages';
-import { tool } from '@langchain/core/tools';
+import { AIMessage, HumanMessage } from '@langchain/core/messages';
+import type { BaseMessage, ToolMessage } from '@langchain/core/messages';
 import type { ToolRuntime } from '@langchain/core/tools';
 import { createAgent, createMiddleware, toolCallLimitMiddleware } from 'langchain';
 import type { AgentMiddleware } from 'langchain';
-import { z } from 'zod';
 import { callModel } from '@worker/llm/callModel';
 import { estimateUsage, sumUsage } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-import type { LLMConfig } from '@worker/llm/createLLM';
-import type { Prompts } from '@worker/llm/prompts';
-import type { StructuredCall } from '@worker/llm/structuredOutput';
 import { llmConfigFor, modelTargetOf, TOOL_LABELS } from '@worker/runs/agentDefinition';
-import type { DelegateDefinition, Toolbox, ToolName } from '@worker/runs/agentDefinition';
-import { runToolStep, stepIdFor, turnsIn } from '@worker/runs/steps';
-import type { StepContext } from '@worker/runs/steps';
+import type { DelegateDefinition, ToolName } from '@worker/runs/agentDefinition';
+import type { DelegateToolDeps } from '@worker/runs/delegates/delegateTool';
+import { delegateStepId, toolStepId } from '@worker/runs/stepId';
+import { runToolStep } from '@worker/runs/steps';
+import { errorToolMessage } from '@worker/runs/toolResults';
+import { turnsIn } from '@worker/runs/turns';
 import { WebToolError } from '@worker/web/webToolError';
-
-/** The model layer a Run calls through; tests script both. */
-export type RunModels = {
-  structured: StructuredCall;
-  /** A chat model: tool-calling for the Orchestrator, plain for a delegate, streaming for the Output Agent. */
-  chat: (config: LLMConfig) => BaseChatModel;
-};
-
-export type DelegateToolDeps = StepContext & {
-  models: RunModels;
-  prompts: Prompts;
-  timeoutMs: number;
-  toolbox: Toolbox;
-  /** The tool calls one delegate execution may make; past it the delegate answers with what it has. */
-  toolCallCap: number;
-};
-
-const taskSchema = z.object({
-  task: z
-    .string()
-    .min(1)
-    .describe('The whole task, self-contained: the Agent sees nothing else of the Run'),
-});
 
 // A tool's failure goes back to the delegate as a typed error result; only a stopped Run stops the loop.
 const toolErrorResult = (err: unknown, toolCall: { id?: string; name: string }): ToolMessage =>
-  new ToolMessage({
-    content: JSON.stringify(
+  errorToolMessage(
+    toolCall,
+    JSON.stringify(
       err instanceof WebToolError
         ? { error: err.code, message: err.message }
         : { error: 'tool-failed', message: `The ${toolCall.name} tool failed.` },
     ),
-    tool_call_id: toolCall.id ?? '',
-    name: toolCall.name,
-    status: 'error',
-  });
+  );
 
 /** The delegate's own `createAgent` loop over its granted tools; each tool call is a Step under the delegate's. */
-const runToolLoop = async (
+export const runToolLoop = async (
   agent: DelegateDefinition,
   deps: DelegateToolDeps,
   task: string,
@@ -64,7 +36,7 @@ const runToolLoop = async (
 ): Promise<{ text: string; usage: CallUsage | undefined }> => {
   const system = deps.prompts[agent.prompt];
   // The Orchestrator's tool-call id names the delegate's Step, as in its own middleware.
-  const parentStepId = stepIdFor(deps.runId, 'delegate', runtime.toolCallId);
+  const parentStepId = delegateStepId(deps.runId, runtime.toolCallId);
   const turn = turnsIn(runtime.state.messages);
   let usage: CallUsage | undefined;
 
@@ -93,7 +65,7 @@ const runToolLoop = async (
         const { output } = await runToolStep(
           deps,
           {
-            id: stepIdFor(deps.runId, 'tool', toolCall.id ?? ''),
+            id: toolStepId(deps.runId, toolCall.id ?? ''),
             name,
             label: TOOL_LABELS[name] ?? name,
             turn,
@@ -150,43 +122,3 @@ const runToolLoop = async (
   const reply = result.messages.findLast(AIMessage.isInstance);
   return { text: reply?.text ?? '', usage };
 };
-
-// A delegate with no tools is one plain model call; with tools, its own loop. Its answer is the tool result,
-// its usage the artifact the Step recorder reads.
-export const delegateTool = (agent: DelegateDefinition, deps: DelegateToolDeps) =>
-  tool(
-    async (
-      { task },
-      config: ToolRuntime<{ messages: BaseMessage[] }>,
-    ): Promise<[string, CallUsage | undefined]> => {
-      if (agent.tools.length > 0) {
-        const timeout = AbortSignal.timeout(deps.timeoutMs);
-        const signal = config.signal ? AbortSignal.any([config.signal, timeout]) : timeout;
-        const { text, usage } = await runToolLoop(agent, deps, task, config, signal);
-        if (!text.trim()) throw new Error(`The ${agent.name} Agent returned nothing.`);
-        return [text, usage];
-      }
-      const system = deps.prompts[agent.prompt];
-      // The timeout starts once the call leaves the process-wide queue, so waiting there costs it nothing.
-      const reply = await callModel(modelTargetOf(agent), async () => {
-        const timeout = AbortSignal.timeout(deps.timeoutMs);
-        const signal = config.signal ? AbortSignal.any([config.signal, timeout]) : timeout;
-        return deps.models
-          .chat(await llmConfigFor(agent, deps.keys))
-          .invoke([new SystemMessage(system), new HumanMessage(task)], { signal });
-      });
-      const usage = estimateUsage(reply.usage_metadata, {
-        model: agent.model,
-        input: [system, task],
-        output: [reply.text],
-      });
-      if (!reply.text.trim()) throw new Error(`The ${agent.name} Agent returned nothing.`);
-      return [reply.text, usage];
-    },
-    {
-      name: agent.name,
-      description: agent.description,
-      schema: taskSchema,
-      responseFormat: 'content_and_artifact',
-    },
-  );

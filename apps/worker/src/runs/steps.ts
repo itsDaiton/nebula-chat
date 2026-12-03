@@ -1,11 +1,9 @@
-import { createHash } from 'node:crypto';
-import { AIMessage } from '@langchain/core/messages';
-import type { BaseMessage } from '@langchain/core/messages';
 import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { getModel } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent, StepPhase } from '@nebula-chat/contracts';
 import { toErrorEnvelope } from '@nebula-chat/errors';
 import type { Logger } from '@nebula-chat/otel';
+import { agentStepId } from '@worker/runs/stepId';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { KeyResolver } from '@worker/llm/keyResolver';
 import type { AgentDefinition } from '@worker/runs/agentDefinition';
@@ -26,17 +24,6 @@ export type StepContext = {
   /** What the Run's Steps have used so far, failed ones too: the Run budget is checked against it. */
   tally: { tokens: number };
 };
-
-// A UUID v5-style hash of the Step's identity, so a node re-run on resume finds its own row.
-export const stepIdFor = (runId: string, phase: StepPhase, key: string): string => {
-  const hex = createHash('sha1').update(`${runId}:${phase}:${key}`).digest('hex');
-  const variant = ((parseInt(hex[16]!, 16) & 0x3) | 0x8).toString(16);
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-${variant}${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
-};
-
-/** The Orchestrator turn a message list is on: one reply per earlier turn, so it survives a resume. */
-export const turnsIn = (messages: BaseMessage[]): number =>
-  messages.filter(AIMessage.isInstance).length;
 
 export type ModelStep<T> = {
   phase: StepPhase;
@@ -120,7 +107,7 @@ export const runModelStep = async <T>(
   call: (reportUsage: (usage: CallUsage) => void) => Promise<T>,
 ): Promise<{ output: T; tokens: number }> => {
   const { phase, agent, input, turn = 0, parentStepId = null } = step;
-  const id = step.id ?? stepIdFor(ctx.runId, phase, agent.name);
+  const id = step.id ?? agentStepId(ctx.runId, phase, agent.name);
   const { provider } = getModel(agent.model);
   let usage: CallUsage | undefined;
   return runStep(

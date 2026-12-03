@@ -26,9 +26,9 @@ import {
 import type { DelegateTurn, OrchestratorScript } from '@worker/jobs/tests/runFakes';
 import type { RunDeps } from '@worker/runs/executeRun';
 import type { RunStore } from '@worker/runs/runStore';
-import type { RunLimits } from '@worker/runs/orchestrator';
-import type { RunModels } from '@worker/runs/delegateTool';
-import { stepIdFor } from '@worker/runs/steps';
+import type { RunLimits } from '@worker/runs/runLimits';
+import type { RunModels } from '@worker/runs/runModels';
+import { delegateStepId, toolStepId } from '@worker/runs/stepId';
 import type { StepStore } from '@worker/runs/stepStore';
 import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
@@ -751,7 +751,7 @@ describe('the Run job', () => {
       });
       const analyst = stepNamed('analyst');
       expect(analyst).toMatchObject({
-        id: stepIdFor(RUN_ID, 'delegate', 'call_analyst_1'),
+        id: delegateStepId(RUN_ID, 'call_analyst_1'),
         turn: 1,
         parentStepId: first!.id,
         input: {
@@ -916,13 +916,13 @@ describe('the Run job', () => {
     it('persists the tool call as a tool Step under its delegate’s Step, with its input and output', async () => {
       await run(researching(callingOnce('web_search', { query: 'koruna rate' })).models);
 
-      const delegateStepId = stepIdFor(RUN_ID, 'delegate', 'call_researcher_1');
+      const researcherStepId = delegateStepId(RUN_ID, 'call_researcher_1');
       const search = stepNamed('web_search');
       expect(search).toMatchObject({
-        id: stepIdFor(RUN_ID, 'tool', 'call_tool_1'),
+        id: toolStepId(RUN_ID, 'call_tool_1'),
         phase: 'tool',
         turn: 1,
-        parentStepId: delegateStepId,
+        parentStepId: researcherStepId,
         input: { query: 'koruna rate' },
         output: { result: expect.stringContaining('The koruna traded at 24.3 per euro.') },
         status: 'completed',
@@ -936,7 +936,7 @@ describe('the Run job', () => {
         agent: 'web_search',
         label: 'Searching the web',
         turn: 1,
-        parentStepId: delegateStepId,
+        parentStepId: researcherStepId,
       });
       expect(stepEvents()).toContainEqual({
         type: 'step-finished',
