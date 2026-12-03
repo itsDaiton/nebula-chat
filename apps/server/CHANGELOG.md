@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.12...nebula-chat-server-v5.0.13) (2026-12-03)
+
+
+### Bug Fixes
+
+* **redis:** NEB-1007 own the reply-stream protocol in the lib ([#1092](https://github.com/itsDaiton/nebula-chat/issues/1092)) ([61950f5](https://github.com/itsDaiton/nebula-chat/commit/61950f5c17f59acfd8a2cf2e2f64f9a024cae681))
+
 ## [5.0.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.11...nebula-chat-server-v5.0.12) (2026-12-03)
 
 
