@@ -6,13 +6,7 @@ import { MessageAllowancePrompt } from '@/modules/chat/components/MessageAllowan
 import { SpendAllowancePrompt } from '@/modules/chat/components/SpendAllowancePrompt';
 import type { ChatInputBarProps } from '@/modules/chat/types/types';
 
-export const ChatInputBar = ({
-  onSend,
-  isLoading,
-  selectedModel,
-  onModelChange,
-  onStop,
-}: ChatInputBarProps) => (
+export const ChatInputBar = ({ onSend, isLoading, onStop }: ChatInputBarProps) => (
   <div
     data-slot="chat-input-bar"
     className="mx-auto w-full max-w-(--transcript-width) shrink-0 px-3 pb-3 sm:px-7"
@@ -21,13 +15,7 @@ export const ChatInputBar = ({
     <SpendAllowancePrompt />
     <EmailVerificationPrompt />
     <AnswerHintRow />
-    <ChatInput
-      onSendMessage={onSend}
-      isLoading={isLoading}
-      selectedModel={selectedModel}
-      onModelChange={onModelChange}
-      onStop={onStop}
-    />
+    <ChatInput onSendMessage={onSend} isLoading={isLoading} onStop={onStop} />
     <ChatComposerFooter />
   </div>
 );

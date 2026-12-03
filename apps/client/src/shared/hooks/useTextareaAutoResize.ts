@@ -2,7 +2,10 @@ import { useLayoutEffect } from 'react';
 
 const MAX_TEXTAREA_HEIGHT = 200;
 
-export const useTextareaAutoResize = (textareaRef: React.RefObject<HTMLTextAreaElement>) => {
+export const useTextareaAutoResize = (
+  textareaRef: React.RefObject<HTMLTextAreaElement | null>,
+  value: string,
+) => {
   useLayoutEffect(() => {
     const textarea = textareaRef.current;
     if (!textarea) return;
@@ -25,5 +28,5 @@ export const useTextareaAutoResize = (textareaRef: React.RefObject<HTMLTextAreaE
     return () => {
       textarea.removeEventListener('input', adjustHeight);
     };
-  }, [textareaRef]);
+  }, [textareaRef, value]);
 };

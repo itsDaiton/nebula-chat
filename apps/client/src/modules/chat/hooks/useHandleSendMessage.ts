@@ -13,12 +13,7 @@ export const useHandleSendMessage = ({ history, streamMessage }: UseHandleSendMe
 
       const updatedMessages = [...history, newUserMessage];
 
-      try {
-        await streamMessage({ messages: updatedMessages, model: selectedModel, mode });
-      } catch (err) {
-        // eslint-disable-next-line no-console
-        console.error('Streaming error:', err);
-      }
+      await streamMessage({ messages: updatedMessages, model: selectedModel, mode });
     },
     [history, streamMessage],
   );
