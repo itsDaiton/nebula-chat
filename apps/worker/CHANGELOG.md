@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.7...nebula-chat-worker-v2.2.8) (2026-12-03)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-dependencies group across 1 directory with 35 updates ([#1077](https://github.com/itsDaiton/nebula-chat/issues/1077)) ([5ccb866](https://github.com/itsDaiton/nebula-chat/commit/5ccb8668dc702eeae2643d2a65c84898d10ddaae))
+
 ## [2.2.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.6...nebula-chat-worker-v2.2.7) (2026-12-03)
 
 
