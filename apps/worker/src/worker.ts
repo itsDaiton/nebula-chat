@@ -35,7 +35,7 @@ import {
 } from '@nebula-chat/redis';
 import { closeDb, pool } from '@worker/db';
 import { directReplyRepository } from '@worker/directReplies/directReplyRepository';
-import type { ReplyStreamWriter } from '@worker/directReplies/runDirectReply';
+import type { ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
 import { streamChat } from '@worker/directReplies/streamChat';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/clarifyingQuestionTimeout';
@@ -54,8 +54,9 @@ import { ownKeyRepository } from '@worker/ownKeys/ownKeyRepository';
 import { purgeRepository } from '@worker/purge/purgeRepository';
 import { redis } from '@worker/redis';
 import { createCheckpointer } from '@worker/runs/checkpointer';
-import { runRepository, waitingRunRepository } from '@worker/runs/runRepository';
+import { runRepository } from '@worker/runs/runRepository';
 import { stepRepository } from '@worker/runs/stepRepository';
+import { waitingRunRepository } from '@worker/runs/waitingRunRepository';
 import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
 

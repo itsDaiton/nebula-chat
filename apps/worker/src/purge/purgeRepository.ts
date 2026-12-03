@@ -1,7 +1,7 @@
 import { and, eq, isNull, lt, or, sql } from 'drizzle-orm';
 import { auditEntries, modelCalls, users } from '@nebula-chat/db';
 import { db } from '@worker/db';
-import type { PurgeCutoffs, PurgeStore } from '@worker/purge/runPurge';
+import type { PurgeCutoffs, PurgeStore } from '@worker/purge/purgeStore';
 
 const pendingExpired = (c: PurgeCutoffs) => lt(users.pendingDeletionAt, c.pendingDeletionBefore);
 

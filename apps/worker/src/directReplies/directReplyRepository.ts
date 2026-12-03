@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { messages, sessions } from '@nebula-chat/db';
 import { db } from '@worker/db';
-import type { DirectReplyStore } from '@worker/directReplies/runDirectReply';
+import type { DirectReplyStore } from '@worker/directReplies/directReplyStore';
 
 /** The Postgres `DirectReplyStore`. Owner-scoped like the server's reads (ADR-0010 §2). */
 export const directReplyRepository: DirectReplyStore = {

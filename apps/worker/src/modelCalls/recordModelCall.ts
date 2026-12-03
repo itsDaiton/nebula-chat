@@ -1,44 +1,13 @@
 import { estimateCost } from '@nebula-chat/contracts';
-import type { ModelProvider } from '@nebula-chat/contracts';
 import type { ModelCallOutcome } from '@nebula-chat/db';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import type { CallUsage } from '@worker/llm/callUsage';
-
-/** Who and what a call was for; a Step later passes its own `runId`, `stepId` and `agent`. */
-export type ModelCallSubject = {
-  /** Names the call across retries: a Direct reply's stream id, a Step's id. */
-  idempotencyKey: string;
-  userId: string;
-  sessionId: string;
-  runId?: string;
-  stepId?: string;
-  agent?: string;
-  provider: ModelProvider;
-  model: string;
-  /** The call ran on the User's Own key; absent means the Operator key. */
-  ownKey?: boolean;
-};
-
-/** What links a Direct reply's call to the assistant Message it produced. */
-export type ModelCallLink = { messageId: string; contextMessages: number };
-
-export type ModelCall = ModelCallSubject &
-  Partial<ModelCallLink> & {
-    inputTokens: number;
-    cachedInputTokens: number;
-    outputTokens: number;
-    tokensEstimated: boolean;
-    costUsd: number;
-    durationMs: number;
-    outcome: ModelCallOutcome;
-    cached: boolean;
-  };
-
-/** The append-only Model call ledger: Postgres in production. It keeps the first call recorded under a key. */
-export type ModelCallLedger = {
-  append: (call: ModelCall) => Promise<void>;
-};
+import type {
+  ModelCallLedger,
+  ModelCallLink,
+  ModelCallSubject,
+} from '@worker/modelCalls/modelCallLedger';
 
 const NO_USAGE: CallUsage = {
   inputTokens: 0,
@@ -84,16 +53,14 @@ const append = async (
   }
 };
 
-/** Runs `call` and records it once: `completed` if it returns, else `cancelled` when `signal` aborted, `failed` if not. */
-// `persist` runs before the row is written so it can link the Message; if it throws the call is still recorded, unlinked.
-export const recordModelCall = async <T>(
+// A failure is recorded here and rethrown; a success only when the caller calls `record`, after saving the Message it links.
+export const runModelCall = async <T>(
   ledger: ModelCallLedger,
   logger: Logger,
   subject: ModelCallSubject,
   call: (reportUsage: (usage: CallUsage) => void) => Promise<T>,
   signal?: AbortSignal,
-  persist?: () => Promise<ModelCallLink>,
-): Promise<T> => {
+): Promise<{ result: T; record: (link?: ModelCallLink) => Promise<void> }> => {
   const startMs = Date.now();
   let usage = NO_USAGE;
   const record = (outcome: ModelCallOutcome, link?: ModelCallLink): Promise<void> =>
@@ -113,14 +80,19 @@ export const recordModelCall = async <T>(
     await record(signal?.aborted ? 'cancelled' : 'failed');
     throw error;
   }
-  let link: ModelCallLink | undefined;
-  try {
-    link = await persist?.();
-  } catch (error) {
-    await record('completed');
-    throw error;
-  }
-  await record('completed', link);
+  return { result, record: (link) => record('completed', link) };
+};
+
+/** Runs `call` and records it once, unlinked: a Step's call. */
+export const recordModelCall = async <T>(
+  ledger: ModelCallLedger,
+  logger: Logger,
+  subject: ModelCallSubject,
+  call: (reportUsage: (usage: CallUsage) => void) => Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> => {
+  const { result, record } = await runModelCall(ledger, logger, subject, call, signal);
+  await record();
   return result;
 };
 

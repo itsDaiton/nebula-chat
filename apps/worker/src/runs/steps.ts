@@ -5,37 +5,15 @@ import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { getModel } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent, StepPhase } from '@nebula-chat/contracts';
 import { toErrorEnvelope } from '@nebula-chat/errors';
-import type { ErrorEnvelope } from '@nebula-chat/errors';
 import type { Logger } from '@nebula-chat/otel';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { KeyResolver } from '@worker/llm/keyResolver';
 import type { AgentDefinition } from '@worker/runs/agentDefinition';
+import type { ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import { recordModelCall } from '@worker/modelCalls/recordModelCall';
-import type { ModelCallLedger } from '@worker/modelCalls/recordModelCall';
 import { billedTokens } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-
-/** Where a Run's Steps are persisted: Postgres in production. */
-export type StepStore = {
-  /** Writes the Step as `running` and returns its attempt: 1 when new, one more when it re-runs. */
-  start: (step: {
-    id: string;
-    runId: string;
-    phase: StepPhase;
-    name: string;
-    turn: number;
-    parentStepId: string | null;
-    input: unknown;
-  }) => Promise<number>;
-  /** What the Run's completed Steps used: the part of a resumed Run's total that will not be spent again. */
-  completedTokens: (runId: string) => Promise<number>;
-  finish: (
-    stepId: string,
-    result:
-      | { status: 'completed'; output: unknown; tokens: number | null }
-      | { status: 'failed'; error: ErrorEnvelope; tokens: number | null },
-  ) => Promise<void>;
-};
+import type { StepStore } from '@worker/runs/stepStore';
 
 export type StepContext = {
   runId: string;

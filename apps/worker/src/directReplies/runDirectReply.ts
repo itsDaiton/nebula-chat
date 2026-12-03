@@ -12,49 +12,18 @@ import { readCachedReply, replyCacheKey, writeCachedReply } from '@worker/direct
 import type { ReplyCache } from '@worker/directReplies/replyCache';
 import { callModel } from '@worker/llm/callModel';
 import type { ChatStreamCallbacks, ChatStreamConfig } from '@worker/directReplies/streamChat';
-import type { HistoryMessage } from '@worker/llm/history';
 import type { KeyResolverFactory } from '@worker/llm/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { Prompts } from '@worker/llm/prompts';
-import { recordCachedModelCall, recordModelCall } from '@worker/modelCalls/recordModelCall';
-import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/recordModelCall';
+import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/modelCallLedger';
+import { recordCachedModelCall, runModelCall } from '@worker/modelCalls/recordModelCall';
+import type { DirectReplyStore, ReplyStreamWriter } from '@worker/directReplies/directReplyStore';
 
 /** The most recent Messages loaded into a Direct reply's context. */
 const MAX_HISTORY_MESSAGES = 20;
 
 /** How often a streaming reply checks whether its User asked it to stop. */
 const DEFAULT_CANCEL_POLL_MS = 250;
-
-export type StoredSession = { id: string; model: string };
-
-export type StoredMessage = { id: string; role: HistoryMessage['role']; content: string };
-
-/** Where a Direct reply reads its Session and history and persists its answer: Postgres in production. */
-export type DirectReplyStore = {
-  /** The Session, only when `userId` owns it. */
-  findSession: (sessionId: string, userId: string) => Promise<StoredSession | null>;
-  /** The Session's latest Messages, newest first. */
-  findRecentMessages: (sessionId: string, limit: number) => Promise<StoredMessage[]>;
-  createAssistantMessage: (message: {
-    id: string;
-    sessionId: string;
-    content: string;
-    tokenCount: number | null;
-    /** Replayed from the response cache; omitted for a live reply. */
-    cached?: boolean;
-  }) => Promise<void>;
-};
-
-/** The reply stream the server relays: a Redis Stream in production. */
-export type ReplyStreamWriter = {
-  append: (streamId: string, event: ReplyStreamEvent) => Promise<void>;
-  /** Gives a stream its TTL once it has its terminal event; Postgres holds the durable reply. */
-  expire: (streamId: string) => Promise<void>;
-  /** Whether the User asked to stop the reply (the server's cancel flag). */
-  isCancelled: (streamId: string) => Promise<boolean>;
-  /** Records that the stream has its terminal event, so the server stops naming it in flight. */
-  markEnded: (streamId: string) => Promise<void>;
-};
 
 type EndEvent = Extract<ReplyStreamEvent, { type: 'end' }>;
 
@@ -223,7 +192,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     stopWatching = watchForCancel(job.streamId, deps, cancel);
     const modelProvider = provider;
     const modelName = model;
-    await recordModelCall(
+    const { record } = await runModelCall(
       deps.ledger,
       logger,
       subject,
@@ -260,20 +229,24 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
           ),
         ),
       cancel.signal,
-      async () => {
-        modelReturned = true;
-        stopWatching();
-        await appended;
-        if (!reply.trim()) throw new Error('The assistant did not generate a response.');
-        await store.createAssistantMessage({
-          id: job.streamId,
-          sessionId: job.sessionId,
-          content: reply,
-          tokenCount: usage?.totalTokens ?? null,
-        });
-        return { messageId: job.streamId, contextMessages };
-      },
     );
+    modelReturned = true;
+    stopWatching();
+    // The Message is saved before the ledger row that links it; a failure still records the call, unlinked.
+    try {
+      await appended;
+      if (!reply.trim()) throw new Error('The assistant did not generate a response.');
+      await store.createAssistantMessage({
+        id: job.streamId,
+        sessionId: job.sessionId,
+        content: reply,
+        tokenCount: usage?.totalTokens ?? null,
+      });
+    } catch (error) {
+      await record();
+      throw error;
+    }
+    await record({ messageId: job.streamId, contextMessages });
     await endStream(job.streamId, { type: 'end' }, stream);
     await writeCachedReply(deps.cache, cacheKey, { tokens, ...(usage && { usage }) }, logger);
 

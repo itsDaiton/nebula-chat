@@ -1,0 +1,13 @@
+---
+paths:
+  - 'apps/worker/src/**/*Repository.ts'
+  - 'apps/worker/src/**/*Store.ts'
+  - 'apps/worker/src/modelCalls/modelCallLedger.ts'
+---
+
+# Stores and repositories
+
+- Each store has one port file: `directReplyStore`, `runStore`, `stepStore`, `waitingRunStore`, `purgeStore`, `ownKeyStore`, `modelCallLedger`. It holds the port type and the types its methods use, nothing else. The reply stream port (`ReplyStreamWriter`) sits in `directReplyStore.ts`.
+- A runner depends on its port, never on the Drizzle repository; `worker.ts` is the only place that wires the two.
+- A repository implements exactly one port, one repository per file, and imports only its port, `@worker/db` and libs. It never imports a runner (dependency rule `worker-repository-implements-a-port`).
+- The Model call ledger has one writer, `recordModelCall.ts`. `runModelCall` records a failed call itself and a completed one when the caller calls `record`, so a Message is saved before the row that links it; Steps use `recordModelCall`, which records at once.

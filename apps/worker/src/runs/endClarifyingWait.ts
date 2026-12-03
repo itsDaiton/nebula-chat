@@ -3,14 +3,7 @@ import type { OwnKeyRefs, RunJob } from '@nebula-chat/contracts';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import { stepIdFor } from '@worker/runs/steps';
-
-export type WaitingRun = { userId: string; sessionId: string; messageId: string };
-
-/** Where a waiting Run is settled out of `waiting`: Postgres in production. */
-export type WaitingRunStore = {
-  /** Moves a `waiting` Run to `next` in one conditional update; null when an answer or a cancel got there first. */
-  settleWaiting: (runId: string, next: 'queued' | 'cancelled') => Promise<WaitingRun | null>;
-};
+import type { WaitingRunStore } from '@worker/runs/waitingRunStore';
 
 export type EndWaitDeps = {
   runs: WaitingRunStore;
