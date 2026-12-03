@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.18...nebula-chat-v9.0.19) (2026-12-03)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 simplify the composer send chain ([#1072](https://github.com/itsDaiton/nebula-chat/issues/1072)) ([7feaf76](https://github.com/itsDaiton/nebula-chat/commit/7feaf7614484d7754d283432dafad4ad7d9629e8))
+
 ## [9.0.18](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.17...nebula-chat-v9.0.18) (2026-12-03)
 
 
