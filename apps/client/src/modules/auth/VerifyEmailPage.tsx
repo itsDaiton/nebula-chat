@@ -1,7 +1,7 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
-import { AuthCardSkeleton } from '@/modules/auth/components/AuthCardSkeleton';
+import { CardSkeleton } from '@/shared/components/form/CardSkeleton';
 import { AuthLayout } from '@/modules/auth/components/AuthLayout';
-import { AuthStatus } from '@/modules/auth/components/AuthStatus';
+import { CardStatus } from '@/shared/components/form/CardStatus';
 import { ResendVerificationButton } from '@/modules/auth/components/ResendVerificationButton';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { resources } from '@/resources';
@@ -21,7 +21,7 @@ export const VerifyEmailPage = () => {
   if (!error && isPending) {
     return (
       <AuthLayout>
-        <AuthCardSkeleton label={verifyEmail.loading} />
+        <CardSkeleton label={verifyEmail.loading} />
       </AuthLayout>
     );
   }
@@ -32,7 +32,7 @@ export const VerifyEmailPage = () => {
 
   return (
     <AuthLayout>
-      <AuthStatus
+      <CardStatus
         title={isVerified ? verifyEmail.verifiedTitle : verifyEmail.failedTitle}
         status={isVerified ? 'success' : 'error'}
         message={isVerified ? verifyEmail.verified : failure}
@@ -48,7 +48,7 @@ export const VerifyEmailPage = () => {
         >
           {verifyEmail.startChatting}
         </Link>
-      </AuthStatus>
+      </CardStatus>
     </AuthLayout>
   );
 };

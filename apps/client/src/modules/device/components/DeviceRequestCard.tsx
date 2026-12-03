@@ -1,5 +1,5 @@
 import { ShieldCheckIcon, TerminalIcon } from 'lucide-react';
-import { AuthFormAlert } from '@/modules/auth/components/AuthFormAlert';
+import { FormAlert } from '@/shared/components/form/FormAlert';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import type { DeviceRequestCardProps } from '@/modules/device/types/types';
 import { formatUserCode } from '@/modules/device/utils/deviceCode';
@@ -51,7 +51,7 @@ export const DeviceRequestCard = ({
       </div>
       {hasFailed && (
         <div className="mt-4">
-          <AuthFormAlert message={device.failed} />
+          <FormAlert message={device.failed} />
         </div>
       )}
       <div className="mt-[18px] flex gap-2">

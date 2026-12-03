@@ -2,7 +2,7 @@ import { Link, getRouteApi } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
 import { AuthLayout } from '@/modules/auth/components/AuthLayout';
-import { AuthStatus } from '@/modules/auth/components/AuthStatus';
+import { CardStatus } from '@/shared/components/form/CardStatus';
 import { BackToSignIn } from '@/modules/auth/components/BackToSignIn';
 import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
 import { resetPasswordForm } from '@/modules/auth/utils/authForms';
@@ -39,14 +39,14 @@ export const ResetPasswordPage = () => {
           onError={showInvalidLink}
         />
       ) : (
-        <AuthStatus title={resetPassword.title} status="error" message={resetPassword.linkInvalid}>
+        <CardStatus title={resetPassword.title} status="error" message={resetPassword.linkInvalid}>
           <Link
             to="/auth/forgot-password"
             className={buttonVariants({ size: 'lg', className: 'w-full' })}
           >
             {resetPassword.requestNewLink}
           </Link>
-        </AuthStatus>
+        </CardStatus>
       )}
     </AuthLayout>
   );

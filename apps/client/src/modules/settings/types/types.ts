@@ -3,7 +3,13 @@ import type { AdminRequirement } from '@/modules/auth/types/types';
 import type { OwnKey } from '@/libs/api/generated/model/ownKey';
 import type { OwnKeyProvider } from '@/libs/api/generated/model/ownKeyProvider';
 import type { z } from 'zod';
-import type { ownKeySchema, profileNameSchema } from '@/modules/settings/utils/settingsSchemas';
+import type {
+  changePasswordSchema,
+  confirmDeleteAccountSchema,
+  deleteAccountSchema,
+  ownKeySchema,
+  profileNameSchema,
+} from '@/modules/settings/utils/settingsSchemas';
 
 /** The Settings dialog's sections, in nav order. */
 export type SettingsSectionId =
@@ -145,3 +151,9 @@ export type ThemePreviewHalfProps = {
 };
 
 export type AdminRequirementNoteProps = { requirement: AdminRequirement | null };
+
+export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
+
+export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>;
+
+export type ConfirmDeleteAccountValues = z.infer<typeof confirmDeleteAccountSchema>;

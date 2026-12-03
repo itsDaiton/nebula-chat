@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { onIdentityChange } from '@/modules/auth/utils/identityReset';
 import type { ChatStreamState } from '@/modules/chat/types/types';
 import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
 
@@ -18,3 +19,6 @@ export const useChatStreamStore = create<ChatStreamState>((set) => ({
   clearAllowanceReached: () =>
     set({ isMessageAllowanceReached: false, isSpendAllowanceReached: false }),
 }));
+
+// A spent allowance belonged to the previous Guest; a new identity starts afresh.
+onIdentityChange(() => useChatStreamStore.getState().clearAllowanceReached());

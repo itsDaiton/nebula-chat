@@ -1,5 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router';
-import { AuthFormAlert } from '@/modules/auth/components/AuthFormAlert';
+import { FormAlert } from '@/shared/components/form/FormAlert';
 import { SocialIcon } from '@/modules/auth/components/SocialIcon';
 import { useSocialSignIn } from '@/modules/auth/hooks/useSocialSignIn';
 import { SOCIAL_PROVIDERS, socialCallbackError } from '@/modules/auth/utils/socialSignIn';
@@ -18,7 +18,7 @@ export const SocialSignIn = () => {
 
   return (
     <div className="mt-5 flex flex-col gap-2">
-      <AuthFormAlert message={error?.message ?? callbackError} />
+      <FormAlert message={error?.message ?? callbackError} />
       {SOCIAL_PROVIDERS.map(({ provider, label }) => (
         <Button
           key={provider}

@@ -1,9 +1,9 @@
 import { CircleAlertIcon, CircleCheckIcon } from 'lucide-react';
-import type { AuthFormAlertProps } from '@/modules/auth/types/types';
+import type { FormAlertProps } from '@/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 
 /** An outcome that belongs to the whole form rather than one field. */
-export const AuthFormAlert = ({ message, status = 'error' }: AuthFormAlertProps) => {
+export const FormAlert = ({ message, status = 'error' }: FormAlertProps) => {
   if (!message) return null;
   const Icon = status === 'error' ? CircleAlertIcon : CircleCheckIcon;
 

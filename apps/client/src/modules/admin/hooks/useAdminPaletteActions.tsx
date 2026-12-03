@@ -6,7 +6,7 @@ import { resources } from '@/resources';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcut } from '@/shared/hooks/useShortcut';
 
-export const useAuthPaletteActions = () => {
+export const useAdminPaletteActions = () => {
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const openAdmin = () => void navigate({ to: '/admin' });

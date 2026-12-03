@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { CalendarIcon } from 'lucide-react';
-import { AuthFormAlert } from '@/modules/auth/components/AuthFormAlert';
-import { AuthHeading } from '@/modules/auth/components/AuthHeading';
+import { FormAlert } from '@/shared/components/form/FormAlert';
+import { CardHeading } from '@/shared/components/form/CardHeading';
 import { OutcomeIcon } from '@/modules/auth/components/OutcomeIcon';
 import { useRestoreAccount } from '@/modules/auth/hooks/useRestoreAccount';
 import type { PendingDeletionPromptProps } from '@/modules/auth/types/types';
@@ -18,7 +18,7 @@ export const PendingDeletionPrompt = ({ purgeDate, restoreToken }: PendingDeleti
   return (
     <div className="flex flex-col">
       <OutcomeIcon icon={CalendarIcon} className="text-warning" />
-      <AuthHeading
+      <CardHeading
         title={pendingDeletion.title}
         description={
           <>
@@ -29,7 +29,7 @@ export const PendingDeletionPrompt = ({ purgeDate, restoreToken }: PendingDeleti
         }
       />
       <div className="mt-[22px] flex flex-col gap-1.5">
-        <AuthFormAlert message={error?.message} />
+        <FormAlert message={error?.message} />
         <Button
           size="lg"
           className="w-full"

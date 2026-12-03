@@ -6,7 +6,7 @@ import { Inspector } from '@/modules/inspector/components/Inspector';
 import { SessionsList } from '@/modules/sessions/components/SessionsList';
 import { CommandPalette } from '@/modules/commandPalette/components/CommandPalette';
 import { useDefaultPaletteActions } from '@/modules/commandPalette/hooks/useDefaultPaletteActions';
-import { useAuthPaletteActions } from '@/modules/auth/hooks/useAuthPaletteActions';
+import { useAdminPaletteActions } from '@/modules/admin/hooks/useAdminPaletteActions';
 import { useChatPaletteActions } from '@/modules/chat/hooks/useChatPaletteActions';
 import { useSessionPaletteActions } from '@/modules/sessions/hooks/useSessionPaletteActions';
 import { SettingsDialog } from '@/modules/settings/components/SettingsDialog';
@@ -60,7 +60,7 @@ export const AppShell = ({
   useChatPaletteActions();
   useDefaultPaletteActions();
   useSettingsPaletteActions();
-  useAuthPaletteActions();
+  useAdminPaletteActions();
 
   return (
     <div
