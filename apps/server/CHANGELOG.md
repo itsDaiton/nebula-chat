@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.10...nebula-chat-server-v5.0.11) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 settle the smaller server fixes ([#1076](https://github.com/itsDaiton/nebula-chat/issues/1076)) ([2b6aaa3](https://github.com/itsDaiton/nebula-chat/commit/2b6aaa300a7f7cd9a0d9692cb3806031f1e3e3ca))
+
 ## [5.0.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.9...nebula-chat-server-v5.0.10) (2026-12-03)
 
 

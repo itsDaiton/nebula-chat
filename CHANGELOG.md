@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.23](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.22...nebula-chat-v9.0.23) (2026-12-03)
+
+
+### Bug Fixes
+
+* **server:** NEB-1008 settle the smaller server fixes ([#1076](https://github.com/itsDaiton/nebula-chat/issues/1076)) ([2b6aaa3](https://github.com/itsDaiton/nebula-chat/commit/2b6aaa300a7f7cd9a0d9692cb3806031f1e3e3ca))
+
 ## [9.0.22](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.21...nebula-chat-v9.0.22) (2026-12-03)
 
 
