@@ -102,11 +102,8 @@ export type ChatMessageProps = {
 };
 
 export type ChatInputProps = {
-  onSendMessage: (message: string, mode: CreateSessionBodyReplyMode) => void;
-  isLoading?: boolean;
-  autoFocus?: boolean;
-  selectedModel: string;
-  onModelChange: (model: string) => void;
+  onSendMessage: (message: string) => void;
+  isLoading: boolean;
   /** Stops the streaming reply; while one streams, it replaces the send button. */
   onStop?: () => void;
 };
@@ -205,7 +202,7 @@ export type UseChatStreamOptions = {
 };
 
 export type UseMessageHandlerProps = {
-  onSendMessage: (message: string, mode: CreateSessionBodyReplyMode) => void;
+  onSendMessage: (message: string) => void;
   isLoading: boolean;
 };
 
@@ -219,10 +216,8 @@ export type ChatMessageSkeletonProps = {
 };
 
 export type ChatInputBarProps = {
-  onSend: (message: string, mode: CreateSessionBodyReplyMode) => void;
+  onSend: (message: string) => void;
   isLoading: boolean;
-  selectedModel: string;
-  onModelChange: (model: string) => void;
   onStop?: () => void;
 };
 

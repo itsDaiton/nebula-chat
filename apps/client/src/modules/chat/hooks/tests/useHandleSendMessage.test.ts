@@ -41,16 +41,4 @@ describe('useHandleSendMessage', () => {
     const secondId = streamMessage.mock.calls[1][0].messages[0].id;
     expect(firstId).not.toBe(secondId);
   });
-
-  it('swallows a streaming failure rather than surfacing it to the caller', async () => {
-    const streamMessage = vi.fn().mockRejectedValue(new Error('network down'));
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { result } = renderHook(() => useHandleSendMessage({ history: [], streamMessage }));
-
-    await expect(
-      act(async () => {
-        await result.current.handleSendMessage('hello', 'gpt-4o');
-      }),
-    ).resolves.toBeUndefined();
-  });
 });

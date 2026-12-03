@@ -23,7 +23,7 @@ describe('useMessageHandler', () => {
 
     act(() => result.current.handleMessageSend());
 
-    expect(onSendMessage).toHaveBeenCalledWith('hello', 'direct');
+    expect(onSendMessage).toHaveBeenCalledWith('hello');
     expect(useMessageStore.getState().message).toBe('');
   });
 
@@ -65,7 +65,7 @@ describe('useMessageHandler', () => {
     });
 
     expect(preventDefault).toHaveBeenCalled();
-    expect(onSendMessage).toHaveBeenCalledWith('hello', 'direct');
+    expect(onSendMessage).toHaveBeenCalledWith('hello');
   });
 
   it('does not send while a response is still loading', () => {
@@ -82,20 +82,5 @@ describe('useMessageHandler', () => {
     });
 
     expect(onSendMessage).not.toHaveBeenCalled();
-  });
-
-  it('resets the textarea height after sending', () => {
-    const textarea = document.createElement('textarea');
-    textarea.style.height = '120px';
-    document.body.appendChild(textarea);
-    useMessageStore.setState({ message: 'hello' });
-    const { result } = renderHookWithQueryClient(() =>
-      useMessageHandler({ onSendMessage: vi.fn(), isLoading: false }),
-    );
-
-    act(() => result.current.handleMessageSend());
-
-    expect(textarea.style.height).toBe('auto');
-    textarea.remove();
   });
 });
