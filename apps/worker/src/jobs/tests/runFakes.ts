@@ -8,7 +8,7 @@ import type { ChatResult } from '@langchain/core/outputs';
 import { FakeStreamingChatModel } from '@langchain/core/utils/testing';
 import type { StepPhase, StepStatus } from '@nebula-chat/contracts';
 import type { ErrorEnvelope } from '@nebula-chat/errors';
-import type { StoredMessage } from '@worker/directReplies/directReplyStore';
+import { memoryMessages } from '@worker/messages/tests/messageFakes';
 import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { StructuredCall } from '@worker/llm/structuredOutput';
@@ -27,24 +27,20 @@ type StoredRun = {
   tokenBudget?: number;
 };
 
-type StoredAssistantMessage = Parameters<RunStore['createAssistantMessage']>[0];
-
 /** Runs and a Session's Messages in memory, as Postgres keeps them. */
 export const memoryRuns = () => {
   const runs = new Map<string, StoredRun>();
-  const messages: (StoredMessage & { sessionId: string })[] = [];
-  const created: StoredAssistantMessage[] = [];
+  const { store: messageStore, messages, created } = memoryMessages();
   const store: RunStore = {
     findRun: async (runId, userId) => {
       const run = runs.get(runId);
       return run?.userId === userId ? { id: run.id } : null;
     },
-    findRecentMessages: async (sessionId, limit) =>
-      messages
-        .filter((m) => m.sessionId === sessionId)
-        .toReversed()
-        .slice(0, limit)
-        .map(({ id, role, content }) => ({ id, role, content })),
+    ...messageStore,
+    // A Run's answer is written once per id, as its repository does on a retry.
+    createAssistantMessage: async (message) => {
+      if (!created.some((m) => m.id === message.id)) created.push(message);
+    },
     markRunning: async (runId, tokenBudget) => {
       Object.assign(runs.get(runId)!, { status: 'running', tokenBudget });
     },
@@ -59,9 +55,6 @@ export const memoryRuns = () => {
     },
     finishRun: async (runId, { status, tokensUsed }) => {
       Object.assign(runs.get(runId)!, { status, tokensUsed });
-    },
-    createAssistantMessage: async (message) => {
-      if (!created.some((m) => m.id === message.id)) created.push(message);
     },
   };
   return { store, runs, messages, created };

@@ -17,14 +17,12 @@ import { scrubError } from '@worker/modelCalls/scrubError';
 import type { Prompts } from '@worker/llm/prompts';
 import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/modelCallLedger';
 import { recordCachedModelCall, runModelCall } from '@worker/modelCalls/recordModelCall';
+import { loadConversation } from '@worker/messages/loadConversation';
 import type { DirectReplyStore } from '@worker/directReplies/directReplyStore';
 import { cancelReply, durationOf, failReply } from '@worker/replies/replyOutcome';
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
 import { endStream, watchForCancel } from '@worker/replies/replyStream';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
-
-/** The most recent Messages loaded into a Direct reply's context. */
-const MAX_HISTORY_MESSAGES = 20;
 
 export type StreamChat = (
   config: ChatStreamConfig,
@@ -105,13 +103,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     if (!session) throw new NotFoundError('Session', job.sessionId);
     model = session.model;
 
-    const recent = await store.findRecentMessages(job.sessionId, MAX_HISTORY_MESSAGES);
-    const userMessage = recent.find((m) => m.id === job.messageId);
-    if (!userMessage) throw new NotFoundError('Message', job.messageId);
-    const history = recent
-      .filter((m) => m.id !== job.messageId)
-      .toReversed()
-      .map(({ role, content }) => ({ role, content }));
+    const { userMessage, history } = await loadConversation(store, job.sessionId, job.messageId);
 
     const catalogModel = findModel(model);
     if (!catalogModel) throw new BadRequestError(`Unsupported model: ${model}`);

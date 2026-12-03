@@ -60,6 +60,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 
 - `jobs/` — one BullMQ processor per job type, plumbing only: validate the contracts payload, bind the
   job's IDs, call the feature.
+- `messages/` — a Session's Messages for a reply: `loadConversation` (the triggering Message, history oldest first, `MAX_HISTORY_MESSAGES`), the `MessageStore` port and its one Drizzle repository.
 - `directReplies/` — the Direct reply runner (load Session and history, model call, stream events, persist
   the assistant Message), the streamed model call (`streamChat.ts`), its Drizzle queries, and the response
   cache (`replyCache.ts`).
