@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.13...nebula-chat-client-v5.0.14) (2026-12-03)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 break the auth, settings and chat module cycles ([#1078](https://github.com/itsDaiton/nebula-chat/issues/1078)) ([bf3af64](https://github.com/itsDaiton/nebula-chat/commit/bf3af64a426cf657e6aacdcd3d1cc79a6b0ba276))
+
 ## [5.0.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.12...nebula-chat-client-v5.0.13) (2026-12-03)
 
 
