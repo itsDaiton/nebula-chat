@@ -406,17 +406,23 @@ describe('ChatPage', () => {
         sseFrame('end', {}),
       );
 
+    // Which Reply mode the Session under test has: the server, not the send, decides if a send starts a Run.
+    let runSession = false;
+    beforeEach(() => {
+      runSession = false;
+    });
+
     // Every send the page makes, in order.
     const serveSends = () => {
       const sent: unknown[] = [];
       server.use(
         getSendMessageMockHandler(async ({ request }) => {
-          const body = (await request.json()) as { mode: string };
+          const body = (await request.json()) as { content: string };
           sent.push(body);
           return {
             messageId: '22222222-2222-4222-8222-222222222222',
             streamId: STREAM_ID,
-            ...(body.mode === 'run' ? { runId: RUN_ID } : {}),
+            ...(runSession ? { runId: RUN_ID } : {}),
           };
         }),
       );
@@ -451,7 +457,8 @@ describe('ChatPage', () => {
       );
 
     // A new chat's first send creates a Run Session; reading it back names that mode.
-    const serveRunSession = () =>
+    const serveRunSession = () => {
+      runSession = true;
       server.use(
         getCreateSessionMockHandler({
           ...aChatSession(SESSION_ID, 'keep BullMQ?'),
@@ -464,6 +471,7 @@ describe('ChatPage', () => {
           waitingRun: null,
         }),
       );
+    };
 
     it('starts a Run Session from a new chat, then shows its mode read-only for every later message', async () => {
       await holdSession({ isAnonymous: false, emailVerified: true });
@@ -503,10 +511,7 @@ describe('ChatPage', () => {
       await userEvent.type(composer(), 'and now?{Enter}');
 
       await waitFor(() => expect(sent).toHaveLength(2));
-      expect(sent).toMatchObject([
-        { content: 'keep BullMQ?', mode: 'run' },
-        { content: 'and now?', mode: 'run' },
-      ]);
+      expect(sent).toMatchObject([{ content: 'keep BullMQ?' }, { content: 'and now?' }]);
       await untilReplyEnds();
     });
 
@@ -521,7 +526,7 @@ describe('ChatPage', () => {
       await userEvent.click(runToggle());
       await userEvent.type(composer(), 'keep BullMQ?{Enter}');
 
-      await waitFor(() => expect(sent).toMatchObject([{ mode: 'run' }]));
+      await waitFor(() => expect(sent).toMatchObject([{ content: 'keep BullMQ?' }]));
     });
 
     it('never sends a Run for a Guest, whose toggle explains that registering unlocks it', async () => {
@@ -539,7 +544,7 @@ describe('ChatPage', () => {
 
       await userEvent.type(composer(), 'hello{Enter}');
 
-      await waitFor(() => expect(sent).toMatchObject([{ content: 'hello', mode: 'direct' }]));
+      await waitFor(() => expect(sent).toMatchObject([{ content: 'hello' }]));
     });
 
     it('reports a refused Run and keeps what the user typed', async () => {

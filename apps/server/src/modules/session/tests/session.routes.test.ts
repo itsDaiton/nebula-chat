@@ -1,3 +1,4 @@
+import { SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
 import { fromPartial } from '@total-typescript/shoehorn';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -230,14 +231,15 @@ describe('POST /api/sessions', () => {
     expect(repo.create).not.toHaveBeenCalled();
   });
 
-  it('rejects an empty title with 400', async () => {
-    const res = await app.inject({
-      method: 'POST',
-      url: '/api/sessions',
-      payload: { title: '' },
-    });
+  it.each([
+    ['an empty title', ''],
+    ['a blank title', '   '],
+    ['a title over the limit', 'x'.repeat(SESSION_TITLE_MAX_LENGTH + 1)],
+  ])('rejects %s with 400', async (_case, title) => {
+    const res = await app.inject({ method: 'POST', url: '/api/sessions', payload: { title } });
 
     expect(res.statusCode).toBe(400);
+    expect(repo.create).not.toHaveBeenCalled();
   });
 
   it('surfaces a repository failure as a 500 in the standard error shape', async () => {

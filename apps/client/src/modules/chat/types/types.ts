@@ -178,7 +178,6 @@ export type SendMessageMutation = ReturnType<typeof useSendMessage>['mutateAsync
 export type PostMessageOptions = {
   sessionId: string;
   content: string;
-  mode: CreateSessionBodyReplyMode;
   model: SendMessageBodyModel;
 };
 

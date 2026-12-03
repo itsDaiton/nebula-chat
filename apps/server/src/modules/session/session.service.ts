@@ -3,7 +3,7 @@ import { ForbiddenError } from '@nebula-chat/errors';
 import { snippetAround } from '@server/modules/session/session.snippet';
 import type {
   CreateSessionDTO,
-  GetSessionsQuery,
+  ListSessionsQuery,
   SessionOwner,
 } from '@server/modules/session/session.types';
 import { runService } from '@server/modules/run/run.service';
@@ -44,7 +44,7 @@ export const sessionService = {
       : null;
     return { ...session, activeStreamId, waitingRun };
   },
-  getAllSessions(userId: string, { limit, cursor, archived }: GetSessionsQuery) {
+  listSessions(userId: string, { limit, cursor, archived }: ListSessionsQuery) {
     return sessionRepository.findAll(userId, limit, cursor, archived);
   },
   async searchSessions(userId: string, query: string, archived = false) {

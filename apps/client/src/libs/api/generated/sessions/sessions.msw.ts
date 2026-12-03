@@ -56,7 +56,10 @@ export const getListSessionsResponseMock = (
   ...overrideResponse,
 });
 
-export const getSearchSessionsResponseMock = (): SessionSearchResult[] =>
+export const getSearchSessionsResponseMock = (
+  overrideResponse?: SessionSearchResult[],
+): SessionSearchResult[] =>
+  overrideResponse ??
   Array.from({ length: faker.number.int({ min: 1, max: 100 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     title: faker.string.alpha({ length: { min: 10, max: 20 } }),

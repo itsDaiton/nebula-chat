@@ -1,21 +1,18 @@
 import { and, count, eq, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import type { SQL } from 'drizzle-orm';
 import { auditEntries, users } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { AuditEntryInput, AuditFilters, AuditOrder } from '@server/modules/audit/audit.types';
 import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
 import { inTimeRange } from '@server/utils/query/time';
-
-const when = <T>(value: T | undefined, filter: (present: T) => SQL) =>
-  value === undefined ? undefined : filter(value);
+import { whenDefined } from '@server/utils/query/whenDefined';
 
 const filterConditions = (filters: AuditFilters) => [
-  when(filters.actorType, (v) => eq(auditEntries.actorType, v)),
-  when(filters.actorUserId, (v) => eq(auditEntries.actorUserId, v)),
-  when(filters.action, (v) => eq(auditEntries.action, v)),
-  when(filters.targetType, (v) => eq(auditEntries.targetType, v)),
-  when(filters.targetId, (v) => eq(auditEntries.targetId, v)),
+  whenDefined(filters.actorType, (v) => eq(auditEntries.actorType, v)),
+  whenDefined(filters.actorUserId, (v) => eq(auditEntries.actorUserId, v)),
+  whenDefined(filters.action, (v) => eq(auditEntries.action, v)),
+  whenDefined(filters.targetType, (v) => eq(auditEntries.targetType, v)),
+  whenDefined(filters.targetId, (v) => eq(auditEntries.targetId, v)),
   inTimeRange(auditEntries.createdAt, filters.from, filters.to),
 ];
 

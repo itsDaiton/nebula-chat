@@ -1,7 +1,7 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { ownKeyController } from '@server/modules/ownKey/ownKey.controller';
-import { ownKeyWriteLimitHook } from '@server/modules/ownKey/ownKey.hook';
+import { ownKeyStorageEnabledHook, ownKeyWriteLimitHook } from '@server/modules/ownKey/ownKey.hook';
 import {
   ownKeyBodySchema,
   ownKeyListSchema,
@@ -51,7 +51,7 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'verified' },
-    onRequest: [ownKeyWriteLimitHook],
+    onRequest: [ownKeyStorageEnabledHook, ownKeyWriteLimitHook],
     handler: ownKeyController.save,
   });
 

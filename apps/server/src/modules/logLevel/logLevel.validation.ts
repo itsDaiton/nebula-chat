@@ -10,14 +10,18 @@ import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 /** Long enough to catch a problem in the act, short enough that a forgotten `trace` is cheap. */
 const DEFAULT_TTL_SECONDS = 15 * 60;
 
-const logLevelServiceSchema = z
-  .enum(Object.keys(LOG_LEVEL_SERVICES) as [keyof typeof LOG_LEVEL_SERVICES])
-  .default('server');
+/** The services whose log level an Admin can read or change; the Audit log records the same set. */
+export const logLevelServiceSchema = z.enum(
+  Object.keys(LOG_LEVEL_SERVICES) as [keyof typeof LOG_LEVEL_SERVICES],
+);
+
+/** The root level, or the `nebula.component` a level applies to. */
+export const logTargetSchema = z.enum(['root', ...LOG_COMPONENTS]);
 
 export const logLevelServiceQuerySchema = z.object({
-  service: logLevelServiceSchema.describe(
-    'Which service to read: the server (default) or the worker',
-  ),
+  service: logLevelServiceSchema
+    .default('server')
+    .describe('Which service to read: the server (default) or the worker'),
 });
 
 export const changeLogLevelSchema = z.object({
@@ -27,9 +31,9 @@ export const changeLogLevelSchema = z.object({
     .exactOptional()
     .describe('The `nebula.component` to change; omit it to change the root level'),
   level: z.enum(LOG_LEVELS),
-  service: logLevelServiceSchema.describe(
-    'Which service to change: the server (default) or the worker',
-  ),
+  service: logLevelServiceSchema
+    .default('server')
+    .describe('Which service to change: the server (default) or the worker'),
   ttlSeconds: z
     .int()
     .min(1)
@@ -53,9 +57,9 @@ export const logLevelChangeResponseSchema = z
 
 const logLevelStateSchema = z
   .object({
-    target: z
-      .enum(['root', ...LOG_COMPONENTS])
-      .describe('The root level, or the `nebula.component` this level applies to'),
+    target: logTargetSchema.describe(
+      'The root level, or the `nebula.component` this level applies to',
+    ),
     level: z.enum([...LOG_LEVELS, 'silent']),
     expiresAt: z.iso
       .datetime()

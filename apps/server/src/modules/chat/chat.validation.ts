@@ -1,19 +1,12 @@
 import { z } from 'zod';
-import { REPLY_MODES } from '@nebula-chat/db';
 import { modelIdSchema } from '@nebula-chat/contracts';
+import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 import { idParams } from '@server/utils/query/idParams';
 
 export const sendMessageParamsSchema = idParams('sessionId');
 
 export const sendMessageSchema = z.object({
   content: z.string().min(1),
-  mode: z
-    .enum(REPLY_MODES)
-    .optional()
-    .meta({ deprecated: true })
-    .describe(
-      "Deprecated and ignored: the Session's Reply mode decides whether the reply is a Direct reply or a Run. Removed in a later release.",
-    ),
   model: modelIdSchema
     .optional()
     .describe("Binds the Session to this Model before replying; omitted keeps the Session's Model"),
@@ -36,7 +29,7 @@ const cappedSpendAllowanceSchema = z
       .nonnegative()
       .describe("The estimated cost of the caller's calls this UTC month"),
     remaining: z.number().nonnegative().describe('USD left this month, clamped at 0'),
-    resetsAt: z.iso.datetime().describe('The first instant of the next UTC month'),
+    resetsAt: isoDateTimeSchema.describe('The first instant of the next UTC month'),
   })
   .meta({ id: 'CappedSpendAllowance' });
 

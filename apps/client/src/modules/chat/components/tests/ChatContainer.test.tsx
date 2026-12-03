@@ -49,41 +49,44 @@ describe('ChatContainer regenerate', () => {
     });
   });
 
-  it.each(['run', 'direct'] as const)('in a %s Session sends that mode', async (replyMode) => {
-    await holdSession({ isAnonymous: false, emailVerified: true });
-    const sent: unknown[] = [];
-    server.use(
-      getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }),
-      getGetMessageAllowanceMockHandler({ metered: false }),
-      getGetSessionMockHandler({
-        id: SESSION_ID,
-        title: 'Chat',
-        createdAt: '2026-06-15T11:00:00.000Z',
-        archived: false,
-        archivedAt: null,
-        messageCount: 2,
-        replyMode,
-        activeStreamId: null,
-        waitingRun: null,
-      }),
-      getListMessagesMockHandler([
-        aMessage('m1', 'user', 'keep BullMQ?'),
-        aMessage('m2', 'assistant', 'Keep BullMQ.'),
-      ]),
-      getSendMessageMockHandler(async ({ request }) => {
-        sent.push(await request.json());
-        return { messageId: '22222222-2222-4222-8222-222222222222', streamId: STREAM_ID };
-      }),
-      mockReplyStream(sseFrame('token', { token: 'Again.' }), sseFrame('end', {})),
-      http.get(API_ROUTE.run, () => new HttpResponse(null, { status: 404 })),
-    );
-    await renderRoute(`/s/${SESSION_ID}`);
+  it.each(['run', 'direct'] as const)(
+    'in a %s Session regenerates the last reply',
+    async (replyMode) => {
+      await holdSession({ isAnonymous: false, emailVerified: true });
+      const sent: unknown[] = [];
+      server.use(
+        getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }),
+        getGetMessageAllowanceMockHandler({ metered: false }),
+        getGetSessionMockHandler({
+          id: SESSION_ID,
+          title: 'Chat',
+          createdAt: '2026-06-15T11:00:00.000Z',
+          archived: false,
+          archivedAt: null,
+          messageCount: 2,
+          replyMode,
+          activeStreamId: null,
+          waitingRun: null,
+        }),
+        getListMessagesMockHandler([
+          aMessage('m1', 'user', 'keep BullMQ?'),
+          aMessage('m2', 'assistant', 'Keep BullMQ.'),
+        ]),
+        getSendMessageMockHandler(async ({ request }) => {
+          sent.push(await request.json());
+          return { messageId: '22222222-2222-4222-8222-222222222222', streamId: STREAM_ID };
+        }),
+        mockReplyStream(sseFrame('token', { token: 'Again.' }), sseFrame('end', {})),
+        http.get(API_ROUTE.run, () => new HttpResponse(null, { status: 404 })),
+      );
+      await renderRoute(`/s/${SESSION_ID}`);
 
-    await userEvent.click(
-      await screen.findByRole('button', { name: resources.chat.meta.regenerate }),
-    );
+      await userEvent.click(
+        await screen.findByRole('button', { name: resources.chat.meta.regenerate }),
+      );
 
-    await waitFor(() => expect(sent).toMatchObject([{ content: 'keep BullMQ?', mode: replyMode }]));
-    expect(await screen.findByText('Again.')).toBeInTheDocument();
-  });
+      await waitFor(() => expect(sent).toMatchObject([{ content: 'keep BullMQ?' }]));
+      expect(await screen.findByText('Again.')).toBeInTheDocument();
+    },
+  );
 });

@@ -9,6 +9,14 @@
  * The Language Agent’s output; null when it failed
  */
 export type BriefLanguage = {
+  /**
+   * The language the message is written in, by English name
+   * @minLength 1
+   */
   language: string;
+  /**
+   * The message restated faithfully in English
+   * @minLength 1
+   */
   englishRestatement: string;
 } | null;

@@ -122,7 +122,6 @@ export * from './saveOwnKeyBody';
 export * from './searchSessionsArchived';
 export * from './searchSessionsParams';
 export * from './sendMessageBody';
-export * from './sendMessageBodyMode';
 export * from './sendMessageBodyModel';
 export * from './sentMessage';
 export * from './session';

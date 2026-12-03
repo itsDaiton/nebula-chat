@@ -97,7 +97,6 @@ export const useChatStream = ({
         const { streamId, runId } = await postMessage(queryClient, sendMessage, {
           sessionId: activeSessionId,
           content,
-          mode,
           model: model as SendMessageBodyModel,
         });
         if (controller.signal.aborted) return;

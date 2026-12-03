@@ -30,8 +30,8 @@ export const getGetRunResponseMock = (
     {
       language: faker.helpers.arrayElement([
         {
-          language: faker.string.alpha({ length: { min: 10, max: 20 } }),
-          englishRestatement: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          language: faker.string.alpha({ length: { min: 1, max: 20 } }),
+          englishRestatement: faker.string.alpha({ length: { min: 1, max: 20 } }),
         },
         null,
       ]),
@@ -107,8 +107,8 @@ export const getGetRunResponseMock = (
         output: faker.helpers.arrayElement([
           faker.helpers.arrayElement([
             {
-              language: faker.string.alpha({ length: { min: 10, max: 20 } }),
-              englishRestatement: faker.string.alpha({ length: { min: 10, max: 20 } }),
+              language: faker.string.alpha({ length: { min: 1, max: 20 } }),
+              englishRestatement: faker.string.alpha({ length: { min: 1, max: 20 } }),
             },
             { summary: faker.string.alpha({ length: { min: 10, max: 20 } }) },
           ]),

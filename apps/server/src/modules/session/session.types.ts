@@ -1,19 +1,19 @@
 import type { z } from 'zod';
 import type {
   createSessionSchema,
-  getSessionSchema,
-  getSessionsQuerySchema,
+  sessionIdParamsSchema,
+  listSessionsQuerySchema,
   renameSessionSchema,
   searchSessionsQuerySchema,
 } from '@server/modules/session/session.validation';
 
 export type CreateSessionDTO = z.infer<typeof createSessionSchema>;
 
-export type GetSessionParams = z.infer<typeof getSessionSchema>;
+export type SessionIdParams = z.infer<typeof sessionIdParamsSchema>;
 
 export type RenameSessionDTO = z.infer<typeof renameSessionSchema>;
 
-export type GetSessionsQuery = z.infer<typeof getSessionsQuerySchema>;
+export type ListSessionsQuery = z.infer<typeof listSessionsQuerySchema>;
 
 export type SearchSessionsQuery = z.infer<typeof searchSessionsQuerySchema>;
 

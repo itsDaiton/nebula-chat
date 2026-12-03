@@ -37,11 +37,11 @@ export const createChatSession = async (
 export const postMessage = async (
   queryClient: QueryClient,
   sendMessage: SendMessageMutation,
-  { sessionId, content, mode, model }: PostMessageOptions,
+  { sessionId, content, model }: PostMessageOptions,
 ) => {
   // A tab left open past the worker's idle sleep: only a browser's ping gets through the edge.
   wakeWorker();
-  const sent = await sendMessage({ sessionId, data: { content, mode, model } });
+  const sent = await sendMessage({ sessionId, data: { content, model } });
   invalidateAfterSend(queryClient, sessionId);
   return sent;
 };

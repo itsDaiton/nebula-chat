@@ -45,7 +45,7 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
     // Owner-scoped: only messages in the auth session's user's Sessions are listed,
     // and a `sessionId` filter narrows within them (ADR-0010 §2).
     config: { access: 'user' },
-    handler: messageController.getAll,
+    handler: messageController.list,
   });
   done();
 };

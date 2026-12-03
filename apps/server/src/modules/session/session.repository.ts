@@ -5,7 +5,7 @@ import { db } from '@server/db';
 import { paginationConfig } from '@server/config/pagination.config';
 import { keysetAfter, slicePage } from '@server/utils/pagination';
 import { containsPattern } from '@server/utils/query/search';
-import type { CreateSessionDTO, GetSessionParams } from '@server/modules/session/session.types';
+import type { CreateSessionDTO, SessionIdParams } from '@server/modules/session/session.types';
 
 // Drizzle drops table names in a single-table select, so the count's join keys are qualified by hand.
 const messageCount = sql<number>`(select count(*)::int from ${messages} where ${sql.identifier('messages')}.${sql.identifier('session_id')} = ${sql.identifier('sessions')}.${sql.identifier('id')})`;
@@ -33,7 +33,7 @@ export const sessionRepository = {
     return row!;
   },
   // Every read is owner-scoped (ADR-0010 §2): another user's session reads as absent (a 404, never a 403 that leaks it).
-  async findById({ sessionId }: GetSessionParams, userId: string) {
+  async findById({ sessionId }: SessionIdParams, userId: string) {
     const [row] = await db
       .select(sessionColumns)
       .from(sessions)

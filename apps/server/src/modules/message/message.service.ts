@@ -19,7 +19,7 @@ export const messageService = {
       messageId,
     );
   },
-  async getAllMessages(userId: string, sessionId?: string) {
+  async listMessages(userId: string, sessionId?: string) {
     // A foreign or missing Session is a 404, as on every other id route, not an empty list.
     if (sessionId !== undefined && !(await sessionService.findOwned(sessionId, userId))) {
       throw new NotFoundError('Session', sessionId);

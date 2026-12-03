@@ -10,6 +10,13 @@ export {
 } from './runJob';
 export type { RunJob } from './runJob';
 export {
+  briefSchema,
+  languageOutputSchema,
+  sessionOutputSchema,
+  stepPayloadSchemas,
+} from './runRecord';
+export type { LanguageOutput, SessionOutput } from './runRecord';
+export {
   CLARIFYING_QUESTION_TIMEOUT_QUEUE,
   clarifyingQuestionTimeoutJobId,
   clarifyingQuestionTimeoutJobSchema,

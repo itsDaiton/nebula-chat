@@ -669,8 +669,12 @@ components:
               properties:
                 language:
                   type: string
+                  minLength: 1
+                  description: The language the message is written in, by English name
                 englishRestatement:
                   type: string
+                  minLength: 1
+                  description: The message restated faithfully in English
               required:
                 - language
                 - englishRestatement
@@ -683,6 +687,7 @@ components:
               properties:
                 summary:
                   type: string
+                  description: What the conversation so far established for the latest message
               required:
                 - summary
               additionalProperties: false
@@ -802,8 +807,12 @@ components:
                       properties:
                         language:
                           type: string
+                          minLength: 1
+                          description: The language the message is written in, by English name
                         englishRestatement:
                           type: string
+                          minLength: 1
+                          description: The message restated faithfully in English
                       required:
                         - language
                         - englishRestatement
@@ -812,6 +821,7 @@ components:
                       properties:
                         summary:
                           type: string
+                          description: What the conversation so far established for the latest message
                       required:
                         - summary
                       additionalProperties: false
@@ -3548,16 +3558,6 @@ paths:
                 content:
                   type: string
                   minLength: 1
-                mode:
-                  deprecated: true
-                  description: >-
-                    Deprecated and ignored: the Session's Reply mode decides
-                    whether the reply is a Direct reply or a Run. Removed in a
-                    later release.
-                  type: string
-                  enum:
-                    - direct
-                    - run
                 model:
                   description: >-
                     Binds the Session to this Model before replying; omitted
@@ -3734,6 +3734,7 @@ paths:
                 title:
                   type: string
                   minLength: 1
+                  maxLength: 200
                 replyMode:
                   default: direct
                   type: string

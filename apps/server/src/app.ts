@@ -10,12 +10,12 @@ import runRoutes from '@server/modules/run/run.routes';
 import sessionRoutes from '@server/modules/session/session.routes';
 import streamRoutes from '@server/modules/stream/stream.routes';
 import messageRoutes from '@server/modules/message/message.routes';
-import modelRoutes from '@server/modules/models/models.routes';
+import modelRoutes from '@server/modules/model/model.routes';
 import ownKeyRoutes from '@server/modules/ownKey/ownKey.routes';
 import profileImageRoutes from '@server/modules/profileImage/profileImage.routes';
 import privilegedRoutes from '@server/plugins/privilegedRoutes.plugin';
 import { registerPlugins } from '@server/plugins';
-import { logController } from '@server/utils/logController';
+import { logController } from '@server/plugins/logController';
 import { resolveTrustProxy } from '@server/utils/trustProxy';
 
 export type BuildAppOptions = {

@@ -7,7 +7,10 @@
 import type { CreateSessionBodyReplyMode } from './createSessionBodyReplyMode';
 
 export type CreateSessionBody = {
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
   title: string;
   /** The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation */
   replyMode?: CreateSessionBodyReplyMode;

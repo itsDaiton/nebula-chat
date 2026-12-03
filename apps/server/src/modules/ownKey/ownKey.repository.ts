@@ -27,8 +27,7 @@ export const ownKeyRepository = {
         set: { ...stored, status: 'pending', updatedAt: new Date() },
       })
       .returning(columns);
-    if (!row) throw new Error('Own key upsert returned no row');
-    return row;
+    return row!;
   },
   /** The keys a Model call may use: `pending` and `invalid` ones are left out. */
   findValid(userId: string): Promise<{ id: string; provider: OwnKeyProvider }[]> {

@@ -105,7 +105,7 @@ const MESSAGE_ID = '22222222-2222-4222-8222-222222222222';
 const RUN_ID = '33333333-3333-4333-8333-333333333333';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
-const validBody = { content: 'what is 2+2?', mode: 'direct' };
+const validBody = { content: 'what is 2+2?' };
 
 // The send route is rate-limited to 10 requests per minute per IP, and
 // @fastify/rate-limit keeps that state for the life of the app, so each request
@@ -160,6 +160,12 @@ beforeEach(() => {
 });
 
 describe('POST /api/sessions/:sessionId/messages', () => {
+  it('ignores the retired `mode` field a stale client may still send', async () => {
+    const res = await send({ ...validBody, mode: 'run' });
+
+    expect(res.statusCode).toBe(202);
+  });
+
   it('answers 202 with the persisted Message and the stream to read its reply from', async () => {
     const res = await send(validBody);
 
@@ -307,7 +313,6 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
   describe('validation', () => {
     it.each([
-      ['an unknown mode', { ...validBody, mode: 'deep' }],
       ['empty content', { ...validBody, content: '' }],
       ['an unknown Model', { ...validBody, model: 'gpt-0' }],
     ])('rejects %s with a 400 before any work happens', async (_case, payload) => {
@@ -333,7 +338,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
   });
 
   describe('Run mode', () => {
-    const runBody = { ...validBody, mode: 'run' };
+    const runBody = validBody;
 
     beforeEach(() => {
       sessionRepo.findOwned.mockResolvedValue(
@@ -438,7 +443,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     it('refuses a Run request the same way, as a regeneration resends through this route', async () => {
       modelCallRepo.sumCostUsd.mockResolvedValue(BUDGET);
 
-      const res = await send({ ...validBody, mode: 'run' });
+      const res = await send(validBody);
 
       expect(res.statusCode).toBe(403);
       expect(res.json()).toMatchObject({ error: 'SpendAllowanceReached' });
@@ -746,9 +751,9 @@ describe('answering a Clarifying question', () => {
   it('removes the timeout job and enqueues the resume job with the answer, whatever the mode', async () => {
     waiting();
 
-    const res = await send({ ...validBody, mode: 'run' });
+    const res = await send(validBody);
 
-    expect(removeClarifyingQuestionTimeout).toHaveBeenCalledWith(RUN_ID);
+    expect(removeClarifyingQuestionTimeout).toHaveBeenCalledWith(RUN_ID, expect.anything());
     expect(enqueuedRuns).toEqual([
       {
         userId: REGISTERED_USER_ID,

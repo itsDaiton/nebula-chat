@@ -108,7 +108,6 @@ describe('postMessage', () => {
     const sent = await postMessage(queryClient, send, {
       sessionId: SESSION_ID,
       content: 'hi',
-      mode: CreateSessionBodyReplyMode.run,
       model: 'gpt-4o-mini' as SendMessageBodyModel,
     });
 

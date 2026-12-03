@@ -1,11 +1,7 @@
-import { z } from 'zod';
 import type { HistoryMessage } from '@worker/llm/history';
 
-export const sessionSchema = z.object({
-  summary: z.string().describe('What the conversation so far established for the latest message'),
-});
-
-export type SessionOutput = z.infer<typeof sessionSchema>;
+export { sessionOutputSchema as sessionSchema } from '@nebula-chat/contracts';
+export type { SessionOutput } from '@nebula-chat/contracts';
 
 const SPEAKERS: Record<HistoryMessage['role'], string> = { user: 'User', assistant: 'Assistant' };
 

@@ -43,7 +43,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 (the only `process.env` reader; its helpers sit in `env/`: `blankAsUnset`, `allOrNone`, one schema per optional group and the shared test and `generate:openapi` placeholders), singletons (`db.ts`, `redis.ts`, `auth.ts`, `logger.ts`), `queue/` (one BullMQ producer per file, and the worker ping) and:
 
 - `modules/<name>/` — one 6-layer module each (below): `chat`, `stream`, `session`, `message`,
-  `models`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation, controller and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 6-layer module,
+  `model`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation, controller and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 6-layer module,
   composed by `admin.routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/`
   (`/api/admin/users`: list, read, a User's Sessions), `moderation/` (restore, grant or revoke Admin, ban and unban,
   under the same prefix), `sessions/` (`/api/admin/sessions` and the audited `/api/admin/sessions/:id`), `runs/`
@@ -57,7 +57,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
   Archive, Ban), and `user` (a repository and `userService.touchLastActive`, the send path's `lastActiveAt` write), `modelCall` (a repository for the Spend allowance's monthly cost sum, and `modelCall.spend.ts`, the one definition of a Model call's cost: Operator spend with Own-key calls excluded, and a Message's cost with every call),
   and `ownKey` (`/api/own-keys`: Own keys encrypted to the worker public key, and the selection that picks the key reference sent at enqueue).
   A module may add hooks (`<module>.hook.ts`, each exported as `<what>Hook`; see [server-modules](../../.claude/rules/server-modules.md)) and helpers beside its layers.
-- `plugins/` — Fastify plugins: request logging, `db`, `redis`, `openapi` (the Swagger config and tag list, Swagger UI and `/openapi.json`; boot fails on a route tag it does not declare),
+- `plugins/` — Fastify plugins: request logging (and `logController`, Fastify's own-log hook), `db`, `redis`, `openapi` (the Swagger config and tag list, Swagger UI and `/openapi.json`; boot fails on a route tag it does not declare),
   `rateLimit` (the limiter, keyed on `CF-Connecting-IP`), `privilegedRoutes` (the `/api/internal/*` and `/api/admin/*` scopes with their rate limits), and `authGate` (mounts `/api/auth/*` and answers `/api/auth/admin/*`, dot segments resolved, with NotFound; `@nebula-chat/auth` refuses them too,
   its `onRoute` hook attaches the gate for each route's Access level, fills in the level's security, error responses and description sentence (`accessLevel.ts`), and fails boot on a route without one).
   Its parts sit in `plugins/authGate/`: `sessionData` (`getSessionData`, what controllers read), `gates` (the session gates and `isActingAdmin`, for a route an Admin may use more widely than a User), `operatorGate`, `accessLevel`, `accessHook` and `authRoutes`.
