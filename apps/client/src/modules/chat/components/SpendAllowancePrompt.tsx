@@ -1,7 +1,8 @@
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { AllowanceNotice } from '@/modules/chat/components/AllowanceNotice';
 import { useSpendAllowance } from '@/modules/chat/hooks/useSpendAllowance';
-import { formatUtcDay } from '@/shared/utils/format/date';
+import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { resources } from '@/resources';
+import { formatUtcDay } from '@/shared/utils/format/date';
 
 /** Shown once a verified user's spend allowance is used up (or a send was refused at it); it resets with the UTC month. */
 export const SpendAllowancePrompt = () => {
@@ -13,12 +14,11 @@ export const SpendAllowancePrompt = () => {
   const { title, resumes, useOwnKey } = resources.chat.spendAllowance;
 
   return (
-    <p role="alert" className="mb-3 px-1.5 text-center text-[12.5px] text-muted-foreground">
-      <span className="font-medium text-foreground">{title}</span>{' '}
+    <AllowanceNotice title={title}>
       {resumes(allowance ? formatUtcDay(allowance.resetsAt) : undefined)}{' '}
       <button type="button" className="underline" onClick={() => openSettings('keys')}>
         {useOwnKey}
       </button>
-    </p>
+    </AllowanceNotice>
   );
 };

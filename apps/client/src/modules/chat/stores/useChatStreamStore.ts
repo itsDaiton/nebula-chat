@@ -15,6 +15,6 @@ export const useChatStreamStore = create<ChatStreamState>((set) => ({
       history: typeof history === 'function' ? history(state.history) : history,
     })),
   setSessionId: (id) => set({ sessionId: id }),
-  clearMessageAllowanceReached: () =>
+  clearAllowanceReached: () =>
     set({ isMessageAllowanceReached: false, isSpendAllowanceReached: false }),
 }));
