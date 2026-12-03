@@ -39,8 +39,6 @@ export const LOG_EVENTS = [
   'cache.saved',
   'cache.read.failed',
   'cache.write.failed',
-  'cache.delete.failed',
-  'cache.clear.failed',
   'cache.check.failed',
   'cache.capture.failed',
   'cache.entry.unparseable',

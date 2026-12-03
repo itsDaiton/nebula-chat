@@ -5,6 +5,7 @@ import type {
   ReplyStreamQuery,
   StreamParams,
 } from '@server/modules/stream/stream.types';
+import { runService } from '@server/modules/run/run.service';
 import { streamService } from '@server/modules/stream/stream.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
 
@@ -46,7 +47,10 @@ export const streamController = {
   async cancel(req: FastifyRequest<{ Params: StreamParams }>, reply: FastifyReply): Promise<void> {
     const { streamId } = req.params;
     const { user } = getSessionData(req);
-    await streamService.cancel(streamId, user.id, req.log);
+    if ((await streamService.cancel(streamId, user.id, req.log)) === 'ended') {
+      // A stream that ended on a Clarifying question leaves a waiting Run that this stop cancels.
+      await runService.cancelWaitingRunOfStream(streamId, user.id, req.log);
+    }
     return reply.status(204).send();
   },
 };

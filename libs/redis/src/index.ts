@@ -12,35 +12,24 @@ export type { AuthStore } from './authStore';
 // Pub/sub primitive (fire-and-forget broadcast)
 export type { RedisPubSub } from './pubsub';
 
-// Streams primitive (append-only logs tailed from an offset; reply delivery, ADR-0014)
-export type { RedisStreams, StreamReader, StreamEntry, StreamReadOptions } from './streams';
-
-// Flags primitive (short-lived markers with a TTL; reply cancel requests, ADR-0014)
-export type { RedisFlags } from './flags';
+// Reply-stream protocol: both halves over one set of keys (ADR-0014)
+export type { ReplyStreams, ReplyStreamReader } from './replyStreams';
+export type { StreamEntry } from './streams';
 
 // Key helpers (the lib owns the key/hash scheme)
 export {
   hashText,
   buildKey,
   authKey,
-  AUTH_KEY_PREFIX,
-  streamKey,
-  runCancelKey,
-  streamCancelKey,
-  streamEndedKey,
+  replyCacheKey,
   REPLY_STREAM_RECORD_TTL_SECONDS,
 } from './keys';
 
 // Config
 export type {
   RedisConfig,
-  CacheOptions,
   CacheConnection,
   AuthStoreConnection,
   PublishConnection,
   SubscribeConnection,
-  StreamWriteConnection,
-  StreamReadConnection,
-  XReadReply,
-  FlagConnection,
 } from './types';

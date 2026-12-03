@@ -1,14 +1,10 @@
 import { findModel } from '@nebula-chat/contracts';
-import type {
-  DirectReplyJob,
-  ModelProvider,
-  ReplyStreamEvent,
-  ReplyUsage,
-} from '@nebula-chat/contracts';
+import type { DirectReplyJob, ModelProvider, ReplyUsage } from '@nebula-chat/contracts';
 import { BadRequestError, NotFoundError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes, Logger } from '@nebula-chat/otel';
-import { readCachedReply, replyCacheKey, writeCachedReply } from '@worker/directReplies/replyCache';
+import { replyCacheKey } from '@nebula-chat/redis';
+import { readCachedReply, writeCachedReply } from '@worker/directReplies/replyCache';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
 import { callModel } from '@worker/llm/callModel';
 import type { ChatStreamCallbacks, ChatStreamConfig } from '@worker/directReplies/streamChat';
@@ -21,7 +17,7 @@ import { loadConversation } from '@worker/messages/loadConversation';
 import type { DirectReplyStore } from '@worker/directReplies/directReplyStore';
 import { cancelReply, durationOf, failReply } from '@worker/replies/replyOutcome';
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
-import { endStream, watchForCancel } from '@worker/replies/replyStream';
+import { endStream, watchForCancel, createEventQueue } from '@worker/replies/replyStream';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 
 export type StreamChat = (
@@ -93,10 +89,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
   };
 
   // Tokens arrive through a synchronous callback; chaining the appends keeps them in order.
-  let appended: Promise<void> = Promise.resolve();
-  const enqueue = (event: ReplyStreamEvent): void => {
-    appended = appended.then(() => stream.append(job.streamId, event));
-  };
+  const events = createEventQueue(stream, job.streamId);
 
   try {
     const session = await store.findSession(job.sessionId, job.userId);
@@ -127,9 +120,9 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     // Regenerate skips the lookup; its capture below then overwrites the entry (ADR-0009).
     const hit = job.regenerate ? null : await readCachedReply(deps.cache, cacheKey, logger);
     if (hit) {
-      for (const token of hit.tokens) enqueue({ type: 'token', token });
-      if (hit.usage) enqueue({ type: 'usage', ...hit.usage });
-      await appended;
+      for (const token of hit.tokens) events.push({ type: 'token', token });
+      if (hit.usage) events.push({ type: 'usage', ...hit.usage });
+      await events.flushed();
       await store.createAssistantMessage({
         id: job.streamId,
         sessionId: job.sessionId,
@@ -179,11 +172,11 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
                 onToken: (token) => {
                   reply += token;
                   tokens.push(token);
-                  enqueue({ type: 'token', token });
+                  events.push({ type: 'token', token });
                 },
                 onUsage: (u) => {
                   usage = u;
-                  enqueue({ type: 'usage', ...u });
+                  events.push({ type: 'usage', ...u });
                 },
                 onCallUsage,
                 onContext: (count) => {
@@ -199,7 +192,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     stopWatching();
     // The Message is saved before the ledger row that links it; a failure still records the call, unlinked.
     try {
-      await appended;
+      await events.flushed();
       if (!reply.trim()) throw new Error('The assistant did not generate a response.');
       await store.createAssistantMessage({
         id: job.streamId,
@@ -227,7 +220,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     // Provider text can echo a key; clean it before it is logged.
     scrubError(error, keys);
     // Tokens still queued go out first, or `end` would overtake them and the relay would drop them.
-    await appended.catch(() => undefined);
+    await events.settled();
     if (cancel.signal.aborted && !modelReturned) {
       await cancelReply(replyEnd, { finish: keepPartialReply });
       return;

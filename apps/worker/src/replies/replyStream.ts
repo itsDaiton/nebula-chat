@@ -11,6 +11,20 @@ export type ReplyStreamWriter = {
   markEnded: (streamId: string) => Promise<void>;
 };
 
+/** Appends events one after another, in the order they were queued. */
+export const createEventQueue = (stream: ReplyStreamWriter, streamId: string) => {
+  let appended: Promise<void> = Promise.resolve();
+  return {
+    push: (event: ReplyStreamEvent): void => {
+      appended = appended.then(() => stream.append(streamId, event));
+    },
+    /** Resolves once every queued event is appended, or rejects with the first failure. */
+    flushed: (): Promise<void> => appended,
+    /** Waits for the queue without reporting its failure: the reply is ending and the failure was reported where it was awaited. */
+    settled: (): Promise<void> => appended.catch(() => undefined),
+  };
+};
+
 /** How often a streaming reply checks whether its User asked it to stop. */
 const DEFAULT_CANCEL_POLL_MS = 250;
 

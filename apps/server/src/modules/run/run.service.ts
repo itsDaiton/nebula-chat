@@ -3,14 +3,14 @@ import { NotFoundError } from '@nebula-chat/errors';
 import { auditService } from '@server/modules/audit/audit.service';
 import { runRepository } from '@server/modules/run/run.repository';
 import type { RunReader, RunWithSteps } from '@server/modules/run/run.types';
+import { streamService } from '@server/modules/stream/stream.service';
 import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
-import { findLastStream, requestRunCancel } from '@server/redis';
 import type { RequestLogger } from '@server/utils/requestLogger';
 import { orNotFound } from '@server/utils/orNotFound';
 
 // A waiting Run holds no job, so cancelling it is a flag plus making its timeout job fire now; the worker ends it.
 const cancelWaitingRun = async (runId: string, logger: RequestLogger): Promise<void> => {
-  await requestRunCancel(runId);
+  await streamService.requestRunCancel(runId);
   await promoteClarifyingQuestionTimeout(runId, logger);
 };
 
@@ -62,7 +62,7 @@ export const runService = {
   ): Promise<void> {
     const waiting = await runRepository.findWaiting({ userId });
     const behind = await Promise.all(
-      waiting.map(async (run) => (await findLastStream(run.sessionId)) === streamId),
+      waiting.map(async (run) => (await streamService.findLast(run.sessionId)) === streamId),
     );
     await Promise.all(
       waiting.filter((_, i) => behind[i]).map((run) => cancelWaitingRun(run.id, logger)),

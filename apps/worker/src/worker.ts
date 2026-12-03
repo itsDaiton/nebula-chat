@@ -26,13 +26,6 @@ import {
   runJobOptions,
   serializeReplyStreamEvent,
 } from '@nebula-chat/contracts';
-import {
-  REPLY_STREAM_RECORD_TTL_SECONDS,
-  runCancelKey,
-  streamCancelKey,
-  streamEndedKey,
-  streamKey,
-} from '@nebula-chat/redis';
 import { closeDb, pool } from '@worker/db';
 import { directReplyRepository } from '@worker/directReplies/directReplyRepository';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
@@ -69,12 +62,11 @@ const OWN_KEY_CHECK_TIMEOUT_MS = 10_000;
 const start = async (): Promise<void> => {
   const stream: ReplyStreamWriter = {
     append: async (streamId, event) => {
-      await redis.streams.append(streamKey(streamId), serializeReplyStreamEvent(event));
+      await redis.replyStreams.append(streamId, serializeReplyStreamEvent(event));
     },
-    expire: (streamId) => redis.streams.expire(streamKey(streamId), env.STREAM_TTL_SECONDS),
-    isCancelled: (streamId) => redis.flags.isRaised(streamCancelKey(streamId)),
-    markEnded: (streamId) =>
-      redis.flags.raise(streamEndedKey(streamId), REPLY_STREAM_RECORD_TTL_SECONDS),
+    expire: (streamId) => redis.replyStreams.expire(streamId, env.STREAM_TTL_SECONDS),
+    isCancelled: (streamId) => redis.replyStreams.isCancelled(streamId),
+    markEnded: (streamId) => redis.replyStreams.markEnded(streamId),
   };
   // A missing prompt fails boot here rather than the first reply that needs it.
   const prompts = loadPrompts();
@@ -171,7 +163,7 @@ const start = async (): Promise<void> => {
     createClarifyingQuestionTimeoutProcessor({
       runs: waitingRunRepository,
       checkpointer,
-      isCancelled: (runId) => redis.flags.isRaised(runCancelKey(runId)),
+      isCancelled: (runId) => redis.replyStreams.isRunCancelled(runId),
       enqueueRun: async (job) => {
         await runQueue.add(
           'run',

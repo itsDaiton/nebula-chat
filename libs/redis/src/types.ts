@@ -1,10 +1,8 @@
 import type { Redis } from 'ioredis';
 import type { Logger } from '@nebula-chat/otel';
 
-export type CacheOptions = {
-  /** Default TTL in seconds applied by `set()` when no per-call TTL is given. Default: 600 (10 min). */
-  defaultTtlSeconds?: number;
-};
+/** Opens the main connection if it has never connected (the manager's shared `connect`). */
+export type Connect = () => Promise<void>;
 
 export type RedisConfig = {
   /** Redis connection string */
@@ -13,13 +11,12 @@ export type RedisConfig = {
    * Injected `@nebula-chat/otel` logger, used via a `nebula.component: redis` child so `LOG_LEVEL_OVERRIDES=redis=…` applies; pass one with no component bound.
    */
   logger: Logger;
-  cache?: CacheOptions;
 };
 
 /**
  * The subset of ioredis the cache calls, so tests can use a plain fake and a real `Redis` satisfies it structurally.
  */
-export type CacheConnection = Pick<Redis, 'get' | 'del' | 'keys'> & {
+export type CacheConnection = Pick<Redis, 'get'> & {
   set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
 };
 
@@ -85,4 +82,9 @@ export type StreamReadConnection = {
 export type FlagConnection = {
   set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
   exists(key: string): Promise<number>;
+};
+
+/** The subset of the ioredis client the reply-stream records (owner, active stream) are read and written with. */
+export type RecordConnection = Pick<Redis, 'get'> & {
+  set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
 };

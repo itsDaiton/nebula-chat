@@ -9,25 +9,18 @@ import { recordCacheHit, recordCacheMiss } from './metrics';
 export type RedisCache = {
   /** Returns the cached value, or `null` on a miss or any Redis error. */
   get<T>(key: string): Promise<T | null>;
-  /** Writes a value with a TTL in seconds (falls back to the configured default). */
+  /** Writes a value with a TTL in seconds (default ten minutes). */
   set(key: string, value: unknown, ttlSeconds?: number): Promise<void>;
-  /** Removes a single key. */
-  del(key: string): Promise<void>;
-  /** Removes every key matching a glob pattern (default `*` — the whole keyspace). */
-  clear(pattern?: string): Promise<void>;
 };
 
 type CreateCacheDeps = {
   connection: CacheConnection;
   logger: Logger;
-  defaultTtlSeconds?: number;
 };
 
-export const createCache = ({
-  connection,
-  logger,
-  defaultTtlSeconds = 600,
-}: CreateCacheDeps): RedisCache => {
+const DEFAULT_TTL_SECONDS = 600;
+
+export const createCache = ({ connection, logger }: CreateCacheDeps): RedisCache => {
   const log = componentLogger(logger, 'redis');
 
   const get = async <T>(key: string): Promise<T | null> => {
@@ -55,7 +48,7 @@ export const createCache = ({
   const set = async (
     key: string,
     value: unknown,
-    ttlSeconds = defaultTtlSeconds,
+    ttlSeconds = DEFAULT_TTL_SECONDS,
   ): Promise<void> => {
     try {
       await connection.set(key, JSON.stringify(value), 'EX', ttlSeconds);
@@ -70,36 +63,5 @@ export const createCache = ({
     }
   };
 
-  const del = async (key: string): Promise<void> => {
-    try {
-      await connection.del(key);
-    } catch (error) {
-      logEvent(
-        log,
-        'warn',
-        'cache.delete.failed',
-        { err: error, 'nebula.cache.key': key },
-        'Cache delete failed; the entry expires on its TTL',
-      );
-    }
-  };
-
-  const clear = async (pattern = '*'): Promise<void> => {
-    try {
-      const keys = await connection.keys(pattern);
-      if (keys.length > 0) {
-        await connection.del(...keys);
-      }
-    } catch (error) {
-      logEvent(
-        log,
-        'warn',
-        'cache.clear.failed',
-        { err: error, 'nebula.cache.pattern': pattern },
-        'Cache clear failed; matching entries expire on their TTL',
-      );
-    }
-  };
-
-  return { get, set, del, clear };
+  return { get, set };
 };

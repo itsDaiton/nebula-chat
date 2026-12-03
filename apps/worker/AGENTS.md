@@ -64,7 +64,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 - `directReplies/` — the Direct reply runner (load Session and history, model call, stream events, persist
   the assistant Message), the streamed model call (`streamChat.ts`), its Drizzle queries, and the response
   cache (`replyCache.ts`).
-- `replies/` — what a Direct reply and a Run share: the terminal event and cancel poll (`replyStream.ts`), and how a reply fails or
+- `replies/` — what a Direct reply and a Run share: the terminal event, cancel poll and ordered event queue (`replyStream.ts`), and how a reply fails or
   is stopped (`replyOutcome.ts`: `failReply`, `cancelReply`, `durationOf`).
 - `llm/` — the model layer: provider clients, `callModel` (concurrency slot plus model span for every call),
   `streamModel`, call usage, history types, structured output, token counting, `packHistory`, the

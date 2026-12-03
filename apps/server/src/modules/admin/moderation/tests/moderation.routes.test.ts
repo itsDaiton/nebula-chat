@@ -43,10 +43,15 @@ vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
 vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 vi.mock('@server/redis', () => ({
-  requestRunCancel: vi.fn(async () => undefined),
-  findLastStream: vi.fn(async () => null),
   redis: { connection: {}, close: vi.fn(async () => undefined) },
   closeRedis: vi.fn(async () => undefined),
+}));
+
+vi.mock('@server/modules/stream/stream.repository', () => ({
+  streamRepository: {
+    requestRunCancel: vi.fn(async () => undefined),
+    findLast: vi.fn(async () => null),
+  },
 }));
 
 import { auth } from '@server/auth';

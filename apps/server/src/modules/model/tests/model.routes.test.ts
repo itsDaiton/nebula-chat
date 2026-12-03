@@ -18,13 +18,14 @@ vi.mock('@server/auth', () => ({
   auth: { api: { getSession: vi.fn() }, handler: vi.fn() },
 }));
 
-vi.mock('@server/redis', async () => {
-  const { replyStreamsModule } = await import('@server/test/memoryReplyStreams.js');
-  return {
-    redis: { connection: {}, close: vi.fn(async () => undefined) },
-    closeRedis: vi.fn(async () => undefined),
-    ...replyStreamsModule,
-  };
+vi.mock('@server/redis', () => ({
+  redis: { connection: {}, close: vi.fn(async () => undefined) },
+  closeRedis: vi.fn(async () => undefined),
+}));
+
+vi.mock('@server/modules/stream/stream.repository', async () => {
+  const { streamRepositoryFake } = await import('@server/test/memoryReplyStreams.js');
+  return { streamRepository: streamRepositoryFake };
 });
 
 import { auth } from '@server/auth';
