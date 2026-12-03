@@ -2,7 +2,7 @@ import { AIMessageChunk, type BaseMessage, type UsageMetadata } from '@langchain
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { captureLogger, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import { streamChat, type ChatStreamConfig } from '@worker/directReplies/streamChat';
-import type { CallUsage } from '@worker/modelCalls/recordModelCall';
+import type { CallUsage } from '@worker/llm/callUsage';
 import { createLLM } from '@worker/llm/createLLM';
 
 vi.mock('@worker/llm/createLLM', () => ({ createLLM: vi.fn() }));

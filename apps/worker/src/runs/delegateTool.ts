@@ -6,14 +6,13 @@ import type { ToolRuntime } from '@langchain/core/tools';
 import { createAgent, createMiddleware, toolCallLimitMiddleware } from 'langchain';
 import type { AgentMiddleware } from 'langchain';
 import { z } from 'zod';
-import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
-import { countTokens } from '@worker/llm/countTokens';
-import { toCallUsage } from '@worker/llm/callUsage';
+import { callModel } from '@worker/llm/callModel';
+import { estimateUsage, sumUsage } from '@worker/llm/callUsage';
+import type { CallUsage } from '@worker/llm/callUsage';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { Prompts } from '@worker/llm/prompts';
 import type { StructuredCall } from '@worker/llm/structuredOutput';
-import type { CallUsage } from '@worker/modelCalls/recordModelCall';
-import { llmConfigFor, TOOL_LABELS } from '@worker/runs/agentDefinition';
+import { llmConfigFor, modelTargetOf, TOOL_LABELS } from '@worker/runs/agentDefinition';
 import type { DelegateDefinition, Toolbox, ToolName } from '@worker/runs/agentDefinition';
 import { runToolStep, stepIdFor, turnsIn } from '@worker/runs/steps';
 import type { StepContext } from '@worker/runs/steps';
@@ -41,16 +40,6 @@ const taskSchema = z.object({
     .min(1)
     .describe('The whole task, self-contained: the Agent sees nothing else of the Run'),
 });
-
-const sumUsage = (a: CallUsage | undefined, b: CallUsage): CallUsage =>
-  a
-    ? {
-        inputTokens: a.inputTokens + b.inputTokens,
-        cachedInputTokens: a.cachedInputTokens + b.cachedInputTokens,
-        outputTokens: a.outputTokens + b.outputTokens,
-        estimated: a.estimated || b.estimated,
-      }
-    : b;
 
 // A tool's failure goes back to the delegate as a typed error result; only a stopped Run stops the loop.
 const toolErrorResult = (err: unknown, toolCall: { id?: string; name: string }): ToolMessage =>
@@ -87,16 +76,11 @@ const runToolLoop = async (
         .flatMap((m) => m.tool_calls ?? []).length;
       // At the cap it is offered no tools, so its next reply is its answer from what it has.
       const capped = used >= deps.toolCallCap ? { ...request, tools: [] } : request;
-      const reply = await llmConcurrencyLimiter(() => handler(capped));
-      const called = toCallUsage(reply.usage_metadata, {
-        promptTokens: countTokens(
-          [system, ...request.messages.map((m) => m.text)].join('\n'),
-          agent.model,
-        ),
-        completionTokens: countTokens(
-          reply.text + JSON.stringify(reply.tool_calls ?? []),
-          agent.model,
-        ),
+      const reply = await callModel(modelTargetOf(agent), async () => handler(capped));
+      const called = estimateUsage(reply.usage_metadata, {
+        model: agent.model,
+        input: [[system, ...request.messages.map((m) => m.text)].join('\n')],
+        output: [reply.text + JSON.stringify(reply.tool_calls ?? [])],
       });
       if (called) usage = sumUsage(usage, called);
       return reply;
@@ -184,16 +168,17 @@ export const delegateTool = (agent: DelegateDefinition, deps: DelegateToolDeps) 
       }
       const system = deps.prompts[agent.prompt];
       // The timeout starts once the call leaves the process-wide queue, so waiting there costs it nothing.
-      const reply = await llmConcurrencyLimiter(async () => {
+      const reply = await callModel(modelTargetOf(agent), async () => {
         const timeout = AbortSignal.timeout(deps.timeoutMs);
         const signal = config.signal ? AbortSignal.any([config.signal, timeout]) : timeout;
         return deps.models
           .chat(await llmConfigFor(agent, deps.keys))
           .invoke([new SystemMessage(system), new HumanMessage(task)], { signal });
       });
-      const usage = toCallUsage(reply.usage_metadata, {
-        promptTokens: countTokens(system, agent.model) + countTokens(task, agent.model),
-        completionTokens: countTokens(reply.text, agent.model),
+      const usage = estimateUsage(reply.usage_metadata, {
+        model: agent.model,
+        input: [system, task],
+        output: [reply.text],
       });
       if (!reply.text.trim()) throw new Error(`The ${agent.name} Agent returned nothing.`);
       return [reply.text, usage];

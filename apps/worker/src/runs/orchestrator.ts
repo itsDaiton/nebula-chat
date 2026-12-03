@@ -5,10 +5,10 @@ import { createAgent, createMiddleware } from 'langchain';
 import pLimit from 'p-limit';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import { ASK_USER, askUserTool } from '@worker/runs/askUserTool';
-import { toCallUsage } from '@worker/llm/callUsage';
-import { countTokens } from '@worker/llm/countTokens';
-import type { CallUsage } from '@worker/modelCalls/recordModelCall';
-import { llmConfigFor } from '@worker/runs/agentDefinition';
+import { callModel } from '@worker/llm/callModel';
+import { estimateUsage } from '@worker/llm/callUsage';
+import type { CallUsage } from '@worker/llm/callUsage';
+import { llmConfigFor, modelTargetOf } from '@worker/runs/agentDefinition';
 import { AGENTS, DELEGATES } from '@worker/runs/agentCatalog';
 import type { LoopEnding } from '@worker/runs/findings';
 import { delegateTool } from '@worker/runs/delegateTool';
@@ -97,16 +97,11 @@ export const createOrchestrator = async (deps: OrchestratorDeps) => {
         },
         request.runtime,
         async (reportUsage) => {
-          const reply = await handler(request);
-          const usage = toCallUsage(reply.usage_metadata, {
-            promptTokens: countTokens(
-              [system, ...request.messages.map((m) => m.text)].join('\n'),
-              agent.model,
-            ),
-            completionTokens: countTokens(
-              reply.text + JSON.stringify(reply.tool_calls ?? []),
-              agent.model,
-            ),
+          const reply = await callModel(modelTargetOf(agent), async () => handler(request));
+          const usage = estimateUsage(reply.usage_metadata, {
+            model: agent.model,
+            input: [[system, ...request.messages.map((m) => m.text)].join('\n')],
+            output: [reply.text + JSON.stringify(reply.tool_calls ?? [])],
           });
           if (usage) reportUsage(usage);
           return reply;

@@ -63,7 +63,8 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 - `directReplies/` — the Direct reply runner (load Session and history, model call, stream events, persist
   the assistant Message), the streamed model call (`streamChat.ts`), its Drizzle queries, and the response
   cache (`replyCache.ts`).
-- `llm/` — the model layer: provider clients, structured output, token counting, `packHistory`, the
+- `llm/` — the model layer: provider clients, `callModel` (concurrency slot plus model span for every call),
+  `streamModel`, call usage, history types, structured output, token counting, `packHistory`, the
   concurrency limiter, the prompt loader, and the key resolver (`keyResolver.ts`: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other). A Model's provider, limits, prices and each provider's default Model come from the
   catalog in `@nebula-chat/contracts` (ADR-0030); the worker keeps no registry of its own.
 - `ownKeys/` — the Own key (ADR-0037, GLOSSARY.md): `ownKeyCrypto.ts` decrypts and re-wraps RSA-OAEP ciphertext by key version
@@ -181,6 +182,7 @@ the Drizzle repository, as in the server. The list lives in `vitest.config.mts` 
 Each topic lives in a path-scoped rule under [`.claude/rules/`](../../.claude/rules/). Claude Code loads one
 when it reads a matching file; any other agent opens the file when it works in that area.
 
-| Rule                                            | Covers                                   |
-| ----------------------------------------------- | ---------------------------------------- |
-| [worker-env](../../.claude/rules/worker-env.md) | `.env` loading, `env.ts`, every variable |
+| Rule                                                            | Covers                                                  |
+| --------------------------------------------------------------- | ------------------------------------------------------- |
+| [worker-env](../../.claude/rules/worker-env.md)                 | `.env` loading, `env.ts`, every variable                |
+| [worker-model-calls](../../.claude/rules/worker-model-calls.md) | the one model-call wrapper, usage accounting, streaming |

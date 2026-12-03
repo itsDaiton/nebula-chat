@@ -451,6 +451,26 @@ describe('the Run job', () => {
     }
   });
 
+  it('runs every Orchestrator turn in a concurrency slot, as every other model call does', async () => {
+    const models = happyModels();
+
+    await run(models.models);
+
+    expect(orchestratorTurns(models).map((c) => c.slots)).toSatisfy((slots: number[]) =>
+      slots.every((n) => n > 0),
+    );
+  });
+
+  it('opens a model span for each Orchestrator turn, delegate call and the Output Agent', async () => {
+    const models = happyModels();
+
+    await run(models.models);
+
+    const names = spans.spans().map((span) => span.name);
+    // Two delegate calls, one Orchestrator turn that delegates and one that hands off, and the Output Agent.
+    expect(names.filter((name) => name.startsWith('chat '))).toHaveLength(5);
+  });
+
   it('adds up the tokens its Steps used on the Run', async () => {
     await run(happyModels().models);
 

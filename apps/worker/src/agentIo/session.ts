@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { HistoryMessage } from '@worker/directReplies/streamChat';
+import type { HistoryMessage } from '@worker/llm/history';
 
 export const sessionSchema = z.object({
   summary: z.string().describe('What the conversation so far established for the latest message'),

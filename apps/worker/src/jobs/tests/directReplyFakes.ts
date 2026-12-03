@@ -1,6 +1,7 @@
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
-import type { CallUsage, ModelCall, ModelCallLedger } from '@worker/modelCalls/recordModelCall';
+import type { CallUsage } from '@worker/llm/callUsage';
+import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/recordModelCall';
 import type {
   DirectReplyStore,
   ReplyStreamWriter,
