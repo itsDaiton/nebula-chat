@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@server/redis', async () => {
-  const { replyStreamsModule } = await import('@server/test/memoryReplyStreams.js');
-  return replyStreamsModule;
+vi.mock('@server/modules/stream/stream.repository', async () => {
+  const { streamRepositoryFake } = await import('@server/test/memoryReplyStreams.js');
+  return { streamRepository: streamRepositoryFake };
 });
 
 import { streamService } from '@server/modules/stream/stream.service';

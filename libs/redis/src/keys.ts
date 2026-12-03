@@ -12,7 +12,7 @@ export const buildKey = (...parts: (string | number)[]): string => parts.join(':
 /**
  * Namespace prefix for every key the `authStore` writes, so auth state never collides with cache keys.
  */
-export const AUTH_KEY_PREFIX = 'auth';
+const AUTH_KEY_PREFIX = 'auth';
 
 /**
  * Namespace an auth key under the `auth:` prefix. Composed through `buildKey` so
@@ -34,6 +34,17 @@ export const runCancelKey = (runId: string): string => buildKey('run-cancel', ru
  * so a reader can tell a stream that has expired from one whose job is still queued.
  */
 export const streamEndedKey = (streamId: string): string => buildKey('stream-ended', streamId);
+
+/** The record of which User a reply stream belongs to. */
+export const streamOwnerKey = (streamId: string): string => buildKey('stream-owner', streamId);
+
+/** The record of a Session's latest reply stream. */
+export const sessionStreamKey = (sessionId: string): string =>
+  buildKey('session-stream', sessionId);
+
+/** Session + Model + hash of the user Message; known-imperfect, and kept as it was (ADR-0009). */
+export const replyCacheKey = (sessionId: string, model: string, prompt: string): string =>
+  buildKey('session', sessionId, 'model', model, 'prompt', hashText(prompt));
 
 /** How long a reply stream's records (its owner, its ended flag) outlive it: a day. */
 export const REPLY_STREAM_RECORD_TTL_SECONDS = 24 * 60 * 60;

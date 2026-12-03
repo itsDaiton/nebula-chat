@@ -7,7 +7,7 @@ import type {
   SessionOwner,
 } from '@server/modules/session/session.types';
 import { runService } from '@server/modules/run/run.service';
-import { findActiveStream, findLastStream } from '@server/redis';
+import { streamService } from '@server/modules/stream/stream.service';
 import { orNotFound } from '@server/utils/orNotFound';
 import type { RequestLogger } from '@server/utils/requestLogger';
 
@@ -32,13 +32,13 @@ export const sessionService = {
       sessionId,
     );
     // The in-flight reply lives in Redis until the worker ends it; Postgres has only finished ones.
-    const activeStreamId = await findActiveStream(sessionId);
+    const activeStreamId = await streamService.findActive(sessionId);
     const [waiting] = await runService.findWaiting({ sessionId, userId });
     // A Run waiting on its question has no job and no live stream: the last stream is where the question was asked.
     const waitingRun = waiting
       ? {
           id: waiting.id,
-          streamId: await findLastStream(sessionId),
+          streamId: await streamService.findLast(sessionId),
           stepsCompleted: await runService.countCompletedSteps(waiting.id),
         }
       : null;

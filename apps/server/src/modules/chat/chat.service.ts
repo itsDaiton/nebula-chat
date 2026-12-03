@@ -6,12 +6,12 @@ import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat
 import { messageService } from '@server/modules/message/message.service';
 import { replyProvidersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
 import { runService } from '@server/modules/run/run.service';
+import { streamService } from '@server/modules/stream/stream.service';
 import { sessionService } from '@server/modules/session/session.service';
 import { userService } from '@server/modules/user/user.service';
 import { removeClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { enqueueDirectReply } from '@server/queue/directReply';
 import { enqueueRun } from '@server/queue/run';
-import { saveActiveStream, saveStreamOwner } from '@server/redis';
 import { countTokens } from '@server/utils/countTokens';
 import { orNotFound } from '@server/utils/orNotFound';
 import type { RequestLogger } from '@server/utils/requestLogger';
@@ -88,8 +88,7 @@ export const chatService = {
       ? { keyRefs: undefined }
       : await selectOwnKeys(userId, providers);
     const refs = keyRefs && { keyRefs };
-    await saveStreamOwner(streamId, userId);
-    await saveActiveStream(sessionId, streamId);
+    await streamService.register(streamId, sessionId, userId);
 
     const job = { userId, sessionId, messageId, streamId, ...refs };
     if (runId === undefined) {

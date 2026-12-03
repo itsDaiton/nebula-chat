@@ -28,17 +28,6 @@ const makeConnection = (): FakeConnection => {
       store.set(key, value);
       return 'OK';
     },
-    del: (async (...keys: string[]) => {
-      let removed = 0;
-      for (const key of keys) if (store.delete(key)) removed++;
-      return removed;
-    }) as CacheConnection['del'],
-    keys: (async (pattern: string) => {
-      const all = [...store.keys()];
-      if (pattern === '*') return all;
-      const prefix = pattern.replace(/\*$/, '');
-      return all.filter((k) => k.startsWith(prefix));
-    }) as CacheConnection['keys'],
   };
 };
 
@@ -48,8 +37,6 @@ const brokenConnection = (): CacheConnection => {
   return {
     get: boom as CacheConnection['get'],
     set: boom as unknown as CacheConnection['set'],
-    del: boom as CacheConnection['del'],
-    keys: boom as CacheConnection['keys'],
   };
 };
 
@@ -78,44 +65,21 @@ describe('createCache', () => {
   it('honours a per-call TTL over the default', async () => {
     const connection = makeConnection();
     const spy = vi.spyOn(connection, 'set');
-    const cache = createCache({ connection, logger, defaultTtlSeconds: 600 });
+    const cache = createCache({ connection, logger });
 
     await cache.set('k', 'v', 42);
 
     expect(spy).toHaveBeenCalledWith('k', JSON.stringify('v'), 'EX', 42);
   });
 
-  it('applies the configured default TTL when none is given', async () => {
+  it('applies the default TTL (ten minutes) when none is given', async () => {
     const connection = makeConnection();
     const spy = vi.spyOn(connection, 'set');
-    const cache = createCache({ connection, logger, defaultTtlSeconds: 120 });
+    const cache = createCache({ connection, logger });
 
     await cache.set('k', 'v');
 
-    expect(spy).toHaveBeenCalledWith('k', JSON.stringify('v'), 'EX', 120);
-  });
-
-  it('removes a single key with del', async () => {
-    const cache = createCache({ connection: makeConnection(), logger });
-    await cache.set('gone', 1);
-
-    await cache.del('gone');
-
-    expect(await cache.get('gone')).toBeNull();
-  });
-
-  it('clear removes only keys matching the pattern', async () => {
-    const connection = makeConnection();
-    const cache = createCache({ connection, logger });
-    await cache.set('conv:1', 'a');
-    await cache.set('conv:2', 'b');
-    await cache.set('user:1', 'c');
-
-    await cache.clear('conv:*');
-
-    expect(await cache.get('conv:1')).toBeNull();
-    expect(await cache.get('conv:2')).toBeNull();
-    expect(await cache.get('user:1')).toBe('c');
+    expect(spy).toHaveBeenCalledWith('k', JSON.stringify('v'), 'EX', 600);
   });
 
   it('logs nothing on the happy path', async () => {
@@ -124,8 +88,6 @@ describe('createCache', () => {
     await cache.set('k', 'v');
     await cache.get('k');
     await cache.get('missing');
-    await cache.del('k');
-    await cache.clear();
 
     expect(lines).toEqual([]);
   });
@@ -156,36 +118,6 @@ describe('createCache', () => {
           'event.name': 'cache.write.failed',
           'nebula.component': 'redis',
           'nebula.cache.key': 'conv:1',
-          err: expect.objectContaining({ message: 'redis down' }),
-        }),
-      ]);
-    });
-
-    it('swallows a failing del and warns once', async () => {
-      const cache = createCache({ connection: brokenConnection(), logger });
-
-      await expect(cache.del('conv:1')).resolves.toBeUndefined();
-      expect(lines).toEqual([
-        expect.objectContaining({
-          level: 40,
-          'event.name': 'cache.delete.failed',
-          'nebula.component': 'redis',
-          'nebula.cache.key': 'conv:1',
-          err: expect.objectContaining({ message: 'redis down' }),
-        }),
-      ]);
-    });
-
-    it('swallows a failing clear and warns once with the pattern', async () => {
-      const cache = createCache({ connection: brokenConnection(), logger });
-
-      await expect(cache.clear('conv:*')).resolves.toBeUndefined();
-      expect(lines).toEqual([
-        expect.objectContaining({
-          level: 40,
-          'event.name': 'cache.clear.failed',
-          'nebula.component': 'redis',
-          'nebula.cache.pattern': 'conv:*',
           err: expect.objectContaining({ message: 'redis down' }),
         }),
       ]);

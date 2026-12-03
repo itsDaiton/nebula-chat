@@ -30,13 +30,14 @@ vi.mock('@server/auth', () => ({
 }));
 
 // @server/redis is the boundary to Redis: each Session's in-flight reply stream lives in memory.
-vi.mock('@server/redis', async () => {
-  const { replyStreamsModule } = await import('@server/test/memoryReplyStreams.js');
-  return {
-    redis: { connection: {}, close: vi.fn(async () => undefined) },
-    closeRedis: vi.fn(async () => undefined),
-    ...replyStreamsModule,
-  };
+vi.mock('@server/redis', () => ({
+  redis: { connection: {}, close: vi.fn(async () => undefined) },
+  closeRedis: vi.fn(async () => undefined),
+}));
+
+vi.mock('@server/modules/stream/stream.repository', async () => {
+  const { streamRepositoryFake } = await import('@server/test/memoryReplyStreams.js');
+  return { streamRepository: streamRepositoryFake };
 });
 
 vi.mock('@server/modules/run/run.repository', () => ({

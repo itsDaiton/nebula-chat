@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { replyUsageSchema } from '@nebula-chat/contracts';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
-import { buildKey, hashText } from '@nebula-chat/redis';
 
 // Tokens, not SSE frames: the event shape belongs to contracts and the framing to the server.
 const cachedReplySchema = z.object({
@@ -18,10 +17,6 @@ export type ReplyCache = {
   get: (key: string) => Promise<unknown>;
   set: (key: string, entry: CachedReply) => Promise<void>;
 };
-
-/** Session + Model + hash of the user Message; known-imperfect, and kept as it was (ADR-0009). */
-export const replyCacheKey = (sessionId: string, model: string, prompt: string): string =>
-  buildKey('session', sessionId, 'model', model, 'prompt', hashText(prompt));
 
 /** The entry under `key`; a failing cache, or an entry in a shape this worker did not write, is a miss. */
 export const readCachedReply = async (

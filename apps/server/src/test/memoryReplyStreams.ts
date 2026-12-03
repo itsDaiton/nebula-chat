@@ -1,9 +1,9 @@
 import { serializeReplyStreamEvent } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
-import type { StreamEntry } from '@nebula-chat/redis';
-import type { ReplyStreamReader } from '@server/redis';
+import type { ReplyStreamReader, StreamEntry } from '@nebula-chat/redis';
+import type { streamRepository } from '@server/modules/stream/stream.repository';
 
-// The reply-stream half of `@server/redis` in memory. A read with nothing new spends one of
+// The server's `streamRepository` in memory. A read with nothing new spends one of
 // `timeouts` (an empty block) or else waits for the next append, as `XREAD … BLOCK` does.
 const memoryReplyStreams = () => {
   const owners = new Map<string, string>();
@@ -35,7 +35,7 @@ const memoryReplyStreams = () => {
     return entries.slice(entries.findIndex((entry) => entry.id === afterId) + 1);
   };
 
-  const openReplyStream = (streamId: string): ReplyStreamReader => {
+  const open = (streamId: string): ReplyStreamReader => {
     let closed = false;
     let stopWaiting: ((err: Error) => void) | undefined;
     return {
@@ -100,43 +100,43 @@ const memoryReplyStreams = () => {
     append,
     appendRaw,
     reset,
-    saveStreamOwner: async (streamId: string, userId: string) => {
+    saveOwner: async (streamId: string, userId: string) => {
       owners.set(streamId, userId);
     },
-    findStreamOwner: async (streamId: string) => owners.get(streamId) ?? null,
-    saveActiveStream: async (sessionId: string, streamId: string) => {
+    findOwner: async (streamId: string) => owners.get(streamId) ?? null,
+    saveActive: async (sessionId: string, streamId: string) => {
       activeStreams.set(sessionId, streamId);
     },
-    findActiveStream: async (sessionId: string) => {
+    findActive: async (sessionId: string) => {
       const streamId = activeStreams.get(sessionId);
       return streamId === undefined || ended.has(streamId) ? null : streamId;
     },
-    findLastStream: async (sessionId: string) => activeStreams.get(sessionId) ?? null,
+    findLast: async (sessionId: string) => activeStreams.get(sessionId) ?? null,
     requestRunCancel: async (runId: string) => {
       runCancelRequests.add(runId);
     },
-    isStreamEnded: async (streamId: string) => ended.has(streamId),
-    isStreamExpired: async (streamId: string) => ended.has(streamId) && !streams.has(streamId),
-    requestStreamCancel: async (streamId: string) => {
+    isEnded: async (streamId: string) => ended.has(streamId),
+    isExpired: async (streamId: string) => ended.has(streamId) && !streams.has(streamId),
+    requestCancel: async (streamId: string) => {
       cancelRequests.add(streamId);
     },
-    openReplyStream,
+    open,
   };
 };
 
-/** One instance per test file: the `@server/redis` mock factory and the test share it. */
+/** One instance per test file: the `stream.repository` mock factory and the test share it. */
 export const replyStreams = memoryReplyStreams();
 
-/** The reply-stream exports of `@server/redis`, for a `vi.mock` factory to spread. */
-export const replyStreamsModule = {
-  saveStreamOwner: replyStreams.saveStreamOwner,
-  findStreamOwner: replyStreams.findStreamOwner,
-  saveActiveStream: replyStreams.saveActiveStream,
-  findActiveStream: replyStreams.findActiveStream,
-  isStreamEnded: replyStreams.isStreamEnded,
-  isStreamExpired: replyStreams.isStreamExpired,
-  requestStreamCancel: replyStreams.requestStreamCancel,
-  findLastStream: replyStreams.findLastStream,
+/** The stand-in for `streamRepository`, for a `vi.mock` of `stream.repository` to return. */
+export const streamRepositoryFake: typeof streamRepository = {
+  saveOwner: replyStreams.saveOwner,
+  findOwner: replyStreams.findOwner,
+  saveActive: replyStreams.saveActive,
+  findActive: replyStreams.findActive,
+  isEnded: replyStreams.isEnded,
+  isExpired: replyStreams.isExpired,
+  requestCancel: replyStreams.requestCancel,
+  findLast: replyStreams.findLast,
   requestRunCancel: replyStreams.requestRunCancel,
-  openReplyStream: replyStreams.openReplyStream,
+  open: replyStreams.open,
 };

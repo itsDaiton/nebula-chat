@@ -1,13 +1,13 @@
 import { Command } from '@langchain/langgraph';
 import type { BaseCheckpointSaver } from '@langchain/langgraph';
-import type { ReplyStreamEvent, RunEndStatus, RunJob } from '@nebula-chat/contracts';
+import type { RunEndStatus, RunJob } from '@nebula-chat/contracts';
 import { NotFoundError, causeChain, isAppError } from '@nebula-chat/errors';
 import type { AppError, ErrorEnvelope } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes } from '@nebula-chat/otel';
 import { cancelReply, describeFailure, durationOf, failReply } from '@worker/replies/replyOutcome';
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
-import { endStream, watchForCancel } from '@worker/replies/replyStream';
+import { endStream, watchForCancel, createEventQueue } from '@worker/replies/replyStream';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 import type { KeyResolverFactory } from '@worker/llm/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
@@ -65,10 +65,7 @@ export const executeRun = async (
   };
 
   // Events are appended in the order the graph produced them.
-  let appended: Promise<void> = Promise.resolve();
-  const enqueue = (event: ReplyStreamEvent): void => {
-    appended = appended.then(() => stream.append(job.streamId, event));
-  };
+  const events = createEventQueue(stream, job.streamId);
 
   const runEnd: ReplyEnd = {
     stream,
@@ -178,11 +175,11 @@ export const executeRun = async (
       for await (const chunk of chunks) {
         for (const event of toReplyStreamEvents(chunk as RunStreamChunk)) {
           if (event.type === 'token') answer += event.token;
-          enqueue(event);
+          events.push(event);
         }
       }
     }
-    await appended;
+    await events.flushed();
     stopWatching();
     clearTimeout(timer);
 
@@ -236,7 +233,7 @@ export const executeRun = async (
     clearTimeout(timer);
     // Idempotent: a model error was already cleaned in its Step; this covers failures outside one.
     scrubError(error, keys);
-    await appended.catch(() => undefined);
+    await events.settled();
     if (abort.signal.aborted && abort.signal.reason !== timedOut) {
       await cancelReply(runEnd, {
         finish: keepPartialAnswer,

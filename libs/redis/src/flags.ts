@@ -1,4 +1,5 @@
-import type { FlagConnection } from './types';
+import { afterConnect } from './connector';
+import type { Connect, FlagConnection } from './types';
 
 /** Markers raised with a TTL. Errors propagate: a Redis failure never reads as "lowered". */
 export type RedisFlags = {
@@ -8,20 +9,14 @@ export type RedisFlags = {
   isRaised(key: string): Promise<boolean>;
 };
 
-type FlagsDeps = {
-  connection: FlagConnection;
-  /** Opens `connection` if it has never connected (the manager's shared `connect`). */
-  connect: () => Promise<void>;
-};
+type FlagsDeps = { connection: FlagConnection; connect: Connect };
 
-export const createFlags = ({ connection, connect }: FlagsDeps): RedisFlags => ({
-  raise: async (key, ttlSeconds) => {
-    // The main connection rejects a command sent before its first connect is ready.
-    await connect();
-    await connection.set(key, '1', 'EX', ttlSeconds);
-  },
-  isRaised: async (key) => {
-    await connect();
-    return (await connection.exists(key)) > 0;
-  },
-});
+export const createFlags = ({ connection, connect }: FlagsDeps): RedisFlags => {
+  const run = afterConnect(connect);
+  return {
+    raise: async (key, ttlSeconds) => {
+      await run(() => connection.set(key, '1', 'EX', ttlSeconds));
+    },
+    isRaised: async (key) => (await run(() => connection.exists(key))) > 0,
+  };
+};
