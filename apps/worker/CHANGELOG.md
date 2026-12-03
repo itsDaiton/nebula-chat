@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.9...nebula-chat-worker-v2.2.10) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 end every reply through one failure and cancel path ([#1081](https://github.com/itsDaiton/nebula-chat/issues/1081)) ([7211c99](https://github.com/itsDaiton/nebula-chat/commit/7211c99f70b3b5cffb2d26f7fe0d8d2955ecab1c))
+
 ## [2.2.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.8...nebula-chat-worker-v2.2.9) (2026-12-03)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.25](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.24...nebula-chat-v9.0.25) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 end every reply through one failure and cancel path ([#1081](https://github.com/itsDaiton/nebula-chat/issues/1081)) ([7211c99](https://github.com/itsDaiton/nebula-chat/commit/7211c99f70b3b5cffb2d26f7fe0d8d2955ecab1c))
+
 ## [9.0.24](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.23...nebula-chat-v9.0.24) (2026-12-03)
 
 
