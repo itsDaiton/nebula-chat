@@ -2,7 +2,7 @@ import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { messageController } from '@server/modules/message/message.controller';
 import {
-  getMessagesSchema,
+  messageIdParamsSchema,
   listMessagesQuerySchema,
   messageResponseSchema,
   messagesArraySchema,
@@ -16,7 +16,7 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       summary: 'Get message by ID',
       tags: ['Messages'],
       operationId: 'getMessage',
-      params: getMessagesSchema,
+      params: messageIdParamsSchema,
       response: {
         200: jsonResponse('Message retrieved successfully', messageResponseSchema),
         400: jsonResponse('Invalid message ID format', errorEnvelopeSchema),

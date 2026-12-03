@@ -8,7 +8,9 @@ import { orNotFound } from '@server/utils/orNotFound';
 export const messageService = {
   createTx: (tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) =>
     messageRepository.createTx(tx, data),
-  findAll: (userId: string, sessionId?: string) => messageRepository.findAll(userId, sessionId),
+  /** A Session's Messages, oldest first, for a caller that has already checked the Session. */
+  findSessionMessages: (userId: string, sessionId: string) =>
+    messageRepository.findAll(userId, 'asc', sessionId),
   countUserMessagesByOwner: (userId: string) => messageRepository.countUserMessagesByOwner(userId),
   async getMessage(messageId: string, userId: string) {
     return orNotFound(
@@ -22,6 +24,9 @@ export const messageService = {
     if (sessionId !== undefined && !(await sessionService.findOwned(sessionId, userId))) {
       throw new NotFoundError('Session', sessionId);
     }
-    return messageRepository.findAll(userId, sessionId);
+    // One Session reads oldest first; the whole history, newest first.
+    return sessionId === undefined
+      ? messageRepository.findAll(userId, 'desc')
+      : messageRepository.findAll(userId, 'asc', sessionId);
   },
 };

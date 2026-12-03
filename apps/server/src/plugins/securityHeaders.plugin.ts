@@ -1,6 +1,7 @@
 import helmet from '@fastify/helmet';
 import fp from 'fastify-plugin';
 import { env } from '@server/env';
+import { requestPath } from '@server/utils/requestPath';
 
 // The better-auth Scalar page (docs only) runs an inline script and loads Scalar from jsDelivr.
 const AUTH_REFERENCE_PATH = '/api/auth/reference';
@@ -24,7 +25,7 @@ export default fp(
 
     if (env.API_DOCS_ENABLED) {
       app.addHook('onRequest', async (req, reply) => {
-        if (req.url.split('?')[0]?.startsWith(AUTH_REFERENCE_PATH)) {
+        if (requestPath(req).startsWith(AUTH_REFERENCE_PATH)) {
           reply.header('content-security-policy', AUTH_REFERENCE_CSP);
         }
       });

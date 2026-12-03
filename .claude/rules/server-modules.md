@@ -42,6 +42,8 @@ This rule says where a file goes once a module grows.
 - **A reply's providers come from `replyProvidersOf`** (`ownKey.selection.ts`), for the allowance hook and the send alike.
 - **A service that only forwards stays,** because the controller calls the service, never the repository. It
   forwards the whole validated query and repeats no default the schema or the repository already holds.
+- **Names:** a params schema is `<entity>IdParamsSchema` (`messageIdParamsSchema`), and a list's sort order is a parameter,
+  never inferred from whether a filter was passed.
 - **A missing row is `orNotFound(row, 'Entity', id)`** (`utils/orNotFound.ts`), not an `if (!row) throw` per method.
 - **A logger a service or producer takes is `RequestLogger`** (`utils/requestLogger.ts`); no module aliases its own.
 - **A User's ban, status and Admin eligibility come from `admin/users`** (`isBannedNow` and `statusFilters` in

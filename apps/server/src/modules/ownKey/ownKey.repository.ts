@@ -1,15 +1,8 @@
 import { and, eq } from 'drizzle-orm';
-import type { OwnKeyProvider, OwnKeyStatus } from '@nebula-chat/contracts';
+import type { OwnKeyProvider } from '@nebula-chat/contracts';
 import { ownKeys } from '@nebula-chat/db';
 import { db } from '@server/db';
-
-export type OwnKeyRow = {
-  id: string;
-  provider: OwnKeyProvider;
-  lastFour: string;
-  status: OwnKeyStatus;
-  updatedAt: Date;
-};
+import type { OwnKeyRow, StoredOwnKey } from '@server/modules/ownKey/ownKey.types';
 
 // Never selects the ciphertext: the server has no use for it after the write.
 const columns = {
@@ -19,8 +12,6 @@ const columns = {
   status: ownKeys.status,
   updatedAt: ownKeys.updatedAt,
 };
-
-export type StoredOwnKey = { ciphertext: string; keyVersion: number; lastFour: string };
 
 export const ownKeyRepository = {
   list(userId: string): Promise<OwnKeyRow[]> {

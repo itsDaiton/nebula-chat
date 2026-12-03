@@ -191,7 +191,7 @@ describe('GET /api/admin/sessions/:id', () => {
       archived: false,
       messages: [{ id: MESSAGE_ID, content: 'Hello', role: 'user' }],
     });
-    expect(messages.findAll).toHaveBeenCalledWith(USER_ID, SESSION_ID);
+    expect(messages.findAll).toHaveBeenCalledWith(USER_ID, 'asc', SESSION_ID);
     expect(audit.insert).toHaveBeenCalledTimes(1);
     expect(audit.insert).toHaveBeenCalledWith({
       actorType: 'admin',

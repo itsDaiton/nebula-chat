@@ -15,7 +15,7 @@ export const adminSessionsService = {
       'Session',
       sessionId,
     );
-    const messages = await messageService.findAll(session.userId, sessionId);
+    const messages = await messageService.findSessionMessages(session.userId, sessionId);
     await auditService.append({
       actorType: 'admin',
       actorUserId: adminId,
