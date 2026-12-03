@@ -53,10 +53,7 @@ const append = async (
   }
 };
 
-/**
- * Runs `call`; a failure is recorded (`cancelled` when `signal` aborted, else `failed`) and rethrown.
- * A success is recorded only when the caller calls `record`, so a Message can be saved first and linked.
- */
+// A failure is recorded here and rethrown; a success only when the caller calls `record`, after saving the Message it links.
 export const runModelCall = async <T>(
   ledger: ModelCallLedger,
   logger: Logger,

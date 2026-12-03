@@ -3,6 +3,7 @@ import { runs } from '@nebula-chat/db';
 import { db } from '@worker/db';
 import type { WaitingRunStore } from '@worker/runs/waitingRunStore';
 
+/** The Postgres `WaitingRunStore`. */
 export const waitingRunRepository: WaitingRunStore = {
   async settleWaiting(runId, next) {
     const [row] = await db
