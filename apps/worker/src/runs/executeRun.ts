@@ -16,7 +16,7 @@ import type { RunStore } from '@worker/runs/runStore';
 import type { LoopEnding } from '@worker/runs/findings';
 import { createRunGraph } from '@worker/runs/runGraph';
 import { loadConversation } from '@worker/messages/loadConversation';
-import type { RunGraphDeps } from '@worker/runs/runGraph';
+import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
 import { toReplyStreamEvents } from '@worker/runs/streamEvents';
 import type { RunStreamChunk } from '@worker/runs/streamEvents';
 
