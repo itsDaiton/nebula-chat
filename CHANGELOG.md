@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.29...nebula-chat-v9.1.0) (2026-12-04)
+
+
+### Features
+
+* **client:** NEB-890 group smaller Agents as Other on Runs tab ([#1097](https://github.com/itsDaiton/nebula-chat/issues/1097)) ([7493a7a](https://github.com/itsDaiton/nebula-chat/commit/7493a7a9189d37874b966b976cf9eb97f2f3f7bd))
+
 ## [9.0.29](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.28...nebula-chat-v9.0.29) (2026-12-04)
 
 
