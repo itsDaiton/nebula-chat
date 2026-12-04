@@ -1,5 +1,29 @@
 import { afterConnect } from './connector';
-import type { Connect, StreamReadConnection, StreamWriteConnection } from './types';
+import type { Connect } from './types';
+
+/** The subset of the ioredis client the streams primitive appends and expires with. */
+export type StreamWriteConnection = {
+  xadd(key: string, id: '*', field: string, value: string): Promise<string | null>;
+  expire(key: string, seconds: number): Promise<number>;
+  exists(key: string): Promise<number>;
+};
+
+/** A raw `XREAD` reply: per stream, its key and `[id, [field, value, …]]` entries; nil on timeout. */
+export type XReadReply = [key: string, entries: [id: string, fields: string[]][]][] | null;
+
+/** The subset of a dedicated ioredis connection a stream reader calls. */
+export type StreamReadConnection = {
+  xread(
+    countToken: 'COUNT',
+    count: number,
+    blockToken: 'BLOCK',
+    blockMs: number,
+    streamsToken: 'STREAMS',
+    key: string,
+    id: string,
+  ): Promise<XReadReply>;
+  disconnect(): void;
+};
 
 /** One stream entry: its Redis-assigned id (`<ms>-<seq>`) and the payload appended with it. */
 export type StreamEntry = { id: string; payload: string };

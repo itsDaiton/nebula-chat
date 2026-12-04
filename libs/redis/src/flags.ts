@@ -1,5 +1,11 @@
 import { afterConnect } from './connector';
-import type { Connect, FlagConnection } from './types';
+import type { Connect } from './types';
+
+/** The subset of the ioredis client the flags primitive raises and checks flags with. */
+export type FlagConnection = {
+  set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
+  exists(key: string): Promise<number>;
+};
 
 /** Markers raised with a TTL. Errors propagate: a Redis failure never reads as "lowered". */
 export type RedisFlags = {

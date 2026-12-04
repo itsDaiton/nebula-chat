@@ -6,16 +6,18 @@ import {
   SimpleSpanProcessor,
 } from '@opentelemetry/sdk-trace';
 import type { ReadableSpan } from '@opentelemetry/sdk-trace';
+import pino from 'pino';
 import type { DestinationStream } from 'pino';
 import type { LogEventName } from './events';
 import { createLogger } from './logger';
-import type { Logger } from './logger';
+import type { CreateLoggerOptions, Logger } from './logger';
+import type { LogLevel } from './logLevels';
 
 /** One parsed JSON log line, as a reader of the logs would see it. */
 export type LogLine = Record<string, unknown> & { level: number; msg: string };
 
 /** Pino's numeric levels, so assertions read as words. */
-export const LEVEL = { trace: 10, debug: 20, info: 30, warn: 40, error: 50, fatal: 60 } as const;
+export const LEVEL = pino.levels.values as Record<LogLevel, number>;
 
 /**
  * An in-memory Pino destination whose lines are parsed back to objects, so tests assert on emitted JSON, not on which method was called.
@@ -33,11 +35,19 @@ export const captureDestination = (): { lines: LogLine[]; destination: Destinati
 };
 
 /**
- * A real logger writing parsed lines to memory, at `trace` so nothing is filtered before the assertion sees it.
+ * A real logger writing parsed lines to memory, at `trace` unless a level or options say otherwise, so nothing is filtered before the assertion sees it.
  */
-export const captureLogger = (level = 'trace'): { logger: Logger; lines: LogLine[] } => {
+export const captureLogger = (
+  levelOrOptions: string | Partial<CreateLoggerOptions> = 'trace',
+): { logger: Logger; lines: LogLine[] } => {
+  const options = typeof levelOrOptions === 'string' ? { level: levelOrOptions } : levelOrOptions;
   const { lines, destination } = captureDestination();
-  const logger = createLogger({ serviceName: 'nebula-chat-test', level, destination });
+  const logger = createLogger({
+    serviceName: 'nebula-chat-test',
+    level: 'trace',
+    destination,
+    ...options,
+  });
   return { logger, lines };
 };
 

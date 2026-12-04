@@ -1,5 +1,17 @@
+import type { Redis } from 'ioredis';
 import { afterConnect } from './connector';
-import type { Connect, PublishConnection, SubscribeConnection } from './types';
+import type { Connect } from './types';
+
+/** The subset of the ioredis client the pub/sub primitive publishes with. */
+export type PublishConnection = Pick<Redis, 'publish'>;
+
+/**
+ * The subset of an ioredis client in subscriber mode that the pub/sub primitive
+ * calls: it subscribes to and unsubscribes from channels, and listens for their messages.
+ */
+export type SubscribeConnection = Pick<Redis, 'subscribe' | 'unsubscribe'> & {
+  on(event: 'message', listener: (channel: string, message: string) => void): unknown;
+};
 
 /**
  * Redis pub/sub: fire-and-forget broadcast to whoever is subscribed now, so use it for resendable control signals, not data.

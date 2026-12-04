@@ -1,4 +1,4 @@
-import { componentLogger } from '@nebula-chat/otel';
+import { bindAttributes, componentLogger, logWithArgs } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 
 /**
@@ -11,15 +11,11 @@ export type BetterAuthLogLevel = 'debug' | 'info' | 'warn' | 'error';
  * with better-auth's text as `msg` and any extra arguments under `args`.
  */
 export const toBetterAuthLogHandler = (logger: Logger) => {
-  const log = componentLogger(logger, 'auth').child({ 'event.name': 'auth.library.log' });
+  const log = bindAttributes(componentLogger(logger, 'auth'), {
+    'event.name': 'auth.library.log',
+  });
 
   return (level: BetterAuthLogLevel, message: string, ...args: unknown[]): void => {
-    // Pino v10 derives a call's variadic args from its literal format string,
-    // so a non-literal message accepts none: the extras go in a bound object.
-    if (args.length === 0) {
-      log[level](message);
-      return;
-    }
-    log[level]({ args }, message);
+    logWithArgs(log, level, message, args);
   };
 };

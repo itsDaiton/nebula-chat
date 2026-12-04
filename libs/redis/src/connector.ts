@@ -1,4 +1,11 @@
-import type { Connect, LazyConnection } from './types';
+import type { Redis } from 'ioredis';
+import type { Connect } from './types';
+
+/**
+ * The subset of a lazily-connecting ioredis client `createConnector` drives:
+ * `status` is `'wait'` until the first `connect()`.
+ */
+export type LazyConnection = Pick<Redis, 'connect'> & { readonly status: string };
 
 /**
  * Returns a `connect` that opens the connection if it never connected and resolves once ready; with no offline queue, primitives that must not fail open await it.
