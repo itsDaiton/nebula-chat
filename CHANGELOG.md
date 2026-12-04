@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.0...nebula-chat-v9.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 share logWithArgs, parse log level messages with zod, one capture helper ([#1096](https://github.com/itsDaiton/nebula-chat/issues/1096)) ([c7dca9d](https://github.com/itsDaiton/nebula-chat/commit/c7dca9d7943cbe5cea9fae94a482d59ef4f889ff))
+
 ## [9.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.29...nebula-chat-v9.1.0) (2026-12-04)
 
 
