@@ -8,9 +8,9 @@ export {
   collectLogLevelReports,
   listenForLogLevelChanges,
   LOG_LEVEL_SERVICES,
-  MAX_LOG_LEVEL_TTL_SECONDS,
   publishLogLevelChange,
 } from './logLevelBroadcast';
+export { MAX_LOG_LEVEL_TTL_SECONDS } from './logLevelMessages';
 export type { LogLevelPubSub, LogLevelReport, LogLevelReports } from './logLevelBroadcast';
 
 // Line conventions: the attribute + event catalogue and the typed writers
@@ -30,6 +30,7 @@ export type { EventLogger } from './logEvent';
 export { LOG_LEVELS } from './logLevels';
 export type { LogLevel } from './logLevels';
 export { bindAttributes } from './bindAttributes';
+export { logWithArgs } from './logWithArgs';
 export { componentLogger } from './componentLogger';
 export { REDACT_CENSOR } from './redaction';
 export { scrubSecrets } from './scrubSecrets';

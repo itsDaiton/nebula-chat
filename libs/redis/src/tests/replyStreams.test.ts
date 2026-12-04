@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createFlags } from '../flags';
 import { createReplyStreams } from '../replyStreams';
 import { createStreams } from '../streams';
-import type { StreamReadConnection } from '../types';
+import type { StreamReadConnection } from '../streams';
 
 /** One in-memory Redis: strings with TTLs, and a stream per key. */
 const setup = () => {

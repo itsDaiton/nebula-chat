@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { createLogger } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import { createCache } from '../cache';
-import type { CacheConnection } from '../types';
+import type { CacheConnection } from '../cache';
 
 type LogLine = Record<string, unknown> & { level: number; msg: string };
 

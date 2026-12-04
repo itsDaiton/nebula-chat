@@ -1,6 +1,14 @@
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
-import type { ConnectionEvents } from './types';
+
+/**
+ * The events of an ioredis client that `logConnectionErrors` listens to: `error`
+ * on every failed (re)connect, `ready` once the connection can take commands.
+ */
+export type ConnectionEvents = {
+  on(event: 'error', listener: (error: Error) => void): unknown;
+  on(event: 'ready', listener: () => void): unknown;
+};
 
 /**
  * Logs a connection's errors through `logger` (ioredis otherwise uses `console.error`); only an outage's first error is `error`, the rest `debug`,

@@ -8,14 +8,10 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
       include: ['src/**/*.ts'],
-      // ADR-0008: SDK wiring, not behaviour. `tracing.ts` constructs and starts the
-      // OpenTelemetry NodeSDK and `index.ts` re-exports. What tracing.ts promises
-      // a log reader (trace ids with no endpoint, no exporter built, a warn on a
-      // failed start) is asserted in tracing.test.ts; its export branch needs a
-      // live OTLP collector, which unit tests exclude.
+      // ADR-0008: `index.ts` only re-exports. `tracing.ts` is measured: the stubbed SDK tests drive it.
       // Mirrored into `matrix.coverage` in .github/workflows/build.yml so the
       // Sonar gate measures the same denominator. Change one, change the other.
-      exclude: ['src/**/tests/**', 'src/index.ts', 'src/tracing.ts'],
+      exclude: ['src/**/tests/**', 'src/index.ts'],
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

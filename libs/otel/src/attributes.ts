@@ -1,4 +1,5 @@
 import type { OwnKeyStatus, RunEndStatus } from '@nebula-chat/contracts';
+import type { LogEventName } from './events';
 import type { LogLevel } from './logLevels';
 
 /**
@@ -18,6 +19,7 @@ export type LogComponent = (typeof LOG_COMPONENTS)[number];
 export type LogLevelTarget = 'root' | LogComponent;
 
 export type LogAttributeValues = {
+  'event.name': LogEventName;
   // Service (also stamped as base fields by createLogger)
   'service.name': string;
   'service.version': string;

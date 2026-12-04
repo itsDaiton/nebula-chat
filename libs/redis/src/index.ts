@@ -26,10 +26,7 @@ export {
 } from './keys';
 
 // Config
-export type {
-  RedisConfig,
-  CacheConnection,
-  AuthStoreConnection,
-  PublishConnection,
-  SubscribeConnection,
-} from './types';
+export type { RedisConfig } from './types';
+export type { CacheConnection } from './cache';
+export type { AuthStoreConnection } from './authStore';
+export type { PublishConnection, SubscribeConnection } from './pubsub';

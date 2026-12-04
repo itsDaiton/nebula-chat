@@ -1,15 +1,14 @@
 import { randomUUID } from 'node:crypto';
-import { LOG_COMPONENTS } from './attributes';
-import type { LogComponent } from './attributes';
 import { changeLogLevel, readLogLevels } from './changeLogLevel';
 import type { LogLevelChange, LogLevelState } from './levelControl';
 import { logEvent } from './logEvent';
 import type { Logger } from './logger';
-import { LOG_LEVELS } from './logLevels';
-import type { LogLevel } from './logLevels';
-
-/** The longest a runtime level change may hold: a forgotten `trace` costs log volume. */
-export const MAX_LOG_LEVEL_TTL_SECONDS = 4 * 60 * 60;
+import {
+  logLevelChangeMessageSchema,
+  logLevelReportMessageSchema,
+  logLevelReportRequestSchema,
+  parseMessage,
+} from './logLevelMessages';
 
 /** Services that listen for level changes: short name to the `service.name` their channels use. */
 export const LOG_LEVEL_SERVICES = {
@@ -17,7 +16,7 @@ export const LOG_LEVEL_SERVICES = {
   worker: 'nebula-chat-worker',
 } as const;
 
-/** The transport a level change travels over. `@nebula-chat/redis`'s `pubsub` fits it. */
+/** The transport a level change travels over: a structural copy of `@nebula-chat/redis`'s `RedisPubSub`, since this lib cannot depend on it. */
 export type LogLevelPubSub = {
   /** Resolves to how many subscribers received the message. */
   publish: (channel: string, message: string) => Promise<number>;
@@ -45,43 +44,6 @@ const replyPrefixFor = (serviceName: string): string => `log-level-reply:${servi
 /** How long a report request waits for instances that received it but have not answered. */
 const DEFAULT_REPORT_TIMEOUT_MS = 2000;
 
-const isLogLevel = (value: unknown): value is LogLevel =>
-  (LOG_LEVELS as readonly unknown[]).includes(value);
-
-const isLogComponent = (value: unknown): value is LogComponent =>
-  (LOG_COMPONENTS as readonly unknown[]).includes(value);
-
-const isTtl = (value: unknown): value is number =>
-  Number.isInteger(value) &&
-  (value as number) >= 1 &&
-  (value as number) <= MAX_LOG_LEVEL_TTL_SECONDS;
-
-const parseJsonObject = (message: string): Record<string, unknown> | undefined => {
-  try {
-    const value: unknown = JSON.parse(message);
-    return typeof value === 'object' && value !== null
-      ? (value as Record<string, unknown>)
-      : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
-const parseChange = (message: string): LogLevelChange | undefined => {
-  const value = parseJsonObject(message);
-  if (!value) {
-    return undefined;
-  }
-  const { component, level, ttlSeconds, operator } = value;
-  const valid =
-    (component === undefined || isLogComponent(component)) &&
-    isLogLevel(level) &&
-    isTtl(ttlSeconds) &&
-    typeof operator === 'string' &&
-    operator.trim() !== '';
-  return valid ? { component, level, ttlSeconds, operator } : undefined;
-};
-
 type PublishOptions = {
   pubsub: LogLevelPubSub;
   /** The `service.name` whose instances should change. */
@@ -99,30 +61,6 @@ export const publishLogLevelChange = ({
   change,
 }: PublishOptions): Promise<number> =>
   pubsub.publish(channelFor(serviceName), JSON.stringify(change));
-
-const isLevelState = (value: unknown): value is LogLevelState => {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const { target, level, expiresAt, operator } = value as Record<string, unknown>;
-  return (
-    (target === 'root' || isLogComponent(target)) &&
-    (level === 'silent' || isLogLevel(level)) &&
-    (expiresAt === null || typeof expiresAt === 'string') &&
-    (operator === null || typeof operator === 'string')
-  );
-};
-
-const parseReport = (message: string): LogLevelReport | undefined => {
-  const value = parseJsonObject(message);
-  const valid =
-    typeof value?.instance === 'string' &&
-    Array.isArray(value.levels) &&
-    value.levels.every(isLevelState);
-  return valid
-    ? { instance: value.instance as string, levels: value.levels as LogLevelState[] }
-    : undefined;
-};
 
 type ListenOptions = {
   /** The root logger of this process, as `createLogger` built it. */
@@ -149,7 +87,7 @@ export const listenForLogLevelChanges = async ({
   };
 
   const onChange = (message: string): void => {
-    const change = parseChange(message);
+    const change: LogLevelChange | undefined = parseMessage(logLevelChangeMessageSchema, message);
     if (change) {
       changeLogLevel(logger, change);
       return;
@@ -158,9 +96,9 @@ export const listenForLogLevelChanges = async ({
   };
 
   const onReportRequest = (message: string): void => {
-    const replyTo = parseJsonObject(message)?.replyTo;
+    const replyTo = parseMessage(logLevelReportRequestSchema, message)?.replyTo;
     // Replies only on this service's reply channels, so a request cannot aim them elsewhere.
-    if (typeof replyTo !== 'string' || !replyTo.startsWith(replyPrefixFor(serviceName))) {
+    if (!replyTo?.startsWith(replyPrefixFor(serviceName))) {
       reject('log level report request');
       return;
     }
@@ -215,7 +153,7 @@ export const collectLogLevelReports = async ({
   });
 
   const onReply = (message: string): void => {
-    const report = parseReport(message);
+    const report: LogLevelReport | undefined = parseMessage(logLevelReportMessageSchema, message);
     if (report) {
       reports.push(report);
       if (reports.length >= expected) settle();

@@ -1,7 +1,15 @@
+import type { Redis } from 'ioredis';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
-import type { CacheConnection } from './types';
+
 import { recordCacheHit, recordCacheMiss } from './metrics';
+
+/**
+ * The subset of ioredis the cache calls, so tests can use a plain fake and a real `Redis` satisfies it structurally.
+ */
+export type CacheConnection = Pick<Redis, 'get'> & {
+  set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
+};
 
 /**
  * A single-tier JSON Redis cache, fail-open (ADR-0009): an error degrades a read to a miss and a write to a no-op, logged as a `warn` (`cache.*.failed`).

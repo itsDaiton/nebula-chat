@@ -1,6 +1,15 @@
+import type { Redis } from 'ioredis';
 import { afterConnect } from './connector';
 import { authKey } from './keys';
-import type { AuthStoreConnection, Connect } from './types';
+import type { Connect } from './types';
+
+/**
+ * The subset of ioredis the `authStore` calls (`getdel`, `incr` + `expire` for TTL-on-create counters, `set` with and without `EX`).
+ */
+export type AuthStoreConnection = Pick<Redis, 'get' | 'del' | 'getdel' | 'incr' | 'expire'> & {
+  set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
+  set(key: string, value: string): Promise<unknown>;
+};
 
 /**
  * A Redis-backed `SecondaryStorage` for better-auth (get/set/delete/getAndDelete/increment), namespaced under `auth:`.

@@ -1,3 +1,4 @@
+import type { Redis } from 'ioredis';
 import { afterConnect } from './connector';
 import type { RedisFlags } from './flags';
 import {
@@ -10,7 +11,12 @@ import {
   streamOwnerKey,
 } from './keys';
 import type { RedisStreams, StreamEntry } from './streams';
-import type { Connect, RecordConnection } from './types';
+import type { Connect } from './types';
+
+/** The subset of the ioredis client the reply-stream records (owner, active stream) are read and written with. */
+type RecordConnection = Pick<Redis, 'get'> & {
+  set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
+};
 
 /** Tails one reply stream over a dedicated connection; `close` drops it and rejects a read in flight. */
 export type ReplyStreamReader = {

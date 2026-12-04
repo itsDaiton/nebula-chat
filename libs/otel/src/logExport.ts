@@ -23,13 +23,13 @@ export const isLogExportEnabled = (
 /** Above the OTLP exporter's own 10 s timeout, below the batch processor's 30 s. */
 export const LOG_EXPORT_TIMEOUT_MS = 15_000;
 
-const SEVERITY: Readonly<Record<number, SeverityNumber>> = {
-  10: SeverityNumber.TRACE,
-  20: SeverityNumber.DEBUG,
-  30: SeverityNumber.INFO,
-  40: SeverityNumber.WARN,
-  50: SeverityNumber.ERROR,
-  60: SeverityNumber.FATAL,
+const SEVERITY: Readonly<Record<string, SeverityNumber>> = {
+  trace: SeverityNumber.TRACE,
+  debug: SeverityNumber.DEBUG,
+  info: SeverityNumber.INFO,
+  warn: SeverityNumber.WARN,
+  error: SeverityNumber.ERROR,
+  fatal: SeverityNumber.FATAL,
 };
 
 // The record's own fields, and what the resource carries (`pid` as `process.pid`).
@@ -60,10 +60,11 @@ export const logExportStream = (): DestinationStream => {
         const attributes = Object.fromEntries(
           Object.entries(line).filter(([key]) => !NOT_ATTRIBUTES.has(key)),
         );
+        const severityText = pino.levels.labels[line.level] ?? 'info';
         otelLogger.emit({
           timestamp: line.time,
-          severityNumber: SEVERITY[line.level],
-          severityText: pino.levels.labels[line.level],
+          severityNumber: SEVERITY[severityText],
+          severityText,
           body: line.msg,
           attributes,
         });

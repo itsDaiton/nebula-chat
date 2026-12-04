@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createConnector } from '../connector';
 import { createFlags } from '../flags';
-import type { FlagConnection } from '../types';
+import type { FlagConnection } from '../flags';
 
 /** A stand-in Redis: `SET … EX` stores a key with its TTL, `EXISTS` counts the keys present. */
 const fakeRedis = () => {
