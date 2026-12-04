@@ -11,6 +11,9 @@ import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 /** How long a report read waits for an instance, in seconds, as the route descriptions say it. */
 export const REPORT_TIMEOUT_SECONDS = LOG_LEVEL_REPORT_TIMEOUT_MS / 1000;
 
+/** The part of a log-level report's description the Admin and Operator routes share. */
+export const REPORT_SCOPE_DESCRIPTION = `from every running instance of the service (the server unless \`service\` says the worker). An instance that does not answer within ${REPORT_TIMEOUT_SECONDS} seconds is left out, so \`receivers\` exceeds the number of reports.`;
+
 /** Long enough to catch a problem in the act, short enough that a forgotten `trace` is cheap. */
 const DEFAULT_TTL_SECONDS = 15 * 60;
 
