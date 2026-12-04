@@ -7,14 +7,14 @@ import {
   logLevelChangeResponseSchema,
   logLevelReportsResponseSchema,
   logLevelServiceQuerySchema,
-  REPORT_SCOPE_DESCRIPTION,
 } from '@server/modules/logLevel/logLevel.validation';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const adminLogLevelsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {
     schema: {
-      description: `Report the root log level and every component's, with the expiry and setter of any temporary change, ${REPORT_SCOPE_DESCRIPTION}`,
+      description:
+        "Report the root log level and every component's, with the expiry and setter of any temporary change, from every running instance of the service (the server unless `service` says the worker). An instance that does not answer within 2 seconds is left out, so `receivers` exceeds the number of reports.",
       summary: 'Get log levels',
       tags: ['Admin'],
       operationId: 'getAdminLogLevels',
