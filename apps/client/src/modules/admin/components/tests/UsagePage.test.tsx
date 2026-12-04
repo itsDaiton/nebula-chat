@@ -608,6 +608,23 @@ describe('Runs tab', () => {
     expect(screen.getByText('$0.0042')).toBeInTheDocument();
   });
 
+  it('groups the smaller Agents as an unpinnable Other with its own tooltip', async () => {
+    const agents = Array.from({ length: 10 }, (_, i) => ({
+      key: `agent-${i}`,
+      spendTotal: 10 - i,
+      tokensTotal: 0,
+      spend: [10 - i, 10 - i, 10 - i],
+      tokens: [0, 0, 0],
+    }));
+    serveUsage(aSeries(), aRunSeries({ agents }));
+    await renderRoute('/admin/usage?metric=runs');
+
+    const other = await screen.findByRole('button', { name: /Other \(2\)/ });
+    expect(screen.queryByRole('button', { name: text.pin('agent-9') })).not.toBeInTheDocument();
+    other.focus();
+    expect(await screen.findByText(text.otherAgentsTooltip)).toBeInTheDocument();
+  });
+
   it('describes the costliest Agent until one is pinned', async () => {
     serveUsage();
 

@@ -468,6 +468,7 @@ export const resources = {
       runTooltip:
         'A Run counts once in Prompts and has no single Model. Open the Runs tab to see them.',
       otherTooltip: 'Groups the smaller Models.',
+      otherAgentsTooltip: 'Groups the smaller Agents.',
       viewAsTable: 'View as table',
       viewAsChart: 'View as chart',
       tableCaption: (metric: string) => `${metric} per day by Model`,

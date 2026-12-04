@@ -171,4 +171,23 @@ describe('Runs tab data', () => {
     expect(rankAgentRows(runSeries(), 1).map((row) => row.key)).toEqual(['orchestrator', 'writer']);
     expect(rankAgentRows(runSeries({ agents: [] }), 0)).toEqual([]);
   });
+
+  it('groups Agents beyond the top 8 as Other, with their share and members', () => {
+    const agents = Array.from({ length: 10 }, (_, i) => ({
+      key: `agent-${i}`,
+      spendTotal: 10 - i,
+      tokensTotal: 0,
+      spend: [10 - i, 10 - i],
+      tokens: [0, 0],
+    }));
+
+    const rows = rankAgentRows(runSeries({ agents }), 0);
+
+    expect(rows).toHaveLength(9);
+    const other = rows.find((row) => row.kind === 'other');
+    expect(other).toMatchObject({ key: 'other', label: 'Other (2)', value: 3, share: 3 / 55 });
+    expect(other?.tooltip).toBeTruthy();
+    expect(other?.members.map((member) => member.key)).toEqual(['agent-8', 'agent-9']);
+    expect(rows.filter((row) => row.kind === 'model')).toHaveLength(8);
+  });
 });
