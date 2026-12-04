@@ -98,7 +98,7 @@ export const listenForLogLevelChanges = async ({
   const onReportRequest = (message: string): void => {
     const replyTo = parseMessage(logLevelReportRequestSchema, message)?.replyTo;
     // Replies only on this service's reply channels, so a request cannot aim them elsewhere.
-    if (replyTo === undefined || !replyTo.startsWith(replyPrefixFor(serviceName))) {
+    if (!replyTo?.startsWith(replyPrefixFor(serviceName))) {
       reject('log level report request');
       return;
     }
