@@ -135,6 +135,7 @@ export const rankAgentRows = (series: UsageRunSeries, index: number): UsageRankR
     members: [] as UsageRankRow[],
   });
   const dayValue = (agent: UsageRunSeries['agents'][number]) => agent.spend[index] ?? 0;
+  // The server lists Agents by range spend, so the top 8 are the same on every day.
   const kept = series.agents.slice(0, TOP_AGENTS);
   const rest = series.agents.slice(TOP_AGENTS);
   const rows: UsageRankRow[] = kept.map((agent) =>

@@ -625,6 +625,29 @@ describe('Runs tab', () => {
     expect(await screen.findByText(text.otherAgentsTooltip)).toBeInTheDocument();
   });
 
+  it('shows zero calls, not an error, for an Agent with no calls on the day', async () => {
+    serveUsage();
+    server.use(
+      getGetRunUsageAgentDetailMockHandler(
+        anAgentDetail({
+          calls: 0,
+          cacheReplays: 0,
+          inputPerCall: null,
+          outputPerCall: null,
+          costPerCall: null,
+          completionRate: null,
+          avgDurationMs: null,
+          trend: [0, 0, 0],
+        }),
+      ),
+    );
+    await renderRoute('/admin/usage?metric=runs');
+
+    expect(await screen.findByText(text.runs.detail.calls)).toBeInTheDocument();
+    expect(screen.queryByText(text.runs.detail.loadFailed)).not.toBeInTheDocument();
+    expect(screen.getAllByText('0').length).toBeGreaterThanOrEqual(2);
+  });
+
   it('describes the costliest Agent until one is pinned', async () => {
     serveUsage();
 
