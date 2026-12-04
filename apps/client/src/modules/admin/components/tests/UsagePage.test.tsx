@@ -608,6 +608,46 @@ describe('Runs tab', () => {
     expect(screen.getByText('$0.0042')).toBeInTheDocument();
   });
 
+  it('groups the smaller Agents as an unpinnable Other with its own tooltip', async () => {
+    const agents = Array.from({ length: 10 }, (_, i) => ({
+      key: `agent-${i}`,
+      spendTotal: 10 - i,
+      tokensTotal: 0,
+      spend: [10 - i, 10 - i, 10 - i],
+      tokens: [0, 0, 0],
+    }));
+    serveUsage(aSeries(), aRunSeries({ agents }));
+    await renderRoute('/admin/usage?metric=runs');
+
+    const other = await screen.findByRole('button', { name: /Other \(2\)/ });
+    expect(screen.queryByRole('button', { name: text.pin('agent-9') })).not.toBeInTheDocument();
+    other.focus();
+    expect(await screen.findByText(text.otherAgentsTooltip)).toBeInTheDocument();
+  });
+
+  it('shows zero calls, not an error, for an Agent with no calls on the day', async () => {
+    serveUsage();
+    server.use(
+      getGetRunUsageAgentDetailMockHandler(
+        anAgentDetail({
+          calls: 0,
+          cacheReplays: 0,
+          inputPerCall: null,
+          outputPerCall: null,
+          costPerCall: null,
+          completionRate: null,
+          avgDurationMs: null,
+          trend: [0, 0, 0],
+        }),
+      ),
+    );
+    await renderRoute('/admin/usage?metric=runs');
+
+    expect(await screen.findByText(text.runs.detail.calls)).toBeInTheDocument();
+    expect(screen.queryByText(text.runs.detail.loadFailed)).not.toBeInTheDocument();
+    expect(screen.getAllByText('0').length).toBeGreaterThanOrEqual(2);
+  });
+
   it('describes the costliest Agent until one is pinned', async () => {
     serveUsage();
 

@@ -355,6 +355,7 @@ export type UsageRankRow = {
   value: number;
   share: number;
   members: UsageRankRow[];
+  tooltip?: string;
 };
 
 export type UsageChartCardProps = {

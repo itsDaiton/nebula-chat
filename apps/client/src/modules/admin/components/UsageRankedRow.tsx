@@ -67,7 +67,7 @@ export const UsageRankedRow = ({
         {content}
       </TooltipTrigger>
       <TooltipContent side="left">
-        {row.kind === 'run' ? text.runTooltip : text.otherTooltip}
+        {row.kind === 'run' ? text.runTooltip : (row.tooltip ?? text.otherTooltip)}
       </TooltipContent>
     </Tooltip>
   );
