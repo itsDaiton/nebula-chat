@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.13...nebula-chat-worker-v2.2.14) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 one service logger bootstrap, env passed in, withJobSpan ([#1094](https://github.com/itsDaiton/nebula-chat/issues/1094)) ([30769ee](https://github.com/itsDaiton/nebula-chat/commit/30769eee91633dc3be1496cbd71596c174fdb5b3))
+
 ## [2.2.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.12...nebula-chat-worker-v2.2.13) (2026-12-03)
 
 

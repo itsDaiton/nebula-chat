@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.13...nebula-chat-server-v5.0.14) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 one service logger bootstrap, env passed in, withJobSpan ([#1094](https://github.com/itsDaiton/nebula-chat/issues/1094)) ([30769ee](https://github.com/itsDaiton/nebula-chat/commit/30769eee91633dc3be1496cbd71596c174fdb5b3))
+
 ## [5.0.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.12...nebula-chat-server-v5.0.13) (2026-12-03)
 
 

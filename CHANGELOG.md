@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.0.29](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.28...nebula-chat-v9.0.29) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 one service logger bootstrap, env passed in, withJobSpan ([#1094](https://github.com/itsDaiton/nebula-chat/issues/1094)) ([30769ee](https://github.com/itsDaiton/nebula-chat/commit/30769eee91633dc3be1496cbd71596c174fdb5b3))
+
 ## [9.0.28](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.27...nebula-chat-v9.0.28) (2026-12-03)
 
 
