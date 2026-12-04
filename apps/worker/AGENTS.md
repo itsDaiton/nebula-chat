@@ -55,7 +55,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 [GLOSSARY.md](../../GLOSSARY.md) terms and appear when a ticket first needs them.
 
 `src/` holds `worker.ts` (entry: BullMQ workers, the `/health` server, shutdown, the real dependencies),
-`env.ts` (the only `process.env` reader, `OTEL_*` aside as in the server), the `logger.ts`, `db.ts` and
+`env.ts` (the only `process.env` reader), the `logger.ts`, `db.ts` and
 `redis.ts` singletons, and these folders:
 
 - `jobs/` — one BullMQ processor per job type, plumbing only: validate the contracts payload, bind the

@@ -8,7 +8,7 @@ For the decisions behind them, see
 
 ## The short version
 
-- Every logger comes from `createLogger()` in `@nebula-chat/otel`. Inside a
+- Every logger comes from `createServiceLogger()` (an app) or `createLogger()` (a test or tool) in `@nebula-chat/otel`. Inside a
   request you use `req.log`; outside one you import `@server/logger`. You
   never call `console.*`.
 - Every line is written with `logEvent(logger, level, event, attributes, msg)`:
@@ -80,17 +80,17 @@ There is **one Pino instance** on the server's runtime path, created in
 [`apps/server/src/logger.ts`](../apps/server/src/logger.ts):
 
 ```ts
-export const logger: Logger = createLogger({
-  serviceName: 'nebula-chat-server',
-  serviceVersion: version, // from the server's package.json
-  environment: env.NODE_ENV,
-  level: env.LOG_LEVEL,
-  levelOverrides: env.LOG_LEVEL_OVERRIDES,
-  pretty: env.NODE_ENV === 'development',
-});
+export const {
+  logger,
+  serviceName: SERVICE_NAME,
+  instanceId: INSTANCE_ID,
+} = createServiceLogger('server', env);
 ```
 
-`serviceName` is required: a line that cannot say who wrote it is noise.
+`createServiceLogger(service, env)` takes the app's parsed env and stamps `service.name` (one name per
+service, shared with log level targeting), the version from the package's `package.json`, the level,
+overrides and the opt-in OTLP log export. The lib never reads `process.env`, and `createLogger` itself
+requires a `serviceName`: a line that cannot say who wrote it is noise.
 `server.ts` hands this instance to `initTelemetry` and to
 `buildApp({ logger })`, which passes it to Fastify's `loggerInstance`. So
 `app.log`, every `req.log`, and every import of `@server/logger` share it.
@@ -112,9 +112,9 @@ import { componentLogger, logEvent } from '@nebula-chat/otel';
 logEvent(
   componentLogger(req.log, 'redis'),
   'warn',
-  'cache.check.failed',
+  'cache.read.failed',
   { err: error },
-  'Cache check failed; calling the model instead',
+  'Cache read failed; calling the model instead',
 );
 ```
 
@@ -150,7 +150,7 @@ shape by binding `event.name` on a child logger instead of calling `logEvent`:
 | `error` | Something failed and a human should look             | a 5xx, a failed reply, an unexpected exception                                |
 | `warn`  | Degraded but handled; the user is unaffected or told | a fail-open cache failure, a rate-limited reply, an OTel start failure        |
 | `info`  | One summary per unit of work, plus lifecycle         | `http.request.completed`, `chat.reply.completed`, `server.started`            |
-| `debug` | Progress inside a unit                               | `http.request.received`, `llm.stream.started`/`finished`, `cache.hit`/`saved` |
+| `debug` | Progress inside a unit                               | `http.request.received`, `llm.stream.started`/`finished`, `cache.read.failed` |
 | `trace` | Per-chunk detail                                     | — (nothing logs per Streaming token today)                                    |
 
 ## Log once, where it is handled
@@ -222,10 +222,7 @@ once, and nobody else does:
   wake-up ping of the worker on enqueue writes `worker.ping.failed` at `warn`.
 
 - **Cache.** Every cache operation is fail-open, so a Redis failure is a `warn`
-  (`cache.read.failed`, `cache.write.failed`,
-  `cache.check.failed`, `cache.capture.failed`) with `err`
-  and the key. A cached token line that cannot be parsed is skipped
-  with a `cache.entry.unparseable` warning.
+  (`cache.read.failed`, `cache.write.failed`) with `err` and the key.
 - **Profile image storage.** A replaced or removed Profile image's file is
   deleted after the user is saved, so a failed delete never fails the request:
   it is a `warn`, `profile_image.delete.failed` with `err` and
@@ -255,19 +252,19 @@ rejects an `error` key in a log call's object across the backend packages.
 
 ## The attribute catalogue
 
-| Concern     | Keys                                                                                                                                                                                         |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Service     | `service.name`, `service.version`, `deployment.environment.name`, `pid` (base fields); no `hostname`                                                                                         |
-| Request     | `http.request.method`, `url.path` (no query string, path tokens redacted), `http.route`, `http.response.status_code`, `http.request.id`, `server.address`, `server.port`                     |
-| Error       | `err` (object; `err.type` is the class name), `error.type` (the classification: the `AppError` code, `Internal` when unclassified)                                                           |
-| LLM         | `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`                                                                                    |
-| User        | `user.id`, `nebula.user.kind` (`guest` \| `registered`)                                                                                                                                      |
-| Domain      | `nebula.session.id`, `nebula.message.id`, `nebula.reply.message.id`, `nebula.run.id`, `nebula.step.id`, `nebula.agent.name`, `nebula.job.id`, `nebula.cache.key`, `nebula.profile_image.key` |
-| Subsystem   | `nebula.component` (`auth`, `chat`, `http`, `llm`, `otel`, `redis`)                                                                                                                          |
-| Log control | `nebula.log.target` (`root` or a component), `nebula.log.level.from`, `nebula.log.level.to`, `nebula.log.level.expires_at`, `nebula.operator`                                                |
-| Outcome     | `nebula.duration_ms`, `nebula.outcome`                                                                                                                                                       |
-| Trace       | `trace_id`, `span_id`                                                                                                                                                                        |
-| Adapters    | `args` (a third-party logger's extra arguments)                                                                                                                                              |
+| Concern     | Keys                                                                                                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service     | `service.name`, `service.version`, `deployment.environment.name`, `pid` (base fields); no `hostname`                                                                       |
+| Request     | `http.request.method`, `url.path` (no query string, path tokens redacted), `http.route`, `http.response.status_code`, `http.request.id`, `server.address`, `server.port`   |
+| Error       | `err` (object; `err.type` is the class name), `error.type` (the classification: the `AppError` code, `Internal` when unclassified)                                         |
+| LLM         | `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`                                                                  |
+| User        | `user.id`, `nebula.user.kind` (`guest` \| `registered`)                                                                                                                    |
+| Domain      | `nebula.session.id`, `nebula.message.id`, `nebula.reply.message.id`, `nebula.run.id`, `nebula.agent.name`, `nebula.job.id`, `nebula.cache.key`, `nebula.profile_image.key` |
+| Subsystem   | `nebula.component` (`auth`, `chat`, `http`, `llm`, `otel`, `redis`)                                                                                                        |
+| Log control | `nebula.log.target` (`root` or a component), `nebula.log.level.from`, `nebula.log.level.to`, `nebula.log.level.expires_at`, `nebula.operator`                              |
+| Outcome     | `nebula.duration_ms`, `nebula.outcome`                                                                                                                                     |
+| Trace       | `trace_id`, `span_id`                                                                                                                                                      |
+| Adapters    | `args` (a third-party logger's extra arguments)                                                                                                                            |
 
 Keys follow [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/)
 where one exists, and `nebula.*` for domain concepts.
@@ -484,7 +481,7 @@ hides the service fields and `pid`. The timestamp is local time, the same clock
 
 ## Tracing
 
-`initTelemetry('nebula-chat-server')` starts the OpenTelemetry Node SDK with
+`initTelemetry(SERVICE_NAME, { logger, telemetryEnv: env })` starts the OpenTelemetry Node SDK with
 auto-instrumentation for HTTP, Postgres and Redis. **The tracer is always on.**
 `OTEL_EXPORTER_OTLP_ENDPOINT` decides only whether spans are _exported_:
 
@@ -768,8 +765,7 @@ Three things do not go through Pino, on purpose. Don't "fix" them:
 - **`@nebula-chat/redis` failures carry no request context.** The lib logs
   through the logger `src/redis.ts` built it with at startup, so a
   `cache.*.failed` line has no `http.request.id` or `user.id`. The server's own
-  cache lines (`cache.hit`, `cache.saved`, `cache.check.failed`) are written
-  through `req.log` and carry both.
+  cache lines (`cache.read.failed`) are written through `req.log` and carry both.
 - **Drizzle query logging is off.** `createDbClient` gives Drizzle no `logger`
   option, so SQL is never logged. Wiring it to Pino is a reasonable follow-up
   ticket.

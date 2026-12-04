@@ -1,10 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createLogger } from '../logger';
 import type { CreateLoggerOptions } from '../logger';
 import { captureDestination } from '../testing';
-import { setEnv } from './processEnv';
-
-const originalLogLevel = process.env.LOG_LEVEL;
 
 /** A logger writing to memory at `trace`, so every line is observable. */
 const capture = (options: Partial<CreateLoggerOptions> = {}) => {
@@ -19,31 +16,12 @@ const capture = (options: Partial<CreateLoggerOptions> = {}) => {
 };
 
 describe('createLogger', () => {
-  afterEach(() => {
-    if (originalLogLevel === undefined) delete process.env.LOG_LEVEL;
-    else process.env.LOG_LEVEL = originalLogLevel;
-  });
-
   describe('level', () => {
     it('uses an explicitly supplied level', () => {
       expect(createLogger({ serviceName: 's', level: 'warn' }).level).toBe('warn');
     });
 
-    it('falls back to LOG_LEVEL when no level is supplied', () => {
-      process.env.LOG_LEVEL = 'debug';
-
-      expect(createLogger({ serviceName: 's' }).level).toBe('debug');
-    });
-
-    it('prefers the explicit level over LOG_LEVEL', () => {
-      process.env.LOG_LEVEL = 'debug';
-
-      expect(createLogger({ serviceName: 's', level: 'error' }).level).toBe('error');
-    });
-
-    it("defaults to 'info' when neither is set", () => {
-      delete process.env.LOG_LEVEL;
-
+    it("defaults to 'info' when no level is supplied", () => {
       expect(createLogger({ serviceName: 's' }).level).toBe('info');
     });
   });
@@ -223,21 +201,8 @@ describe('createLogger', () => {
   });
 
   describe('with log export opted in', () => {
-    let restoreEnv = (): void => undefined;
-
-    beforeEach(() => {
-      restoreEnv = setEnv({
-        OTEL_LOGS_EXPORTER: 'otlp',
-        OTEL_EXPORTER_OTLP_ENDPOINT: 'http://collector.invalid:4318',
-      });
-    });
-
-    afterEach(() => {
-      restoreEnv();
-    });
-
     it('still writes every line, unchanged, to its destination', () => {
-      const { logger, lines } = capture();
+      const { logger, lines } = capture({ exportLogs: true });
 
       logger.child({ 'user.id': 'u-1' }).debug({ apiKey: 'SECRET' }, 'hello');
 
@@ -256,7 +221,9 @@ describe('createLogger', () => {
       ['stdout', {}],
       ['pino-pretty', { pretty: true }],
     ])('builds one writing to %s without throwing', (_label, options) => {
-      expect(() => createLogger({ serviceName: 's', level: 'silent', ...options })).not.toThrow();
+      expect(() =>
+        createLogger({ serviceName: 's', level: 'silent', exportLogs: true, ...options }),
+      ).not.toThrow();
     });
   });
 });

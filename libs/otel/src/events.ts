@@ -35,13 +35,8 @@ export const LOG_EVENTS = [
   'llm.stream.started',
   'llm.stream.finished',
   // Cache
-  'cache.hit',
-  'cache.saved',
   'cache.read.failed',
   'cache.write.failed',
-  'cache.check.failed',
-  'cache.capture.failed',
-  'cache.entry.unparseable',
   // Profile image storage
   'profile_image.delete.failed',
   'profile_image.orphaned',
@@ -62,7 +57,6 @@ export const LOG_EVENTS = [
   'otel.start.failed',
   'otel.log_export.failed',
   'otel.log_export.restored',
-  'env.file.missing',
   // Log control
   'log.level.changed',
   'log.level.reverted',

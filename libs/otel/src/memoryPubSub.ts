@@ -1,9 +1,10 @@
-import type { RedisPubSub } from '@nebula-chat/redis';
+import type { LogLevelPubSub } from './logLevelBroadcast';
 
 /**
- * An in-process `redis.pubsub`: `publish` delivers synchronously to every subscribed handler (one per listening instance) and resolves to their count.
+ * An in-process stand-in for Redis pub/sub: `publish` delivers synchronously to
+ * every handler subscribed to the channel and resolves to how many there were.
  */
-export const memoryPubSub = (): RedisPubSub => {
+export const memoryPubSub = (): LogLevelPubSub & { channels: () => string[] } => {
   const handlers = new Map<string, ((message: string) => void)[]>();
   return {
     publish: async (channel, message) => {
@@ -19,5 +20,6 @@ export const memoryPubSub = (): RedisPubSub => {
       if (remaining.length > 0) handlers.set(channel, remaining);
       else handlers.delete(channel);
     },
+    channels: () => [...handlers.keys()],
   };
 };

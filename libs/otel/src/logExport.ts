@@ -6,13 +6,19 @@ import type { LogRecordExporter, ReadableLogRecord } from '@opentelemetry/sdk-lo
 import pino from 'pino';
 import type { DestinationStream } from 'pino';
 import { componentLogger } from './componentLogger';
+import type { TelemetryEnv } from './env';
 import { logEvent } from './logEvent';
 import type { Logger } from './logger';
 
 /** Opt-in, unlike the OTel default, so spending log quota is a choice (ADR-0023). */
-export const isLogExportEnabled = (): boolean =>
-  process.env.OTEL_LOGS_EXPORTER?.trim() === 'otlp' &&
-  Boolean(process.env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT || process.env.OTEL_EXPORTER_OTLP_ENDPOINT);
+export const isLogExportEnabled = (
+  env: Pick<
+    TelemetryEnv,
+    'OTEL_LOGS_EXPORTER' | 'OTEL_EXPORTER_OTLP_LOGS_ENDPOINT' | 'OTEL_EXPORTER_OTLP_ENDPOINT'
+  >,
+): boolean =>
+  env.OTEL_LOGS_EXPORTER === 'otlp' &&
+  Boolean(env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT);
 
 /** Above the OTLP exporter's own 10 s timeout, below the batch processor's 30 s. */
 export const LOG_EXPORT_TIMEOUT_MS = 15_000;

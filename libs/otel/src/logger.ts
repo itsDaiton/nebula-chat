@@ -2,7 +2,7 @@ import pino from 'pino';
 import type { DestinationStream, LoggerOptions } from 'pino';
 import { attachLevelControl } from './levelControl';
 import type { LevelOverrides } from './levelControl';
-import { isLogExportEnabled, logExportStream } from './logExport';
+import { logExportStream } from './logExport';
 import { REDACT_CENSOR, REDACT_PATHS } from './redaction';
 import { serializeErr } from './serializeErr';
 import { traceFields } from './traceFields';
@@ -14,12 +14,14 @@ export type CreateLoggerOptions = {
   serviceVersion?: string;
   /** `deployment.environment.name` on every line (e.g. `production`). */
   environment?: string;
-  /** Root level. Falls back to `process.env.LOG_LEVEL`, then `info`. */
+  /** Root level; `info` when unset. */
   level?: string;
   /** Per-component levels applied by `componentLogger`, e.g. `{ redis: 'debug' }`. */
   levelOverrides?: LevelOverrides;
   /** Render through `pino-pretty` (development only). Ignored when `destination` is given. */
   pretty?: boolean;
+  /** Also feed each line to the OTLP log pipeline `initTelemetry` registers. */
+  exportLogs?: boolean;
   /** Where lines go instead of stdout — tests pass an in-memory stream. */
   destination?: DestinationStream;
 };
@@ -55,7 +57,7 @@ const mainStream = (options: CreateLoggerOptions): DestinationStream | undefined
 
 const buildPino = (config: LoggerOptions, options: CreateLoggerOptions): Logger => {
   const main = mainStream(options);
-  if (!isLogExportEnabled()) return main ? pino(config, main) : pino(config);
+  if (!options.exportLogs) return main ? pino(config, main) : pino(config);
   // Both take every level: each logger filters, and a component's may sit below the root's.
   const streams = pino.multistream([
     { level: 'trace', stream: main ?? pino.destination(1) },
@@ -70,7 +72,7 @@ const buildPino = (config: LoggerOptions, options: CreateLoggerOptions): Logger 
  */
 export const createLogger = (options: CreateLoggerOptions): Logger => {
   const config: LoggerOptions = {
-    level: options.level ?? process.env.LOG_LEVEL ?? 'info',
+    level: options.level ?? 'info',
     base: {
       'service.name': options.serviceName,
       'service.version': options.serviceVersion,

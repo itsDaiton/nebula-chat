@@ -2,10 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import { fromPartial } from '@total-typescript/shoehorn';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { listenForLogLevelChanges } from '@nebula-chat/otel';
-import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
+import { captureLogger, eventLines, memoryPubSub } from '@nebula-chat/otel/testing';
 import type { LogLine } from '@nebula-chat/otel/testing';
 import { createTestApp } from '@server/test/app';
-import { memoryPubSub } from '@server/test/memoryPubSub';
 import {
   ADMIN_USER_ID,
   adminSession,
