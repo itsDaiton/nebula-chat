@@ -59,7 +59,7 @@ The Agent set is fixed in the schema (`AGENT_NAMES` and `DELEGATE_NAMES` in `age
 1. Add the name to the right list in `agentCatalog.ts`, and its JSON import to the `parseAgentCatalog` call.
 2. Add `agents/<name>.json` (`kind` is `agent` or `delegate`; a delegate also needs a `description`) and its
    prompt in `resources/prompts/` with its name in `PROMPT_NAMES` (`llm/prompts.ts`).
-3. Add the name to the file lists in `scripts/stamp-catalogs.ts` and `agentCatalog.test.ts`, then stamp.
+3. Add the name to the file list in `agentCatalog.test.ts`, then stamp (the script stamps every JSON in `agents/`).
 
 The loader rejects: an unknown Model, tool or prompt, a `name` that does not match its file, a missing or extra
 Agent, a delegate without a `description` (or an Agent with one), a `temperature` outside 0 to 2 and a `maxTokens`

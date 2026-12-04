@@ -1,25 +1,19 @@
 import { ServiceUnavailableError } from '@nebula-chat/errors';
 import { logLevelService } from '@server/modules/logLevel/logLevel.service';
+import { withDeadline } from '@server/utils/withDeadline';
 import { adminOperationsRepository } from '@server/modules/admin/operations/operations.repository';
 
 // BullMQ and the subscriber queue commands while Redis is down, so the read is cut off, not awaited.
 const OPERATIONS_DEADLINE_MS = 5_000;
 
-const withinDeadline = <T>(read: Promise<T>): Promise<T> =>
-  new Promise((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error('Redis did not answer in time')),
-      OPERATIONS_DEADLINE_MS,
-    );
-    void read.then(resolve, reject).finally(() => clearTimeout(timer));
-  });
-
 export const adminOperationsService = {
   // Liveness comes from the log-level read, which only running instances answer, so a sleeping worker stays asleep.
   async getOperations() {
     try {
-      const [queues, { reports }] = await withinDeadline(
+      const [queues, { reports }] = await withDeadline(
         Promise.all([adminOperationsRepository.inspectQueues(), logLevelService.read('worker')]),
+        OPERATIONS_DEADLINE_MS,
+        'Redis did not answer in time',
       );
       const instances = reports.length;
       return {

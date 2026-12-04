@@ -44,6 +44,7 @@ import { markEmailVerified } from './markEmailVerified';
 import type { EmailSender } from './resend';
 import { withProviderImageKept } from './socialProviders';
 import type { SocialProviderCredentials } from './socialProviders';
+import { APP_NAME, EMAIL_LINK_TTL_SECONDS } from './emailLink';
 import { markTwoFactorVerifiedSession } from './twoFactorSession';
 
 // Per client IP, keyed by path; `window` is in seconds. A custom rule replaces better-auth's default for that path.
@@ -156,6 +157,7 @@ export const createAuth = ({
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       sendResetPassword: async ({ user, url }) =>
         sendEmail(await passwordResetEmail({ user, url })),
+      resetPasswordTokenExpiresIn: EMAIL_LINK_TTL_SECONDS,
       revokeSessionsOnPasswordReset: true,
       // The reset link was emailed to this address, so following it proves ownership.
       onPasswordReset: ({ user }) => markEmailVerified(db, user.id),
@@ -168,6 +170,7 @@ export const createAuth = ({
     // Without it, a callback with no usable OAuth state lands on better-auth's own error page.
     ...(errorURL && { onAPIError: { errorURL } }),
     emailVerification: {
+      expiresIn: EMAIL_LINK_TTL_SECONDS,
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) =>
@@ -222,7 +225,7 @@ export const createAuth = ({
       }),
       restoreAccountPlugin(db),
       // TOTP and backup codes only; a trusted device lasts better-auth's default 30 days.
-      twoFactor({ issuer: 'Nebula Chat' }),
+      twoFactor({ issuer: APP_NAME }),
       // After `twoFactor()`, so its after hook sees the challenge it answers with.
       adminTrustDevicePlugin(),
       // After `twoFactor`, so its hooks see the sign-in once the plugin has had its say.

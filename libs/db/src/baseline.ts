@@ -1,6 +1,7 @@
 import { readMigrationFiles } from 'drizzle-orm/migrator';
-import { Pool } from 'pg';
-import { loadDatabaseUrl, migrationsFolder, migrationsSchema, migrationsTable } from './env.js';
+import type { Pool } from 'pg';
+import { migrationsFolder, migrationsSchema, migrationsTable } from './migrationConfig.js';
+import { runMigrationScript } from './runMigrationScript.js';
 
 /**
  * Marks the existing migration files applied without running them, for a database that predates the journal (ADR 0004):
@@ -25,65 +26,54 @@ const countJournalRows = async (pool: Pool, journalExists: boolean): Promise<num
   return Number(rows[0]?.count ?? '0');
 };
 
-const main = async (): Promise<void> => {
+void runMigrationScript('Baseline', async (pool) => {
   const apply = process.argv.includes('--apply');
-  const pool = new Pool({ connectionString: loadDatabaseUrl(), max: 1 });
 
-  try {
-    const tables = await listTables(pool);
-    const journalExists = tables.includes(migrationsTable);
-    const journalRows = await countJournalRows(pool, journalExists);
-    const schemaTables = tables.filter((table) => table !== migrationsTable);
-    const migrations = readMigrationFiles({ migrationsFolder, migrationsTable, migrationsSchema });
+  const tables = await listTables(pool);
+  const journalExists = tables.includes(migrationsTable);
+  const journalRows = await countJournalRows(pool, journalExists);
+  const schemaTables = tables.filter((table) => table !== migrationsTable);
+  const migrations = readMigrationFiles({ migrationsFolder, migrationsTable, migrationsSchema });
 
-    console.log(`Schema "${migrationsSchema}" tables: ${schemaTables.join(', ') || '(none)'}`);
-    console.log(
-      `Journal "${migrationsTable}": ${journalExists ? `${journalRows} row(s)` : 'absent'}`,
-    );
-    console.log(`Migration files on disk: ${migrations.length}`);
+  console.log(`Schema "${migrationsSchema}" tables: ${schemaTables.join(', ') || '(none)'}`);
+  console.log(
+    `Journal "${migrationsTable}": ${journalExists ? `${journalRows} row(s)` : 'absent'}`,
+  );
+  console.log(`Migration files on disk: ${migrations.length}`);
 
-    if (journalRows > 0) {
-      console.log('\nJournal is already populated — nothing to baseline. Run db:migrate instead.');
-      return;
-    }
-    if (schemaTables.length === 0) {
-      console.log('\nSchema is empty — no baseline needed. Run db:migrate to create it.');
-      return;
-    }
-
-    console.log(`\nWould mark ${migrations.length} migration(s) as applied:`);
-    for (const migration of migrations) {
-      console.log(`  ${migration.hash} (created_at ${migration.folderMillis})`);
-    }
-
-    if (!apply) {
-      console.log('\nDry run. Re-run with --apply to write these rows.');
-      return;
-    }
-
-    // Same DDL the migrator itself uses, so a later db:migrate reads this table.
-    await pool.query(`CREATE SCHEMA IF NOT EXISTS "${migrationsSchema}"`);
-    await pool.query(
-      `CREATE TABLE IF NOT EXISTS "${migrationsSchema}"."${migrationsTable}" (
-        id SERIAL PRIMARY KEY,
-        hash text NOT NULL,
-        created_at bigint
-      )`,
-    );
-    for (const migration of migrations) {
-      await pool.query(
-        `INSERT INTO "${migrationsSchema}"."${migrationsTable}" ("hash", "created_at") VALUES ($1, $2)`,
-        [migration.hash, migration.folderMillis],
-      );
-    }
-    console.log(`\nBaselined ${migrations.length} migration(s). db:migrate is now a no-op.`);
-  } finally {
-    await pool.end();
+  if (journalRows > 0) {
+    console.log('\nJournal is already populated — nothing to baseline. Run db:migrate instead.');
+    return;
   }
-};
+  if (schemaTables.length === 0) {
+    console.log('\nSchema is empty — no baseline needed. Run db:migrate to create it.');
+    return;
+  }
 
-main().catch((error: unknown) => {
-  console.error('Baseline failed.');
-  console.error(error);
-  process.exitCode = 1;
+  console.log(`\nWould mark ${migrations.length} migration(s) as applied:`);
+  for (const migration of migrations) {
+    console.log(`  ${migration.hash} (created_at ${migration.folderMillis})`);
+  }
+
+  if (!apply) {
+    console.log('\nDry run. Re-run with --apply to write these rows.');
+    return;
+  }
+
+  // Same DDL the migrator itself uses, so a later db:migrate reads this table.
+  await pool.query(`CREATE SCHEMA IF NOT EXISTS "${migrationsSchema}"`);
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS "${migrationsSchema}"."${migrationsTable}" (
+      id SERIAL PRIMARY KEY,
+      hash text NOT NULL,
+      created_at bigint
+    )`,
+  );
+  for (const migration of migrations) {
+    await pool.query(
+      `INSERT INTO "${migrationsSchema}"."${migrationsTable}" ("hash", "created_at") VALUES ($1, $2)`,
+      [migration.hash, migration.folderMillis],
+    );
+  }
+  console.log(`\nBaselined ${migrations.length} migration(s). db:migrate is now a no-op.`);
 });

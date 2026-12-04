@@ -14,6 +14,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import {
+  DEFAULT_MODELS,
   DEFAULT_USER_ROLE,
   MESSAGE_ROLES,
   OWN_KEY_PROVIDERS,
@@ -144,7 +145,7 @@ export const sessions = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     title: text('title').notNull().default('New session'),
-    model: text('model').notNull().default('gpt-4o-mini'),
+    model: text('model').notNull().default(DEFAULT_MODELS.openai),
     systemPrompt: text('system_prompt'),
     // Fixed with the first Message (Reply mode, GLOSSARY.md, ADR-0035).
     replyMode: text('reply_mode', { enum: REPLY_MODES }).notNull().default('direct'),

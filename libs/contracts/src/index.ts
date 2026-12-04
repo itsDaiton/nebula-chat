@@ -27,13 +27,10 @@ export type { PurgeJob } from './purgeJob';
 export { ownKeyRefsSchema } from './ownKeyRefs';
 export type { OwnKeyRefs } from './ownKeyRefs';
 export { RUN_PROVIDERS } from './runProviders';
-export {
-  OWN_KEY_REWRAP_QUEUE,
-  OWN_KEY_VALIDATION_QUEUE,
-  ownKeyRewrapJobSchema,
-  ownKeyValidationJobSchema,
-} from './ownKeyJobs';
-export type { OwnKeyRewrapJob, OwnKeyValidationJob } from './ownKeyJobs';
+export { OWN_KEY_VALIDATION_QUEUE, ownKeyValidationJobSchema } from './ownKeyValidationJob';
+export type { OwnKeyValidationJob } from './ownKeyValidationJob';
+export { OWN_KEY_REWRAP_QUEUE, ownKeyRewrapJobSchema } from './ownKeyRewrapJob';
+export type { OwnKeyRewrapJob } from './ownKeyRewrapJob';
 
 // Reply streams: what the worker appends and the server relays (ADR-0014)
 export {

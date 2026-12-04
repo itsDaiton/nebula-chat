@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { agentHash } from '../apps/worker/src/runs/agentHash';
 
@@ -15,17 +15,13 @@ type StampedFile = { version: string; hash: string; prompt: string };
 const CATALOG_PATH = resolve(process.cwd(), 'libs/contracts/src/models/catalog.json');
 const AGENT_DIR = resolve(process.cwd(), 'apps/worker/src/agents');
 const PROMPT_DIR = resolve(process.cwd(), 'apps/worker/src/resources/prompts');
-const AGENT_FILES = [
-  'language',
-  'session',
-  'orchestrator',
-  'output',
-  'analyst',
-  'critic',
-  'researcher',
-];
+// Every Agent definition in the folder, so a new Agent is stamped without editing this script.
+const agentNames = (): string[] =>
+  readdirSync(AGENT_DIR)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => file.slice(0, -'.json'.length));
 
-// The same content the contracts test hashes: formatting and the version/hash fields do not count.
+// The same content the contracts test hashes (contracts ships to the browser, so the helper cannot live there): formatting and the version/hash fields do not count.
 const hashOf = (catalog: Catalog): string =>
   createHash('sha256')
     .update(JSON.stringify({ defaultModels: catalog.defaultModels, models: catalog.models }))
@@ -54,7 +50,7 @@ const main = (): void => {
   stamp('Model catalog', CATALOG_PATH, catalog, hashOf(catalog));
 
   // The same content the worker test hashes: the definition and the prompt's text.
-  for (const name of AGENT_FILES) {
+  for (const name of agentNames()) {
     const path = resolve(AGENT_DIR, `${name}.json`);
     const file = JSON.parse(readFileSync(path, 'utf8')) as StampedFile;
     const prompt = readFileSync(resolve(PROMPT_DIR, `${file.prompt}.md`), 'utf8');

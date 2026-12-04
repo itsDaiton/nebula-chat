@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ownKeyRewrapJobSchema, ownKeyValidationJobSchema } from '../ownKeyJobs';
+import { ownKeyValidationJobSchema } from '../ownKeyValidationJob';
 
 describe('ownKeyValidationJobSchema', () => {
   it('accepts the ID of a stored key', () => {
@@ -9,11 +9,5 @@ describe('ownKeyValidationJobSchema', () => {
 
   it('rejects a payload without a key ID', () => {
     expect(ownKeyValidationJobSchema.safeParse({}).success).toBe(false);
-  });
-});
-
-describe('ownKeyRewrapJobSchema', () => {
-  it('accepts the empty payload', () => {
-    expect(ownKeyRewrapJobSchema.safeParse({}).success).toBe(true);
   });
 });
