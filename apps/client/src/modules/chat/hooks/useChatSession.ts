@@ -4,7 +4,7 @@ import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 import { isReplyInFlight } from '@/modules/chat/utils/replyState';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
 

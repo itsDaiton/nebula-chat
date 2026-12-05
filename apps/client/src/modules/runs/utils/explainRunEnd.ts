@@ -1,16 +1,15 @@
-import type { Run } from '@/libs/api/generated/model/run';
-import type { RunEndExplanation } from '@/modules/inspector/types/types';
-import { stepLabel } from '@/modules/inspector/utils/stepLabel';
+import type { RunEndExplanation, RunSummary } from '@/modules/runs/types/types';
+import { stepLabel } from '@/modules/runs/utils/stepLabel';
 import { resources } from '@/resources';
 
-const { end } = resources.inspector.run;
+const { end } = resources.runs;
 
-const missingAgents = (brief: Run['brief']): string[] => {
+const missingAgents = (brief: RunSummary['brief']): string[] => {
   const missing: unknown = brief?.missing;
   return Array.isArray(missing) ? missing.filter((name) => typeof name === 'string') : [];
 };
 
-const partialReason = ({ brief, steps }: Run) => {
+const partialReason = ({ brief, steps }: RunSummary) => {
   const missing = missingAgents(brief);
   const reasons = [
     ...missing.map((name) => end.agentFailed(stepLabel(name), name)),
@@ -22,7 +21,7 @@ const partialReason = ({ brief, steps }: Run) => {
 };
 
 /** Why a Run ended short of `completed`; null for one that completed or is still going. */
-export const explainRunEnd = (run: Run): RunEndExplanation | null => {
+export const explainRunEnd = (run: RunSummary): RunEndExplanation | null => {
   switch (run.status) {
     case 'partial':
       return { title: end.partialTitle, reason: partialReason(run) };

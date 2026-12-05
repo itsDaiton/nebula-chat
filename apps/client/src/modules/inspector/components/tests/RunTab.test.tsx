@@ -144,7 +144,7 @@ describe('RunTab', () => {
     renderRun(aRun({ status: 'cancelled', steps: [] }));
 
     expect(await screen.findByRole('note')).toHaveTextContent(
-      `${text.end.cancelledTitle} ${text.end.cancelledReason}`,
+      `${resources.runs.end.cancelledTitle} ${resources.runs.end.cancelledReason}`,
     );
   });
 
@@ -154,7 +154,7 @@ describe('RunTab', () => {
     expect(await screen.findByText('completed')).toBeInTheDocument();
     expect(screen.getByText('38,410 tokens')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
-    expect(screen.queryByText(text.end.partialTitle)).not.toBeInTheDocument();
+    expect(screen.queryByText(resources.runs.end.partialTitle)).not.toBeInTheDocument();
   });
 
   it('says so when the Run is gone, and when it could not be loaded', async () => {
