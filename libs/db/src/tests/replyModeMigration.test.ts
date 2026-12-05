@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { migrationsFolder } from '../env';
+import { migrationsFolder } from '../migrationConfig';
 
 const sql = readFileSync(join(migrationsFolder, '0019_reply-mode.sql'), 'utf8');
 

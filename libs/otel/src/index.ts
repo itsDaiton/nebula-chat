@@ -7,6 +7,7 @@ export { changeLogLevel } from './changeLogLevel';
 export {
   collectLogLevelReports,
   listenForLogLevelChanges,
+  LOG_LEVEL_REPORT_TIMEOUT_MS,
   LOG_LEVEL_SERVICES,
   publishLogLevelChange,
 } from './logLevelBroadcast';

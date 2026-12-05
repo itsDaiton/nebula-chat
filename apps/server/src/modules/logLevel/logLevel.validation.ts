@@ -1,11 +1,15 @@
 import { z } from 'zod';
 import {
   LOG_COMPONENTS,
+  LOG_LEVEL_REPORT_TIMEOUT_MS,
   LOG_LEVEL_SERVICES,
   LOG_LEVELS,
   MAX_LOG_LEVEL_TTL_SECONDS,
 } from '@nebula-chat/otel';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+
+/** How long a report read waits for an instance, in seconds, as the route descriptions say it. */
+export const REPORT_TIMEOUT_SECONDS = LOG_LEVEL_REPORT_TIMEOUT_MS / 1000;
 
 /** Long enough to catch a problem in the act, short enough that a forgotten `trace` is cheap. */
 const DEFAULT_TTL_SECONDS = 15 * 60;

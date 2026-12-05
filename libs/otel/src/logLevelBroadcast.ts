@@ -42,7 +42,7 @@ const reportChannelFor = (serviceName: string): string => `log-level-report:${se
 const replyPrefixFor = (serviceName: string): string => `log-level-reply:${serviceName}:`;
 
 /** How long a report request waits for instances that received it but have not answered. */
-const DEFAULT_REPORT_TIMEOUT_MS = 2000;
+export const LOG_LEVEL_REPORT_TIMEOUT_MS = 2000;
 
 type PublishOptions = {
   pubsub: LogLevelPubSub;
@@ -142,7 +142,7 @@ type CollectOptions = {
 export const collectLogLevelReports = async ({
   pubsub,
   serviceName,
-  timeoutMs = DEFAULT_REPORT_TIMEOUT_MS,
+  timeoutMs = LOG_LEVEL_REPORT_TIMEOUT_MS,
 }: CollectOptions): Promise<LogLevelReports> => {
   const replyTo = `${replyPrefixFor(serviceName)}${randomUUID()}`;
   const reports: LogLevelReport[] = [];

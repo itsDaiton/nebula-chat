@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadDatabaseUrl, migrationsFolder, migrationsSchema, migrationsTable } from '../env';
+import {
+  loadDatabaseUrl,
+  migrationsFolder,
+  migrationsSchema,
+  migrationsTable,
+} from '../migrationConfig';
 
 describe('loadDatabaseUrl', () => {
   afterEach(() => {
