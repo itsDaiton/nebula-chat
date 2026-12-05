@@ -1,5 +1,5 @@
 import { PURGE_QUEUE, purgeJobSchema } from '@nebula-chat/contracts';
-import { bindAttributes, componentLogger, logEvent, SpanKind, withSpan } from '@nebula-chat/otel';
+import { bindAttributes, componentLogger, logEvent, withJobSpan } from '@nebula-chat/otel';
 import type { QueuedJob } from '@worker/jobs/directReply';
 import { runPurge } from '@worker/purge/runPurge';
 import type { PurgeDeps } from '@worker/purge/runPurge';
@@ -19,17 +19,6 @@ export const createPurgeProcessor =
       return;
     }
     const logger = bindAttributes(deps.logger, { 'nebula.job.id': job.id });
-    const counts = await withSpan(
-      `${PURGE_QUEUE} process`,
-      {
-        kind: SpanKind.CONSUMER,
-        attributes: {
-          'messaging.system': 'bullmq',
-          'messaging.destination.name': PURGE_QUEUE,
-          'messaging.operation.type': 'process',
-        },
-      },
-      () => runPurge({ ...deps, logger }),
-    );
+    const counts = await withJobSpan(PURGE_QUEUE, undefined, () => runPurge({ ...deps, logger }));
     if (counts.failed > 0) throw new Error(`Purge left ${counts.failed} User(s) behind`);
   };

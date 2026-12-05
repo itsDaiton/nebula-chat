@@ -1,5 +1,15 @@
-import type { AuthStoreConnection } from './types';
+import type { Redis } from 'ioredis';
+import { afterConnect } from './connector';
 import { authKey } from './keys';
+import type { Connect } from './types';
+
+/**
+ * The subset of ioredis the `authStore` calls (`getdel`, `incr` + `expire` for TTL-on-create counters, `set` with and without `EX`).
+ */
+export type AuthStoreConnection = Pick<Redis, 'get' | 'del' | 'getdel' | 'incr' | 'expire'> & {
+  set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
+  set(key: string, value: string): Promise<unknown>;
+};
 
 /**
  * A Redis-backed `SecondaryStorage` for better-auth (get/set/delete/getAndDelete/increment), namespaced under `auth:`.
@@ -23,41 +33,31 @@ export type AuthStore = {
   increment(key: string, ttlSeconds: number): Promise<number>;
 };
 
-type CreateAuthStoreDeps = {
-  connection: AuthStoreConnection;
-  /** Opens `connection` if it has never connected (the manager's shared `connect`). */
-  connect: () => Promise<void>;
-};
+type CreateAuthStoreDeps = { connection: AuthStoreConnection; connect: Connect };
 
 export const createAuthStore = ({ connection, connect }: CreateAuthStoreDeps): AuthStore => {
-  const get = async (key: string): Promise<string | null> => {
-    await connect();
-    return connection.get(authKey(key));
-  };
+  const run = afterConnect(connect);
+
+  const get = (key: string): Promise<string | null> => run(() => connection.get(authKey(key)));
 
   const set = async (key: string, value: string, ttlSeconds?: number): Promise<void> => {
-    await connect();
     if (ttlSeconds === undefined) {
-      await connection.set(authKey(key), value);
+      await run(() => connection.set(authKey(key), value));
       return;
     }
-    await connection.set(authKey(key), value, 'EX', ttlSeconds);
+    await run(() => connection.set(authKey(key), value, 'EX', ttlSeconds));
   };
 
   const del = async (key: string): Promise<void> => {
-    await connect();
-    await connection.del(authKey(key));
+    await run(() => connection.del(authKey(key)));
   };
 
-  const getAndDelete = async (key: string): Promise<string | null> => {
-    await connect();
-    return connection.getdel(authKey(key));
-  };
+  const getAndDelete = (key: string): Promise<string | null> =>
+    run(() => connection.getdel(authKey(key)));
 
   const increment = async (key: string, ttlSeconds: number): Promise<number> => {
-    await connect();
     const namespaced = authKey(key);
-    const value = await connection.incr(namespaced);
+    const value = await run(() => connection.incr(namespaced));
     // Apply the TTL only on creation, so the window is fixed from first increment
     // and never extended by subsequent ones (better-auth's rate-limit contract).
     if (value === 1) {

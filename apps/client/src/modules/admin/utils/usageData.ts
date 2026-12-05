@@ -121,20 +121,37 @@ export const hasRuns = (series: UsageRunSeries) =>
 export const highlightedAgent = (series: UsageRunSeries, pinned: string | undefined) =>
   (series.agents.find(({ key }) => key === pinned) ?? series.agents[0])?.key ?? null;
 
+const TOP_AGENTS = 8;
+
 export const rankAgentRows = (series: UsageRunSeries, index: number): UsageRankRow[] => {
   const total = series.agents.reduce((sum, agent) => sum + (agent.spend[index] ?? 0), 0);
-  return series.agents
-    .map((agent) => {
-      const value = agent.spend[index] ?? 0;
-      return {
-        key: agent.key,
-        label: agent.key,
-        kind: 'model' as const,
-        provider: null,
-        value,
-        share: total === 0 ? 0 : value / total,
-        members: [],
-      };
-    })
-    .sort((a, b) => b.share - a.share);
+  const row = (key: string, label: string, kind: UsageRankRow['kind'], value: number) => ({
+    key,
+    label,
+    kind,
+    provider: null,
+    value,
+    share: total === 0 ? 0 : value / total,
+    members: [] as UsageRankRow[],
+  });
+  const dayValue = (agent: UsageRunSeries['agents'][number]) => agent.spend[index] ?? 0;
+  // The server lists Agents by range spend, so the top 8 are the same on every day.
+  const kept = series.agents.slice(0, TOP_AGENTS);
+  const rest = series.agents.slice(TOP_AGENTS);
+  const rows: UsageRankRow[] = kept.map((agent) =>
+    row(agent.key, agent.key, 'model', dayValue(agent)),
+  );
+  if (rest.length > 0) {
+    rows.push({
+      ...row(
+        'other',
+        text.other(rest.length),
+        'other',
+        rest.reduce((n, a) => n + dayValue(a), 0),
+      ),
+      tooltip: text.otherAgentsTooltip,
+      members: rest.map((agent) => row(agent.key, agent.key, 'model', dayValue(agent))),
+    });
+  }
+  return rows.sort((a, b) => b.share - a.share);
 };

@@ -8,7 +8,7 @@ import {
 import { env } from '@server/env';
 import { INSTANCE_ID, logger, SERVICE_NAME } from '@server/logger';
 
-initTelemetry(SERVICE_NAME, { logger, diagLevel: env.OTEL_LOG_LEVEL });
+initTelemetry(SERVICE_NAME, { logger, telemetryEnv: env });
 
 import { buildApp } from '@server/app';
 import { redis } from '@server/redis';

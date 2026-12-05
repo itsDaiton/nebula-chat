@@ -7,13 +7,13 @@ import type { AuthStore } from './authStore';
 import { createPubSub } from './pubsub';
 import type { RedisPubSub } from './pubsub';
 import { createFlags } from './flags';
-import type { RedisFlags } from './flags';
 import { createStreams } from './streams';
-import type { RedisStreams } from './streams';
+import { createReplyStreams } from './replyStreams';
+import type { ReplyStreams } from './replyStreams';
 import type { RedisConfig } from './types';
 
 /**
- * The namespaced toolkit `createRedis` returns: `authStore` (better-auth), `pubsub` (runtime log levels, ADR-0020) and `streams` (reply streams, ADR-0014);
+ * The namespaced toolkit `createRedis` returns: `authStore` (better-auth), `pubsub` (runtime log levels, ADR-0020) and `replyStreams` (ADR-0014);
  * `lock` is a designed-for seam.
  */
 export type RedisToolkit = {
@@ -25,10 +25,8 @@ export type RedisToolkit = {
   authStore: AuthStore;
   /** Fire-and-forget broadcast to every subscribed process (ADR-0020). */
   pubsub: RedisPubSub;
-  /** Append-only per-key logs that readers tail from any offset (ADR-0014). */
-  streams: RedisStreams;
-  /** Short-lived markers raised with a TTL, such as a reply's cancel request (ADR-0014). */
-  flags: RedisFlags;
+  /** The reply-stream protocol, worker and server halves (ADR-0014). */
+  replyStreams: ReplyStreams;
   /** Raw ioredis instance: the main command connection. */
   connection: Redis;
   /**
@@ -50,11 +48,7 @@ export type RedisToolkit = {
  */
 export const createRedis = (config: RedisConfig): RedisToolkit => {
   const manager = createConnectionManager(config.redisUrl, config.logger);
-  const cache = createCache({
-    connection: manager.main,
-    logger: config.logger,
-    defaultTtlSeconds: config.cache?.defaultTtlSeconds,
-  });
+  const cache = createCache({ connection: manager.main, logger: config.logger });
   const authStore = createAuthStore({ connection: manager.main, connect: manager.connect });
   const pubsub = createPubSub({
     publisher: manager.main,
@@ -70,12 +64,18 @@ export const createRedis = (config: RedisConfig): RedisToolkit => {
 
   const flags = createFlags({ connection: manager.main, connect: manager.connect });
 
+  const replyStreams = createReplyStreams({
+    connection: manager.main,
+    connect: manager.connect,
+    streams,
+    flags,
+  });
+
   return {
     cache,
     authStore,
     pubsub,
-    streams,
-    flags,
+    replyStreams,
     connection: manager.main,
     dedicatedConnection: manager.dedicated,
     connect: manager.connect,

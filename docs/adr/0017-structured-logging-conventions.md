@@ -40,17 +40,17 @@ The chat path goes from ~6 `info` lines to 2 (`http.request.completed`, `chat.re
 
 ### 4. Attribute catalogue: semantic conventions first, `nebula.*` for the domain
 
-| Concern   | Keys                                                                                                              |
-| --------- | ----------------------------------------------------------------------------------------------------------------- |
-| Service   | `service.name`, `service.version`, `deployment.environment.name` (base fields on every line), `pid`               |
-| Request   | `http.request.method`, `url.path`, `http.response.status_code`, `http.request.id`                                 |
-| Error     | `err` (object), `error.type` (`AppError` code, else the error class name)                                         |
-| LLM       | `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`         |
-| User      | `user.id`, `nebula.user.kind` (`guest` \| `registered`)                                                           |
-| Domain    | `nebula.session.id`, `nebula.message.id`, `nebula.run.id`, `nebula.step.id`, `nebula.agent.name`, `nebula.job.id` |
-| Subsystem | `nebula.component` (`redis`, `otel`, `auth`, `llm`, …)                                                            |
-| Outcome   | `nebula.duration_ms`, `nebula.outcome`                                                                            |
-| Trace     | `trace_id`, `span_id` (injected by the OTel Pino instrumentation)                                                 |
+| Concern   | Keys                                                                                                      |
+| --------- | --------------------------------------------------------------------------------------------------------- |
+| Service   | `service.name`, `service.version`, `deployment.environment.name` (base fields on every line), `pid`       |
+| Request   | `http.request.method`, `url.path`, `http.response.status_code`, `http.request.id`                         |
+| Error     | `err` (object), `error.type` (`AppError` code, else the error class name)                                 |
+| LLM       | `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` |
+| User      | `user.id`, `nebula.user.kind` (`guest` \| `registered`)                                                   |
+| Domain    | `nebula.session.id`, `nebula.message.id`, `nebula.run.id`, `nebula.agent.name`, `nebula.job.id`           |
+| Subsystem | `nebula.component` (`redis`, `otel`, `auth`, `llm`, …)                                                    |
+| Outcome   | `nebula.duration_ms`, `nebula.outcome`                                                                    |
+| Trace     | `trace_id`, `span_id` (injected by the OTel Pino instrumentation)                                         |
 
 The Session is logged as **`nebula.session.id`**, never bare `session.id`, although the code variable is still `conversationId`. OTel's `session.id` means a client browsing session, which would be a third meaning beside the domain Session and the _auth session_ (`GLOSSARY.md`).
 

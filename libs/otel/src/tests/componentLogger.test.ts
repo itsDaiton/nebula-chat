@@ -1,12 +1,11 @@
 import pino from 'pino';
 import { describe, expect, it } from 'vitest';
 import { componentLogger } from '../componentLogger';
-import { captureLogger } from './capture';
-import { captureDestination } from '../testing';
+import { captureLogger, captureDestination } from '../testing';
 
 describe('componentLogger', () => {
   it('binds nebula.component on every line it writes', () => {
-    const { logger, lines } = captureLogger();
+    const { logger, lines } = captureLogger('info');
 
     componentLogger(logger, 'redis').info('connected');
 

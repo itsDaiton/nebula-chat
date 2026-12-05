@@ -1,4 +1,17 @@
-import type { PublishConnection, SubscribeConnection } from './types';
+import type { Redis } from 'ioredis';
+import { afterConnect } from './connector';
+import type { Connect } from './types';
+
+/** The subset of the ioredis client the pub/sub primitive publishes with. */
+export type PublishConnection = Pick<Redis, 'publish'>;
+
+/**
+ * The subset of an ioredis client in subscriber mode that the pub/sub primitive
+ * calls: it subscribes to and unsubscribes from channels, and listens for their messages.
+ */
+export type SubscribeConnection = Pick<Redis, 'subscribe' | 'unsubscribe'> & {
+  on(event: 'message', listener: (channel: string, message: string) => void): unknown;
+};
 
 /**
  * Redis pub/sub: fire-and-forget broadcast to whoever is subscribed now, so use it for resendable control signals, not data.
@@ -17,8 +30,7 @@ export type RedisPubSub = {
 
 type PubSubDeps = {
   publisher: PublishConnection;
-  /** Opens `publisher` if it has never connected (the manager's shared `connect`). */
-  connect: () => Promise<void>;
+  connect: Connect;
   /** Opens the subscriber connection; called once, on the first `subscribe`. */
   subscriber: () => SubscribeConnection;
 };
@@ -27,6 +39,7 @@ type PubSubDeps = {
  * A subscriber-mode connection runs no other command, so subscriptions share one lazily opened connection; publishing uses the main one.
  */
 export const createPubSub = ({ publisher, connect, subscriber }: PubSubDeps): RedisPubSub => {
+  const run = afterConnect(connect);
   const handlers = new Map<string, Set<(message: string) => void>>();
   let connection: SubscribeConnection | undefined;
 
@@ -41,11 +54,7 @@ export const createPubSub = ({ publisher, connect, subscriber }: PubSubDeps): Re
   };
 
   return {
-    publish: async (channel, message) => {
-      // The main connection rejects a command sent before its first connect is ready.
-      await connect();
-      return publisher.publish(channel, message);
-    },
+    publish: (channel, message) => run(() => publisher.publish(channel, message)),
     subscribe: async (channel, onMessage) => {
       const channelHandlers = handlers.get(channel) ?? new Set();
       channelHandlers.add(onMessage);

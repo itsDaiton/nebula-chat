@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ERROR_MESSAGE } from '@nebula-chat/errors';
 import { http, HttpResponse, type JsonBodyType } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { LogLevelReport } from '@cli/api/generated/model/logLevelReport';
@@ -205,7 +206,7 @@ describe('nebula log-level set', () => {
     });
 
     it('when the server answers 404 (token wrong, missing or unset)', async () => {
-      answerWith(404, envelope('NotFound', 'Route POST:/api/internal/log-level not found'));
+      answerWith(404, envelope('NotFound', ERROR_MESSAGE.NotFound));
 
       const code = await cli.run('log-level', 'set', 'redis', 'debug');
 
@@ -443,7 +444,7 @@ describe('nebula log-level get', () => {
     });
 
     it('when the server answers 404 (token wrong, missing or unset)', async () => {
-      answerGetWith(404, envelope('NotFound', 'Route GET:/api/internal/log-level not found'));
+      answerGetWith(404, envelope('NotFound', ERROR_MESSAGE.NotFound));
 
       const code = await cli.run('log-level', 'get');
 

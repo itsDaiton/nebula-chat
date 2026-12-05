@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.2.12...nebula-chat-redis-v0.2.13) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 share logWithArgs, parse log level messages with zod, one capture helper ([#1096](https://github.com/itsDaiton/nebula-chat/issues/1096)) ([c7dca9d](https://github.com/itsDaiton/nebula-chat/commit/c7dca9d7943cbe5cea9fae94a482d59ef4f889ff))
+
+## [0.2.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.2.11...nebula-chat-redis-v0.2.12) (2026-12-03)
+
+
+### Bug Fixes
+
+* **redis:** NEB-1007 own the reply-stream protocol in the lib ([#1092](https://github.com/itsDaiton/nebula-chat/issues/1092)) ([61950f5](https://github.com/itsDaiton/nebula-chat/commit/61950f5c17f59acfd8a2cf2e2f64f9a024cae681))
+
 ## [0.2.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.2.10...nebula-chat-redis-v0.2.11) (2026-12-03)
 
 

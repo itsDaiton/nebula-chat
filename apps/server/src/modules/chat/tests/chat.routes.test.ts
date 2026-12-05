@@ -51,13 +51,14 @@ vi.mock('@server/modules/user/user.repository', () => ({
 }));
 
 // @server/redis is the boundary to Redis: stream owners live in memory.
-vi.mock('@server/redis', async () => {
-  const { replyStreamsModule } = await import('@server/test/memoryReplyStreams.js');
-  return {
-    redis: { connection: {}, close: vi.fn(async () => undefined) },
-    closeRedis: vi.fn(async () => undefined),
-    ...replyStreamsModule,
-  };
+vi.mock('@server/redis', () => ({
+  redis: { connection: {}, close: vi.fn(async () => undefined) },
+  closeRedis: vi.fn(async () => undefined),
+}));
+
+vi.mock('@server/modules/stream/stream.repository', async () => {
+  const { streamRepositoryFake } = await import('@server/test/memoryReplyStreams.js');
+  return { streamRepository: streamRepositoryFake };
 });
 
 // The queue producers are the boundary to BullMQ: enqueued jobs are kept in memory.

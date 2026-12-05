@@ -1,3 +1,4 @@
+import { ERROR_MESSAGE, parseErrorEnvelope } from '@nebula-chat/errors';
 import type { Command } from 'commander';
 import { grantAdmin, listAdmins, revokeAdmin } from '@cli/api/generated/operator/operator';
 import { operatorError, operatorTarget } from '@cli/api/operator';
@@ -5,21 +6,18 @@ import type { CliProfile } from '@cli/config/config';
 import type { Context } from '@cli/context';
 import { CliError, UsageError } from '@cli/errors';
 
-const envelopeMessage = (data: unknown) =>
-  typeof data === 'object' && data !== null && 'message' in data && typeof data.message === 'string'
-    ? data.message
-    : undefined;
-
 // An unknown email and an unset operator token are both 404s; the message tells them apart.
 const adminError = (
   response: { status: number; data: unknown },
   profile: CliProfile,
   refused: number[],
 ): CliError => {
-  const message = envelopeMessage(response.data);
-  const userNotFound = response.status === 404 && message === 'User not found';
-  if (message !== undefined && (userNotFound || refused.includes(response.status))) {
-    return new CliError(message);
+  const envelope = parseErrorEnvelope(response.data);
+  // The framework's unknown-route 404 carries the code's fixed message; a resource's own 404 carries its own.
+  const resourceMissing =
+    envelope?.error === 'NotFound' && envelope.message !== ERROR_MESSAGE.NotFound;
+  if (envelope && (resourceMissing || refused.includes(response.status))) {
+    return new CliError(envelope.message);
   }
   return operatorError(response, profile);
 };

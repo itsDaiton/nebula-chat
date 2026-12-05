@@ -5,19 +5,17 @@ import { BatchLogRecordProcessor } from '@opentelemetry/sdk-logs';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import type { NodeSDKConfiguration } from '@opentelemetry/sdk-node';
 import { componentLogger } from './componentLogger';
+import type { TelemetryEnv } from './env';
 import { attachDiagLogger } from './diag';
+import { exportSummary } from './exportSummary';
 import { isLogExportEnabled, reportExportFailures } from './logExport';
 import { logEvent } from './logEvent';
-import { createLogger } from './logger';
 import type { Logger } from './logger';
 
 type InitTelemetryOptions = {
-  /**
-   * Logger the SDK's diagnostics go through; pass the caller's so the process keeps one Pino logger.
-   */
-  logger?: Logger;
-  /** Overrides `process.env.OTEL_LOG_LEVEL`. */
-  diagLevel?: string;
+  /** The logger the SDK's diagnostics go through, so the process keeps one Pino logger. */
+  logger: Logger;
+  telemetryEnv: TelemetryEnv;
 };
 
 type SpanProcessor = NonNullable<NodeSDKConfiguration['spanProcessors']>[number];
@@ -34,11 +32,11 @@ const discardingSpanProcessor: SpanProcessor = {
 
 // No endpoint pins spans and metrics to nothing (unset, `NodeSDK` defaults to OTLP at
 // localhost). Logs are always explicit and go out only on the opt-in (ADR-0023).
-const exportConfiguration = (logger: Logger): Partial<NodeSDKConfiguration> => ({
-  ...(process.env.OTEL_EXPORTER_OTLP_ENDPOINT
+const exportConfiguration = (logger: Logger, env: TelemetryEnv): Partial<NodeSDKConfiguration> => ({
+  ...(env.OTEL_EXPORTER_OTLP_ENDPOINT
     ? { traceExporter: new OTLPTraceExporter() }
     : { spanProcessors: [discardingSpanProcessor], metricReaders: [] }),
-  logRecordProcessors: isLogExportEnabled()
+  logRecordProcessors: isLogExportEnabled(env)
     ? [
         new BatchLogRecordProcessor({
           exporter: reportExportFailures(new OTLPLogExporter(), logger),
@@ -46,36 +44,6 @@ const exportConfiguration = (logger: Logger): Partial<NodeSDKConfiguration> => (
       ]
     : [],
 });
-
-// Where an endpoint points, without the userinfo or path a URL can carry. A bare
-// `localhost:4318` parses with the scheme `localhost:` and the origin "null".
-const destination = (endpoint: string): string => {
-  const origin = URL.canParse(endpoint) ? new URL(endpoint).origin : 'null';
-  return origin === 'null' ? 'an endpoint with no http(s) origin' : origin;
-};
-
-/** What `exportConfiguration` set up, in words; `undefined` when nothing is exported. */
-const exportSummary = (): string | undefined => {
-  const env = process.env;
-  const traces =
-    env.OTEL_EXPORTER_OTLP_ENDPOINT &&
-    destination(env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT);
-  const logs =
-    isLogExportEnabled() &&
-    destination(env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT || '');
-  if (traces && logs) {
-    return traces === logs
-      ? `Exporting traces and logs over OTLP to ${traces}`
-      : `Exporting traces over OTLP to ${traces} and logs to ${logs}`;
-  }
-  if (traces) {
-    return `Exporting traces over OTLP to ${traces}; logs stay on stdout until OTEL_LOGS_EXPORTER=otlp`;
-  }
-  if (logs) {
-    return `Exporting logs over OTLP to ${logs}; traces are not exported without OTEL_EXPORTER_OTLP_ENDPOINT`;
-  }
-  return undefined;
-};
 
 let sdk: NodeSDK | null = null;
 let shutdownPromise: Promise<void> | null = null;
@@ -104,13 +72,15 @@ export const shutdownTelemetry = (): Promise<void> => {
 
 /**
  * Starts the OTel Node SDK with auto-instrumentations; the tracer is always on and `OTEL_EXPORTER_OTLP_ENDPOINT` only decides export.
- * Reads `process.env` directly (a lib can't use a consumer's env schema, ADR-0007) and must run before the modules it instruments load.
+ * Takes the app's parsed telemetry env rather than reading `process.env`, and must run before the modules it instruments load.
  */
-export const initTelemetry = (serviceName: string, options: InitTelemetryOptions = {}): void => {
-  const logger = options.logger ?? createLogger({ serviceName });
+export const initTelemetry = (
+  serviceName: string,
+  { logger, telemetryEnv }: InitTelemetryOptions,
+): void => {
   const instance = new NodeSDK({
     serviceName,
-    ...exportConfiguration(logger),
+    ...exportConfiguration(logger, telemetryEnv),
     instrumentations: [
       getNodeAutoInstrumentations({
         // Pino loads before this runs, and `createLogger` stamps trace ids and exports
@@ -122,7 +92,7 @@ export const initTelemetry = (serviceName: string, options: InitTelemetryOptions
 
   // After the constructor, before `start()`: `new NodeSDK()` installs its own console logger when `OTEL_LOG_LEVEL` is set and would overwrite an earlier one,
   // while boot diagnostics still reach Pino.
-  attachDiagLogger(logger, options.diagLevel ?? process.env.OTEL_LOG_LEVEL);
+  attachDiagLogger(logger, telemetryEnv.OTEL_LOG_LEVEL);
 
   try {
     instance.start();
@@ -142,7 +112,7 @@ export const initTelemetry = (serviceName: string, options: InitTelemetryOptions
 
   // One line that answers "is anything leaving?" at boot. None when nothing is
   // exported, so a process without an endpoint writes exactly what it did before.
-  const summary = exportSummary();
+  const summary = exportSummary(telemetryEnv);
   if (summary) logEvent(componentLogger(logger, 'otel'), 'info', 'otel.started', {}, summary);
 
   process.on('SIGTERM', () => {

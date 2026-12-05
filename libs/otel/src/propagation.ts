@@ -3,10 +3,11 @@ import {
   defaultTextMapGetter,
   defaultTextMapSetter,
   ROOT_CONTEXT,
+  SpanKind,
   SpanStatusCode,
   trace,
 } from '@opentelemetry/api';
-import type { Attributes, Context, Span, SpanKind } from '@opentelemetry/api';
+import type { Attributes, Context, Span } from '@opentelemetry/api';
 import { W3CTraceContextPropagator } from '@opentelemetry/core';
 
 /** The W3C trace context as plain strings: what rides in a job payload. */
@@ -53,3 +54,23 @@ export const withSpan = <T>(
         span.end();
       }
     });
+
+/** A BullMQ consumer span for one job, continuing the trace in `carrier`; a job without one starts its own. */
+export const withJobSpan = <T>(
+  queue: string,
+  carrier: { [K in keyof TraceCarrier]: TraceCarrier[K] | undefined } | undefined,
+  fn: () => Promise<T>,
+): Promise<T> =>
+  withSpan(
+    `${queue} process`,
+    {
+      kind: SpanKind.CONSUMER,
+      parent: carrier && extractTraceContext(carrier),
+      attributes: {
+        'messaging.system': 'bullmq',
+        'messaging.destination.name': queue,
+        'messaging.operation.type': 'process',
+      },
+    },
+    fn,
+  );

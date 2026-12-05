@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.6.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.7...nebula-chat-auth-v3.6.8) (2026-12-05)
+
+
+### Bug Fixes
+
+* **contracts:** NEB-1007 share the reply job base, one script runner, one email link lifetime ([#1100](https://github.com/itsDaiton/nebula-chat/issues/1100)) ([7b21568](https://github.com/itsDaiton/nebula-chat/commit/7b21568e1bc64c4a408a92342ca6efb11dcb967d))
+
+## [3.6.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.6...nebula-chat-auth-v3.6.7) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 share logWithArgs, parse log level messages with zod, one capture helper ([#1096](https://github.com/itsDaiton/nebula-chat/issues/1096)) ([c7dca9d](https://github.com/itsDaiton/nebula-chat/commit/c7dca9d7943cbe5cea9fae94a482d59ef4f889ff))
+
 ## [3.6.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.5...nebula-chat-auth-v3.6.6) (2026-12-03)
 
 

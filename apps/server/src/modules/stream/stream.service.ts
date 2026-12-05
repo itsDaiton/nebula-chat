@@ -1,14 +1,7 @@
 import { parseReplyStreamEvent } from '@nebula-chat/contracts';
 import { INTERNAL_ERROR_ENVELOPE, NotFoundError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
-import { runService } from '@server/modules/run/run.service';
-import {
-  findStreamOwner,
-  isStreamEnded,
-  isStreamExpired,
-  openReplyStream,
-  requestStreamCancel,
-} from '@server/redis';
+import { streamRepository } from '@server/modules/stream/stream.repository';
 import type { StreamLogger } from '@server/modules/stream/stream.types';
 import { SSE_KEEP_ALIVE, sseEvent } from '@server/utils/sse';
 
@@ -16,9 +9,18 @@ import { SSE_KEEP_ALIVE, sseEvent } from '@server/utils/sse';
 const RELAY_BLOCK_MS = 15_000;
 
 export const streamService = {
+  /** Records who may read the reply and names it as the Session's latest, ahead of its job. */
+  async register(streamId: string, sessionId: string, userId: string): Promise<void> {
+    await streamRepository.saveOwner(streamId, userId);
+    await streamRepository.saveActive(sessionId, streamId);
+  },
+  findActive: (sessionId: string) => streamRepository.findActive(sessionId),
+  findLast: (sessionId: string) => streamRepository.findLast(sessionId),
+  requestRunCancel: (runId: string) => streamRepository.requestRunCancel(runId),
+
   /** Another User's stream reads as absent, as their Session would (ADR-0010 §2). */
   async assertOwner(streamId: string, userId: string): Promise<void> {
-    const owner = await findStreamOwner(streamId);
+    const owner = await streamRepository.findOwner(streamId);
     if (owner !== userId) {
       throw new NotFoundError('Stream', streamId);
     }
@@ -30,20 +32,23 @@ export const streamService = {
    */
   async assertReadable(streamId: string, userId: string): Promise<void> {
     await streamService.assertOwner(streamId, userId);
-    if (await isStreamExpired(streamId)) {
+    if (await streamRepository.isExpired(streamId)) {
       throw new NotFoundError('Stream', streamId);
     }
   },
 
-  /** Asks the worker to stop the reply; a reply that already finished is left alone (ADR-0014). */
-  async cancel(streamId: string, userId: string, logger: StreamLogger): Promise<void> {
+  /**
+   * Asks the worker to stop the reply (ADR-0014). A reply that already finished is left alone and reads
+   * `ended`: it may have ended on a Clarifying question, whose waiting Run the caller then cancels.
+   */
+  async cancel(
+    streamId: string,
+    userId: string,
+    logger: StreamLogger,
+  ): Promise<'requested' | 'ended'> {
     await streamService.assertOwner(streamId, userId);
-    if (await isStreamEnded(streamId)) {
-      // A stream that ended on a Clarifying question leaves a waiting Run that this stop cancels.
-      await runService.cancelWaitingRunOfStream(streamId, userId, logger);
-      return;
-    }
-    await requestStreamCancel(streamId);
+    if (await streamRepository.isEnded(streamId)) return 'ended';
+    await streamRepository.requestCancel(streamId);
     logEvent(
       componentLogger(logger, 'chat'),
       'info',
@@ -51,6 +56,7 @@ export const streamService = {
       { 'nebula.reply.message.id': streamId },
       'Direct reply stop requested',
     );
+    return 'requested';
   },
 
   /**
@@ -64,7 +70,7 @@ export const streamService = {
     signal: AbortSignal,
     logger: StreamLogger,
   ): Promise<void> {
-    const reader = openReplyStream(streamId);
+    const reader = streamRepository.open(streamId);
     // Closing the reader drops its connection, which ends a blocking read at once.
     const stop = () => reader.close();
     signal.addEventListener('abort', stop, { once: true });

@@ -1,5 +1,26 @@
 # Changelog
 
+## [5.0.15](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.14...nebula-chat-server-v5.0.15) (2026-12-05)
+
+
+### Bug Fixes
+
+* **contracts:** NEB-1007 share the reply job base, one script runner, one email link lifetime ([#1100](https://github.com/itsDaiton/nebula-chat/issues/1100)) ([7b21568](https://github.com/itsDaiton/nebula-chat/commit/7b21568e1bc64c4a408a92342ca6efb11dcb967d))
+
+## [5.0.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.13...nebula-chat-server-v5.0.14) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 one service logger bootstrap, env passed in, withJobSpan ([#1094](https://github.com/itsDaiton/nebula-chat/issues/1094)) ([30769ee](https://github.com/itsDaiton/nebula-chat/commit/30769eee91633dc3be1496cbd71596c174fdb5b3))
+
+## [5.0.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.12...nebula-chat-server-v5.0.13) (2026-12-03)
+
+
+### Bug Fixes
+
+* **redis:** NEB-1007 own the reply-stream protocol in the lib ([#1092](https://github.com/itsDaiton/nebula-chat/issues/1092)) ([61950f5](https://github.com/itsDaiton/nebula-chat/commit/61950f5c17f59acfd8a2cf2e2f64f9a024cae681))
+
 ## [5.0.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.11...nebula-chat-server-v5.0.12) (2026-12-03)
 
 

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createConnector } from '../connector';
 import { createStreams } from '../streams';
-import type { StreamReadConnection, StreamWriteConnection, XReadReply } from '../types';
+import type { StreamReadConnection, StreamWriteConnection, XReadReply } from '../streams';
 
 type Entry = [id: string, fields: string[]];
 

@@ -1,9 +1,34 @@
-import type { StreamReadConnection, StreamWriteConnection } from './types';
+import { afterConnect } from './connector';
+import type { Connect } from './types';
+
+/** The subset of the ioredis client the streams primitive appends and expires with. */
+export type StreamWriteConnection = {
+  xadd(key: string, id: '*', field: string, value: string): Promise<string | null>;
+  expire(key: string, seconds: number): Promise<number>;
+  exists(key: string): Promise<number>;
+};
+
+/** A raw `XREAD` reply: per stream, its key and `[id, [field, value, …]]` entries; nil on timeout. */
+export type XReadReply = [key: string, entries: [id: string, fields: string[]][]][] | null;
+
+/** The subset of a dedicated ioredis connection a stream reader calls. */
+export type StreamReadConnection = {
+  xread(
+    countToken: 'COUNT',
+    count: number,
+    blockToken: 'BLOCK',
+    blockMs: number,
+    streamsToken: 'STREAMS',
+    key: string,
+    id: string,
+  ): Promise<XReadReply>;
+  disconnect(): void;
+};
 
 /** One stream entry: its Redis-assigned id (`<ms>-<seq>`) and the payload appended with it. */
 export type StreamEntry = { id: string; payload: string };
 
-export type StreamReadOptions = {
+type StreamReadOptions = {
   /** How long to wait for a new entry before returning none. Default 5 000 ms. */
   blockMs?: number;
   /** The most entries one read returns. Default 100. */
@@ -14,7 +39,7 @@ export type StreamReadOptions = {
  * Reads streams over a connection of its own: a blocking `XREAD` ties its
  * connection up until an entry arrives or the block times out.
  */
-export type StreamReader = {
+type StreamReader = {
   /** Entries of `key` after `afterId` (`'0'` for the start), waiting up to `blockMs` for one. */
   read(key: string, afterId: string, options?: StreamReadOptions): Promise<StreamEntry[]>;
   /** Drops the connection at once; a read in flight rejects. */
@@ -37,8 +62,7 @@ export type RedisStreams = {
 
 type StreamsDeps = {
   writer: StreamWriteConnection;
-  /** Opens `writer` if it has never connected (the manager's shared `connect`). */
-  connect: () => Promise<void>;
+  connect: Connect;
   /** Opens a dedicated connection for one reader. */
   readerConnection: () => StreamReadConnection;
 };
@@ -71,25 +95,18 @@ const createReader = (connection: StreamReadConnection): StreamReader => ({
   close: () => connection.disconnect(),
 });
 
-export const createStreams = ({
-  writer,
-  connect,
-  readerConnection,
-}: StreamsDeps): RedisStreams => ({
-  append: async (key, payload) => {
-    // The main connection rejects a command sent before its first connect is ready.
-    await connect();
-    const id = await writer.xadd(key, '*', PAYLOAD_FIELD, payload);
-    if (id === null) throw new Error(`XADD to ${key} returned no id`);
-    return id;
-  },
-  expire: async (key, ttlSeconds) => {
-    await connect();
-    await writer.expire(key, ttlSeconds);
-  },
-  exists: async (key) => {
-    await connect();
-    return (await writer.exists(key)) > 0;
-  },
-  openReader: () => createReader(readerConnection()),
-});
+export const createStreams = ({ writer, connect, readerConnection }: StreamsDeps): RedisStreams => {
+  const run = afterConnect(connect);
+  return {
+    append: async (key, payload) => {
+      const id = await run(() => writer.xadd(key, '*', PAYLOAD_FIELD, payload));
+      if (id === null) throw new Error(`XADD to ${key} returned no id`);
+      return id;
+    },
+    expire: async (key, ttlSeconds) => {
+      await run(() => writer.expire(key, ttlSeconds));
+    },
+    exists: async (key) => (await run(() => writer.exists(key))) > 0,
+    openReader: () => createReader(readerConnection()),
+  };
+};

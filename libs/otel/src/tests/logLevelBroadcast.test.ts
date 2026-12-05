@@ -5,11 +5,12 @@ import {
   publishLogLevelChange,
 } from '../logLevelBroadcast';
 import type { LogLevelPubSub } from '../logLevelBroadcast';
-import { captureLogger } from './capture';
-import { memoryPubSub } from './memoryPubSub';
+import type { CreateLoggerOptions } from '../logger';
+import { captureLogger } from '../testing';
+import { memoryPubSub } from '../memoryPubSub';
 
 /** One running process: a logger at `info` and the lines it writes. */
-const instance = () => captureLogger();
+const instance = () => captureLogger('info');
 
 const change = { level: 'debug', ttlSeconds: 60, operator: 'ada' } as const;
 
@@ -133,9 +134,9 @@ describe('log level reports', () => {
   const listen = async (
     pubsub: LogLevelPubSub,
     instanceId: string,
-    options: Parameters<typeof captureLogger>[0] = {},
+    options: Partial<CreateLoggerOptions> = {},
   ) => {
-    const running = captureLogger(options);
+    const running = captureLogger({ level: 'info', ...options });
     await listenForLogLevelChanges({
       logger: running.logger,
       pubsub,

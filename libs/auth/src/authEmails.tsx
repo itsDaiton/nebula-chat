@@ -1,5 +1,6 @@
 import { render } from 'react-email';
 import { AuthEmail } from './authEmailLayout';
+import { APP_NAME, EMAIL_LINK_TTL_HOURS } from './emailLink';
 import { LOGO } from './logo';
 import type { EmailMessage } from './resend';
 
@@ -16,7 +17,7 @@ type AuthEmailCopy = {
   outro: string;
 };
 
-const APP_NAME = 'Nebula Chat';
+const linkLifetime = EMAIL_LINK_TTL_HOURS === 1 ? 'one hour' : `${EMAIL_LINK_TTL_HOURS} hours`;
 
 const buildAuthEmail =
   ({ subject, intro, action, outro }: AuthEmailCopy) =>
@@ -46,8 +47,7 @@ export const verificationEmail = buildAuthEmail({
   subject: 'Verify your email',
   intro: `Confirm this is your email address to finish setting up your ${APP_NAME} account.`,
   action: 'Verify email',
-  outro:
-    "The link expires in one hour. If you didn't create an account, you can ignore this email.",
+  outro: `The link expires in ${linkLifetime}. If you didn't create an account, you can ignore this email.`,
 });
 
 /** Sent on "forgot password"; the link opens the client's reset form. */
@@ -55,6 +55,5 @@ export const passwordResetEmail = buildAuthEmail({
   subject: 'Reset your password',
   intro: `We received a request to reset the password for your ${APP_NAME} account.`,
   action: 'Choose a new password',
-  outro:
-    "The link expires in one hour. If you didn't ask to reset your password, you can ignore this email.",
+  outro: `The link expires in ${linkLifetime}. If you didn't ask to reset your password, you can ignore this email.`,
 });

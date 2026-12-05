@@ -1,5 +1,15 @@
 import { describe, it, expect } from 'vitest';
-import { hashText, buildKey, streamCancelKey, streamEndedKey, streamKey } from '../keys';
+import {
+  buildKey,
+  hashText,
+  replyCacheKey,
+  runCancelKey,
+  sessionStreamKey,
+  streamCancelKey,
+  streamEndedKey,
+  streamKey,
+  streamOwnerKey,
+} from '../keys';
 
 describe('hashText', () => {
   it('is deterministic for the same input', () => {
@@ -41,5 +51,21 @@ describe('reply stream flags', () => {
   it('keeps a stream’s cancel and ended flags apart from the stream and each other', () => {
     expect(streamCancelKey('abc')).toBe('stream-cancel:abc');
     expect(streamEndedKey('abc')).toBe('stream-ended:abc');
+  });
+});
+
+describe('reply stream records', () => {
+  it('names a stream’s owner, a Session’s latest stream and a Run’s cancel flag', () => {
+    expect(streamOwnerKey('abc')).toBe('stream-owner:abc');
+    expect(sessionStreamKey('sess')).toBe('session-stream:sess');
+    expect(runCancelKey('run')).toBe('run-cancel:run');
+  });
+});
+
+describe('replyCacheKey', () => {
+  it('is the Session, Model and a hash of the prompt', () => {
+    expect(replyCacheKey('sess', 'gpt', 'hello')).toBe(
+      `session:sess:model:gpt:prompt:${hashText('hello')}`,
+    );
   });
 });

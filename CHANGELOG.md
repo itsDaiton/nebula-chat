@@ -1,5 +1,54 @@
 # Changelog
 
+## [9.1.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.1...nebula-chat-v9.1.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **contracts:** NEB-1007 share the reply job base, one script runner, one email link lifetime ([#1100](https://github.com/itsDaiton/nebula-chat/issues/1100)) ([7b21568](https://github.com/itsDaiton/nebula-chat/commit/7b21568e1bc64c4a408a92342ca6efb11dcb967d))
+
+## [9.1.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.0...nebula-chat-v9.1.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 share logWithArgs, parse log level messages with zod, one capture helper ([#1096](https://github.com/itsDaiton/nebula-chat/issues/1096)) ([c7dca9d](https://github.com/itsDaiton/nebula-chat/commit/c7dca9d7943cbe5cea9fae94a482d59ef4f889ff))
+
+## [9.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.29...nebula-chat-v9.1.0) (2026-12-04)
+
+
+### Features
+
+* **client:** NEB-890 group smaller Agents as Other on Runs tab ([#1097](https://github.com/itsDaiton/nebula-chat/issues/1097)) ([7493a7a](https://github.com/itsDaiton/nebula-chat/commit/7493a7a9189d37874b966b976cf9eb97f2f3f7bd))
+
+## [9.0.29](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.28...nebula-chat-v9.0.29) (2026-12-04)
+
+
+### Bug Fixes
+
+* **otel:** NEB-1007 one service logger bootstrap, env passed in, withJobSpan ([#1094](https://github.com/itsDaiton/nebula-chat/issues/1094)) ([30769ee](https://github.com/itsDaiton/nebula-chat/commit/30769eee91633dc3be1496cbd71596c174fdb5b3))
+
+## [9.0.28](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.27...nebula-chat-v9.0.28) (2026-12-03)
+
+
+### Bug Fixes
+
+* **redis:** NEB-1007 own the reply-stream protocol in the lib ([#1092](https://github.com/itsDaiton/nebula-chat/issues/1092)) ([61950f5](https://github.com/itsDaiton/nebula-chat/commit/61950f5c17f59acfd8a2cf2e2f64f9a024cae681))
+
+## [9.0.27](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.26...nebula-chat-v9.0.27) (2026-12-03)
+
+
+### Bug Fixes
+
+* **errors:** NEB-1007 derive every error code from one ERROR_CODES table ([#1086](https://github.com/itsDaiton/nebula-chat/issues/1086)) ([5ab3622](https://github.com/itsDaiton/nebula-chat/commit/5ab3622120fe978ab11b3d6bfd9f22809b0deff9))
+
+## [9.0.26](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.25...nebula-chat-v9.0.26) (2026-12-03)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 load a reply's conversation in one place ([#1088](https://github.com/itsDaiton/nebula-chat/issues/1088)) ([5c6f01a](https://github.com/itsDaiton/nebula-chat/commit/5c6f01aeeda8d1a3cdc68d0407b097e64ebdd899))
+
 ## [9.0.25](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.0.24...nebula-chat-v9.0.25) (2026-12-03)
 
 

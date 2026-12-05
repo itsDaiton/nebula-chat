@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createConnector } from '../connector';
 import { createPubSub } from '../pubsub';
-import type { PublishConnection, SubscribeConnection } from '../types';
+import type { PublishConnection, SubscribeConnection } from '../pubsub';
 
 type Listener = (channel: string, message: string) => void;
 
