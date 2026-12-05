@@ -6,7 +6,7 @@ import { Inspector } from '@/modules/inspector/components/Inspector';
 import { SessionsList } from '@/modules/sessions/components/SessionsList';
 import { CommandPalette } from '@/modules/commandPalette/components/CommandPalette';
 import { useDefaultPaletteActions } from '@/modules/commandPalette/hooks/useDefaultPaletteActions';
-import { useAdminPaletteActions } from '@/modules/admin/hooks/useAdminPaletteActions';
+import { useAdminPaletteActions } from '@/modules/admin/shared/hooks/useAdminPaletteActions';
 import { useChatPaletteActions } from '@/modules/chat/hooks/useChatPaletteActions';
 import { useSessionPaletteActions } from '@/modules/sessions/hooks/useSessionPaletteActions';
 import { SettingsDialog } from '@/modules/settings/components/SettingsDialog';

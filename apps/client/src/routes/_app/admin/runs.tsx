@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { RunsPage } from '@/modules/admin/components/RunsPage';
-import { runsSearchSchema } from '@/modules/admin/utils/runsSearch';
+import { RunsPage } from '@/modules/admin/runs/RunsPage';
+import { runsSearchSchema } from '@/modules/admin/runs/utils/runsSearch';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 
 export const Route = createFileRoute('/_app/admin/runs')({

@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { AuditLogPage } from '@/modules/admin/components/AuditLogPage';
-import { auditSearchSchema } from '@/modules/admin/utils/auditSearch';
+import { AuditPage } from '@/modules/admin/audit/AuditPage';
+import { auditSearchSchema } from '@/modules/admin/audit/utils/auditSearch';
 
 export const Route = createFileRoute('/_app/admin/audit')({
   validateSearch: auditSearchSchema,
-  component: AuditLogPage,
+  component: AuditPage,
 });

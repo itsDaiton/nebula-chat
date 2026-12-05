@@ -1,0 +1,18 @@
+---
+paths:
+  - 'apps/client/src/modules/admin/**'
+---
+
+# Admin
+
+`modules/admin/` has one folder per tab (`audit`, `operations`, `overview`, `runs`, `sessions`, `usage`, `users`), each
+with the module's usual layers (`components/`, `hooks/`, `stores/`, `utils/`, `types/types.ts`) and its `<Tab>Page.tsx`
+at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes every tab's right panel.
+
+- **A tab imports no other tab.** What two tabs use lives in `admin/shared/` as one wrapper, hook or util, named
+  `Admin*` (`AdminChoiceFilter`, `AdminDateFilter`, `AdminOwnerFilter`, `AdminSegmented`, `ADMIN_BADGE`), never a copy and
+  never an `Audit*` or `User*` piece the others borrow. dependency-cruiser enforces it
+  (`client-admin-tabs-isolated`, `client-admin-shared-not-tabs`).
+- **Types split per tab** (`<tab>/types/types.ts`); a type two tabs read moves to `shared/types/types.ts`.
+- **A piece a non-admin module also needs** goes to the app's `shared/`, not `admin/shared/`.
+- A new admin page is a new tab folder: add it to both dependency-cruiser rules and to `adminNavigation.ts`.
