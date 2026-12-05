@@ -54,10 +54,11 @@ and the folder says what kind of thing a file is, so a file carries no layer suf
 suffix Vitest needs, in a `tests/` folder beside the code. Folders are named after
 [GLOSSARY.md](../../GLOSSARY.md) terms and appear when a ticket first needs them.
 
-`src/` holds `worker.ts` (entry: BullMQ workers, the `/health` server, shutdown, the real dependencies),
+`src/` holds `worker.ts` (entry: one `boot.startWorker` per job, the Purge schedule, shutdown, the real dependencies),
 `env.ts` (the only `process.env` reader), the `logger.ts`, `db.ts` and
 `redis.ts` singletons, and these folders:
 
+- `boot/` — construction only: the worker and queue registry (`bootRegistry.ts`), the `/health` server, the reply stream writer, the Run's toolbox and limits.
 - `jobs/` — one BullMQ processor per job type, each a `defineProcessor` call (`defineProcessor.ts`: payload check, rejection
   line, logger bound to the job's IDs, consumer span) that calls the feature; `queuedJob.ts` is the shape it reads off a job.
 - `messages/` — a Session's Messages for a reply: `loadConversation` (the triggering Message, history oldest first, `MAX_HISTORY_MESSAGES`), the `MessageStore` port and its one Drizzle repository.
@@ -141,9 +142,8 @@ loads it again. Rotation: [docs/own-key-rotation.md](../../docs/own-key-rotation
 1. Add its payload schema and queue name to `@nebula-chat/contracts`, IDs only.
 2. Add `jobs/<jobName>.ts`, exporting `create<JobName>Processor = defineProcessor({ queue, schema, … run })`.
    Keep the feature in its own folder, behind injected dependencies.
-3. Start a BullMQ `Worker` for it in `worker.ts` on `redis.dedicatedConnection()` with the shared
-   `idlePolling` options (production Redis bills an idle worker's polling per command), and close it in the
-   shutdown handler.
+3. Add a `boot.startWorker({ queue, label, processor })` entry in `worker.ts`; the registry gives it its
+   connection, idle-polling options, error line and shutdown.
 
 ---
 
@@ -175,7 +175,7 @@ in-memory Run and Step stores, and a Toolbox whose search provider is faked. Eac
 also tested at its own seam (`tools/tests/`), with faked Tavily responses. `jobs/tests/directReply.test.ts` and `run.test.ts` also cover the Own key at this seam, with real `node:crypto` and a generated keypair (`ownKeys/tests/ownKeyFakes.ts`). `jobs/tests/purge.test.ts` runs the Purge processor over in-memory Users and a fake clock. No test
 reaches Postgres, Redis, a provider or the web.
 
-Coverage excludes construction-only files (`worker.ts`, `env.ts`, `logger.ts`, `db.ts`, `redis.ts`) and
+Coverage excludes construction-only files (`worker.ts`, `boot/`, `env.ts`, `logger.ts`, `db.ts`, `redis.ts`) and
 the Drizzle repository, as in the server. The list lives in `vitest.config.mts` and `matrix.coverage` in
 `.github/workflows/build.yml`; change both together.
 
