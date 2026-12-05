@@ -24,3 +24,5 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
   `withRetiredChoices`, and a multi-choice toggle is `toggleChoice`.
 - **A table's query** is `pagedQueryOptions(generatedOptions, select)` with `paginationConfig.adminPageSize`; its cells take
   their classes from `ADMIN_CELL` and an owner is `AdminOwnerLink`.
+- **Page chrome**: `AdminPageTitle` takes the row's controls as `actions` (a range switch, Refresh), and a right panel lists its
+  label and value pairs with `AdminFacts`; a page writes neither by hand.
