@@ -80,13 +80,15 @@ export type AdminFilterChipProps = {
   onClear?: () => void;
 };
 
-export type AdminChoiceFilterProps = {
+export type AdminChoiceFilterProps<T extends string> = {
   icon: LucideIcon;
   label: string;
-  value: string | undefined;
-  options: { value: string; label: string }[];
-  onChange: (value: string | undefined) => void;
+  value: T | undefined;
+  options: { value: T; label: string }[];
+  onChange: (value: T | undefined) => void;
 };
+
+export type AdminFilterBarProps = { label: string; children: ReactNode };
 
 export type AdminDateFilterProps = {
   from: string | undefined;
@@ -97,9 +99,8 @@ export type AdminDateFilterProps = {
 export type AdminSearchInputProps = {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
-  /** The box's accessible name and placeholder; the Users page's by default. */
-  label?: string;
-  placeholder?: string;
+  label: string;
+  placeholder: string;
 };
 
 export type AdminLastActiveProps = { at: string; long?: boolean };

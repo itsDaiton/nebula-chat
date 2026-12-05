@@ -1,5 +1,6 @@
 import { ArchiveIcon, CpuIcon } from 'lucide-react';
 import { AdminChoiceFilter } from '@/modules/admin/shared/components/AdminChoiceFilter';
+import { AdminFilterBar } from '@/modules/admin/shared/components/AdminFilterBar';
 import { AdminOwnerFilter } from '@/modules/admin/shared/components/AdminOwnerFilter';
 import { AdminSearchInput } from '@/modules/admin/shared/components/AdminSearchInput';
 import type { SessionFiltersProps, SessionsSearch } from '@/modules/admin/sessions/types/types';
@@ -8,7 +9,7 @@ import { resources } from '@/resources';
 
 const text = resources.admin.sessions;
 
-const archivedOptions = [
+const archivedOptions: { value: NonNullable<SessionsSearch['archived']>; label: string }[] = [
   { value: 'true', label: text.filter.archivedOnly },
   { value: 'false', label: text.filter.activeOnly },
 ];
@@ -26,10 +27,7 @@ export const SessionFilters = ({ search, onChange }: SessionFiltersProps) => {
   }
 
   return (
-    <fieldset
-      aria-label={text.filters}
-      className="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 px-5 pt-0 pb-3"
-    >
+    <AdminFilterBar label={text.filters}>
       <AdminSearchInput
         value={search.q}
         onChange={(q) => onChange({ q }, true)}
@@ -51,8 +49,8 @@ export const SessionFilters = ({ search, onChange }: SessionFiltersProps) => {
         label={text.filter.archived}
         value={search.archived}
         options={archivedOptions}
-        onChange={(archived) => onChange({ archived: archived as SessionsSearch['archived'] })}
+        onChange={(archived) => onChange({ archived })}
       />
-    </fieldset>
+    </AdminFilterBar>
   );
 };
