@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.12...nebula-chat-v9.1.13) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 check each reply frame once and name the stream store transitions ([#1120](https://github.com/itsDaiton/nebula-chat/issues/1120)) ([580dac6](https://github.com/itsDaiton/nebula-chat/commit/580dac6676d97bae4bd010688fd426ecb285e57e))
+
 ## [9.1.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.11...nebula-chat-v9.1.12) (2026-12-05)
 
 
