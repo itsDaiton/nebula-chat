@@ -7,7 +7,7 @@ export type ApiTarget = {
   headers: Record<string, string>;
 };
 
-type ApiResponse = { data: unknown; status: number; headers: Headers };
+export type ApiResponse = { data: unknown; status: number; headers: Headers };
 
 const readBody = async (res: Response): Promise<unknown> => {
   const text = await res.text();

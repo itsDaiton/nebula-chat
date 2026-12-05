@@ -5,13 +5,13 @@ import { ChangeLogLevelBodyService } from '@cli/api/generated/model/changeLogLev
 import { ChangeLogLevelBodyLevel } from '@cli/api/generated/model/changeLogLevelBodyLevel';
 import type { ChangeLogLevelBody } from '@cli/api/generated/model/changeLogLevelBody';
 import type { LogLevelReport } from '@cli/api/generated/model/logLevelReport';
-import { operatorError, operatorTarget } from '@cli/api/operator';
+import { operatorError } from '@cli/api/errors';
+import { operatorTarget } from '@cli/api/target';
 import type { Context } from '@cli/context';
+import { capitalize, timeLeft } from '@cli/output/format';
 import { UsageError } from '@cli/errors';
 
 const ROOT = 'root';
-
-const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 type Service = ChangeLogLevelBody['service'] & string;
 type SetOptions = { ttl?: number; operator?: string; service: Service };
@@ -19,11 +19,11 @@ type SetOptions = { ttl?: number; operator?: string; service: Service };
 const serviceOption = () =>
   new Option('--service <service>', 'the service to target')
     .choices(Object.values(ChangeLogLevelBodyService))
-    .default('server');
+    .default(ChangeLogLevelBodyService.server);
 
 // A worker on the free plan sleeps when idle and then holds no subscription.
 const noReceiverHint = (service: Service) =>
-  service === 'worker'
+  service === ChangeLogLevelBodyService.worker
     ? ' A worker asleep on the free plan is not listening; it wakes when a job is enqueued.'
     : '';
 
@@ -33,15 +33,6 @@ const parseTtl = (value: string) => {
     throw new InvalidArgumentError('Expected a whole number of seconds, at least 1.');
   }
   return seconds;
-};
-
-const timeLeft = (from: Date, to: Date) => {
-  const seconds = Math.max(0, Math.round((to.getTime() - from.getTime()) / 1000));
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  const parts = [h && `${h}h`, m && `${m}m`, (s || seconds === 0) && `${s}s`].filter(Boolean);
-  return `in ${parts.join(' ')}`;
 };
 
 /** The targets whose level is not the same on every instance that answered. */

@@ -150,6 +150,15 @@ describe('nebula users list', () => {
     expect(cli.stderr()).toContain('two-factor');
   });
 
+  it('does not blame two-factor for a plain Forbidden (exit 3)', async () => {
+    const cli = await loggedIn();
+    listAnswers(403, envelope('Forbidden', 'Reworded by the server.'));
+
+    expect(await cli.run('users', 'list')).toBe(3);
+    expect(cli.stderr()).toContain('Reworded by the server.');
+    expect(cli.stderr()).not.toContain('two-factor');
+  });
+
   it('tells a non-Admin from the unknown-route 404', async () => {
     const cli = await loggedIn();
     listAnswers(404, envelope('NotFound', ERROR_MESSAGE.NotFound));

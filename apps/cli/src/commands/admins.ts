@@ -1,26 +1,12 @@
-import { ERROR_MESSAGE, parseErrorEnvelope } from '@nebula-chat/errors';
 import type { Command } from 'commander';
 import { grantAdmin, listAdmins, revokeAdmin } from '@cli/api/generated/operator/operator';
-import { operatorError, operatorTarget } from '@cli/api/operator';
-import type { CliProfile } from '@cli/config/config';
+import { operatorError } from '@cli/api/errors';
+import { operatorTarget } from '@cli/api/target';
 import type { Context } from '@cli/context';
 import { CliError, UsageError } from '@cli/errors';
 
-// An unknown email and an unset operator token are both 404s; the message tells them apart.
-const adminError = (
-  response: { status: number; data: unknown },
-  profile: CliProfile,
-  refused: number[],
-): CliError => {
-  const envelope = parseErrorEnvelope(response.data);
-  // The framework's unknown-route 404 carries the code's fixed message; a resource's own 404 carries its own.
-  const resourceMissing =
-    envelope?.error === 'NotFound' && envelope.message !== ERROR_MESSAGE.NotFound;
-  if (envelope && (resourceMissing || refused.includes(response.status))) {
-    return new CliError(envelope.message);
-  }
-  return operatorError(response, profile);
-};
+// The codes whose own message tells the operator what is wrong with the user they named.
+const REFUSED = ['Validation', 'Conflict', 'NotEligibleForAdmin', 'LastAdmin'] as const;
 
 export const registerAdminsCommands = (program: Command, ctx: Context) => {
   const admins = program
@@ -39,7 +25,7 @@ export const registerAdminsCommands = (program: Command, ctx: Context) => {
       const { profile, target } = await operatorTarget(ctx);
 
       const response = await grantAdmin({ email }, { target });
-      if (response.status !== 201) throw adminError(response, profile, [400, 409]);
+      if (response.status !== 201) throw operatorError(response, profile, REFUSED);
 
       const { name, createdAt } = response.data;
       ctx.print({
@@ -79,7 +65,7 @@ export const registerAdminsCommands = (program: Command, ctx: Context) => {
       }
 
       const response = await revokeAdmin(encodeURIComponent(email), { target });
-      if (response.status !== 204) throw adminError(response, profile, [409]);
+      if (response.status !== 204) throw operatorError(response, profile, REFUSED);
 
       ctx.print({
         data: { email, revoked: true },
