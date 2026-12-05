@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.2...nebula-chat-contracts-v1.11.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **contracts:** NEB-1007 share the reply job base, one script runner, one email link lifetime ([#1100](https://github.com/itsDaiton/nebula-chat/issues/1100)) ([7b21568](https://github.com/itsDaiton/nebula-chat/commit/7b21568e1bc64c4a408a92342ca6efb11dcb967d))
+
 ## [1.11.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.1...nebula-chat-contracts-v1.11.2) (2026-12-03)
 
 
