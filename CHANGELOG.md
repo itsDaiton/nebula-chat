@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.10...nebula-chat-v9.1.11) (2026-12-05)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 define every job processor in one place ([#1116](https://github.com/itsDaiton/nebula-chat/issues/1116)) ([96b50d9](https://github.com/itsDaiton/nebula-chat/commit/96b50d9c25df4d9cdfc359852127b028f16ffef4))
+
 ## [9.1.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.9...nebula-chat-v9.1.10) (2026-12-05)
 
 
