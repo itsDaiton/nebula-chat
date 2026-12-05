@@ -210,7 +210,7 @@ describe('Sessions page', () => {
     await screen.findByRole('table', { name: text.title });
 
     await userEvent.click(
-      screen.getByRole('button', { name: text.sort(text.columns.lastActivity, 'desc') }),
+      screen.getByRole('button', { name: resources.admin.sort(text.columns.lastActivity, 'desc') }),
     );
 
     await waitFor(() => expect(router.state.location.search).toEqual({ dir: 'asc' }));

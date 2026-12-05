@@ -104,14 +104,28 @@ export type AdminSearchInputProps = {
 
 export type AdminLastActiveProps = { at: string; long?: boolean };
 
-export type AdminSortHeaderProps = {
+type SortSearch<TColumn extends string> = {
+  sort?: TColumn;
+  dir?: 'asc' | 'desc';
+  cursor?: string;
+};
+
+/** The part of a route's API a sortable header needs: its search and a navigate that patches it. */
+type AdminSortRoute<TColumn extends string> = {
+  useSearch: () => SortSearch<TColumn>;
+  useNavigate: () => (options: {
+    search: (previous: SortSearch<TColumn>) => SortSearch<TColumn>;
+  }) => unknown;
+};
+
+export type AdminSortHeaderProps<TColumn extends string> = {
+  route: AdminSortRoute<TColumn>;
+  /** The `sort` value a click sets; left out when the API offers one order only. */
+  column?: TColumn;
+  defaultColumn?: TColumn;
+  defaultOrder: 'asc' | 'desc';
   label: string;
-  ariaLabel: string;
-  active: boolean;
-  direction: 'asc' | 'desc';
   alignRight?: boolean;
-  /** Called with the direction a click asks for: newest or largest first, then reversed. */
-  onSort: (direction: 'asc' | 'desc') => void;
 };
 
 export type AdminToggleChipProps = {
@@ -123,11 +137,15 @@ export type AdminToggleChipProps = {
   children: ReactNode;
 };
 
-export type CursorPagingOptions = {
-  cursor: string | undefined;
-  onCursor: (cursor: string) => void;
-  /** Where Previous lands when there is no history to go back to, such as a pasted link. */
-  onRestart: () => void;
+export type AdminTableSearch = { cursor?: string; selected?: string };
+
+/** The part of a table route's API `useAdminTableSearch` needs. */
+export type AdminTableRoute<TSearch extends AdminTableSearch> = {
+  useSearch: () => TSearch;
+  useNavigate: () => (options: {
+    search: (previous: TSearch) => TSearch;
+    replace?: boolean;
+  }) => unknown;
 };
 
 export type AdminOwnerFilterProps = { userId: string; onClear: () => void };
