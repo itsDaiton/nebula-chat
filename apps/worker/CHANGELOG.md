@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.19...nebula-chat-worker-v2.2.20) (2026-12-05)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 share the small repeated pieces ([#1122](https://github.com/itsDaiton/nebula-chat/issues/1122)) ([219d273](https://github.com/itsDaiton/nebula-chat/commit/219d273658c1038e37eeab860bea3d4a361672c5))
+
 ## [2.2.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.18...nebula-chat-worker-v2.2.19) (2026-12-05)
 
 
