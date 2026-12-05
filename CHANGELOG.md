@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.7...nebula-chat-v9.1.8) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 build the TOTP pattern with String.raw ([#1110](https://github.com/itsDaiton/nebula-chat/issues/1110)) ([8c5c54e](https://github.com/itsDaiton/nebula-chat/commit/8c5c54e171e1be7cbb800cd0555d1a5e77501f47))
+
 ## [9.1.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.6...nebula-chat-v9.1.7) (2026-12-05)
 
 
