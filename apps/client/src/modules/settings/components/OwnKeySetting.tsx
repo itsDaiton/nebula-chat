@@ -13,6 +13,8 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { cn } from '@/shared/utils/cn';
+import { FieldError } from '@/shared/components/ui/field';
+import { useFieldIds } from '@/shared/hooks/useFieldIds';
 
 const copy = resources.settings.ownKeys;
 
@@ -31,6 +33,7 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
     mode: 'onTouched',
     defaultValues: { key: '' },
   });
+  const { errorId, fieldProps } = useFieldIds(Boolean(errors.key));
   const save = useSaveOwnKey();
   const removal = useRemoveOwnKey();
   const showInput = !stored || isEditing;
@@ -77,8 +80,7 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
               autoComplete="off"
               spellCheck={false}
               aria-label={copy.inputLabel(name)}
-              aria-invalid={Boolean(errors.key)}
-              aria-errormessage={errors.key ? `${provider}-key-error` : undefined}
+              {...fieldProps}
               {...register('key')}
             />
             <Button type="submit" loading={save.isPending}>
@@ -100,16 +102,8 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
             </Button>
           </div>
         )}
-        {errors.key && (
-          <p id={`${provider}-key-error`} className="text-sm text-destructive">
-            {errors.key.message}
-          </p>
-        )}
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {ownKeyErrorMessage(error)}
-          </p>
-        )}
+        <FieldError id={errorId}>{errors.key?.message}</FieldError>
+        {error && <FieldError>{ownKeyErrorMessage(error)}</FieldError>}
       </div>
     </SettingsRow>
   );

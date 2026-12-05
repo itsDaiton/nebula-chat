@@ -12,6 +12,7 @@ import { profileImageErrorMessage } from '@/modules/settings/utils/profileImage'
 import { resources } from '@/resources';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
 import { Button } from '@/shared/components/ui/button';
+import { FieldError } from '@/shared/components/ui/field';
 import { initialsOf } from '@/shared/utils/initialsOf';
 
 const { image: copy } = resources.settings.profile;
@@ -89,11 +90,7 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
             </Button>
           )}
         </div>
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {profileImageErrorMessage(error)}
-          </p>
-        )}
+        {error && <FieldError>{profileImageErrorMessage(error)}</FieldError>}
       </div>
     </SettingsRow>
   );

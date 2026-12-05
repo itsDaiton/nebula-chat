@@ -11,6 +11,7 @@ import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/utils/cn';
+import { setServerError } from '@/shared/utils/setServerError';
 
 /** One auth form — sign-in, sign-up, forgot, reset or change password — as its config describes it. */
 export const AuthForm = <Values extends FieldValues>({
@@ -52,9 +53,13 @@ export const AuthForm = <Values extends FieldValues>({
       .forEach((field) => void trigger(field.name));
 
   const showServerError = (error: Error) => {
-    const target = error instanceof AuthRequestError ? error.field : 'root';
-    const field = fields.find(({ name }) => name === target);
-    setError(field?.name ?? 'root.server', { message: error.message });
+    const target = error instanceof AuthRequestError ? error.field : undefined;
+    setServerError(
+      setError,
+      fields.map(({ name }) => name),
+      target,
+      error.message,
+    );
     onError?.(error);
   };
 

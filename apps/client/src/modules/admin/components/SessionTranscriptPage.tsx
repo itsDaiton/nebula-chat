@@ -5,6 +5,7 @@ import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 import { useSessionRead } from '@/modules/admin/hooks/useSessionRead';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { FieldError } from '@/shared/components/ui/field';
 
 const route = getRouteApi('/_app/admin/sessions_/$sessionId');
 const text = resources.admin.sessions.transcript;
@@ -40,11 +41,7 @@ export const SessionTranscriptPage = () => {
               <Skeleton className="h-24" />
             </output>
           )}
-          {isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {text.loadFailed}
-            </p>
-          )}
+          {isError && <FieldError>{text.loadFailed}</FieldError>}
           {session?.messages.length === 0 && (
             <p className="text-sm text-muted-foreground">{text.empty}</p>
           )}
