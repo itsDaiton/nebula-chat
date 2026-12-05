@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.8...nebula-chat-v9.1.9) (2026-12-05)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 remove dead code ([#1113](https://github.com/itsDaiton/nebula-chat/issues/1113)) ([73cb510](https://github.com/itsDaiton/nebula-chat/commit/73cb5106cbe3494652a880a3f635f5898d064cc2))
+
 ## [9.1.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.7...nebula-chat-v9.1.8) (2026-12-05)
 
 

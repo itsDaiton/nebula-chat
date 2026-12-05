@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.17](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.16...nebula-chat-worker-v2.2.17) (2026-12-05)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 remove dead code ([#1113](https://github.com/itsDaiton/nebula-chat/issues/1113)) ([73cb510](https://github.com/itsDaiton/nebula-chat/commit/73cb5106cbe3494652a880a3f635f5898d064cc2))
+
 ## [2.2.16](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.15...nebula-chat-worker-v2.2.16) (2026-12-05)
 
 
