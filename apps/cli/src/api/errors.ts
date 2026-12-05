@@ -24,7 +24,8 @@ const isResourceNotFound = (envelope: ErrorEnvelope) =>
 export const responseError = (response: Response): CliError => {
   const { status, data } = response;
   const message = messageOf(data);
-  const detail = `The server answered ${status}${message === undefined ? '' : `: ${message}`}`;
+  const suffix = message === undefined ? '' : `: ${message}`;
+  const detail = `The server answered ${status}${suffix}`;
   if (status === 400) return new UsageError(detail);
   if (status === 401 || status === 403) return new AuthError(detail);
   return new CliError(detail);
