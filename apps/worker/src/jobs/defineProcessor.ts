@@ -7,17 +7,13 @@ type Component = Parameters<typeof componentLogger>[1];
 
 type JobSpec<Schema extends z.ZodType, Deps extends { logger: Logger }> = {
   queue: string;
-  /** Names the job in its `job.payload.rejected` line. */
   label: string;
   schema: Schema;
-  /** What the job's own lines carry beyond `nebula.job.id`: the IDs in its payload. */
   attributes?: (payload: z.output<Schema>) => LogAttributes;
-  /** The trace context the server put in the payload, which the job's span continues. */
   carrier?: (payload: z.output<Schema>) => {
     traceparent?: string | undefined;
     tracestate?: string | undefined;
   };
-  /** The component a rejection is logged under; a job outside chat logs under none. */
   component?: Component;
   run: (
     payload: z.output<Schema>,
@@ -25,10 +21,7 @@ type JobSpec<Schema extends z.ZodType, Deps extends { logger: Logger }> = {
   ) => Promise<void>;
 };
 
-/**
- * One BullMQ processor: the payload is validated against its contract, a payload that breaks it is logged and
- * dropped (it has no stream to tell), and the rest runs in a consumer span with a logger bound to the job's IDs.
- */
+// A payload that breaks its contract is dropped (no stream to tell); the rest runs in a consumer span.
 export const defineProcessor =
   <Schema extends z.ZodType, Deps extends { logger: Logger }>(spec: JobSpec<Schema, Deps>) =>
   (deps: Deps) =>
