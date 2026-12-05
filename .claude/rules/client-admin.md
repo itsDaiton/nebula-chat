@@ -22,3 +22,5 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
 - **Filters** sit in `AdminToolbar`, built from `AdminChoiceFilter` (typed by its values, so no casts), `AdminToggleChip`,
   `AdminSearchInput` (the caller names the box) and `AdminDateFilter`; a Model the catalog retired still filters through
   `withRetiredChoices`, and a multi-choice toggle is `toggleChoice`.
+- **A table's query** is `pagedQueryOptions(generatedOptions, select)` with `paginationConfig.adminPageSize`; its cells take
+  their classes from `ADMIN_CELL` and an owner is `AdminOwnerLink`.
