@@ -2,7 +2,9 @@ import { getRouteApi, useSearch } from '@tanstack/react-router';
 import { XIcon } from 'lucide-react';
 import { useGetUser } from '@/libs/api/generated/admin/admin';
 import { UserDetail } from '@/modules/admin/users/components/UserDetail';
-import type { UserDetailPanelProps } from '@/modules/admin/users/types/types';
+import type { UserDetailPanelProps, UsersSearch } from '@/modules/admin/users/types/types';
+import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
+import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import { resources } from '@/resources';
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -16,7 +18,7 @@ const { detail: text } = resources.admin.users;
 export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
   // Not strict: the panel can outlive its route for a render while the dashboard navigates away.
   const { selected } = useSearch({ strict: false });
-  const navigate = route.useNavigate();
+  const { clear } = useUrlSelection(adminRoute<UsersSearch>(route));
   const {
     data: user,
     isPending,
@@ -26,7 +28,7 @@ export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
   });
 
   const close = () => {
-    void navigate({ search: (previous) => ({ ...previous, selected: undefined }), replace: true });
+    clear();
     onClose();
   };
 

@@ -186,7 +186,9 @@ describe('Runs page', () => {
     await userEvent.click(screen.getByRole('button', { name: status.failed }));
     await waitFor(() => expect(router.state.location.search).toEqual({ status: ['failed'] }));
 
-    await userEvent.click(screen.getByRole('button', { name: text.sort(text.columns.cost) }));
+    await userEvent.click(
+      screen.getByRole('button', { name: resources.admin.sort(text.columns.cost) }),
+    );
     await waitFor(() =>
       expect(router.state.location.search).toEqual({
         status: ['failed'],
@@ -196,7 +198,7 @@ describe('Runs page', () => {
     );
 
     await userEvent.click(
-      screen.getByRole('button', { name: text.sort(text.columns.cost, 'desc') }),
+      screen.getByRole('button', { name: resources.admin.sort(text.columns.cost, 'desc') }),
     );
     await waitFor(() => expect(router.state.location.search).toMatchObject({ dir: 'asc' }));
   });

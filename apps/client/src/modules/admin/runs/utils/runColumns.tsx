@@ -1,7 +1,11 @@
-import { Link } from '@tanstack/react-router';
+import { Link, getRouteApi } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AdminRunListItem } from '@/libs/api/generated/model/adminRunListItem';
-import { RunSortHeader } from '@/modules/admin/runs/components/RunSortHeader';
+import { AdminOwnerLink } from '@/modules/admin/shared/components/AdminOwnerLink';
+import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
+import { DEFAULT_RUN_ORDER, DEFAULT_RUN_SORT } from '@/modules/admin/runs/utils/runQueryOptions';
+import { COUNT_CELL, MONO_CELL, RIGHT_HEADER } from '@/modules/admin/shared/utils/tableCells';
+import type { ListAllRunsSortBy } from '@/libs/api/generated/model/listAllRunsSortBy';
 import { RunTokens } from '@/modules/admin/runs/components/RunTokens';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { RunStatusBadge } from '@/modules/inspector/components/RunStatusBadge';
@@ -9,11 +13,23 @@ import { DASH } from '@/shared/utils/format/dash';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { formatUsd } from '@/shared/utils/format/money';
 import { formatDateTime } from '@/shared/utils/format/date';
+import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import type { RunsSearch } from '@/modules/admin/runs/types/types';
 import { resources } from '@/resources';
 
 const { columns: text } = resources.admin.runs;
 const column = createColumnHelper<AdminTableFeatures, AdminRunListItem>();
-const mono = 'font-mono text-[11.5px]';
+
+const sortHeader = (sortBy: ListAllRunsSortBy, label: string, alignRight?: boolean) => (
+  <AdminSortHeader
+    route={adminRoute<RunsSearch>(route)}
+    defaults={{ sort: DEFAULT_RUN_SORT, dir: DEFAULT_RUN_ORDER }}
+    column={sortBy}
+    label={label}
+    alignRight={alignRight}
+  />
+);
+const route = getRouteApi('/_app/admin/runs');
 const link =
   'rounded-sm hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
 
@@ -27,15 +43,7 @@ export const runColumns = column.columns([
   column.accessor('owner', {
     header: text.owner,
     cell: (info) => (
-      <Link
-        to="/admin/users"
-        search={{ selected: info.getValue().id }}
-        // The row opens the Run; the owner's name opens the owner.
-        onClick={(event) => event.stopPropagation()}
-        className={`block max-w-[120px] truncate ${link}`}
-      >
-        {info.getValue().name}
-      </Link>
+      <AdminOwnerLink owner={info.getValue()} className={`block max-w-[120px] truncate`} />
     ),
   }),
   column.accessor('session', {
@@ -52,43 +60,33 @@ export const runColumns = column.columns([
     ),
   }),
   column.accessor('startedAt', {
-    header: () => <RunSortHeader column="startedAt" label={text.started} />,
-    cell: (info) => <span className={mono}>{formatDateTime(info.getValue())}</span>,
+    header: () => sortHeader('startedAt', text.started),
+    cell: (info) => <span className={MONO_CELL}>{formatDateTime(info.getValue())}</span>,
   }),
   column.accessor('durationMs', {
-    header: () => <RunSortHeader column="duration" label={text.duration} alignRight />,
+    header: () => sortHeader('duration', text.duration, true),
     cell: (info) => {
       const ms = info.getValue();
-      return (
-        <span className={`block text-right tabular-nums ${mono}`}>
-          {ms === null ? DASH : formatDuration(ms)}
-        </span>
-      );
+      return <span className={COUNT_CELL}>{ms === null ? DASH : formatDuration(ms)}</span>;
     },
   }),
   column.accessor('stepCount', {
-    header: () => <span className="block text-right">{text.steps}</span>,
-    cell: (info) => (
-      <span className={`block text-right tabular-nums ${mono}`}>{info.getValue()}</span>
-    ),
+    header: () => <span className={RIGHT_HEADER}>{text.steps}</span>,
+    cell: (info) => <span className={COUNT_CELL}>{info.getValue()}</span>,
   }),
   column.accessor('tokensUsed', {
-    header: () => <RunSortHeader column="tokens" label={text.tokens} alignRight />,
+    header: () => sortHeader('tokens', text.tokens, true),
     cell: (info) => (
-      <span className={`block ${mono}`}>
+      <span className={`block ${MONO_CELL}`}>
         <RunTokens used={info.getValue()} budget={info.row.original.tokenBudget} />
       </span>
     ),
   }),
   column.accessor('costUsd', {
-    header: () => <RunSortHeader column="cost" label={text.cost} alignRight />,
+    header: () => sortHeader('cost', text.cost, true),
     cell: (info) => {
       const usd = info.getValue();
-      return (
-        <span className={`block text-right tabular-nums ${mono}`}>
-          {usd === null ? DASH : formatUsd(usd)}
-        </span>
-      );
+      return <span className={COUNT_CELL}>{usd === null ? DASH : formatUsd(usd)}</span>;
     },
   }),
 ]);

@@ -2,29 +2,21 @@ import { getRouteApi } from '@tanstack/react-router';
 import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { RunFilters } from '@/modules/admin/runs/components/RunFilters';
-import { useCursorPaging } from '@/modules/admin/shared/hooks/useCursorPaging';
-import type { RunsSearch } from '@/modules/admin/runs/types/types';
+import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
+import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
 import { runColumns } from '@/modules/admin/runs/utils/runColumns';
 import { runQueryOptions } from '@/modules/admin/runs/utils/runQueryOptions';
+import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import type { RunsSearch } from '@/modules/admin/runs/types/types';
 import { resources } from '@/resources';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
 
 const route = getRouteApi('/_app/admin/runs');
 const text = resources.admin.runs;
 
 export const RunsPage = () => {
-  const search = route.useSearch();
-  const navigate = route.useNavigate();
-
   // A new filter starts again from the first page; the open Run stays open.
-  const change = (patch: Partial<RunsSearch>) =>
-    void navigate({ search: (previous) => ({ ...previous, ...patch, cursor: undefined }) });
-
-  const paging = useCursorPaging({
-    cursor: search.cursor,
-    onCursor: (cursor) => void navigate({ search: (previous) => ({ ...previous, cursor }) }),
-    onRestart: () => change({}),
-  });
+  const { search, change, paging } = useAdminTableSearch(adminRoute<RunsSearch>(route));
+  const { select } = useUrlSelection(adminRoute<RunsSearch>(route));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -37,14 +29,7 @@ export const RunsPage = () => {
         queryOptions={runQueryOptions}
         getRowId={(run) => run.id}
         selectedId={search.selected}
-        onSelect={(run) => {
-          // Replaced, so Previous still goes back a page rather than to the Run opened before.
-          void navigate({
-            search: (previous) => ({ ...previous, selected: run.id }),
-            replace: true,
-          });
-          usePanelStore.getState().openRight();
-        }}
+        onSelect={(run) => select(run.id)}
         {...paging}
         empty={
           <>
