@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.9...nebula-chat-v9.1.10) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 move 2FA setup code and password prompt into react-hook-form ([#1114](https://github.com/itsDaiton/nebula-chat/issues/1114)) ([20cd936](https://github.com/itsDaiton/nebula-chat/commit/20cd936d69f4aca25604fe4cedbeb87a5adddbe7))
+
 ## [9.1.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.8...nebula-chat-v9.1.9) (2026-12-05)
 
 
