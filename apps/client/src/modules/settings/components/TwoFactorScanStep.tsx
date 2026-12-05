@@ -9,7 +9,7 @@ import { useTwoFactorSetupStore } from '@/modules/settings/stores/useTwoFactorSe
 import type { SetupCodeValues, TwoFactorScanStepProps } from '@/modules/settings/types/types';
 import { setupCodeSchema } from '@/modules/settings/utils/settingsSchemas';
 import { resources } from '@/resources';
-import { Button } from '@/shared/components/ui/button';
+import { IconButton } from '@/shared/components/ui/icon-button';
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
 
 const { twoFactor } = resources.settings.security;
@@ -46,15 +46,15 @@ export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepPro
             <p className="text-[13px] text-muted-foreground">{twoFactor.manualKey}</p>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-1.5 font-mono text-sm">
               <span data-testid="manual-key">{key}</span>
-              <Button
+              <IconButton
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={twoFactor.copyKey}
+                label={twoFactor.copyKey}
                 onClick={() => void copy(key.replaceAll(' ', ''))}
               >
                 <CopyIcon />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <TwoFactorCodeField
