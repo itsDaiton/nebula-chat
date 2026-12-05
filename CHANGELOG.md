@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.6...nebula-chat-v9.1.7) (2026-12-05)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 one provider table ([#1108](https://github.com/itsDaiton/nebula-chat/issues/1108)) ([f77862e](https://github.com/itsDaiton/nebula-chat/commit/f77862e724b6376198281ae9c8d45135d21ab01e))
+
 ## [9.1.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.5...nebula-chat-v9.1.6) (2026-12-05)
 
 
