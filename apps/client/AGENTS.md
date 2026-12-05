@@ -33,7 +33,7 @@ committed, never hand-edited), `resources.ts` (UI strings) and:
   the pathless `_app/_chat` layout rendering `AppShell` around `index` and `s/$id`, and `_app/admin/*`, the admin dashboard behind its 2FA guard). `routing/` — router setup, `RootLayout`, search-param helpers.
 - `libs/api/` — the axios instance and SSE fetch mutator (`client.ts`, `streamClient.ts`), the query client,
   and `generated/` (Orval output). `libs/auth/` — the better-auth client, the one auth entry point.
-- `modules/<feature>/` — `admin`, `auth`, `chat`, `commandPalette`, `device`, `inspector`, `sessions`, `settings`. Each splits into `components/`, `hooks/`,
+- `modules/<feature>/` — `admin`, `auth`, `chat`, `commandPalette`, `device`, `inspector`, `runs` (Run presentation shared by chat, Inspector and admin), `sessions`, `settings`. Each splits into `components/`, `hooks/`,
   `stores/`, `utils/` and `types/types.ts`, plus its page component. `chat/streaming/` holds the React-free
   send and reply stream helpers: Session creation and send, the SSE parser, the event reducer, the reconnect
   loop, reply edits and cache invalidations.

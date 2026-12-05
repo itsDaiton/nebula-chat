@@ -1,19 +1,35 @@
 import { describe, expect, it } from 'vitest';
 import type { Step } from '@/libs/api/generated/model/step';
-import { groupRunSteps } from '@/modules/inspector/utils/groupRunSteps';
+import { groupSteps } from '@/modules/runs/utils/groupSteps';
 
 const step = (id: string, phase: Step['phase'], turn = 0, parentStepId: string | null = null) =>
   ({ id, phase, turn, parentStepId }) as Step;
 
 const shape = (steps: Step[]) =>
-  groupRunSteps(steps).map(({ kind, turn, parallel, rows }) => ({
+  groupSteps(steps).map(({ kind, turn, parallel, rows }) => ({
     kind,
     turn,
     parallel,
     rows: rows.map(({ step: { id }, depth }) => `${'>'.repeat(depth)}${id}`),
   }));
 
-describe('groupRunSteps', () => {
+describe('groupSteps', () => {
+  it('lists Intake first, the turns in order and the answer last, whatever order the Steps arrive in', () => {
+    expect(
+      shape([
+        step('output', 'output'),
+        step('plan-2', 'orchestrator', 2),
+        step('plan-1', 'orchestrator', 1),
+        step('language', 'intake'),
+      ]).map(({ kind, turn }) => [kind, turn]),
+    ).toEqual([
+      ['intake', 0],
+      ['turn', 1],
+      ['turn', 2],
+      ['output', 0],
+    ]);
+  });
+
   it('groups by Intake, each Orchestrator turn and the answer, in execution order', () => {
     expect(
       shape([

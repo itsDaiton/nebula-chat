@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Run } from '@/libs/api/generated/model/run';
 import type { Step } from '@/libs/api/generated/model/step';
-import { explainRunEnd } from '@/modules/inspector/utils/explainRunEnd';
+import { explainRunEnd } from '@/modules/runs/utils/explainRunEnd';
 
 const run = (overrides: Partial<Run>): Run =>
   ({ status: 'completed', brief: null, steps: [], ...overrides }) as Run;

@@ -6,7 +6,7 @@ import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHead
 import type { AdminSortHeaderProps, AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { DEFAULT_RUN_ORDER, DEFAULT_RUN_SORT } from '@/modules/admin/runs/utils/runQueryOptions';
 import { RunTokens } from '@/modules/admin/runs/components/RunTokens';
-import { RunStatusBadge } from '@/modules/inspector/components/RunStatusBadge';
+import { RunStatusBadge } from '@/modules/runs/components/RunStatusBadge';
 import { DASH } from '@/shared/utils/format/dash';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { formatUsd } from '@/shared/utils/format/money';

@@ -1,7 +1,7 @@
 import { ExternalLinkIcon } from 'lucide-react';
 import { StepIo } from '@/modules/inspector/components/StepIo';
 import type { StepProps } from '@/modules/inspector/types/types';
-import { stepLabel } from '@/modules/inspector/utils/stepLabel';
+import { stepLabel } from '@/modules/runs/utils/stepLabel';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import {
