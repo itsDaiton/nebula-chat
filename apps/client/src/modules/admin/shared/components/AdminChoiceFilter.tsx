@@ -14,13 +14,13 @@ const { filter: text } = resources.admin.audit;
 const ANY = '';
 
 /** A filter that takes one of a few values, chosen from a menu. */
-export const AdminChoiceFilter = ({
+export const AdminChoiceFilter = <T extends string>({
   icon: Icon,
   label,
   value,
   options,
   onChange,
-}: AdminChoiceFilterProps) => {
+}: AdminChoiceFilterProps<T>) => {
   const chosen = options.find((option) => option.value === value);
 
   return (
@@ -37,7 +37,9 @@ export const AdminChoiceFilter = ({
         <DropdownMenuContent align="start" className="min-w-44">
           <DropdownMenuRadioGroup
             value={value ?? ANY}
-            onValueChange={(next) => onChange(next === ANY ? undefined : String(next))}
+            onValueChange={(next) =>
+              onChange(options.find((option) => option.value === next)?.value)
+            }
           >
             <DropdownMenuRadioItem value={ANY}>{text.any}</DropdownMenuRadioItem>
             {options.map((option) => (
