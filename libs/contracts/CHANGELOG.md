@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.3...nebula-chat-contracts-v1.11.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **cli,contracts,auth:** NEB-1011 set the device user code length once, leave --limit's bound to the server ([#1127](https://github.com/itsDaiton/nebula-chat/issues/1127)) ([f88930c](https://github.com/itsDaiton/nebula-chat/commit/f88930c5b480dc683c71268a8c5e0a7486bb9ffe))
+
 ## [1.11.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.2...nebula-chat-contracts-v1.11.3) (2026-12-05)
 
 
