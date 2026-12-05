@@ -4,6 +4,7 @@ import { MemorySaver } from '@langchain/langgraph';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getModel } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
+import { TooManyRequestsError } from '@nebula-chat/errors';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import { createKeyResolver, operatorKeyResolver } from '@worker/llm/keyResolver';
 import {
@@ -26,9 +27,9 @@ import {
 import type { DelegateTurn, OrchestratorScript } from '@worker/jobs/tests/runFakes';
 import type { RunDeps } from '@worker/runs/executeRun';
 import type { RunStore } from '@worker/runs/runStore';
-import type { RunLimits } from '@worker/runs/orchestrator';
-import type { RunModels } from '@worker/runs/delegateTool';
-import { stepIdFor } from '@worker/runs/steps';
+import type { RunLimits } from '@worker/runs/runLimits';
+import type { RunModels } from '@worker/runs/runModels';
+import { delegateStepId, toolStepId } from '@worker/runs/stepId';
 import type { StepStore } from '@worker/runs/stepStore';
 import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
@@ -751,7 +752,7 @@ describe('the Run job', () => {
       });
       const analyst = stepNamed('analyst');
       expect(analyst).toMatchObject({
-        id: stepIdFor(RUN_ID, 'delegate', 'call_analyst_1'),
+        id: delegateStepId(RUN_ID, 'call_analyst_1'),
         turn: 1,
         parentStepId: first!.id,
         input: {
@@ -916,13 +917,13 @@ describe('the Run job', () => {
     it('persists the tool call as a tool Step under its delegate’s Step, with its input and output', async () => {
       await run(researching(callingOnce('web_search', { query: 'koruna rate' })).models);
 
-      const delegateStepId = stepIdFor(RUN_ID, 'delegate', 'call_researcher_1');
+      const researcherStepId = delegateStepId(RUN_ID, 'call_researcher_1');
       const search = stepNamed('web_search');
       expect(search).toMatchObject({
-        id: stepIdFor(RUN_ID, 'tool', 'call_tool_1'),
+        id: toolStepId(RUN_ID, 'call_tool_1'),
         phase: 'tool',
         turn: 1,
-        parentStepId: delegateStepId,
+        parentStepId: researcherStepId,
         input: { query: 'koruna rate' },
         output: { result: expect.stringContaining('The koruna traded at 24.3 per euro.') },
         status: 'completed',
@@ -936,7 +937,7 @@ describe('the Run job', () => {
         agent: 'web_search',
         label: 'Searching the web',
         turn: 1,
-        parentStepId: delegateStepId,
+        parentStepId: researcherStepId,
       });
       expect(stepEvents()).toContainEqual({
         type: 'step-finished',
@@ -1519,6 +1520,17 @@ describe('a Run on an Own key', () => {
     expect(own.rows.get(REF)?.status).toBe('invalid');
     expect(db.runs.get(RUN_ID)?.status).toBe('failed');
     expect(finished()?.error).toMatchObject({ error: 'InvalidOwnKey' });
+  });
+
+  it('ends the Run when a delegate fails with an Own key error that reaches it unconverted', async () => {
+    const { models } = scriptedModels(INTAKE, ANSWER, {
+      delegates: { analyst: { reply: new TooManyRequestsError('Out of quota.') } },
+    });
+
+    await run(models, payload);
+
+    expect(db.runs.get(RUN_ID)?.status).toBe('failed');
+    expect(finished()?.error).toMatchObject({ error: 'TooManyRequests' });
   });
 
   it('ends the Run when an Intake Agent’s key is rejected, rather than going on without its part of the Brief', async () => {

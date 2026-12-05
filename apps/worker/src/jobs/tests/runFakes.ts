@@ -15,7 +15,7 @@ import type { StructuredCall } from '@worker/llm/structuredOutput';
 import type { CallUsage } from '@worker/llm/callUsage';
 import type { Brief } from '@worker/runs/brief';
 import type { RunStore } from '@worker/runs/runStore';
-import type { RunModels } from '@worker/runs/delegateTool';
+import type { RunModels } from '@worker/runs/runModels';
 import type { StepStore } from '@worker/runs/stepStore';
 
 type StoredRun = {

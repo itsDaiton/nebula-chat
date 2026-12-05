@@ -2,7 +2,7 @@ import type { BaseCheckpointSaver } from '@langchain/langgraph';
 import type { OwnKeyRefs, RunJob } from '@nebula-chat/contracts';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
-import { stepIdFor } from '@worker/runs/steps';
+import { timeoutStreamId } from '@worker/runs/stepId';
 import type { WaitingRunStore } from '@worker/runs/waitingRunStore';
 
 export type EndWaitDeps = {
@@ -13,9 +13,6 @@ export type EndWaitDeps = {
   enqueueRun: (job: RunJob) => Promise<void>;
   logger: Logger;
 };
-
-/** The reply stream of a resume nobody asked for: the answer is persisted under it, and nobody reads it. */
-const timeoutStreamId = (runId: string): string => stepIdFor(runId, 'orchestrator', 'timeout');
 
 // Settles exactly once against an answer: whoever moves the Run out of `waiting` first wins.
 export const endClarifyingWait = async (

@@ -1,6 +1,6 @@
 import type { BaseMessage } from '@langchain/core/messages';
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
-import { OUTPUT_NODE } from '@worker/runs/runGraph';
+import { OUTPUT_NODE } from '@worker/runs/runState';
 
 /** One chunk of the graph's stream in `messages` and `custom` modes, with nested graphs. */
 export type RunStreamChunk =

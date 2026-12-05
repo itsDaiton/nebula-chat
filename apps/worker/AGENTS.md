@@ -81,18 +81,20 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 - `resources/prompts/` — one static Markdown system prompt per file, no template variables: dynamic
   content goes in the human message. `llm/prompts.ts` reads them once at boot and a missing one fails
   boot; `build` copies the folder into `dist/`, since `tsc` does not.
-- `runs/` — the Run (ADR-0033): the LangGraph graph and its nodes (`runGraph.ts`), the runner
-  (`executeRun.ts`), Step persistence (`steps.ts`), the Brief, the Orchestrator's `createAgent` loop
-  and its middleware (`orchestrator.ts`), the delegate-Agent-as-tool adapter, the findings the Output
-  Agent reads, the mapping from the graph's stream to reply stream events, the Postgres checkpointer
-  (its own `langgraph` schema, set up at boot), the Agent catalog loader (`agentCatalog.ts`: schema, `AGENTS` and
-  `DELEGATES`; `agentHash.ts`: the hash, `node:crypto` only so the root stamp script can load it), the `AgentDefinition` types inferred from it, and the Run and Step repositories.
+- `runs/` — the Run (ADR-0033), one file per job: the runner (`executeRun.ts`) and what it hands off (`settleRun.ts` records how the
+  Run ended, `runStatus.ts` decides `completed` or `partial`, `pauseForAnswer.ts`, `resumeInput.ts`); the graph (`runGraph.ts` wiring,
+  `runState.ts`, `nodes/` one file per node); the Orchestrator's `createAgent` loop (`orchestrator/`: its turns, its delegate calls);
+  the delegate Agent as a tool (`delegates/`: the adapter, its own tool loop); Step persistence (`steps.ts`) and the ids that name them
+  (`stepId.ts`); `runLimits.ts`, `runModels.ts`, `runErrors.ts` (`isRunFatal`), `toolResults.ts`, `turns.ts`, `ownFailure.ts`; the Brief, the findings the Output
+  Agent reads, the mapping from the graph's stream to reply stream events, the Postgres checkpointer (its own `langgraph` schema, set
+  up at boot), the Agent catalog loader (`agentCatalog.ts`: schema, `AGENTS` and `DELEGATES`; `agentHash.ts`: the hash, `node:crypto`
+  only so the root stamp script can load it), the `AgentDefinition` types inferred from it, and the Run and Step repositories.
 - `agents/` — the Agent catalog data only: one `<name>.json` per Agent (Model, prompt, tool grants, parameters; a
   delegate also its `description`). The Session's Model never applies to an Agent.
 - `agentIo/` — what an Intake, Output or Orchestrator Agent takes in and gives back: its output schema and
   human-message builder, one file each. The delegates have none: they take a plain task.
 - `tools/` — tool definitions only, one file each (`webSearch.ts`, `webFetch.ts`): the LangChain tool, its
-  Zod arguments and its config. `worker.ts` builds them into the Run's `Toolbox`; `runs/delegateTool.ts` gives
+  Zod arguments and its config. `worker.ts` builds them into the Run's `Toolbox`; `runs/delegates/delegateTool.ts` gives
   a delegate the ones its definition grants, in its own capped loop.
 - `web/` — the web layer the tools call: the Tavily client (Search and Extract) and `WebToolError`.
 
@@ -189,4 +191,5 @@ when it reads a matching file; any other agent opens the file when it works in t
 | [worker-env](../../.claude/rules/worker-env.md)                 | `.env` loading, `env.ts`, every variable                                       |
 | [worker-model-calls](../../.claude/rules/worker-model-calls.md) | the one model-call wrapper, usage accounting, streaming                        |
 | [worker-stores](../../.claude/rules/worker-stores.md)           | a port file per store, repositories implement it, the ledger writer            |
+| [worker-runs](../../.claude/rules/worker-runs.md)               | one file per job in `runs/`, Step ids, limits, what ends a Run                 |
 | [worker-replies](../../.claude/rules/worker-replies.md)         | how a reply ends: `failReply`, `cancelReply`, one runner never imports another |
