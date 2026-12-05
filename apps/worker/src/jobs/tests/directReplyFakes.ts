@@ -119,16 +119,6 @@ export const memoryCache = () => {
   return { cache, entries, writes };
 };
 
-/** A cache whose Redis is down: every read and write rejects. */
-export const brokenCache = (): ReplyCache => ({
-  get: async () => {
-    throw new Error('redis down');
-  },
-  set: async () => {
-    throw new Error('redis down');
-  },
-});
-
 /** The Model call ledger in memory; like the table, it keeps the first call recorded under a key. */
 export const memoryLedger = () => {
   const calls: ModelCall[] = [];

@@ -4,7 +4,7 @@ import { BadRequestError, NotFoundError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes, Logger } from '@nebula-chat/otel';
 import { replyCacheKey } from '@nebula-chat/redis';
-import { readCachedReply, writeCachedReply } from '@worker/directReplies/replyCache';
+import { readCachedReply } from '@worker/directReplies/replyCache';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
 import { callModel } from '@worker/llm/callModel';
 import type { ChatStreamCallbacks, ChatStreamConfig } from '@worker/directReplies/streamChat';
@@ -118,7 +118,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
 
     const cacheKey = replyCacheKey(job.sessionId, model, userMessage.content);
     // Regenerate skips the lookup; its capture below then overwrites the entry (ADR-0009).
-    const hit = job.regenerate ? null : await readCachedReply(deps.cache, cacheKey, logger);
+    const hit = job.regenerate ? null : await readCachedReply(deps.cache, cacheKey);
     if (hit) {
       for (const token of hit.tokens) events.push({ type: 'token', token });
       if (hit.usage) events.push({ type: 'usage', ...hit.usage });
@@ -206,7 +206,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     }
     await record({ messageId: job.streamId, contextMessages });
     await endStream(job.streamId, { type: 'end' }, stream);
-    await writeCachedReply(deps.cache, cacheKey, { tokens, ...(usage && { usage }) }, logger);
+    await deps.cache.set(cacheKey, { tokens, ...(usage && { usage }) });
 
     logEvent(
       componentLogger(logger, 'chat'),

@@ -1,7 +1,7 @@
 import { AIMessage, HumanMessage } from '@langchain/core/messages';
 import { describe, expect, it } from 'vitest';
 import { countTokens } from '@worker/llm/countTokens';
-import { getMessageContentText, packHistory } from '@worker/llm/packHistory';
+import { packHistory } from '@worker/llm/packHistory';
 
 const human = (text: string) => new HumanMessage(text);
 
@@ -45,7 +45,7 @@ describe('packHistory', () => {
 
     const packed = packHistory(history, { maxInputTokens: budget });
 
-    expect(packed.map(getMessageContentText)).toEqual(['middle', 'newest']);
+    expect(packed.map((m) => m.text)).toEqual(['middle', 'newest']);
   });
 
   it('preserves chronological order in the returned suffix', () => {
@@ -53,7 +53,7 @@ describe('packHistory', () => {
 
     const packed = packHistory(history, { maxInputTokens: 1000 });
 
-    expect(packed.map(getMessageContentText)).toEqual(['first', 'second', 'third']);
+    expect(packed.map((m) => m.text)).toEqual(['first', 'second', 'third']);
   });
 
   it('stops at the first message too large to fit rather than skipping it', () => {
@@ -63,7 +63,7 @@ describe('packHistory', () => {
     const packed = packHistory(history, { maxInputTokens: budget });
 
     // The oversized middle message halts the walk, so 'tiny' is never reached.
-    expect(packed.map(getMessageContentText)).toEqual(['end']);
+    expect(packed.map((m) => m.text)).toEqual(['end']);
   });
 
   it('returns an empty array for an empty history', () => {
@@ -73,68 +73,5 @@ describe('packHistory', () => {
   it('returns an empty array when maxInputTokens is zero or negative', () => {
     expect(packHistory([human('hi')], { maxInputTokens: 0 })).toEqual([]);
     expect(packHistory([human('hi')], { maxInputTokens: -10 })).toEqual([]);
-  });
-});
-
-describe('getMessageContentText', () => {
-  it('returns a plain string body unchanged', () => {
-    expect(getMessageContentText(human('plain text'))).toBe('plain text');
-  });
-
-  it('concatenates the text parts of a multi-block content array', () => {
-    const message = new HumanMessage({
-      content: [
-        { type: 'text', text: 'first ' },
-        { type: 'text', text: 'second' },
-      ],
-    });
-
-    expect(getMessageContentText(message)).toBe('first second');
-  });
-
-  it('ignores non-text blocks such as images', () => {
-    const message = new HumanMessage({
-      content: [
-        { type: 'text', text: 'describe this' },
-        { type: 'image_url', image_url: { url: 'https://example.com/cat.png' } },
-      ],
-    });
-
-    expect(getMessageContentText(message)).toBe('describe this');
-  });
-
-  it('handles bare strings inside the content array', () => {
-    const message = new HumanMessage({
-      content: ['loose ', 'strings'] as unknown as string,
-    });
-
-    expect(getMessageContentText(message)).toBe('loose strings');
-  });
-
-  it('returns an empty string for content it cannot interpret', () => {
-    const message = new HumanMessage({ content: [{ type: 'image_url' }] as never });
-
-    expect(getMessageContentText(message)).toBe('');
-  });
-
-  it('reads `text` off a single non-array content object', () => {
-    const message = new HumanMessage({ content: 'placeholder' });
-    (message as unknown as { content: unknown }).content = { text: 'from an object' };
-
-    expect(getMessageContentText(message)).toBe('from an object');
-  });
-
-  it('returns an empty string when a content object carries a non-string `text`', () => {
-    const message = new HumanMessage({ content: 'placeholder' });
-    (message as unknown as { content: unknown }).content = { text: 42 };
-
-    expect(getMessageContentText(message)).toBe('');
-  });
-
-  it('returns an empty string for a content object with no recognised shape', () => {
-    const message = new HumanMessage({ content: 'placeholder' });
-    (message as unknown as { content: unknown }).content = { unexpected: true };
-
-    expect(getMessageContentText(message)).toBe('');
   });
 });

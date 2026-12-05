@@ -38,6 +38,7 @@ const historyOf = (sent: BaseMessage[][]) => sent[0]?.slice(1, -1) ?? [];
 
 const baseConfig = (overrides: Partial<ChatStreamConfig> = {}): ChatStreamConfig => ({
   provider: 'openai',
+  model: 'gpt-4o-mini',
   apiKey: 'sk-test',
   systemPrompt: '',
   history: [],
@@ -281,14 +282,6 @@ describe('streamChat', () => {
     ]);
   });
 
-  it("falls back to the provider's default model when none is given", async () => {
-    stubChain([]);
-
-    await collect(baseConfig());
-
-    expect(mockedCreateLLM).toHaveBeenCalledWith(expect.objectContaining({ model: 'gpt-4o-mini' }));
-  });
-
   it('keeps an explicitly requested model', async () => {
     stubChain([]);
 
@@ -333,19 +326,6 @@ describe('streamChat', () => {
         }),
       ),
     ).rejects.toThrow('Unsupported history role: moderator');
-  });
-
-  it('falls back to a default input budget for a model outside the registry', async () => {
-    const sent = stubChain([]);
-
-    await collect(
-      baseConfig({
-        model: 'some-unregistered-model',
-        history: [{ role: 'user', content: 'short' }],
-      }),
-    );
-
-    expect(historyOf(sent)).toHaveLength(1);
   });
 
   it('reserves the larger of the model default and an explicit maxTokens', async () => {

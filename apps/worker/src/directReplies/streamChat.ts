@@ -1,5 +1,5 @@
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
-import { DEFAULT_MODELS, findModel } from '@nebula-chat/contracts';
+import { getModel } from '@nebula-chat/contracts';
 import type { ReplyUsage } from '@nebula-chat/contracts';
 import { logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
@@ -10,10 +10,11 @@ import { createLLM } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import { toLangchainHistory } from '@worker/llm/history';
 import type { HistoryMessage } from '@worker/llm/history';
-import { getMessageContentText, packHistory } from '@worker/llm/packHistory';
+import { packHistory } from '@worker/llm/packHistory';
 import { streamModel } from '@worker/llm/streamModel';
 
-export type ChatStreamConfig = LLMConfig & {
+export type ChatStreamConfig = Omit<LLMConfig, 'model'> & {
+  model: string;
   systemPrompt: string;
   history: HistoryMessage[];
   userMessage: string;
@@ -32,8 +33,6 @@ export type ChatStreamCallbacks = {
   onContext?: (contextMessages: number) => void;
 };
 
-const DEFAULT_MAX_INPUT_TOKENS = 8_000;
-
 export const streamChat = async (
   config: ChatStreamConfig,
   callbacks: ChatStreamCallbacks,
@@ -41,51 +40,46 @@ export const streamChat = async (
   const { history, userMessage, systemPrompt, logger, model, signal, ...llmConfig } = config;
   const startMs = Date.now();
 
-  const resolvedModel = model ?? DEFAULT_MODELS[llmConfig.provider];
   const genAi = {
     'gen_ai.provider.name': llmConfig.provider,
-    'gen_ai.request.model': resolvedModel,
+    'gen_ai.request.model': model,
   };
 
   // `debug`, since the caller writes the one `info` summary.
   if (logger) {
-    logEvent(logger, 'debug', 'llm.stream.started', genAi, `LLM stream started · ${resolvedModel}`);
+    logEvent(logger, 'debug', 'llm.stream.started', genAi, `LLM stream started · ${model}`);
   }
 
-  const catalogModel = findModel(resolvedModel);
-  const reservedOutputTokens = catalogModel
-    ? Math.max(catalogModel.maxOutput, llmConfig.maxTokens ?? 0)
-    : 0;
-  const maxInputTokens = catalogModel
-    ? catalogModel.contextWindow - reservedOutputTokens
-    : DEFAULT_MAX_INPUT_TOKENS;
+  const catalogModel = getModel(model);
+  const reservedOutputTokens = Math.max(catalogModel.maxOutput, llmConfig.maxTokens ?? 0);
+  const maxInputTokens = catalogModel.contextWindow - reservedOutputTokens;
 
   const trimmedHistory = packHistory(toLangchainHistory(history), {
     maxInputTokens,
-    model: resolvedModel,
+    model,
     systemPrompt,
     userMessage,
   });
 
   callbacks.onContext?.(trimmedHistory.length);
 
-  const llm = createLLM({ ...llmConfig, model: resolvedModel, streaming: true });
+  const llm = createLLM({ ...llmConfig, model, streaming: true });
   const messages = [
     new SystemMessage(systemPrompt),
     ...trimmedHistory,
     new HumanMessage(userMessage),
   ];
 
-  const historyTexts = trimmedHistory.map(getMessageContentText);
+  const historyTexts = trimmedHistory.map((m) => m.text);
   const input = [systemPrompt, userMessage, ...historyTexts];
-  const promptTokens = input.reduce((sum, part) => sum + countTokens(part, resolvedModel), 0);
+  const promptTokens = input.reduce((sum, part) => sum + countTokens(part, model), 0);
 
   const { chunks } = await streamModel(llm, messages, {
     ...(signal && { config: { signal } }),
     onToken: callbacks.onToken,
     onEnd: ({ chunks: streamed, reported }) => {
       const usage = estimateUsage(reported, {
-        model: resolvedModel,
+        model,
         input,
         output: streamed,
       });
@@ -93,7 +87,7 @@ export const streamChat = async (
     },
   });
 
-  const completionTokens = chunks.reduce((sum, c) => sum + countTokens(c, resolvedModel), 0);
+  const completionTokens = chunks.reduce((sum, c) => sum + countTokens(c, model), 0);
   const totalTokens = promptTokens + completionTokens;
   callbacks.onUsage({ promptTokens, completionTokens, totalTokens });
 
@@ -108,7 +102,7 @@ export const streamChat = async (
         'gen_ai.usage.output_tokens': completionTokens,
         'nebula.duration_ms': Date.now() - startMs,
       },
-      `LLM stream finished · ${resolvedModel} · ${totalTokens} tokens`,
+      `LLM stream finished · ${model} · ${totalTokens} tokens`,
     );
   }
 };

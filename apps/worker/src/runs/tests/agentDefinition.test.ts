@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { operatorKeyResolver } from '@worker/llm/keyResolver';
+import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import { llmConfigFor, stepInput } from '@worker/runs/agentDefinition';
 import type { AgentDefinition } from '@worker/runs/agentDefinition';
 

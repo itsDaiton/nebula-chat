@@ -6,7 +6,8 @@ import { getModel } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
 import { TooManyRequestsError } from '@nebula-chat/errors';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
-import { createKeyResolver, operatorKeyResolver } from '@worker/llm/keyResolver';
+import { createKeyResolver } from '@worker/llm/keyResolver';
+import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
   cryptoFor,
   encryptOwnKey,
