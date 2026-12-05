@@ -28,7 +28,7 @@ export type RedisPubSub = {
   unsubscribe: (channel: string, onMessage: (message: string) => void) => Promise<void>;
 };
 
-type PubSubDeps = {
+type CreatePubSubDeps = {
   publisher: PublishConnection;
   connect: Connect;
   /** Opens the subscriber connection; called once, on the first `subscribe`. */
@@ -38,7 +38,7 @@ type PubSubDeps = {
 /**
  * A subscriber-mode connection runs no other command, so subscriptions share one lazily opened connection; publishing uses the main one.
  */
-export const createPubSub = ({ publisher, connect, subscriber }: PubSubDeps): RedisPubSub => {
+export const createPubSub = ({ publisher, connect, subscriber }: CreatePubSubDeps): RedisPubSub => {
   const run = afterConnect(connect);
   const handlers = new Map<string, Set<(message: string) => void>>();
   let connection: SubscribeConnection | undefined;
