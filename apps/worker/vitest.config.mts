@@ -21,6 +21,7 @@ export default defineConfig({
       exclude: [
         'src/**/tests/**',
         'src/worker.ts',
+        'src/boot/**',
         'src/env.ts',
         'src/logger.ts',
         'src/db.ts',
