@@ -15,9 +15,9 @@ export type RedisFlags = {
   isRaised(key: string): Promise<boolean>;
 };
 
-type FlagsDeps = { connection: FlagConnection; connect: Connect };
+type CreateFlagsDeps = { connection: FlagConnection; connect: Connect };
 
-export const createFlags = ({ connection, connect }: FlagsDeps): RedisFlags => {
+export const createFlags = ({ connection, connect }: CreateFlagsDeps): RedisFlags => {
   const run = afterConnect(connect);
   return {
     raise: async (key, ttlSeconds) => {

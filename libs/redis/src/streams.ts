@@ -60,7 +60,7 @@ export type RedisStreams = {
   openReader(): StreamReader;
 };
 
-type StreamsDeps = {
+type CreateStreamsDeps = {
   writer: StreamWriteConnection;
   connect: Connect;
   /** Opens a dedicated connection for one reader. */
@@ -95,7 +95,11 @@ const createReader = (connection: StreamReadConnection): StreamReader => ({
   close: () => connection.disconnect(),
 });
 
-export const createStreams = ({ writer, connect, readerConnection }: StreamsDeps): RedisStreams => {
+export const createStreams = ({
+  writer,
+  connect,
+  readerConnection,
+}: CreateStreamsDeps): RedisStreams => {
   const run = afterConnect(connect);
   return {
     append: async (key, payload) => {

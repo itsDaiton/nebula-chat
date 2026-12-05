@@ -61,7 +61,7 @@ export type ReplyStreams = {
   open(streamId: string): ReplyStreamReader;
 };
 
-type ReplyStreamsDeps = {
+type CreateReplyStreamsDeps = {
   connection: RecordConnection;
   connect: Connect;
   streams: RedisStreams;
@@ -73,7 +73,7 @@ export const createReplyStreams = ({
   connect,
   streams,
   flags,
-}: ReplyStreamsDeps): ReplyStreams => {
+}: CreateReplyStreamsDeps): ReplyStreams => {
   const run = afterConnect(connect);
 
   const isEnded = (streamId: string): Promise<boolean> => flags.isRaised(streamEndedKey(streamId));
