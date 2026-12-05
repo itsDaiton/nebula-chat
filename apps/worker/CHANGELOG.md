@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.15](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.14...nebula-chat-worker-v2.2.15) (2026-12-05)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 split runs by job ([#1090](https://github.com/itsDaiton/nebula-chat/issues/1090)) ([75d5e5e](https://github.com/itsDaiton/nebula-chat/commit/75d5e5ee7d4cf7df3cee3d2bea7c2c4cce2213be))
+
 ## [2.2.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.13...nebula-chat-worker-v2.2.14) (2026-12-04)
 
 
