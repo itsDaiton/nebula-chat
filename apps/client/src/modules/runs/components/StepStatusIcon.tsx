@@ -1,5 +1,5 @@
 import { CircleCheckIcon, CircleXIcon, LoaderCircleIcon } from 'lucide-react';
-import type { StepStatusIconProps } from '@/modules/inspector/types/types';
+import type { StepStatusIconProps } from '@/modules/runs/types/types';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 
@@ -14,7 +14,7 @@ export const StepStatusIcon = ({ status }: StepStatusIconProps) => {
   return (
     <Icon
       role="img"
-      aria-label={resources.inspector.run.stepStatus[status]}
+      aria-label={resources.runs.stepStatus[status]}
       className={cn('size-[15px] shrink-0', tone)}
     />
   );

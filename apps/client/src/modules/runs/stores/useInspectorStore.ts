@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { InspectorState } from '@/modules/inspector/types/types';
+import type { InspectorState } from '@/modules/runs/types/types';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 
 export const useInspectorStore = create<InspectorState>()((set) => ({

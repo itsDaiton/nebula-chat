@@ -29,6 +29,16 @@ describe('applyRunEvent', () => {
     const again = applyRunEvent(first, { type: 'step-started', ...started, attempt: 2 });
 
     expect(again.content).toBe('so far');
-    expect(again.run?.steps).toEqual([{ ...started, attempt: 2, status: 'running' }]);
+    expect(again.run?.steps).toEqual([
+      {
+        id: 's1',
+        attempt: 2,
+        phase: 'intake',
+        name: 'language',
+        turn: 0,
+        parentStepId: null,
+        status: 'running',
+      },
+    ]);
   });
 });

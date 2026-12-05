@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 
 beforeEach(() => {

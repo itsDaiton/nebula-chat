@@ -12,7 +12,7 @@ import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';

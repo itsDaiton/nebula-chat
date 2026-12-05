@@ -44,6 +44,14 @@ module.exports = {
       to: { path: '^apps/client/src/modules/' },
     },
     {
+      name: 'client-runs-imports-no-module',
+      comment:
+        'Run presentation sits under chat, the Inspector and admin, so it imports none of them.',
+      severity: 'error',
+      from: { path: '^apps/client/src/modules/runs/' },
+      to: { path: '^apps/client/src/modules/(?!runs/)' },
+    },
+    {
       name: 'server-feature-no-cross-behaviour',
       comment:
         'An admin feature may read another feature’s types, validation and helpers, never its behaviour layers.',

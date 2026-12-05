@@ -1,4 +1,4 @@
-import type { ListAllRunsStatusItem } from '@/libs/api/generated/model/listAllRunsStatusItem';
+import { ListAllRunsStatusItem } from '@/libs/api/generated/model/listAllRunsStatusItem';
 import { AdminToggleChip } from '@/modules/admin/components/AdminToggleChip';
 import { AuditDateFilter } from '@/modules/admin/components/AuditDateFilter';
 import { SessionOwnerFilter } from '@/modules/admin/components/SessionOwnerFilter';
@@ -6,7 +6,7 @@ import type { RunFiltersProps } from '@/modules/admin/types/types';
 import { toggleChoice } from '@/modules/admin/utils/toggleChoice';
 import { resources } from '@/resources';
 
-const statuses = Object.keys(resources.inspector.run.status) as ListAllRunsStatusItem[];
+const statuses = Object.values(ListAllRunsStatusItem);
 
 /** The Runs toolbar: one toggle per status, the owner while one is chosen, and the dates; none chosen means all. */
 export const RunFilters = ({ search, onChange }: RunFiltersProps) => {
@@ -24,7 +24,7 @@ export const RunFilters = ({ search, onChange }: RunFiltersProps) => {
           className="font-mono"
           onClick={() => onChange({ status: toggleChoice(chosen, status) })}
         >
-          {resources.inspector.run.status[status]}
+          {resources.runs.status[status]}
         </AdminToggleChip>
       ))}
       {search.user && (
