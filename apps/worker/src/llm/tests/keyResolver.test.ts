@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InvalidOwnKeyError, MissingConfigurationError } from '@nebula-chat/errors';
-import { createKeyResolver, operatorKeyResolver, operatorKeysFrom } from '@worker/llm/keyResolver';
+import { createKeyResolver, operatorKeysFrom } from '@worker/llm/keyResolver';
+import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
   cryptoFor,
   encryptOwnKey,

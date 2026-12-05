@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REDACT_CENSOR } from '@nebula-chat/otel';
-import { operatorKeyResolver } from '@worker/llm/keyResolver';
+import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import { scrubError } from '@worker/modelCalls/scrubError';
 
 const keys = operatorKeyResolver({ openai: 'plain-secret-value' })({ userId: 'user-1' });

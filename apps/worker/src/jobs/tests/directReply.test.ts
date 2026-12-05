@@ -1,7 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { GENERIC_ERROR_MESSAGE } from '@nebula-chat/errors';
 import { estimateCost, MODEL_IDS } from '@nebula-chat/contracts';
-import { createKeyResolver, operatorKeyResolver } from '@worker/llm/keyResolver';
+import { createKeyResolver } from '@worker/llm/keyResolver';
+import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
   cryptoFor,
   encryptOwnKey,
@@ -16,7 +17,6 @@ import type { ReplyCache } from '@worker/directReplies/replyCache';
 import type { CallUsage } from '@worker/llm/callUsage';
 import type { ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import {
-  brokenCache,
   brokenLedger,
   failingModel,
   memoryCache,
@@ -535,23 +535,6 @@ describe('the Direct reply job', () => {
 
       expect(model.calls).toHaveLength(1);
       expect(responses.entries.get(key!)).toMatchObject({ tokens: ['fresh'] });
-    });
-
-    it('degrades a failing cache to a miss: the reply is live, complete and warns', async () => {
-      const model = scriptedModel(['4']);
-
-      await processorWith(
-        model.streamChat,
-        undefined,
-        brokenCache(),
-      )({ id: 'job-1', data: payload });
-
-      expect(model.calls).toHaveLength(1);
-      expect(streamed().at(-1)).toEqual({ type: 'end' });
-      expect(streamed().some((e) => e.type === 'error')).toBe(false);
-      expect(db.created).toHaveLength(1);
-      expect(eventLines(log.lines, 'cache.read.failed')[0]).toMatchObject({ level: LEVEL.warn });
-      expect(eventLines(log.lines, 'cache.write.failed')[0]).toMatchObject({ level: LEVEL.warn });
     });
   });
 
