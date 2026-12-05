@@ -7,7 +7,7 @@ import {
 } from '@/libs/api/generated/admin/admin.msw';
 import type { AdminUserDetail } from '@/libs/api/generated/model/adminUserDetail';
 import type { AdminUserSummary } from '@/libs/api/generated/model/adminUserSummary';
-import { useUserActionStore } from '@/modules/admin/stores/useUserActionStore';
+import { useUserActionStore } from '@/modules/admin/users/stores/useUserActionStore';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { aSession, mockGetSession } from '@/test/auth';
