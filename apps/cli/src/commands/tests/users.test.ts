@@ -126,6 +126,14 @@ describe('nebula users list', () => {
     expect(await cli.run('users', 'list', '--status', 'nope')).toBe(2);
   });
 
+  it('leaves the upper --limit bound to the server (a 400 exits 2)', async () => {
+    const cli = await loggedIn();
+    const captured = listAnswers(400, envelope('Validation', 'limit is too large'));
+
+    expect(await cli.run('users', 'list', '--limit', '500')).toBe(2);
+    expect(captured[0]?.url.searchParams.get('limit')).toBe('500');
+  });
+
   it('tells a logged-out user to run nebula login (exit 3)', async () => {
     const cli = await createHarness();
     await cli.writeConfig({ defaultProfile: 'local', profiles: { local: { url: SERVER_URL } } });

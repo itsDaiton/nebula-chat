@@ -20,6 +20,7 @@ import {
 } from '@nebula-chat/db';
 import {
   CLI_CLIENT_ID,
+  DEVICE_USER_CODE_LENGTH,
   DEFAULT_USER_ROLE,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -236,6 +237,7 @@ export const createAuth = ({
       deviceAuthorization({
         expiresIn: '10m',
         interval: '5s',
+        userCodeLength: DEVICE_USER_CODE_LENGTH,
         validateClient: (clientId) => clientId === CLI_CLIENT_ID,
         ...(deviceVerificationURL && { verificationUri: deviceVerificationURL }),
       }),

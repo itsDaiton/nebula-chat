@@ -26,6 +26,9 @@ export const PENDING_DELETION_DAYS = 30;
 /** The only OAuth client the device flow serves: the `nebula` CLI (ADR-0029). */
 export const CLI_CLIENT_ID = 'nebula-cli';
 
+/** Characters in the one-time code `nebula login` prints; the CLI groups it for reading. */
+export const DEVICE_USER_CODE_LENGTH = 8;
+
 /** The social sign-in providers `@nebula-chat/auth` can enable, each only when its OAuth app is configured. */
 export const SOCIAL_PROVIDERS = ['github', 'google'] as const;
 
