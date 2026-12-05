@@ -74,7 +74,7 @@ export const resetPasswordSchema = z
   .refine(...confirmsPassword);
 
 export const totpCodeSchema = z.object({
-  code: z.string().regex(new RegExp(`^\\d{${TOTP_CODE_LENGTH}}$`), twoFactor.codeRequired),
+  code: z.string().regex(new RegExp(String.raw`^\d{${TOTP_CODE_LENGTH}}$`), twoFactor.codeRequired),
   trustDevice: z.boolean(),
 });
 
