@@ -2,7 +2,7 @@
 
 Conventions for the `nebula` CLI. Monorepo-wide rules live in the [root AGENTS.md](../../AGENTS.md).
 
-`nebula` is the terminal client for Operators and Admins ([ADR-0029](../../docs/adr/0029-operator-cli-as-an-api-client.md)). It talks only to the public HTTP API, through a fetch client Orval generates from `openapi/openapi.yaml` (the `Operator` and `Admin` tags). Run it from the repo root, no build needed:
+`nebula` is the terminal client for Operators and Admins ([ADR-0029](../../docs/adr/0029-operator-cli-as-an-api-client.md)). It talks only to the public HTTP API, through a fetch client Orval generates from `openapi/openapi.yaml` (only the operations the commands call). Run it from the repo root, no build needed:
 
 ```bash
 pnpm nebula --help
@@ -31,10 +31,10 @@ pnpm nebula --json profile list | jq .
     server that issued it.
   - `whoami` shows the User, role and profile; `logout` ends the auth session on the server and deletes the token,
     even when the server can't be reached.
-  - Admin routes take `adminTarget(ctx)` (`src/api/admin.ts`): the profile plus `Authorization: Bearer <token>`.
+  - Admin routes take `adminTarget(ctx)` (`src/api/target.ts`): the profile plus `Authorization: Bearer <token>`.
     better-auth's own routes are not in `openapi.yaml`, so `src/api/auth.ts` calls them through `apiFetch` by hand.
 - **`users list`** takes `--search`, `--status` (repeatable), `--sort`, `--limit` and `--cursor`; Guests are left out unless `--status guest`. The next cursor goes to stderr as a `--cursor` hint (`--json` carries `nextCursor`). **`users show <id|email>`** resolves an email through the list's search, following its cursor; unknown exits `1`. A `401`, a `403` or `TwoFactorRequired` exits `3`.
-- **The operator token** is read only from `NEBULA_OPERATOR_TOKEN` and never written to disk. `log-level set` records `--operator`, else `$NEBULA_OPERATOR`, else `$USER`, as who asked.
+- **The operator token** is read only from `NEBULA_OPERATOR_TOKEN` and never written to disk. `log-level set` records `--operator`, else `$NEBULA_OPERATOR`, else `$USER` (`$USERNAME` on Windows), as who asked.
 - **`--service server|worker`** on `log-level get` and `set` picks whose levels (default `server`). `receivers: 0` for the worker means none is awake: on the free plan it sleeps when idle.
 - **`log-level get`** prints one row per instance and target (the root, then every component): its level, when a runtime change expires, and who set it (`-` at the boot-time level).
   - Every instance answers for itself ([ADR-0034](../../docs/adr/0034-reading-log-levels-from-every-instance.md)).
@@ -47,10 +47,19 @@ pnpm nebula --json profile list | jq .
 
 ## Adding a command
 
-1. If the route is new, regenerate the spec, then the CLI client: `pnpm --filter @nebula-chat/cli run generate:api`. Generated code under `src/api/generated/` is never hand-edited. Many of its models duplicate `apps/client`'s: both generate from the same spec on purpose, and `.gitattributes` collapses them in PR diffs.
+1. If the route is new, add its `operationId` to `orval.config.ts`, regenerate the spec, then the CLI client: `pnpm --filter @nebula-chat/cli run generate:api`. Generated code under `src/api/generated/` is never hand-edited. Many of its models duplicate `apps/client`'s: both generate from the same spec on purpose, and `.gitattributes` collapses them in PR diffs.
 2. Add `src/commands/<group>.ts` exporting `register<Group>Commands(program, ctx)`, and call it in `buildProgram` in `src/run.ts`. Give each command a description and an example (`addHelpText('after', …)`).
-3. In the action, call the generated function with `{ target }` (`operatorTarget(profile, deps)` for operator routes), narrow the response union on `status`, and turn any other status into an error (`operatorError` / `responseError`). Throw `UsageError` / `AuthError` / `CliError` for the exit code; never call `process.exit`.
+3. In the action, call the generated function with `{ target }` (`operatorTarget(ctx)` for operator routes, `adminTarget(ctx)` for admin ones), narrow the response union on `status`, and turn any other status into an error (`operatorError` / `adminError` / `responseError`, all in `src/api/errors.ts`). Throw `UsageError` / `AuthError` / `CliError` for the exit code; never call `process.exit`.
 4. Print once, through `ctx.print({ data, view })`: `data` is the `--json` document, `view` the human `table`, `fields` or `message`.
 5. Test it at the CLI's only seam: `src/commands/tests/<group>.test.ts` calls `run(argv, deps)` through `createHarness()` (temp config dir, captured streams) with MSW handlers built from the generated `get…Url()` helpers. Cover success, `--json`, each auth failure, a server error and usage errors.
 
 `run(argv, deps)` takes everything outside the process as `deps` (env, stdout, stderr, stdin, confirm prompt, fetch, clock, home directory, keychain, browser opener, sleep); `src/bin.ts` wires the real ones and is the only untested file.
+
+## Topic rules
+
+Each topic lives in a path-scoped rule under [`.claude/rules/`](../../.claude/rules/). Claude Code loads one
+when it reads a matching file; any other agent opens the file when it works in that area.
+
+| Rule                                                | Covers                                                                                       |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [cli-commands](../../.claude/rules/cli-commands.md) | errors decided on codes, one target and error layer, private files, output, the Orval filter |

@@ -1,12 +1,7 @@
 import { type Command, InvalidArgumentError } from 'commander';
-import {
-  loadConfig,
-  profileSummary,
-  resolveProfile,
-  saveConfig,
-  serverUrlSchema,
-} from '@cli/config/config';
+import { loadConfig, profileSummary, resolveProfile, serverUrlSchema } from '@cli/config/config';
 import type { Context } from '@cli/context';
+import { savePrivateJson } from '@cli/files/privateJson';
 
 const parseServerUrl = (value: string) => {
   const parsed = serverUrlSchema.safeParse(value);
@@ -30,7 +25,7 @@ export const registerProfileCommands = (program: Command, ctx: Context) => {
       const existed = name in config.profiles;
       config.profiles[name] = { url };
       config.defaultProfile ??= name;
-      await saveConfig(ctx.configFile, config);
+      await savePrivateJson(ctx.configFile, config);
       ctx.print({
         data: profileSummary(config, name, url),
         view: {
@@ -71,7 +66,7 @@ export const registerProfileCommands = (program: Command, ctx: Context) => {
       const config = await loadConfig(ctx.configFile);
       const { url } = resolveProfile(config, name);
       config.defaultProfile = name;
-      await saveConfig(ctx.configFile, config);
+      await savePrivateJson(ctx.configFile, config);
       ctx.print({
         data: profileSummary(config, name, url),
         view: { kind: 'message', text: `Now using profile '${name}' (${url}).` },

@@ -1,8 +1,6 @@
-import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
-import { savePrivateJson } from '@cli/config/config';
-import { CliError } from '@cli/errors';
+import { readPrivateJson, savePrivateJson } from '@cli/files/privateJson';
 
 /** The OS keychain, one secret per account. Every call rejects on a machine without one. */
 export type Keychain = {
@@ -15,20 +13,13 @@ export type CredentialStorage = 'keychain' | 'file';
 
 const fileSchema = z.record(z.string(), z.string());
 
-const readFileTokens = async (path: string): Promise<Record<string, string>> => {
-  let raw: string;
-  try {
-    raw = await readFile(path, 'utf8');
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return {};
-    throw err;
-  }
-  try {
-    return fileSchema.parse(JSON.parse(raw));
-  } catch {
-    throw new CliError(`${path} is not a valid credentials file. Delete it and log in again.`);
-  }
-};
+const readFileTokens = (path: string) =>
+  readPrivateJson(path, {
+    schema: fileSchema,
+    empty: {},
+    label: 'credentials file',
+    hint: 'Delete it and log in again.',
+  });
 
 /**
  * Where `nebula login` keeps auth session tokens: the OS keychain, else `credentials.json` (0600)

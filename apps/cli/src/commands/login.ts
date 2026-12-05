@@ -1,6 +1,5 @@
 import { ADMIN_ROLE } from '@nebula-chat/contracts';
 import type { Command } from 'commander';
-import { adminTarget, bearerTarget } from '@cli/api/admin';
 import {
   getAuthSessionUser,
   pollDeviceToken,
@@ -9,6 +8,7 @@ import {
   type AuthSessionUser,
 } from '@cli/api/auth';
 import type { ApiTarget } from '@cli/api/apiFetch';
+import { adminTarget, targetFor } from '@cli/api/target';
 import type { CliProfile } from '@cli/config/config';
 import type { Context } from '@cli/context';
 import { AuthError } from '@cli/errors';
@@ -58,7 +58,7 @@ export const registerLoginCommands = (program: Command, ctx: Context) => {
     .addHelpText('after', '\nExample:\n  $ nebula --profile prod login')
     .action(async (options: { browser: boolean }) => {
       const profile = await ctx.profile();
-      const target = { baseUrl: profile.url, fetch: ctx.deps.fetch, headers: {} };
+      const target = targetFor(ctx, profile);
 
       const code = await requestDeviceCode(target);
       // On stderr, so `--json` still prints exactly one document to stdout.
@@ -75,7 +75,7 @@ export const registerLoginCommands = (program: Command, ctx: Context) => {
       ctx.deps.stderr.write('Waiting for approval…\n');
 
       const token = await waitForApproval(ctx, target, code);
-      const user = await getAuthSessionUser(bearerTarget(ctx, profile, token));
+      const user = await getAuthSessionUser(targetFor(ctx, profile, token));
       if (user === null) throw loggedOutError(profile);
       const storage = await ctx.credentials.save(profile.url, token);
 
@@ -129,7 +129,7 @@ export const registerLoginCommands = (program: Command, ctx: Context) => {
       }
 
       try {
-        await signOut(bearerTarget(ctx, profile, token));
+        await signOut(targetFor(ctx, profile, token));
       } finally {
         // Deleted even when the server can't be reached, so the machine never keeps a token it was told to drop.
         await ctx.credentials.remove(profile.url);

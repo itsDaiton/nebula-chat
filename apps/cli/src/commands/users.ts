@@ -1,41 +1,17 @@
-import { ERROR_MESSAGE, parseErrorEnvelope } from '@nebula-chat/errors';
-import { Option, type Command } from 'commander';
+import { InvalidArgumentError, Option, type Command } from 'commander';
 import type { ApiTarget } from '@cli/api/apiFetch';
-import { adminTarget } from '@cli/api/admin';
+import { adminError } from '@cli/api/errors';
+import { adminTarget } from '@cli/api/target';
 import { getUser, listUsers } from '@cli/api/generated/admin/admin';
 import { ListUsersSortBy } from '@cli/api/generated/model/listUsersSortBy';
 import { ListUsersStatusItem } from '@cli/api/generated/model/listUsersStatusItem';
-import { responseError } from '@cli/api/responseError';
 import type { Context } from '@cli/context';
-import { AuthError, CliError, UsageError } from '@cli/errors';
-
-const adminError = (response: { status: number; data: unknown }): CliError => {
-  const { status, data } = response;
-  if (status === 401) {
-    return new AuthError('The login is no longer valid. Run `nebula login`.');
-  }
-  if (status === 403) {
-    return new AuthError(
-      'This Admin has not passed two-factor authentication. Enable 2FA on the account, then run `nebula login` again.',
-    );
-  }
-  if (status === 404) {
-    const envelope = parseErrorEnvelope(data);
-    // A non-Admin gets the unknown-route 404, which carries the code's fixed message.
-    if (envelope?.message === ERROR_MESSAGE.NotFound) {
-      return new AuthError(
-        'This account is not an Admin, so it cannot read Users. Run `nebula login` as an Admin.',
-      );
-    }
-    return new CliError(envelope?.message ?? 'User not found');
-  }
-  return responseError(response);
-};
+import { CliError } from '@cli/errors';
 
 const parseLimit = (value: string): number => {
   const limit = Number(value);
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    throw new UsageError('--limit must be a whole number from 1 to 100.');
+    throw new InvalidArgumentError('Expected a whole number from 1 to 100.');
   }
   return limit;
 };

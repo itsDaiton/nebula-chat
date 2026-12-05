@@ -351,7 +351,7 @@ describe('nebula whoami', () => {
     const code = await cli.run('whoami');
 
     expect(code).toBe(1);
-    expect(cli.stderr()).toContain('is not a valid credentials file');
+    expect(cli.stderr()).toContain('is not valid JSON');
   });
 });
 

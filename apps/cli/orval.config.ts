@@ -6,9 +6,16 @@ export default defineConfig({
       target: '../../openapi/openapi.yaml',
       filters: {
         mode: 'include',
-        // The CLI is the client for whoever runs the deployment (ADR-0029); the
-        // browser-facing tags belong to apps/client.
-        tags: ['Operator', 'Admin'],
+        // Only the operations the commands call (ADR-0029); the rest of the Admin tag belongs to apps/client.
+        operationIds: [
+          'getLogLevels',
+          'changeLogLevel',
+          'listAdmins',
+          'grantAdmin',
+          'revokeAdmin',
+          'listUsers',
+          'getUser',
+        ],
       },
     },
     output: {

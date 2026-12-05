@@ -1,7 +1,7 @@
 import { CLI_CLIENT_ID } from '@nebula-chat/contracts';
 import { z } from 'zod';
-import { apiFetch, type ApiTarget } from '@cli/api/apiFetch';
-import { responseError } from '@cli/api/responseError';
+import { apiFetch, type ApiResponse, type ApiTarget } from '@cli/api/apiFetch';
+import { responseError } from '@cli/api/errors';
 
 // better-auth's own routes are not in openapi.yaml, so Orval generates nothing for them.
 const DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
@@ -37,7 +37,7 @@ export type DevicePoll =
   { status: 'approved'; token: string } | { status: z.infer<typeof deviceErrorSchema>['error'] };
 
 const post = (path: string, target: ApiTarget, body?: unknown) =>
-  apiFetch<{ data: unknown; status: number; headers: Headers }>(path, {
+  apiFetch<ApiResponse>(path, {
     target,
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -71,10 +71,10 @@ export const pollDeviceToken = async (
 
 /** The User behind the target's token; `null` when the auth session has expired or was revoked. */
 export const getAuthSessionUser = async (target: ApiTarget): Promise<AuthSessionUser | null> => {
-  const response = await apiFetch<{ data: unknown; status: number; headers: Headers }>(
-    '/api/auth/get-session',
-    { target, method: 'GET' },
-  );
+  const response = await apiFetch<ApiResponse>('/api/auth/get-session', {
+    target,
+    method: 'GET',
+  });
   if (response.status === 401 || (response.status === 200 && response.data === null)) return null;
   const parsed = authSessionSchema.safeParse(response.data);
   if (response.status !== 200 || !parsed.success) throw responseError(response);
