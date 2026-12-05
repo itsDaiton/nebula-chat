@@ -1,9 +1,10 @@
 import { RunStepDetail } from '@/modules/inspector/components/RunStepDetail';
-import { StepStatusIcon } from '@/modules/inspector/components/StepStatusIcon';
-import type { RunStepRow } from '@/modules/inspector/types/types';
-import { runDurationMs } from '@/modules/inspector/utils/runDuration';
+import { StepStatusIcon } from '@/modules/runs/components/StepStatusIcon';
+import type { Step } from '@/libs/api/generated/model/step';
+import type { StepRow } from '@/modules/runs/types/types';
+import { runDurationMs } from '@/modules/runs/utils/runDuration';
 import { formatDuration } from '@/shared/utils/format/duration';
-import { stepLabel } from '@/modules/inspector/utils/stepLabel';
+import { stepLabel } from '@/modules/runs/utils/stepLabel';
 import {
   Collapsible,
   CollapsibleContent,
@@ -11,7 +12,7 @@ import {
 } from '@/shared/components/ui/collapsible';
 
 /** One Step's row; selecting it opens its detail underneath. */
-export const RunStep = ({ step, depth }: RunStepRow) => {
+export const RunStep = ({ step, depth }: StepRow<Step>) => {
   const label = stepLabel(step.name);
   const { name, phase, status } = step;
   // Intake and the Orchestrator are named by their label alone; a delegate, tool or the Output Agent shows which one ran.

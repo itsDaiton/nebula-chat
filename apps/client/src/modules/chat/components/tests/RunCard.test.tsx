@@ -4,12 +4,9 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
 import { RunCard } from '@/modules/chat/components/RunCard';
 import { useRunCardStore } from '@/modules/chat/stores/useRunCardStore';
-import type {
-  RunCardProps,
-  RunProgress,
-  RunStepProgress as Step,
-} from '@/modules/chat/types/types';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import type { RunCardProps, RunProgress } from '@/modules/chat/types/types';
+import type { RunStep as Step } from '@/modules/runs/types/types';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { API_ROUTE, mockApiError } from '@/test/api';
@@ -23,21 +20,19 @@ const aRun = (status: RunProgress['status']): RunProgress => ({
   status,
   steps: [
     {
-      stepId: 's1',
+      id: 's1',
       attempt: 1,
       phase: 'intake',
-      agent: 'language',
-      label: 'Detecting the language',
+      name: 'language',
       status: 'completed',
       turn: 0,
       parentStepId: null,
     },
     {
-      stepId: 's2',
+      id: 's2',
       attempt: 1,
       phase: 'delegate',
-      agent: 'analyst',
-      label: 'Analysing',
+      name: 'analyst',
       status: 'running',
       turn: 1,
       parentStepId: 'plan-1',
@@ -45,17 +40,11 @@ const aRun = (status: RunProgress['status']): RunProgress => ({
   ],
 });
 
-const aStep = (
-  stepId: string,
-  phase: Step['phase'],
-  label: string,
-  over: Partial<Step> = {},
-): Step => ({
-  stepId,
+const aStep = (id: string, phase: Step['phase'], over: Partial<Step> = {}): Step => ({
+  id,
   attempt: 1,
   phase,
-  agent: stepId,
-  label,
+  name: id.replace(/-\d+$/, ''),
   status: 'completed',
   turn: 0,
   parentStepId: null,
@@ -65,18 +54,18 @@ const aStep = (
 const anOrchestratedRun = (): RunProgress => ({
   status: null,
   steps: [
-    aStep('language', 'intake', 'Detecting the language'),
-    aStep('session', 'intake', 'Summarising the Session'),
-    aStep('plan-1', 'orchestrator', 'Planning the work', { turn: 1 }),
-    aStep('analyst-1', 'delegate', 'Analysing', { turn: 1, parentStepId: 'plan-1' }),
-    aStep('critic-1', 'delegate', 'Reviewing', { turn: 1, parentStepId: 'plan-1' }),
-    aStep('plan-2', 'orchestrator', 'Planning the work', { turn: 2 }),
-    aStep('analyst-2', 'delegate', 'Analysing', {
+    aStep('language', 'intake'),
+    aStep('session', 'intake'),
+    aStep('plan-1', 'orchestrator', { name: 'orchestrator', turn: 1 }),
+    aStep('analyst-1', 'delegate', { turn: 1, parentStepId: 'plan-1' }),
+    aStep('critic-1', 'delegate', { turn: 1, parentStepId: 'plan-1' }),
+    aStep('plan-2', 'orchestrator', { name: 'orchestrator', turn: 2 }),
+    aStep('analyst-2', 'delegate', {
       turn: 2,
       parentStepId: 'plan-2',
       status: 'running',
     }),
-    aStep('critic-2', 'delegate', 'Reviewing', {
+    aStep('critic-2', 'delegate', {
       turn: 2,
       parentStepId: 'plan-2',
       status: 'failed',
@@ -143,9 +132,9 @@ describe('RunCard', () => {
       'Summarising the Session: Completed',
     ]);
     expect(rowsOf('Turn 1')).toEqual([
-      'Planning the workplan-1: Completed',
-      'Analysinganalyst-1: Completed',
-      'Reviewingcritic-1: Completed',
+      'Planning the workorchestrator: Completed',
+      'Analysinganalyst: Completed',
+      'Reviewingcritic: Completed',
     ]);
   });
 
@@ -153,9 +142,9 @@ describe('RunCard', () => {
     renderCard({ live: anOrchestratedRun(), isStreaming: true });
 
     expect(rowsOf('Turn 2')).toEqual([
-      'Planning the workplan-2: Completed',
-      'Analysinganalyst-2: Running',
-      `Reviewingcritic-2${text.stepFailed}: Failed`,
+      'Planning the workorchestrator: Completed',
+      'Analysinganalyst: Running',
+      `Reviewingcritic${text.stepFailed}: Failed`,
     ]);
   });
 
@@ -168,10 +157,7 @@ describe('RunCard', () => {
   });
 
   it('lists a Run with no Orchestrator turns flat, under no group', async () => {
-    const steps = [
-      aStep('language', 'intake', 'Detecting the language'),
-      aStep('output', 'output', 'Writing the answer'),
-    ];
+    const steps = [aStep('language', 'intake'), aStep('output', 'output')];
     renderCard({ live: { status: 'completed', steps } });
     await userEvent.click(await toggle());
 
@@ -263,7 +249,7 @@ describe('RunCard', () => {
     await userEvent.click(await toggle());
 
     expect(screen.getByText('cancelled')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent(resources.inspector.run.end.cancelledReason);
+    expect(screen.getByRole('note')).toHaveTextContent(resources.runs.end.cancelledReason);
   });
 
   it('still opens the Inspector when the Run could not be loaded', async () => {

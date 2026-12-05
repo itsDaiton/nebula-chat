@@ -5,8 +5,7 @@ import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/crea
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
 import type { useCreateSession } from '@/libs/api/generated/sessions/sessions';
 import type { Model } from '@/libs/api/generated/model/model';
-import type { Step } from '@/libs/api/generated/model/step';
-import type { StepStatus } from '@/libs/api/generated/model/stepStatus';
+import type { RunStep, StepGroup } from '@/modules/runs/types/types';
 
 export type ChatMessage = {
   id: string;
@@ -23,39 +22,13 @@ export type ChatMessage = {
   run?: RunProgress;
 };
 
-export type RunStepProgress = {
-  stepId: string;
-  attempt: number;
-  phase: Step['phase'];
-  agent: string;
-  label: string;
-  status: StepStatus;
-  /** The Orchestrator turn the Step belongs to; 0 outside the Orchestrator's loop. */
-  turn: number;
-  /** The turn Step that launched a delegate Step; null for every other Step. */
-  parentStepId: string | null;
-};
-
-/** A Step in its group, indented under the Step that launched it. */
-export type RunProgressRow = {
-  step: RunStepProgress;
-  depth: number;
-};
-
-export type RunProgressGroup = {
-  key: string;
-  kind: 'intake' | 'turn' | 'output';
-  turn: number;
-  rows: RunProgressRow[];
-};
-
 export type RunProgressGroupProps = {
-  group: RunProgressGroup;
+  group: StepGroup<RunStep>;
   isStreaming: boolean;
 };
 
 export type RunProgressStepProps = {
-  step: RunStepProgress;
+  step: RunStep;
   isStreaming: boolean;
   /** A delegate under its turn: `last` closes the rail that joins the turn's delegates. */
   rail?: 'mid' | 'last';
@@ -63,7 +36,7 @@ export type RunProgressStepProps = {
 
 /** A Run's Steps in the order they first started, and its end status once the stream reports it. */
 export type RunProgress = {
-  steps: RunStepProgress[];
+  steps: RunStep[];
   status: RunEndStatus | null;
 };
 
@@ -79,10 +52,6 @@ export type RunCardProps = {
   live?: RunProgress;
   /** The Run's stream is still open, so a Step without an end is still running. */
   isStreaming?: boolean;
-};
-
-export type RunEndNoteProps = {
-  run: RunProgress;
 };
 
 export type RunCardState = {
