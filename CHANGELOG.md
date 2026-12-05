@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.15](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.14...nebula-chat-v9.1.15) (2026-12-05)
+
+
+### Bug Fixes
+
+* **cli:** NEB-1011 share one target, error and private-file layer across commands ([#1124](https://github.com/itsDaiton/nebula-chat/issues/1124)) ([7110637](https://github.com/itsDaiton/nebula-chat/commit/71106375ed0c08f673dc31150f75a5cf9d45e0fd))
+
 ## [9.1.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.13...nebula-chat-v9.1.14) (2026-12-05)
 
 
