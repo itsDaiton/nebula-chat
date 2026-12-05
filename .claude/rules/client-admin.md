@@ -16,3 +16,6 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
 - **Types split per tab** (`<tab>/types/types.ts`); a type two tabs read moves to `shared/types/types.ts`.
 - **A piece a non-admin module also needs** goes to the app's `shared/`, not `admin/shared/`.
 - A new admin page is a new tab folder: add it to both dependency-cruiser rules and to `adminNavigation.ts`.
+- **A table page's URL state is `useAdminTableSearch(route)`**: the search, `change` (restarts paging, keeps the open row),
+  `select` (replaces the entry, opens the right panel) and `paging` for `AdminDataTable`. A sortable column is
+  `AdminSortHeader` given the tab's route and defaults, never a per-tab header; the sort aria-label is `resources.admin.sort`.

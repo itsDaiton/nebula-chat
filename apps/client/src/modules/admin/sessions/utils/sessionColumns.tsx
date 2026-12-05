@@ -1,10 +1,16 @@
-import { Link } from '@tanstack/react-router';
+import { getRouteApi, Link } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AdminSessionListItem } from '@/libs/api/generated/model/adminSessionListItem';
-import { SessionSortHeader } from '@/modules/admin/sessions/components/SessionSortHeader';
+import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
+import { DEFAULT_SESSION_ORDER } from '@/modules/admin/sessions/utils/sessionQueryOptions';
 import { AdminLastActive } from '@/modules/admin/shared/components/AdminLastActive';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { resources } from '@/resources';
+
+const sort = {
+  route: getRouteApi('/_app/admin/sessions'),
+  defaultOrder: DEFAULT_SESSION_ORDER,
+} as const;
 
 const { columns: text, yes, no } = resources.admin.sessions;
 const column = createColumnHelper<AdminTableFeatures, AdminSessionListItem>();
@@ -43,7 +49,7 @@ export const sessionColumns = column.columns([
   }),
   column.accessor('updatedAt', {
     id: 'lastActivity',
-    header: () => <SessionSortHeader />,
+    header: () => <AdminSortHeader {...sort} label={text.lastActivity} />,
     cell: (info) => (
       <span className={mono}>
         <AdminLastActive at={info.getValue()} />

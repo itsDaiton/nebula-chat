@@ -1,10 +1,17 @@
+import { getRouteApi } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell';
-import { AuditSortHeader } from '@/modules/admin/audit/components/AuditSortHeader';
+import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
+import { DEFAULT_AUDIT_ORDER } from '@/modules/admin/audit/utils/auditQueryOptions';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { formatTimestamp } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
+
+const sort = {
+  route: getRouteApi('/_app/admin/audit'),
+  defaultOrder: DEFAULT_AUDIT_ORDER,
+} as const;
 
 const { columns: text } = resources.admin.audit;
 const column = createColumnHelper<AdminTableFeatures, AuditEntry>();
@@ -12,7 +19,7 @@ const column = createColumnHelper<AdminTableFeatures, AuditEntry>();
 export const auditColumns = column.columns([
   column.accessor('createdAt', {
     id: 'time',
-    header: () => <AuditSortHeader />,
+    header: () => <AdminSortHeader {...sort} label={text.time} />,
     cell: (info) => (
       <span className="font-mono text-[11.5px]">{formatTimestamp(info.getValue())}</span>
     ),

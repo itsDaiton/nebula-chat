@@ -177,7 +177,7 @@ describe('Audit log page', () => {
     const { router } = await renderRoute(`/admin/audit?cursor=${CURSOR}`);
 
     await userEvent.click(
-      await screen.findByRole('button', { name: text.sort(text.columns.time, 'desc') }),
+      await screen.findByRole('button', { name: resources.admin.sort(text.columns.time, 'desc') }),
     );
 
     await waitFor(() => expect(orders.at(-1)).toBe('asc'));
@@ -199,7 +199,7 @@ describe('Audit log page', () => {
     expect(table).toHaveAttribute('aria-busy', 'false');
 
     await userEvent.click(
-      screen.getByRole('button', { name: text.sort(text.columns.time, 'desc') }),
+      screen.getByRole('button', { name: resources.admin.sort(text.columns.time, 'desc') }),
     );
 
     await waitFor(() => expect(table).toHaveAttribute('aria-busy', 'true'));

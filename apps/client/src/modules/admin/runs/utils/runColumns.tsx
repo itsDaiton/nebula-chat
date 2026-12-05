@@ -1,15 +1,26 @@
-import { Link } from '@tanstack/react-router';
+import { getRouteApi, Link } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AdminRunListItem } from '@/libs/api/generated/model/adminRunListItem';
-import { RunSortHeader } from '@/modules/admin/runs/components/RunSortHeader';
+import type { ListAllRunsSortBy } from '@/libs/api/generated/model/listAllRunsSortBy';
+import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
+import type { AdminSortHeaderProps, AdminTableFeatures } from '@/modules/admin/shared/types/types';
+import { DEFAULT_RUN_ORDER, DEFAULT_RUN_SORT } from '@/modules/admin/runs/utils/runQueryOptions';
 import { RunTokens } from '@/modules/admin/runs/components/RunTokens';
-import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { RunStatusBadge } from '@/modules/runs/components/RunStatusBadge';
 import { DASH } from '@/shared/utils/format/dash';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { formatUsd } from '@/shared/utils/format/money';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
+
+const sort: Pick<
+  AdminSortHeaderProps<ListAllRunsSortBy>,
+  'route' | 'defaultColumn' | 'defaultOrder'
+> = {
+  route: getRouteApi('/_app/admin/runs'),
+  defaultColumn: DEFAULT_RUN_SORT,
+  defaultOrder: DEFAULT_RUN_ORDER,
+};
 
 const { columns: text } = resources.admin.runs;
 const column = createColumnHelper<AdminTableFeatures, AdminRunListItem>();
@@ -52,11 +63,11 @@ export const runColumns = column.columns([
     ),
   }),
   column.accessor('startedAt', {
-    header: () => <RunSortHeader column="startedAt" label={text.started} />,
+    header: () => <AdminSortHeader {...sort} column="startedAt" label={text.started} />,
     cell: (info) => <span className={mono}>{formatDateTime(info.getValue())}</span>,
   }),
   column.accessor('durationMs', {
-    header: () => <RunSortHeader column="duration" label={text.duration} alignRight />,
+    header: () => <AdminSortHeader {...sort} column="duration" label={text.duration} alignRight />,
     cell: (info) => {
       const ms = info.getValue();
       return (
@@ -73,7 +84,7 @@ export const runColumns = column.columns([
     ),
   }),
   column.accessor('tokensUsed', {
-    header: () => <RunSortHeader column="tokens" label={text.tokens} alignRight />,
+    header: () => <AdminSortHeader {...sort} column="tokens" label={text.tokens} alignRight />,
     cell: (info) => (
       <span className={`block ${mono}`}>
         <RunTokens used={info.getValue()} budget={info.row.original.tokenBudget} />
@@ -81,7 +92,7 @@ export const runColumns = column.columns([
     ),
   }),
   column.accessor('costUsd', {
-    header: () => <RunSortHeader column="cost" label={text.cost} alignRight />,
+    header: () => <AdminSortHeader {...sort} column="cost" label={text.cost} alignRight />,
     cell: (info) => {
       const usd = info.getValue();
       return (
