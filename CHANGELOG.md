@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.19...nebula-chat-v9.1.20) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 move Run presentation into modules/runs ([#1135](https://github.com/itsDaiton/nebula-chat/issues/1135)) ([9f04fa5](https://github.com/itsDaiton/nebula-chat/commit/9f04fa53b39d526d56e26f15b372003b9177125f))
+
 ## [9.1.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.18...nebula-chat-v9.1.19) (2026-12-05)
 
 
