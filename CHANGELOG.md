@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.2...nebula-chat-v9.1.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump transitive deps past their advisories ([#1102](https://github.com/itsDaiton/nebula-chat/issues/1102)) ([1fef3dd](https://github.com/itsDaiton/nebula-chat/commit/1fef3ddea8ff696894ea7b0d888c1919dbc87737))
+
 ## [9.1.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.1...nebula-chat-v9.1.2) (2026-12-05)
 
 
