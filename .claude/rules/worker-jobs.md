@@ -1,0 +1,13 @@
+---
+paths:
+  - 'apps/worker/src/jobs/**'
+  - 'apps/worker/src/worker.ts'
+---
+
+# Jobs
+
+- A job type is one `defineProcessor` call (`jobs/defineProcessor.ts`): its queue, its contracts schema, the IDs its lines carry and what it runs. The payload check, the `job.payload.rejected` line (with the error), the logger bound to `nebula.job.id` and the payload's IDs, and the BullMQ consumer span all live there; a processor never repeats them.
+- A job that continues the server's trace says so with `carrier`; the span otherwise starts its own root.
+- A rejected payload is logged under the job's component: `chat` for the reply jobs, none for a job outside chat. A new component is a change to `@nebula-chat/otel`, not a string in a processor.
+- A processor throws only to have BullMQ retry; a payload that breaks the contract has no stream or caller, so it is logged and dropped.
+- `QueuedJob` is the shape a processor reads off a BullMQ job (`jobs/queuedJob.ts`); no processor file exports it.
