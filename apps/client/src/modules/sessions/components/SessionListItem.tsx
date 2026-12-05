@@ -2,8 +2,7 @@ import { Link, useParams } from '@tanstack/react-router';
 import { ArchiveIcon } from 'lucide-react';
 import type { SessionListItemProps } from '@/modules/sessions/types/types';
 import { resources } from '@/resources';
-import { Button } from '@/shared/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
+import { IconButton } from '@/shared/components/ui/icon-button';
 import { cn } from '@/shared/utils/cn';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 
@@ -28,22 +27,16 @@ export const SessionListItem = ({ session, now, onNavigate, onArchive }: Session
           {formatRelativeTime(session.createdAt, now)}
         </span>
       </Link>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`${resources.sessions.archive} ${session.title}`}
-              className="absolute top-1/2 right-1 size-6 -translate-y-1/2 text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 [&_svg]:size-3.5"
-              onClick={() => onArchive(session)}
-            />
-          }
-        >
-          <ArchiveIcon />
-        </TooltipTrigger>
-        <TooltipContent side="right">{resources.sessions.archive}</TooltipContent>
-      </Tooltip>
+      <IconButton
+        variant="ghost"
+        size="icon"
+        side="right"
+        label={`${resources.sessions.archive} ${session.title}`}
+        className="absolute top-1/2 right-1 size-6 -translate-y-1/2 text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 [&_svg]:size-3.5"
+        onClick={() => onArchive(session)}
+      >
+        <ArchiveIcon />
+      </IconButton>
     </li>
   );
 };
