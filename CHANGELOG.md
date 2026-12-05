@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.3...nebula-chat-v9.1.4) (2026-12-05)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 split runs by job ([#1090](https://github.com/itsDaiton/nebula-chat/issues/1090)) ([75d5e5e](https://github.com/itsDaiton/nebula-chat/commit/75d5e5ee7d4cf7df3cee3d2bea7c2c4cce2213be))
+
 ## [9.1.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.2...nebula-chat-v9.1.3) (2026-12-05)
 
 
