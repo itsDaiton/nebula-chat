@@ -4,7 +4,7 @@ import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { RunSessionHeader } from '@/modules/inspector/components/RunSessionHeader';
 import { RunTab } from '@/modules/inspector/components/RunTab';
 import { SessionTab } from '@/modules/inspector/components/SessionTab';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import type { InspectorProps } from '@/modules/inspector/types/types';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';

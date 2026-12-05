@@ -2,7 +2,7 @@ import { RunStep } from '@/modules/inspector/components/RunStep';
 import type { RunStepGroupProps } from '@/modules/inspector/types/types';
 import { resources } from '@/resources';
 
-const { groups } = resources.inspector.run;
+const { groups } = resources.runs;
 
 /** A phase or Orchestrator turn: its Steps hang off one rail, and Steps that ran side by side are counted. */
 export const RunStepGroup = ({ group }: RunStepGroupProps) => {

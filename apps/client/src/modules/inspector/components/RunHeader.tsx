@@ -1,6 +1,6 @@
-import { RunStatusBadge } from '@/modules/inspector/components/RunStatusBadge';
+import { RunStatusBadge } from '@/modules/runs/components/RunStatusBadge';
 import type { RunProps } from '@/modules/inspector/types/types';
-import { runDurationMs } from '@/modules/inspector/utils/runDuration';
+import { runDurationMs } from '@/modules/runs/utils/runDuration';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
@@ -12,7 +12,7 @@ export const RunHeader = ({ run }: RunProps) => {
   const { status, steps, tokensUsed, tokenBudget, createdAt, startedAt } = run;
   const duration = runDurationMs(run);
   const facts = [
-    text.steps(steps.length),
+    resources.runs.steps(steps.length),
     ...(duration === null ? [] : [formatDuration(duration)]),
     formatDateTime(startedAt ?? createdAt),
   ];

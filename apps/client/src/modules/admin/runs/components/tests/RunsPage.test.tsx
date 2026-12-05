@@ -14,7 +14,7 @@ import { renderRoute } from '@/test/renderRoute';
 import { aRun, RUN_ID } from '@/test/runs';
 
 const text = resources.admin.runs;
-const status = resources.inspector.run.status;
+const status = resources.runs.status;
 
 const ANNA_ID = '0190a1b2-0000-7000-8000-00000000000a';
 const SESSION_ID = '0190a1b2-0000-7000-8000-0000000000a1';

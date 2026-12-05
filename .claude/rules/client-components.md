@@ -43,10 +43,10 @@ paths:
   Run Session is open, `ModelSelect` is disabled with a tooltip. An assistant Message with a `runId` shows `RunCard` above its answer: live Steps from `message.run`
   while it streams, otherwise the saved Run through `useRun` (`utils/mapSavedRun.ts`), so a reload or route change keeps it.
   It is open while the Run streams and collapsed once it ends; `useRunCardStore` keeps only the User's choice per Run id.
-  `RunEndNote` explains a `partial`, `failed` or `cancelled` end inside the open card.
+  `RunEndNotice` (from `modules/runs`, as in the Inspector) explains a `partial`, `failed` or `cancelled` end inside the open card.
 - **Orchestrator turns (NEB-662).** Once a Run has an Orchestrator turn, `RunCard` lists `RunProgressGroup`s:
   Intake, one per turn with its delegate Steps railed under the turn's Step, then the answer. A Run with no turn
-  keeps the flat list. `RunEndNote` names each failed delegate and its turn under a partial answer.
+  keeps the flat list. `RunEndNotice` names each failed Agent and its turn under a partial answer.
 - **Clarifying question.** The assistant Message of a waiting Run (`useWaitingRun`) shows `RunWaitingRow`, a
   "Clarifying question" label and `ClarifyingQuestionNote`, with no meta row. `AnswerHintRow` sits above the
   composer with Cancel Run; `RunToggle` is disabled and `ModelSelect` disabled, as in any Run Session.

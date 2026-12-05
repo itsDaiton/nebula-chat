@@ -17,7 +17,7 @@ import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/utils/replyState';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useRunCardStore } from '@/modules/chat/stores/useRunCardStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
@@ -501,7 +501,11 @@ describe('ChatPage', () => {
         ['Writing the answeroutput', 'Completed'],
       ]);
       expect(within(expanded).getByText('partial')).toBeInTheDocument();
-      expect(screen.getByText(text.intakeFailed)).toBeInTheDocument();
+      expect(
+        screen.getByText(resources.runs.end.agentFailed('Detecting the language', 'language'), {
+          exact: false,
+        }),
+      ).toBeInTheDocument();
       expect(runToggle()).toHaveAttribute('aria-pressed', 'true');
       expect(runToggle()).toHaveAttribute('aria-disabled', 'true');
       expect(modelPicker()).toHaveAttribute('aria-disabled', 'true');

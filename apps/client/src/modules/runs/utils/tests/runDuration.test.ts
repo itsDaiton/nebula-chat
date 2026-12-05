@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runDurationMs } from '@/modules/inspector/utils/runDuration';
+import { runDurationMs } from '@/modules/runs/utils/runDuration';
 
 describe('runDurationMs', () => {
   it('measures from start to finish', () => {
