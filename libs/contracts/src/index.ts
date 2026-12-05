@@ -79,6 +79,7 @@ export type {
 } from './statuses';
 export {
   CLI_CLIENT_ID,
+  DEVICE_USER_CODE_LENGTH,
   MAX_PROFILE_IMAGE_BYTES,
   OWN_KEY_MAX_LENGTH,
   OWN_KEY_MIN_LENGTH,

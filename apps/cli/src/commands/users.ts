@@ -8,10 +8,11 @@ import { ListUsersStatusItem } from '@cli/api/generated/model/listUsersStatusIte
 import type { Context } from '@cli/context';
 import { CliError } from '@cli/errors';
 
+// The server owns the upper bound, as it does the log-level TTL's.
 const parseLimit = (value: string): number => {
   const limit = Number(value);
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    throw new InvalidArgumentError('Expected a whole number from 1 to 100.');
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new InvalidArgumentError('Expected a whole number, at least 1.');
   }
   return limit;
 };
@@ -57,7 +58,7 @@ export const registerUsersCommands = (program: Command, ctx: Context) => {
     .addOption(
       new Option('--sort <field>', 'what to sort by').choices(Object.values(ListUsersSortBy)),
     )
-    .option('--limit <n>', 'how many Users to fetch, 1-100 (default 10)', parseLimit)
+    .option('--limit <n>', 'how many Users to fetch (default 10)', parseLimit)
     .option('--cursor <cursor>', "the previous page's next cursor")
     .addHelpText(
       'after',

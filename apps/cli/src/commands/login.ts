@@ -1,4 +1,4 @@
-import { ADMIN_ROLE } from '@nebula-chat/contracts';
+import { ADMIN_ROLE, DEVICE_USER_CODE_LENGTH } from '@nebula-chat/contracts';
 import type { Command } from 'commander';
 import {
   getAuthSessionUser,
@@ -18,7 +18,9 @@ const SLOW_DOWN_MS = 5000;
 
 // WDJBMJHT reads as WDJB-MJHT; the server matches it with or without the dash.
 const formatUserCode = (code: string) =>
-  code.length === 8 ? `${code.slice(0, 4)}-${code.slice(4)}` : code;
+  code.length === DEVICE_USER_CODE_LENGTH
+    ? `${code.slice(0, DEVICE_USER_CODE_LENGTH / 2)}-${code.slice(DEVICE_USER_CODE_LENGTH / 2)}`
+    : code;
 
 const roleLabel = (user: AuthSessionUser) => (user.role === ADMIN_ROLE ? 'Admin' : 'User');
 
