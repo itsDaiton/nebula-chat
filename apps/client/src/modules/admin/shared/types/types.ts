@@ -150,6 +150,8 @@ export type AdminTableRoute<TSearch extends AdminTableSearch> = {
 
 export type AdminToolbarProps = { label: string; children: ReactNode };
 
+export type AdminOwnerLinkProps = { owner: { id: string; name: string }; className?: string };
+
 export type AdminOwnerFilterProps = { userId: string; onClear: () => void };
 
 export type KpiDelta = { direction: 'up' | 'down' | 'flat'; text: string };

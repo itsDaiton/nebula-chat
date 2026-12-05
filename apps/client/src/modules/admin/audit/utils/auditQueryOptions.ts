@@ -1,13 +1,12 @@
-import { keepPreviousData } from '@tanstack/react-query';
 import { getListAuditEntriesQueryOptions } from '@/libs/api/generated/admin/admin';
 import type { ListAuditEntriesParams } from '@/libs/api/generated/model/listAuditEntriesParams';
 import type { AdminPage } from '@/modules/admin/shared/types/types';
+import { pagedQueryOptions } from '@/modules/admin/shared/utils/pagedQueryOptions';
+import { paginationConfig } from '@/shared/config/paginationConfig';
 import type { AuditSearch } from '@/modules/admin/audit/types/types';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import type { AuditPage } from '@/libs/api/generated/model/auditPage';
 import { startOfDay, startOfNextDay } from '@/shared/utils/dayKey';
-
-const AUDIT_PAGE_SIZE = 50;
 
 export const DEFAULT_AUDIT_ORDER = 'desc';
 
@@ -20,7 +19,7 @@ const auditParams = ({
   dir,
   cursor,
 }: AuditSearch): ListAuditEntriesParams => ({
-  limit: AUDIT_PAGE_SIZE,
+  limit: paginationConfig.adminPageSize,
   actorType: actor,
   action,
   targetId: target,
@@ -30,13 +29,12 @@ const auditParams = ({
   cursor,
 });
 
-export const auditQueryOptions = (search: AuditSearch) => ({
-  ...getListAuditEntriesQueryOptions(auditParams(search)),
-  // A filter, search, sort or page change keeps the old rows on screen until the new ones arrive.
-  placeholderData: keepPreviousData,
-  select: ({ entries, nextCursor, total }: AuditPage): AdminPage<AuditEntry> => ({
-    rows: entries,
-    nextCursor,
-    total,
-  }),
-});
+export const auditQueryOptions = (search: AuditSearch) =>
+  pagedQueryOptions(
+    getListAuditEntriesQueryOptions(auditParams(search)),
+    ({ entries, nextCursor, total }: AuditPage): AdminPage<AuditEntry> => ({
+      rows: entries,
+      nextCursor,
+      total,
+    }),
+  );

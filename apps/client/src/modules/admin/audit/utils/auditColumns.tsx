@@ -7,6 +7,7 @@ import { DEFAULT_AUDIT_ORDER } from '@/modules/admin/audit/utils/auditQueryOptio
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { formatTimestamp } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
+import { ADMIN_CELL } from '@/modules/admin/shared/utils/adminCell';
 
 const sort = {
   route: getRouteApi('/_app/admin/audit'),
@@ -20,9 +21,7 @@ export const auditColumns = column.columns([
   column.accessor('createdAt', {
     id: 'time',
     header: () => <AdminSortHeader {...sort} label={text.time} />,
-    cell: (info) => (
-      <span className="font-mono text-[11.5px]">{formatTimestamp(info.getValue())}</span>
-    ),
+    cell: (info) => <span className={ADMIN_CELL.mono}>{formatTimestamp(info.getValue())}</span>,
   }),
   column.display({
     id: 'actor',
@@ -31,7 +30,7 @@ export const auditColumns = column.columns([
   }),
   column.accessor('action', {
     header: text.action,
-    cell: (info) => <span className="font-mono text-[11.5px]">{info.getValue()}</span>,
+    cell: (info) => <span className={ADMIN_CELL.mono}>{info.getValue()}</span>,
   }),
   column.display({
     id: 'target',
@@ -39,9 +38,7 @@ export const auditColumns = column.columns([
     cell: ({ row }) => (
       <span>
         <span className="text-muted-foreground">{row.original.targetType} </span>
-        <span className="font-mono text-[11.5px]">
-          {row.original.targetLabel ?? row.original.targetId}
-        </span>
+        <span className={ADMIN_CELL.mono}>{row.original.targetLabel ?? row.original.targetId}</span>
       </span>
     ),
   }),

@@ -12,6 +12,7 @@ import {
 import { UserStatusBadge } from '@/modules/admin/users/components/UserStatusBadge';
 import { formatDay } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
+import { ADMIN_CELL } from '@/modules/admin/shared/utils/adminCell';
 
 const sort: Pick<
   AdminSortHeaderProps<ListUsersSortBy>,
@@ -24,8 +25,6 @@ const sort: Pick<
 
 const { columns: text } = resources.admin.users;
 const column = createColumnHelper<AdminTableFeatures, AdminUserSummary>();
-const mono = 'font-mono text-[11.5px]';
-const count = `block text-right tabular-nums ${mono}`;
 
 export const userColumns = column.columns([
   column.accessor('name', {
@@ -34,7 +33,7 @@ export const userColumns = column.columns([
   }),
   column.accessor('email', {
     header: text.email,
-    cell: (info) => <span className={mono}>{info.getValue()}</span>,
+    cell: (info) => <span className={ADMIN_CELL.mono}>{info.getValue()}</span>,
   }),
   column.accessor('status', {
     header: text.status,
@@ -42,13 +41,13 @@ export const userColumns = column.columns([
   }),
   column.accessor('createdAt', {
     header: () => <AdminSortHeader {...sort} column="createdAt" label={text.created} />,
-    cell: (info) => <span className={mono}>{formatDay(info.getValue())}</span>,
+    cell: (info) => <span className={ADMIN_CELL.mono}>{formatDay(info.getValue())}</span>,
   }),
   column.accessor('updatedAt', {
     id: 'lastActive',
     header: () => <AdminSortHeader {...sort} column="lastActiveAt" label={text.lastActive} />,
     cell: (info) => (
-      <span className={mono}>
+      <span className={ADMIN_CELL.mono}>
         <AdminLastActive at={info.getValue()} />
       </span>
     ),
@@ -56,12 +55,12 @@ export const userColumns = column.columns([
   column.accessor('sessionsCount', {
     // The API has no order by Sessions, so this column is a plain label.
     header: () => <span className="block text-right">{text.sessions}</span>,
-    cell: (info) => <span className={count}>{info.getValue()}</span>,
+    cell: (info) => <span className={ADMIN_CELL.number}>{info.getValue()}</span>,
   }),
   column.accessor('messagesSent', {
     header: () => (
       <AdminSortHeader {...sort} column="messagesSent" label={text.messages} alignRight />
     ),
-    cell: (info) => <span className={count}>{info.getValue()}</span>,
+    cell: (info) => <span className={ADMIN_CELL.number}>{info.getValue()}</span>,
   }),
 ]);

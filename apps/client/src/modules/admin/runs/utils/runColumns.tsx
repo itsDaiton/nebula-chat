@@ -12,6 +12,8 @@ import { formatDuration } from '@/shared/utils/format/duration';
 import { formatUsd } from '@/shared/utils/format/money';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
+import { ADMIN_CELL } from '@/modules/admin/shared/utils/adminCell';
+import { AdminOwnerLink } from '@/modules/admin/shared/components/AdminOwnerLink';
 
 const sort: Pick<
   AdminSortHeaderProps<ListAllRunsSortBy>,
@@ -24,9 +26,6 @@ const sort: Pick<
 
 const { columns: text } = resources.admin.runs;
 const column = createColumnHelper<AdminTableFeatures, AdminRunListItem>();
-const mono = 'font-mono text-[11.5px]';
-const link =
-  'rounded-sm hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 // Sub-cent costs matter on a Run, so three decimals rather than the usage page's two.
 
@@ -38,15 +37,7 @@ export const runColumns = column.columns([
   column.accessor('owner', {
     header: text.owner,
     cell: (info) => (
-      <Link
-        to="/admin/users"
-        search={{ selected: info.getValue().id }}
-        // The row opens the Run; the owner's name opens the owner.
-        onClick={(event) => event.stopPropagation()}
-        className={`block max-w-[120px] truncate ${link}`}
-      >
-        {info.getValue().name}
-      </Link>
+      <AdminOwnerLink owner={info.getValue()} className="block max-w-[120px] truncate" />
     ),
   }),
   column.accessor('session', {
@@ -56,7 +47,7 @@ export const runColumns = column.columns([
         to="/admin/sessions/$sessionId"
         params={{ sessionId: info.getValue().id }}
         onClick={(event) => event.stopPropagation()}
-        className={`block max-w-[130px] truncate ${link}`}
+        className={`block max-w-[130px] truncate ${ADMIN_CELL.link}`}
       >
         {info.getValue().title}
       </Link>
@@ -64,29 +55,23 @@ export const runColumns = column.columns([
   }),
   column.accessor('startedAt', {
     header: () => <AdminSortHeader {...sort} column="startedAt" label={text.started} />,
-    cell: (info) => <span className={mono}>{formatDateTime(info.getValue())}</span>,
+    cell: (info) => <span className={ADMIN_CELL.mono}>{formatDateTime(info.getValue())}</span>,
   }),
   column.accessor('durationMs', {
     header: () => <AdminSortHeader {...sort} column="duration" label={text.duration} alignRight />,
     cell: (info) => {
       const ms = info.getValue();
-      return (
-        <span className={`block text-right tabular-nums ${mono}`}>
-          {ms === null ? DASH : formatDuration(ms)}
-        </span>
-      );
+      return <span className={ADMIN_CELL.number}>{ms === null ? DASH : formatDuration(ms)}</span>;
     },
   }),
   column.accessor('stepCount', {
     header: () => <span className="block text-right">{text.steps}</span>,
-    cell: (info) => (
-      <span className={`block text-right tabular-nums ${mono}`}>{info.getValue()}</span>
-    ),
+    cell: (info) => <span className={ADMIN_CELL.number}>{info.getValue()}</span>,
   }),
   column.accessor('tokensUsed', {
     header: () => <AdminSortHeader {...sort} column="tokens" label={text.tokens} alignRight />,
     cell: (info) => (
-      <span className={`block ${mono}`}>
+      <span className={`block ${ADMIN_CELL.mono}`}>
         <RunTokens used={info.getValue()} budget={info.row.original.tokenBudget} />
       </span>
     ),
@@ -95,11 +80,7 @@ export const runColumns = column.columns([
     header: () => <AdminSortHeader {...sort} column="cost" label={text.cost} alignRight />,
     cell: (info) => {
       const usd = info.getValue();
-      return (
-        <span className={`block text-right tabular-nums ${mono}`}>
-          {usd === null ? DASH : formatUsd(usd)}
-        </span>
-      );
+      return <span className={ADMIN_CELL.number}>{usd === null ? DASH : formatUsd(usd)}</span>;
     },
   }),
 ]);
