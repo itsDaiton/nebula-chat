@@ -1,14 +1,19 @@
-import { Link } from '@tanstack/react-router';
+import { getRouteApi } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AdminSessionListItem } from '@/libs/api/generated/model/adminSessionListItem';
-import { SessionSortHeader } from '@/modules/admin/sessions/components/SessionSortHeader';
+import { DEFAULT_SESSION_ORDER } from '@/modules/admin/sessions/utils/sessionQueryOptions';
+import { AdminOwnerLink } from '@/modules/admin/shared/components/AdminOwnerLink';
+import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
+import { COUNT_CELL, MONO_CELL, RIGHT_HEADER } from '@/modules/admin/shared/utils/tableCells';
 import { AdminLastActive } from '@/modules/admin/shared/components/AdminLastActive';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
+import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import type { SessionsSearch } from '@/modules/admin/sessions/types/types';
 import { resources } from '@/resources';
 
 const { columns: text, yes, no } = resources.admin.sessions;
 const column = createColumnHelper<AdminTableFeatures, AdminSessionListItem>();
-const mono = 'font-mono text-[11.5px]';
+const route = getRouteApi('/_app/admin/sessions');
 
 export const sessionColumns = column.columns([
   column.accessor('title', {
@@ -19,39 +24,33 @@ export const sessionColumns = column.columns([
   }),
   column.accessor('owner', {
     header: text.owner,
-    cell: (info) => (
-      <Link
-        to="/admin/users"
-        search={{ selected: info.getValue().id }}
-        // The row opens the transcript; the owner's name opens the owner.
-        onClick={(event) => event.stopPropagation()}
-        className="rounded-sm hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        {info.getValue().name}
-      </Link>
-    ),
+    cell: (info) => <AdminOwnerLink owner={info.getValue()} />,
   }),
   column.accessor('model', {
     header: text.model,
-    cell: (info) => <span className={mono}>{info.getValue()}</span>,
+    cell: (info) => <span className={MONO_CELL}>{info.getValue()}</span>,
   }),
   column.accessor('messageCount', {
-    header: () => <span className="block text-right">{text.messages}</span>,
-    cell: (info) => (
-      <span className={`block text-right tabular-nums ${mono}`}>{info.getValue()}</span>
-    ),
+    header: () => <span className={RIGHT_HEADER}>{text.messages}</span>,
+    cell: (info) => <span className={COUNT_CELL}>{info.getValue()}</span>,
   }),
   column.accessor('updatedAt', {
     id: 'lastActivity',
-    header: () => <SessionSortHeader />,
+    header: () => (
+      <AdminSortHeader
+        route={adminRoute<SessionsSearch>(route)}
+        defaults={{ dir: DEFAULT_SESSION_ORDER }}
+        label={text.lastActivity}
+      />
+    ),
     cell: (info) => (
-      <span className={mono}>
+      <span className={MONO_CELL}>
         <AdminLastActive at={info.getValue()} />
       </span>
     ),
   }),
   column.accessor('archived', {
     header: text.archived,
-    cell: (info) => <span className={mono}>{info.getValue() ? yes : no}</span>,
+    cell: (info) => <span className={MONO_CELL}>{info.getValue() ? yes : no}</span>,
   }),
 ]);

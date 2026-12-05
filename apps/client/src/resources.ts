@@ -371,6 +371,10 @@ export const resources = {
       retry: 'Try again',
     },
     detail: { close: 'Close details', empty: 'Select an entry to see its detail.' },
+    sort: (column: string, direction?: 'asc' | 'desc') => {
+      if (!direction) return `Sort by ${column}`;
+      return `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`;
+    },
     overview: {
       title: 'Overview',
       rangeLabel: 'Range',
@@ -578,8 +582,6 @@ export const resources = {
       emptyHint: 'Widen the dates or clear a filter.',
       loadFailed: 'The Audit log could not be loaded.',
       count: (total: number) => `${formatCount(total)} ${plural(total, 'entry', 'entries')}`,
-      sort: (column: string, direction: 'asc' | 'desc') =>
-        `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`,
       columns: { time: 'Time', actor: 'Actor', action: 'Action', target: 'Target' },
       filter: {
         actor: 'Actor',
@@ -626,10 +628,6 @@ export const resources = {
         lastActive: 'Last active',
         sessions: 'Sessions',
         messages: 'Messages',
-      },
-      sort: (column: string, direction?: 'asc' | 'desc') => {
-        if (!direction) return `Sort by ${column}`;
-        return `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`;
       },
       empty: 'No Users match these filters.',
       emptyHint: 'Clear a filter or search for something else.',
@@ -726,10 +724,6 @@ export const resources = {
         tokens: 'Tokens',
         cost: 'Est. cost',
       },
-      sort: (column: string, direction?: 'asc' | 'desc') => {
-        if (!direction) return `Sort by ${column}`;
-        return `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`;
-      },
       budgetUsed: (used: string, budget: string) => `${used} / ${budget} tokens`,
       detail: {
         notice: 'Read-only. Opening this Run was recorded in the Audit log.',
@@ -753,10 +747,6 @@ export const resources = {
       },
       yes: 'Yes',
       no: 'No',
-      sort: (column: string, direction?: 'asc' | 'desc') => {
-        if (!direction) return `Sort by ${column}`;
-        return `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`;
-      },
       filter: {
         owner: 'Owner',
         ownerIs: (name: string) => `Owner: ${name}`,
