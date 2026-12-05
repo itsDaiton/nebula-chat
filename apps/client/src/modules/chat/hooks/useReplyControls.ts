@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { cancelReplyStream } from '@/libs/api/generated/streams/streams';
-import type { ChatMessage, ChatStreamState, ReplyEnd } from '@/modules/chat/types/types';
+import type { AllowanceReached, ChatMessage, ReplyEnd } from '@/modules/chat/types/types';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { failReply } from '@/modules/chat/streaming/replyHistory';
@@ -27,7 +27,7 @@ export const useReplyControls = () => {
   const abort = useCallback(() => {
     abortController.current?.abort();
     abortController.current = null;
-    useChatStreamStore.setState({ reply: IDLE_REPLY });
+    useChatStreamStore.getState().setReply(IDLE_REPLY);
   }, []);
 
   const requestCancel = useCallback(
@@ -47,7 +47,7 @@ export const useReplyControls = () => {
     const { reply, streamId } = useChatStreamStore.getState();
     if (reply.status === 'sending') {
       // The send has not named the stream yet; it cancels once it does.
-      useChatStreamStore.setState({ reply: { status: 'sending', stopRequested: true } });
+      useChatStreamStore.getState().requestStop();
       return;
     }
     if (reply.status === 'streaming' && streamId) await requestCancel(streamId);
@@ -57,11 +57,12 @@ export const useReplyControls = () => {
   // sessionId, so the navigation renders first; requestAnimationFrame could fire early and flash the empty state.
   const settle = useCallback(
     (end: ReplyEnd, newSessionId?: string) => {
+      const { setReply } = useChatStreamStore.getState();
       if (!newSessionId) {
-        useChatStreamStore.setState({ reply: end });
+        setReply(end);
         return;
       }
-      useChatStreamStore.setState({ reply: { status: 'navigating', end } });
+      setReply({ status: 'navigating', end });
       void navigate({ to: '/s/$id', params: { id: newSessionId }, replace: true });
     },
     [navigate],
@@ -78,18 +79,15 @@ export const useReplyControls = () => {
   );
 
   // Nothing was persisted, so the refused message goes back to the composer to resend.
-  const returnToComposer = useCallback(
-    (messages: ChatMessage[], extra: Partial<ChatStreamState> = {}) => {
-      useChatStreamStore.setState({ history: messages.slice(0, -1), reply: IDLE_REPLY, ...extra });
-      useMessageStore.getState().setMessage(messages.at(-1)?.content ?? '');
-    },
-    [],
-  );
+  const returnToComposer = useCallback((messages: ChatMessage[], allowance?: AllowanceReached) => {
+    useChatStreamStore.getState().rejectSend(messages.slice(0, -1), allowance);
+    useMessageStore.getState().setMessage(messages.at(-1)?.content ?? '');
+  }, []);
 
   // The new Session's route has rendered, so the reply rests at the end it reached.
   const clearPostStream = useCallback(() => {
-    const { reply } = useChatStreamStore.getState();
-    if (reply.status === 'navigating') useChatStreamStore.setState({ reply: reply.end });
+    const { reply, setReply } = useChatStreamStore.getState();
+    if (reply.status === 'navigating') setReply(reply.end);
   }, []);
 
   return {

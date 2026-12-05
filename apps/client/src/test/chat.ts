@@ -15,6 +15,14 @@ export const serveChatPage = () =>
 export const sseFrame = (event: string, data: unknown, id?: string) =>
   `${id === undefined ? '' : `id: ${id}\n`}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 
+/** A UUID for a short Step name, so a frame fixture stays readable and passes the contract. */
+export const stepUuid = (name: string) =>
+  `00000000-0000-4000-8000-${[...name]
+    .map((c) => c.charCodeAt(0).toString(16))
+    .join('')
+    .padStart(12, '0')
+    .slice(-12)}`;
+
 /** A reply stream response that streams `chunks` one at a time, as the network would. */
 const sseResponse = (...chunks: string[]) =>
   new HttpResponse(

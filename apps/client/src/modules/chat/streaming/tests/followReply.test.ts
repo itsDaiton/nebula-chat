@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SetStateAction } from 'react';
 import type { QueryClient } from '@tanstack/react-query';
 import { HttpResponse, http } from 'msw';
@@ -52,6 +52,9 @@ const sinkOf = (initial: ChatMessage[], isCurrent = true) => {
   return { state, sink };
 };
 
+const RUN_ID = '22222222-2222-4222-8222-222222222222';
+const onInvalidOwnKey = vi.fn();
+
 let queryClient: QueryClient;
 
 const follow = (sink: ReplySink, signal = new AbortController().signal) =>
@@ -60,6 +63,7 @@ const follow = (sink: ReplySink, signal = new AbortController().signal) =>
     sessionId: SESSION_ID,
     signal,
     reconnectDelaysMs: [0],
+    onInvalidOwnKey,
     sink,
   });
 
@@ -139,15 +143,32 @@ describe('followReply', () => {
   it("refreshes the Run a Run event moved on, so the Inspector's view follows", async () => {
     server.use(
       mockReplyStream(
-        sseFrame('run-finished', { runId: 'r1', status: 'completed' }, '1-0'),
+        sseFrame('run-finished', { runId: RUN_ID, status: 'completed' }, '1-0'),
         sseFrame('end', {}, '1-1'),
       ),
     );
-    queryClient.setQueryData(getGetRunQueryKey('r1'), { finishedAt: '2026-11-17T00:00:00.000Z' });
+    queryClient.setQueryData(getGetRunQueryKey(RUN_ID), { finishedAt: '2026-11-17T00:00:00.000Z' });
 
     await follow(sinkOf([user, { ...reply, run: { steps: [], status: null } }]).sink);
 
-    expect(queryClient.getQueryState(getGetRunQueryKey('r1'))?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(getGetRunQueryKey(RUN_ID))?.isInvalidated).toBe(true);
+  });
+
+  it('hands an invalid Own key on to the caller, out of the pipeline', async () => {
+    server.use(
+      mockReplyStream(
+        sseFrame(
+          'error',
+          { success: false, error: 'InvalidOwnKey', message: 'Key rejected' },
+          '1-0',
+        ),
+        sseFrame('end', {}, '1-1'),
+      ),
+    );
+
+    await follow(sinkOf([user, reply]).sink);
+
+    expect(onInvalidOwnKey).toHaveBeenCalledWith('Key rejected');
   });
 
   it('writes nothing for a frame that changes nothing', async () => {

@@ -1,43 +1,11 @@
-import { RUN_END_STATUSES, STEP_END_STATUSES, STEP_PHASES } from '@nebula-chat/contracts';
-import { z } from 'zod';
 import type {
   ChatMessage,
   RunEvent,
   RunProgress,
   RunStepProgress,
-  SseEvent,
 } from '@/modules/chat/types/types';
 
-const runEventSchema = z.discriminatedUnion('type', [
-  z.object({
-    type: z.literal('step-started'),
-    stepId: z.string(),
-    attempt: z.number(),
-    phase: z.enum(STEP_PHASES),
-    agent: z.string(),
-    label: z.string(),
-    turn: z.number(),
-    parentStepId: z.string().nullable(),
-  }),
-  z.object({
-    type: z.literal('step-finished'),
-    stepId: z.string(),
-    status: z.enum(STEP_END_STATUSES),
-  }),
-  z.object({
-    type: z.literal('run-finished'),
-    runId: z.string(),
-    status: z.enum(RUN_END_STATUSES),
-  }),
-]);
-
 export const EMPTY_RUN: RunProgress = { steps: [], status: null };
-
-/** The Run event a frame carries; null when its data is not what the event promises. */
-export const parseRunEvent = (event: SseEvent, data: unknown): RunEvent | null => {
-  const result = runEventSchema.safeParse({ ...(data as object | null), type: event });
-  return result.success ? result.data : null;
-};
 
 const withStep = (run: RunProgress, step: RunStepProgress): RunProgress => ({
   ...run,

@@ -1,5 +1,5 @@
 import type { Dispatch, ReactNode, SetStateAction } from 'react';
-import type { ReplyStreamEventType, RunEndStatus } from '@nebula-chat/contracts';
+import type { ReplyStreamEvent, ReplyStreamEventType, RunEndStatus } from '@nebula-chat/contracts';
 import type { useSendMessage } from '@/libs/api/generated/chat/chat';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
@@ -68,10 +68,10 @@ export type RunProgress = {
 };
 
 /** A Run event off a reply stream, once its data has been validated. */
-export type RunEvent =
-  | ({ type: 'step-started' } & Omit<RunStepProgress, 'status'>)
-  | { type: 'step-finished'; stepId: string; status: Exclude<StepStatus, 'running'> }
-  | { type: 'run-finished'; runId: string; status: RunEndStatus };
+export type RunEvent = Extract<
+  ReplyStreamEvent,
+  { type: 'step-started' | 'step-finished' | 'run-finished' }
+>;
 
 export type RunCardProps = {
   runId: string;
@@ -140,6 +140,8 @@ export type StreamEventResult = {
   end?: ReplyEnd;
   /** A Step or the Run finished, so the cached Run read the Inspector shows must refetch. */
   staleRunId?: string;
+  /** The reply failed on the User's own key; the message is what to offer Settings with. */
+  invalidOwnKey?: string;
 };
 
 /** Follows one reply stream: `onEvent` applies a frame, `onExpired` shows the saved reply instead. */
@@ -164,6 +166,7 @@ export type ReplySink = {
 };
 
 export type FollowReplyOptions = {
+  onInvalidOwnKey: (message: string) => void;
   streamId: string;
   sessionId: string;
   signal: AbortSignal;
@@ -306,7 +309,27 @@ export type ChatStreamState = {
   setHistory: Dispatch<SetStateAction<ChatMessage[]>>;
   setSessionId: (id: string | undefined) => void;
   clearAllowanceReached: () => void;
+  /** A send starts: the thread shows its empty reply and the last refusal is forgotten. */
+  beginSend: (history: ChatMessage[]) => void;
+  /** Stop was pressed before the send named the stream. */
+  requestStop: () => void;
+  /** The send named the stream, which is now being followed. */
+  markStreaming: (streamId: string) => void;
+  /** Re-attaches to a reply in flight in an open Session. */
+  beginResume: (sessionId: string, streamId: string, history: ChatMessage[]) => void;
+  setReply: (reply: ReplyState) => void;
+  /** A refused send goes back to the composer, with the allowance it hit if any. */
+  rejectSend: (history: ChatMessage[], allowance?: AllowanceReached) => void;
+  /** The routed Session is gone (a new chat): its thread and reply clear. */
+  clearSession: () => void;
+  /** A Session's saved Messages replace the thread; a reply still in flight keeps its state. */
+  openSession: (sessionId: string, history: ChatMessage[]) => void;
+  markRunCancelled: (runId: string) => void;
 };
+
+export type AllowanceReached = Partial<
+  Pick<ChatStreamState, 'isMessageAllowanceReached' | 'isSpendAllowanceReached'>
+>;
 
 export type MessageState = {
   message: string;

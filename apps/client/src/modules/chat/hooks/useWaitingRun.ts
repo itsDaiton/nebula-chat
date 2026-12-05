@@ -17,7 +17,7 @@ export const useWaitingRun = () => {
       { streamId },
       {
         onSuccess: () => {
-          useChatStreamStore.setState({ cancelledRunId: runId });
+          useChatStreamStore.getState().markRunCancelled(runId);
           invalidateSession(queryClient, sessionId);
           invalidateRun(queryClient, runId);
         },
