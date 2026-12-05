@@ -62,7 +62,7 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   page never renders, or fetches, without one. It also starts the model catalog request, so the picker rarely waits on it. A new guard (a Registered-only subtree) is another pathless
   layout with its own `beforeLoad` that throws `redirect({ to })`. `SessionOutlet` also holds the app back
   while sign-out resets the session, so nothing fetches as nobody while a Guest is re-minted.
-- **Admin guard.** `routes/_app/admin/route.tsx` runs `requireTwoFactorAdmin` (`modules/admin/utils/adminGuard.ts`):
+- **Admin guard.** `routes/_app/admin/route.tsx` runs `requireTwoFactorAdmin` (`modules/admin/shared/utils/adminGuard.ts`):
   an Admin whose auth session passed 2FA gets `AdminLayout`; an Admin without it is redirected to `/` with Settings
   open on Security; everyone else gets the not-found page. Admin pages render inside `AppShell` through its
   `renderLeftPanel`, `renderRightPanel` and `hideRightPanel` slots, and a table page selects a row through
@@ -116,6 +116,7 @@ when it reads a matching file; any other agent opens the file when it works in t
 | [client-loading-states](../../.claude/rules/client-loading-states.md)     | `loading` on buttons and menu items that fire a mutation           |
 | [client-forms](../../.claude/rules/client-forms.md)                       | react-hook-form with zod, `AuthForm`                               |
 | [client-formatting](../../.claude/rules/client-formatting.md)             | Dates, numbers, money, durations through `shared/utils/format/`    |
+| [client-admin](../../.claude/rules/client-admin.md)                       | One folder per admin tab, `admin/shared/`, no tab-to-tab imports   |
 | [client-modules](../../.claude/rules/client-modules.md)                   | One owner per concept, shared pieces in `shared/`, the access rule |
 | [client-hooks](../../.claude/rules/client-hooks.md)                       | Thin hooks over stores and queries                                 |
 | [client-use-effect](../../.claude/rules/client-use-effect.md)             | No `useEffect`, and what to use instead                            |

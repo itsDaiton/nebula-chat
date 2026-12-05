@@ -52,6 +52,28 @@ module.exports = {
       to: { path: '^apps/client/src/modules/(?!runs/)' },
     },
     {
+      name: 'client-admin-tabs-isolated',
+      comment:
+        'An admin tab imports no other tab: what two tabs use lives in admin/shared/, and AdminLayout composes the tabs.',
+      severity: 'error',
+      from: {
+        path: '^apps/client/src/modules/admin/(audit|operations|overview|runs|sessions|usage|users)/',
+      },
+      to: {
+        path: '^apps/client/src/modules/admin/(audit|operations|overview|runs|sessions|usage|users)/',
+        pathNot: '^apps/client/src/modules/admin/$1/',
+      },
+    },
+    {
+      name: 'client-admin-shared-not-tabs',
+      comment: 'admin/shared/ is under every tab, so it imports none of them.',
+      severity: 'error',
+      from: { path: '^apps/client/src/modules/admin/shared/' },
+      to: {
+        path: '^apps/client/src/modules/admin/(audit|operations|overview|runs|sessions|usage|users)/',
+      },
+    },
+    {
       name: 'server-feature-no-cross-behaviour',
       comment:
         'An admin feature may read another feature’s types, validation and helpers, never its behaviour layers.',

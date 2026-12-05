@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.4...nebula-chat-client-v5.1.5) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 give each admin tab its own folder ([#1129](https://github.com/itsDaiton/nebula-chat/issues/1129)) ([d3479b2](https://github.com/itsDaiton/nebula-chat/commit/d3479b2e598cd807b9cdbb295462b3d5744b7bb7))
+
 ## [5.1.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.3...nebula-chat-client-v5.1.4) (2026-12-05)
 
 

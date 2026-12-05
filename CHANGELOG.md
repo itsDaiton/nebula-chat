@@ -1,5 +1,19 @@
 # Changelog
 
+## [9.1.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.18...nebula-chat-v9.1.19) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump grafana/otel-lgtm from 0.41.0 to 0.41.2 in the docker-compose-dependencies group across 1 directory ([#1000](https://github.com/itsDaiton/nebula-chat/issues/1000)) ([0e78ce9](https://github.com/itsDaiton/nebula-chat/commit/0e78ce91fa8198c0265ad46d82edc4dc635297a5))
+
+## [9.1.18](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.17...nebula-chat-v9.1.18) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 give each admin tab its own folder ([#1129](https://github.com/itsDaiton/nebula-chat/issues/1129)) ([d3479b2](https://github.com/itsDaiton/nebula-chat/commit/d3479b2e598cd807b9cdbb295462b3d5744b7bb7))
+
 ## [9.1.17](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.16...nebula-chat-v9.1.17) (2026-12-05)
 
 
