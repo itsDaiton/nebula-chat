@@ -22,21 +22,19 @@ export const adminNavigation: AdminNavGroup[] = [
         label: nav.modelUsage,
         icon: ChartColumnIcon,
         to: '/admin/usage',
-        hasDetail: true,
       },
     ],
   },
   {
     label: nav.manage,
     pages: [
-      { id: 'users', label: nav.users, icon: UsersIcon, to: '/admin/users', hasDetail: true },
+      { id: 'users', label: nav.users, icon: UsersIcon, to: '/admin/users' },
       { id: 'sessions', label: nav.sessions, icon: MessageSquareIcon, to: '/admin/sessions' },
       {
         id: 'runs',
         label: nav.runs,
         icon: WorkflowIcon,
         to: '/admin/runs',
-        hasDetail: true,
       },
     ],
   },
@@ -48,9 +46,8 @@ export const adminNavigation: AdminNavGroup[] = [
         label: nav.operations,
         icon: ServerIcon,
         to: '/admin/operations',
-        hasDetail: true,
       },
-      { id: 'audit', label: nav.audit, icon: ScrollTextIcon, to: '/admin/audit', hasDetail: true },
+      { id: 'audit', label: nav.audit, icon: ScrollTextIcon, to: '/admin/audit' },
     ],
   },
 ];

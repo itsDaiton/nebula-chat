@@ -7,7 +7,6 @@ import {
   getListAuditEntriesMockHandler,
 } from '@/libs/api/generated/admin/admin.msw';
 import type { AdminOverview } from '@/libs/api/generated/model/adminOverview';
-import { useAdminDetailStore } from '@/modules/admin/shared/stores/useAdminDetailStore';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { aSession, mockGetSession } from '@/test/auth';
@@ -105,7 +104,6 @@ beforeEach(() => {
       total: 2,
     }),
   );
-  useAdminDetailStore.setState({ selection: null });
   usePanelStore.setState({ leftOpen: true, rightOpen: true, sheetOpen: false });
   stubViewport();
 });

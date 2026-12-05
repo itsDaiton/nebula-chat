@@ -2,10 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
-import { AuditDetail } from '@/modules/admin/audit/components/AuditDetail';
 import { AuditFilters } from '@/modules/admin/audit/components/AuditFilters';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
-import { useAdminSelection } from '@/modules/admin/shared/hooks/useAdminSelection';
+import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
 import { auditColumns } from '@/modules/admin/audit/utils/auditColumns';
 import { auditQueryOptions } from '@/modules/admin/audit/utils/auditQueryOptions';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
@@ -16,9 +15,10 @@ const route = getRouteApi('/_app/admin/audit');
 const text = resources.admin.audit;
 
 export const AuditPage = () => {
-  const { selectedId, select, clear } = useAdminSelection('/admin/audit');
-  // A new filter starts again from the newest entry, and closes the open one.
-  const { search, change, paging } = useAdminTableSearch(adminRoute<AuditSearch>(route), clear);
+  const auditRoute = adminRoute<AuditSearch>(route);
+  const { select } = useUrlSelection(auditRoute);
+  // A new filter or page starts again from the newest entry, and closes the open one.
+  const { search, change, paging } = useAdminTableSearch(auditRoute, { keepsSelection: false });
 
   const { data } = useQuery(auditQueryOptions(search));
 
@@ -39,13 +39,9 @@ export const AuditPage = () => {
         search={search}
         queryOptions={auditQueryOptions}
         getRowId={(entry) => entry.id}
-        selectedId={selectedId}
-        onSelect={(entry) => select(entry.id, entry.action, <AuditDetail entry={entry} />)}
+        selectedId={search.selected}
+        onSelect={(entry) => select(entry.id)}
         {...paging}
-        onPrevious={() => {
-          clear();
-          paging.onPrevious();
-        }}
         empty={
           <>
             <p className="text-sm">{text.empty}</p>
