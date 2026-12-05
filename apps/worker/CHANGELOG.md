@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.18...nebula-chat-worker-v2.2.19) (2026-12-05)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 boot the worker from one registry ([#1119](https://github.com/itsDaiton/nebula-chat/issues/1119)) ([37477bf](https://github.com/itsDaiton/nebula-chat/commit/37477bf1a410e902045920f8f9a78bc1f7c30054))
+
 ## [2.2.18](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.17...nebula-chat-worker-v2.2.18) (2026-12-05)
 
 
