@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.0...nebula-chat-client-v5.1.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the form field pieces ([#1106](https://github.com/itsDaiton/nebula-chat/issues/1106)) ([099281a](https://github.com/itsDaiton/nebula-chat/commit/099281a270c5815fe4867007d134d8e81dd0d070))
+
 ## [5.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.0.15...nebula-chat-client-v5.1.0) (2026-12-04)
 
 
