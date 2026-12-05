@@ -1,12 +1,10 @@
 import { SearchIcon } from 'lucide-react';
 import { useRef } from 'react';
 import type { AdminSearchInputProps } from '@/modules/admin/shared/types/types';
-import { resources } from '@/resources';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/components/ui/input-group';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const text = resources.admin.users;
 
 // Module-level timer, outside React: the page has one search box.
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
@@ -15,8 +13,8 @@ let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 export const AdminSearchInput = ({
   value,
   onChange,
-  label = text.search,
-  placeholder = text.searchPlaceholder,
+  label,
+  placeholder,
 }: AdminSearchInputProps) => {
   // A search still waiting when the page is left would navigate back to it.
   const cancelOnUnmount = useOnUnmount(() => clearTimeout(debounceTimer));

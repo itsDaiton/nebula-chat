@@ -80,12 +80,12 @@ export type AdminFilterChipProps = {
   onClear?: () => void;
 };
 
-export type AdminChoiceFilterProps = {
+export type AdminChoiceFilterProps<TValue extends string> = {
   icon: LucideIcon;
   label: string;
-  value: string | undefined;
-  options: { value: string; label: string }[];
-  onChange: (value: string | undefined) => void;
+  value: TValue | undefined;
+  options: { value: TValue; label: string }[];
+  onChange: (value: TValue | undefined) => void;
 };
 
 export type AdminDateFilterProps = {
@@ -97,9 +97,9 @@ export type AdminDateFilterProps = {
 export type AdminSearchInputProps = {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
-  /** The box's accessible name and placeholder; the Users page's by default. */
-  label?: string;
-  placeholder?: string;
+  /** The box's accessible name and placeholder. */
+  label: string;
+  placeholder: string;
 };
 
 export type AdminLastActiveProps = { at: string; long?: boolean };
@@ -147,6 +147,8 @@ export type AdminTableRoute<TSearch extends AdminTableSearch> = {
     replace?: boolean;
   }) => unknown;
 };
+
+export type AdminToolbarProps = { label: string; children: ReactNode };
 
 export type AdminOwnerFilterProps = { userId: string; onClear: () => void };
 
