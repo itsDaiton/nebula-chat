@@ -8,6 +8,7 @@ import { formatDate } from '@/shared/utils/format/date';
 import { ADMIN_BADGE } from '@/modules/admin/shared/utils/adminBadge';
 import { resources } from '@/resources';
 import { Badge } from '@/shared/components/ui/badge';
+import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
 
 const { detail: text } = resources.admin.users;
 
@@ -30,16 +31,7 @@ export const UserDetail = ({ user }: UserDetailProps) => {
         </Badge>
       </div>
       {user.ban && <UserBanNotice ban={user.ban} />}
-      <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-[9px] text-[12.5px]">
-        {facts.map(([term, value]) => (
-          <div key={term} className="contents">
-            <dt className="text-muted-foreground">{term}</dt>
-            <dd className="text-right font-mono text-xs text-foreground-secondary tabular-nums">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <AdminFacts facts={facts} />
       <UserSessionsList userId={user.id} />
       <UserActions user={user} />
     </>
