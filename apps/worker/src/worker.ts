@@ -37,7 +37,7 @@ import { createOwnKeyValidationProcessor } from '@worker/jobs/ownKeyValidation';
 import { createPurgeProcessor } from '@worker/jobs/purge';
 import { createRunProcessor } from '@worker/jobs/run';
 import { createLLM } from '@worker/llm/createLLM';
-import { createKeyResolver } from '@worker/llm/keyResolver';
+import { createKeyResolver, operatorKeysFrom } from '@worker/llm/keyResolver';
 import { loadPrompts } from '@worker/llm/prompts';
 import { invokeStructured } from '@worker/llm/structuredOutput';
 import { modelCallRepository } from '@worker/modelCalls/modelCallRepository';
@@ -71,10 +71,10 @@ const start = async (): Promise<void> => {
   // A missing prompt fails boot here rather than the first reply that needs it.
   const prompts = loadPrompts();
   const ownKeyCrypto = createOwnKeyCrypto(ownKeyConfig);
-  const keys = createKeyResolver(
-    { openai: env.OPENAI_API_KEY, anthropic: env.ANTHROPIC_API_KEY },
-    { store: ownKeyRepository, crypto: ownKeyCrypto },
-  );
+  const keys = createKeyResolver(operatorKeysFrom(env), {
+    store: ownKeyRepository,
+    crypto: ownKeyCrypto,
+  });
 
   const processDirectReply = createDirectReplyProcessor({
     store: directReplyRepository,
