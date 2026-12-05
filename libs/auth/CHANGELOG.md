@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.8...nebula-chat-auth-v3.6.9) (2026-12-05)
+
+
+### Bug Fixes
+
+* **cli,contracts,auth:** NEB-1011 set the device user code length once, leave --limit's bound to the server ([#1127](https://github.com/itsDaiton/nebula-chat/issues/1127)) ([f88930c](https://github.com/itsDaiton/nebula-chat/commit/f88930c5b480dc683c71268a8c5e0a7486bb9ffe))
+
 ## [3.6.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.7...nebula-chat-auth-v3.6.8) (2026-12-05)
 
 
