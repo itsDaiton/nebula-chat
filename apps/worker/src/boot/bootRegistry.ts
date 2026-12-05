@@ -22,7 +22,7 @@ export const createBootRegistry = (logger: Logger) => {
       const worker = new Worker(spec.queue, spec.processor, {
         ...idlePolling,
         connection: redis.dedicatedConnection(),
-        ...(spec.concurrency && { concurrency: spec.concurrency }),
+        ...(spec.concurrency !== undefined && { concurrency: spec.concurrency }),
       });
       worker.on('error', (err) => {
         // `warn`: the connection's own `redis.connection.failed` line is the outage's error.

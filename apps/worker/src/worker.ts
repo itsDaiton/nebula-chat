@@ -21,7 +21,7 @@ import {
   PURGE_SCHEDULER_ID,
   RUN_QUEUE,
 } from '@nebula-chat/contracts';
-import { createBootRegistry } from '@worker/boot/startWorker';
+import { createBootRegistry } from '@worker/boot/bootRegistry';
 import { startHealthServer } from '@worker/boot/healthServer';
 import { replyStreamWriter as stream } from '@worker/boot/replyStreamWriter';
 import { runLimitsFromEnv, runToolbox } from '@worker/boot/runDeps';

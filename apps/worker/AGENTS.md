@@ -58,7 +58,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 `env.ts` (the only `process.env` reader), the `logger.ts`, `db.ts` and
 `redis.ts` singletons, and these folders:
 
-- `boot/` — construction only: the worker and queue registry (`startWorker.ts`), the `/health` server, the reply stream writer, the Run's toolbox and limits.
+- `boot/` — construction only: the worker and queue registry (`bootRegistry.ts`), the `/health` server, the reply stream writer, the Run's toolbox and limits.
 - `jobs/` — one BullMQ processor per job type, each a `defineProcessor` call (`defineProcessor.ts`: payload check, rejection
   line, logger bound to the job's IDs, consumer span) that calls the feature; `queuedJob.ts` is the shape it reads off a job.
 - `messages/` — a Session's Messages for a reply: `loadConversation` (the triggering Message, history oldest first, `MAX_HISTORY_MESSAGES`), the `MessageStore` port and its one Drizzle repository.
