@@ -18,9 +18,10 @@ import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messag
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { toast } from 'sonner';
-import { groupProgressSteps } from '@/modules/chat/utils/groupProgressSteps';
+import { groupSteps } from '@/modules/runs/utils/groupSteps';
+import { stepLabel } from '@/modules/runs/utils/stepLabel';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/utils/replyState';
 import { resources } from '@/resources';
 import { API_ROUTE, mockApiError } from '@/test/api';
@@ -853,12 +854,16 @@ describe('useChatStream — a Run', () => {
   const SUMMARY = '66666666-6666-4666-8666-666666666662';
   const OUTPUT = '66666666-6666-4666-8666-666666666663';
 
+  // The Agent a label names, so the card (which labels by Agent) reads what the frame said.
+  const agentOf = (label: string) =>
+    Object.entries(resources.runs.stepLabels).find(([, known]) => known === label)?.[0] ??
+    'language';
   const started = (stepId: string, label: string, over: Record<string, unknown> = {}) =>
     frame('step-started', {
       stepId,
       attempt: 1,
       phase: 'intake',
-      agent: 'language',
+      agent: agentOf(label),
       label,
       turn: 0,
       parentStepId: null,
@@ -881,7 +886,7 @@ describe('useChatStream — a Run', () => {
   };
 
   const run = () => history().at(-1)?.run;
-  const steps = () => run()?.steps.map(({ label, status }) => [label, status]);
+  const steps = () => run()?.steps.map(({ name, status }) => [stepLabel(name), status]);
 
   beforeEach(() => {
     useChatStreamStore.setState({ sessionId: EXISTING_ID });
@@ -992,7 +997,7 @@ describe('useChatStream — a Run', () => {
     await sendRun(result);
 
     expect(assistantContent()).toBe('second try');
-    expect(run()?.steps).toMatchObject([{ stepId: OUTPUT, attempt: 2, status: 'completed' }]);
+    expect(run()?.steps).toMatchObject([{ id: OUTPUT, attempt: 2, status: 'completed' }]);
   });
 
   it('shows a re-run Step as running again, and ignores a replay of the same attempt', async () => {
@@ -1146,9 +1151,9 @@ describe('useChatStream — a Run', () => {
   ];
 
   const grouped = () =>
-    groupProgressSteps(run()?.steps ?? []).map(({ kind, turn, rows }) => [
+    groupSteps(run()?.steps ?? []).map(({ kind, turn, rows }) => [
       kind === 'turn' ? `turn ${turn}` : kind,
-      rows.map(({ step, depth }) => `${'> '.repeat(depth)}${step.agent} ${step.status}`),
+      rows.map(({ step, depth }) => `${'> '.repeat(depth)}${step.name} ${step.status}`),
     ]);
 
   const ORCHESTRATED = [

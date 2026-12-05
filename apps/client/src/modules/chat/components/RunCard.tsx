@@ -1,28 +1,18 @@
 import { ChevronDownIcon, ChevronRightIcon, WorkflowIcon } from 'lucide-react';
-import { RunEndNote } from '@/modules/chat/components/RunEndNote';
+import { RunCardShell } from '@/modules/chat/components/RunCardShell';
 import { RunProgressGroup } from '@/modules/chat/components/RunProgressGroup';
 import { RunProgressStep } from '@/modules/chat/components/RunProgressStep';
 import { useRunCardStore } from '@/modules/chat/stores/useRunCardStore';
 import type { RunCardProps } from '@/modules/chat/types/types';
-import { groupProgressSteps } from '@/modules/chat/utils/groupProgressSteps';
-import { mapSavedRun } from '@/modules/chat/utils/mapSavedRun';
-import { useRun } from '@/modules/inspector/hooks/useRun';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
-import { runDurationMs } from '@/modules/inspector/utils/runDuration';
-import { formatDuration } from '@/shared/utils/format/duration';
+import { runCardView } from '@/modules/chat/utils/runCardView';
+import { RunEndNotice } from '@/modules/runs/components/RunEndNotice';
+import { useRun } from '@/modules/runs/hooks/useRun';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
+import { endStatusColor } from '@/modules/runs/utils/endStatusColor';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 
 const { run: text, meta } = resources.chat;
-const { status: statusText, steps: stepsText } = resources.inspector.run;
-
-const tone = {
-  running: 'text-muted-foreground',
-  completed: 'text-success',
-  partial: 'text-warning',
-  failed: 'text-destructive',
-  cancelled: 'text-muted-foreground',
-};
 
 /** A Run's one card above its answer: Steps open while it streams, one selectable line once it ended. */
 export const RunCard = ({ runId, live, isStreaming = false }: RunCardProps) => {
@@ -31,26 +21,11 @@ export const RunCard = ({ runId, live, isStreaming = false }: RunCardProps) => {
   const choice = useRunCardStore((state) => state.expanded[runId]);
   const setExpanded = useRunCardStore((state) => state.setExpanded);
 
-  const run = live ?? (saved ? mapSavedRun(saved) : null);
+  const { run, status, groups, hasTurns, summary } = runCardView({ live, saved, isStreaming });
   const isExpanded = choice ?? isStreaming;
-  const status = run?.status ?? (isStreaming ? 'running' : null);
-  const duration = saved ? runDurationMs(saved) : null;
-  const groups = groupProgressSteps(run?.steps ?? []);
-  // A Run with no Orchestrator turn keeps the flat list it had before turns existed.
-  const hasTurns = groups.some(({ kind }) => kind === 'turn');
-  const summary = [
-    ...(run && !isStreaming ? [stepsText(run.steps.length)] : []),
-    ...(duration === null || isStreaming ? [] : [formatDuration(duration)]),
-  ].join(' · ');
 
   return (
-    <section
-      aria-label={text.progress}
-      className={cn(
-        'mb-4 rounded-xl border border-border bg-panel px-3 py-2.5',
-        selectedRunId === runId && 'border-border-strong',
-      )}
-    >
+    <RunCardShell className={cn(selectedRunId === runId && 'border-border-strong')}>
       <div className="flex items-center gap-1">
         <button
           type="button"
@@ -62,7 +37,9 @@ export const RunCard = ({ runId, live, isStreaming = false }: RunCardProps) => {
           <WorkflowIcon className="size-3.5 shrink-0" />
           {meta.run}
           {status && (
-            <span className={cn('font-mono text-[11px]', tone[status])}>{statusText[status]}</span>
+            <span className={cn('font-mono text-[11px]', endStatusColor(status))}>
+              {resources.runs.status[status]}
+            </span>
           )}
           {summary && (
             <span className="font-mono text-[11px] text-muted-foreground tabular-nums">
@@ -95,15 +72,15 @@ export const RunCard = ({ runId, live, isStreaming = false }: RunCardProps) => {
               ) : (
                 <ul>
                   {run.steps.map((step) => (
-                    <RunProgressStep key={step.stepId} step={step} isStreaming={isStreaming} />
+                    <RunProgressStep key={step.id} step={step} isStreaming={isStreaming} />
                   ))}
                 </ul>
               )}
             </div>
           )}
-          <RunEndNote run={run} />
+          <RunEndNotice run={run} className="mt-2" />
         </>
       )}
-    </section>
+    </RunCardShell>
   );
 };

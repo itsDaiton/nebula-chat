@@ -1,13 +1,14 @@
 import type { RunStatus } from '@/libs/api/generated/model/runStatus';
-import type { RunStatusBadgeProps } from '@/modules/inspector/types/types';
+import type { RunStatusBadgeProps } from '@/modules/runs/types/types';
+import { endStatusColor } from '@/modules/runs/utils/endStatusColor';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 
 // Status colours only for status: an ended Run takes one, a Run still going stays neutral.
 const tone: Partial<Record<RunStatus, string>> = {
-  completed: 'border-success/40 bg-success/8 text-success',
-  partial: 'border-warning/40 bg-warning/8 text-warning',
-  failed: 'border-destructive/40 bg-destructive/8 text-destructive',
+  completed: `border-success/40 bg-success/8 ${endStatusColor('completed')}`,
+  partial: `border-warning/40 bg-warning/8 ${endStatusColor('partial')}`,
+  failed: `border-destructive/40 bg-destructive/8 ${endStatusColor('failed')}`,
   cancelled: 'border-dashed text-faint line-through',
 };
 
@@ -20,6 +21,6 @@ export const RunStatusBadge = ({ status, withDot = false, className }: RunStatus
     )}
   >
     {withDot && <span className="size-1.5 rounded-full bg-current" />}
-    {resources.inspector.run.status[status]}
+    {resources.runs.status[status]}
   </span>
 );

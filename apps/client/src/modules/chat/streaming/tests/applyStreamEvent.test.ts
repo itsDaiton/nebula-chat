@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { ChatMessage, RunStepProgress, SseEvent } from '@/modules/chat/types/types';
+import type { ChatMessage, SseEvent } from '@/modules/chat/types/types';
+import type { RunStep } from '@/modules/runs/types/types';
 import { applyStreamEvent } from '@/modules/chat/streaming/applyStreamEvent';
 import { resources } from '@/resources';
 
@@ -17,17 +18,24 @@ const reply = (patch: Partial<ChatMessage> = {}): ChatMessage => ({
 });
 const frame = (event: SseEvent, data: unknown) => ({ event, data: JSON.stringify(data) });
 
-const step: RunStepProgress = {
+const step: RunStep = {
+  id: STEP_ID,
+  attempt: 1,
+  phase: 'output',
+  name: 'writer',
+  status: 'running',
+  turn: 0,
+  parentStepId: null,
+};
+const stepStarted = {
   stepId: STEP_ID,
   attempt: 1,
   phase: 'output',
   agent: 'writer',
   label: 'Writing the answer',
-  status: 'running',
   turn: 0,
   parentStepId: null,
 };
-const stepStarted = { ...step, status: undefined };
 
 describe('applyStreamEvent — token', () => {
   it('appends the token to the trailing reply', () => {
@@ -71,7 +79,7 @@ describe('applyStreamEvent — Run events', () => {
   it('names the Run as stale once a Step finishes', () => {
     const result = applyStreamEvent(
       [user, reply({ runId: RUN_ID, run: { steps: [step], status: null } })],
-      frame('step-finished', { stepId: step.stepId, status: 'completed' }),
+      frame('step-finished', { stepId: step.id, status: 'completed' }),
     );
 
     expect(result.staleRunId).toBe(RUN_ID);
