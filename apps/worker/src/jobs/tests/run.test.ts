@@ -15,7 +15,7 @@ import {
   memoryOwnKeys,
 } from '@worker/ownKeys/tests/ownKeyFakes';
 import { createRunProcessor } from '@worker/jobs/run';
-import { memoryLedger, memoryStream } from '@worker/jobs/tests/directReplyFakes';
+import { memoryLedger, memoryStream } from '@worker/jobs/tests/replyFakes';
 import {
   delegatingOnce,
   failingChat,

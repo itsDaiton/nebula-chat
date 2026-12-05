@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BadRequestError } from '@nebula-chat/errors';
 import { captureLogger, eventLines, LEVEL } from '@nebula-chat/otel/testing';
-import { memoryStream } from '@worker/jobs/tests/directReplyFakes';
+import { memoryStream } from '@worker/jobs/tests/replyFakes';
 import { cancelReply, durationOf, failReply } from '@worker/replies/replyOutcome';
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
 

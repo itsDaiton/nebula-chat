@@ -15,6 +15,7 @@ import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/model
 import { recordCachedModelCall, runModelCall } from '@worker/modelCalls/recordModelCall';
 import { loadConversation } from '@worker/messages/loadConversation';
 import type { DirectReplyStore } from '@worker/directReplies/directReplyStore';
+import { EMPTY_REPLY_MESSAGE } from '@worker/replies/replyCopy';
 import { cancelReply, durationOf, failReply } from '@worker/replies/replyOutcome';
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
 import { endStream, watchForCancel, createEventQueue } from '@worker/replies/replyStream';
@@ -193,7 +194,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     // The Message is saved before the ledger row that links it; a failure still records the call, unlinked.
     try {
       await events.flushed();
-      if (!reply.trim()) throw new Error('The assistant did not generate a response.');
+      if (!reply.trim()) throw new Error(EMPTY_REPLY_MESSAGE);
       await store.createAssistantMessage({
         id: job.streamId,
         sessionId: job.sessionId,

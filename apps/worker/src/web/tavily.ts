@@ -8,6 +8,16 @@ export type TavilyDeps = {
   maxResults: number;
 };
 
+// Neither a key nor keyless access allowed: the tool answers as not configured.
+export const requireTavily = (
+  { apiKey, keyless }: { apiKey: string | undefined; keyless: boolean },
+  what: string,
+): void => {
+  if (!apiKey && !keyless) {
+    throw new WebToolError('not-configured', `${what} is not configured on this server.`);
+  }
+};
+
 const TAVILY_SEARCH_URL = 'https://api.tavily.com/search';
 const TAVILY_EXTRACT_URL = 'https://api.tavily.com/extract';
 

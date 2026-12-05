@@ -4,6 +4,8 @@ import { tool } from '@langchain/core/tools';
 import type { ToolRuntime } from '@langchain/core/tools';
 import { z } from 'zod';
 import { callModel } from '@worker/llm/callModel';
+import { agentReturnedNothing } from '@worker/replies/replyCopy';
+import { withTimeoutSignal } from '@worker/web/deadline';
 import { estimateUsage } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
 import { llmConfigFor, modelTargetOf } from '@worker/runs/agentDefinition';
@@ -27,17 +29,15 @@ export const delegateTool = (agent: DelegateDefinition, deps: DelegateToolDeps) 
       config: ToolRuntime<{ messages: BaseMessage[] }>,
     ): Promise<[string, CallUsage | undefined]> => {
       if (agent.tools.length > 0) {
-        const timeout = AbortSignal.timeout(deps.timeoutMs);
-        const signal = config.signal ? AbortSignal.any([config.signal, timeout]) : timeout;
+        const { signal } = withTimeoutSignal(deps.timeoutMs, config.signal);
         const { text, usage } = await runToolLoop(agent, deps, task, config, signal);
-        if (!text.trim()) throw new Error(`The ${agent.name} Agent returned nothing.`);
+        if (!text.trim()) throw new Error(agentReturnedNothing(agent.name));
         return [text, usage];
       }
       const system = deps.prompts[agent.prompt];
       // The timeout starts once the call leaves the process-wide queue, so waiting there costs it nothing.
       const reply = await callModel(modelTargetOf(agent), async () => {
-        const timeout = AbortSignal.timeout(deps.timeoutMs);
-        const signal = config.signal ? AbortSignal.any([config.signal, timeout]) : timeout;
+        const { signal } = withTimeoutSignal(deps.timeoutMs, config.signal);
         return deps.models
           .chat(await llmConfigFor(agent, deps.keys))
           .invoke([new SystemMessage(system), new HumanMessage(task)], { signal });
@@ -47,7 +47,7 @@ export const delegateTool = (agent: DelegateDefinition, deps: DelegateToolDeps) 
         input: [system, task],
         output: [reply.text],
       });
-      if (!reply.text.trim()) throw new Error(`The ${agent.name} Agent returned nothing.`);
+      if (!reply.text.trim()) throw new Error(agentReturnedNothing(agent.name));
       return [reply.text, usage];
     },
     {

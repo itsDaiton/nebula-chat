@@ -66,7 +66,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   the assistant Message), the streamed model call (`streamChat.ts`), its Drizzle queries, and the response
   cache (`replyCache.ts`).
 - `replies/` — what a Direct reply and a Run share: the terminal event, cancel poll and ordered event queue (`replyStream.ts`), and how a reply fails or
-  is stopped (`replyOutcome.ts`: `failReply`, `cancelReply`, `durationOf`).
+  is stopped (`replyOutcome.ts`: `failReply`, `cancelReply`, `durationOf`); the copy both runners share (`replyCopy.ts`).
 - `llm/` — the model layer: the provider table (`providers.ts`: client, key variable and key check per provider), `createLLM`, `callModel` (concurrency slot plus model span for every call),
   `streamModel`, call usage, history types, structured output, token counting, `packHistory`, the
   concurrency limiter, the prompt loader, and the key resolver (`keyResolver.ts`: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other). A Model's provider, limits, prices and each provider's default Model come from the
@@ -97,7 +97,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 - `tools/` — tool definitions only, one file each (`webSearch.ts`, `webFetch.ts`): the LangChain tool, its
   Zod arguments and its config. `worker.ts` builds them into the Run's `Toolbox`; `runs/delegates/delegateTool.ts` gives
   a delegate the ones its definition grants, in its own capped loop.
-- `web/` — the web layer the tools call: the Tavily client (Search and Extract) and `WebToolError`.
+- `web/` — the web layer the tools call: the Tavily client (Search and Extract, `requireTavily`), `WebToolError` and `withTimeoutSignal` (a timeout joined to the caller's signal).
 
 A Run job is retried by BullMQ (`RUN_JOB_ATTEMPTS` and `RUN_JOB_BACKOFF_MS` are the server's env, since the
 server adds the job). `executeRun` starts the graph only on a thread with no checkpoint: pending work resumes

@@ -1,7 +1,7 @@
 import { tool } from '@langchain/core/tools';
 import { z } from 'zod';
-import { searchTavily } from '@worker/web/tavily';
-import { WebToolError, withDeadline } from '@worker/web/webToolError';
+import { requireTavily, searchTavily } from '@worker/web/tavily';
+import { withDeadline } from '@worker/web/webToolError';
 
 export type WebSearchDeps = {
   /** Tavily's key; without it the tool searches keyless where allowed, else answers as not configured. */
@@ -16,9 +16,7 @@ export type WebSearchDeps = {
 export const webSearchTool = ({ apiKey, keyless, timeoutMs, ...deps }: WebSearchDeps) =>
   tool(
     async ({ query }, config): Promise<string> => {
-      if (!apiKey && !keyless) {
-        throw new WebToolError('not-configured', 'Web search is not configured on this server.');
-      }
+      requireTavily({ apiKey, keyless }, 'Web search');
       const results = await withDeadline(timeoutMs, config.signal, (signal) =>
         searchTavily(query, { ...deps, apiKey }, signal),
       );

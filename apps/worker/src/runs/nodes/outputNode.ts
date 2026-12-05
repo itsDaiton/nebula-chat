@@ -2,6 +2,7 @@ import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { outputInput } from '@worker/agentIo/output';
 import { callModel } from '@worker/llm/callModel';
+import { EMPTY_REPLY_MESSAGE } from '@worker/replies/replyCopy';
 import { estimateUsage } from '@worker/llm/callUsage';
 import { streamModel } from '@worker/llm/streamModel';
 import { AGENTS } from '@worker/runs/agentCatalog';
@@ -45,7 +46,7 @@ export const outputNode =
             },
           );
           const answer = chunks.join('');
-          if (!answer.trim()) throw new Error('The assistant did not generate a response.');
+          if (!answer.trim()) throw new Error(EMPTY_REPLY_MESSAGE);
           return { answer };
         }),
     );
