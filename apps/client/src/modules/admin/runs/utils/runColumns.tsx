@@ -4,7 +4,7 @@ import type { AdminRunListItem } from '@/libs/api/generated/model/adminRunListIt
 import { RunSortHeader } from '@/modules/admin/runs/components/RunSortHeader';
 import { RunTokens } from '@/modules/admin/runs/components/RunTokens';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
-import { RunStatusBadge } from '@/modules/inspector/components/RunStatusBadge';
+import { RunStatusBadge } from '@/modules/runs/components/RunStatusBadge';
 import { DASH } from '@/shared/utils/format/dash';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { formatUsd } from '@/shared/utils/format/money';

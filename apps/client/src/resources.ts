@@ -102,8 +102,6 @@ export const resources = {
       stepFailed: ' · failed',
       stepUnfinished: 'Not finished',
       parallel: 'parallel',
-      intakeFailed:
-        'An Intake Agent failed, so the answer was written without its part of the Brief.',
     },
     clarify: {
       label: 'Clarifying question',
@@ -1085,16 +1083,6 @@ export const resources = {
       loading: 'Loading the Run',
       notFound: 'This Run is no longer available.',
       loadFailed: "Couldn't load this Run.",
-      status: {
-        queued: 'queued',
-        running: 'running',
-        waiting: 'waiting',
-        completed: 'completed',
-        partial: 'partial',
-        failed: 'failed',
-        cancelled: 'cancelled',
-      },
-      steps: (count: number) => `${count} ${plural(count, 'Step', 'Steps')}`,
       budget: 'Run budget',
       budgetUsed: (used: string, budget: string) => `${used} / ${budget} tokens`,
       tokens: (count: string) => `${count} tokens`,
@@ -1103,25 +1091,6 @@ export const resources = {
       briefShowFull: 'Show full Brief',
       briefDescription:
         'What each Intake Agent made of the message before the Orchestrator started.',
-      groups: {
-        intake: 'Intake',
-        turn: (turn: number) => `Turn ${turn}`,
-        output: 'Answer',
-        parallel: (count: number) => `${count} in parallel`,
-      },
-      // The worker's Step labels, by Agent or tool name.
-      stepLabels: {
-        language: 'Detecting the language',
-        session: 'Summarising the Session',
-        orchestrator: 'Planning the work',
-        analyst: 'Analysing',
-        critic: 'Reviewing',
-        researcher: 'Researching',
-        output: 'Writing the answer',
-        web_search: 'Searching the web',
-        web_fetch: 'Reading a page',
-      },
-      stepStatus: { running: 'Running', completed: 'Completed', failed: 'Failed' },
       step: {
         agent: 'Agent',
         tool: 'Tool',
@@ -1139,19 +1108,49 @@ export const resources = {
         dialogDescription: (phase: string, turn: number) =>
           turn > 0 ? `${phase} · Turn ${turn}` : phase,
       },
-      end: {
-        partialTitle: 'Partial answer.',
-        agentFailed: (label: string, name: string, turn = 0) => {
-          const where = turn > 0 ? ` in turn ${turn}` : '';
-          return `${label} (${name}) failed${where}, so the answer was written without it.`;
-        },
-        partialFallback:
-          'A limit forced an early answer, or a Clarifying question went unanswered.',
-        failedTitle: 'Run failed.',
-        failedFallback: 'It stopped before an answer was written.',
-        cancelledTitle: 'Run cancelled.',
-        cancelledReason: 'It was stopped before it finished. The Steps it had completed are kept.',
+    },
+  },
+  runs: {
+    status: {
+      queued: 'queued',
+      running: 'running',
+      waiting: 'waiting',
+      completed: 'completed',
+      partial: 'partial',
+      failed: 'failed',
+      cancelled: 'cancelled',
+    },
+    steps: (count: number) => `${count} ${plural(count, 'Step', 'Steps')}`,
+    groups: {
+      intake: 'Intake',
+      turn: (turn: number) => `Turn ${turn}`,
+      output: 'Answer',
+      parallel: (count: number) => `${count} in parallel`,
+    },
+    // The worker's Step labels, by Agent or tool name.
+    stepLabels: {
+      language: 'Detecting the language',
+      session: 'Summarising the Session',
+      orchestrator: 'Planning the work',
+      analyst: 'Analysing',
+      critic: 'Reviewing',
+      researcher: 'Researching',
+      output: 'Writing the answer',
+      web_search: 'Searching the web',
+      web_fetch: 'Reading a page',
+    },
+    stepStatus: { running: 'Running', completed: 'Completed', failed: 'Failed' },
+    end: {
+      partialTitle: 'Partial answer.',
+      agentFailed: (label: string, name: string, turn = 0) => {
+        const where = turn > 0 ? ` in turn ${turn}` : '';
+        return `${label} (${name}) failed${where}, so the answer was written without it.`;
       },
+      partialFallback: 'A limit forced an early answer, or a Clarifying question went unanswered.',
+      failedTitle: 'Run failed.',
+      failedFallback: 'It stopped before an answer was written.',
+      cancelledTitle: 'Run cancelled.',
+      cancelledReason: 'It was stopped before it finished. The Steps it had completed are kept.',
     },
   },
 };

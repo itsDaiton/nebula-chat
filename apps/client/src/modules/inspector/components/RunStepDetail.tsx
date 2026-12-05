@@ -2,7 +2,7 @@ import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { RunStepDialog } from '@/modules/inspector/components/RunStepDialog';
 import type { StepProps } from '@/modules/inspector/types/types';
-import { runDurationMs } from '@/modules/inspector/utils/runDuration';
+import { runDurationMs } from '@/modules/runs/utils/runDuration';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { formatJson } from '@/modules/inspector/utils/formatJson';
 import { stepModel } from '@/modules/inspector/utils/stepModel';

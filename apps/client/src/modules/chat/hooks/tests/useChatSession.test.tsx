@@ -8,7 +8,7 @@ import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messag
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';

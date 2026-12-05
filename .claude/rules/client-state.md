@@ -44,13 +44,13 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   it to `createSession`; once a Session exists `useRunMode` reads `replyMode` from it (off for a Guest whatever
   the store holds), the toggle shows it read-only and `ModelSelect` is disabled in a Run Session. The toggle
   resets when a new chat starts, not per send, and regenerate passes the Session's mode to `streamMessage`. A `run` send answers with a `runId`: the hook puts it and an empty
-  `run: RunProgress` on the trailing assistant Message and calls `useInspectorStore.showRun`. The stream's
-  `step-started`, `step-finished` and `run-finished` frames are checked by `parseFrame`, folded into that Message (`applyRunEvent`: a flat list of Steps in first-seen order, each
+  `run: RunProgress` on the trailing assistant Message and calls `useInspectorStore.showRun` (`modules/runs/stores`). The stream's
+  `step-started`, `step-finished` and `run-finished` frames are checked by `parseFrame`, folded into that Message (`applyRunEvent`: a flat list of `RunStep`s in first-seen order, each
   keeping its `turn` and `parentStepId`; a higher `attempt` resets the Step in place and, for the Output Step,
   the answer) and a finished Step or the Run's end invalidates the Run's query, so the thread's card and the Inspector's
   Run view follow along (`step-started` only updates the card; finished Steps refetch at most once per 500 ms
   through `invalidateRunThrottled`, and `run-finished` refetches at once). The turn grouping is derived from that flat list when rendering
-  (`utils/groupProgressSteps.ts`), never stored. Stop cancels a Run like a Direct reply: `run-finished` sets
+  (`groupSteps` in `modules/runs/utils`, the same one the Inspector uses), never stored. Stop cancels a Run like a Direct reply: `run-finished` sets
   `cancelled`, and the reply keeps its Steps even when no answer had streamed. A `403 Forbidden` to a Run send returns the text to the composer and toasts the error.
   `useChatSession` selects the newest Run of the Session on screen (or none) when it changes.
   A `run-waiting` frame puts the Clarifying question on the trailing assistant Message, under the saved

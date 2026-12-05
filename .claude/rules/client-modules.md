@@ -23,3 +23,8 @@ A concept has one owning place. A piece a second module needs moves to `shared/`
   belongs to Settings, chat or Admin lives there (`settings/utils/settingsForms.ts`, chat's `EmailVerificationPrompt`,
   `useAdminPaletteActions`). Card-page pieces (`FormAlert`, `CardHeading`, `CardStatus`, `CardSkeleton`) are in
   `shared/components/form/`.
+- **Run presentation is `modules/runs/`**, which imports no other module: `RunStep` (a saved Step and a streamed one are the same
+  shape), `groupSteps` (Intake, each turn, the answer), `explainRunEnd` and `RunEndNotice`, `RunStatusBadge`, `StepStatusIcon`,
+  `stepLabel`, `runDurationMs`, `useRun` and the selected-Run `useInspectorStore`. Run copy (status, Step counts, group titles,
+  Step labels, end reasons) is `resources.runs`; the chat card and the Inspector read it, never their own copy. Chat and
+  Inspector import `runs`, not each other's Run code.
