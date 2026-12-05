@@ -1,9 +1,10 @@
-import { useId } from 'react';
 import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import type { AuthFormFieldProps } from '@/modules/auth/types/types';
-import { Field, FieldLabel } from '@/shared/components/ui/field';
+import { Field, FieldError, FieldLabel } from '@/shared/components/ui/field';
 import { Input } from '@/shared/components/ui/input';
 import { PasswordInput } from '@/shared/components/ui/password-input';
+import { useFieldIds } from '@/shared/hooks/useFieldIds';
+import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 
 /** A labelled input whose error is wired to it with aria-errormessage. */
 export const AuthFormField = ({
@@ -14,17 +15,17 @@ export const AuthFormField = ({
   error,
   labelAction,
 }: AuthFormFieldProps) => {
-  const { visibleFields, togglePasswordVisibility } = usePasswordVisibilityStore();
-  const id = useId();
-  const errorId = `${id}-error`;
-  const invalid = {
-    id,
-    'aria-invalid': Boolean(error),
-    'aria-errormessage': error ? errorId : undefined,
-  };
+  const { visibleFields, togglePasswordVisibility, hidePassword } = usePasswordVisibilityStore();
+  const { id, errorId, fieldProps: invalid } = useFieldIds(Boolean(error));
+  // Leaving a password field, by whatever route, masks the next one.
+  const hideOnLeave = useOnUnmount(hidePassword);
 
   return (
-    <Field data-invalid={Boolean(error)} className="relative">
+    <Field
+      data-invalid={Boolean(error)}
+      className="relative"
+      ref={type === 'password' ? hideOnLeave : undefined}
+    >
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {type === 'password' ? (
         <PasswordInput
@@ -37,11 +38,7 @@ export const AuthFormField = ({
       ) : (
         <Input type={type} autoComplete={autoComplete} {...invalid} {...registration} />
       )}
-      {error && (
-        <p id={errorId} className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      <FieldError id={errorId}>{error}</FieldError>
       {/* Shown in the label row but after the input in the DOM, so Tab goes straight from field to field. */}
       {labelAction && (
         <div className="absolute top-0 right-0 flex h-5 w-auto! items-center">{labelAction}</div>

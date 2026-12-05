@@ -6,7 +6,6 @@ import { OrDivider } from '@/modules/auth/components/OrDivider';
 import { SocialSignIn } from '@/modules/auth/components/SocialSignIn';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
 import { useAuthPageStore } from '@/modules/auth/stores/useAuthPageStore';
-import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import { authOutcomeOf, secondFactorOutcome } from '@/modules/auth/utils/authOutcome';
 import { SIGN_IN_FORM } from '@/modules/auth/utils/authForms';
 import { resources } from '@/resources';
@@ -14,7 +13,6 @@ import { resources } from '@/resources';
 const { signIn, forms } = resources.auth;
 
 export const SignInPanel = () => {
-  const { hidePassword } = usePasswordVisibilityStore();
   const { showSignUp, showOutcome } = useAuthPageStore();
   // The server claims a current Guest's sessions into the account once it signs in.
   const onIdentityChange = useIdentityChange();
@@ -40,7 +38,6 @@ export const SignInPanel = () => {
           password: (
             <Link
               to="/auth/forgot-password"
-              onClick={hidePassword}
               className="text-xs text-muted-foreground hover:text-foreground"
             >
               {signIn.forgotPassword}
@@ -48,14 +45,7 @@ export const SignInPanel = () => {
           ),
         }}
       />
-      <AuthSwitch
-        prompt={signIn.noAccount}
-        action={forms.signUp}
-        onSwitch={() => {
-          hidePassword();
-          showSignUp();
-        }}
-      />
+      <AuthSwitch prompt={signIn.noAccount} action={forms.signUp} onSwitch={showSignUp} />
     </>
   );
 };

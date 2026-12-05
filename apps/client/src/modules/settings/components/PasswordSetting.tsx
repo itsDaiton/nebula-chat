@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
-import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import { CHANGE_PASSWORD_FORM } from '@/modules/settings/utils/settingsForms';
 import {
   ACCOUNTS_KEY,
@@ -21,18 +20,12 @@ const { changePassword } = resources.settings;
 /** The Password row; its button unfolds the Password change form beneath it. */
 export const PasswordSetting = () => {
   const { isPasswordFormOpen, togglePasswordForm, closePasswordForm } = usePasswordChangeStore();
-  const { hidePassword } = usePasswordVisibilityStore();
   const now = useNow();
   const queryClient = useQueryClient();
   const { data: hasPassword } = useHasPassword();
   const { data: changedAt } = usePasswordChangedAt();
   // The form folds away again whenever Settings leaves the Security section.
   const foldOnLeave = useOnUnmount(closePasswordForm);
-
-  const toggle = () => {
-    hidePassword();
-    togglePasswordForm();
-  };
 
   const onChanged = () => {
     closePasswordForm();
@@ -50,7 +43,7 @@ export const PasswordSetting = () => {
   return (
     <div ref={foldOnLeave} className="contents">
       <SettingsRow label={changePassword.title} description={description}>
-        <Button variant="outline" onClick={toggle} aria-expanded={isPasswordFormOpen}>
+        <Button variant="outline" onClick={togglePasswordForm} aria-expanded={isPasswordFormOpen}>
           {isPasswordFormOpen ? changePassword.cancel : changePassword.open}
         </Button>
       </SettingsRow>

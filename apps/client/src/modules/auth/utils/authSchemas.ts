@@ -1,6 +1,7 @@
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@nebula-chat/contracts';
 import { z } from 'zod';
 import { resources } from '@/resources';
+import { TOTP_CODE_LENGTH } from '@/shared/config/totp';
 
 const { validation, twoFactor } = resources.auth;
 
@@ -73,7 +74,7 @@ export const resetPasswordSchema = z
   .refine(...confirmsPassword);
 
 export const totpCodeSchema = z.object({
-  code: z.string().regex(/^\d{6}$/, twoFactor.codeRequired),
+  code: z.string().regex(new RegExp(`^\\d{${TOTP_CODE_LENGTH}}$`), twoFactor.codeRequired),
   trustDevice: z.boolean(),
 });
 

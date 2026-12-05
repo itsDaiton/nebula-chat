@@ -5,6 +5,7 @@ import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
 import { useOwnKeys } from '@/modules/settings/hooks/useOwnKeys';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { FieldError } from '@/shared/components/ui/field';
 
 const { intro, unverified, off, loading, loadFailed } = resources.settings.ownKeys;
 
@@ -29,11 +30,7 @@ export const OwnKeysSetting = () => {
           ))}
         </output>
       )}
-      {verified && isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {loadFailed}
-        </p>
-      )}
+      {verified && isError && <FieldError>{loadFailed}</FieldError>}
       {verified && data?.enabled === false && (
         <p role="note" className="text-sm">
           {off}

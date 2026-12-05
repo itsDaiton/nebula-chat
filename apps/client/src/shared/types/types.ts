@@ -185,3 +185,15 @@ export type CardStatusProps = {
   message: string;
   children?: ReactNode;
 };
+
+export type TotpInputProps = {
+  value: string;
+  onChange: (code: string) => void;
+  onBlur?: () => void;
+  id?: string;
+  autoFocus?: boolean;
+  'aria-invalid'?: boolean;
+  'aria-errormessage'?: string;
+  /** `large` is the sign-in card's, split in two groups. */
+  size?: 'compact' | 'large';
+};

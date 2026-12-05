@@ -6,7 +6,6 @@ import { OrDivider } from '@/modules/auth/components/OrDivider';
 import { SocialSignIn } from '@/modules/auth/components/SocialSignIn';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
 import { useAuthPageStore } from '@/modules/auth/stores/useAuthPageStore';
-import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
 import { SIGN_UP_FORM } from '@/modules/auth/utils/authForms';
 import { resources } from '@/resources';
@@ -15,14 +14,9 @@ import { Button } from '@/shared/components/ui/button';
 const { signUp, forms, page } = resources.auth;
 
 export const SignUpPanel = () => {
-  const { hidePassword } = usePasswordVisibilityStore();
   const { showSignIn, emailPendingDeletion, markEmailPendingDeletion } = useAuthPageStore();
   // The server claims a current Guest's sessions into the new account.
   const onIdentityChange = useIdentityChange();
-  const goToSignIn = () => {
-    hidePassword();
-    showSignIn();
-  };
 
   return (
     <>
@@ -44,11 +38,11 @@ export const SignUpPanel = () => {
       />
       {/* That account can only come back by signing in to it, which offers the restore. */}
       {emailPendingDeletion && (
-        <Button variant="outline" size="lg" className="mt-3 w-full" onClick={goToSignIn}>
+        <Button variant="outline" size="lg" className="mt-3 w-full" onClick={showSignIn}>
           {page.goToSignIn}
         </Button>
       )}
-      <AuthSwitch prompt={signUp.haveAccount} action={forms.signIn} onSwitch={goToSignIn} />
+      <AuthSwitch prompt={signUp.haveAccount} action={forms.signIn} onSwitch={showSignIn} />
     </>
   );
 };

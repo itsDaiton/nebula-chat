@@ -3,6 +3,8 @@ import type { PasswordPromptProps } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
+import { useFieldIds } from '@/shared/hooks/useFieldIds';
+import { FieldError } from '@/shared/components/ui/field';
 
 const { twoFactor } = resources.settings.security;
 
@@ -15,6 +17,7 @@ export const PasswordPrompt = ({
   onSubmit,
   onCancel,
 }: PasswordPromptProps) => {
+  const { id, fieldProps } = useFieldIds(Boolean(error));
   const { register, handleSubmit, watch } = useForm<{ password: string }>({
     defaultValues: { password: '' },
   });
@@ -24,21 +27,16 @@ export const PasswordPrompt = ({
       onSubmit={(event) => void handleSubmit(({ password }) => onSubmit(password))(event)}
       className="flex max-w-sm flex-col gap-2"
     >
-      <label htmlFor="two-factor-password" className="text-[13px] text-muted-foreground">
+      <label htmlFor={id} className="text-[13px] text-muted-foreground">
         {prompt}
       </label>
       <Input
-        id="two-factor-password"
         type="password"
         autoComplete="current-password"
-        aria-invalid={Boolean(error)}
+        {...fieldProps}
         {...register('password', { required: true })}
       />
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <FieldError>{error}</FieldError>}
       <div className="flex gap-2">
         <Button type="submit" disabled={!watch('password')} loading={isPending}>
           {isPending ? twoFactor.working : submitLabel}

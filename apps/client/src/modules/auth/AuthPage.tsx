@@ -4,7 +4,6 @@ import { AuthOutcomeView } from '@/modules/auth/components/AuthOutcomeView';
 import { SignInPanel } from '@/modules/auth/components/SignInPanel';
 import { SignUpPanel } from '@/modules/auth/components/SignUpPanel';
 import { useAuthPageStore } from '@/modules/auth/stores/useAuthPageStore';
-import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import { socialSignInOutcome } from '@/modules/auth/utils/authOutcome';
 import { resources } from '@/resources';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
@@ -15,7 +14,6 @@ const routeApi = getRouteApi('/_app/auth/');
 export const AuthPage = () => {
   const search = routeApi.useSearch();
   const { form, outcome, reset } = useAuthPageStore();
-  const { hidePassword } = usePasswordVisibilityStore();
   const resetOnLeave = useOnUnmount(reset);
   const shown = outcome ?? socialSignInOutcome(search);
   const panel = form === 'sign-in' ? <SignInPanel /> : <SignUpPanel />;
@@ -24,11 +22,7 @@ export const AuthPage = () => {
     <AuthLayout
       footer={
         !shown && (
-          <Link
-            to="/"
-            onClick={hidePassword}
-            className="text-[12.5px] text-muted-foreground hover:text-foreground"
-          >
+          <Link to="/" className="text-[12.5px] text-muted-foreground hover:text-foreground">
             {resources.auth.page.continueWithoutAccount}
           </Link>
         )

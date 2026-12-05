@@ -1,8 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { REGEXP_ONLY_DIGITS } from 'input-otp';
-import { useId } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { FormAlert } from '@/shared/components/form/FormAlert';
+import { TotpInput } from '@/shared/components/form/TotpInput';
 import { useVerifySecondFactor } from '@/modules/auth/hooks/useVerifySecondFactor';
 import type { TwoFactorCodeFormProps, TwoFactorCodeValues } from '@/modules/auth/types/types';
 import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
@@ -12,17 +11,11 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Input } from '@/shared/components/ui/input';
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
-} from '@/shared/components/ui/input-otp';
+import { FieldError } from '@/shared/components/ui/field';
+import { useFieldIds } from '@/shared/hooks/useFieldIds';
+import { setServerError } from '@/shared/utils/setServerError';
 
 const { twoFactor } = resources.auth;
-
-const SLOT_CLASS =
-  'h-[50px] w-10 rounded-[10px] border border-border-strong bg-canvas font-mono text-xl font-medium first:rounded-[10px] first:border last:rounded-[10px] data-[active=true]:border-foreground data-[active=true]:ring-0 sm:w-11 dark:bg-raised';
 
 /** The code (or a backup code) that finishes a sign-in held back for its second factor. */
 export const TwoFactorCodeForm = ({
@@ -42,14 +35,8 @@ export const TwoFactorCodeForm = ({
     mode: 'onTouched',
     defaultValues: { code: '', trustDevice: canTrustDevice },
   });
-  const codeId = useId();
-  const errorId = `${codeId}-error`;
   const codeError = errors.code?.message;
-  const invalid = {
-    id: codeId,
-    'aria-invalid': Boolean(codeError),
-    'aria-errormessage': codeError ? errorId : undefined,
-  };
+  const { id: codeId, errorId, fieldProps: invalid } = useFieldIds(Boolean(codeError));
 
   const onSubmit = (values: TwoFactorCodeValues) =>
     mutate(
@@ -58,8 +45,8 @@ export const TwoFactorCodeForm = ({
         onError: (error) => {
           const outcome = authOutcomeOf(error);
           if (outcome) return onOutcome(outcome);
-          const onCode = error instanceof AuthRequestError && error.field === 'code';
-          setError(onCode ? 'code' : 'root.server', { message: error.message });
+          const target = error instanceof AuthRequestError ? error.field : undefined;
+          setServerError(setError, ['code'], target, error.message);
         },
       },
     );
@@ -81,32 +68,14 @@ export const TwoFactorCodeForm = ({
             control={control}
             name="code"
             render={({ field }) => (
-              <InputOTP
-                maxLength={6}
+              <TotpInput
+                size="large"
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
-                pattern={REGEXP_ONLY_DIGITS}
-                inputMode="numeric"
-                autoComplete="one-time-code"
                 autoFocus
-                // Apps show the code as "123 456", so a paste keeps only its digits.
-                pasteTransformer={(text) => text.replaceAll(/\D/g, '')}
-                containerClassName="gap-2"
                 {...invalid}
-              >
-                <InputOTPGroup className="gap-2">
-                  {[0, 1, 2].map((index) => (
-                    <InputOTPSlot key={index} index={index} className={SLOT_CLASS} />
-                  ))}
-                </InputOTPGroup>
-                <InputOTPSeparator className="w-2.5 text-faint [&_svg]:w-2.5" />
-                <InputOTPGroup className="gap-2">
-                  {[3, 4, 5].map((index) => (
-                    <InputOTPSlot key={index} index={index} className={SLOT_CLASS} />
-                  ))}
-                </InputOTPGroup>
-              </InputOTP>
+              />
             )}
           />
         ) : (
@@ -119,11 +88,7 @@ export const TwoFactorCodeForm = ({
             {...register('code')}
           />
         )}
-        {codeError && (
-          <p id={errorId} className="text-sm text-destructive">
-            {codeError}
-          </p>
-        )}
+        <FieldError id={errorId}>{codeError}</FieldError>
       </div>
       {canTrustDevice && (
         <label className="flex items-center gap-2 text-[13px] text-foreground-secondary">

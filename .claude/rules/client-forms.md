@@ -24,12 +24,18 @@ dialog's title, `none` inside a labelled settings row.
   config, so it re-validates once touched as that other field changes; the rule itself is an object
   refinement in the schema (`compareFields` in `authSchemas.ts`), which zod otherwise skips while any field
   is invalid.
-- **Errors render under their field.** Wrap each input in `Field` (`data-invalid={…}`) with its error
-  beneath, wired by `aria-invalid` and `aria-errormessage` (see `AuthFormField`), so tests assert with
-  `toHaveAccessibleErrorMessage`.
-- **Server failures go through `setError`.** One that belongs to a field goes under it
-  (`setError('password', …)`); anything else goes to `root.server` and renders as an alert above the
-  fields. Flag that mutation `meta: { inlineError: true }` so it is not toasted too.
+- **Errors render under their field.** Wrap each input in `Field` (`data-invalid={…}`) with its message in
+  shadcn's `FieldError`, wired by `useFieldIds(hasError)` (`shared/hooks/useFieldIds.ts`: a unique `id`, `errorId` and
+  the `aria-invalid` / `aria-errormessage` props to spread on the input; never a hard-coded DOM id), so tests assert
+  with `toHaveAccessibleErrorMessage`. An inline failure that is not a field's (a request error under a row) is
+  also a `FieldError`, never a hand-written `<p role="alert" className="text-destructive">`.
+- **Server failures go through `setServerError`** (`shared/utils/setServerError.ts`): a failure that names a field
+  the form has goes under it, anything else to `root.server`, rendered as a `FormAlert` above the fields. Flag that
+  mutation `meta: { inlineError: true }` so it is not toasted too.
+- **A one-time code is `TotpInput`** (`shared/components/form/`, `size="large"` for the sign-in card); its length is
+  `TOTP_CODE_LENGTH` (`shared/config/totp.ts`), also the schema's.
+- **Password masking resets itself.** A password `AuthFormField` masks the fields again when it unmounts; callers
+  never call `hidePassword()` before a link or a swap, only a form that stays after success does.
 - **A sign-in can stop short of a session.** `onSuccess` receives better-auth's result and `onError` the
   `AuthRequestError`; `utils/authOutcome.ts` reads either as an outcome (2FA challenge, Pending deletion,
   banned), and `AuthPage` swaps the form for it through `useAuthPageStore`. The 2FA code form

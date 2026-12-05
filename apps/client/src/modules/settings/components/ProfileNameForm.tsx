@@ -7,7 +7,10 @@ import type { ProfileNameFormProps, ProfileNameValues } from '@/modules/settings
 import { profileNameSchema } from '@/modules/settings/utils/settingsSchemas';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
+import { FieldError } from '@/shared/components/ui/field';
 import { Input } from '@/shared/components/ui/input';
+import { useFieldIds } from '@/shared/hooks/useFieldIds';
+import { setServerError } from '@/shared/utils/setServerError';
 
 const { name: copy } = resources.settings.profile;
 
@@ -26,13 +29,15 @@ export const ProfileNameForm = ({ name }: ProfileNameFormProps) => {
     defaultValues: { name },
   });
 
+  const { errorId, fieldProps } = useFieldIds(Boolean(errors.name));
+
   const onSubmit = (values: ProfileNameValues) =>
     mutate(values, {
       onSuccess: () => {
         reset(values);
         toast.success(copy.saved);
       },
-      onError: (error) => setError('name', { message: error.message }),
+      onError: (error) => setServerError(setError, ['name'], 'name', error.message),
     });
 
   return (
@@ -43,19 +48,14 @@ export const ProfileNameForm = ({ name }: ProfileNameFormProps) => {
             <Input
               aria-label={copy.label}
               autoComplete="name"
-              aria-invalid={Boolean(errors.name)}
-              aria-errormessage="profile-name-error"
+              {...fieldProps}
               {...register('name')}
             />
             <Button type="submit" variant="outline" disabled={!isDirty} loading={isPending}>
               {isPending ? copy.saving : copy.save}
             </Button>
           </div>
-          {errors.name && (
-            <p id="profile-name-error" className="text-sm text-destructive">
-              {errors.name.message}
-            </p>
-          )}
+          <FieldError id={errorId}>{errors.name?.message}</FieldError>
         </div>
       </SettingsRow>
     </form>
