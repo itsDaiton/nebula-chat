@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.6...nebula-chat-client-v5.1.7) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the admin table page plumbing ([#1136](https://github.com/itsDaiton/nebula-chat/issues/1136)) ([8a70258](https://github.com/itsDaiton/nebula-chat/commit/8a702583e31fcd7f1a81ba18721af23d3eda7607))
+
 ## [5.1.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.5...nebula-chat-client-v5.1.6) (2026-12-05)
 
 

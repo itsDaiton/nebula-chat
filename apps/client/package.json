@@ -1,7 +1,7 @@
 {
   "name": "@nebula-chat/client",
   "private": true,
-  "version": "5.1.6",
+  "version": "5.1.7",
   "packageManager": "pnpm@12.4.1",
   "type": "module",
   "scripts": {
