@@ -223,16 +223,18 @@ describe('Users page', () => {
     const { router } = await renderRoute('/admin/users');
     await screen.findByRole('table', { name: text.title });
     expect(
-      screen.getByRole('button', { name: text.sort(text.columns.lastActive, 'desc') }),
+      screen.getByRole('button', { name: resources.admin.sort(text.columns.lastActive, 'desc') }),
     ).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: text.sort(text.columns.messages) }));
+    await userEvent.click(
+      screen.getByRole('button', { name: resources.admin.sort(text.columns.messages) }),
+    );
     await waitFor(() =>
       expect(router.state.location.search).toEqual({ sort: 'messagesSent', dir: 'desc' }),
     );
 
     await userEvent.click(
-      screen.getByRole('button', { name: text.sort(text.columns.messages, 'desc') }),
+      screen.getByRole('button', { name: resources.admin.sort(text.columns.messages, 'desc') }),
     );
     await waitFor(() =>
       expect(router.state.location.search).toEqual({ sort: 'messagesSent', dir: 'asc' }),

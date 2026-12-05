@@ -1,6 +1,8 @@
 import { getRouteApi, useSearch } from '@tanstack/react-router';
 import { EyeIcon, XIcon } from 'lucide-react';
-import type { RunDetailPanelProps } from '@/modules/admin/runs/types/types';
+import type { RunDetailPanelProps, RunsSearch } from '@/modules/admin/runs/types/types';
+import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
+import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import { RunView } from '@/modules/inspector/components/RunView';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -12,10 +14,10 @@ const text = resources.admin.runs.detail;
 export const RunDetailPanel = ({ onClose }: RunDetailPanelProps) => {
   // Not strict: the panel can outlive its route for a render while the dashboard navigates away.
   const { selected } = useSearch({ strict: false });
-  const navigate = route.useNavigate();
+  const { clear } = useUrlSelection(adminRoute<RunsSearch>(route));
 
   const close = () => {
-    void navigate({ search: (previous) => ({ ...previous, selected: undefined }), replace: true });
+    clear();
     onClose();
   };
 

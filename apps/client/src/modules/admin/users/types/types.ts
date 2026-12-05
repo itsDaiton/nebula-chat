@@ -4,7 +4,6 @@ import type { banSchema } from '@/modules/admin/users/utils/banSchema';
 import type { ReactNode } from 'react';
 import type { AdminUserDetail } from '@/libs/api/generated/model/adminUserDetail';
 import type { AdminUserSummaryStatus } from '@/libs/api/generated/model/adminUserSummaryStatus';
-import type { ListUsersSortBy } from '@/libs/api/generated/model/listUsersSortBy';
 import type { ListUsersStatusItem } from '@/libs/api/generated/model/listUsersStatusItem';
 
 /** What the Users page's URL holds: search, filters, sort, the page cursor and the open User. */
@@ -18,8 +17,6 @@ export type UserFiltersProps = {
 
 /** One toggle in the Users toolbar; a dashed one is an opt-in rather than a status. */
 export type UserStatusChip = { status: ListUsersStatusItem; label: string; dashed?: boolean };
-
-export type UserSortHeaderProps = { column: ListUsersSortBy; label: string; alignRight?: boolean };
 
 export type UserStatusBadgeProps = { status: AdminUserSummaryStatus };
 

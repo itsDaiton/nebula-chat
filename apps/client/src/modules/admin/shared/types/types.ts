@@ -104,15 +104,34 @@ export type AdminSearchInputProps = {
 
 export type AdminLastActiveProps = { at: string; long?: boolean };
 
-export type AdminSortHeaderProps = {
-  label: string;
-  ariaLabel: string;
-  active: boolean;
-  direction: 'asc' | 'desc';
-  alignRight?: boolean;
-  /** Called with the direction a click asks for: newest or largest first, then reversed. */
-  onSort: (direction: 'asc' | 'desc') => void;
+/** The slice of a route the admin table hooks read and write: its search and a navigate that patches it. */
+export type AdminRouteApi<TSearch> = {
+  useSearch: () => TSearch;
+  useNavigate: () => (options: {
+    search: (previous: TSearch) => TSearch;
+    replace?: boolean;
+  }) => unknown;
 };
+
+export type AdminSortSearch<TColumn extends string> = {
+  sort?: TColumn;
+  dir?: 'asc' | 'desc';
+  cursor?: string;
+};
+
+export type AdminSortHeaderProps<
+  TColumn extends string,
+  TSearch extends AdminSortSearch<TColumn>,
+> = {
+  route: AdminRouteApi<TSearch>;
+  defaults: { sort?: TColumn; dir: 'asc' | 'desc' };
+  /** Left out for a table the API orders by one thing only: the header is then always active. */
+  column?: TColumn;
+  label: string;
+  alignRight?: boolean;
+};
+
+export type AdminOwnerLinkProps = { owner: { id: string; name: string }; className?: string };
 
 export type AdminToggleChipProps = {
   active: boolean;
