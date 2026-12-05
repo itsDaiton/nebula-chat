@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.4...nebula-chat-v9.1.5) (2026-12-05)
+
+
+### Bug Fixes
+
+* **redis:** NEB-1007 name every primitive's deps type Create*Deps ([#1104](https://github.com/itsDaiton/nebula-chat/issues/1104)) ([7e98c18](https://github.com/itsDaiton/nebula-chat/commit/7e98c18aa34b16b96b1d7f888895b0805e7682b6))
+
 ## [9.1.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.3...nebula-chat-v9.1.4) (2026-12-05)
 
 
