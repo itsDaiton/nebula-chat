@@ -12,7 +12,7 @@ import type {
 } from '@/modules/chat/types/types';
 import { useReplyControls } from '@/modules/chat/hooks/useReplyControls';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { isReplyInFlight } from '@/modules/chat/utils/replyState';
 import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/invalidOwnKey';
 import { followReply } from '@/modules/chat/streaming/followReply';
