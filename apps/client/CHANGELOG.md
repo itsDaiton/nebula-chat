@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.7...nebula-chat-client-v5.1.8) (2026-12-05)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 use IconButton for the icon-only buttons and index keys for skeletons ([#1142](https://github.com/itsDaiton/nebula-chat/issues/1142)) ([1706167](https://github.com/itsDaiton/nebula-chat/commit/170616747d6a4eff55923282262686ac3c3e45ce))
+
 ## [5.1.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.6...nebula-chat-client-v5.1.7) (2026-12-05)
 
 
