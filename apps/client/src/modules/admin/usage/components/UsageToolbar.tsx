@@ -4,6 +4,7 @@ import { UsageModelFilter } from '@/modules/admin/usage/components/UsageModelFil
 import { AdminSegmented } from '@/modules/admin/shared/components/AdminSegmented';
 import type { UsageToolbarProps } from '@/modules/admin/usage/types/types';
 import { USAGE_TABS } from '@/modules/admin/usage/utils/usageSearch';
+import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
 import { resources } from '@/resources';
 
 const text = resources.admin.usage;
@@ -24,10 +25,7 @@ const audienceOptions = Object.values(GetModelUsageSeriesAudience).map((value) =
 
 /** Every choice here is written to the URL, so the page is a link. */
 export const UsageToolbar = ({ params, onChange }: UsageToolbarProps) => (
-  <fieldset
-    aria-label={text.toolbar}
-    className="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 px-5 pt-0 pb-3"
-  >
+  <AdminToolbar label={text.toolbar}>
     <AdminSegmented
       label={text.metric}
       value={params.metric}
@@ -62,5 +60,5 @@ export const UsageToolbar = ({ params, onChange }: UsageToolbarProps) => (
       options={audienceOptions}
       onChange={(audience) => onChange({ audience })}
     />
-  </fieldset>
+  </AdminToolbar>
 );
