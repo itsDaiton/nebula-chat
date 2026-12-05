@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.17](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.16...nebula-chat-v9.1.17) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** bump actions/setup-node from 7.1.0 to 7.2.0 in the github-actions-dependencies group ([#1130](https://github.com/itsDaiton/nebula-chat/issues/1130)) ([fc75364](https://github.com/itsDaiton/nebula-chat/commit/fc753649e5f782fb98b909158a3f10404c0b0ffd))
+
 ## [9.1.16](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.15...nebula-chat-v9.1.16) (2026-12-05)
 
 
