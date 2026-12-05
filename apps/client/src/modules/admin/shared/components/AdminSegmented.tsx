@@ -8,8 +8,7 @@ export const AdminSegmented = <T extends string>({
   options,
   onChange,
 }: AdminSegmentedProps<T>) => (
-  <div
-    role="group"
+  <fieldset
     aria-label={label}
     className="inline-flex gap-0.5 rounded-[9px] border border-border-strong bg-raised p-0.5"
   >
@@ -27,5 +26,5 @@ export const AdminSegmented = <T extends string>({
         {option.label}
       </button>
     ))}
-  </div>
+  </fieldset>
 );
