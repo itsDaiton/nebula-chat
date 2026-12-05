@@ -3,13 +3,15 @@ import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
 import type { RunDeps } from '@worker/runs/executeRun';
 
+const WEB_SEARCH_MAX_RESULTS = 5;
+
 export const runToolbox = (): RunDeps['toolbox'] => ({
   web_search: webSearchTool({
     apiKey: env.TAVILY_API_KEY,
     keyless: env.TAVILY_KEYLESS,
     fetch: globalThis.fetch,
     timeoutMs: env.WEB_FETCH_TIMEOUT_MS,
-    maxResults: 5,
+    maxResults: WEB_SEARCH_MAX_RESULTS,
   }),
   web_fetch: webFetchTool({
     apiKey: env.TAVILY_API_KEY,

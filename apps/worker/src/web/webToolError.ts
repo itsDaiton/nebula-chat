@@ -1,3 +1,5 @@
+import { withTimeoutSignal } from '@worker/web/deadline';
+
 export type WebToolErrorCode =
   | 'not-configured'
   | 'provider-error'
@@ -23,9 +25,9 @@ export const withDeadline = async <T>(
   parent: AbortSignal | undefined,
   work: (signal: AbortSignal) => Promise<T>,
 ): Promise<T> => {
-  const deadline = AbortSignal.timeout(timeoutMs);
+  const { signal, deadline } = withTimeoutSignal(timeoutMs, parent);
   try {
-    return await work(parent ? AbortSignal.any([parent, deadline]) : deadline);
+    return await work(signal);
   } catch (err) {
     if (deadline.aborted && !parent?.aborted) {
       throw new WebToolError('timeout', `No answer within ${timeoutMs} ms.`);

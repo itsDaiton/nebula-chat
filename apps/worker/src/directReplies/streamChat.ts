@@ -18,7 +18,7 @@ export type ChatStreamConfig = Omit<LLMConfig, 'model'> & {
   systemPrompt: string;
   history: HistoryMessage[];
   userMessage: string;
-  logger?: Logger;
+  logger: Logger;
   /** Aborts the model call mid-stream; `streamChat` then rejects and reports no usage. */
   signal?: AbortSignal;
 };
@@ -46,9 +46,7 @@ export const streamChat = async (
   };
 
   // `debug`, since the caller writes the one `info` summary.
-  if (logger) {
-    logEvent(logger, 'debug', 'llm.stream.started', genAi, `LLM stream started · ${model}`);
-  }
+  logEvent(logger, 'debug', 'llm.stream.started', genAi, `LLM stream started · ${model}`);
 
   const catalogModel = getModel(model);
   const reservedOutputTokens = Math.max(catalogModel.maxOutput, llmConfig.maxTokens ?? 0);
@@ -91,18 +89,16 @@ export const streamChat = async (
   const totalTokens = promptTokens + completionTokens;
   callbacks.onUsage({ promptTokens, completionTokens, totalTokens });
 
-  if (logger) {
-    logEvent(
-      logger,
-      'debug',
-      'llm.stream.finished',
-      {
-        ...genAi,
-        'gen_ai.usage.input_tokens': promptTokens,
-        'gen_ai.usage.output_tokens': completionTokens,
-        'nebula.duration_ms': Date.now() - startMs,
-      },
-      `LLM stream finished · ${model} · ${totalTokens} tokens`,
-    );
-  }
+  logEvent(
+    logger,
+    'debug',
+    'llm.stream.finished',
+    {
+      ...genAi,
+      'gen_ai.usage.input_tokens': promptTokens,
+      'gen_ai.usage.output_tokens': completionTokens,
+      'nebula.duration_ms': Date.now() - startMs,
+    },
+    `LLM stream finished · ${model} · ${totalTokens} tokens`,
+  );
 };

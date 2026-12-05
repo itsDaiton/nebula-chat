@@ -1,6 +1,6 @@
 import { tool } from '@langchain/core/tools';
 import { z } from 'zod';
-import { extractTavily } from '@worker/web/tavily';
+import { extractTavily, requireTavily } from '@worker/web/tavily';
 import { WebToolError, withDeadline } from '@worker/web/webToolError';
 
 export type WebFetchDeps = {
@@ -31,9 +31,7 @@ export const webFetchTool = ({ apiKey, keyless, timeoutMs, maxChars, ...deps }: 
       if (start.protocol !== 'http:' && start.protocol !== 'https:') {
         throw new WebToolError('blocked-url', `${url} is not an http or https URL.`);
       }
-      if (!apiKey && !keyless) {
-        throw new WebToolError('not-configured', 'Web fetch is not configured on this server.');
-      }
+      requireTavily({ apiKey, keyless }, 'Web fetch');
       const text = await withDeadline(timeoutMs, config.signal, (signal) =>
         extractTavily(start.href, { ...deps, apiKey }, signal),
       );

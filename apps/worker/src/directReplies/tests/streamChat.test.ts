@@ -43,6 +43,7 @@ const baseConfig = (overrides: Partial<ChatStreamConfig> = {}): ChatStreamConfig
   systemPrompt: '',
   history: [],
   userMessage: 'hello',
+  logger: captureLogger().logger,
   ...overrides,
 });
 
@@ -420,11 +421,5 @@ describe('streamChat', () => {
 
     expect(lines.filter((line) => line.level >= LEVEL.warn)).toEqual([]);
     expect(eventLines(lines, 'llm.stream.finished')).toEqual([]);
-  });
-
-  it('runs without a logger', async () => {
-    stubChain(['x']);
-
-    await expect(collect(baseConfig())).resolves.toBeDefined();
   });
 });

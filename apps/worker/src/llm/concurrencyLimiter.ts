@@ -1,4 +1,5 @@
 import pLimit from 'p-limit';
 
 // Caps concurrent LLM calls across the entire process to prevent overwhelming providers.
-export const llmConcurrencyLimiter = pLimit(10);
+const MAX_CONCURRENT_LLM_CALLS = 10;
+export const llmConcurrencyLimiter = pLimit(MAX_CONCURRENT_LLM_CALLS);
