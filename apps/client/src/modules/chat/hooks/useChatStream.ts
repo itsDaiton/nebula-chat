@@ -14,6 +14,7 @@ import { useReplyControls } from '@/modules/chat/hooks/useReplyControls';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
 import { isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/invalidOwnKey';
 import { followReply } from '@/modules/chat/streaming/followReply';
 import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';
 import { startRun, withEmptyReply } from '@/modules/chat/streaming/replyHistory';
@@ -56,6 +57,7 @@ export const useChatStream = ({
         sessionId: followedSessionId,
         signal,
         reconnectDelaysMs,
+        onInvalidOwnKey: offerSettingsForInvalidKey,
         sink: {
           getHistory: () => useChatStreamStore.getState().history,
           setHistory,
@@ -79,13 +81,7 @@ export const useChatStream = ({
       const content = messages.at(-1)?.content ?? '';
       let activeSessionId = customSessionId ?? sessionIdRef.current;
       const isNewSession = !activeSessionId;
-      useChatStreamStore.setState({
-        reply: { status: 'sending', stopRequested: false },
-        streamId: null,
-        isMessageAllowanceReached: false,
-        isSpendAllowanceReached: false,
-        history: withEmptyReply(messages),
-      });
+      useChatStreamStore.getState().beginSend(withEmptyReply(messages));
 
       try {
         if (!activeSessionId) {
@@ -101,7 +97,7 @@ export const useChatStream = ({
         });
         if (controller.signal.aborted) return;
         const sent = useChatStreamStore.getState().reply;
-        useChatStreamStore.setState({ streamId, reply: { status: 'streaming' } });
+        useChatStreamStore.getState().markStreaming(streamId);
         if (runId) {
           setHistory((prev) => startRun(prev, runId));
           useInspectorStore.getState().showRun(runId);
@@ -154,13 +150,12 @@ export const useChatStream = ({
       // Already following it, or this tab just did and the Session read is not yet refreshed.
       if (isReplyInFlight(chat.reply) || chat.streamId === streamId) return;
       const controller = begin();
-      useChatStreamStore.setState({
-        reply: { status: 'streaming' },
-        sessionId: resumedSessionId,
+      // A reload just after the worker persisted the reply already lists it; the replay replaces it.
+      chat.beginResume(
+        resumedSessionId,
         streamId,
-        // A reload just after the worker persisted the reply already lists it; the replay replaces it.
-        history: withEmptyReply(chat.history.filter((m) => m.id !== streamId)),
-      });
+        withEmptyReply(chat.history.filter((m) => m.id !== streamId)),
+      );
       try {
         await follow(streamId, resumedSessionId, controller.signal);
       } catch (err) {

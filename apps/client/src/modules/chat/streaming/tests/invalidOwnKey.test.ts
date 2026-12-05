@@ -5,30 +5,19 @@ import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDia
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 
-const envelope = (error: string) =>
-  JSON.stringify({ success: false, error, message: 'Your openai API key cannot be used.' });
-
 beforeEach(() => {
   vi.clearAllMocks();
   useSettingsDialogStore.setState({ isOpen: false, section: 'profile' });
 });
 
 describe('offerSettingsForInvalidKey', () => {
-  it('toasts the error with an action that opens the API keys section', () => {
-    offerSettingsForInvalidKey({ event: 'error', data: envelope('InvalidOwnKey') });
+  it('toasts the message with an action that opens the API keys section', () => {
+    offerSettingsForInvalidKey('Your openai API key cannot be used.');
 
     const [message, options] = vi.mocked(toast.error).mock.calls[0]!;
     expect(message).toBe('Your openai API key cannot be used.');
     const action = options?.action as unknown as { onClick: () => void };
     action.onClick();
     expect(useSettingsDialogStore.getState()).toMatchObject({ isOpen: true, section: 'keys' });
-  });
-
-  it('ignores other errors, other events and unparseable data', () => {
-    offerSettingsForInvalidKey({ event: 'error', data: envelope('Internal') });
-    offerSettingsForInvalidKey({ event: 'token', data: envelope('InvalidOwnKey') });
-    offerSettingsForInvalidKey({ event: 'error', data: 'not json' });
-
-    expect(toast.error).not.toHaveBeenCalled();
   });
 });

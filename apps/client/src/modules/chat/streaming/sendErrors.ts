@@ -6,7 +6,7 @@ import {
   invalidateMessageAllowance,
   invalidateSpendAllowance,
 } from '@/modules/chat/streaming/invalidations';
-import type { ChatStreamState, SendFailure } from '@/modules/chat/types/types';
+import type { AllowanceReached, SendFailure } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 
 export const replyErrorMessage = (err: unknown): string =>
@@ -23,7 +23,7 @@ export const sendFailureOf = (err: unknown, mode: CreateSessionBodyReplyMode): S
 };
 
 type AllowanceRefusal = {
-  state: Partial<ChatStreamState>;
+  state: AllowanceReached;
   invalidate: (queryClient: QueryClient) => void;
 };
 

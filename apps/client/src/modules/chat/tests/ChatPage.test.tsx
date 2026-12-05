@@ -28,7 +28,7 @@ import { API_ROUTE, mockApiError } from '@/test/api';
 import { aMeteredAllowance } from '@/test/allowance';
 import { aRun } from '@/test/runs';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';
-import { mockReplyStream, sseFrame } from '@/test/chat';
+import { mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
 import { server } from '@/test/msw';
 
 vi.mock('@/shared/hooks/useThemeMode', () => ({
@@ -383,7 +383,7 @@ describe('ChatPage', () => {
 
     const stepStarted = (stepId: string, label: string, over: Record<string, unknown> = {}) =>
       sseFrame('step-started', {
-        stepId,
+        stepId: stepUuid(stepId),
         attempt: 1,
         phase: 'intake',
         agent: 'language',
@@ -397,11 +397,11 @@ describe('ChatPage', () => {
       mockReplyStream(
         stepStarted('s1', 'Detecting the language'),
         stepStarted('s2', 'Summarising the Session', { agent: 'session' }),
-        sseFrame('step-finished', { stepId: 's1', status: 'failed' }),
-        sseFrame('step-finished', { stepId: 's2', status: 'completed' }),
+        sseFrame('step-finished', { stepId: stepUuid('s1'), status: 'failed' }),
+        sseFrame('step-finished', { stepId: stepUuid('s2'), status: 'completed' }),
         stepStarted('s3', 'Writing the answer', { phase: 'output', agent: 'output' }),
         sseFrame('token', { token: 'Keep BullMQ.' }),
-        sseFrame('step-finished', { stepId: 's3', status: 'completed' }),
+        sseFrame('step-finished', { stepId: stepUuid('s3'), status: 'completed' }),
         sseFrame('run-finished', { runId: RUN_ID, status: 'partial' }),
         sseFrame('end', {}),
       );
@@ -574,9 +574,14 @@ describe('ChatPage', () => {
         turn,
       });
     const delegate = (stepId: string, agent: string, label: string, turn: number, parent: string) =>
-      stepStarted(stepId, label, { phase: 'delegate', agent, turn, parentStepId: parent });
+      stepStarted(stepId, label, {
+        phase: 'delegate',
+        agent,
+        turn,
+        parentStepId: stepUuid(parent),
+      });
     const stepDone = (stepId: string, status = 'completed') =>
-      sseFrame('step-finished', { stepId, status });
+      sseFrame('step-finished', { stepId: stepUuid(stepId), status });
 
     // Intake, a turn of two delegates, a turn whose critic fails, then the answer starts.
     const orchestratedSteps = [
@@ -825,7 +830,7 @@ describe('ChatPage', () => {
         }),
         mockReplyStream(
           sseFrame('step-started', {
-            stepId: 'out',
+            stepId: stepUuid('out'),
             attempt: 1,
             phase: 'output',
             agent: 'output',
@@ -834,7 +839,7 @@ describe('ChatPage', () => {
             parentStepId: null,
           }),
           sseFrame('token', { token: 'Go in September.' }),
-          sseFrame('step-finished', { stepId: 'out', status: 'completed' }),
+          sseFrame('step-finished', { stepId: stepUuid('out'), status: 'completed' }),
           sseFrame('run-finished', { runId: RUN_ID, status: 'completed' }),
           sseFrame('end', {}),
         ),

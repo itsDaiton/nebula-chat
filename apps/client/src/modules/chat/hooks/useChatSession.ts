@@ -3,7 +3,7 @@ import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
-import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { isReplyInFlight } from '@/modules/chat/utils/replyState';
 import { useInspectorStore } from '@/modules/inspector/stores/useInspectorStore';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
@@ -25,7 +25,7 @@ export const useChatSession = (sessionId: string | undefined) => {
   if (!sessionId) {
     if (!isReplyInFlight(chat.reply) && chat.sessionId !== undefined) {
       queueMicrotask(() => {
-        useChatStreamStore.setState({ history: [], sessionId: undefined, reply: IDLE_REPLY });
+        useChatStreamStore.getState().clearSession();
         useInspectorStore.getState().restoreRun(null);
         // The Run toggle chose the last new chat's Reply mode; a new chat starts Direct.
         useMessageStore.getState().resetRunMode();
@@ -35,11 +35,7 @@ export const useChatSession = (sessionId: string | undefined) => {
     const history = messages.data;
     queueMicrotask(() => {
       // A reply still in flight keeps its state; only a finished one's stopped or failed note goes.
-      useChatStreamStore.setState(({ reply }) => ({
-        history,
-        sessionId,
-        reply: isReplyInFlight(reply) ? reply : IDLE_REPLY,
-      }));
+      useChatStreamStore.getState().openSession(sessionId, history);
       // The Run view opens on the Session's newest Run, never one picked in another Session.
       const newestRun = history.findLast(
         (message) => message.role === 'assistant' && message.runId,

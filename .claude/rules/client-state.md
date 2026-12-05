@@ -34,15 +34,18 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   `ChatContainer`), and `stop` posts `cancelReplyStream`, deferred until the send names the stream.
   The newest reply's lifecycle is the one `reply: ReplyState` union in the store (`sending` → `streaming` →
   `idle` | `stopped` | `failed`, with `navigating` holding that end while a new chat moves to its route).
-  Move it by writing a whole state, read "busy" with `isReplyInFlight`, and never add a parallel flag for it.
+  Move it through the store's named transitions (`beginSend`, `markStreaming`, `setReply`, `rejectSend`, …), never a
+  raw `setState` from a hook; read "busy" with `isReplyInFlight`, and never add a parallel flag for it.
+  Every frame is checked once by `streaming/parseFrame.ts` against the contract's `replyStreamEventSchema`, so
+  `applyStreamEvent` switches on one typed event; an invalid Own key comes back as `invalidOwnKey` and the hook's
+  `onInvalidOwnKey` offers Settings, so no toast lives in the pipeline.
 - **Runs** ride the same stream. A Session's Reply mode (`replyMode`, ADR-0035) is fixed with its first Message:
   on a new chat the composer's Run toggle (`isRunMode` in `useMessageStore`) chooses it and `streamMessage` passes
   it to `createSession`; once a Session exists `useRunMode` reads `replyMode` from it (off for a Guest whatever
   the store holds), the toggle shows it read-only and `ModelSelect` is disabled in a Run Session. The toggle
   resets when a new chat starts, not per send, and regenerate passes the Session's mode to `streamMessage`. A `run` send answers with a `runId`: the hook puts it and an empty
   `run: RunProgress` on the trailing assistant Message and calls `useInspectorStore.showRun`. The stream's
-  `step-started`, `step-finished` and `run-finished` frames are validated by `streaming/runProgress.ts`
-  (`parseRunEvent`), folded into that Message (`applyRunEvent`: a flat list of Steps in first-seen order, each
+  `step-started`, `step-finished` and `run-finished` frames are checked by `parseFrame`, folded into that Message (`applyRunEvent`: a flat list of Steps in first-seen order, each
   keeping its `turn` and `parentStepId`; a higher `attempt` resets the Step in place and, for the Output Step,
   the answer) and a finished Step or the Run's end invalidates the Run's query, so the thread's card and the Inspector's
   Run view follow along (`step-started` only updates the card; finished Steps refetch at most once per 500 ms

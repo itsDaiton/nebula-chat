@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ChatMessage } from '@/modules/chat/types/types';
-import { applyRunEvent, parseRunEvent } from '@/modules/chat/streaming/runProgress';
+import { applyRunEvent } from '@/modules/chat/streaming/runProgress';
 
 const reply: ChatMessage = { id: 'a1', role: 'assistant', content: '' };
 const started = {
@@ -12,31 +12,6 @@ const started = {
   turn: 0,
   parentStepId: null,
 } as const;
-
-describe('parseRunEvent', () => {
-  it('reads a delegate Step starting, with its turn and the Step that launched it', () => {
-    const delegate = { ...started, phase: 'delegate', turn: 2, parentStepId: 'plan-2' };
-
-    expect(parseRunEvent('step-started', { ...delegate, extra: 'ignored' })).toEqual({
-      type: 'step-started',
-      ...delegate,
-    });
-  });
-
-  it.each(['turn', 'parentStepId'] as const)('drops a Step starting without its %s', (field) => {
-    expect(parseRunEvent('step-started', { ...started, [field]: undefined })).toBeNull();
-  });
-
-  it.each([
-    ['step-started', { stepId: 's1' }],
-    ['step-started', { ...started, phase: 'warp' }],
-    ['step-finished', { stepId: 's1', status: 'running' }],
-    ['run-finished', { runId: 'r1', status: 'waiting' }],
-    ['run-finished', null],
-  ] as const)('rejects a malformed %s', (event, data) => {
-    expect(parseRunEvent(event, data)).toBeNull();
-  });
-});
 
 describe('applyRunEvent', () => {
   it('ignores a Step finishing that never started', () => {

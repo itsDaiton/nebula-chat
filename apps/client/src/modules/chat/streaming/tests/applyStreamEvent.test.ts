@@ -3,6 +3,11 @@ import type { ChatMessage, RunStepProgress, SseEvent } from '@/modules/chat/type
 import { applyStreamEvent } from '@/modules/chat/streaming/applyStreamEvent';
 import { resources } from '@/resources';
 
+const STEP_ID = '11111111-1111-4111-8111-111111111111';
+const RUN_ID = '22222222-2222-4222-8222-222222222222';
+const OTHER_RUN_ID = '33333333-3333-4333-8333-333333333333';
+const QUESTION_ID = '44444444-4444-4444-8444-444444444444';
+
 const user: ChatMessage = { id: 'u1', role: 'user', content: 'what is 2+2?' };
 const reply = (patch: Partial<ChatMessage> = {}): ChatMessage => ({
   id: 'a1',
@@ -13,7 +18,7 @@ const reply = (patch: Partial<ChatMessage> = {}): ChatMessage => ({
 const frame = (event: SseEvent, data: unknown) => ({ event, data: JSON.stringify(data) });
 
 const step: RunStepProgress = {
-  stepId: 's1',
+  stepId: STEP_ID,
   attempt: 1,
   phase: 'output',
   agent: 'writer',
@@ -55,7 +60,7 @@ describe('applyStreamEvent — usage', () => {
 describe('applyStreamEvent — Run events', () => {
   it('adds a started Step without naming the Run as stale', () => {
     const result = applyStreamEvent(
-      [user, reply({ runId: 'r1', run: { steps: [], status: null } })],
+      [user, reply({ runId: RUN_ID, run: { steps: [], status: null } })],
       frame('step-started', stepStarted),
     );
 
@@ -65,16 +70,16 @@ describe('applyStreamEvent — Run events', () => {
 
   it('names the Run as stale once a Step finishes', () => {
     const result = applyStreamEvent(
-      [user, reply({ runId: 'r1', run: { steps: [step], status: null } })],
+      [user, reply({ runId: RUN_ID, run: { steps: [step], status: null } })],
       frame('step-finished', { stepId: step.stepId, status: 'completed' }),
     );
 
-    expect(result.staleRunId).toBe('r1');
+    expect(result.staleRunId).toBe(RUN_ID);
   });
 
   it('resets a Step in place on a higher attempt, dropping what its Output wrote', () => {
     const result = applyStreamEvent(
-      [user, reply({ content: 'draft', runId: 'r1', run: { steps: [step], status: null } })],
+      [user, reply({ content: 'draft', runId: RUN_ID, run: { steps: [step], status: null } })],
       frame('step-started', { ...stepStarted, attempt: 2 }),
     );
 
@@ -87,15 +92,18 @@ describe('applyStreamEvent — Run events', () => {
   it('takes the Run id and status from run-finished', () => {
     const result = applyStreamEvent(
       [user, reply({ run: { steps: [], status: null } })],
-      frame('run-finished', { runId: 'r2', status: 'completed' }),
+      frame('run-finished', { runId: OTHER_RUN_ID, status: 'completed' }),
     );
 
-    expect(result.history.at(-1)).toMatchObject({ runId: 'r2', run: { status: 'completed' } });
-    expect(result.staleRunId).toBe('r2');
+    expect(result.history.at(-1)).toMatchObject({
+      runId: OTHER_RUN_ID,
+      run: { status: 'completed' },
+    });
+    expect(result.staleRunId).toBe(OTHER_RUN_ID);
   });
 
   it('ignores a Run event whose data is malformed', () => {
-    const history = [user, reply({ runId: 'r1' })];
+    const history = [user, reply({ runId: RUN_ID })];
 
     expect(applyStreamEvent(history, frame('step-finished', { stepId: 1 }))).toEqual({ history });
   });
@@ -105,12 +113,16 @@ describe('applyStreamEvent — run-waiting', () => {
   it('turns the reply into the saved Clarifying question', () => {
     const result = applyStreamEvent(
       [user, reply()],
-      frame('run-waiting', { runId: 'r1', questionMessageId: 'q1', question: 'Which year?' }),
+      frame('run-waiting', {
+        runId: RUN_ID,
+        questionMessageId: QUESTION_ID,
+        question: 'Which year?',
+      }),
     );
 
     expect(result.history).toEqual([
       user,
-      reply({ id: 'q1', content: 'Which year?', runId: 'r1' }),
+      reply({ id: QUESTION_ID, content: 'Which year?', runId: RUN_ID }),
     ]);
     expect(result.end).toBeUndefined();
   });
@@ -197,5 +209,28 @@ describe('applyStreamEvent — end', () => {
     expect(applyStreamEvent(withSteps, frame('end', { reason: 'cancelled' })).history).toEqual(
       withSteps,
     );
+  });
+});
+
+describe('applyStreamEvent — invalid Own key', () => {
+  it('hands the message on so the caller can offer Settings, and still fails the reply', () => {
+    const result = applyStreamEvent(
+      [user, reply()],
+      frame('error', { success: false, error: 'InvalidOwnKey', message: 'Key rejected' }),
+    );
+
+    expect(result).toMatchObject({
+      end: { status: 'failed', error: 'Key rejected' },
+      invalidOwnKey: 'Key rejected',
+    });
+  });
+
+  it('offers nothing for any other error', () => {
+    const result = applyStreamEvent(
+      [user, reply()],
+      frame('error', { success: false, error: 'Internal', message: 'Down' }),
+    );
+
+    expect(result.invalidOwnKey).toBeUndefined();
   });
 });
