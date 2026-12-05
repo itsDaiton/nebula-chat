@@ -58,8 +58,8 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 `env.ts` (the only `process.env` reader), the `logger.ts`, `db.ts` and
 `redis.ts` singletons, and these folders:
 
-- `jobs/` — one BullMQ processor per job type, plumbing only: validate the contracts payload, bind the
-  job's IDs, call the feature.
+- `jobs/` — one BullMQ processor per job type, each a `defineProcessor` call (`defineProcessor.ts`: payload check, rejection
+  line, logger bound to the job's IDs, consumer span) that calls the feature; `queuedJob.ts` is the shape it reads off a job.
 - `messages/` — a Session's Messages for a reply: `loadConversation` (the triggering Message, history oldest first, `MAX_HISTORY_MESSAGES`), the `MessageStore` port and its one Drizzle repository.
 - `directReplies/` — the Direct reply runner (load Session and history, model call, stream events, persist
   the assistant Message), the streamed model call (`streamChat.ts`), its Drizzle queries, and the response
@@ -139,8 +139,8 @@ loads it again. Rotation: [docs/own-key-rotation.md](../../docs/own-key-rotation
 ### Adding a job type
 
 1. Add its payload schema and queue name to `@nebula-chat/contracts`, IDs only.
-2. Add `jobs/<jobName>.ts`, exporting a `create<JobName>Processor(deps)` that validates the payload and
-   calls the feature. Keep the feature in its own folder, behind injected dependencies.
+2. Add `jobs/<jobName>.ts`, exporting `create<JobName>Processor = defineProcessor({ queue, schema, … run })`.
+   Keep the feature in its own folder, behind injected dependencies.
 3. Start a BullMQ `Worker` for it in `worker.ts` on `redis.dedicatedConnection()` with the shared
    `idlePolling` options (production Redis bills an idle worker's polling per command), and close it in the
    shutdown handler.
@@ -186,10 +186,11 @@ the Drizzle repository, as in the server. The list lives in `vitest.config.mts` 
 Each topic lives in a path-scoped rule under [`.claude/rules/`](../../.claude/rules/). Claude Code loads one
 when it reads a matching file; any other agent opens the file when it works in that area.
 
-| Rule                                                            | Covers                                                                         |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [worker-env](../../.claude/rules/worker-env.md)                 | `.env` loading, `env.ts`, every variable                                       |
-| [worker-model-calls](../../.claude/rules/worker-model-calls.md) | the one model-call wrapper, usage accounting, streaming                        |
-| [worker-stores](../../.claude/rules/worker-stores.md)           | a port file per store, repositories implement it, the ledger writer            |
-| [worker-runs](../../.claude/rules/worker-runs.md)               | one file per job in `runs/`, Step ids, limits, what ends a Run                 |
-| [worker-replies](../../.claude/rules/worker-replies.md)         | how a reply ends: `failReply`, `cancelReply`, one runner never imports another |
+| Rule                                                            | Covers                                                                             |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [worker-env](../../.claude/rules/worker-env.md)                 | `.env` loading, `env.ts`, every variable                                           |
+| [worker-model-calls](../../.claude/rules/worker-model-calls.md) | the one model-call wrapper, usage accounting, streaming                            |
+| [worker-stores](../../.claude/rules/worker-stores.md)           | a port file per store, repositories implement it, the ledger writer                |
+| [worker-runs](../../.claude/rules/worker-runs.md)               | one file per job in `runs/`, Step ids, limits, what ends a Run                     |
+| [worker-replies](../../.claude/rules/worker-replies.md)         | how a reply ends: `failReply`, `cancelReply`, one runner never imports another     |
+| [worker-jobs](../../.claude/rules/worker-jobs.md)               | one `defineProcessor` per job type, how a rejected payload and a trace are handled |
