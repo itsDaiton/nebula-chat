@@ -27,8 +27,8 @@ coverage and knip. A route file only wires a page: the component lives in `modul
 - **Admin guard.** `routes/_app/admin/route.tsx` (`/admin`) runs `requireTwoFactorAdmin`
   (`modules/admin/shared/utils/adminGuard.ts`) in `beforeLoad`: an Admin whose auth session passed 2FA gets `AdminLayout`; an
   Admin without it is redirected to `/` with Settings open on Security; everyone else gets `notFound()`. `/admin` is the Overview (`range` in the URL, no right panel). A new admin
-  page is a child route here, listed in `modules/admin/shared/utils/adminNavigation.ts`; `hasDetail` there decides whether the
-  right panel and its toggle exist. `/admin/users` holds its search, `status` list, sort, cursor and the open
+  page is a child route here, listed in `modules/admin/shared/utils/adminNavigation.ts`; a page with a right panel is also listed in `AdminLayout`'s
+  `panels`, which is what shows the panel and its toggle. `/admin/users` holds its search, `status` list, sort, cursor and the open
   User (`selected`) in the URL; `UserDetailPanel` reads `selected`, so a link opens the same detail.
 - **Device guard.** `routes/_app/device.tsx` (`/device?user_code=…`) runs `requireSignedIn`
   (`modules/device/utils/deviceGuard.ts`): a Guest is redirected to `/auth?device=<code>`, and `useIdentityChange`

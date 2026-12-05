@@ -17,4 +17,5 @@ export const auditSearchSchema = z.object({
   to: optionalSearchDay,
   dir: optionalSearchEnum(Object.values(ListAuditEntriesOrder)),
   cursor: optionalSearchUuid,
+  selected: optionalSearchUuid,
 });
