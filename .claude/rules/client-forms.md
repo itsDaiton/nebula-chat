@@ -40,5 +40,6 @@ dialog's title, `none` inside a labelled settings row.
   `AuthRequestError`; `utils/authOutcome.ts` reads either as an outcome (2FA challenge, Pending deletion,
   banned), and `AuthPage` swaps the form for it through `useAuthPageStore`. The 2FA code form
   (`TwoFactorCodeForm`) is its own react-hook-form form: an OTP input and a checkbox don't fit `AuthForm`'s configs.
-- Field values belong to react-hook-form — never mirror them into a Zustand store. UI state around a form
+- Field values belong to react-hook-form — never mirror them into a Zustand store (the 2FA setup code is a
+  `setupCodeSchema` form; `useTwoFactorSetupStore` holds only the step). UI state around a form
   (e.g. password masking) is still a Zustand store.

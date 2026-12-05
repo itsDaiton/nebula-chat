@@ -1,10 +1,14 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import type { PasswordPromptProps } from '@/modules/settings/types/types';
+import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
+import type { PasswordPromptProps, PasswordPromptValues } from '@/modules/settings/types/types';
+import { passwordPromptSchema } from '@/modules/settings/utils/settingsSchemas';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
-import { Input } from '@/shared/components/ui/input';
-import { useFieldIds } from '@/shared/hooks/useFieldIds';
 import { FieldError } from '@/shared/components/ui/field';
+import { PasswordInput } from '@/shared/components/ui/password-input';
+import { useFieldIds } from '@/shared/hooks/useFieldIds';
+import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 
 const { twoFactor } = resources.settings.security;
 
@@ -18,25 +22,31 @@ export const PasswordPrompt = ({
   onCancel,
 }: PasswordPromptProps) => {
   const { id, fieldProps } = useFieldIds(Boolean(error));
-  const { register, handleSubmit, watch } = useForm<{ password: string }>({
+  const { visibleFields, togglePasswordVisibility, hidePassword } = usePasswordVisibilityStore();
+  const hideOnLeave = useOnUnmount(hidePassword);
+  const { register, handleSubmit, watch } = useForm<PasswordPromptValues>({
+    resolver: zodResolver(passwordPromptSchema),
     defaultValues: { password: '' },
   });
+  const field = register('password');
 
   return (
     <form
+      ref={hideOnLeave}
       onSubmit={(event) => void handleSubmit(({ password }) => onSubmit(password))(event)}
       className="flex max-w-sm flex-col gap-2"
     >
       <label htmlFor={id} className="text-[13px] text-muted-foreground">
         {prompt}
       </label>
-      <Input
-        type="password"
+      <PasswordInput
         autoComplete="current-password"
+        visible={Boolean(visibleFields[field.name])}
+        onToggleVisibility={() => togglePasswordVisibility(field.name)}
         {...fieldProps}
-        {...register('password', { required: true })}
+        {...field}
       />
-      {error && <FieldError>{error}</FieldError>}
+      <FieldError>{error}</FieldError>
       <div className="flex gap-2">
         <Button type="submit" disabled={!watch('password')} loading={isPending}>
           {isPending ? twoFactor.working : submitLabel}

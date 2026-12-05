@@ -1,10 +1,13 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { CopyIcon } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 import { TwoFactorCodeField } from '@/modules/settings/components/TwoFactorCodeField';
 import { QrCode } from '@/modules/settings/components/QrCode';
 import { TwoFactorSetupHeader } from '@/modules/settings/components/TwoFactorSetupHeader';
 import { useVerifyTwoFactor } from '@/modules/settings/hooks/useTwoFactor';
 import { useTwoFactorSetupStore } from '@/modules/settings/stores/useTwoFactorSetupStore';
-import type { TwoFactorScanStepProps } from '@/modules/settings/types/types';
+import type { SetupCodeValues, TwoFactorScanStepProps } from '@/modules/settings/types/types';
+import { setupCodeSchema } from '@/modules/settings/utils/settingsSchemas';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
@@ -17,7 +20,11 @@ const manualKey = (totpURI: string) =>
 
 /** Step 2: scan the code, then confirm with the 6 digits the app shows. */
 export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepProps) => {
-  const { code, setCode, setStep, reset } = useTwoFactorSetupStore();
+  const { setStep, reset } = useTwoFactorSetupStore();
+  const { control, handleSubmit } = useForm<SetupCodeValues>({
+    resolver: zodResolver(setupCodeSchema),
+    defaultValues: { code: '' },
+  });
   const verify = useVerifyTwoFactor();
   const { copy } = useCopyToClipboard();
   const key = manualKey(totpURI);
@@ -29,10 +36,11 @@ export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepPro
         <QrCode value={totpURI} label={twoFactor.qr} />
         <form
           className="flex min-w-0 flex-1 flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            verify.mutate(code, { onSuccess: () => setStep({ name: 'backup', backupCodes }) });
-          }}
+          onSubmit={(event) =>
+            void handleSubmit(({ code }) =>
+              verify.mutate(code, { onSuccess: () => setStep({ name: 'backup', backupCodes }) }),
+            )(event)
+          }
         >
           <div className="flex flex-col gap-1">
             <p className="text-[13px] text-muted-foreground">{twoFactor.manualKey}</p>
@@ -50,8 +58,7 @@ export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepPro
             </div>
           </div>
           <TwoFactorCodeField
-            code={code}
-            onChange={setCode}
+            control={control}
             isPending={verify.isPending}
             error={verify.error?.message}
           />

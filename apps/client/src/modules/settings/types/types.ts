@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Control } from 'react-hook-form';
 import type { AdminRequirement } from '@/modules/auth/types/types';
 import type { OwnKey } from '@/libs/api/generated/model/ownKey';
 import type { OwnKeyProvider } from '@/libs/api/generated/model/ownKeyProvider';
@@ -8,7 +9,9 @@ import type {
   confirmDeleteAccountSchema,
   deleteAccountSchema,
   ownKeySchema,
+  passwordPromptSchema,
   profileNameSchema,
+  setupCodeSchema,
 } from '@/modules/settings/utils/settingsSchemas';
 
 /** The Settings dialog's sections, in nav order. */
@@ -75,6 +78,10 @@ export type AccountIdSettingProps = {
 
 export type ProfileNameValues = z.infer<typeof profileNameSchema>;
 
+export type PasswordPromptValues = z.infer<typeof passwordPromptSchema>;
+
+export type SetupCodeValues = z.infer<typeof setupCodeSchema>;
+
 export type PasswordPromptProps = {
   prompt: string;
   submitLabel: string;
@@ -97,16 +104,12 @@ type TwoFactorStep =
 
 export type TwoFactorSetupState = {
   step: TwoFactorStep;
-  /** The 6 digits typed on the scan step. */
-  code: string;
   setStep: (step: TwoFactorStep) => void;
-  setCode: (code: string) => void;
   reset: () => void;
 };
 
 export type TwoFactorCodeFieldProps = {
-  code: string;
-  onChange: (code: string) => void;
+  control: Control<SetupCodeValues>;
   isPending: boolean;
   error?: string;
 };
