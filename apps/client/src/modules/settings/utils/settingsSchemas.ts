@@ -4,6 +4,7 @@ import {
   compareFields,
   confirmsPassword,
   newPassword,
+  totpCode,
   userName,
 } from '@/modules/auth/utils/authSchemas';
 import { resources } from '@/resources';
@@ -44,3 +45,10 @@ export const changePasswordSchema = z
     ),
   )
   .refine(...confirmsPassword);
+
+/** The 6 digits an authenticator app shows, typed on the setup and step-up forms. */
+export const setupCodeSchema = z.object({ code: totpCode });
+
+export const passwordPromptSchema = z.object({
+  password: z.string().min(1, resources.auth.validation.passwordRequired),
+});
