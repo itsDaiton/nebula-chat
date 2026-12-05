@@ -1,6 +1,7 @@
 import { CircleDashedIcon } from 'lucide-react';
 import type { RunProgressStepProps } from '@/modules/chat/types/types';
-import { StepStatusIcon } from '@/modules/inspector/components/StepStatusIcon';
+import { StepStatusIcon } from '@/modules/runs/components/StepStatusIcon';
+import { stepLabel } from '@/modules/runs/utils/stepLabel';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 
@@ -14,7 +15,7 @@ const rails = {
 
 /** One Step of a streaming Run: its state, the worker's label and the Agent running it. */
 export const RunProgressStep = ({ step, isStreaming, rail }: RunProgressStepProps) => {
-  const { label, agent, phase, status } = step;
+  const { name, phase, status } = step;
 
   return (
     <li
@@ -36,8 +37,8 @@ export const RunProgressStep = ({ step, isStreaming, rail }: RunProgressStepProp
       ) : (
         <StepStatusIcon status={status} />
       )}
-      <span className="truncate">{label}</span>
-      {phase !== 'intake' && <span className="font-mono text-[11px] text-faint">{agent}</span>}
+      <span className="truncate">{stepLabel(name)}</span>
+      {phase !== 'intake' && <span className="font-mono text-[11px] text-faint">{name}</span>}
       {status === 'failed' && (
         <span className="font-mono text-[11px] text-faint">{text.stepFailed}</span>
       )}

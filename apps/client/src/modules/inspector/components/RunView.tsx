@@ -1,10 +1,10 @@
 import { RunBrief } from '@/modules/inspector/components/RunBrief';
-import { RunEndNotice } from '@/modules/inspector/components/RunEndNotice';
+import { RunEndNotice } from '@/modules/runs/components/RunEndNotice';
 import { RunHeader } from '@/modules/inspector/components/RunHeader';
 import { RunStepGroup } from '@/modules/inspector/components/RunStepGroup';
-import { useRun } from '@/modules/inspector/hooks/useRun';
+import { useRun } from '@/modules/runs/hooks/useRun';
 import type { RunViewProps } from '@/modules/inspector/types/types';
-import { groupRunSteps } from '@/modules/inspector/utils/groupRunSteps';
+import { groupSteps } from '@/modules/runs/utils/groupSteps';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 
@@ -38,7 +38,7 @@ export const RunView = ({ runId, audited }: RunViewProps) => {
       <RunEndNotice run={run} />
       {run.brief && <RunBrief brief={run.brief} />}
       <div className="flex flex-col gap-0.5">
-        {groupRunSteps(run.steps).map((group) => (
+        {groupSteps(run.steps).map((group) => (
           <RunStepGroup key={group.key} group={group} />
         ))}
       </div>
