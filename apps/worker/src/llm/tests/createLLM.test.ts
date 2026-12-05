@@ -2,7 +2,7 @@ import { ChatAnthropic } from '@langchain/anthropic';
 import { ChatOpenAI } from '@langchain/openai';
 import { describe, expect, it } from 'vitest';
 import { MODEL_CATALOG } from '@nebula-chat/contracts';
-import { createLLM } from '@worker/llm/createLLM';
+import { acceptsTemperature, createLLM } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
 
 const openai = (overrides: Partial<LLMConfig> = {}): LLMConfig => ({
@@ -107,5 +107,16 @@ describe('createLLM for anthropic', () => {
   it('defaults streaming to off and enables it when asked', () => {
     expect(anthropicModel(anthropic()).streaming).toBe(false);
     expect(anthropicModel(anthropic({ streaming: true })).streaming).toBe(true);
+  });
+});
+
+describe('acceptsTemperature', () => {
+  it('is true for a Model that takes a temperature and for one the catalog does not know', () => {
+    expect(acceptsTemperature('gpt-4o')).toBe(true);
+    expect(acceptsTemperature('not-in-the-catalog')).toBe(true);
+  });
+
+  it('is false for a Model that fixes it', () => {
+    expect(acceptsTemperature('gpt-5-mini')).toBe(false);
   });
 });

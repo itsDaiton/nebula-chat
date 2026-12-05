@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { InvalidOwnKeyError, MissingConfigurationError } from '@nebula-chat/errors';
-import { createKeyResolver, operatorKeyResolver } from '@worker/llm/keyResolver';
+import { createKeyResolver, operatorKeyResolver, operatorKeysFrom } from '@worker/llm/keyResolver';
 import {
   cryptoFor,
   encryptOwnKey,
@@ -176,5 +176,18 @@ describe('an Own key resolver', () => {
       await expect(keys.guard('openai', () => Promise.reject(error))).rejects.toBe(error);
       expect(own.rows.get(REF)?.status).toBe('valid');
     });
+  });
+});
+
+describe('operatorKeysFrom', () => {
+  it('reads each provider’s key from the variable its table entry names', () => {
+    expect(operatorKeysFrom({ OPENAI_API_KEY: 'sk-o', ANTHROPIC_API_KEY: 'sk-a' })).toEqual({
+      openai: 'sk-o',
+      anthropic: 'sk-a',
+    });
+  });
+
+  it('leaves a provider without a key unset', () => {
+    expect(operatorKeysFrom({ OPENAI_API_KEY: 'sk-o' }).anthropic).toBeUndefined();
   });
 });

@@ -66,7 +66,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   cache (`replyCache.ts`).
 - `replies/` — what a Direct reply and a Run share: the terminal event, cancel poll and ordered event queue (`replyStream.ts`), and how a reply fails or
   is stopped (`replyOutcome.ts`: `failReply`, `cancelReply`, `durationOf`).
-- `llm/` — the model layer: provider clients, `callModel` (concurrency slot plus model span for every call),
+- `llm/` — the model layer: the provider table (`providers.ts`: client, key variable and key check per provider), `createLLM`, `callModel` (concurrency slot plus model span for every call),
   `streamModel`, call usage, history types, structured output, token counting, `packHistory`, the
   concurrency limiter, the prompt loader, and the key resolver (`keyResolver.ts`: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other). A Model's provider, limits, prices and each provider's default Model come from the
   catalog in `@nebula-chat/contracts` (ADR-0030); the worker keeps no registry of its own.

@@ -1,6 +1,7 @@
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import type { z } from 'zod';
 import { getModel } from '@nebula-chat/contracts';
+import { acceptsTemperature } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { KeyResolver } from '@worker/llm/keyResolver';
 import type { agentDefinitionSchema, toolNameSchema } from '@worker/runs/agentCatalog';
@@ -25,7 +26,7 @@ export type DelegateDefinition = AgentDefinition & { description: string };
 // Agents state the temperature they would like; the catalog says whether the Model takes it.
 const sentParameters = ({ model, parameters }: AgentDefinition): Partial<typeof parameters> => {
   const sent: Partial<typeof parameters> = { ...parameters };
-  if (!getModel(model).supportsTemperature) delete sent.temperature;
+  if (!acceptsTemperature(model)) delete sent.temperature;
   return sent;
 };
 

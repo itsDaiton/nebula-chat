@@ -11,3 +11,5 @@ paths:
 - `CallUsage`, `sumUsage` and `billedTokens` live in `llm/callUsage.ts`; the ledger writer imports them, never the reverse.
 - A streamed call goes through `streamModel`, which merges usage across chunks and reports what streamed even when the call is stopped or fails.
 - `HistoryMessage` and its conversion to LangChain messages live in `llm/history.ts`.
+- Everything the worker knows about one provider (its Operator key variable, its client, its key-check request) is one entry of `PROVIDERS` in `llm/providers.ts`, typed over every `ModelProvider`. Never branch on a provider name elsewhere; add the entry.
+- Whether a Model takes a temperature is `acceptsTemperature` (`llm/createLLM.ts`), used by the client and by an Agent's recorded parameters alike.

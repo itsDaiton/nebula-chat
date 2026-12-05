@@ -5,6 +5,7 @@ import {
   TooManyRequestsError,
   causeChain,
 } from '@nebula-chat/errors';
+import { PROVIDERS } from '@worker/llm/providers';
 import type { OwnKeyCrypto } from '@worker/ownKeys/ownKeyCrypto';
 import type { OwnKeyStore, StoredOwnKey } from '@worker/ownKeys/ownKeyStore';
 
@@ -28,10 +29,13 @@ export type KeyResolverFactory = (job: {
 
 export type OperatorKeys = { [P in ModelProvider]?: string | undefined };
 
-const ENV_NAMES: Record<ModelProvider, string> = {
-  openai: 'OPENAI_API_KEY',
-  anthropic: 'ANTHROPIC_API_KEY',
-};
+/** The Operator key of every provider, read from the variable its table entry names. */
+export const operatorKeysFrom = (env: {
+  [K in (typeof PROVIDERS)[ModelProvider]['envName']]?: string | undefined;
+}): OperatorKeys =>
+  Object.fromEntries(
+    Object.entries(PROVIDERS).map(([provider, { envName }]) => [provider, env[envName]]),
+  );
 
 const statusOf = (error: unknown): number | undefined =>
   causeChain(error)
@@ -49,7 +53,7 @@ export const createKeyResolver =
     const loaded = new Map<ModelProvider, { plaintext: string; row: StoredOwnKey }>();
     const operatorKey = (provider: ModelProvider): string => {
       const key = operator[provider];
-      if (!key) throw new MissingConfigurationError(ENV_NAMES[provider]);
+      if (!key) throw new MissingConfigurationError(PROVIDERS[provider].envName);
       return key;
     };
     const ownKey = async (provider: ModelProvider, ref: string): Promise<string> => {
