@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { LatestAuditEntries } from '@/modules/admin/overview/components/LatestAuditEntries';
+import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { AdminTilesSkeleton } from '@/modules/admin/shared/components/AdminTilesSkeleton';
 import { OverviewRangeSwitch } from '@/modules/admin/overview/components/OverviewRangeSwitch';
 import { OverviewTile } from '@/modules/admin/overview/components/OverviewTile';
@@ -19,14 +20,16 @@ export const OverviewPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex items-center gap-3 px-5 pt-4 pb-3">
-        <h1 className="text-lg font-semibold tracking-[-0.02em]">{text.title}</h1>
-        <span className="grow" />
-        <OverviewRangeSwitch
-          value={range}
-          onChange={(next) => void navigate({ search: { range: next } })}
-        />
-      </div>
+      <AdminPageTitle
+        actions={
+          <OverviewRangeSwitch
+            value={range}
+            onChange={(next) => void navigate({ search: { range: next } })}
+          />
+        }
+      >
+        {text.title}
+      </AdminPageTitle>
       {isError && <p className="px-5 text-sm text-muted-foreground">{text.loadFailed}</p>}
       {isPending && (
         <output aria-label={text.loading} className="px-5">
