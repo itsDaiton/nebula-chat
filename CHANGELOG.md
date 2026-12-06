@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.25](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.24...nebula-chat-v9.1.25) (2026-12-06)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the usage chart frame and day table ([#1154](https://github.com/itsDaiton/nebula-chat/issues/1154)) ([7ff1edb](https://github.com/itsDaiton/nebula-chat/commit/7ff1edbb04947f5a3a9d9248adbbc0c3bf8b3303))
+
 ## [9.1.24](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.23...nebula-chat-v9.1.24) (2026-12-06)
 
 
