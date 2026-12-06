@@ -22,3 +22,6 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
   `paginationConfig.adminPageSize`; cells take `MONO_CELL`, `COUNT_CELL`, `RIGHT_HEADER` and `AdminOwnerLink`.
 - **Page chrome is shared.** `AdminPageTitle` takes the page's controls as `actions` (range switch, Refresh), never a hand-built title row;
   a right panel's label and value pairs are `AdminFacts`.
+- **A filter row is `AdminToolbar`** (a labelled fieldset, never a copy of its classes); `AdminChoiceFilter` is generic over the
+  search's value type, so no `as` cast; `withRetiredChoices(options, chosen)` keeps a Model gone from the catalog filterable.
+- **Usage charts and their tables share a frame:** `UsageChartFrame` around a chart, `UsageDayTable` for the table view (each tab maps its series to columns).

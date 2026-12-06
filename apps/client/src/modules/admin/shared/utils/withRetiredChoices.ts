@@ -1,0 +1,11 @@
+type Choice = { value: string; label: string };
+
+/** `options` plus a chosen value the catalog no longer lists, shown under its id so it still filters. */
+export const withRetiredChoices = (options: Choice[], chosen: string | string[] | undefined) =>
+  [chosen ?? []]
+    .flat()
+    .reduce(
+      (all, value) =>
+        all.some((option) => option.value === value) ? all : [...all, { value, label: value }],
+      options,
+    );

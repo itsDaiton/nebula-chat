@@ -1,5 +1,19 @@
 # Changelog
 
+## [9.1.24](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.23...nebula-chat-v9.1.24) (2026-12-06)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 keep the admin search debounce timer per input ([#1146](https://github.com/itsDaiton/nebula-chat/issues/1146)) ([7419ed0](https://github.com/itsDaiton/nebula-chat/commit/7419ed0f7799a953c133427c3a1cd7a69aeee32c))
+
+## [9.1.23](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.22...nebula-chat-v9.1.23) (2026-12-06)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the admin toolbar and filter helpers ([#1147](https://github.com/itsDaiton/nebula-chat/issues/1147)) ([cd07256](https://github.com/itsDaiton/nebula-chat/commit/cd0725691889f3f25449e1eafc14f127afbb3c6a))
+
 ## [9.1.22](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.21...nebula-chat-v9.1.22) (2026-12-05)
 
 
