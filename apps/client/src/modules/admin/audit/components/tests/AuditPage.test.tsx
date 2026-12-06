@@ -4,7 +4,6 @@ import { delay } from 'msw';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getListAuditEntriesMockHandler } from '@/libs/api/generated/admin/admin.msw';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
-import { useAdminDetailStore } from '@/modules/admin/shared/stores/useAdminDetailStore';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { API_ROUTE, mockApiError } from '@/test/api';
@@ -111,7 +110,6 @@ beforeEach(() => {
       }),
     ),
   );
-  useAdminDetailStore.setState({ selection: null });
   usePanelStore.setState({ leftOpen: true, rightOpen: true, sheetOpen: false });
   stubViewport(true);
 });
@@ -323,10 +321,11 @@ describe('Audit log page', () => {
 
   it('shows the selected entry in the right panel with its detail JSON pretty-printed', async () => {
     serveAudit([anEntry(), operatorEntry]);
-    await renderRoute('/admin/audit');
+    const { router } = await renderRoute('/admin/audit');
 
     await userEvent.click(await screen.findByRole('row', { name: /admin\.granted/ }));
     await userEvent.click(screen.getByRole('row', { name: /user\.banned/ }));
+    expect(router.state.location.search).toEqual({ selected: anEntry().id });
 
     const panel = screen.getByRole('complementary', { name: resources.shell.inspector });
     expect(within(panel).getByRole('heading', { name: 'user.banned' })).toBeInTheDocument();
@@ -341,22 +340,22 @@ describe('Audit log page', () => {
       within(panel).getByRole('button', { name: resources.admin.detail.close }),
     );
 
-    expect(useAdminDetailStore.getState().selection).toBeNull();
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
   });
 
   it('drops the open entry when a filter changes, so the panel never shows a row that left the list', async () => {
     serveAudit([anEntry()]);
     await renderRoute('/admin/audit');
     await userEvent.click(await screen.findByRole('row', { name: /user\.banned/ }));
-    expect(useAdminDetailStore.getState().selection).not.toBeNull();
     const panel = screen.getByRole('complementary', { name: resources.shell.inspector });
     expect(within(panel).queryByText(resources.admin.detail.empty)).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Actor: any' }));
     await userEvent.click(await screen.findByRole('menuitemradio', { name: 'operator' }));
 
-    expect(useAdminDetailStore.getState().selection).toBeNull();
-    expect(within(panel).getByText(resources.admin.detail.empty)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(panel).getByText(resources.admin.detail.empty)).toBeInTheDocument(),
+    );
   });
 
   it('opens an entry in the bottom sheet below the large breakpoint', async () => {
