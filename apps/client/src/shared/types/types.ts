@@ -103,8 +103,9 @@ type ChartTooltipContext = { index: number; date: string; rows: ChartTooltipRow[
 export type StackedAreaChartProps = {
   data: readonly ChartDatum[];
   series: readonly ChartSeries[];
-  activeSeries: string | null;
-  onActiveSeriesChange: (key: string | null) => void;
+  /** Omit both for a chart whose series are not selectable. */
+  activeSeries?: string | null;
+  onActiveSeriesChange?: (key: string | null) => void;
   hoverIndex: number | null;
   onHoverIndexChange: (index: number | null) => void;
   height?: number;
