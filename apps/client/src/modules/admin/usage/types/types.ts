@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type {
   usageSearchSchema,
   USAGE_TABS,
@@ -103,6 +104,14 @@ export type UsageRankedRowProps = {
   pinned: boolean;
   formatValue: (value: number) => string;
   onPin: (key: string) => void;
+};
+
+export type UsageChartFrameProps = { title: string; children: ReactNode };
+
+export type UsageDayTableProps = {
+  caption: string;
+  days: readonly string[];
+  columns: { key: string; label: string; cell: (dayIndex: number) => string }[];
 };
 
 export type UsageTableProps = {

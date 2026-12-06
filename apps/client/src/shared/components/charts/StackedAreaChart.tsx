@@ -15,7 +15,7 @@ const identityDate = (date: string) => date;
 export const StackedAreaChart = ({
   data,
   series,
-  activeSeries,
+  activeSeries = null,
   onActiveSeriesChange,
   hoverIndex,
   onHoverIndexChange,
@@ -89,7 +89,7 @@ export const StackedAreaChart = ({
           onHoverIndexChange(first ? dateIndexOf(dates, first.xValue as Date) : null);
         }}
         onSelect={(point) => {
-          if (point) onActiveSeriesChange(String(point.group));
+          if (point) onActiveSeriesChange?.(String(point.group));
         }}
         renderTooltipBody={
           renderTooltip
