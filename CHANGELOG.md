@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.26](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.25...nebula-chat-v9.1.26) (2026-12-06)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 keep the Audit entry in the URL and list admin panels in one map ([#1148](https://github.com/itsDaiton/nebula-chat/issues/1148)) ([3bfd22b](https://github.com/itsDaiton/nebula-chat/commit/3bfd22bc777c5e2e267df6773dc006ea3d132710))
+
 ## [9.1.25](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.24...nebula-chat-v9.1.25) (2026-12-06)
 
 
