@@ -1,4 +1,5 @@
 import { ListAllRunsStatusItem } from '@/libs/api/generated/model/listAllRunsStatusItem';
+import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
 import { AdminToggleChip } from '@/modules/admin/shared/components/AdminToggleChip';
 import { AdminDateFilter } from '@/modules/admin/shared/components/AdminDateFilter';
 import { AdminOwnerFilter } from '@/modules/admin/shared/components/AdminOwnerFilter';
@@ -13,10 +14,7 @@ export const RunFilters = ({ search, onChange }: RunFiltersProps) => {
   const chosen = search.status ?? [];
 
   return (
-    <fieldset
-      aria-label={resources.admin.runs.filters}
-      className="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 px-5 pt-0 pb-3"
-    >
+    <AdminToolbar label={resources.admin.runs.filters}>
       {statuses.map((status) => (
         <AdminToggleChip
           key={status}
@@ -31,6 +29,6 @@ export const RunFilters = ({ search, onChange }: RunFiltersProps) => {
         <AdminOwnerFilter userId={search.user} onClear={() => onChange({ user: undefined })} />
       )}
       <AdminDateFilter from={search.from} to={search.to} onChange={onChange} />
-    </fieldset>
+    </AdminToolbar>
   );
 };
