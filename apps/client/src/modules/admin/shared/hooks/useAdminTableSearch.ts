@@ -4,15 +4,20 @@ import type { AdminRouteApi } from '@/modules/admin/shared/types/types';
 /** A table page's search in the URL: `change` restarts from the first page, `paging` feeds `AdminDataTable`. */
 export const useAdminTableSearch = <TSearch extends { cursor?: string }>(
   route: AdminRouteApi<TSearch>,
-  // Runs before every navigation, for state tied to the page being shown (the Audit log's open entry).
-  onNavigate?: () => void,
+  // A page whose open row must not outlive a filter or page change (the Audit log) sets this false.
+  { keepsSelection = true }: { keepsSelection?: boolean } = {},
 ) => {
   const search = route.useSearch();
   const navigate = route.useNavigate();
 
   const go = (update: (previous: TSearch) => TSearch, replace = false) => {
-    onNavigate?.();
-    void navigate({ search: update, replace });
+    void navigate({
+      search: (previous) => {
+        const next = update(previous);
+        return keepsSelection ? next : { ...next, selected: undefined };
+      },
+      replace,
+    });
   };
   const change = (patch: Partial<TSearch>, replace = false) =>
     go((previous) => ({ ...previous, ...patch, cursor: undefined }), replace);
