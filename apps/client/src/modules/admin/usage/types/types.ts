@@ -106,6 +106,14 @@ export type UsageRankedRowProps = {
   onPin: (key: string) => void;
 };
 
+export type UsageChartFrameProps = { title: string; children: ReactNode };
+
+export type UsageDayTableProps = {
+  caption: string;
+  days: readonly string[];
+  columns: { key: string; label: string; cell: (dayIndex: number) => string }[];
+};
+
 export type UsageTableProps = {
   series: UsageSeries;
   metric: GetModelUsageSeriesMetric;
