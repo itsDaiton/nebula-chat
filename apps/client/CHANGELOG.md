@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.9...nebula-chat-client-v5.1.10) (2026-12-06)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 keep the admin search debounce timer per input ([#1146](https://github.com/itsDaiton/nebula-chat/issues/1146)) ([7419ed0](https://github.com/itsDaiton/nebula-chat/commit/7419ed0f7799a953c133427c3a1cd7a69aeee32c))
+
 ## [5.1.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.8...nebula-chat-client-v5.1.9) (2026-12-06)
 
 
