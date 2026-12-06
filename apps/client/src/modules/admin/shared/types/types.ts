@@ -32,7 +32,13 @@ export type AdminNavProps = { onNavigate?: () => void };
 
 export type AdminNavItemProps = { page: AdminNavPage; onNavigate?: () => void };
 
-export type AdminPageTitleProps = { children: ReactNode };
+export type AdminPageTitleProps = {
+  children: ReactNode;
+  /** Controls at the end of the title row, such as a range switch or Refresh. */
+  actions?: ReactNode;
+};
+
+export type AdminFactsProps = { facts: [string, ReactNode][] };
 
 export type AdminDataTableProps<TRow extends RowData, TSearch, TData> = {
   columns: ColumnDef<AdminTableFeatures, TRow, any>[];

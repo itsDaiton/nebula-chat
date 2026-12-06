@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { initialsOf } from '@/shared/utils/initialsOf';
+import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
 
 const text = resources.admin.sessions.panel;
 
@@ -81,16 +82,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
       {session && (
         <section aria-label={text.session}>
           <h3 className="mb-2 text-[11.5px] font-medium text-muted-foreground">{text.session}</h3>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-[9px] text-[12.5px]">
-            {facts.map(([term, value]) => (
-              <div key={term} className="contents">
-                <dt className="text-muted-foreground">{term}</dt>
-                <dd className="text-right font-mono text-xs break-words text-foreground-secondary tabular-nums">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <AdminFacts facts={facts} />
         </section>
       )}
     </div>
