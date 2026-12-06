@@ -22,3 +22,4 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
   `paginationConfig.adminPageSize`; cells take `MONO_CELL`, `COUNT_CELL`, `RIGHT_HEADER` and `AdminOwnerLink`.
 - **A filter row is `AdminToolbar`** (a labelled fieldset, never a copy of its classes); `AdminChoiceFilter` is generic over the
   search's value type, so no `as` cast; `withRetiredChoices(options, chosen)` keeps a Model gone from the catalog filterable.
+- **A usage detail panel is `UsageDetailFrame` around `UsageDetailBody`** (Model and Agent differ only in their query, heading and first row); `useUnpinUsage` clears `pinned`.

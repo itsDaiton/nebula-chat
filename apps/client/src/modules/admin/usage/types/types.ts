@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type {
   usageSearchSchema,
   USAGE_TABS,
@@ -111,9 +112,13 @@ export type UsageTableProps = {
   view: UsageView;
 };
 
-export type UsageDetailBodyProps = { detail: UsageDetail };
-
-export type UsageAgentDetailBodyProps = { detail: UsageAgentDetail };
+export type UsageDetailBodyProps = {
+  detail:
+    Omit<UsageDetail, 'model' | 'prompts' | 'calls'> | Omit<UsageAgentDetail, 'agent' | 'calls'>;
+  countLabel: string;
+  count: number;
+  trendLabel: string;
+};
 
 export type UsageRunsViewProps = {
   params: UsageRunsParams;
@@ -141,6 +146,19 @@ export type UsageHoverState = { day: string | null; setDay: (day: string | null)
 export type UsageTableState = { asTable: boolean; toggle: () => void };
 
 export type UsageDetailPanelProps = { onClose: () => void };
+
+export type UsageDetailFrameProps = {
+  logo?: ReactNode;
+  title: string;
+  subtitle?: string;
+  texts: { close: string; empty: string; loading: string; loadFailed: string };
+  day: string | null;
+  empty: boolean;
+  loading: boolean;
+  failed: boolean;
+  onUnpin: () => void;
+  children?: ReactNode;
+};
 
 export type UsageDetailSkeletonProps = { label: string };
 

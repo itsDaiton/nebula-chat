@@ -10,10 +10,16 @@ import { Sparkline } from '@/shared/components/charts/Sparkline';
 
 const text = resources.admin.usage.detail;
 
-export const UsageDetailBody = ({ detail }: UsageDetailBodyProps) => (
+/** A day's facts for a Model or an Agent: they differ in the first row (Prompts or Model calls) and the trend's name. */
+export const UsageDetailBody = ({
+  detail,
+  countLabel,
+  count,
+  trendLabel,
+}: UsageDetailBodyProps) => (
   <>
     <dl className="m-0 flex flex-col gap-2.5">
-      <UsageDetailRow label={text.prompts} value={formatCount(detail.prompts)} />
+      <UsageDetailRow label={countLabel} value={formatCount(count)} />
       <UsageDetailRow
         label={text.input}
         value={orDash(detail.inputPerCall, (v) => text.tokens(formatCount(v)))}
@@ -32,7 +38,7 @@ export const UsageDetailBody = ({ detail }: UsageDetailBodyProps) => (
     </dl>
     <div className="flex flex-col gap-2">
       <div className="text-[13px] text-muted-foreground">{text.trend(detail.trend.length)}</div>
-      <Sparkline values={detail.trend} label={text.trendLabel} />
+      <Sparkline values={detail.trend} label={trendLabel} />
     </div>
   </>
 );
