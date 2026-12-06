@@ -37,7 +37,9 @@ export type AdminNavItemProps = { page: AdminNavPage; onNavigate?: () => void };
 /** The row an admin table's right panel shows, and the route it belongs to. */
 type AdminSelection = { path: string; id: string; title: string; detail: ReactNode };
 
-export type AdminPageTitleProps = { children: ReactNode };
+export type AdminPageTitleProps = { children: ReactNode; actions?: ReactNode };
+
+export type AdminFactsProps = { facts: [term: string, value: ReactNode][] };
 
 export type AdminDetailPanelProps = { path: string; onClose: () => void };
 
