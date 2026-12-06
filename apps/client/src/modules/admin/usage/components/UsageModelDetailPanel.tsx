@@ -38,12 +38,13 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
   });
   const provider = findModel(models, model)?.provider;
   const pinned = model !== null && model === params.pinned;
+  const subtitle = pinned ? `${model} · ${text.pinned}` : (model ?? undefined);
 
   return (
     <UsageDetailFrame
       logo={provider && <ProviderLogo provider={provider} className="size-6" />}
       title={model ? getModelLabel(model) : ''}
-      subtitle={model ? (pinned ? `${model} · ${text.pinned}` : model) : undefined}
+      subtitle={subtitle}
       texts={text}
       day={day}
       empty={!model && !seriesPending}
