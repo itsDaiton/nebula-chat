@@ -1,5 +1,7 @@
 import { FilterIcon } from 'lucide-react';
 import type { UsageModelFilterProps } from '@/modules/admin/usage/types/types';
+import { toggleChoice } from '@/modules/admin/shared/utils/toggleChoice';
+import { withRetiredChoices } from '@/modules/admin/shared/utils/withRetiredChoices';
 import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
@@ -17,21 +19,13 @@ const text = resources.admin.usage;
 /** Narrows the page to some Models, and to the Run series in Prompts. */
 export const UsageModelFilter = ({ selected, hasRun, onChange }: UsageModelFilterProps) => {
   const { models } = useModelCatalog();
-  const choices = [
-    ...(hasRun ? [{ value: 'run', label: text.run }] : []),
-    ...models.map(({ id, label }) => ({ value: id, label })),
-  ];
-  // A Model retired from the catalog still filters, under its id.
-  for (const id of selected ?? []) {
-    if (!choices.some(({ value }) => value === id)) choices.push({ value: id, label: id });
-  }
-
-  const toggle = (value: string, checked: boolean) => {
-    const next = checked
-      ? [...(selected ?? []), value]
-      : (selected ?? []).filter((id) => id !== value);
-    onChange(next.length > 0 ? next : undefined);
-  };
+  const choices = withRetiredChoices(
+    [
+      ...(hasRun ? [{ value: 'run', label: text.run }] : []),
+      ...models.map(({ id, label }) => ({ value: id, label })),
+    ],
+    selected,
+  );
 
   return (
     <span className="inline-flex h-8 items-center rounded-lg border border-border-strong bg-panel text-[13px] focus-within:ring-2 focus-within:ring-ring/50">
@@ -50,7 +44,7 @@ export const UsageModelFilter = ({ selected, hasRun, onChange }: UsageModelFilte
               key={choice.value}
               checked={selected?.includes(choice.value) ?? false}
               closeOnClick={false}
-              onCheckedChange={(checked) => toggle(choice.value, checked)}
+              onCheckedChange={() => onChange(toggleChoice(selected ?? [], choice.value))}
             >
               {choice.label}
             </DropdownMenuCheckboxItem>

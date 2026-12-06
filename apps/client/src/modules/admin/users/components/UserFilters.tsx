@@ -1,4 +1,5 @@
 import { UserRoundIcon } from 'lucide-react';
+import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
 import { AdminToggleChip } from '@/modules/admin/shared/components/AdminToggleChip';
 import { AdminSearchInput } from '@/modules/admin/shared/components/AdminSearchInput';
 import type { UserFiltersProps, UserStatusChip } from '@/modules/admin/users/types/types';
@@ -22,11 +23,13 @@ export const UserFilters = ({ search, onChange }: UserFiltersProps) => {
   const chosen = search.status ?? [];
 
   return (
-    <fieldset
-      aria-label={text.filters}
-      className="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 px-5 pt-0 pb-3"
-    >
-      <AdminSearchInput value={search.q} onChange={(q) => onChange({ q }, true)} />
+    <AdminToolbar label={text.filters}>
+      <AdminSearchInput
+        value={search.q}
+        onChange={(q) => onChange({ q }, true)}
+        label={text.search}
+        placeholder={text.searchPlaceholder}
+      />
       {chips.map(({ status, label, dashed }) => (
         <AdminToggleChip
           key={status}
@@ -38,6 +41,6 @@ export const UserFilters = ({ search, onChange }: UserFiltersProps) => {
           {label}
         </AdminToggleChip>
       ))}
-    </fieldset>
+    </AdminToolbar>
   );
 };
