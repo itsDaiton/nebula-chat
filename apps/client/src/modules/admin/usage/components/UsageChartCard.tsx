@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { UsageChartFrame } from '@/modules/admin/usage/components/UsageChartFrame';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { UsageChartCardProps } from '@/modules/admin/usage/types/types';
 import { toChartData, toChartSeries } from '@/modules/admin/usage/utils/usageData';
@@ -28,8 +29,7 @@ export const UsageChartCard = ({
   const title = text.metrics[metric];
 
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-panel px-4 py-3.5">
-      <div className="pb-2 text-[13px] text-muted-foreground">{text.chartTitle(title)}</div>
+    <UsageChartFrame title={text.chartTitle(title)}>
       <StackedAreaChart
         data={data}
         series={chartSeries}
@@ -41,6 +41,6 @@ export const UsageChartCard = ({
         formatValue={formatValue}
         formatDate={formatUtcDay}
       />
-    </div>
+    </UsageChartFrame>
   );
 };

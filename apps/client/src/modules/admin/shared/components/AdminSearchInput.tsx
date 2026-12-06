@@ -1,25 +1,21 @@
 import { SearchIcon } from 'lucide-react';
 import { useRef } from 'react';
 import type { AdminSearchInputProps } from '@/modules/admin/shared/types/types';
-import { resources } from '@/resources';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/components/ui/input-group';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 
 const SEARCH_DEBOUNCE_MS = 300;
-const text = resources.admin.users;
-
-// Module-level timer, outside React: the page has one search box.
-let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
 /** The name-or-email search: what is typed reaches `onChange` once typing pauses. */
 export const AdminSearchInput = ({
   value,
   onChange,
-  label = text.search,
-  placeholder = text.searchPlaceholder,
+  label,
+  placeholder,
 }: AdminSearchInputProps) => {
+  const debounceTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // A search still waiting when the page is left would navigate back to it.
-  const cancelOnUnmount = useOnUnmount(() => clearTimeout(debounceTimer));
+  const cancelOnUnmount = useOnUnmount(() => clearTimeout(debounceTimer.current));
   // A value this box did not send (Back, a link) remounts the input so it shows the URL's text.
   const sent = useRef(value);
   const generation = useRef(0);
@@ -42,8 +38,8 @@ export const AdminSearchInput = ({
         className="h-full text-[13px] md:text-[13px]"
         onChange={(event) => {
           const typed = event.target.value.trim() || undefined;
-          clearTimeout(debounceTimer);
-          debounceTimer = setTimeout(() => {
+          clearTimeout(debounceTimer.current);
+          debounceTimer.current = setTimeout(() => {
             sent.current = typed;
             onChange(typed);
           }, SEARCH_DEBOUNCE_MS);
