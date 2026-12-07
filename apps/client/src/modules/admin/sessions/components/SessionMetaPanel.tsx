@@ -1,3 +1,4 @@
+import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
 import { Link, useParams } from '@tanstack/react-router';
 import { ChevronRightIcon, XIcon } from 'lucide-react';
 import { useGetUser } from '@/libs/api/generated/admin/admin';
@@ -81,16 +82,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
       {session && (
         <section aria-label={text.session}>
           <h3 className="mb-2 text-[11.5px] font-medium text-muted-foreground">{text.session}</h3>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-[9px] text-[12.5px]">
-            {facts.map(([term, value]) => (
-              <div key={term} className="contents">
-                <dt className="text-muted-foreground">{term}</dt>
-                <dd className="text-right font-mono text-xs break-words text-foreground-secondary tabular-nums">
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <AdminFacts facts={facts} />
         </section>
       )}
     </div>

@@ -23,25 +23,28 @@ export const OperationsPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex items-center gap-3 pr-5">
-        <div className="grow">
-          <AdminPageTitle>{text.title}</AdminPageTitle>
-        </div>
-        {updatedAt > 0 && (
-          <span className="font-mono text-[11.5px] text-faint">
-            {text.updated(formatClockTime(updatedAt))}
-          </span>
-        )}
-        <Button
-          variant="outline"
-          size="sm"
-          loading={levels.isFetching || operations.isFetching}
-          onClick={() => void refresh()}
-        >
-          <RefreshCwIcon />
-          {text.refresh}
-        </Button>
-      </div>
+      <AdminPageTitle
+        actions={
+          <>
+            {updatedAt > 0 && (
+              <span className="font-mono text-[11.5px] text-faint">
+                {text.updated(formatClockTime(updatedAt))}
+              </span>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              loading={levels.isFetching || operations.isFetching}
+              onClick={() => void refresh()}
+            >
+              <RefreshCwIcon />
+              {text.refresh}
+            </Button>
+          </>
+        }
+      >
+        {text.title}
+      </AdminPageTitle>
       {operations.isPending && (
         <output aria-label={text.loading} className="grid gap-3 px-5 pt-2 sm:grid-cols-3">
           {Array.from({ length: 3 }, (_, index) => (

@@ -32,7 +32,9 @@ export type AdminNavProps = { onNavigate?: () => void };
 
 export type AdminNavItemProps = { page: AdminNavPage; onNavigate?: () => void };
 
-export type AdminPageTitleProps = { children: ReactNode };
+export type AdminPageTitleProps = { children: ReactNode; actions?: ReactNode };
+
+export type AdminFactsProps = { facts: [term: string, value: ReactNode][] };
 
 export type AdminDataTableProps<TRow extends RowData, TSearch, TData> = {
   columns: ColumnDef<AdminTableFeatures, TRow, any>[];
