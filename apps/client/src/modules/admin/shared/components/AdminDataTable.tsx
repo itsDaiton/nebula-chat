@@ -29,7 +29,7 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
 }: AdminDataTableProps<TRow, TSearch, TData>) => {
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery(queryOptions(search));
   const scrollRef = useRef<HTMLDivElement>(null);
-  const rows = data?.rows ?? (NO_ROWS as TRow[]);
+  const rows = data?.rows ?? NO_ROWS;
 
   const table = useTable({ features: adminTableFeatures, columns, data: rows, getRowId });
   const tableRows = table.getRowModel().rows;

@@ -1,6 +1,6 @@
 import { getRouteApi, useSearch } from '@tanstack/react-router';
 import { XIcon } from 'lucide-react';
-import { useGetUser } from '@/libs/api/generated/admin/admin';
+import { useAdminUser } from '@/modules/admin/shared/hooks/useAdminUser';
 import { UserDetail } from '@/modules/admin/users/components/UserDetail';
 import type { UserDetailPanelProps, UsersSearch } from '@/modules/admin/users/types/types';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
@@ -19,13 +19,7 @@ export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
   // Not strict: the panel can outlive its route for a render while the dashboard navigates away.
   const { selected } = useSearch({ strict: false });
   const { clear } = useUrlSelection(adminRoute<UsersSearch>(route));
-  const {
-    data: user,
-    isPending,
-    isError,
-  } = useGetUser(selected ?? '', {
-    query: { enabled: Boolean(selected), meta: { inlineError: true } },
-  });
+  const { data: user, isPending, isError } = useAdminUser(selected);
 
   const close = () => {
     clear();
