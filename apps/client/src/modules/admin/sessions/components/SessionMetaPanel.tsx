@@ -1,6 +1,6 @@
 import { Link, useParams } from '@tanstack/react-router';
 import { ChevronRightIcon, XIcon } from 'lucide-react';
-import { useGetUser } from '@/libs/api/generated/admin/admin';
+import { useAdminUser } from '@/modules/admin/shared/hooks/useAdminUser';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
 import type { SessionMetaPanelProps } from '@/modules/admin/sessions/types/types';
 import { formatDateTime } from '@/shared/utils/format/date';
@@ -18,9 +18,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
   // Not strict: the panel can outlive its route for a render while the dashboard navigates away.
   const { sessionId = '' } = useParams({ strict: false });
   const { data: session, isError: sessionFailed } = useSessionRead(sessionId);
-  const { data: owner, isError: userFailed } = useGetUser(session?.userId ?? '', {
-    query: { enabled: Boolean(session), meta: { inlineError: true } },
-  });
+  const { data: owner, isError: userFailed } = useAdminUser(session?.userId);
   // Without the Session there is no owner id to fetch, so its failure is the owner's too.
   const isError = userFailed || sessionFailed;
 
