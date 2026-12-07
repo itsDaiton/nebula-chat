@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.1.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.12...nebula-chat-client-v5.1.13) (2026-12-07)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 read admin Users through one hook ([#1160](https://github.com/itsDaiton/nebula-chat/issues/1160)) ([e915c6d](https://github.com/itsDaiton/nebula-chat/commit/e915c6deab7f6619525e847283851c156dcd2849))
+* **client:** NEB-1009 share the admin page title actions and facts list ([#1159](https://github.com/itsDaiton/nebula-chat/issues/1159)) ([f94a1cb](https://github.com/itsDaiton/nebula-chat/commit/f94a1cb56eb6899aff41d69e8f92a085c6930bc6))
+
 ## [5.1.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.11...nebula-chat-client-v5.1.12) (2026-12-06)
 
 
