@@ -20,6 +20,8 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
   at the first page) and `paging`; `useUrlSelection` opens and closes a row through `selected` in the URL; a sortable column is
   one `AdminSortHeader` (its aria-label is `resources.admin.sort`); a list query is `pagedQuery(generatedOptions, select)` with
   `paginationConfig.adminPageSize`; cells take `MONO_CELL`, `COUNT_CELL`, `RIGHT_HEADER` and `AdminOwnerLink`.
+- **A page's right panel is one entry in the `panels` map of `AdminLayout`**, reading `selected` from the URL; the transcript's panel
+  comes from a route match, not the pathname. `useAdminTableSearch(route, { keepsSelection: false })` drops `selected` on a filter or page change.
 - **Page chrome is shared.** `AdminPageTitle` takes the page's controls as `actions` (range switch, Refresh), never a hand-built title row;
   a right panel's label and value pairs are `AdminFacts`.
 - **A filter row is `AdminToolbar`** (a labelled fieldset, never a copy of its classes); `AdminChoiceFilter` is generic over the

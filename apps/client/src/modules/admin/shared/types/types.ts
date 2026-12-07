@@ -24,8 +24,6 @@ type AdminNavPage = {
     | '/admin/sessions'
     | '/admin/usage'
     | '/admin/users';
-  /** The page has selectable rows, so the right panel and its toggle exist. */
-  hasDetail?: boolean;
 };
 
 export type AdminNavGroup = { label?: string; pages: AdminNavPage[] };
@@ -34,20 +32,9 @@ export type AdminNavProps = { onNavigate?: () => void };
 
 export type AdminNavItemProps = { page: AdminNavPage; onNavigate?: () => void };
 
-/** The row an admin table's right panel shows, and the route it belongs to. */
-type AdminSelection = { path: string; id: string; title: string; detail: ReactNode };
-
 export type AdminPageTitleProps = { children: ReactNode; actions?: ReactNode };
 
 export type AdminFactsProps = { facts: [term: string, value: ReactNode][] };
-
-export type AdminDetailPanelProps = { path: string; onClose: () => void };
-
-export type AdminDetailState = {
-  selection: AdminSelection | null;
-  select: (selection: AdminSelection) => void;
-  clear: () => void;
-};
 
 export type AdminDataTableProps<TRow extends RowData, TSearch, TData> = {
   columns: ColumnDef<AdminTableFeatures, TRow, any>[];
