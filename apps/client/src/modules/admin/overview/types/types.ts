@@ -16,8 +16,3 @@ export type OverviewTileProps = {
   delta: KpiDelta | null;
   series: number[];
 };
-
-export type OverviewRangeSwitchProps = {
-  value: GetAdminOverviewRange;
-  onChange: (range: GetAdminOverviewRange) => void;
-};

@@ -1,9 +1,10 @@
+import { GetAdminOverviewRange } from '@/libs/api/generated/model/getAdminOverviewRange';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { LatestAuditEntries } from '@/modules/admin/overview/components/LatestAuditEntries';
+import { AdminSegmented } from '@/modules/admin/shared/components/AdminSegmented';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { AdminTilesSkeleton } from '@/modules/admin/shared/components/AdminTilesSkeleton';
-import { OverviewRangeSwitch } from '@/modules/admin/overview/components/OverviewRangeSwitch';
 import { OverviewTile } from '@/modules/admin/overview/components/OverviewTile';
 import { overviewTiles } from '@/modules/admin/overview/utils/overviewKpis';
 import { overviewQueryOptions } from '@/modules/admin/overview/utils/overviewQueryOptions';
@@ -12,6 +13,7 @@ import { cn } from '@/shared/utils/cn';
 
 const route = getRouteApi('/_app/admin/');
 const text = resources.admin.overview;
+const rangeOptions = Object.values(GetAdminOverviewRange).map((value) => ({ value, label: value }));
 
 export const OverviewPage = () => {
   const { range = '30d' } = route.useSearch();
@@ -22,8 +24,10 @@ export const OverviewPage = () => {
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <AdminPageTitle
         actions={
-          <OverviewRangeSwitch
+          <AdminSegmented
+            label={text.rangeLabel}
             value={range}
+            options={rangeOptions}
             onChange={(next) => void navigate({ search: { range: next } })}
           />
         }

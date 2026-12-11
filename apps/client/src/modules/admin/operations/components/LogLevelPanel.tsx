@@ -29,7 +29,7 @@ const label = 'text-[13px] font-medium';
 const serviceOptions = LOG_LEVEL_SERVICES.map((value) => ({ value, label: text.services[value] }));
 const levelOptions = LOG_LEVEL_CHOICES.map((value) => ({ value, label: value }));
 const ttlOptions = LOG_LEVEL_TTLS.map((value) => ({
-  value: String(value),
+  value,
   label: formatWait(value * 1000),
 }));
 
@@ -114,11 +114,9 @@ export const LogLevelPanel = ({ onClose }: LogLevelPanelProps) => {
         <div>
           <AdminSegmented
             label={text.panel.ttl}
-            value={String(form.ttlSeconds)}
+            value={form.ttlSeconds}
             options={ttlOptions}
-            onChange={(value) =>
-              choose(form.chooseTtl)(Number(value) as (typeof LOG_LEVEL_TTLS)[number])
-            }
+            onChange={choose(form.chooseTtl)}
           />
         </div>
       </div>

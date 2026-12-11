@@ -152,9 +152,9 @@ export type AdminOwnerFilterProps = { userId: string; onClear: () => void };
 
 export type KpiDelta = { direction: 'up' | 'down' | 'flat'; text: string };
 
-type AdminSegmentOption<T extends string> = { value: T; label: string };
+type AdminSegmentOption<T extends string | number> = { value: T; label: string };
 
-export type AdminSegmentedProps<T extends string> = {
+export type AdminSegmentedProps<T extends string | number> = {
   label: string;
   value: T;
   options: AdminSegmentOption<T>[];
