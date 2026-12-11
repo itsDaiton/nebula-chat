@@ -4,6 +4,7 @@ import { useAuth } from '@/modules/auth/hooks/useAuth';
 import type { DeviceRequestCardProps } from '@/modules/device/types/types';
 import { formatUserCode } from '@/modules/device/utils/deviceCode';
 import { formatClock } from '@/shared/utils/format/duration';
+import { Notice } from '@/shared/components/Notice';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 
@@ -45,10 +46,9 @@ export const DeviceRequestCard = ({
         <dt>{device.expires}</dt>
         <dd>{device.expiresIn(formatClock(secondsLeft))}</dd>
       </dl>
-      <div className="mt-4 flex gap-2.5 rounded-[10px] border border-border bg-raised px-3.5 py-3 text-[12.5px] text-foreground-secondary">
-        <ShieldCheckIcon className="mt-0.5 size-[15px] shrink-0 text-muted-foreground" />
-        <p>{device.notice}</p>
-      </div>
+      <Notice icon={ShieldCheckIcon} className="mt-4">
+        {device.notice}
+      </Notice>
       {hasFailed && (
         <div className="mt-4">
           <FormAlert message={device.failed} />
