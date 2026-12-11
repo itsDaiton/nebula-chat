@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.28](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.27...nebula-chat-v9.1.28) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 close the small Run findings ([#1163](https://github.com/itsDaiton/nebula-chat/issues/1163)) ([56dcc2e](https://github.com/itsDaiton/nebula-chat/commit/56dcc2e66b4584509e1e0c1d16451c32ba071536))
+
 ## [9.1.27](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.26...nebula-chat-v9.1.27) (2026-12-07)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.21](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.20...nebula-chat-worker-v2.2.21) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 close the small Run findings ([#1163](https://github.com/itsDaiton/nebula-chat/issues/1163)) ([56dcc2e](https://github.com/itsDaiton/nebula-chat/commit/56dcc2e66b4584509e1e0c1d16451c32ba071536))
+
 ## [2.2.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.19...nebula-chat-worker-v2.2.20) (2026-12-05)
 
 
