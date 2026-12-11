@@ -6,7 +6,7 @@ import { RunWaitingRow } from '@/modules/chat/components/RunWaitingRow';
 import { useWaitingRun } from '@/modules/chat/hooks/useWaitingRun';
 import type { ChatMessageProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
-import { MarkdownContent } from '@/shared/components/ui/markdown-content';
+import { MarkdownContent } from '@/modules/chat/components/markdown-content';
 
 export const ChatAssistantMessage = ({ message, onRegenerate, isStreaming }: ChatMessageProps) => {
   const { waitingRun } = useWaitingRun();

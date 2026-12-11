@@ -2,10 +2,6 @@ import type { ModelProvider } from '@nebula-chat/contracts';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
-export type MarkdownContentProps = {
-  content: string;
-};
-
 export type ThemeMode = 'light' | 'dark';
 
 export type UseThemeModeReturn = {
@@ -14,18 +10,11 @@ export type UseThemeModeReturn = {
   toggleThemeMode: () => void;
 };
 
-export type SearchState = {
-  isSearchOpen: boolean;
-  openSearch: () => void;
-  closeSearch: () => void;
-  toggleSearch: () => void;
-};
-
-export type DrawerState = {
-  isDrawerOpen: boolean;
-  openDrawer: () => void;
-  closeDrawer: () => void;
-  toggleDrawer: () => void;
+export type ToggleState = {
+  isOpen: boolean;
+  open: () => void;
+  close: () => void;
+  toggle: () => void;
 };
 
 export type AppHeaderProps = {
@@ -88,11 +77,6 @@ export type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & {
   onToggleVisibility: () => void;
 };
 
-export type ScrollPositionState = {
-  isAtBottom: boolean;
-  markAtBottom: (isAtBottom: boolean) => void;
-};
-
 export type ChartDatum = { date: string; seriesKey: string; value: number };
 
 export type ChartSeries = { key: string; label: string; paint?: string };
@@ -116,17 +100,6 @@ export type StackedAreaChartProps = {
   renderTooltip?: (context: ChartTooltipContext) => ReactNode;
 };
 
-type TrendSeries = { key: string; label: string; values: readonly number[] };
-
-export type TrendChartProps = {
-  days: readonly string[];
-  series: readonly [TrendSeries] | readonly [TrendSeries, TrendSeries];
-  height?: number;
-  ariaLabel: string;
-  formatValue?: (value: number) => string;
-  formatDate?: (date: string) => string;
-};
-
 export type SparklineProps = { values: readonly number[]; label: string };
 
 export type ShareBarProps = { share: number; active?: boolean };
@@ -147,12 +120,6 @@ type AppearanceValues = {
 
 export type AppearanceState = AppearanceValues & {
   setAppearance: (values: Partial<AppearanceValues>) => void;
-};
-
-export type UseKeyboardHandlerProps = {
-  message: string;
-  isLoading: boolean;
-  handleMessageSend: () => void;
 };
 
 /** A Ctrl/⌘ shortcut: the key, with Shift when `shift` is set. */

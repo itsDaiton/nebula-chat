@@ -14,7 +14,8 @@ import { useSettingsPaletteActions } from '@/modules/settings/hooks/useSettingsP
 import { resources } from '@/resources';
 import { AppHeader } from '@/shared/components/layout/AppHeader';
 import { Sheet, SheetContent, SheetTitle } from '@/shared/components/ui/sheet';
-import { useDrawer } from '@/shared/hooks/useDrawer';
+import { useDrawerStore } from '@/shared/stores/useDrawerStore';
+import { useSearchStore } from '@/shared/stores/useSearchStore';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcut } from '@/shared/hooks/useShortcut';
 import { useResponsiveLayout } from '@/shared/hooks/useResponsiveLayout';
@@ -36,7 +37,8 @@ export const AppShell = ({
   const { showSidePanels: isDesktop } = useResponsiveLayout();
   const { leftOpen, rightOpen, sheetOpen, toggleLeft, toggleRight, closeSheet, toggleSheet } =
     usePanelStore();
-  const { isDrawerOpen, closeDrawer, toggleDrawer, openSearch } = useDrawer();
+  const { isOpen: isDrawerOpen, close: closeDrawer, toggle: toggleDrawer } = useDrawerStore();
+  const openSearch = useSearchStore((state) => state.open);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const viewportHeight = useViewportHeight();
 

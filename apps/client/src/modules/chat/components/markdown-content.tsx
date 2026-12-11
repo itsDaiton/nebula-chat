@@ -1,8 +1,8 @@
 import { isValidElement, memo } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { CodeBlock } from '@/shared/components/ui/code-block';
-import type { MarkdownContentProps } from '@/shared/types/types';
+import { CodeBlock } from '@/modules/chat/components/code-block';
+import type { MarkdownContentProps } from '@/modules/chat/types/types';
 import { normalizeMarkdown } from '@/shared/utils/normalizeMarkdown';
 import { isSafeUrl } from '@/shared/utils/urlUtils';
 import type { Components, ExtraProps } from 'react-markdown';

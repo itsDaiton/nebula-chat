@@ -100,7 +100,7 @@ beforeEach(() => {
   usePanelStore.setState({ leftOpen: true, rightOpen: false, sheetOpen: false });
   listed = sessions;
   toast.dismiss();
-  useSearchStore.setState({ isSearchOpen: false });
+  useSearchStore.setState({ isOpen: false });
   serveSessions();
 });
 

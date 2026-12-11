@@ -5,7 +5,7 @@ import { useSearchStore } from '@/shared/stores/useSearchStore';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useSearchStore.setState({ isSearchOpen: false });
+  useSearchStore.setState({ isOpen: false });
 });
 
 describe('useViewportHeight', () => {

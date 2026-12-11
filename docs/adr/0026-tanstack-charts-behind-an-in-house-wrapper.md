@@ -17,7 +17,7 @@ twice the bundle cost and with the highlight-and-legend sync wired by hand.
 ## Decision
 
 1. **Use TanStack Charts (`@tanstack/charts`)**, and its documentation, which ships inside the npm package, is what agents read when writing chart code.
-2. **Only the wrapper in `shared/components/charts/` imports it.** The wrapper exposes our own components (`StackedAreaChart`, `TrendChart`, `Sparkline`; `ShareBar` is plain markup) with:
+2. **Only the wrapper in `shared/components/charts/` imports it.** The wrapper exposes our own components (`StackedAreaChart`, `Sparkline`; `ShareBar` is plain markup) with:
    - one canonical data shape;
    - semantic colour roles, never library colours;
    - controlled `activeSeries` / `hoverIndex` props, so legends live outside the chart;

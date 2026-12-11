@@ -14,7 +14,7 @@ import { useSearchStore } from '@/shared/stores/useSearchStore';
 /** The left panel's body: navigation rows, then the Sessions with their ages and the archive action. */
 export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
   const { sessions, isLoading, isLoadingMore, error, hasMore, loadMore } = useSessionList();
-  const openSearch = useSearchStore((state) => state.openSearch);
+  const openSearch = useSearchStore((state) => state.open);
   const navigate = useNavigate();
   const now = useNow();
   const archive = useSessionArchiving();
