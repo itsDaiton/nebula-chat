@@ -1,5 +1,6 @@
 import { XIcon } from 'lucide-react';
 import type { AdminFilterChipProps } from '@/modules/admin/shared/types/types';
+import { chipChrome } from '@/modules/admin/shared/utils/chipChrome';
 import { cn } from '@/shared/utils/cn';
 
 /** One filter in the toolbar: its trigger as `children`, and a × beside it while it holds a value. */
@@ -10,13 +11,7 @@ export const AdminFilterChip = ({
   clearLabel,
   onClear,
 }: AdminFilterChipProps) => (
-  <span
-    className={cn(
-      'inline-flex h-7 items-center rounded-lg border border-border-strong bg-panel text-[12.5px] whitespace-nowrap text-foreground-secondary focus-within:ring-2 focus-within:ring-ring/50',
-      active && 'bg-hover text-foreground',
-      dashed && !active && 'border-dashed text-muted-foreground',
-    )}
-  >
+  <span className={cn(chipChrome(active, dashed), 'focus-within:ring-2 focus-within:ring-ring/50')}>
     {children}
     {active && onClear && (
       <button

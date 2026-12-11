@@ -9,6 +9,8 @@ import type { ErrorType } from '@/libs/api/client';
 
 export type AdminTableFeatures = typeof adminTableFeatures;
 
+export type AdminColumns<TRow extends RowData> = ColumnDef<AdminTableFeatures, TRow, any>[];
+
 /** One server page of an admin table: its rows and where the next one starts. */
 export type AdminPage<TRow> = { rows: TRow[]; nextCursor: string | null; total?: number };
 
@@ -37,7 +39,7 @@ export type AdminPageTitleProps = { children: ReactNode; actions?: ReactNode };
 export type AdminFactsProps = { facts: [term: string, value: ReactNode][] };
 
 export type AdminDataTableProps<TRow extends RowData, TSearch, TData> = {
-  columns: ColumnDef<AdminTableFeatures, TRow, any>[];
+  columns: AdminColumns<TRow>;
   search: TSearch;
   queryOptions: (
     search: TSearch,
@@ -53,6 +55,15 @@ export type AdminDataTableProps<TRow extends RowData, TSearch, TData> = {
   label: string;
   empty: ReactNode;
   errorMessage: string;
+};
+
+export type AdminTablePagerProps = {
+  /** Rows on this page; undefined until the first page loads. */
+  shown: number | undefined;
+  nextCursor: string | null | undefined;
+  canPrevious: boolean;
+  onPrevious: () => void;
+  onNext: (cursor: string) => void;
 };
 
 export type AdminActorCellProps = { entry: AuditEntry };
