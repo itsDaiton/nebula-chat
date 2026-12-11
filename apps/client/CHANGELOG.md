@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.21](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.20...nebula-chat-client-v5.1.21) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the static admin table header look ([#1191](https://github.com/itsDaiton/nebula-chat/issues/1191)) ([301654e](https://github.com/itsDaiton/nebula-chat/commit/301654ec0e8b58f9a9789147a9de8e33ed061016))
+
 ## [5.1.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.19...nebula-chat-client-v5.1.20) (2026-12-11)
 
 
