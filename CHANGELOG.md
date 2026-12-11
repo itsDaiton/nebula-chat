@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.35](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.34...nebula-chat-v9.1.35) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share one Notice callout across four notes ([#1177](https://github.com/itsDaiton/nebula-chat/issues/1177)) ([bfcf961](https://github.com/itsDaiton/nebula-chat/commit/bfcf9612b8af19c8b98a99fc698376607ee1e38e))
+
 ## [9.1.34](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.33...nebula-chat-v9.1.34) (2026-12-11)
 
 
