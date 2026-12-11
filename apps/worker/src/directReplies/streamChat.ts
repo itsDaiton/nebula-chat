@@ -3,7 +3,7 @@ import { getModel } from '@nebula-chat/contracts';
 import type { ReplyUsage } from '@nebula-chat/contracts';
 import { logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
-import { estimateUsage } from '@worker/llm/callUsage';
+import { billedTokens, estimateUsage } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
 import { countTokens } from '@worker/llm/countTokens';
 import { createLLM } from '@worker/llm/createLLM';
@@ -25,7 +25,7 @@ export type ChatStreamConfig = Omit<LLMConfig, 'model'> & {
 
 export type ChatStreamCallbacks = {
   onToken: (token: string) => void;
-  /** The reply stream's usage, counted by us. */
+  /** The reply stream's usage: the provider's figure, else our estimate. */
   onUsage: (usage: ReplyUsage) => void;
   /** What the call used, for the ledger: once it ends, stopped or failed too, unless it never streamed. */
   onCallUsage?: (usage: CallUsage) => void;
@@ -68,25 +68,25 @@ export const streamChat = async (
     new HumanMessage(userMessage),
   ];
 
-  const historyTexts = trimmedHistory.map((m) => m.text);
-  const input = [systemPrompt, userMessage, ...historyTexts];
-  const promptTokens = input.reduce((sum, part) => sum + countTokens(part, model), 0);
+  const input = [systemPrompt, userMessage, ...trimmedHistory.map((m) => m.text)];
 
-  const { chunks } = await streamModel(llm, messages, {
+  let callUsage: CallUsage | undefined;
+  await streamModel(llm, messages, {
     ...(signal && { config: { signal } }),
     onToken: callbacks.onToken,
     onEnd: ({ chunks: streamed, reported }) => {
-      const usage = estimateUsage(reported, {
-        model,
-        input,
-        output: streamed,
-      });
-      if (usage) callbacks.onCallUsage?.(usage);
+      callUsage = estimateUsage(reported, { model, input, output: streamed });
+      if (callUsage) callbacks.onCallUsage?.(callUsage);
     },
   });
 
-  const completionTokens = chunks.reduce((sum, c) => sum + countTokens(c, model), 0);
-  const totalTokens = promptTokens + completionTokens;
+  // One figure for the stream event, the Message and the ledger: the provider's, else our estimate.
+  // A call that produced nothing has no usage to bill, so the event carries the prompt alone.
+  const promptTokens = callUsage
+    ? callUsage.inputTokens + callUsage.cachedInputTokens
+    : input.reduce((sum, part) => sum + countTokens(part, model), 0);
+  const completionTokens = callUsage?.outputTokens ?? 0;
+  const totalTokens = billedTokens(callUsage) ?? promptTokens;
   callbacks.onUsage({ promptTokens, completionTokens, totalTokens });
 
   logEvent(
