@@ -7,7 +7,7 @@ import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries
 import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import { useUsageTableStore } from '@/modules/admin/usage/stores/useUsageTableStore';
 import type { UsageRunsViewProps } from '@/modules/admin/usage/types/types';
-import { hasRuns, highlightedAgent, rankAgentRows } from '@/modules/admin/usage/utils/usageData';
+import { hasRuns, highlightedAgent, rankAgentRows } from '@/modules/admin/usage/utils/usageRunData';
 import { formatUtcDay } from '@/shared/utils/format/date';
 import { formatUsd } from '@/shared/utils/format/money';
 import { resources } from '@/resources';
