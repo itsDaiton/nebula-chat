@@ -53,7 +53,7 @@ export type AdminDataTableProps<TRow extends RowData, TSearch, TData> = {
   canPrevious: boolean;
   onPrevious: () => void;
   label: string;
-  empty: ReactNode;
+  empty: { title: string; hint: string };
   errorMessage: string;
 };
 

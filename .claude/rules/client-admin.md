@@ -20,7 +20,7 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
   at the first page) and `paging`; `useUrlSelection` opens and closes a row through `selected` in the URL; a sortable column is
   one `AdminSortHeader` (its aria-label is `resources.admin.sort`); a list query is `pagedQuery(generatedOptions, select)` with
   `paginationConfig.adminPageSize`; cells take `MONO_CELL`, `COUNT_CELL`, `RIGHT_HEADER` and `AdminOwnerLink`. `AdminDataTable` draws
-  rows from `useVirtualRows` and ends in `AdminTablePager`; a toolbar chip takes its look from `chipChrome`.
+  rows from `useVirtualRows`, takes its empty state as `empty: { title, hint }` and ends in `AdminTablePager`; a toolbar chip takes its look from `chipChrome`.
 - **A page's right panel is one entry in the `panels` map of `AdminLayout`**, reading `selected` from the URL; the transcript's panel
   comes from a route match, not the pathname. `useAdminTableSearch(route, { keepsSelection: false })` drops `selected` on a filter or page change.
   A route that opens it for a link takes `onEnter: openPanelOnEnter('selected')`, never its own `usePanelStore` call; the Usage panels let go of a

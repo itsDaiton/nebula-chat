@@ -42,12 +42,7 @@ export const AuditPage = () => {
         selectedId={search.selected}
         onSelect={(entry) => select(entry.id)}
         {...paging}
-        empty={
-          <>
-            <p className="text-sm">{text.empty}</p>
-            <p className="mt-2 text-xs text-muted-foreground">{text.emptyHint}</p>
-          </>
-        }
+        empty={{ title: text.empty, hint: text.emptyHint }}
         errorMessage={text.loadFailed}
       />
     </div>
