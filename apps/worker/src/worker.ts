@@ -6,6 +6,7 @@ import {
   shutdownTelemetry,
 } from '@nebula-chat/otel';
 import { env, ownKeyConfig } from '@worker/env';
+import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
 import { INSTANCE_ID, logger, SERVICE_NAME } from '@worker/logger';
 
 initTelemetry(SERVICE_NAME, { logger, telemetryEnv: env });
@@ -53,10 +54,8 @@ import { waitingRunRepository } from '@worker/runs/waitingRunRepository';
 // Fixed, off-peak UTC; the Purge window is days wide, so the hour carries no meaning (ADR-0031).
 const PURGE_CRON = '0 3 * * *';
 
-// A provider's model list answers in well under this; a slower one is retried by the job.
-const OWN_KEY_CHECK_TIMEOUT_MS = 10_000;
-
 const start = async (): Promise<void> => {
+  llmConcurrencyLimiter.concurrency = env.LLM_MAX_CONCURRENT_CALLS;
   const boot = createBootRegistry(logger);
   // A missing prompt fails boot here rather than the first reply that needs it.
   const prompts = loadPrompts();
@@ -154,7 +153,7 @@ const start = async (): Promise<void> => {
     processor: createOwnKeyValidationProcessor({
       store: ownKeyRepository,
       crypto: ownKeyCrypto,
-      check: checkProviderKey(globalThis.fetch, OWN_KEY_CHECK_TIMEOUT_MS),
+      check: checkProviderKey(globalThis.fetch, env.OWN_KEY_CHECK_TIMEOUT_MS),
       logger,
     }),
   });
