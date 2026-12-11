@@ -1,14 +1,14 @@
 import type { RunStatus } from '@/libs/api/generated/model/runStatus';
 import type { RunStatusBadgeProps } from '@/modules/runs/types/types';
-import { endStatusColor } from '@/modules/runs/utils/endStatusColor';
 import { resources } from '@/resources';
+import { BADGE_TONE } from '@/shared/utils/badgeTone';
 import { cn } from '@/shared/utils/cn';
 
 // Status colours only for status: an ended Run takes one, a Run still going stays neutral.
 const tone: Partial<Record<RunStatus, string>> = {
-  completed: `border-success/40 bg-success/8 ${endStatusColor('completed')}`,
-  partial: `border-warning/40 bg-warning/8 ${endStatusColor('partial')}`,
-  failed: `border-destructive/40 bg-destructive/8 ${endStatusColor('failed')}`,
+  completed: BADGE_TONE.success,
+  partial: BADGE_TONE.warning,
+  failed: BADGE_TONE.destructive,
   cancelled: 'border-dashed text-faint line-through',
 };
 
