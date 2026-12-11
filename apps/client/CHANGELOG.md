@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.18...nebula-chat-client-v5.1.19) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 give AdminDataTable one empty-state shape ([#1185](https://github.com/itsDaiton/nebula-chat/issues/1185)) ([6080e36](https://github.com/itsDaiton/nebula-chat/commit/6080e368eec0eec13f10e06438e8da1bc94ba066))
+
 ## [5.1.18](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.17...nebula-chat-client-v5.1.18) (2026-12-11)
 
 

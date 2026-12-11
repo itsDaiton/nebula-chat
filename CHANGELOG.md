@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.38](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.37...nebula-chat-v9.1.38) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 give AdminDataTable one empty-state shape ([#1185](https://github.com/itsDaiton/nebula-chat/issues/1185)) ([6080e36](https://github.com/itsDaiton/nebula-chat/commit/6080e368eec0eec13f10e06438e8da1bc94ba066))
+
 ## [9.1.37](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.36...nebula-chat-v9.1.37) (2026-12-11)
 
 
