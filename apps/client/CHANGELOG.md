@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.28](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.27...nebula-chat-client-v5.1.28) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 give the admin default range and Usage tab one owner ([#1214](https://github.com/itsDaiton/nebula-chat/issues/1214)) ([5ffaf54](https://github.com/itsDaiton/nebula-chat/commit/5ffaf5420b5b3c59f2bb7581d3cbd6e907acce16))
+
 ## [5.1.27](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.26...nebula-chat-client-v5.1.27) (2026-12-11)
 
 
