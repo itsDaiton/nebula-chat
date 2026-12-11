@@ -5,7 +5,7 @@ import { AdminTablePager } from '@/modules/admin/shared/components/AdminTablePag
 import type { AdminDataTableProps } from '@/modules/admin/shared/types/types';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 import { cn } from '@/shared/utils/cn';
 
 const NO_ROWS: never[] = [];
@@ -104,9 +104,7 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
         </table>
         {isPending && (
           <output aria-label={resources.admin.table.loading} className="flex flex-col">
-            {Array.from({ length: 8 }, (_, index) => (
-              <Skeleton key={index} className="mx-5 my-2 h-6" />
-            ))}
+            <SkeletonList count={8} className="mx-5 my-2 h-6" />
           </output>
         )}
         {isError && (

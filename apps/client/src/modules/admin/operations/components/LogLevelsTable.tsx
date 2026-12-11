@@ -5,7 +5,7 @@ import { STATIC_HEAD } from '@/modules/admin/shared/utils/tableCells';
 import type { LogLevelsTableProps } from '@/modules/admin/operations/types/types';
 import { logLevelRowKey, logLevelRows } from '@/modules/admin/operations/utils/logLevels';
 import { resources } from '@/resources';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 
 const text = resources.admin.operations;
 const head = `${STATIC_HEAD} text-left`;
@@ -47,9 +47,7 @@ export const LogLevelsTable = ({ services }: LogLevelsTableProps) => {
       )}
       {isPending ? (
         <output aria-label={text.logLevels.loading} className="flex flex-col gap-2 px-5">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-9" />
-          ))}
+          <SkeletonList count={3} className="h-9" />
         </output>
       ) : (
         // Scrolls on its own at phone width, so Revert stays reachable instead of clipping.

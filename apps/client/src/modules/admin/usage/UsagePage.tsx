@@ -8,7 +8,7 @@ import { useUsageTotals } from '@/modules/admin/usage/hooks/useUsageTotals';
 import type { UsageSearch } from '@/modules/admin/usage/types/types';
 import { resolveUsageSearch } from '@/modules/admin/usage/utils/usageData';
 import { resources } from '@/resources';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { cn } from '@/shared/utils/cn';
 
@@ -65,9 +65,7 @@ export const UsagePage = () => {
               aria-label={text.tilesLoading}
               className="grid grid-cols-2 gap-2.5 px-5 pb-4 sm:grid-cols-3 xl:grid-cols-6"
             >
-              {Array.from({ length: 6 }, (_, index) => (
-                <Skeleton key={index} className="h-[5.5rem] rounded-xl" />
-              ))}
+              <SkeletonList count={6} className="h-[5.5rem] rounded-xl" />
             </output>
           ) : (
             <UsageTiles totals={totals} tab={params.metric} />

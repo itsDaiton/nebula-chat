@@ -9,7 +9,7 @@ import { useOperations } from '@/modules/admin/operations/hooks/useOperations';
 import { formatClockTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 
 const text = resources.admin.operations;
 
@@ -47,9 +47,7 @@ export const OperationsPage = () => {
       </AdminPageTitle>
       {operations.isPending && (
         <output aria-label={text.loading} className="grid gap-3 px-5 pt-2 sm:grid-cols-3">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-[88px] rounded-xl" />
-          ))}
+          <SkeletonList count={3} className="h-[88px] rounded-xl" />
         </output>
       )}
       {operations.isError && (
