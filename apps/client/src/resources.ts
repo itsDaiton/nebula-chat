@@ -478,7 +478,6 @@ export const resources = {
       pin: (label: string) => `Pin ${label}`,
       unpin: (label: string) => `Unpin ${label}`,
       expandOther: 'Show the Models in Other',
-      vsPrevious: 'vs prev.',
       detail: {
         pinned: 'pinned',
         empty: 'Pin a Model to see its day.',

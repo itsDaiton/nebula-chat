@@ -152,6 +152,8 @@ export type AdminOwnerFilterProps = { userId: string; onClear: () => void };
 
 export type KpiDelta = { direction: 'up' | 'down' | 'flat'; text: string };
 
+export type AdminDeltaProps = { delta: KpiDelta | null };
+
 type AdminSegmentOption<T extends string | number> = { value: T; label: string };
 
 export type AdminSegmentedProps<T extends string | number> = {
