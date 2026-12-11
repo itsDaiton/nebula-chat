@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { UsageChartFrame } from '@/modules/admin/usage/components/UsageChartFrame';
 import type { UsageRunsChartCardProps } from '@/modules/admin/usage/types/types';
-import { toRunChartData, toRunChartSeries } from '@/modules/admin/usage/utils/usageData';
+import { toRunChartData, toRunChartSeries } from '@/modules/admin/usage/utils/usageRunData';
 import { formatUtcDay } from '@/shared/utils/format/date';
 import { formatCount } from '@/shared/utils/format/number';
 import { resources } from '@/resources';

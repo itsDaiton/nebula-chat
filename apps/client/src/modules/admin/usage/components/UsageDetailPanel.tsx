@@ -2,7 +2,7 @@ import { useSearch } from '@tanstack/react-router';
 import { UsageAgentDetailPanel } from '@/modules/admin/usage/components/UsageAgentDetailPanel';
 import { UsageModelDetailPanel } from '@/modules/admin/usage/components/UsageModelDetailPanel';
 import type { UsageDetailPanelProps } from '@/modules/admin/usage/types/types';
-import { resolveUsageSearch } from '@/modules/admin/usage/utils/usageData';
+import { resolveUsageSearch } from '@/modules/admin/usage/utils/usageParams';
 import { usageSearchSchema } from '@/modules/admin/usage/utils/usageSearch';
 
 /** The Model usage page's right panel: a Model's day, or an Agent's on the Runs tab. */
