@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.24](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.23...nebula-chat-worker-v2.2.24) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 name each Model tokenizer in the catalog ([#1175](https://github.com/itsDaiton/nebula-chat/issues/1175)) ([5aada10](https://github.com/itsDaiton/nebula-chat/commit/5aada10ede7b083fc83b11857d6be993fbfa2901))
+
 ## [2.2.23](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.22...nebula-chat-worker-v2.2.23) (2026-12-11)
 
 

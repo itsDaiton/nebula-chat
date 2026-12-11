@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.16](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.15...nebula-chat-server-v5.0.16) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 name each Model tokenizer in the catalog ([#1175](https://github.com/itsDaiton/nebula-chat/issues/1175)) ([5aada10](https://github.com/itsDaiton/nebula-chat/commit/5aada10ede7b083fc83b11857d6be993fbfa2901))
+
 ## [5.0.15](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.14...nebula-chat-server-v5.0.15) (2026-12-05)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.34](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.33...nebula-chat-v9.1.34) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 name each Model tokenizer in the catalog ([#1175](https://github.com/itsDaiton/nebula-chat/issues/1175)) ([5aada10](https://github.com/itsDaiton/nebula-chat/commit/5aada10ede7b083fc83b11857d6be993fbfa2901))
+
 ## [9.1.33](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.32...nebula-chat-v9.1.33) (2026-12-11)
 
 
