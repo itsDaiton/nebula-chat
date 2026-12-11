@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay } from 'msw';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -254,18 +254,20 @@ describe('Audit log page', () => {
       expect(router.state.location.search).toEqual({ action: 'user.banned', target: 'spam' }),
     );
 
+    // The calendar opens on the current month, so the clock is pinned to the month under test.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-28T12:00:00Z') });
     await userEvent.click(screen.getByRole('button', { name: text.filter.dates }));
-    fireEvent.change(await screen.findByLabelText(text.filter.from), {
-      target: { value: '2026-10-20' },
-    });
+    await userEvent.click(await screen.findByRole('button', { name: /October 20th, 2026/ }));
+    vi.useRealTimers();
     await waitFor(() =>
       expect(router.state.location.search).toEqual({
         action: 'user.banned',
         target: 'spam',
         from: '2026-10-20',
+        to: '2026-10-20',
       }),
     );
-    expect(screen.getByRole('button', { name: 'From 20 Oct' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '20 Oct' })).toBeInTheDocument();
   });
 
   it('clears a filter with the × on its chip', async () => {
