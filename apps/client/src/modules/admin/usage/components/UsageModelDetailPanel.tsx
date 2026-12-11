@@ -5,7 +5,7 @@ import { UsageDetailBody } from '@/modules/admin/usage/components/UsageDetailBod
 import { UsageDetailSkeleton } from '@/modules/admin/usage/components/UsageDetailSkeleton';
 import { useUsageSeries } from '@/modules/admin/usage/hooks/useUsageSeries';
 import { useUnpin } from '@/modules/admin/usage/hooks/useUnpin';
-import { useUsageHoverStore } from '@/modules/admin/usage/stores/useUsageHoverStore';
+import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import type { UsageModelDetailPanelProps } from '@/modules/admin/usage/types/types';
 import { highlightedKey } from '@/modules/admin/usage/utils/usageData';
 import { formatUtcDate } from '@/shared/utils/format/date';
@@ -21,11 +21,10 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
   const unpin = useUnpin(onClose);
 
   const { models, getModelLabel } = useModelCatalog();
-  const hoveredDay = useUsageHoverStore((state) => state.day);
   const { data: series, isPending: seriesPending } = useUsageSeries(params);
 
   const model = series ? highlightedKey(series, params.pinned) : null;
-  const day = hoveredDay ?? series?.days.at(-1) ?? null;
+  const { day } = useHoveredDay(series?.days);
   const {
     data: detail,
     isError,

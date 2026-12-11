@@ -3,7 +3,7 @@ import { UsageDataFootnote } from '@/modules/admin/usage/components/UsageDataFoo
 import { UsageRankedList } from '@/modules/admin/usage/components/UsageRankedList';
 import { UsageTable } from '@/modules/admin/usage/components/UsageTable';
 import { useUsageSeries } from '@/modules/admin/usage/hooks/useUsageSeries';
-import { useUsageHoverStore } from '@/modules/admin/usage/stores/useUsageHoverStore';
+import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import { useUsageTableStore } from '@/modules/admin/usage/stores/useUsageTableStore';
 import type { UsageModelsViewProps } from '@/modules/admin/usage/types/types';
 import { highlightedKey, rankRows } from '@/modules/admin/usage/utils/usageData';
@@ -21,16 +21,13 @@ const text = resources.admin.usage;
 export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewProps) => {
   const { models, getModelLabel } = useModelCatalog();
   const { data: series, isPending, isError, isPlaceholderData: stale } = useUsageSeries(params);
-  const hoveredDay = useUsageHoverStore((state) => state.day);
-  const setDay = useUsageHoverStore((state) => state.setDay);
   const asTable = useUsageTableStore((state) => state.asTable);
   const toggleTable = useUsageTableStore((state) => state.toggle);
 
   // While a new metric loads, the dimmed chart keeps the labels and units of the data it shows.
   const displayedParams = series ? { ...params, metric: series.metric } : params;
   const highlighted = series ? highlightedKey(series, params.pinned) : null;
-  const hoverIndex = series && hoveredDay ? series.days.indexOf(hoveredDay) : -1;
-  const dayIndex = hoverIndex === -1 ? (series?.days.length ?? 1) - 1 : hoverIndex;
+  const { hoverIndex, dayIndex, setHoverIndex } = useHoveredDay(series?.days);
 
   // Only a Model pins; Run and Other are not a Model with a detail of its own.
   const pin = (key: string) => {
@@ -69,8 +66,8 @@ export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewPr
               <UsageChartCard
                 params={displayedParams}
                 series={series}
-                hoverIndex={hoverIndex === -1 ? null : hoverIndex}
-                onHoverIndexChange={(index) => setDay(index === null ? null : series.days[index])}
+                hoverIndex={hoverIndex}
+                onHoverIndexChange={setHoverIndex}
                 onPin={pin}
                 highlighted={highlighted}
               />
