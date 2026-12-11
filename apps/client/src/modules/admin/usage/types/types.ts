@@ -105,6 +105,18 @@ export type UsageRankedRowProps = {
   onPin: (key: string) => void;
 };
 
+export type UsageViewShellProps = {
+  label: string;
+  loadingLabel: string;
+  errorText: string;
+  emptyText: string;
+  isPending: boolean;
+  isError: boolean;
+  isStale: boolean;
+  isEmpty: boolean;
+  children: ReactNode;
+};
+
 export type UsageChartFrameProps = { title: string; children: ReactNode };
 
 export type UsageDayTableProps = {

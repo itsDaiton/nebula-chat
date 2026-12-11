@@ -2,6 +2,7 @@ import { UsageChartCard } from '@/modules/admin/usage/components/UsageChartCard'
 import { UsageDataFootnote } from '@/modules/admin/usage/components/UsageDataFootnote';
 import { UsageRankedList } from '@/modules/admin/usage/components/UsageRankedList';
 import { UsageTable } from '@/modules/admin/usage/components/UsageTable';
+import { UsageViewShell } from '@/modules/admin/usage/components/UsageViewShell';
 import { useUsageSeries } from '@/modules/admin/usage/hooks/useUsageSeries';
 import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import { useUsageTableStore } from '@/modules/admin/usage/stores/useUsageTableStore';
@@ -11,9 +12,6 @@ import { formatSeriesValue } from '@/modules/admin/usage/utils/usageFormat';
 import { formatUtcDay } from '@/shared/utils/format/date';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
-import { Skeleton } from '@/shared/components/ui/skeleton';
-import { SkeletonList } from '@/shared/components/SkeletonList';
-import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.usage;
 
@@ -35,26 +33,16 @@ export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewPr
   };
 
   return (
-    <section
-      aria-label={text.dataLabel}
-      aria-busy={stale}
-      className={cn('flex flex-col transition-opacity', stale && 'opacity-60')}
+    <UsageViewShell
+      label={text.dataLabel}
+      loadingLabel={text.loading}
+      errorText={text.loadFailed}
+      emptyText={text.empty}
+      isPending={isPending}
+      isError={isError}
+      isStale={stale}
+      isEmpty={series?.series.length === 0}
     >
-      {isError && <p className="px-5 text-sm text-muted-foreground">{text.loadFailed}</p>}
-      {isPending && (
-        <output
-          aria-label={text.loading}
-          className="grid gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]"
-        >
-          <Skeleton className="h-[19rem] rounded-xl" />
-          <div className="flex flex-col gap-2">
-            <SkeletonList count={6} className="h-9" />
-          </div>
-        </output>
-      )}
-      {series?.series.length === 0 && (
-        <p className="px-5 text-sm text-muted-foreground">{text.empty}</p>
-      )}
       {series && series.series.length > 0 && (
         <>
           {asTable ? (
@@ -91,6 +79,6 @@ export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewPr
           />
         </>
       )}
-    </section>
+    </UsageViewShell>
   );
 };
