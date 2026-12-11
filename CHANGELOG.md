@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.36](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.35...nebula-chat-v9.1.36) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 keep the key resolver with the Own keys ([#1179](https://github.com/itsDaiton/nebula-chat/issues/1179)) ([5ec0882](https://github.com/itsDaiton/nebula-chat/commit/5ec0882876529fe750096ed29273c9703407e1c0))
+
 ## [9.1.35](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.34...nebula-chat-v9.1.35) (2026-12-11)
 
 

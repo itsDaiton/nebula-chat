@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.25](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.24...nebula-chat-worker-v2.2.25) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 keep the key resolver with the Own keys ([#1179](https://github.com/itsDaiton/nebula-chat/issues/1179)) ([5ec0882](https://github.com/itsDaiton/nebula-chat/commit/5ec0882876529fe750096ed29273c9703407e1c0))
+
 ## [2.2.24](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.23...nebula-chat-worker-v2.2.24) (2026-12-11)
 
 
