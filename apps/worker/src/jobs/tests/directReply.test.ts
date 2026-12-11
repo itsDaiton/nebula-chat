@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { GENERIC_ERROR_MESSAGE } from '@nebula-chat/errors';
 import { estimateCost, MODEL_IDS } from '@nebula-chat/contracts';
-import { createKeyResolver } from '@worker/llm/keyResolver';
+import { createKeyResolver } from '@worker/ownKeys/keyResolver';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
   cryptoFor,
@@ -9,7 +9,7 @@ import {
   generateKeyPair,
   memoryOwnKeys,
 } from '@worker/ownKeys/tests/ownKeyFakes';
-import type { OperatorKeys } from '@worker/llm/keyResolver';
+import type { OperatorKeys } from '@worker/ownKeys/keyResolver';
 import type { StreamChat } from '@worker/directReplies/runDirectReply';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';

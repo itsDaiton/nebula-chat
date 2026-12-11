@@ -69,11 +69,11 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   is stopped (`replyOutcome.ts`: `failReply`, `cancelReply`, `durationOf`); the copy both runners share (`replyCopy.ts`).
 - `llm/` — the model layer: the provider table (`providers.ts`: client, key variable and key check per provider), `createLLM`, `callModel` (concurrency slot plus model span for every call),
   `streamModel`, call usage, history types, structured output, token counting, `packHistory`, the
-  concurrency limiter, the prompt loader, and the key resolver (`keyResolver.ts`: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other). A Model's provider, limits, prices and each provider's default Model come from the
+  concurrency limiter and the prompt loader. A Model's provider, limits, prices and each provider's default Model come from the
   catalog in `@nebula-chat/contracts` (ADR-0030); the worker keeps no registry of its own.
 - `ownKeys/` — the Own key (ADR-0037, GLOSSARY.md): `ownKeyCrypto.ts` decrypts and re-wraps RSA-OAEP ciphertext by key version
   (`node:crypto` only), the Drizzle `OwnKeyStore` (port in `ownKeyStore.ts`) sits beside it, `validateOwnKey.ts` checks a stored key against its provider's
-  model-list endpoint, and `rewrapOwnKeys.ts` moves every key to the current version. Both are jobs (`own-key-validation`,
+  model-list endpoint, and `rewrapOwnKeys.ts` moves every key to the current version. `keyResolver.ts` is the key resolver: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other. Both are jobs (`own-key-validation`,
   `own-key-rewrap`) the server enqueues; the worker only consumes them.
 - `purge/` — the daily Purge (ADR-0028): `runPurge.ts` picks the Users and Guests past their thresholds, erases each in
   its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `purgeStore.ts`) sits beside it. `worker.ts`
