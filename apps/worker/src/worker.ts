@@ -37,7 +37,7 @@ import { createOwnKeyValidationProcessor } from '@worker/jobs/ownKeyValidation';
 import { createPurgeProcessor } from '@worker/jobs/purge';
 import { createRunProcessor } from '@worker/jobs/run';
 import { createLLM } from '@worker/llm/createLLM';
-import { createKeyResolver, operatorKeysFrom } from '@worker/llm/keyResolver';
+import { createKeyResolver, operatorKeysFrom } from '@worker/ownKeys/keyResolver';
 import { loadPrompts } from '@worker/llm/prompts';
 import { invokeStructured } from '@worker/llm/structuredOutput';
 import { modelCallRepository } from '@worker/modelCalls/modelCallRepository';

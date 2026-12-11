@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { getModel } from '@nebula-chat/contracts';
 import { acceptsTemperature } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
-import type { KeyResolver } from '@worker/llm/keyResolver';
+import type { KeyResolver } from '@worker/ownKeys/keyResolver';
 import type { agentDefinitionSchema, toolNameSchema } from '@worker/runs/agentCatalog';
 
 /** The tools an Agent may be granted; only delegates are, so the Orchestrator never calls one itself. */

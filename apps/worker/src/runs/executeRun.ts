@@ -7,7 +7,7 @@ import { cancelReply, describeFailure, durationOf, failReply } from '@worker/rep
 import type { ReplyEnd } from '@worker/replies/replyOutcome';
 import { endStream, watchForCancel, createEventQueue } from '@worker/replies/replyStream';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
-import type { KeyResolverFactory } from '@worker/llm/keyResolver';
+import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { ClarifyingQuestion } from '@worker/runs/askUserTool';
 import { loadConversation } from '@worker/messages/loadConversation';

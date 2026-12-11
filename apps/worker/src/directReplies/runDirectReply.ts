@@ -8,7 +8,7 @@ import { readCachedReply } from '@worker/directReplies/replyCache';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
 import { callModel } from '@worker/llm/callModel';
 import type { ChatStreamCallbacks, ChatStreamConfig } from '@worker/directReplies/streamChat';
-import type { KeyResolverFactory } from '@worker/llm/keyResolver';
+import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { Prompts } from '@worker/llm/prompts';
 import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/modelCallLedger';

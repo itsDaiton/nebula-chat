@@ -5,7 +5,7 @@ import { toErrorEnvelope } from '@nebula-chat/errors';
 import type { Logger } from '@nebula-chat/otel';
 import { agentStepId } from '@worker/runs/stepId';
 import { scrubError } from '@worker/modelCalls/scrubError';
-import type { KeyResolver } from '@worker/llm/keyResolver';
+import type { KeyResolver } from '@worker/ownKeys/keyResolver';
 import type { AgentDefinition } from '@worker/runs/agentDefinition';
 import type { ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import { recordModelCall } from '@worker/modelCalls/recordModelCall';
