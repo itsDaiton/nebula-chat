@@ -4,6 +4,7 @@ import { formatWait } from '@/shared/utils/format/duration';
 import { ADMIN_BADGE } from '@/modules/admin/shared/utils/adminBadge';
 import { resources } from '@/resources';
 import { Badge } from '@/shared/components/ui/badge';
+import { BADGE_TONE } from '@/shared/utils/badgeTone';
 import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.operations;
@@ -23,10 +24,7 @@ export const LogLevelTableRow = ({ row, selected }: LogLevelTableRowProps) => {
       <td className="px-4 py-3 font-mono">{row.target}</td>
       <td className="px-4 py-3">
         {/* Amber marks a temporary level: status colour only. */}
-        <Badge
-          variant="outline"
-          className={cn(ADMIN_BADGE, temporary && 'border-warning/40 bg-warning/8 text-warning')}
-        >
+        <Badge variant="outline" className={cn(ADMIN_BADGE, temporary && BADGE_TONE.warning)}>
           {row.level}
         </Badge>
       </td>

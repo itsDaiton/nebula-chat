@@ -3,6 +3,7 @@ import type { OperationsTilesProps } from '@/modules/admin/operations/types/type
 import { ADMIN_BADGE } from '@/modules/admin/shared/utils/adminBadge';
 import { resources } from '@/resources';
 import { Badge } from '@/shared/components/ui/badge';
+import { BADGE_TONE } from '@/shared/utils/badgeTone';
 import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.operations;
@@ -24,11 +25,7 @@ export const OperationsTiles = ({ operations }: OperationsTilesProps) => {
           {/* Not answering is a state (asleep or down), not an error: neutral, never red. */}
           <Badge
             variant="outline"
-            className={cn(
-              ADMIN_BADGE,
-              'gap-1',
-              answering && 'border-success/40 bg-success/8 text-success',
-            )}
+            className={cn(ADMIN_BADGE, 'gap-1', answering && BADGE_TONE.success)}
           >
             <span
               aria-hidden
