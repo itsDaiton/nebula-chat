@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { XIcon } from 'lucide-react';
 import { getGetRunUsageAgentDetailQueryOptions } from '@/libs/api/generated/admin/admin';
-import { UsageAgentDetailBody } from '@/modules/admin/usage/components/UsageAgentDetailBody';
+import { UsageDetailBody } from '@/modules/admin/usage/components/UsageDetailBody';
 import { UsageDetailSkeleton } from '@/modules/admin/usage/components/UsageDetailSkeleton';
 import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries';
 import { useUnpin } from '@/modules/admin/usage/hooks/useUnpin';
@@ -55,7 +55,14 @@ export const UsageAgentDetailPanel = ({ params, onClose }: UsageAgentDetailPanel
       )}
       {(seriesPending || detailLoading) && <UsageDetailSkeleton label={runText.loading} />}
       {isError && <p className="text-[12.5px] text-muted-foreground">{runText.loadFailed}</p>}
-      {detail && <UsageAgentDetailBody detail={detail} />}
+      {detail && (
+        <UsageDetailBody
+          detail={detail}
+          countLabel={runText.calls}
+          count={detail.calls}
+          trendLabel={runText.trendLabel}
+        />
+      )}
     </div>
   );
 };

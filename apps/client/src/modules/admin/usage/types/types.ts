@@ -9,7 +9,6 @@ import type { ModelProvider } from '@nebula-chat/contracts';
 import type { UsageSeries } from '@/libs/api/generated/model/usageSeries';
 import type { UsageSeriesSeriesItem } from '@/libs/api/generated/model/usageSeriesSeriesItem';
 import type { UsageTotals } from '@/libs/api/generated/model/usageTotals';
-import type { UsageAgentDetail } from '@/libs/api/generated/model/usageAgentDetail';
 import type { UsageDetail } from '@/libs/api/generated/model/usageDetail';
 import type { UsageRunSeries } from '@/libs/api/generated/model/usageRunSeries';
 import type { GetModelUsageSeriesAudience } from '@/libs/api/generated/model/getModelUsageSeriesAudience';
@@ -120,9 +119,21 @@ export type UsageTableProps = {
   view: UsageView;
 };
 
-export type UsageDetailBodyProps = { detail: UsageDetail };
-
-export type UsageAgentDetailBodyProps = { detail: UsageAgentDetail };
+export type UsageDetailBodyProps = {
+  detail: Pick<
+    UsageDetail,
+    | 'inputPerCall'
+    | 'outputPerCall'
+    | 'costPerCall'
+    | 'cacheReplays'
+    | 'completionRate'
+    | 'avgDurationMs'
+    | 'trend'
+  >;
+  countLabel: string;
+  count: number;
+  trendLabel: string;
+};
 
 export type UsageRunsViewProps = {
   params: UsageRunsParams;
@@ -156,5 +167,3 @@ export type UsageDetailSkeletonProps = { label: string };
 export type UsageModelDetailPanelProps = { params: UsageModelParams; onClose: () => void };
 
 export type UsageAgentDetailPanelProps = { params: UsageRunsParams; onClose: () => void };
-
-export type UsageDetailRowProps = { label: string; value: string };
