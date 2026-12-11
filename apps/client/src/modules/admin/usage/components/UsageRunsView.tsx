@@ -2,6 +2,7 @@ import { UsageDataFootnote } from '@/modules/admin/usage/components/UsageDataFoo
 import { UsageRankedList } from '@/modules/admin/usage/components/UsageRankedList';
 import { UsageRunsChartCard } from '@/modules/admin/usage/components/UsageRunsChartCard';
 import { UsageRunsTable } from '@/modules/admin/usage/components/UsageRunsTable';
+import { UsageViewShell } from '@/modules/admin/usage/components/UsageViewShell';
 import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries';
 import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import { useUsageTableStore } from '@/modules/admin/usage/stores/useUsageTableStore';
@@ -10,9 +11,6 @@ import { hasRuns, highlightedAgent, rankAgentRows } from '@/modules/admin/usage/
 import { formatUtcDay } from '@/shared/utils/format/date';
 import { formatUsd } from '@/shared/utils/format/money';
 import { resources } from '@/resources';
-import { Skeleton } from '@/shared/components/ui/skeleton';
-import { SkeletonList } from '@/shared/components/SkeletonList';
-import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.usage;
 const runText = text.runs;
@@ -26,26 +24,16 @@ export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
   const { hoverIndex, dayIndex, setHoverIndex } = useHoveredDay(series?.days);
 
   return (
-    <section
-      aria-label={runText.dataLabel}
-      aria-busy={stale}
-      className={cn('flex flex-col transition-opacity', stale && 'opacity-60')}
+    <UsageViewShell
+      label={runText.dataLabel}
+      loadingLabel={runText.loading}
+      errorText={runText.loadFailed}
+      emptyText={runText.empty}
+      isPending={isPending}
+      isError={isError}
+      isStale={stale}
+      isEmpty={series ? !hasRuns(series) : false}
     >
-      {isError && <p className="px-5 text-sm text-muted-foreground">{runText.loadFailed}</p>}
-      {isPending && (
-        <output
-          aria-label={runText.loading}
-          className="grid gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]"
-        >
-          <Skeleton className="h-[19rem] rounded-xl" />
-          <div className="flex flex-col gap-2">
-            <SkeletonList count={6} className="h-9" />
-          </div>
-        </output>
-      )}
-      {series && !hasRuns(series) && (
-        <p className="px-5 text-sm text-muted-foreground">{runText.empty}</p>
-      )}
       {series && hasRuns(series) && (
         <>
           {asTable ? (
@@ -72,6 +60,6 @@ export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
           <UsageDataFootnote note={text.notes.runs} asTable={asTable} onToggle={toggleTable} />
         </>
       )}
-    </section>
+    </UsageViewShell>
   );
 };
