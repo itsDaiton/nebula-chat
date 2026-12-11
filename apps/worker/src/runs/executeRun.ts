@@ -50,7 +50,8 @@ export const executeRun = async (
   const keys = deps.keys({ userId: job.userId, keyRefs: job.keyRefs });
   const startMs = Date.now();
   const thread = { configurable: { thread_id: job.runId } };
-  let runFound = false;
+  // Before the Run was found there is nothing to record.
+  let settleFailed: (envelope: ErrorEnvelope) => Promise<void> = () => Promise.resolve();
   const tally = createTokenTally();
   // The answer streamed so far: what a stopped Run keeps.
   let answer = '';
@@ -79,11 +80,6 @@ export const executeRun = async (
     }),
   };
 
-  // Before the Run was found there is nothing to record.
-  const settleFailed = async (envelope: ErrorEnvelope): Promise<void> => {
-    if (!runFound) return;
-    await settleRun(deps, job, { status: 'failed', tokensUsed: tally.used(), error: envelope });
-  };
   // Keeps the finished Steps and what the answer had streamed.
   const keepPartialAnswer = async (): Promise<void> =>
     settleRun(deps, job, {
@@ -93,8 +89,12 @@ export const executeRun = async (
     });
 
   try {
-    runFound = (await runs.findRun(job.runId, job.userId)) !== null;
-    if (!runFound) throw new NotFoundError('Run', job.runId);
+    if ((await runs.findRun(job.runId, job.userId)) === null) {
+      throw new NotFoundError('Run', job.runId);
+    }
+    settleFailed = async (envelope) => {
+      await settleRun(deps, job, { status: 'failed', tokensUsed: tally.used(), error: envelope });
+    };
 
     const { userMessage, history, recent } = await loadConversation(
       runs,

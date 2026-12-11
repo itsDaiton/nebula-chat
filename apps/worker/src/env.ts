@@ -44,6 +44,11 @@ const envSchema = z
     // Bounds a whole fetch or search.
     WEB_FETCH_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     WEB_FETCH_MAX_CHARS: z.coerce.number().int().positive().default(12_000),
+    WEB_SEARCH_MAX_RESULTS: z.coerce.number().int().positive().default(5),
+    // Model calls in flight across the whole process, so providers are not overwhelmed.
+    LLM_MAX_CONCURRENT_CALLS: z.coerce.number().int().positive().default(10),
+    // A provider's model list answers in well under this; a slower one is retried by the job.
+    OWN_KEY_CHECK_TIMEOUT_MS: z.coerce.number().int().positive().default(10_000),
     // How long a Guest may idle before the Purge (ADR-0028); a Pending deletion lasts the contracts' `PENDING_DELETION_DAYS`.
     GUEST_INACTIVE_DAYS: z.coerce.number().int().positive().default(30),
     // How long a Run waits for the answer to its Clarifying question before carrying on without it.

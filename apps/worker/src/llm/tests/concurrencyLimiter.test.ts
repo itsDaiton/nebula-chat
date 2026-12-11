@@ -30,4 +30,21 @@ describe('llmConcurrencyLimiter', () => {
   it('returns the resolved value of the wrapped task', async () => {
     await expect(llmConcurrencyLimiter(() => Promise.resolve(42))).resolves.toBe(42);
   });
+
+  it('takes its cap from the concurrency it is set to at boot', async () => {
+    llmConcurrencyLimiter.concurrency = 3;
+    let inFlight = 0;
+    let peak = 0;
+    const task = async () => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      inFlight -= 1;
+    };
+
+    await Promise.all(Array.from({ length: 12 }, () => llmConcurrencyLimiter(task)));
+    llmConcurrencyLimiter.concurrency = 10;
+
+    expect(peak).toBe(3);
+  });
 });
