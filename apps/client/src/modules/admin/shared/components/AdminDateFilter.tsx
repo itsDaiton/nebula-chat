@@ -13,7 +13,7 @@ const { filter: text } = resources.admin.audit;
 
 const rangeLabel = (from?: string, to?: string) => {
   if (from && from === to) return formatUtcDay(from);
-  if (from && to) return `${formatUtcDay(from)} – ${formatUtcDay(to)}`;
+  if (from && to) return text.range(formatUtcDay(from), formatUtcDay(to));
   if (from) return text.fromDay(formatUtcDay(from));
   if (to) return text.untilDay(formatUtcDay(to));
   return text.dates;

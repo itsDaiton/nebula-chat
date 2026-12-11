@@ -590,6 +590,7 @@ export const resources = {
         target: 'Target',
         targetPlaceholder: 'Target id',
         dates: 'Dates',
+        range: (from: string, to: string) => `${from} – ${to}`,
         fromDay: (day: string) => `From ${day}`,
         untilDay: (day: string) => `Until ${day}`,
         clear: (filter: string) => `Clear ${filter} filter`,

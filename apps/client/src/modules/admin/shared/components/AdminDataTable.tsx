@@ -1,15 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
-import { FlexRender, useTable, type RowData } from '@tanstack/react-table';
-import { useVirtualizer } from '@tanstack/react-virtual';
-import { useRef } from 'react';
+import { FlexRender, type RowData } from '@tanstack/react-table';
+import { useVirtualRows } from '@/modules/admin/shared/hooks/useVirtualRows';
+import { AdminTablePager } from '@/modules/admin/shared/components/AdminTablePager';
 import type { AdminDataTableProps } from '@/modules/admin/shared/types/types';
-import { adminTableFeatures } from '@/modules/admin/shared/utils/adminTableFeatures';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { cn } from '@/shared/utils/cn';
 
-const ROW_HEIGHT = 40;
 const NO_ROWS: never[] = [];
 
 /** A server-paged table: the rows come from the query the page hands in, virtualized, selectable, and paged by cursor. */
@@ -28,21 +26,12 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
   errorMessage,
 }: AdminDataTableProps<TRow, TSearch, TData>) => {
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery(queryOptions(search));
-  const scrollRef = useRef<HTMLDivElement>(null);
   const rows = data?.rows ?? NO_ROWS;
-
-  const table = useTable({ features: adminTableFeatures, columns, data: rows, getRowId });
-  const tableRows = table.getRowModel().rows;
-  const virtualizer = useVirtualizer({
-    count: tableRows.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_HEIGHT,
-    overscan: 8,
-    getItemKey: (index) => tableRows[index]?.id ?? index,
-  });
-  const items = virtualizer.getVirtualItems();
-  const paddingTop = items[0]?.start ?? 0;
-  const paddingBottom = items.length ? virtualizer.getTotalSize() - items[items.length - 1].end : 0;
+  const { scrollRef, table, tableRows, items, paddingTop, paddingBottom } = useVirtualRows(
+    columns,
+    rows,
+    getRowId,
+  );
   const columnCount = columns.length;
   const cell = 'h-10 px-3 whitespace-nowrap border-b border-border';
 
@@ -130,25 +119,13 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
         )}
         {data && rows.length === 0 && <div className="px-6 py-12 text-center">{empty}</div>}
       </div>
-      <nav
-        aria-label={resources.admin.table.pagination}
-        className="flex shrink-0 items-center justify-between px-5 py-2.5 text-xs text-muted-foreground"
-      >
-        <span>{data ? resources.admin.table.showing(rows.length) : null}</span>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" disabled={!canPrevious} onClick={onPrevious}>
-            {resources.admin.table.previous}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={!data?.nextCursor}
-            onClick={() => data?.nextCursor && onNext(data.nextCursor)}
-          >
-            {resources.admin.table.next}
-          </Button>
-        </div>
-      </nav>
+      <AdminTablePager
+        shown={data ? rows.length : undefined}
+        nextCursor={data?.nextCursor}
+        canPrevious={canPrevious}
+        onPrevious={onPrevious}
+        onNext={onNext}
+      />
     </div>
   );
 };
