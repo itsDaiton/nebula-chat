@@ -1,5 +1,6 @@
 import { RUN_QUEUE, runJobSchema } from '@nebula-chat/contracts';
 import { defineProcessor } from '@worker/jobs/defineProcessor';
+import { isFinalAttempt } from '@worker/jobs/queuedJob';
 import { executeRun } from '@worker/runs/executeRun';
 import type { RunDeps } from '@worker/runs/executeRun';
 
@@ -18,9 +19,5 @@ export const createRunProcessor = defineProcessor<typeof runJobSchema, RunDeps>(
     'nebula.run.id': job.runId,
   }),
   run: (payload, { deps, logger, job }) =>
-    executeRun(
-      payload,
-      { ...deps, logger },
-      (job.attemptsMade ?? 0) + 1 >= (job.opts?.attempts ?? 1),
-    ),
+    executeRun(payload, { ...deps, logger }, { finalAttempt: isFinalAttempt(job) }),
 });

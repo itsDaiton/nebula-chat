@@ -1,16 +1,16 @@
 import { AIMessage, HumanMessage } from '@langchain/core/messages';
 import type { BaseMessage, ToolMessage } from '@langchain/core/messages';
 import type { ToolRuntime } from '@langchain/core/tools';
-import { createAgent, createMiddleware, toolCallLimitMiddleware } from 'langchain';
-import type { AgentMiddleware } from 'langchain';
+import { createAgent, createMiddleware } from 'langchain';
 import { callModel } from '@worker/llm/callModel';
 import { estimateUsage, sumUsage } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-import { llmConfigFor, modelTargetOf, TOOL_LABELS } from '@worker/runs/agentDefinition';
-import type { DelegateDefinition, ToolName } from '@worker/runs/agentDefinition';
+import { llmConfigFor, modelTargetOf, toolLabel } from '@worker/runs/agentDefinition';
+import type { DelegateDefinition } from '@worker/runs/agentDefinition';
 import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
 import { trackOwnFailure } from '@worker/runs/ownFailure';
 import { delegateStepId, toolStepId } from '@worker/runs/stepId';
+import { toolCallLimit } from '@worker/runs/delegates/toolCallLimit';
 import { runToolStep } from '@worker/runs/steps';
 import { errorToolMessage } from '@worker/runs/toolResults';
 import { turnsIn } from '@worker/runs/turns';
@@ -60,7 +60,7 @@ export const runToolLoop = async (
     },
     wrapToolCall: async (request, handler) => {
       const { toolCall } = request;
-      const name = toolCall.name as ToolName;
+      const name = toolCall.name;
       const own = trackOwnFailure();
       try {
         const { output } = await runToolStep(
@@ -68,7 +68,7 @@ export const runToolLoop = async (
           {
             id: toolStepId(deps.runId, toolCall.id ?? ''),
             name,
-            label: TOOL_LABELS[name] ?? name,
+            label: toolLabel(name),
             turn,
             parentStepId,
             input: toolCall.args,
@@ -92,15 +92,7 @@ export const runToolLoop = async (
     model: deps.models.chat(await llmConfigFor(agent, deps.keys)),
     tools: agent.tools.map((name) => deps.toolbox[name]),
     systemPrompt: system,
-    middleware: [
-      stepRecorder,
-      // Refuses the calls in one reply that would pass the cap. Its zod v3 state schema fails our
-      // exactOptionalPropertyTypes, hence the casts.
-      toolCallLimitMiddleware({
-        runLimit: deps.toolCallCap,
-        exitBehavior: 'continue',
-      } as never) as unknown as AgentMiddleware,
-    ],
+    middleware: [stepRecorder, toolCallLimit(deps.toolCallCap)],
     checkpointer: false,
   });
   const result = await loop.invoke(

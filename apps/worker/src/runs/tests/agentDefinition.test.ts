@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
-import { llmConfigFor, stepInput } from '@worker/runs/agentDefinition';
+import { llmConfigFor, stepInput, toolLabel } from '@worker/runs/agentDefinition';
 import type { AgentDefinition } from '@worker/runs/agentDefinition';
 
 const anAgent = (overrides: Partial<AgentDefinition> = {}): AgentDefinition => ({
@@ -48,5 +48,16 @@ describe('stepInput', () => {
     const input = stepInput(anAgent({ model: 'gpt-5-mini' }), 'system', 'human');
 
     expect(input.parameters).toEqual({ maxTokens: 512 });
+  });
+});
+
+describe('toolLabel', () => {
+  it('labels a granted tool', () => {
+    expect(toolLabel('web_search')).toBe('Searching the web');
+  });
+
+  it('falls back to the name a model gave for a tool it was not granted', () => {
+    expect(toolLabel('made_up_tool')).toBe('made_up_tool');
+    expect(toolLabel('toString')).toBe('toString');
   });
 });

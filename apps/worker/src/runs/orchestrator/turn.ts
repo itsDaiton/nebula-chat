@@ -28,7 +28,7 @@ export const endsBeforeTurn = async (
 ): Promise<boolean> => {
   await deps.checkCancelled();
   if (turnsIn(messages) >= deps.limits.turnCap) outcome.ending = 'turn-cap';
-  else if (nearBudget(deps.limits, deps.tally.tokens)) outcome.ending = 'budget';
+  else if (nearBudget(deps.limits, deps.tally.used())) outcome.ending = 'budget';
   else return false;
   return true;
 };

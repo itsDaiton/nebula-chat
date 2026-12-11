@@ -7,16 +7,16 @@ import { estimateUsage } from '@worker/llm/callUsage';
 import { streamModel } from '@worker/llm/streamModel';
 import { AGENTS } from '@worker/runs/agentCatalog';
 import { llmConfigFor, modelTargetOf, stepInput } from '@worker/runs/agentDefinition';
-import { buildBrief } from '@worker/runs/brief';
 import { findingsOf } from '@worker/runs/findings';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
+import { briefOf } from '@worker/runs/runState';
 import type { RunStateValues } from '@worker/runs/runState';
 import { runModelStep } from '@worker/runs/steps';
 
 export const outputNode =
   (deps: RunGraphDeps) => async (state: RunStateValues, config: LangGraphRunnableConfig) => {
     const agent = AGENTS.output;
-    const brief = state.brief ?? buildBrief(state.intake, state.missing, state.skipped);
+    const brief = briefOf(state);
     const system = deps.prompts[agent.prompt];
     const human = outputInput(brief, deps.message, findingsOf(state.messages, state.ending));
     const { output } = await runModelStep(
