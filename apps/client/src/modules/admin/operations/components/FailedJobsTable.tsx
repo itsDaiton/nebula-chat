@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router';
 import { ChevronRightIcon, WorkflowIcon } from 'lucide-react';
+import { STATIC_HEAD } from '@/modules/admin/shared/utils/tableCells';
 import type { FailedJobsTableProps } from '@/modules/admin/operations/types/types';
 import { resources } from '@/resources';
 import { formatTimestamp } from '@/shared/utils/format/date';
 
 const text = resources.admin.operations.failedJobs;
-const head = 'border-y border-border bg-raised px-4 py-2 text-left font-normal';
+const head = `${STATIC_HEAD} text-left`;
 
 export const FailedJobsTable = ({ jobs }: FailedJobsTableProps) => (
   <section aria-labelledby="failed-jobs-title" className="flex flex-col pb-5">

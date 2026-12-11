@@ -1,8 +1,8 @@
+import { STATIC_HEAD } from '@/modules/admin/shared/utils/tableCells';
 import type { QueuesTableProps } from '@/modules/admin/operations/types/types';
 import { resources } from '@/resources';
 
 const text = resources.admin.operations.queues;
-const head = 'border-y border-border bg-raised px-4 py-2 font-normal';
 const counts = ['waiting', 'active', 'delayed', 'failed'] as const;
 
 export const QueuesTable = ({ queues }: QueuesTableProps) => (
@@ -21,11 +21,11 @@ export const QueuesTable = ({ queues }: QueuesTableProps) => (
       >
         <thead className="text-[12.5px] text-muted-foreground">
           <tr>
-            <th scope="col" className={`${head} text-left`}>
+            <th scope="col" className={`${STATIC_HEAD} text-left`}>
               {text.columns.queue}
             </th>
             {counts.map((count) => (
-              <th key={count} scope="col" className={`${head} text-right`}>
+              <th key={count} scope="col" className={`${STATIC_HEAD} text-right`}>
                 {text.columns[count]}
               </th>
             ))}
