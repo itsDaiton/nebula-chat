@@ -13,3 +13,4 @@ paths:
 - `HistoryMessage` and its conversion to LangChain messages live in `llm/history.ts`.
 - Everything the worker knows about one provider (its Operator key variable, its client, its key-check request) is one entry of `PROVIDERS` in `llm/providers.ts`, typed over every `ModelProvider`. Never branch on a provider name elsewhere; add the entry.
 - Whether a Model takes a temperature is `acceptsTemperature` (`llm/createLLM.ts`), used by the client and by an Agent's recorded parameters alike.
+- A reply's token figure is one number: what the provider reported for the call, else our own count (`estimateUsage`). The stream `usage` event, the Direct reply's `Message.tokenCount` and its ledger row carry that figure; a Run's `tokenCount` is the same figure summed over its Steps (`TokenTally`). `streamChat` never counts a second time for the event.

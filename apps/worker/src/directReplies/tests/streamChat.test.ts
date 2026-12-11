@@ -126,6 +126,22 @@ describe('streamChat', () => {
     expect(usage?.totalTokens).toBe((usage?.promptTokens ?? 0) + (usage?.completionTokens ?? 0));
   });
 
+  it('reports the provider’s figure on the stream, the same one it hands the ledger', async () => {
+    stubModel(async function* () {
+      yield new AIMessageChunk('a');
+      yield withUsage('b', {
+        input_tokens: 100,
+        output_tokens: 20,
+        total_tokens: 120,
+        input_token_details: { cache_read: 40 },
+      });
+    });
+
+    const { usages } = await collect(baseConfig());
+
+    expect(usages).toEqual([{ promptTokens: 100, completionTokens: 20, totalTokens: 120 }]);
+  });
+
   describe('the usage it reports for the ledger', () => {
     const callUsages = async (config: ChatStreamConfig = baseConfig()) => {
       const usages: CallUsage[] = [];
