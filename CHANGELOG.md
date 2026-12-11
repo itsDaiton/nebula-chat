@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.32](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.31...nebula-chat-v9.1.32) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 settings from env, one Run-found path ([#1171](https://github.com/itsDaiton/nebula-chat/issues/1171)) ([25ac61b](https://github.com/itsDaiton/nebula-chat/commit/25ac61b51a4bcb32d2b4d961cb74f73e24fb5d31))
+
 ## [9.1.31](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.30...nebula-chat-v9.1.31) (2026-12-11)
 
 
