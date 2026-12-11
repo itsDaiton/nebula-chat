@@ -7,6 +7,7 @@ import { UsageToolbar } from '@/modules/admin/usage/components/UsageToolbar';
 import { useUsageTotals } from '@/modules/admin/usage/hooks/useUsageTotals';
 import type { UsageSearch } from '@/modules/admin/usage/types/types';
 import { resolveUsageSearch } from '@/modules/admin/usage/utils/usageData';
+import { switchDropsPin } from '@/modules/admin/usage/utils/usagePin';
 import { resources } from '@/resources';
 import { SkeletonList } from '@/shared/components/SkeletonList';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
@@ -31,10 +32,7 @@ export const UsagePage = () => {
       search: (previous) => ({
         ...previous,
         ...next,
-        // A pinned Model means nothing on the Runs tab, and an Agent nothing on the others.
-        ...(next.metric && (next.metric === 'runs') !== (params.metric === 'runs')
-          ? { pinned: undefined }
-          : {}),
+        ...(next.metric && switchDropsPin(params.metric, next.metric) ? { pinned: undefined } : {}),
       }),
       replace: true,
     });

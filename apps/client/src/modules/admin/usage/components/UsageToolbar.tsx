@@ -50,7 +50,7 @@ export const UsageToolbar = ({ params, onChange }: UsageToolbarProps) => (
     {params.metric !== 'runs' && (
       <UsageModelFilter
         selected={params.models}
-        hasRun={params.metric === 'prompts'}
+        metric={params.metric}
         onChange={(models) => onChange({ models })}
       />
     )}
