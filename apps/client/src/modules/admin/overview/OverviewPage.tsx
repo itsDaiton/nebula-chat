@@ -4,6 +4,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import { LatestAuditEntries } from '@/modules/admin/overview/components/LatestAuditEntries';
 import { AdminSegmented } from '@/modules/admin/shared/components/AdminSegmented';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
+import { ADMIN_DEFAULT_RANGE } from '@/modules/admin/shared/utils/adminDefaults';
 import { AdminTilesSkeleton } from '@/modules/admin/shared/components/AdminTilesSkeleton';
 import { OverviewTile } from '@/modules/admin/overview/components/OverviewTile';
 import { overviewTiles } from '@/modules/admin/overview/utils/overviewKpis';
@@ -16,7 +17,7 @@ const text = resources.admin.overview;
 const rangeOptions = Object.values(GetAdminOverviewRange).map((value) => ({ value, label: value }));
 
 export const OverviewPage = () => {
-  const { range = '30d' } = route.useSearch();
+  const { range = ADMIN_DEFAULT_RANGE } = route.useSearch();
   const navigate = route.useNavigate();
   const { data, isPending, isError, isPlaceholderData } = useQuery(overviewQueryOptions(range));
 
