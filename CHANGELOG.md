@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.42](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.41...nebula-chat-v9.1.42) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 render admin skeleton lists through one SkeletonList ([#1194](https://github.com/itsDaiton/nebula-chat/issues/1194)) ([22486c6](https://github.com/itsDaiton/nebula-chat/commit/22486c6a0d62cbfcf2c1360a547e6148b44c5919))
+
 ## [9.1.41](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.40...nebula-chat-v9.1.41) (2026-12-11)
 
 
