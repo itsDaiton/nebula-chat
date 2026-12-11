@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.23](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.22...nebula-chat-worker-v2.2.23) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 settings from env, one Run-found path ([#1171](https://github.com/itsDaiton/nebula-chat/issues/1171)) ([25ac61b](https://github.com/itsDaiton/nebula-chat/commit/25ac61b51a4bcb32d2b4d961cb74f73e24fb5d31))
+
 ## [2.2.22](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.21...nebula-chat-worker-v2.2.22) (2026-12-11)
 
 
