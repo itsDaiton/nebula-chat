@@ -78,10 +78,12 @@ describe('GET /api/models', () => {
     });
   });
 
-  it('serves exactly what the catalog holds', async () => {
+  it('serves what the catalog holds, bar the tokenizer only the worker uses', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/models' });
 
-    expect(res.json<{ models: unknown }>().models).toEqual(MODEL_CATALOG);
+    expect(res.json<{ models: unknown }>().models).toEqual(
+      MODEL_CATALOG.map((model) => ({ ...model, tokenizer: undefined })),
+    );
   });
 
   it('says which version of the catalog it is, with the hash of its content', async () => {

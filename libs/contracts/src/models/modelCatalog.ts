@@ -16,6 +16,9 @@ const modelPricesSchema = z.object({
 
 export type ModelPrices = z.infer<typeof modelPricesSchema>;
 
+// The tiktoken encodings the worker can load; an approximation for a provider with no public tokenizer.
+const tokenizerSchema = z.enum(['o200k_base', 'cl100k_base']);
+
 const modelSchema = z
   .object({
     id: z.string().min(1),
@@ -26,6 +29,8 @@ const modelSchema = z
     maxOutput: z.number().int().positive(),
     /** False for a reasoning Model that fixes `temperature` at its default and rejects any other value. */
     supportsTemperature: z.boolean(),
+    /** The encoding the worker counts this Model's tokens by. */
+    tokenizer: tokenizerSchema,
     prices: modelPricesSchema,
   })
   .refine((model) => model.maxOutput < model.contextWindow, {
