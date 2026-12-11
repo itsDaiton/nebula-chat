@@ -1,13 +1,14 @@
 import { InfoIcon } from 'lucide-react';
 import { LogLevelTableRow } from '@/modules/admin/operations/components/LogLevelTableRow';
 import { useLogLevelFormStore } from '@/modules/admin/operations/stores/useLogLevelFormStore';
+import { STATIC_HEAD } from '@/modules/admin/shared/utils/tableCells';
 import type { LogLevelsTableProps } from '@/modules/admin/operations/types/types';
 import { logLevelRowKey, logLevelRows } from '@/modules/admin/operations/utils/logLevels';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 
 const text = resources.admin.operations;
-const head = 'border-y border-border bg-raised px-4 py-2 text-left font-normal';
+const head = `${STATIC_HEAD} text-left`;
 
 /** Each service's root level and temporary changes; the row the panel is set to is marked. */
 export const LogLevelsTable = ({ services }: LogLevelsTableProps) => {
