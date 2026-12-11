@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.27](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.26...nebula-chat-client-v5.1.27) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 give the Usage pin rules one owner ([#1211](https://github.com/itsDaiton/nebula-chat/issues/1211)) ([53314c2](https://github.com/itsDaiton/nebula-chat/commit/53314c258a59756be05f8cdd0cd2e2d52a5cc50c))
+
 ## [5.1.26](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.25...nebula-chat-client-v5.1.26) (2026-12-11)
 
 
