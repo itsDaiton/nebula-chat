@@ -12,10 +12,14 @@ export type ToolName = z.infer<typeof toolNameSchema>;
 /** Every tool, built once from config: a delegate is given the ones it is granted. */
 export type Toolbox = Record<ToolName, StructuredToolInterface>;
 
-export const TOOL_LABELS: Record<ToolName, string> = {
+const TOOL_LABELS: Record<ToolName, string> = {
   web_search: 'Searching the web',
   web_fetch: 'Reading a page',
 };
+
+// A model can name a tool it was not granted, so the label falls back to the name it gave.
+export const toolLabel = (name: string): string =>
+  Object.hasOwn(TOOL_LABELS, name) ? TOOL_LABELS[name as ToolName] : name;
 
 /** A named, predefined role (GLOSSARY.md): checked into the Agent catalog, never invented at run time. */
 export type AgentDefinition = z.infer<typeof agentDefinitionSchema>;

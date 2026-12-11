@@ -20,6 +20,7 @@ import type { RunStateValues } from '@worker/runs/runState';
 import { endStatusOf } from '@worker/runs/runStatus';
 import type { RunStore } from '@worker/runs/runStore';
 import { settleRun } from '@worker/runs/settleRun';
+import { createTokenTally } from '@worker/runs/tokenTally';
 import { toReplyStreamEvents } from '@worker/runs/streamEvents';
 import type { RunStreamChunk } from '@worker/runs/streamEvents';
 
@@ -43,14 +44,14 @@ export type RunDeps = Pick<
 export const executeRun = async (
   job: RunJob,
   deps: RunDeps,
-  finalAttempt = true,
+  { finalAttempt = true }: { finalAttempt?: boolean } = {},
 ): Promise<void> => {
   const { runs, stream, logger, checkpointer } = deps;
   const keys = deps.keys({ userId: job.userId, keyRefs: job.keyRefs });
   const startMs = Date.now();
   const thread = { configurable: { thread_id: job.runId } };
   let runFound = false;
-  const tally = { tokens: 0 };
+  const tally = createTokenTally();
   // The answer streamed so far: what a stopped Run keeps.
   let answer = '';
   const abort = new AbortController();
@@ -81,13 +82,13 @@ export const executeRun = async (
   // Before the Run was found there is nothing to record.
   const settleFailed = async (envelope: ErrorEnvelope): Promise<void> => {
     if (!runFound) return;
-    await settleRun(deps, job, { status: 'failed', tokensUsed: tally.tokens, error: envelope });
+    await settleRun(deps, job, { status: 'failed', tokensUsed: tally.used(), error: envelope });
   };
   // Keeps the finished Steps and what the answer had streamed.
   const keepPartialAnswer = async (): Promise<void> =>
     settleRun(deps, job, {
       status: 'cancelled',
-      tokensUsed: tally.tokens,
+      tokensUsed: tally.used(),
       ...(answer.trim() ? { answer: { content: answer } } : {}),
     });
 
@@ -126,7 +127,7 @@ export const executeRun = async (
     // A thread with state is never started again: pending work resumes with no input, a finished graph only ends the Run.
     const checkpoint = await graph.getState(thread);
     const hasCheckpoint = checkpoint.createdAt !== undefined;
-    if (hasCheckpoint) tally.tokens = await deps.steps.completedTokens(job.runId);
+    if (hasCheckpoint) tally.seed(await deps.steps.completedTokens(job.runId));
 
     stopWatching = watchForCancel(job.streamId, deps, abort);
     timer = setTimeout(() => abort.abort(timedOut), deps.runTimeoutMs);
@@ -134,7 +135,7 @@ export const executeRun = async (
       const asking = checkpoint.tasks.some((t) => t.interrupts.length > 0);
       const input =
         asking && job.resume ? resumeInput(job.resume, recent) : hasCheckpoint ? null : {};
-      const chunks = await graph.stream(input as Parameters<typeof graph.stream>[0], {
+      const chunks = await graph.stream(input, {
         ...thread,
         streamMode: ['messages', 'custom'],
         subgraphs: true,
@@ -157,12 +158,12 @@ export const executeRun = async (
       .flatMap((t) => t.interrupts)
       .map((i) => i.value as ClarifyingQuestion)[0];
     if (question) {
-      await pauseForAnswer(job, question, tally.tokens, deps, runEnd.attributes());
+      await pauseForAnswer(job, question, tally.used(), deps, runEnd.attributes());
       return;
     }
 
     const state = final.values as RunStateValues;
-    const tokensUsed = tally.tokens;
+    const tokensUsed = tally.used();
     const status = endStatusOf(state, job.resume?.answerMessageId === null);
     await settleRun(deps, job, { status, tokensUsed, answer: { content: state.answer } });
     await endStream(job.streamId, { type: 'end' }, stream);
@@ -184,7 +185,7 @@ export const executeRun = async (
       await cancelReply(runEnd, {
         finish: keepPartialAnswer,
         settleFailed,
-        detail: ` · ${tally.tokens} tokens`,
+        detail: ` · ${tally.used()} tokens`,
       });
       return;
     }

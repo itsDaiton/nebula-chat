@@ -27,3 +27,9 @@ export const RunState = Annotation.Root({
 });
 
 export type RunStateValues = typeof RunState.State;
+
+// The Brief node is the only way into the Orchestrator and Output nodes, so it is always there by then.
+export const briefOf = (state: RunStateValues): Brief => {
+  if (!state.brief) throw new Error('The Brief is read before the Brief node has run.');
+  return state.brief;
+};

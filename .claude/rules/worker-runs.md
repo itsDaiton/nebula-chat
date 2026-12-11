@@ -11,4 +11,5 @@ paths:
 - Limits are `RunLimits` in `runLimits.ts`; `RunModels` is `runModels.ts`. Neither lives in the file that happens to use it.
 - Whether an error ends the Run is decided by `isRunFatal` (`runErrors.ts`), the same call for an Intake Agent and a delegate. A tool's own failure is a result the delegate handles, never fatal.
 - An error result handed back to a model is built by `errorToolMessage` (`toolResults.ts`). Telling an Agent's own failure from plumbing around it is `trackOwnFailure` (`ownFailure.ts`).
+- A Run's token use is a `TokenTally` (`tokenTally.ts`), never a bare counter: Steps `add`, a resumed Run `seed`s, the budget reads `used`. A node that may be skipped takes `skipWhen`, not its own wrapper.
 - Importing from `runGraph.ts` for a constant or type pulls in every node: share it from `runState.ts` or the file that owns it.

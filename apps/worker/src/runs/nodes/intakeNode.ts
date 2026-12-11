@@ -17,8 +17,11 @@ export const intakeNode =
     schema: z.ZodType<IntakeOutputs[K]>,
     input: (deps: RunGraphDeps) => string,
     deps: RunGraphDeps,
+    // An Agent with nothing to do is skipped, not failed: the Run can still end `completed`.
+    skipWhen: (deps: RunGraphDeps) => boolean = () => false,
   ) =>
   async (_state: RunStateValues, config: LangGraphRunnableConfig) => {
+    if (skipWhen(deps)) return { skipped: [agent.name] };
     const system = deps.prompts[agent.prompt];
     const human = input(deps);
     try {

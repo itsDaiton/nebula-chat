@@ -12,6 +12,7 @@ import { recordModelCall } from '@worker/modelCalls/recordModelCall';
 import { billedTokens } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
 import type { StepStore } from '@worker/runs/stepStore';
+import type { TokenTally } from '@worker/runs/tokenTally';
 
 export type StepContext = {
   runId: string;
@@ -21,8 +22,7 @@ export type StepContext = {
   ledger: ModelCallLedger;
   logger: Logger;
   keys: KeyResolver;
-  /** What the Run's Steps have used so far, failed ones too: the Run budget is checked against it. */
-  tally: { tokens: number };
+  tally: TokenTally;
 };
 
 export type ModelStep<T> = {
@@ -85,14 +85,14 @@ const runStep = async <T>(
       tokens,
     });
     emit({ type: 'step-finished', stepId: id, status: 'completed' });
-    ctx.tally.tokens += tokens ?? 0;
+    ctx.tally.add(tokens ?? 0);
     return { output, tokens: tokens ?? 0 };
   } catch (error) {
     // Before the Step, the checkpoint and the logs see it: provider text can echo a key.
     scrubError(error, ctx.keys);
     // A failed or stopped call still spent what it reported.
     const tokens = step.tokens();
-    ctx.tally.tokens += tokens ?? 0;
+    ctx.tally.add(tokens ?? 0);
     await ctx.steps.finish(id, { status: 'failed', error: toErrorEnvelope(error), tokens });
     emit({ type: 'step-finished', stepId: id, status: 'failed' });
     throw error;

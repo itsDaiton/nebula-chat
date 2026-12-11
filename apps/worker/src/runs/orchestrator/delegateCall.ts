@@ -27,7 +27,7 @@ export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome)
     },
     run: () => Promise<ToolMessage>,
   ): Promise<ToolMessage> => {
-    if (nearBudget(deps.limits, deps.tally.tokens)) {
+    if (nearBudget(deps.limits, deps.tally.used())) {
       return errorToolMessage(toolCall, 'Not run: the Run budget is nearly spent.');
     }
     const toolCallId = toolCall.id ?? '';

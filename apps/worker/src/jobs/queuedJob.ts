@@ -6,3 +6,7 @@ export type QueuedJob = {
   attemptsMade?: number;
   opts?: { attempts?: number };
 };
+
+// BullMQ counts the tries made before this one; the last try is the one a failure can no longer retry.
+export const isFinalAttempt = (job: QueuedJob): boolean =>
+  (job.attemptsMade ?? 0) + 1 >= (job.opts?.attempts ?? 1);
