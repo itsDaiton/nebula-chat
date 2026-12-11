@@ -13,8 +13,8 @@ import { useHandleSendMessage } from '@/modules/chat/hooks/useHandleSendMessage'
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
-import { ChatScroller } from '@/shared/components/ui/chat-scroller';
-import { scrollToBottom } from '@/shared/utils/scrollUtils';
+import { ChatScroller } from '@/modules/chat/components/chat-scroller';
+import { scrollToBottom } from '@/modules/chat/utils/scrollUtils';
 import { resources } from '@/resources';
 
 const COLUMN = 'mx-auto w-full max-w-(--transcript-width) px-3 sm:px-7';

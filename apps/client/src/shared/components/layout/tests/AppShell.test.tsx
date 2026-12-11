@@ -46,7 +46,7 @@ beforeEach(() => {
   localStorage.clear();
   setDesktop(true);
   usePanelStore.setState({ leftOpen: true, rightOpen: true, sheetOpen: false });
-  useDrawerStore.setState({ isDrawerOpen: false });
+  useDrawerStore.setState({ isOpen: false });
   server.use(
     mockGetSession(aSession()),
     getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }),

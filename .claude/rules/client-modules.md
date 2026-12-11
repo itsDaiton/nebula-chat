@@ -28,3 +28,7 @@ A concept has one owning place. A piece a second module needs moves to `shared/`
   `stepLabel`, `runDurationMs`, `useRun` and the selected-Run `useInspectorStore`. Run copy (status, Step counts, group titles,
   Step labels, end reasons) is `resources.runs`; the chat card and the Inspector read it, never their own copy. Chat and
   Inspector import `runs`, not each other's Run code.
+- **`shared/` holds only what two modules use.** A piece one module reads lives in that module, even when it is generic in shape:
+  the composer's `useKeyboardHandler` and `useTextareaAutoResize`, the chat scroller, markdown, code block and prompt input,
+  `scrollUtils` and `useScrollPositionStore` are `modules/chat/`. An unused one is deleted, not parked in `shared/`
+  (Knip misses a file only its own test imports).

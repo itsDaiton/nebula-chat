@@ -1,9 +1,3 @@
-import { create } from 'zustand';
-import type { SearchState } from '@/shared/types/types';
+import { createToggleStore } from '@/shared/stores/createToggleStore';
 
-export const useSearchStore = create<SearchState>((set) => ({
-  isSearchOpen: false,
-  openSearch: () => set({ isSearchOpen: true }),
-  closeSearch: () => set({ isSearchOpen: false }),
-  toggleSearch: () => set((state) => ({ isSearchOpen: !state.isSearchOpen })),
-}));
+export const useSearchStore = createToggleStore();
