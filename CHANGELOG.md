@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.41](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.40...nebula-chat-v9.1.41) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the static admin table header look ([#1191](https://github.com/itsDaiton/nebula-chat/issues/1191)) ([301654e](https://github.com/itsDaiton/nebula-chat/commit/301654ec0e8b58f9a9789147a9de8e33ed061016))
+
 ## [9.1.40](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.39...nebula-chat-v9.1.40) (2026-12-11)
 
 
