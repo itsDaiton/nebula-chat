@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.45](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.44...nebula-chat-v9.1.45) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the Usage view shell between Models and Runs ([#1208](https://github.com/itsDaiton/nebula-chat/issues/1208)) ([6521354](https://github.com/itsDaiton/nebula-chat/commit/652135497c5d0316c664795085ca49987186349c))
+
 ## [9.1.44](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.43...nebula-chat-v9.1.44) (2026-12-11)
 
 
