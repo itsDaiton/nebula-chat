@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.33](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.32...nebula-chat-v9.1.33) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 use one admin segmented control for the Overview range and log TTLs ([#1173](https://github.com/itsDaiton/nebula-chat/issues/1173)) ([a9cd50a](https://github.com/itsDaiton/nebula-chat/commit/a9cd50a9ecf187760ae559c8e2fe402216efbc2d))
+
 ## [9.1.32](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.31...nebula-chat-v9.1.32) (2026-12-11)
 
 
