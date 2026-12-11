@@ -1,5 +1,6 @@
 import type { UsageTotals } from '@/libs/api/generated/model/usageTotals';
 import type { UsageTab, UsageTileData } from '@/modules/admin/usage/types/types';
+import { USAGE_DEFAULT_TAB } from '@/modules/admin/usage/utils/usageParams';
 import { pointDelta, percentDelta } from '@/modules/admin/shared/utils/kpiDelta';
 import { DASH } from '@/shared/utils/format/dash';
 import { formatDuration } from '@/shared/utils/format/duration';
@@ -33,7 +34,10 @@ const runTiles = ({ runs, runAverages }: UsageTotals): UsageTileData[] => {
   ];
 };
 
-export const usageTiles = (totals: UsageTotals, tab: UsageTab = 'prompts'): UsageTileData[] => {
+export const usageTiles = (
+  totals: UsageTotals,
+  tab: UsageTab = USAGE_DEFAULT_TAB,
+): UsageTileData[] => {
   if (tab === 'runs') return runTiles(totals);
 
   const counted = (
