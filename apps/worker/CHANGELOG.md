@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.22](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.21...nebula-chat-worker-v2.2.22) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 one token figure for a Direct reply ([#1167](https://github.com/itsDaiton/nebula-chat/issues/1167)) ([96f5b0d](https://github.com/itsDaiton/nebula-chat/commit/96f5b0d0cd1087b458e8a9032f71b7c695126cab))
+
 ## [2.2.21](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.20...nebula-chat-worker-v2.2.21) (2026-12-11)
 
 
