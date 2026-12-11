@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.46](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.45...nebula-chat-v9.1.46) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 split Usage data helpers by what they serve ([#1210](https://github.com/itsDaiton/nebula-chat/issues/1210)) ([83bacee](https://github.com/itsDaiton/nebula-chat/commit/83bacee02ac249cd27be686004812357fe9e7398))
+
 ## [9.1.45](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.44...nebula-chat-v9.1.45) (2026-12-11)
 
 
