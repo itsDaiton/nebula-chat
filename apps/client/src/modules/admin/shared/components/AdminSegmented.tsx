@@ -2,7 +2,7 @@ import type { AdminSegmentedProps } from '@/modules/admin/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 
 /** A row of mutually exclusive choices, in the look of the Overview's range switch. */
-export const AdminSegmented = <T extends string>({
+export const AdminSegmented = <T extends string | number>({
   label,
   value,
   options,
