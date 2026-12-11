@@ -23,6 +23,7 @@ export const useVirtualRows = <TRow extends RowData>(
     getItemKey: (index) => tableRows[index]?.id ?? index,
   });
   const items = virtualizer.getVirtualItems();
+  const last = items.at(-1);
 
   return {
     scrollRef,
@@ -30,6 +31,6 @@ export const useVirtualRows = <TRow extends RowData>(
     tableRows,
     items,
     paddingTop: items[0]?.start ?? 0,
-    paddingBottom: items.length ? virtualizer.getTotalSize() - items[items.length - 1].end : 0,
+    paddingBottom: last ? virtualizer.getTotalSize() - last.end : 0,
   };
 };
