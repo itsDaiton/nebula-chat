@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.18](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.17...nebula-chat-client-v5.1.18) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share one KPI delta row between Overview and Usage ([#1181](https://github.com/itsDaiton/nebula-chat/issues/1181)) ([cc6fbd6](https://github.com/itsDaiton/nebula-chat/commit/cc6fbd6de67575b465bd222f9c6772116566707d))
+
 ## [5.1.17](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.16...nebula-chat-client-v5.1.17) (2026-12-11)
 
 
