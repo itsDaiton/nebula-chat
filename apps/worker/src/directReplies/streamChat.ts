@@ -25,7 +25,7 @@ export type ChatStreamConfig = Omit<LLMConfig, 'model'> & {
 
 export type ChatStreamCallbacks = {
   onToken: (token: string) => void;
-  /** The reply stream's usage, counted by us. */
+  /** The reply stream's usage: the provider's figure, else our estimate. */
   onUsage: (usage: ReplyUsage) => void;
   /** What the call used, for the ledger: once it ends, stopped or failed too, unless it never streamed. */
   onCallUsage?: (usage: CallUsage) => void;
