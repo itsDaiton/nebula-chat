@@ -27,6 +27,7 @@ const aCatalog = () => ({
       contextWindow: 128_000,
       maxOutput: 4_096,
       supportsTemperature: true,
+      tokenizer: 'o200k_base',
       prices: { input: 1, cachedInput: 0.5, output: 2 },
     },
     {
@@ -36,6 +37,7 @@ const aCatalog = () => ({
       contextWindow: 200_000,
       maxOutput: 4_096,
       supportsTemperature: true,
+      tokenizer: 'cl100k_base',
       prices: { input: 3, cachedInput: 0.3, output: 15 },
     },
   ],
@@ -148,6 +150,20 @@ describe('modelCatalogSchema', () => {
     delete model.supportsTemperature;
 
     expect(modelCatalogSchema.safeParse({ ...catalog, models: [model] }).success).toBe(false);
+  });
+
+  it('rejects a Model that does not name its tokenizer', () => {
+    const catalog = aCatalog();
+    delete (catalog.models[0] as { tokenizer?: string }).tokenizer;
+
+    expect(modelCatalogSchema.safeParse(catalog).success).toBe(false);
+  });
+
+  it('rejects a tokenizer the worker cannot load', () => {
+    const catalog = aCatalog();
+    catalog.models[0]!.tokenizer = 'p50k_base';
+
+    expect(modelCatalogSchema.safeParse(catalog).success).toBe(false);
   });
 
   it('rejects a Model with an empty label', () => {

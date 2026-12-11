@@ -40,4 +40,12 @@ describe('countTokens', () => {
   it('counts multi-byte characters without throwing', () => {
     expect(countTokens('こんにちは 🌍')).toBeGreaterThan(0);
   });
+
+  it('counts by the tokenizer the catalog names for the Model', () => {
+    const text = '日本語のテキスト 你好世界 émoji 😀 naïve café';
+
+    expect(countTokens(text, 'gpt-4o')).toBe(16);
+    expect(countTokens(text, 'gpt-4-turbo')).toBe(21);
+    expect(countTokens(text, 'claude-3-5-haiku-20241022')).toBe(21);
+  });
 });

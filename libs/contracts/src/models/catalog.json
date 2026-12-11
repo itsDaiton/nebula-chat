@@ -1,6 +1,6 @@
 {
-  "version": "2026-10-29-5e5efd96-ded7-474e-84e4-a7c95ac8246c",
-  "hash": "4bcba0bf6def7098e9dce4eac4b57a2b321407ebe2fbc12b1cd1459d329f0e60",
+  "version": "2026-12-11-6c141372-b426-4577-90c6-6a87a8bf425a",
+  "hash": "3f30f851f13823ba141814036aa6102894df4ce92633c7504ee7c69d5efa022e",
   "defaultModels": {
     "openai": "gpt-4o-mini",
     "anthropic": "claude-3-5-haiku-20241022"
@@ -13,6 +13,7 @@
       "contextWindow": 128000,
       "maxOutput": 16384,
       "supportsTemperature": true,
+      "tokenizer": "o200k_base",
       "prices": {
         "input": 2.5,
         "cachedInput": 1.25,
@@ -26,6 +27,7 @@
       "contextWindow": 128000,
       "maxOutput": 16384,
       "supportsTemperature": true,
+      "tokenizer": "o200k_base",
       "prices": {
         "input": 0.15,
         "cachedInput": 0.075,
@@ -39,6 +41,7 @@
       "contextWindow": 128000,
       "maxOutput": 4096,
       "supportsTemperature": true,
+      "tokenizer": "cl100k_base",
       "prices": {
         "input": 10,
         "cachedInput": 10,
@@ -52,6 +55,7 @@
       "contextWindow": 1047576,
       "maxOutput": 32768,
       "supportsTemperature": true,
+      "tokenizer": "o200k_base",
       "prices": {
         "input": 2,
         "cachedInput": 0.5,
@@ -65,6 +69,7 @@
       "contextWindow": 1047576,
       "maxOutput": 32768,
       "supportsTemperature": true,
+      "tokenizer": "o200k_base",
       "prices": {
         "input": 0.4,
         "cachedInput": 0.1,
@@ -78,6 +83,7 @@
       "contextWindow": 400000,
       "maxOutput": 128000,
       "supportsTemperature": false,
+      "tokenizer": "o200k_base",
       "prices": {
         "input": 1.25,
         "cachedInput": 0.125,
@@ -91,6 +97,7 @@
       "contextWindow": 400000,
       "maxOutput": 128000,
       "supportsTemperature": false,
+      "tokenizer": "o200k_base",
       "prices": {
         "input": 0.25,
         "cachedInput": 0.025,
@@ -104,6 +111,7 @@
       "contextWindow": 1050000,
       "maxOutput": 128000,
       "supportsTemperature": false,
+      "tokenizer": "o200k_base",
       "prices": {
         "input": 0.2,
         "cachedInput": 0.02,
@@ -117,6 +125,7 @@
       "contextWindow": 200000,
       "maxOutput": 8192,
       "supportsTemperature": true,
+      "tokenizer": "cl100k_base",
       "prices": {
         "input": 3,
         "cachedInput": 0.3,
@@ -130,6 +139,7 @@
       "contextWindow": 200000,
       "maxOutput": 8192,
       "supportsTemperature": true,
+      "tokenizer": "cl100k_base",
       "prices": {
         "input": 0.8,
         "cachedInput": 0.08,
@@ -143,6 +153,7 @@
       "contextWindow": 200000,
       "maxOutput": 4096,
       "supportsTemperature": true,
+      "tokenizer": "cl100k_base",
       "prices": {
         "input": 15,
         "cachedInput": 1.5,
