@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.19...nebula-chat-client-v5.1.20) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 take badge status tints from one place ([#1187](https://github.com/itsDaiton/nebula-chat/issues/1187)) ([f6fc80e](https://github.com/itsDaiton/nebula-chat/commit/f6fc80e5f6b5529dd32a80323b1cbce9e789bda6))
+
 ## [5.1.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.18...nebula-chat-client-v5.1.19) (2026-12-11)
 
 
