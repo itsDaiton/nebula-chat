@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.1.15](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.14...nebula-chat-client-v5.1.15) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 open the admin panel and unpin from one place ([#1168](https://github.com/itsDaiton/nebula-chat/issues/1168)) ([ce1cd38](https://github.com/itsDaiton/nebula-chat/commit/ce1cd38fded717085cfb1b24aace2929685b0a85))
+* **client:** NEB-1009 split the admin table pager and row window out of AdminDataTable ([#1169](https://github.com/itsDaiton/nebula-chat/issues/1169)) ([3c5d5e1](https://github.com/itsDaiton/nebula-chat/commit/3c5d5e16570160f71c7a001e7cdc66e6a86e7987))
+
 ## [5.1.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.13...nebula-chat-client-v5.1.14) (2026-12-11)
 
 
