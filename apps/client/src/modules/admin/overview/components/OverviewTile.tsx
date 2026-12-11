@@ -1,10 +1,9 @@
+import { AdminDelta } from '@/modules/admin/shared/components/AdminDelta';
 import type { OverviewTileProps } from '@/modules/admin/overview/types/types';
 import { resources } from '@/resources';
 import { Sparkline } from '@/shared/components/charts/Sparkline';
-import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.overview;
-const arrows = { up: '▲', down: '▼', flat: '–' } as const;
 
 export const OverviewTile = ({ label, range, value, delta, series }: OverviewTileProps) => (
   <div className="rounded-xl border border-border bg-panel px-3.5 pt-3.5 pb-2.5">
@@ -16,16 +15,7 @@ export const OverviewTile = ({ label, range, value, delta, series }: OverviewTil
       {value}
     </div>
     <div className="flex items-end justify-between">
-      <div
-        className={cn(
-          'font-mono text-[11.5px]',
-          delta?.direction === 'up' && 'text-success',
-          delta?.direction === 'down' && 'text-destructive',
-        )}
-      >
-        {delta ? `${arrows[delta.direction]} ${delta.text}` : '—'}{' '}
-        <span className="text-faint">{text.vsPrevious}</span>
-      </div>
+      <AdminDelta delta={delta} />
       <Sparkline values={series} label={text.trend(label)} />
     </div>
   </div>
