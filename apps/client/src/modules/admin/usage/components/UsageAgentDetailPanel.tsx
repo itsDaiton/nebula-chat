@@ -5,7 +5,7 @@ import { UsageAgentDetailBody } from '@/modules/admin/usage/components/UsageAgen
 import { UsageDetailSkeleton } from '@/modules/admin/usage/components/UsageDetailSkeleton';
 import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries';
 import { useUnpin } from '@/modules/admin/usage/hooks/useUnpin';
-import { useUsageHoverStore } from '@/modules/admin/usage/stores/useUsageHoverStore';
+import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import type { UsageAgentDetailPanelProps } from '@/modules/admin/usage/types/types';
 import { highlightedAgent } from '@/modules/admin/usage/utils/usageData';
 import { formatUtcDate } from '@/shared/utils/format/date';
@@ -18,11 +18,10 @@ const runText = resources.admin.usage.runs.detail;
 /** The Runs tab's right panel: the pinned (else costliest) Agent on the hovered day. */
 export const UsageAgentDetailPanel = ({ params, onClose }: UsageAgentDetailPanelProps) => {
   const unpin = useUnpin(onClose);
-  const hoveredDay = useUsageHoverStore((state) => state.day);
   const { data: series, isPending: seriesPending } = useUsageRunSeries(params);
 
   const agent = series ? highlightedAgent(series, params.pinned) : null;
-  const day = hoveredDay ?? series?.days.at(-1) ?? null;
+  const { day } = useHoveredDay(series?.days);
   const {
     data: detail,
     isError,

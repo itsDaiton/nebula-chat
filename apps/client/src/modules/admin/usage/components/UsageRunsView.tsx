@@ -3,7 +3,7 @@ import { UsageRankedList } from '@/modules/admin/usage/components/UsageRankedLis
 import { UsageRunsChartCard } from '@/modules/admin/usage/components/UsageRunsChartCard';
 import { UsageRunsTable } from '@/modules/admin/usage/components/UsageRunsTable';
 import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries';
-import { useUsageHoverStore } from '@/modules/admin/usage/stores/useUsageHoverStore';
+import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import { useUsageTableStore } from '@/modules/admin/usage/stores/useUsageTableStore';
 import type { UsageRunsViewProps } from '@/modules/admin/usage/types/types';
 import { hasRuns, highlightedAgent, rankAgentRows } from '@/modules/admin/usage/utils/usageData';
@@ -20,13 +20,10 @@ const runText = text.runs;
 /** The Runs tab: how Runs ended per day, and which Agent spent what on the hovered day. */
 export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
   const { data: series, isPending, isError, isPlaceholderData: stale } = useUsageRunSeries(params);
-  const hoveredDay = useUsageHoverStore((state) => state.day);
-  const setDay = useUsageHoverStore((state) => state.setDay);
   const asTable = useUsageTableStore((state) => state.asTable);
   const toggleTable = useUsageTableStore((state) => state.toggle);
 
-  const hoverIndex = series && hoveredDay ? series.days.indexOf(hoveredDay) : -1;
-  const dayIndex = hoverIndex === -1 ? (series?.days.length ?? 1) - 1 : hoverIndex;
+  const { hoverIndex, dayIndex, setHoverIndex } = useHoveredDay(series?.days);
 
   return (
     <section
@@ -35,7 +32,7 @@ export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
       className={cn('flex flex-col transition-opacity', stale && 'opacity-60')}
     >
       {isError && <p className="px-5 text-sm text-muted-foreground">{runText.loadFailed}</p>}
-      {isPending && !isError && (
+      {isPending && (
         <output
           aria-label={runText.loading}
           className="grid gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]"
@@ -59,8 +56,8 @@ export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
             <div className="grid gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
               <UsageRunsChartCard
                 series={series}
-                hoverIndex={hoverIndex === -1 ? null : hoverIndex}
-                onHoverIndexChange={(index) => setDay(index === null ? null : series.days[index])}
+                hoverIndex={hoverIndex}
+                onHoverIndexChange={setHoverIndex}
               />
               <UsageRankedList
                 rows={rankAgentRows(series, dayIndex)}
