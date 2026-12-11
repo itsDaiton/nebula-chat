@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.4...nebula-chat-contracts-v1.11.5) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 name each Model tokenizer in the catalog ([#1175](https://github.com/itsDaiton/nebula-chat/issues/1175)) ([5aada10](https://github.com/itsDaiton/nebula-chat/commit/5aada10ede7b083fc83b11857d6be993fbfa2901))
+
 ## [1.11.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.3...nebula-chat-contracts-v1.11.4) (2026-12-05)
 
 
