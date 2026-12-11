@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.43](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.42...nebula-chat-v9.1.43) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 read the Usage hovered day through one hook ([#1197](https://github.com/itsDaiton/nebula-chat/issues/1197)) ([cdc08af](https://github.com/itsDaiton/nebula-chat/commit/cdc08afb10cc09571e4cda01abd1350a766f7130))
+
 ## [9.1.42](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.41...nebula-chat-v9.1.42) (2026-12-11)
 
 
