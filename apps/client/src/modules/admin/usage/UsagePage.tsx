@@ -6,7 +6,7 @@ import { UsageTiles } from '@/modules/admin/usage/components/UsageTiles';
 import { UsageToolbar } from '@/modules/admin/usage/components/UsageToolbar';
 import { useUsageTotals } from '@/modules/admin/usage/hooks/useUsageTotals';
 import type { UsageSearch } from '@/modules/admin/usage/types/types';
-import { resolveUsageSearch } from '@/modules/admin/usage/utils/usageData';
+import { resolveUsageSearch } from '@/modules/admin/usage/utils/usageParams';
 import { resources } from '@/resources';
 import { SkeletonList } from '@/shared/components/SkeletonList';
 import { usePanelStore } from '@/shared/stores/usePanelStore';

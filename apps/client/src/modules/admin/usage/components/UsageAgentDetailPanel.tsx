@@ -7,7 +7,7 @@ import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries
 import { useUnpin } from '@/modules/admin/usage/hooks/useUnpin';
 import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import type { UsageAgentDetailPanelProps } from '@/modules/admin/usage/types/types';
-import { highlightedAgent } from '@/modules/admin/usage/utils/usageData';
+import { highlightedAgent } from '@/modules/admin/usage/utils/usageRunData';
 import { formatUtcDate } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
