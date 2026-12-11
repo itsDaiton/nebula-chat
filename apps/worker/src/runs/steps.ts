@@ -100,7 +100,7 @@ const runStep = async <T>(
 };
 
 /** Runs one model-calling Step: persisted, announced and its Model call recorded; a failure is recorded, then rethrown. */
-export const runModelStep = async <T>(
+export const executeModelStep = async <T>(
   ctx: StepContext,
   step: ModelStep<T>,
   config: Pick<LangGraphRunnableConfig, 'writer' | 'signal'>,
@@ -153,7 +153,7 @@ export const runModelStep = async <T>(
 };
 
 /** Runs one tool call as a `tool` Step under the delegate that made it; it uses no tokens of its own. */
-export const runToolStep = <T>(
+export const executeToolStep = <T>(
   ctx: StepContext,
   step: {
     id: string;

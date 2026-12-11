@@ -10,7 +10,7 @@ import {
   memoryOwnKeys,
 } from '@worker/ownKeys/tests/ownKeyFakes';
 import type { OperatorKeys } from '@worker/ownKeys/keyResolver';
-import type { StreamChat } from '@worker/directReplies/runDirectReply';
+import type { StreamChat } from '@worker/directReplies/executeDirectReply';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import type { ReplyCache } from '@worker/directReplies/replyCache';

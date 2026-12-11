@@ -12,7 +12,7 @@ import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { Prompts } from '@worker/llm/prompts';
 import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/modelCallLedger';
-import { recordCachedModelCall, runModelCall } from '@worker/modelCalls/recordModelCall';
+import { recordCachedModelCall, executeModelCall } from '@worker/modelCalls/recordModelCall';
 import { loadConversation } from '@worker/messages/loadConversation';
 import type { DirectReplyStore } from '@worker/directReplies/directReplyStore';
 import { EMPTY_REPLY_MESSAGE } from '@worker/replies/replyCopy';
@@ -46,7 +46,10 @@ export type DirectReplyDeps = {
  * Streams one Direct reply, persists it under the stream's id, then ends the stream (after an
  * `error` on failure). A reply its User stops ends as `cancelled`, keeping what it had produced.
  */
-export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps): Promise<void> => {
+export const executeDirectReply = async (
+  job: DirectReplyJob,
+  deps: DirectReplyDeps,
+): Promise<void> => {
   const { store, stream, logger } = deps;
   const keys = deps.keys({ userId: job.userId, keyRefs: job.keyRefs });
   const startMs = Date.now();
@@ -151,7 +154,7 @@ export const runDirectReply = async (job: DirectReplyJob, deps: DirectReplyDeps)
     const apiKey = await keys.keyFor(provider);
 
     stopWatching = watchForCancel(job.streamId, deps, cancel);
-    const { record } = await runModelCall(
+    const { record } = await executeModelCall(
       deps.ledger,
       logger,
       subject,

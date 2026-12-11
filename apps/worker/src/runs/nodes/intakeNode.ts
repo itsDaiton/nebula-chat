@@ -8,7 +8,7 @@ import type { IntakeOutputs } from '@worker/runs/brief';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
 import { isRunFatal } from '@worker/runs/runErrors';
 import type { RunStateValues } from '@worker/runs/runState';
-import { runModelStep } from '@worker/runs/steps';
+import { executeModelStep } from '@worker/runs/steps';
 
 // A failing Intake Agent must not fail the graph step: its Step is recorded failed and its part of the Brief is missing.
 export const intakeNode =
@@ -25,7 +25,7 @@ export const intakeNode =
     const system = deps.prompts[agent.prompt];
     const human = input(deps);
     try {
-      const { output } = await runModelStep(
+      const { output } = await executeModelStep(
         deps,
         { phase: 'intake', agent, input: stepInput(agent, system, human) },
         config,

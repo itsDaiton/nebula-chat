@@ -13,7 +13,7 @@ export type PurgeDeps = {
 };
 
 // Rerunning is safe: a Purged User is gone, so an interrupted run's retry finds only what is left.
-export const runPurge = async (deps: PurgeDeps): Promise<PurgeCounts> => {
+export const executePurge = async (deps: PurgeDeps): Promise<PurgeCounts> => {
   const now = deps.now().getTime();
   const cutoffs: PurgeCutoffs = {
     pendingDeletionBefore: new Date(now - deps.pendingDeletionDays * DAY_MS),

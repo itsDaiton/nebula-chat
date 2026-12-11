@@ -54,7 +54,7 @@ const append = async (
 };
 
 // A failure is recorded here and rethrown; a success only when the caller calls `record`, after saving the Message it links.
-export const runModelCall = async <T>(
+export const executeModelCall = async <T>(
   ledger: ModelCallLedger,
   logger: Logger,
   subject: ModelCallSubject,
@@ -91,7 +91,7 @@ export const recordModelCall = async <T>(
   call: (reportUsage: (usage: CallUsage) => void) => Promise<T>,
   signal?: AbortSignal,
 ): Promise<T> => {
-  const { result, record } = await runModelCall(ledger, logger, subject, call, signal);
+  const { result, record } = await executeModelCall(ledger, logger, subject, call, signal);
   await record();
   return result;
 };
