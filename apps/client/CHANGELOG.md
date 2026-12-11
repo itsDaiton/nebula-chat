@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.24](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.23...nebula-chat-client-v5.1.24) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 draw both Usage detail panels from one detail body ([#1206](https://github.com/itsDaiton/nebula-chat/issues/1206)) ([f2ebc41](https://github.com/itsDaiton/nebula-chat/commit/f2ebc41bd79ea21d0e49c3010a918c753e125501))
+
 ## [5.1.23](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.22...nebula-chat-client-v5.1.23) (2026-12-11)
 
 

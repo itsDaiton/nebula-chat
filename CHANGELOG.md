@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.44](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.43...nebula-chat-v9.1.44) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 draw both Usage detail panels from one detail body ([#1206](https://github.com/itsDaiton/nebula-chat/issues/1206)) ([f2ebc41](https://github.com/itsDaiton/nebula-chat/commit/f2ebc41bd79ea21d0e49c3010a918c753e125501))
+
 ## [9.1.43](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.42...nebula-chat-v9.1.43) (2026-12-11)
 
 
