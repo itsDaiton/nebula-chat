@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { getRouteApi } from '@tanstack/react-router';
 import { XIcon } from 'lucide-react';
 import { getGetRunUsageAgentDetailQueryOptions } from '@/libs/api/generated/admin/admin';
 import { UsageAgentDetailBody } from '@/modules/admin/usage/components/UsageAgentDetailBody';
 import { UsageDetailSkeleton } from '@/modules/admin/usage/components/UsageDetailSkeleton';
 import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries';
+import { useUnpin } from '@/modules/admin/usage/hooks/useUnpin';
 import { useUsageHoverStore } from '@/modules/admin/usage/stores/useUsageHoverStore';
 import type { UsageAgentDetailPanelProps } from '@/modules/admin/usage/types/types';
 import { highlightedAgent } from '@/modules/admin/usage/utils/usageData';
@@ -12,13 +12,12 @@ import { formatUtcDate } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 
-const route = getRouteApi('/_app/admin/usage');
 const text = resources.admin.usage.detail;
 const runText = resources.admin.usage.runs.detail;
 
 /** The Runs tab's right panel: the pinned (else costliest) Agent on the hovered day. */
 export const UsageAgentDetailPanel = ({ params, onClose }: UsageAgentDetailPanelProps) => {
-  const navigate = route.useNavigate();
+  const unpin = useUnpin(onClose);
   const hoveredDay = useUsageHoverStore((state) => state.day);
   const { data: series, isPending: seriesPending } = useUsageRunSeries(params);
 
@@ -39,11 +38,6 @@ export const UsageAgentDetailPanel = ({ params, onClose }: UsageAgentDetailPanel
     meta: { inlineError: true },
   });
   const pinned = agent !== null && agent === params.pinned;
-
-  const unpin = () => {
-    void navigate({ search: (previous) => ({ ...previous, pinned: undefined }), replace: true });
-    onClose();
-  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5">

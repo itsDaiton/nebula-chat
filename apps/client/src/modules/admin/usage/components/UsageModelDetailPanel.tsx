@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { getRouteApi } from '@tanstack/react-router';
 import { XIcon } from 'lucide-react';
 import { getGetModelUsageDetailQueryOptions } from '@/libs/api/generated/admin/admin';
 import { UsageDetailBody } from '@/modules/admin/usage/components/UsageDetailBody';
 import { UsageDetailSkeleton } from '@/modules/admin/usage/components/UsageDetailSkeleton';
 import { useUsageSeries } from '@/modules/admin/usage/hooks/useUsageSeries';
+import { useUnpin } from '@/modules/admin/usage/hooks/useUnpin';
 import { useUsageHoverStore } from '@/modules/admin/usage/stores/useUsageHoverStore';
 import type { UsageModelDetailPanelProps } from '@/modules/admin/usage/types/types';
 import { highlightedKey } from '@/modules/admin/usage/utils/usageData';
@@ -14,12 +14,11 @@ import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { IconButton } from '@/shared/components/ui/icon-button';
 
-const route = getRouteApi('/_app/admin/usage');
 const text = resources.admin.usage.detail;
 
 /** The Model usage page's right panel: the pinned (else top) Model on the hovered day. */
 export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanelProps) => {
-  const navigate = route.useNavigate();
+  const unpin = useUnpin(onClose);
 
   const { models, getModelLabel } = useModelCatalog();
   const hoveredDay = useUsageHoverStore((state) => state.day);
@@ -43,11 +42,6 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
   });
   const provider = findModel(models, model)?.provider;
   const pinned = model !== null && model === params.pinned;
-
-  const unpin = () => {
-    void navigate({ search: (previous) => ({ ...previous, pinned: undefined }), replace: true });
-    onClose();
-  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5">
