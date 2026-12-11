@@ -66,7 +66,14 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
       )}
       {(seriesPending || detailLoading) && <UsageDetailSkeleton label={text.loading} />}
       {isError && <p className="text-[12.5px] text-muted-foreground">{text.loadFailed}</p>}
-      {detail && <UsageDetailBody detail={detail} />}
+      {detail && (
+        <UsageDetailBody
+          detail={detail}
+          countLabel={text.prompts}
+          count={detail.prompts}
+          trendLabel={text.trendLabel}
+        />
+      )}
     </div>
   );
 };
