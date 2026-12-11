@@ -1,5 +1,6 @@
 import { WorkflowIcon } from 'lucide-react';
 import type { UsageRankedRowProps } from '@/modules/admin/usage/types/types';
+import { isPinnableKind } from '@/modules/admin/usage/utils/usagePin';
 import { formatPercent } from '@/shared/utils/format/percent';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
@@ -19,7 +20,7 @@ export const UsageRankedRow = ({
   onPin,
   onOpenRuns,
 }: UsageRankedRowProps) => {
-  const pinnable = row.kind === 'model';
+  const pinnable = isPinnableKind(row.kind);
   const content = (
     <>
       <span className="flex items-center gap-2 text-[13px]">

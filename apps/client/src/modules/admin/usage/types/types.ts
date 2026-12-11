@@ -43,7 +43,7 @@ export type UsageToolbarProps = { params: UsageParams; onChange: (search: UsageS
 
 export type UsageModelFilterProps = {
   selected: string[] | undefined;
-  hasRun: boolean;
+  metric: UsageParams['metric'];
   onChange: (models: string[] | undefined) => void;
 };
 

@@ -17,11 +17,11 @@ import {
 const text = resources.admin.usage;
 
 /** Narrows the page to some Models, and to the Run series in Prompts. */
-export const UsageModelFilter = ({ selected, hasRun, onChange }: UsageModelFilterProps) => {
+export const UsageModelFilter = ({ selected, metric, onChange }: UsageModelFilterProps) => {
   const { models } = useModelCatalog();
   const choices = withRetiredChoices(
     [
-      ...(hasRun ? [{ value: 'run', label: text.run }] : []),
+      ...(metric === 'prompts' ? [{ value: 'run', label: text.run }] : []),
       ...models.map(({ id, label }) => ({ value: id, label })),
     ],
     selected,

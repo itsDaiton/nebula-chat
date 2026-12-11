@@ -8,6 +8,7 @@ import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import { useUsageTableStore } from '@/modules/admin/usage/stores/useUsageTableStore';
 import type { UsageModelsViewProps } from '@/modules/admin/usage/types/types';
 import { highlightedKey, rankRows } from '@/modules/admin/usage/utils/usageData';
+import { isPinnableKey } from '@/modules/admin/usage/utils/usagePin';
 import { formatSeriesValue } from '@/modules/admin/usage/utils/usageFormat';
 import { formatUtcDay } from '@/shared/utils/format/date';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
@@ -27,9 +28,8 @@ export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewPr
   const highlighted = series ? highlightedKey(series, params.pinned) : null;
   const { hoverIndex, dayIndex, setHoverIndex } = useHoveredDay(series?.days);
 
-  // Only a Model pins; Run and Other are not a Model with a detail of its own.
   const pin = (key: string) => {
-    if (key !== 'run' && key !== 'other') onPin(key);
+    if (isPinnableKey(series, key)) onPin(key);
   };
 
   return (
