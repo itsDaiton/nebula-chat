@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.26](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.25...nebula-chat-worker-v2.2.26) (2026-12-11)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1010 name what a job executes, not what it runs ([#1188](https://github.com/itsDaiton/nebula-chat/issues/1188)) ([a3b1e70](https://github.com/itsDaiton/nebula-chat/commit/a3b1e70763b9b4aaabb480cbe20fa4c0b84f0c9d))
+
 ## [2.2.25](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.24...nebula-chat-worker-v2.2.25) (2026-12-11)
 
 
