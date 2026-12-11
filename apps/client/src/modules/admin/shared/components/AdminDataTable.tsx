@@ -117,7 +117,12 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
             </Button>
           </div>
         )}
-        {data && rows.length === 0 && <div className="px-6 py-12 text-center">{empty}</div>}
+        {data && rows.length === 0 && (
+          <div className="px-6 py-12 text-center">
+            <p className="text-sm">{empty.title}</p>
+            <p className="mt-2 text-xs text-muted-foreground">{empty.hint}</p>
+          </div>
+        )}
       </div>
       <AdminTablePager
         shown={data ? rows.length : undefined}
