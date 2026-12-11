@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.29](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.28...nebula-chat-v9.1.29) (2026-12-11)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 pick admin date ranges on the Calendar ([#1162](https://github.com/itsDaiton/nebula-chat/issues/1162)) ([c0cde25](https://github.com/itsDaiton/nebula-chat/commit/c0cde25c8512ac0c9ac9b7eee583601196389533))
+
 ## [9.1.28](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.27...nebula-chat-v9.1.28) (2026-12-11)
 
 
