@@ -3,7 +3,7 @@ import { MessageSquareIcon } from 'lucide-react';
 import { useListUserSessions } from '@/libs/api/generated/admin/admin';
 import type { UserSessionsListProps } from '@/modules/admin/users/types/types';
 import { resources } from '@/resources';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 
 const SESSIONS_SHOWN = 10;
 const { detail: text } = resources.admin.users;
@@ -21,9 +21,7 @@ export const UserSessionsList = ({ userId }: UserSessionsListProps) => {
       <h3 className="mb-2 text-[11.5px] font-medium text-muted-foreground">{text.sessions}</h3>
       {isPending && (
         <output aria-label={text.sessionsLoading} className="flex flex-col gap-1">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-[30px]" />
-          ))}
+          <SkeletonList count={3} className="h-[30px]" />
         </output>
       )}
       {isError && <p className="text-[12.5px] text-destructive">{text.sessionsFailed}</p>}

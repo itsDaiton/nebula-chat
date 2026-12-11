@@ -4,7 +4,7 @@ import { ChevronRightIcon } from 'lucide-react';
 import { getListAuditEntriesQueryOptions } from '@/libs/api/generated/admin/admin';
 import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell';
 import { resources } from '@/resources';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 import { useNow } from '@/shared/hooks/useNow';
 
@@ -31,9 +31,7 @@ export const LatestAuditEntries = () => {
       </div>
       {isPending && (
         <output aria-label={text.latestLoading} className="flex flex-col">
-          {Array.from({ length: LATEST }, (_, index) => (
-            <Skeleton key={index} className="mx-5 my-3 h-5" />
-          ))}
+          <SkeletonList count={LATEST} className="mx-5 my-3 h-5" />
         </output>
       )}
       {isError && <p className="px-5 text-sm text-muted-foreground">{text.latestFailed}</p>}

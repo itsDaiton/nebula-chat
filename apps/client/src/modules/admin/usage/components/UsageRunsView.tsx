@@ -11,6 +11,7 @@ import { formatUtcDay } from '@/shared/utils/format/date';
 import { formatUsd } from '@/shared/utils/format/money';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.usage;
@@ -41,9 +42,7 @@ export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
         >
           <Skeleton className="h-[19rem] rounded-xl" />
           <div className="flex flex-col gap-2">
-            {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-9" />
-            ))}
+            <SkeletonList count={6} className="h-9" />
           </div>
         </output>
       )}

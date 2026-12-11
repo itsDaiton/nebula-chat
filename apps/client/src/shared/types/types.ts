@@ -181,6 +181,8 @@ export type NoticeProps = {
   children: ReactNode;
 };
 
+export type SkeletonListProps = { count: number; className?: string };
+
 export type CardSkeletonProps = { label: string };
 
 export type CardHeadingProps = {
