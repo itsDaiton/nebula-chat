@@ -6,6 +6,7 @@ import { formatDateTime } from '@/shared/utils/format/date';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
+import { Notice } from '@/shared/components/Notice';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
@@ -30,12 +31,7 @@ export const SessionTab = () => {
 
   return (
     <div className="flex flex-col gap-4 p-3.5">
-      {!id && (
-        <div className="flex gap-2.5 rounded-[10px] border border-border bg-raised p-3 text-[12.5px] text-foreground-secondary">
-          <InfoIcon className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-          <p>{text.newChatNotice}</p>
-        </div>
-      )}
+      {!id && <Notice icon={InfoIcon}>{text.newChatNotice}</Notice>}
       <InspectorSection label={text.model}>
         <div className="flex items-center gap-2.5 rounded-[10px] border border-border bg-raised p-3">
           {model && <ProviderLogo provider={model.provider} className="size-5" />}

@@ -1,4 +1,5 @@
 import type { ModelProvider } from '@nebula-chat/contracts';
+import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 export type MarkdownContentProps = {
@@ -171,6 +172,13 @@ type AlertStatus = 'error' | 'success';
 export type FormAlertProps = {
   message?: string;
   status?: AlertStatus;
+};
+
+export type NoticeProps = {
+  icon: LucideIcon;
+  tone?: 'neutral' | 'warning' | 'destructive';
+  className?: string;
+  children: ReactNode;
 };
 
 export type CardSkeletonProps = { label: string };

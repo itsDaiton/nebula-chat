@@ -10,6 +10,7 @@ import {
   LOG_LEVEL_TTLS,
   componentOf,
 } from '@/modules/admin/operations/utils/logLevels';
+import { Notice } from '@/shared/components/Notice';
 import { resources } from '@/resources';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 import { Button } from '@/shared/components/ui/button';
@@ -120,10 +121,9 @@ export const LogLevelPanel = ({ onClose }: LogLevelPanelProps) => {
           />
         </div>
       </div>
-      <div className="flex gap-2.5 rounded-xl border border-border bg-raised px-3 py-2.5 text-[12.5px] text-foreground-secondary">
-        <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
-        <p className="m-0">{text.panel.notice(form.service, formatWaitWords(form.ttlSeconds))}</p>
-      </div>
+      <Notice icon={InfoIcon}>
+        {text.panel.notice(form.service, formatWaitWords(form.ttlSeconds))}
+      </Notice>
       <Button size="lg" loading={apply.isPending} onClick={submit}>
         {apply.isPending ? text.panel.applying : text.panel.apply(serviceLabel)}
       </Button>
