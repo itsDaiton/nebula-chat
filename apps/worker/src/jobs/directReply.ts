@@ -1,7 +1,7 @@
 import { DIRECT_REPLY_QUEUE, directReplyJobSchema } from '@nebula-chat/contracts';
 import { defineProcessor } from '@worker/jobs/defineProcessor';
-import { runDirectReply } from '@worker/directReplies/runDirectReply';
-import type { DirectReplyDeps } from '@worker/directReplies/runDirectReply';
+import { executeDirectReply } from '@worker/directReplies/executeDirectReply';
+import type { DirectReplyDeps } from '@worker/directReplies/executeDirectReply';
 
 // Never throws: a failed reply is told on its stream; a payload breaking the contract has no stream, so it is logged and dropped.
 export const createDirectReplyProcessor = defineProcessor<
@@ -19,5 +19,5 @@ export const createDirectReplyProcessor = defineProcessor<
     'nebula.message.id': job.messageId,
     'nebula.reply.message.id': job.streamId,
   }),
-  run: (payload, { deps, logger }) => runDirectReply(payload, { ...deps, logger }),
+  run: (payload, { deps, logger }) => executeDirectReply(payload, { ...deps, logger }),
 });

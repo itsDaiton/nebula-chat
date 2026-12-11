@@ -171,7 +171,7 @@ once, and nobody else does:
   better-auth's handler skips the error handler. The route writes the same
   `http.request.failed` line (`error.type: Internal`) and records the code.
 - **Direct replies** (the worker, `service.name: nebula-chat-worker`). The
-  runner in `apps/worker/src/directReplies/runDirectReply.ts` is the reply's one
+  runner in `apps/worker/src/directReplies/executeDirectReply.ts` is the reply's one
   handler. The model call (`directReplies/streamChat.ts`) logs only `debug`
   lines and rethrows a failure without logging it, and
   the runner writes exactly one `chat.reply.completed` per Direct reply:
@@ -188,7 +188,7 @@ once, and nobody else does:
   `nebula.job.id`; it also carries `gen_ai.*` and `nebula.duration_ms`. A job
   whose payload breaks the contract writes `job.payload.rejected` instead.
 
-- **Purge** (the worker). `purge/runPurge.ts` writes one `account.purge.completed` per run with the
+- **Purge** (the worker). `purge/executePurge.ts` writes one `account.purge.completed` per run with the
   `nebula.purge.*` counts (never ids), and a `warn` `account.purge.user.failed` for each User it could not
   erase; the job then throws so BullMQ retries.
 

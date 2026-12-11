@@ -11,7 +11,7 @@ import type { CallUsage } from '@worker/llm/callUsage';
 import { llmConfigFor, modelTargetOf } from '@worker/runs/agentDefinition';
 import type { DelegateDefinition } from '@worker/runs/agentDefinition';
 import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
-import { runToolLoop } from '@worker/runs/delegates/toolLoop';
+import { executeToolLoop } from '@worker/runs/delegates/toolLoop';
 
 const taskSchema = z.object({
   task: z
@@ -30,7 +30,7 @@ export const delegateTool = (agent: DelegateDefinition, deps: DelegateToolDeps) 
     ): Promise<[string, CallUsage | undefined]> => {
       if (agent.tools.length > 0) {
         const { signal } = withTimeoutSignal(deps.timeoutMs, config.signal);
-        const { text, usage } = await runToolLoop(agent, deps, task, config, signal);
+        const { text, usage } = await executeToolLoop(agent, deps, task, config, signal);
         if (!text.trim()) throw new Error(agentReturnedNothing(agent.name));
         return [text, usage];
       }

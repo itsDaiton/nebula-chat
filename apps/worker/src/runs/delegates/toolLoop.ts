@@ -11,7 +11,7 @@ import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
 import { trackOwnFailure } from '@worker/runs/ownFailure';
 import { delegateStepId, toolStepId } from '@worker/runs/stepId';
 import { toolCallLimit } from '@worker/runs/delegates/toolCallLimit';
-import { runToolStep } from '@worker/runs/steps';
+import { executeToolStep } from '@worker/runs/steps';
 import { errorToolMessage } from '@worker/runs/toolResults';
 import { turnsIn } from '@worker/runs/turns';
 import { WebToolError } from '@worker/web/webToolError';
@@ -28,7 +28,7 @@ const toolErrorResult = (err: unknown, toolCall: { id?: string; name: string }):
   );
 
 /** The delegate's own `createAgent` loop over its granted tools; each tool call is a Step under the delegate's. */
-export const runToolLoop = async (
+export const executeToolLoop = async (
   agent: DelegateDefinition,
   deps: DelegateToolDeps,
   task: string,
@@ -63,7 +63,7 @@ export const runToolLoop = async (
       const name = toolCall.name;
       const own = trackOwnFailure();
       try {
-        const { output } = await runToolStep(
+        const { output } = await executeToolStep(
           deps,
           {
             id: toolStepId(deps.runId, toolCall.id ?? ''),

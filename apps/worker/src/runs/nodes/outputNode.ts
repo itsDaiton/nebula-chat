@@ -11,7 +11,7 @@ import { findingsOf } from '@worker/runs/findings';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
 import { briefOf } from '@worker/runs/runState';
 import type { RunStateValues } from '@worker/runs/runState';
-import { runModelStep } from '@worker/runs/steps';
+import { executeModelStep } from '@worker/runs/steps';
 
 export const outputNode =
   (deps: RunGraphDeps) => async (state: RunStateValues, config: LangGraphRunnableConfig) => {
@@ -19,7 +19,7 @@ export const outputNode =
     const brief = briefOf(state);
     const system = deps.prompts[agent.prompt];
     const human = outputInput(brief, deps.message, findingsOf(state.messages, state.ending));
-    const { output } = await runModelStep(
+    const { output } = await executeModelStep(
       deps,
       { phase: 'output', agent, input: stepInput(agent, system, human) },
       config,

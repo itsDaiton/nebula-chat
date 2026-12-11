@@ -7,7 +7,7 @@ import { AGENTS } from '@worker/runs/agentCatalog';
 import type { LoopOutcome, OrchestratorDeps } from '@worker/runs/orchestrator/deps';
 import { nearBudget } from '@worker/runs/runLimits';
 import { turnStepId } from '@worker/runs/stepId';
-import { runModelStep } from '@worker/runs/steps';
+import { executeModelStep } from '@worker/runs/steps';
 import { turnsIn } from '@worker/runs/turns';
 
 const agent = AGENTS.orchestrator;
@@ -34,14 +34,14 @@ export const endsBeforeTurn = async (
 };
 
 /** One Orchestrator model call as a Step under its turn. */
-export const runTurn = async (
+export const executeTurn = async (
   deps: OrchestratorDeps,
-  request: { messages: BaseMessage[]; runtime: Parameters<typeof runModelStep>[2] },
+  request: { messages: BaseMessage[]; runtime: Parameters<typeof executeModelStep>[2] },
   handler: () => Promise<AIMessage>,
 ): Promise<AIMessage> => {
   const system = deps.prompts[agent.prompt];
   const turn = turnsIn(request.messages) + 1;
-  const { output } = await runModelStep(
+  const { output } = await executeModelStep(
     deps,
     {
       phase: 'orchestrator',

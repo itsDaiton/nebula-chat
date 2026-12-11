@@ -9,7 +9,7 @@ import { trackOwnFailure } from '@worker/runs/ownFailure';
 import { isRunFatal } from '@worker/runs/runErrors';
 import { nearBudget } from '@worker/runs/runLimits';
 import { delegateStepId, turnStepId } from '@worker/runs/stepId';
-import { runModelStep } from '@worker/runs/steps';
+import { executeModelStep } from '@worker/runs/steps';
 import { errorToolMessage } from '@worker/runs/toolResults';
 import { turnsIn } from '@worker/runs/turns';
 
@@ -23,7 +23,7 @@ export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome)
     toolCall: ToolCall,
     request: {
       state: { messages: Parameters<typeof turnsIn>[0] };
-      runtime: Parameters<typeof runModelStep>[2];
+      runtime: Parameters<typeof executeModelStep>[2];
     },
     run: () => Promise<ToolMessage>,
   ): Promise<ToolMessage> => {
@@ -36,7 +36,7 @@ export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome)
     const task = typeof toolCall.args['task'] === 'string' ? toolCall.args['task'] : '';
     try {
       const { output } = await slots(() =>
-        runModelStep(
+        executeModelStep(
           deps,
           {
             phase: 'delegate',

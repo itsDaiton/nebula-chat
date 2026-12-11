@@ -4,7 +4,7 @@ import type { CallUsage } from '@worker/llm/callUsage';
 import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import type { DirectReplyStore, StoredSession } from '@worker/directReplies/directReplyStore';
 import { memoryMessages } from '@worker/messages/tests/messageFakes';
-import type { StreamChat } from '@worker/directReplies/runDirectReply';
+import type { StreamChat } from '@worker/directReplies/executeDirectReply';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 
 /** Postgres in memory: Sessions keyed by id with their owner, Messages oldest first. */

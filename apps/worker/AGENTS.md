@@ -50,7 +50,7 @@ Locally, run it next to the server: both read the same Postgres and Redis. Its `
 
 The worker does **not** use the server's `name.layer.ts` file naming. Folders and files are camelCase,
 and the folder says what kind of thing a file is, so a file carries no layer suffix
-(`jobs/directReply.ts`, `agentIo/orchestrator.ts`, `tools/webFetch.ts`). Test files keep the `.test.ts`
+(`jobs/directReply.ts`, `agentIo/orchestrator.ts`, `tools/webFetch.ts`). What a job or Run stage does is `execute<X>` (`executeRun`, `executeDirectReply`, `executePurge`), never `run<X>`, which reads as the Run. Test files keep the `.test.ts`
 suffix Vitest needs, in a `tests/` folder beside the code. Folders are named after
 [GLOSSARY.md](../../GLOSSARY.md) terms and appear when a ticket first needs them.
 
@@ -75,10 +75,10 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   (`node:crypto` only), the Drizzle `OwnKeyStore` (port in `ownKeyStore.ts`) sits beside it, `validateOwnKey.ts` checks a stored key against its provider's
   model-list endpoint, and `rewrapOwnKeys.ts` moves every key to the current version. `keyResolver.ts` is the key resolver: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other. Both are jobs (`own-key-validation`,
   `own-key-rewrap`) the server enqueues; the worker only consumes them.
-- `purge/` — the daily Purge (ADR-0028): `runPurge.ts` picks the Users and Guests past their thresholds, erases each in
+- `purge/` — the daily Purge (ADR-0028): `executePurge.ts` picks the Users and Guests past their thresholds, erases each in
   its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `purgeStore.ts`) sits beside it. `worker.ts`
   upserts the job scheduler (fixed id, `0 3 * * *` UTC) so every instance shares one schedule.
-- `modelCalls/` — the Model call ledger (ADR-0030): `recordModelCall.ts` is the only writer (`runModelCall` for a Direct reply, which links its Message; `recordModelCall` for a Step); the port is `modelCallLedger.ts` and the Drizzle `ModelCallLedger` sits beside it. `scrubError.ts` cleans a caught model error of any key it echoes before it is stored, streamed or logged.
+- `modelCalls/` — the Model call ledger (ADR-0030): `recordModelCall.ts` is the only writer (`executeModelCall` for a Direct reply, which links its Message; `recordModelCall` for a Step); the port is `modelCallLedger.ts` and the Drizzle `ModelCallLedger` sits beside it. `scrubError.ts` cleans a caught model error of any key it echoes before it is stored, streamed or logged.
 - `resources/prompts/` — one static Markdown system prompt per file, no template variables: dynamic
   content goes in the human message. `llm/prompts.ts` reads them once at boot and a missing one fails
   boot; `build` copies the folder into `dist/`, since `tsc` does not.

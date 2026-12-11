@@ -8,7 +8,7 @@ import { ASK_USER, askUserTool } from '@worker/runs/askUserTool';
 import { delegateTool } from '@worker/runs/delegates/delegateTool';
 import { createDelegateCall } from '@worker/runs/orchestrator/delegateCall';
 import type { LoopOutcome, OrchestratorDeps } from '@worker/runs/orchestrator/deps';
-import { endsBeforeTurn, runTurn } from '@worker/runs/orchestrator/turn';
+import { endsBeforeTurn, executeTurn } from '@worker/runs/orchestrator/turn';
 import { errorToolMessage } from '@worker/runs/toolResults';
 
 // A turn is three graph steps (hook, model, tools); the turn cap ends the loop well before this backstop.
@@ -35,7 +35,7 @@ export const createOrchestrator = async (deps: OrchestratorDeps) => {
       hook: async (state) =>
         (await endsBeforeTurn(deps, outcome, state.messages)) ? { jumpTo: 'end' } : undefined,
     },
-    wrapModelCall: (request, handler) => runTurn(deps, request, async () => handler(request)),
+    wrapModelCall: (request, handler) => executeTurn(deps, request, async () => handler(request)),
     wrapToolCall: async (request, handler) => {
       const { toolCall } = request;
       if (toolCall.name === ASK_USER && !isFirstAsk(request.state.messages, toolCall.id ?? '')) {

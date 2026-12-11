@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { captureLogger } from '@nebula-chat/otel/testing';
 import type { ModelCall, ModelCallSubject } from '@worker/modelCalls/modelCallLedger';
-import { recordModelCall, runModelCall } from '@worker/modelCalls/recordModelCall';
+import { recordModelCall, executeModelCall } from '@worker/modelCalls/recordModelCall';
 
 const subject: ModelCallSubject = {
   idempotencyKey: 'key-1',
@@ -17,11 +17,11 @@ const setup = () => {
   return { rows, ledger, logger: captureLogger().logger };
 };
 
-describe('runModelCall', () => {
+describe('executeModelCall', () => {
   it('writes nothing until the caller records, then links the row to its Message', async () => {
     const { rows, ledger, logger } = setup();
 
-    const { result, record } = await runModelCall(ledger, logger, subject, async (report) => {
+    const { result, record } = await executeModelCall(ledger, logger, subject, async (report) => {
       report({ inputTokens: 10, cachedInputTokens: 0, outputTokens: 5, estimated: false });
       return 'answer';
     });
@@ -43,7 +43,7 @@ describe('runModelCall', () => {
   it('records a failed call itself, and a stopped one as cancelled, then rethrows', async () => {
     const failed = setup();
     await expect(
-      runModelCall(failed.ledger, failed.logger, subject, () => Promise.reject(new Error('x'))),
+      executeModelCall(failed.ledger, failed.logger, subject, () => Promise.reject(new Error('x'))),
     ).rejects.toThrow('x');
     expect(failed.rows.map((r) => r.outcome)).toEqual(['failed']);
 
@@ -51,7 +51,7 @@ describe('runModelCall', () => {
     const controller = new AbortController();
     controller.abort();
     await expect(
-      runModelCall(
+      executeModelCall(
         stopped.ledger,
         stopped.logger,
         subject,
