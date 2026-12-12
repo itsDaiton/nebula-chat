@@ -112,8 +112,9 @@ upserts the question Message, then interrupts. `executeRun` reads the interrupt 
 Run `waiting`, appends `run-waiting`, ends the stream, schedules the delayed `clarifying-question-timeout` job
 (`jobs/clarifyingQuestionTimeout.ts`, `CLARIFYING_QUESTION_TIMEOUT_MS`) and completes: a waiting Run holds no job. A Run job
 whose payload has `resume` continues from the checkpoint with `Command({ resume })`; `answerMessageId: null` is the timeout and
-ends the Run `partial`. The timeout job settles the Run with a conditional update on `status = waiting`, so it and a
-server-side answer settle once: it enqueues that resume job, or, with the Run's cancel flag raised, ends the Run `cancelled` and deletes its checkpoints.
+ends the Run `partial`. The timeout job is keyed by the question Message id (ADR-0038 §4) and settles the Run with a
+conditional update on `status = waiting` and, when its payload names the question, on that question still being the Run's
+latest assistant Message, so it and a server-side answer settle once: it enqueues that resume job, or, with the Run's cancel flag raised, ends the Run `cancelled` and deletes its checkpoints.
 
 ### The Agent catalog
 

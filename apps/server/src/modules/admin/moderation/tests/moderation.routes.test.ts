@@ -338,14 +338,15 @@ describe('POST /api/admin/users/:id/ban', () => {
 
   it('cancels the banned User’s waiting Runs', async () => {
     const RUN = '44444444-4444-4444-8444-444444444444';
+    const QUESTION = '88888888-8888-4888-8888-888888888888';
     vi.mocked(runRepository.findWaiting).mockResolvedValueOnce([
-      { id: RUN, sessionId: '55555555-5555-4555-8555-555555555555' },
+      { id: RUN, sessionId: '55555555-5555-4555-8555-555555555555', questionMessageId: QUESTION },
     ]);
 
     await send({ reason: 'spam' });
 
     expect(runRepository.findWaiting).toHaveBeenCalledWith({ userId: USER_ID });
-    expect(promoteClarifyingQuestionTimeout).toHaveBeenCalledWith(RUN, expect.anything());
+    expect(promoteClarifyingQuestionTimeout).toHaveBeenCalledWith(QUESTION, expect.anything());
   });
 
   it('bans with no end when no end time is given', async () => {

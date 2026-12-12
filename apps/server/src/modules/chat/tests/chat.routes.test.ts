@@ -453,8 +453,14 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('never refuses a Message that answers a waiting Run', async () => {
       modelCallRepo.sumCostUsd.mockResolvedValue(BUDGET + 5);
-      runRepo.findWaiting.mockResolvedValue([{ id: RUN_ID, sessionId: SESSION_ID }]);
-      runRepo.claimWaitingTx.mockResolvedValue({ id: RUN_ID, messageId: MESSAGE_ID });
+      runRepo.findWaiting.mockResolvedValue([
+        { id: RUN_ID, sessionId: SESSION_ID, questionMessageId: null },
+      ]);
+      runRepo.claimWaitingTx.mockResolvedValue({
+        id: RUN_ID,
+        messageId: MESSAGE_ID,
+        questionMessageId: null,
+      });
       messageRepo.createTx.mockResolvedValue(fromPartial({ id: MESSAGE_ID }));
 
       const res = await send(validBody);
@@ -728,8 +734,13 @@ describe('GET /api/chat/message-allowance', () => {
 
 describe('answering a Clarifying question', () => {
   const TRIGGER_ID = '99999999-9999-4999-8999-999999999999';
+  const QUESTION_ID = '88888888-8888-4888-8888-888888888888';
   const waiting = () =>
-    runRepo.claimWaitingTx.mockResolvedValue({ id: RUN_ID, messageId: TRIGGER_ID });
+    runRepo.claimWaitingTx.mockResolvedValue({
+      id: RUN_ID,
+      messageId: TRIGGER_ID,
+      questionMessageId: QUESTION_ID,
+    });
 
   it('persists the Message as the answer linked to the Run, and answers 202 with a new stream', async () => {
     waiting();
@@ -749,12 +760,12 @@ describe('answering a Clarifying question', () => {
     expect(runRepo.createTx).not.toHaveBeenCalled();
   });
 
-  it('removes the timeout job and enqueues the resume job with the answer, whatever the mode', async () => {
+  it('removes the timeout job of the question it answers and enqueues the resume job with the answer, whatever the mode', async () => {
     waiting();
 
     const res = await send(validBody);
 
-    expect(removeClarifyingQuestionTimeout).toHaveBeenCalledWith(RUN_ID, expect.anything());
+    expect(removeClarifyingQuestionTimeout).toHaveBeenCalledWith(QUESTION_ID, expect.anything());
     expect(enqueuedRuns).toEqual([
       {
         userId: REGISTERED_USER_ID,

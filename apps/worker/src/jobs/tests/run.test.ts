@@ -126,7 +126,7 @@ let ledger: ReturnType<typeof memoryLedger>;
 let log: ReturnType<typeof captureLogger>;
 let checkpointer: MemorySaver;
 let searches: string[];
-let scheduledTimeouts: string[];
+let scheduledTimeouts: { runId: string; questionMessageId: string }[];
 
 const run = (
   models: RunModels,
@@ -153,8 +153,8 @@ const run = (
     toolbox: fakeToolbox(searches),
     runTimeoutMs: 60_000,
     cancelPollMs: 10_000,
-    scheduleQuestionTimeout: async (runId) => {
-      scheduledTimeouts.push(runId);
+    scheduleQuestionTimeout: async (runId, questionMessageId) => {
+      scheduledTimeouts.push({ runId, questionMessageId });
     },
     ...overrides,
     limits: { ...LIMITS, ...overrides.limits },
@@ -1321,7 +1321,7 @@ describe('a Clarifying question', () => {
       { type: 'end' },
     ]);
     expect(types()).not.toContain('run-finished');
-    expect(scheduledTimeouts).toEqual([RUN_ID]);
+    expect(scheduledTimeouts).toEqual([{ runId: RUN_ID, questionMessageId: questionId() }]);
     expect(await checkpointsOf(RUN_ID)).not.toHaveLength(0);
   });
 

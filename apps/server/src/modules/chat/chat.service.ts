@@ -94,7 +94,9 @@ export const chatService = {
     if (runId === undefined) {
       await enqueueDirectReply(job, logger);
     } else if (answeredRun) {
-      await removeClarifyingQuestionTimeout(runId, logger);
+      if (answeredRun.questionMessageId) {
+        await removeClarifyingQuestionTimeout(answeredRun.questionMessageId, logger);
+      }
       await enqueueRun(
         { ...job, messageId: answeredRun.messageId, runId, resume: { answerMessageId: messageId } },
         logger,

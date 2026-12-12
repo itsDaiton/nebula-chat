@@ -1,6 +1,6 @@
-import { and, asc, count, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { runs, steps } from '@nebula-chat/db';
+import { messages, runs, steps } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { RunWithSteps } from '@server/modules/run/run.types';
@@ -16,6 +16,15 @@ const loadWithSteps = async (where: SQL | undefined): Promise<RunWithSteps | nul
   return { ...run, steps: rows };
 };
 
+// While a Run waits, its questions are its only assistant Messages, so the latest is the one it waits on.
+const currentQuestionId = () =>
+  db
+    .select({ id: messages.id })
+    .from(messages)
+    .where(and(eq(messages.runId, runs.id), eq(messages.role, 'assistant')))
+    .orderBy(desc(messages.createdAt), desc(messages.id))
+    .limit(1);
+
 export const runRepository: {
   createTx: (
     tx: DbTransaction,
@@ -26,11 +35,11 @@ export const runRepository: {
     tx: DbTransaction,
     sessionId: string,
     userId: string,
-  ) => Promise<{ id: string; messageId: string } | null>;
+  ) => Promise<{ id: string; messageId: string; questionMessageId: string | null } | null>;
   findWaiting: (filter: {
     sessionId?: string;
     userId?: string;
-  }) => Promise<{ id: string; sessionId: string }[]>;
+  }) => Promise<{ id: string; sessionId: string; questionMessageId: string | null }[]>;
   countCompletedSteps: (runId: string) => Promise<number>;
   /** The User's own Run with its Steps in execution order; null when it is missing or someone else's. */
   findOwnedWithSteps: (runId: string, userId: string) => Promise<RunWithSteps | null>;
@@ -48,12 +57,20 @@ export const runRepository: {
       .where(
         and(eq(runs.sessionId, sessionId), eq(runs.userId, userId), eq(runs.status, 'waiting')),
       )
-      .returning({ id: runs.id, messageId: runs.messageId });
+      .returning({
+        id: runs.id,
+        messageId: runs.messageId,
+        questionMessageId: sql<string | null>`(${currentQuestionId()})`,
+      });
     return row ?? null;
   },
   async findWaiting({ sessionId, userId }) {
     return db
-      .select({ id: runs.id, sessionId: runs.sessionId })
+      .select({
+        id: runs.id,
+        sessionId: runs.sessionId,
+        questionMessageId: sql<string | null>`(${currentQuestionId()})`,
+      })
       .from(runs)
       .where(
         and(

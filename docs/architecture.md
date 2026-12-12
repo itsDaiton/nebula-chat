@@ -278,7 +278,7 @@ erDiagram
 | `auth:*`                                                       | better-auth | better-auth    | set by better-auth          | Sign-in sessions, verification tokens, auth rate-limit counters                   |
 | `auth:profile-image-uploads:<userId>`                          | server      | server         | 1 hour window               | Profile image upload limit                                                        |
 | BullMQ queue `direct-replies`                                  | server      | worker         | last 1000 kept              | Direct reply jobs, IDs only (`@nebula-chat/contracts`)                            |
-| BullMQ queue `clarifying-question-timeout`                     | worker      | worker         | removed when it completes   | One delayed job per waiting Run (Run ID only); fires when no answer came          |
+| BullMQ queue `clarifying-question-timeout`                     | worker      | worker         | removed when it completes   | One delayed job per Clarifying question (Run, question IDs); fires on no answer   |
 | BullMQ queue `runs`                                            | server      | worker         | last 1000 kept              | Run jobs, IDs only (`@nebula-chat/contracts`)                                     |
 | `stream:<streamId>` (Redis Stream)                             | worker      | server         | 1 hour after the reply ends | One reply's events: tokens, usage, a Run's Step events and status, `error`, `end` |
 | `stream-owner:<streamId>`                                      | server      | server         | 24 hours                    | Who may read a reply stream; the assistant Message does not exist yet             |

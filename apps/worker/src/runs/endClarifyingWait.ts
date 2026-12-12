@@ -1,5 +1,5 @@
 import type { BaseCheckpointSaver } from '@langchain/langgraph';
-import type { OwnKeyRefs, RunJob } from '@nebula-chat/contracts';
+import type { ClarifyingQuestionTimeoutJob, RunJob } from '@nebula-chat/contracts';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import { timeoutStreamId } from '@worker/runs/stepId';
@@ -15,13 +15,17 @@ export type EndWaitDeps = {
 };
 
 // Settles exactly once against an answer: whoever moves the Run out of `waiting` first wins.
+// A job for an earlier question settles nothing: the Run has moved on to another wait.
 export const endClarifyingWait = async (
-  runId: string,
+  { runId, questionMessageId, keyRefs }: ClarifyingQuestionTimeoutJob,
   { runs, checkpointer, isCancelled, enqueueRun, logger }: EndWaitDeps,
-  keyRefs?: OwnKeyRefs,
 ): Promise<void> => {
   const cancelled = await isCancelled(runId);
-  const run = await runs.settleWaiting(runId, cancelled ? 'cancelled' : 'queued');
+  const run = await runs.settleWaiting(
+    runId,
+    cancelled ? 'cancelled' : 'queued',
+    questionMessageId,
+  );
   const log = componentLogger(logger, 'chat');
   if (!run) {
     logEvent(

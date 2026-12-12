@@ -8,10 +8,14 @@ import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuesti
 import type { RequestLogger } from '@server/utils/requestLogger';
 import { orNotFound } from '@server/utils/orNotFound';
 
-// A waiting Run holds no job, so cancelling it is a flag plus making its timeout job fire now; the worker ends it.
-const cancelWaitingRun = async (runId: string, logger: RequestLogger): Promise<void> => {
-  await streamService.requestRunCancel(runId);
-  await promoteClarifyingQuestionTimeout(runId, logger);
+// A waiting Run holds no job, so cancelling it is a flag plus making its question's timeout job fire now; the worker ends it.
+const cancelWaitingRun = async (
+  { id, questionMessageId }: { id: string; questionMessageId: string | null },
+  logger: RequestLogger,
+): Promise<void> => {
+  await streamService.requestRunCancel(id);
+  // No question, no timeout job: the same as the helper finding none.
+  if (questionMessageId) await promoteClarifyingQuestionTimeout(questionMessageId, logger);
 };
 
 export const runService = {
@@ -51,7 +55,7 @@ export const runService = {
     logger: RequestLogger,
   ): Promise<void> {
     const waiting = await runRepository.findWaiting(filter);
-    await Promise.all(waiting.map((run) => cancelWaitingRun(run.id, logger)));
+    await Promise.all(waiting.map((run) => cancelWaitingRun(run, logger)));
   },
 
   /** The stop button on a stream that ended on a question: cancels the Run waiting behind it. */
@@ -65,7 +69,7 @@ export const runService = {
       waiting.map(async (run) => (await streamService.findLast(run.sessionId)) === streamId),
     );
     await Promise.all(
-      waiting.filter((_, i) => behind[i]).map((run) => cancelWaitingRun(run.id, logger)),
+      waiting.filter((_, i) => behind[i]).map((run) => cancelWaitingRun(run, logger)),
     );
   },
 };

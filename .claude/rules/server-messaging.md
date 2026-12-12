@@ -28,8 +28,9 @@ reply for the worker, and relays the reply stream (ADR-0014). The full sequence 
   ([docs/auth.md](../../docs/auth.md#reading-the-allowance)).
 - A Message sent to a Session with a `waiting` Run is that Run's answer, whatever its `mode`: `claimWaitingTx` moves
   the Run to `queued` in the same transaction that saves the Message (linked by `runId`), so it and the worker's
-  timeout job settle it once. The timeout job is removed and a resume job enqueued. Cancelling the last stream of
-  a waiting Run (or Archive, Ban) raises the Run's cancel flag and promotes its timeout job.
+  timeout job settle it once. The timeout job of the Run's current question (its latest assistant Message) is removed
+  and a resume job enqueued. Cancelling the last stream of a waiting Run (or Archive, Ban) raises the Run's cancel flag
+  and promotes its current question's timeout job.
 - SSE events are `ReplyStreamEvent` in `@nebula-chat/contracts`: `token`, `usage`, `error` (the error
   envelope), the Run events (`step-started`, `step-finished`, `run-finished`, and `run-waiting` when a Run
   pauses on a Clarifying question, after which the stream ends), and `end` (always last). An entry the server cannot parse is skipped, so the contract can grow.
