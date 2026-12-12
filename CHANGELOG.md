@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.53](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.52...nebula-chat-v9.1.53) (2026-12-12)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 remove pass-throughs and dead branches, fail on a missing 2FA URI ([#1224](https://github.com/itsDaiton/nebula-chat/issues/1224)) ([f3990af](https://github.com/itsDaiton/nebula-chat/commit/f3990afb8ee08f442ccd7e4e111247586100762d))
+
 ## [9.1.52](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.51...nebula-chat-v9.1.52) (2026-12-12)
 
 
