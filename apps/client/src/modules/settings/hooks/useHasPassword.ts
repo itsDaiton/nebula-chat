@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { AppError, errorCodeForStatus } from '@nebula-chat/errors';
 import { authClient } from '@/libs/auth/client';
+import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
 import { resources } from '@/resources';
-
-export const ACCOUNTS_KEY = ['auth', 'accounts'] as const;
 
 const useCredentialAccount = <T>(select: (credential: { updatedAt: string } | null) => T) =>
   useQuery({
-    queryKey: ACCOUNTS_KEY,
+    queryKey: authQueryKeys.accounts,
     queryFn: async () => {
       const { data, error } = await authClient.listAccounts();
       if (error)

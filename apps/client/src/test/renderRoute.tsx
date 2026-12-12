@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-router';
 import type { RenderResult } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { SESSION_BOOTSTRAP_KEY } from '@/modules/auth/utils/sessionBootstrap';
+import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
 import { createAppRouter, type AppRouter } from '@/routing/router';
 import {
   createTestQueryClient,
@@ -27,7 +27,7 @@ export const renderRoute = async (
   path: string,
   { queryClient = createTestQueryClient(), seedSession = true, ...options }: Options = {},
 ): Promise<RenderResult & { router: AppRouter; queryClient: QueryClient }> => {
-  if (seedSession) queryClient.setQueryData(SESSION_BOOTSTRAP_KEY, null);
+  if (seedSession) queryClient.setQueryData(authQueryKeys.sessionBootstrap, null);
   const router = createAppRouter({
     queryClient,
     history: createMemoryHistory({ initialEntries: [path] }),

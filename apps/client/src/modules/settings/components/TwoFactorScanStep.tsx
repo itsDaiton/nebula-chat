@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { TwoFactorCodeField } from '@/modules/settings/components/TwoFactorCodeField';
 import { QrCode } from '@/modules/settings/components/QrCode';
 import { TwoFactorSetupHeader } from '@/modules/settings/components/TwoFactorSetupHeader';
-import { useVerifyTwoFactor } from '@/modules/settings/hooks/useTwoFactor';
+import { useVerifyTotp } from '@/modules/settings/hooks/useTwoFactor';
 import { useTwoFactorSetupStore } from '@/modules/settings/stores/useTwoFactorSetupStore';
 import type { SetupCodeValues, TwoFactorScanStepProps } from '@/modules/settings/types/types';
 import { setupCodeSchema } from '@/modules/settings/utils/settingsSchemas';
@@ -25,7 +25,7 @@ export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepPro
     resolver: zodResolver(setupCodeSchema),
     defaultValues: { code: '' },
   });
-  const verify = useVerifyTwoFactor();
+  const verify = useVerifyTotp({ pastCache: false });
   const { copy } = useCopyToClipboard();
   const key = manualKey(totpURI);
 

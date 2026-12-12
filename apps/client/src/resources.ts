@@ -889,7 +889,6 @@ export const resources = {
         regenerate: 'New backup codes',
         regeneratePrompt: 'Enter your password. Your old backup codes stop working.',
         regenerated: 'New backup codes ready.',
-        copied: 'Copied.',
       },
     },
     archived: {

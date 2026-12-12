@@ -1,7 +1,7 @@
 import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
-import { SESSION_BOOTSTRAP_KEY } from '@/modules/auth/utils/sessionBootstrap';
+import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { createTestQueryClient, renderHookWithQueryClient } from '@/test/render';
@@ -24,13 +24,13 @@ describe('useIdentityChange', () => {
   it("drops the previous user's server state but keeps the session bootstrap", () => {
     const queryClient = createTestQueryClient();
     queryClient.setQueryData(['sessions'], []);
-    queryClient.setQueryData(SESSION_BOOTSTRAP_KEY, true);
+    queryClient.setQueryData(authQueryKeys.sessionBootstrap, true);
     const { result } = renderHookWithQueryClient(() => useIdentityChange(), { queryClient });
 
     act(() => result.current());
 
     expect(queryClient.getQueryData(['sessions'])).toBeUndefined();
-    expect(queryClient.getQueryData(SESSION_BOOTSTRAP_KEY)).toBe(true);
+    expect(queryClient.getQueryData(authQueryKeys.sessionBootstrap)).toBe(true);
   });
 
   it('returns to the chat root', () => {

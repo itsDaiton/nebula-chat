@@ -18,19 +18,12 @@ export const useEnableTwoFactor = () =>
     meta,
   });
 
-/** Confirms the setup with a code from the app; better-auth then refetches the session. */
-export const useVerifyTwoFactor = () =>
-  useMutation({
-    mutationFn: (code: string) => runAuthRequest(() => authClient.twoFactor.verifyTotp({ code })),
-    meta,
-  });
-
-/** Steps a signed-in Admin up: the verified code marks this auth session, which the cookie cache would hide. */
-export const useStepUpTwoFactor = () =>
+/** Confirms a code from the app; better-auth then refetches the session. With `pastCache` the session is also re-read past its cookie cache, which a step-up for an Admin who signed in without a challenge needs. */
+export const useVerifyTotp = ({ pastCache }: { pastCache: boolean }) =>
   useMutation({
     mutationFn: async (code: string) => {
       await runAuthRequest(() => authClient.twoFactor.verifyTotp({ code }));
-      await refreshSessionPastCache();
+      if (pastCache) await refreshSessionPastCache();
     },
     meta,
   });
