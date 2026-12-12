@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.51](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.50...nebula-chat-v9.1.51) (2026-12-12)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 one set of test helpers for viewport, providers and admin pages ([#1222](https://github.com/itsDaiton/nebula-chat/issues/1222)) ([c262f23](https://github.com/itsDaiton/nebula-chat/commit/c262f23e0a4f79b1cc6507f3f211cbb377e3a928))
+
 ## [9.1.50](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.49...nebula-chat-v9.1.50) (2026-12-12)
 
 
