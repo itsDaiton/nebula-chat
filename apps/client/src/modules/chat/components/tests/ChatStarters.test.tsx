@@ -52,7 +52,7 @@ describe('ChatStarters', () => {
   it('keeps a draft the user has edited when the chat leaves the screen', async () => {
     const { unmount } = renderWithProviders(<ChatStarters />);
     await userEvent.click((await screen.findAllByRole('button'))[0]!);
-    useMessageStore.getState().setMessage((message) => `${message} and more`);
+    useMessageStore.getState().setMessage(`${useMessageStore.getState().message} and more`);
 
     unmount();
 

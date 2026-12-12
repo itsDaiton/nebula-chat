@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root';
 import { Route as AppRouteImport } from './routes/_app';
 import { Route as AppChatRouteImport } from './routes/_app/_chat';
 import { Route as AppAdminRouteRouteImport } from './routes/_app/admin/route';
-import { Route as AppAuthRouteRouteImport } from './routes/_app/auth/route';
 import { Route as AppDeviceRouteImport } from './routes/_app/device';
 import { Route as AppSettingsRouteImport } from './routes/_app/settings';
 import { Route as AppChatIndexRouteImport } from './routes/_app/_chat/index';
@@ -41,11 +40,6 @@ const AppChatRoute = AppChatRouteImport.update({
 const AppAdminRouteRoute = AppAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => AppRoute,
-} as any);
-const AppAuthRouteRoute = AppAuthRouteRouteImport.update({
-  id: '/auth',
-  path: '/auth',
   getParentRoute: () => AppRoute,
 } as any);
 const AppDeviceRoute = AppDeviceRouteImport.update({
@@ -99,24 +93,24 @@ const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
   getParentRoute: () => AppAdminRouteRoute,
 } as any);
 const AppAuthIndexRoute = AppAuthIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppAuthRouteRoute,
+  id: '/auth/',
+  path: '/auth/',
+  getParentRoute: () => AppRoute,
 } as any);
 const AppAuthForgotPasswordRoute = AppAuthForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => AppAuthRouteRoute,
+  id: '/auth/forgot-password',
+  path: '/auth/forgot-password',
+  getParentRoute: () => AppRoute,
 } as any);
 const AppAuthResetPasswordRoute = AppAuthResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => AppAuthRouteRoute,
+  id: '/auth/reset-password',
+  path: '/auth/reset-password',
+  getParentRoute: () => AppRoute,
 } as any);
 const AppAuthVerifyEmailRoute = AppAuthVerifyEmailRouteImport.update({
-  id: '/verify-email',
-  path: '/verify-email',
-  getParentRoute: () => AppAuthRouteRoute,
+  id: '/auth/verify-email',
+  path: '/auth/verify-email',
+  getParentRoute: () => AppRoute,
 } as any);
 const AppChatSIdRoute = AppChatSIdRouteImport.update({
   id: '/s/$id',
@@ -132,7 +126,6 @@ const AppAdminSessionsSessionIdRoute = AppAdminSessionsSessionIdRouteImport.upda
 export interface FileRoutesByFullPath {
   '/': typeof AppChatIndexRoute;
   '/admin': typeof AppAdminRouteRouteWithChildren;
-  '/auth': typeof AppAuthRouteRouteWithChildren;
   '/device': typeof AppDeviceRoute;
   '/settings': typeof AppSettingsRoute;
   '/admin/audit': typeof AppAdminAuditRoute;
@@ -171,7 +164,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   '/_app': typeof AppRouteWithChildren;
   '/_app/admin': typeof AppAdminRouteRouteWithChildren;
-  '/_app/auth': typeof AppAuthRouteRouteWithChildren;
   '/_app/_chat': typeof AppChatRouteWithChildren;
   '/_app/device': typeof AppDeviceRoute;
   '/_app/settings': typeof AppSettingsRoute;
@@ -195,7 +187,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
-    | '/auth'
     | '/device'
     | '/settings'
     | '/admin/audit'
@@ -233,7 +224,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/_app/admin'
-    | '/_app/auth'
     | '/_app/_chat'
     | '/_app/device'
     | '/_app/settings'
@@ -278,13 +268,6 @@ declare module '@tanstack/react-router' {
       path: '/admin';
       fullPath: '/admin';
       preLoaderRoute: typeof AppAdminRouteRouteImport;
-      parentRoute: typeof AppRoute;
-    };
-    '/_app/auth': {
-      id: '/_app/auth';
-      path: '/auth';
-      fullPath: '/auth';
-      preLoaderRoute: typeof AppAuthRouteRouteImport;
       parentRoute: typeof AppRoute;
     };
     '/_app/device': {
@@ -359,31 +342,31 @@ declare module '@tanstack/react-router' {
     };
     '/_app/auth/': {
       id: '/_app/auth/';
-      path: '/';
+      path: '/auth';
       fullPath: '/auth/';
       preLoaderRoute: typeof AppAuthIndexRouteImport;
-      parentRoute: typeof AppAuthRouteRoute;
+      parentRoute: typeof AppRoute;
     };
     '/_app/auth/forgot-password': {
       id: '/_app/auth/forgot-password';
-      path: '/forgot-password';
+      path: '/auth/forgot-password';
       fullPath: '/auth/forgot-password';
       preLoaderRoute: typeof AppAuthForgotPasswordRouteImport;
-      parentRoute: typeof AppAuthRouteRoute;
+      parentRoute: typeof AppRoute;
     };
     '/_app/auth/reset-password': {
       id: '/_app/auth/reset-password';
-      path: '/reset-password';
+      path: '/auth/reset-password';
       fullPath: '/auth/reset-password';
       preLoaderRoute: typeof AppAuthResetPasswordRouteImport;
-      parentRoute: typeof AppAuthRouteRoute;
+      parentRoute: typeof AppRoute;
     };
     '/_app/auth/verify-email': {
       id: '/_app/auth/verify-email';
-      path: '/verify-email';
+      path: '/auth/verify-email';
       fullPath: '/auth/verify-email';
       preLoaderRoute: typeof AppAuthVerifyEmailRouteImport;
-      parentRoute: typeof AppAuthRouteRoute;
+      parentRoute: typeof AppRoute;
     };
     '/_app/_chat/s/$id': {
       id: '/_app/_chat/s/$id';
@@ -428,22 +411,6 @@ const AppAdminRouteRouteWithChildren = AppAdminRouteRoute._addFileChildren(
   AppAdminRouteRouteChildren,
 );
 
-interface AppAuthRouteRouteChildren {
-  AppAuthForgotPasswordRoute: typeof AppAuthForgotPasswordRoute;
-  AppAuthResetPasswordRoute: typeof AppAuthResetPasswordRoute;
-  AppAuthVerifyEmailRoute: typeof AppAuthVerifyEmailRoute;
-  AppAuthIndexRoute: typeof AppAuthIndexRoute;
-}
-
-const AppAuthRouteRouteChildren: AppAuthRouteRouteChildren = {
-  AppAuthForgotPasswordRoute: AppAuthForgotPasswordRoute,
-  AppAuthResetPasswordRoute: AppAuthResetPasswordRoute,
-  AppAuthVerifyEmailRoute: AppAuthVerifyEmailRoute,
-  AppAuthIndexRoute: AppAuthIndexRoute,
-};
-
-const AppAuthRouteRouteWithChildren = AppAuthRouteRoute._addFileChildren(AppAuthRouteRouteChildren);
-
 interface AppChatRouteChildren {
   AppChatIndexRoute: typeof AppChatIndexRoute;
   AppChatSIdRoute: typeof AppChatSIdRoute;
@@ -458,18 +425,24 @@ const AppChatRouteWithChildren = AppChatRoute._addFileChildren(AppChatRouteChild
 
 interface AppRouteChildren {
   AppAdminRouteRoute: typeof AppAdminRouteRouteWithChildren;
-  AppAuthRouteRoute: typeof AppAuthRouteRouteWithChildren;
   AppChatRoute: typeof AppChatRouteWithChildren;
   AppDeviceRoute: typeof AppDeviceRoute;
   AppSettingsRoute: typeof AppSettingsRoute;
+  AppAuthForgotPasswordRoute: typeof AppAuthForgotPasswordRoute;
+  AppAuthResetPasswordRoute: typeof AppAuthResetPasswordRoute;
+  AppAuthVerifyEmailRoute: typeof AppAuthVerifyEmailRoute;
+  AppAuthIndexRoute: typeof AppAuthIndexRoute;
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAdminRouteRoute: AppAdminRouteRouteWithChildren,
-  AppAuthRouteRoute: AppAuthRouteRouteWithChildren,
   AppChatRoute: AppChatRouteWithChildren,
   AppDeviceRoute: AppDeviceRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppAuthForgotPasswordRoute: AppAuthForgotPasswordRoute,
+  AppAuthResetPasswordRoute: AppAuthResetPasswordRoute,
+  AppAuthVerifyEmailRoute: AppAuthVerifyEmailRoute,
+  AppAuthIndexRoute: AppAuthIndexRoute,
 };
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);

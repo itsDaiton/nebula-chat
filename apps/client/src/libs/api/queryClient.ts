@@ -1,6 +1,12 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import type { CreateQueryClientOptions } from '@/libs/api/types/types';
-import { notifyError } from '@/libs/api/utils/notifyError';
+import { toast } from 'sonner';
+import { resources } from '@/resources';
+
+/** Toasts a failed query or mutation; its message is safe to show (see toAppError). */
+const notifyError = (error: Error) => {
+  toast.error(resources.errors.title, { description: error.message });
+};
 
 // The single place a failure is reported; components read `query.error` for inline states.
 export const createQueryClient = ({ retry = 1 }: CreateQueryClientOptions = {}) =>

@@ -15,7 +15,6 @@ export const useDeviceRequest = (userCode: string) =>
     },
     // The server allows five reads per code lifetime, so nothing refetches behind the Admin's back.
     staleTime: Infinity,
-    refetchOnWindowFocus: false,
     retry: false,
     meta: { inlineError: true },
   });

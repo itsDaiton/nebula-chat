@@ -2,7 +2,6 @@ import { ArchiveIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { ArchivedSessionBar } from '@/modules/chat/components/ArchivedSessionBar';
-import { ChatContainerBox } from '@/modules/chat/components/ChatContainerBox';
 import { ChatEmptyState } from '@/modules/chat/components/ChatEmptyState';
 import { ChatInputBar } from '@/modules/chat/components/ChatInputBar';
 import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
@@ -17,6 +16,7 @@ import { ChatScroller } from '@/modules/chat/components/chat-scroller';
 import { scrollToBottom } from '@/modules/chat/utils/scrollUtils';
 import { resources } from '@/resources';
 
+const BOX = 'relative flex h-full w-full flex-col overflow-hidden';
 const COLUMN = 'mx-auto w-full max-w-(--transcript-width) px-3 sm:px-7';
 
 export const ChatContainer = () => {
@@ -76,27 +76,27 @@ export const ChatContainer = () => {
 
   if (sessionId && isSessionLoading && chatSessionId !== sessionId) {
     return (
-      <ChatContainerBox>
+      <div className={BOX}>
         <ChatScroller anchorRef={scrollRef}>
           <div className={`${COLUMN} pt-7 pb-2`}>
             <ChatMessagesSkeletons count={5} />
           </div>
         </ChatScroller>
         {composer}
-      </ChatContainerBox>
+      </div>
     );
   }
 
   if (sessionId && sessionError) {
     return (
-      <ChatContainerBox>
+      <div className={BOX}>
         <div className="flex h-full items-center justify-center">
           <div className="flex max-w-[400px] flex-col items-center gap-2 text-center">
             <p className="font-medium text-destructive">{resources.sessions.single.error}</p>
             <p className="text-sm text-muted-foreground">{sessionError.message}</p>
           </div>
         </div>
-      </ChatContainerBox>
+      </div>
     );
   }
 
@@ -106,7 +106,7 @@ export const ChatContainer = () => {
   // footer and cancels the check the send is awaiting. A new chat centres it between the greeting
   // (above) and the starters (below).
   return (
-    <ChatContainerBox>
+    <div className={BOX}>
       {isArchived && (
         <p
           role="note"
@@ -146,6 +146,6 @@ export const ChatContainer = () => {
           )}
         </div>
       )}
-    </ChatContainerBox>
+    </div>
   );
 };

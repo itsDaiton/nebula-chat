@@ -235,6 +235,26 @@ html[data-motion='reduced'] *::after {
   scrollbar-width: none;
 }
 
+/* A thin scrollbar that follows the theme: the thumb is the foreground at low strength. */
+::-webkit-scrollbar {
+  width: 6px;
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+}
+
 /* The shell sets the app's base type for everything inside it, dialogs included. */
 .app-shell {
   font-family: var(--font-sans);

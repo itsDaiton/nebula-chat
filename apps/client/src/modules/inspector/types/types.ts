@@ -7,10 +7,6 @@ export type InspectorProps = {
   onClose: () => void;
 };
 
-export type RunTabProps = {
-  runId: string | null;
-};
-
 export type InspectorSectionProps = {
   label: string;
   children: ReactNode;
