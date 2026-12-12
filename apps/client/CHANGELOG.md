@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.29](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.28...nebula-chat-client-v5.1.29) (2026-12-12)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 keep only shared code in shared ([#1216](https://github.com/itsDaiton/nebula-chat/issues/1216)) ([e1cff5a](https://github.com/itsDaiton/nebula-chat/commit/e1cff5adeee1cb624ba159f19c9ea0ae56fbdc07))
+
 ## [5.1.28](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.27...nebula-chat-client-v5.1.28) (2026-12-11)
 
 
