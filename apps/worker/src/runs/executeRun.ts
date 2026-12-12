@@ -35,7 +35,11 @@ export type RunDeps = Pick<
   checkpointer: BaseCheckpointSaver;
   runTimeoutMs: number;
   /** Schedules the delayed job that ends the Run's wait for an answer. */
-  scheduleQuestionTimeout: (runId: string, keyRefs: RunJob['keyRefs']) => Promise<void>;
+  scheduleQuestionTimeout: (
+    runId: string,
+    questionMessageId: string,
+    keyRefs: RunJob['keyRefs'],
+  ) => Promise<void>;
   /** How often a Run checks for a cancel request. Default 250 ms. */
   cancelPollMs?: number;
 };

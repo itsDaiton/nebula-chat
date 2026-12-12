@@ -15,6 +15,5 @@ export const createClarifyingQuestionTimeoutProcessor = defineProcessor<
   schema: clarifyingQuestionTimeoutJobSchema,
   component: 'chat',
   attributes: (job) => ({ 'nebula.run.id': job.runId }),
-  run: (payload, { deps, logger }) =>
-    endClarifyingWait(payload.runId, { ...deps, logger }, payload.keyRefs),
+  run: (payload, { deps, logger }) => endClarifyingWait(payload, { ...deps, logger }),
 });

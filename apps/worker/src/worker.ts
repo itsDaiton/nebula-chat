@@ -101,13 +101,13 @@ const start = async (): Promise<void> => {
     label: 'Run',
     concurrency: env.RUN_CONCURRENCY,
     processor: createRunProcessor({
-      scheduleQuestionTimeout: async (runId, keyRefs) => {
+      scheduleQuestionTimeout: async (runId, questionMessageId, keyRefs) => {
         await timeoutQueue.add(
           CLARIFYING_QUESTION_TIMEOUT_QUEUE,
-          { runId, ...(keyRefs && { keyRefs }) },
+          { runId, questionMessageId, ...(keyRefs && { keyRefs }) },
           {
             delay: env.CLARIFYING_QUESTION_TIMEOUT_MS,
-            jobId: clarifyingQuestionTimeoutJobId(runId),
+            jobId: clarifyingQuestionTimeoutJobId(questionMessageId),
           },
         );
       },

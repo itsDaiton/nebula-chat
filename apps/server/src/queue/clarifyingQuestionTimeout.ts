@@ -23,29 +23,31 @@ const tolerate = (err: unknown, logger: RequestLogger, what: string): void => {
   );
 };
 
-const timeoutJob = async (runId: string) =>
-  queue(CLARIFYING_QUESTION_TIMEOUT_QUEUE).getJob(clarifyingQuestionTimeoutJobId(runId));
+const timeoutJob = async (questionMessageId: string) =>
+  queue(CLARIFYING_QUESTION_TIMEOUT_QUEUE).getJob(
+    clarifyingQuestionTimeoutJobId(questionMessageId),
+  );
 
-/** Drops a Run's timeout job once its answer has settled the wait. */
+/** Drops a question's timeout job once its answer has settled the wait. */
 export const removeClarifyingQuestionTimeout = async (
-  runId: string,
+  questionMessageId: string,
   logger: RequestLogger,
 ): Promise<void> => {
   try {
-    await (await timeoutJob(runId))?.remove();
+    await (await timeoutJob(questionMessageId))?.remove();
   } catch (err) {
     // An active job finds the Run no longer waiting and does nothing.
     tolerate(err, logger, 'remove');
   }
 };
 
-/** Makes a waiting Run's timeout job fire now, so the worker ends it `cancelled`; pings a sleeping worker. */
+/** Makes the timeout job of a waiting Run's question fire now, so the worker ends it `cancelled`; pings a sleeping worker. */
 export const promoteClarifyingQuestionTimeout = async (
-  runId: string,
+  questionMessageId: string,
   logger: RequestLogger,
 ): Promise<void> => {
   try {
-    await (await timeoutJob(runId))?.promote();
+    await (await timeoutJob(questionMessageId))?.promote();
   } catch (err) {
     // Not delayed any more: the wait has already ended.
     tolerate(err, logger, 'promote');

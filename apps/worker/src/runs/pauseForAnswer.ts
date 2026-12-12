@@ -11,7 +11,11 @@ export type PauseDeps = {
   stream: ReplyStreamWriter;
   logger: Logger;
   /** Schedules the delayed job that ends the Run's wait for an answer. */
-  scheduleQuestionTimeout: (runId: string, keyRefs: RunJob['keyRefs']) => Promise<void>;
+  scheduleQuestionTimeout: (
+    runId: string,
+    questionMessageId: string,
+    keyRefs: RunJob['keyRefs'],
+  ) => Promise<void>;
 };
 
 // The job completes normally: a pause is not an error, and the Run holds no job while it waits.
@@ -22,7 +26,7 @@ export const pauseForAnswer = async (
   { runs, stream, logger, scheduleQuestionTimeout }: PauseDeps,
   attributes: LogAttributes,
 ): Promise<void> => {
-  // Scheduled either way: the job id is deterministic, and a job that finds the Run settled does nothing.
+  // Scheduled either way: the job id names the question, and a job that finds the Run settled does nothing.
   await runs.markWaiting(job.runId, tokensUsed);
   await stream.append(job.streamId, {
     type: 'run-waiting',
@@ -31,7 +35,7 @@ export const pauseForAnswer = async (
     question,
   });
   await endStream(job.streamId, { type: 'end' }, stream);
-  await scheduleQuestionTimeout(job.runId, job.keyRefs);
+  await scheduleQuestionTimeout(job.runId, questionMessageId, job.keyRefs);
   logEvent(
     componentLogger(logger, 'chat'),
     'info',

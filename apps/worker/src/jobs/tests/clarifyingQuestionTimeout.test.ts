@@ -1,11 +1,13 @@
 import { MemorySaver } from '@langchain/langgraph';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { RunJob } from '@nebula-chat/contracts';
-import { captureLogger } from '@nebula-chat/otel/testing';
+import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
 import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/clarifyingQuestionTimeout';
 import type { WaitingRun, WaitingRunStore } from '@worker/runs/waitingRunStore';
 
 const RUN_ID = '55555555-5555-4555-8555-555555555555';
+const QUESTION_ID = '66666666-6666-4666-8666-666666666666';
+const EARLIER_QUESTION_ID = '77777777-7777-4777-8777-777777777777';
 const IDS: WaitingRun = {
   userId: '11111111-1111-4111-8111-111111111111',
   sessionId: '22222222-2222-4222-8222-222222222222',
@@ -13,14 +15,17 @@ const IDS: WaitingRun = {
 };
 
 let status: string;
+let currentQuestionId: string;
+let log: ReturnType<typeof captureLogger>;
 let cancelled: boolean;
 let enqueued: RunJob[];
 let checkpointer: MemorySaver;
 let deleted: string[];
 
 const store: WaitingRunStore = {
-  settleWaiting: async (_runId, next) => {
+  settleWaiting: async (_runId, next, questionMessageId) => {
     if (status !== 'waiting') return null;
+    if (questionMessageId && questionMessageId !== currentQuestionId) return null;
     status = next;
     return IDS;
   },
@@ -34,11 +39,13 @@ const fire = (data: unknown = { runId: RUN_ID }) =>
     enqueueRun: async (job) => {
       enqueued.push(job);
     },
-    logger: captureLogger().logger,
+    logger: log.logger,
   })({ id: 'job-1', data });
 
 beforeEach(() => {
   status = 'waiting';
+  currentQuestionId = QUESTION_ID;
+  log = captureLogger();
   cancelled = false;
   enqueued = [];
   deleted = [];
@@ -83,6 +90,33 @@ describe('the Clarifying question timeout job', () => {
     await fire();
 
     expect(enqueued).toHaveLength(1);
+  });
+
+  it('settles the wait on the question the Run is waiting on', async () => {
+    await fire({ runId: RUN_ID, questionMessageId: QUESTION_ID });
+
+    expect(status).toBe('queued');
+    expect(enqueued).toHaveLength(1);
+  });
+
+  it('settles nothing for a question the Run no longer waits on', async () => {
+    await fire({ runId: RUN_ID, questionMessageId: EARLIER_QUESTION_ID });
+
+    expect(status).toBe('waiting');
+    expect(enqueued).toEqual([]);
+    expect(deleted).toEqual([]);
+    expect(eventLines(log.lines, 'chat.run.wait.settled')).toEqual([
+      expect.objectContaining({ msg: 'Wait already settled' }),
+    ]);
+  });
+
+  it('cancels nothing for a question the Run no longer waits on', async () => {
+    cancelled = true;
+
+    await fire({ runId: RUN_ID, questionMessageId: EARLIER_QUESTION_ID });
+
+    expect(status).toBe('waiting');
+    expect(deleted).toEqual([]);
   });
 
   it('drops a payload that breaks the contract', async () => {

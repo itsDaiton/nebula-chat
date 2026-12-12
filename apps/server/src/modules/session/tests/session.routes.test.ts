@@ -308,7 +308,7 @@ describe('GET /api/sessions/:sessionId', () => {
     replyStreams.activeStreams.set(SESSION_ID, STREAM_ID);
     replyStreams.ended.add(STREAM_ID);
     vi.mocked(runRepository.findWaiting).mockResolvedValueOnce([
-      { id: RUN, sessionId: SESSION_ID },
+      { id: RUN, sessionId: SESSION_ID, questionMessageId: '88888888-8888-4888-8888-888888888888' },
     ]);
     vi.mocked(runRepository.countCompletedSteps).mockResolvedValueOnce(5);
 
@@ -612,9 +612,10 @@ describe.each([
   if (action === 'archive') {
     it('cancels the Run waiting in the Session so it cannot write into it', async () => {
       const RUN = '44444444-4444-4444-8444-444444444444';
+      const QUESTION = '88888888-8888-4888-8888-888888888888';
       method.mockResolvedValue(fromPartial(aSession({ archived })));
       vi.mocked(runRepository.findWaiting).mockResolvedValueOnce([
-        { id: RUN, sessionId: SESSION_ID },
+        { id: RUN, sessionId: SESSION_ID, questionMessageId: QUESTION },
       ]);
 
       await app.inject({ method: 'POST', url });
@@ -624,7 +625,7 @@ describe.each([
         userId: REGISTERED_USER_ID,
       });
       expect(replyStreams.runCancelRequests.has(RUN)).toBe(true);
-      expect(promoteClarifyingQuestionTimeout).toHaveBeenCalledWith(RUN, expect.anything());
+      expect(promoteClarifyingQuestionTimeout).toHaveBeenCalledWith(QUESTION, expect.anything());
     });
   }
 

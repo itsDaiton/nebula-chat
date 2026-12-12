@@ -36,7 +36,7 @@ import {
   promoteClarifyingQuestionTimeout,
 } from '@server/queue/clarifyingQuestionTimeout';
 
-const RUN_ID = '55555555-5555-4555-8555-555555555555';
+const QUESTION_ID = '66666666-6666-4666-8666-666666666666';
 
 const spans = captureSpans();
 afterAll(() => spans.stop());
@@ -55,13 +55,13 @@ afterEach(() => {
 });
 
 describe('the Clarifying question timeout job', () => {
-  const JOB_ID = `clarifying-question-timeout-${RUN_ID}`;
+  const JOB_ID = `clarifying-question-timeout-${QUESTION_ID}`;
 
-  it('is looked up by its deterministic id and removed once the answer settles the wait', async () => {
+  it('is looked up by its question id and removed once the answer settles the wait', async () => {
     const remove = vi.fn(async () => undefined);
     bull.getJob.mockResolvedValueOnce({ remove });
 
-    await removeClarifyingQuestionTimeout(RUN_ID, captureLogger().logger);
+    await removeClarifyingQuestionTimeout(QUESTION_ID, captureLogger().logger);
 
     expect(bull.getJob).toHaveBeenCalledWith(JOB_ID);
     expect(remove).toHaveBeenCalledOnce();
@@ -70,12 +70,12 @@ describe('the Clarifying question timeout job', () => {
   it('tolerates a job that is already active or gone when removing it', async () => {
     bull.getJob.mockResolvedValueOnce({ remove: vi.fn().mockRejectedValue(new Error('locked')) });
     await expect(
-      removeClarifyingQuestionTimeout(RUN_ID, captureLogger().logger),
+      removeClarifyingQuestionTimeout(QUESTION_ID, captureLogger().logger),
     ).resolves.toBeUndefined();
 
     bull.getJob.mockResolvedValueOnce(undefined);
     await expect(
-      removeClarifyingQuestionTimeout(RUN_ID, captureLogger().logger),
+      removeClarifyingQuestionTimeout(QUESTION_ID, captureLogger().logger),
     ).resolves.toBeUndefined();
   });
 
@@ -83,7 +83,7 @@ describe('the Clarifying question timeout job', () => {
     const promote = vi.fn(async () => undefined);
     bull.getJob.mockResolvedValueOnce({ promote });
 
-    await promoteClarifyingQuestionTimeout(RUN_ID, captureLogger().logger);
+    await promoteClarifyingQuestionTimeout(QUESTION_ID, captureLogger().logger);
 
     expect(promote).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe('the Clarifying question timeout job', () => {
     });
 
     await expect(
-      promoteClarifyingQuestionTimeout(RUN_ID, captureLogger().logger),
+      promoteClarifyingQuestionTimeout(QUESTION_ID, captureLogger().logger),
     ).resolves.toBeUndefined();
   });
 
@@ -105,7 +105,7 @@ describe('the Clarifying question timeout job', () => {
     });
     const { logger, lines } = captureLogger();
 
-    await expect(removeClarifyingQuestionTimeout(RUN_ID, logger)).resolves.toBeUndefined();
+    await expect(removeClarifyingQuestionTimeout(QUESTION_ID, logger)).resolves.toBeUndefined();
 
     expect(eventLines(lines, 'job.queue.failed')).toHaveLength(1);
   });
@@ -114,7 +114,7 @@ describe('the Clarifying question timeout job', () => {
     bull.getJob.mockResolvedValueOnce({ remove: vi.fn().mockRejectedValue(new Error('locked')) });
     const { logger, lines } = captureLogger();
 
-    await removeClarifyingQuestionTimeout(RUN_ID, logger);
+    await removeClarifyingQuestionTimeout(QUESTION_ID, logger);
 
     expect(eventLines(lines, 'job.queue.failed')).toHaveLength(0);
   });
