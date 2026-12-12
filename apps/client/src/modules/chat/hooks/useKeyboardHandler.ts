@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import type { UseKeyboardHandlerProps } from '@/shared/types/types';
+import type { UseKeyboardHandlerProps } from '@/modules/chat/types/types';
 import { useEventListener } from '@/shared/hooks/useEventListener';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 
@@ -9,7 +9,7 @@ export const useKeyboardHandler = ({
   handleMessageSend,
 }: UseKeyboardHandlerProps) => {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
-  const { isSearchOpen } = useSearchStore();
+  const { isOpen: isSearchOpen } = useSearchStore();
 
   const keyboardHandler = useCallback(
     (e: KeyboardEvent) => {

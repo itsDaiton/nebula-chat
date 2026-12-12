@@ -1,11 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useTextareaAutoResize } from '@/shared/hooks/useTextareaAutoResize';
+import { useTextareaAutoResize } from '@/modules/chat/hooks/useTextareaAutoResize';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useSearchStore.setState({ isSearchOpen: false });
+  useSearchStore.setState({ isOpen: false });
 });
 
 describe('useTextareaAutoResize', () => {

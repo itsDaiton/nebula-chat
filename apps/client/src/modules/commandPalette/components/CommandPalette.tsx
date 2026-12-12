@@ -23,7 +23,7 @@ import { useSearchStore } from '@/shared/stores/useSearchStore';
 
 /** The Ctrl/⌘ K dialog: Sessions found through the API, then every action the modules registered. */
 export const CommandPalette = () => {
-  const { isSearchOpen, closeSearch } = useSearchStore();
+  const { isOpen: isSearchOpen, close: closeSearch } = useSearchStore();
   const { actions, query, setQuery, clearQuery } = useCommandPaletteStore();
   const navigate = useNavigate();
 

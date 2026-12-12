@@ -323,3 +323,18 @@ export type AllowanceNoticeProps = {
   title: string;
   children: ReactNode;
 };
+
+export type MarkdownContentProps = {
+  content: string;
+};
+
+export type ScrollPositionState = {
+  isAtBottom: boolean;
+  markAtBottom: (isAtBottom: boolean) => void;
+};
+
+export type UseKeyboardHandlerProps = {
+  message: string;
+  isLoading: boolean;
+  handleMessageSend: () => void;
+};

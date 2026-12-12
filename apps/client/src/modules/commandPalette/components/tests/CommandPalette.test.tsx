@@ -61,7 +61,7 @@ beforeEach(() => {
   useSettingsDialogStore.setState({ isOpen: false });
   localStorage.clear();
   usePanelStore.setState({ leftOpen: false, rightOpen: false, sheetOpen: false });
-  useSearchStore.setState({ isSearchOpen: false });
+  useSearchStore.setState({ isOpen: false });
   useCommandPaletteStore.getState().clearQuery();
   useModelPickerStore.setState({ isOpen: false, search: '' });
 });
@@ -256,7 +256,7 @@ describe('the command palette', () => {
     await openPalette();
     expect(screen.getByRole('option', { name: /^Admin/ })).toBeInTheDocument();
     unmount();
-    useSearchStore.setState({ isSearchOpen: false });
+    useSearchStore.setState({ isOpen: false });
 
     await renderApp(aSession({ isAnonymous: false }));
     await openPalette();

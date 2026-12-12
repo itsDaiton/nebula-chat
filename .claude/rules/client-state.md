@@ -119,19 +119,20 @@ Define state and named actions together in a single `create()` call. Prefer acti
 
 ```ts
 // correct — expressive actions
-export const useSearchStore = create<SearchState>((set) => ({
-  isSearchOpen: false,
-  openSearch: () => set({ isSearchOpen: true }),
-  closeSearch: () => set({ isSearchOpen: false }),
-  toggleSearch: () => set((state) => ({ isSearchOpen: !state.isSearchOpen })),
+export const usePanelStore = create<PanelState>((set) => ({
+  leftOpen: true,
+  toggleLeft: () => set((state) => ({ leftOpen: !state.leftOpen })),
+  closeSheet: () => set({ sheetOpen: false }),
 }));
 
 // avoid — unclear intent at call site
-export const useSearchStore = create<SearchState>((set) => ({
-  isSearchOpen: false,
-  setIsSearchOpen: (value: boolean) => set({ isSearchOpen: value }),
+export const usePanelStore = create<PanelState>((set) => ({
+  leftOpen: true,
+  setLeftOpen: (value: boolean) => set({ leftOpen: value }),
 }));
 ```
+
+A plain open/close/toggle flag is `createToggleStore()` (`shared/stores/createToggleStore.ts`), never another hand-written copy: `useDrawerStore` and `useSearchStore` are one line each.
 
 Inside an action, read current state with `get()` rather than a value closed over earlier.
 

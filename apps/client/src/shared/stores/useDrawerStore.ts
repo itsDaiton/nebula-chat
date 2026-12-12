@@ -1,9 +1,3 @@
-import { create } from 'zustand';
-import type { DrawerState } from '@/shared/types/types';
+import { createToggleStore } from '@/shared/stores/createToggleStore';
 
-export const useDrawerStore = create<DrawerState>((set) => ({
-  isDrawerOpen: false,
-  openDrawer: () => set({ isDrawerOpen: true }),
-  closeDrawer: () => set({ isDrawerOpen: false }),
-  toggleDrawer: () => set((state) => ({ isDrawerOpen: !state.isDrawerOpen })),
-}));
+export const useDrawerStore = createToggleStore();

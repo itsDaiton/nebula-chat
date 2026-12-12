@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ChatScroller } from '@/shared/components/ui/chat-scroller';
-import { useScrollPositionStore } from '@/shared/stores/useScrollPositionStore';
+import { ChatScroller } from '@/modules/chat/components/chat-scroller';
+import { useScrollPositionStore } from '@/modules/chat/stores/useScrollPositionStore';
 
 const scrollTo = vi.fn();
 

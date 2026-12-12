@@ -2,7 +2,7 @@ import * as React from 'react';
 import { ArrowDownIcon } from 'lucide-react';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
-import { useScrollPositionStore } from '@/shared/stores/useScrollPositionStore';
+import { useScrollPositionStore } from '@/modules/chat/stores/useScrollPositionStore';
 import { cn } from '@/shared/utils/cn';
 
 const BOTTOM_TOLERANCE_PX = 48;

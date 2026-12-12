@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useKeyboardHandler } from '@/shared/hooks/useKeyboardHandler';
+import { useKeyboardHandler } from '@/modules/chat/hooks/useKeyboardHandler';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 
 const pressKey = (key: string, init: Partial<KeyboardEventInit> = {}, target?: EventTarget) => {
@@ -12,7 +12,7 @@ const pressKey = (key: string, init: Partial<KeyboardEventInit> = {}, target?: E
 
 beforeEach(() => {
   vi.clearAllMocks();
-  useSearchStore.setState({ isSearchOpen: false });
+  useSearchStore.setState({ isOpen: false });
 });
 
 describe('useKeyboardHandler', () => {
@@ -96,7 +96,7 @@ describe('useKeyboardHandler', () => {
   it('does not steal focus while the search box is open', () => {
     // Set before rendering: the hook reads isSearchOpen through a subscription,
     // so flipping it afterwards would need an act() re-render to be observed.
-    useSearchStore.setState({ isSearchOpen: true });
+    useSearchStore.setState({ isOpen: true });
     const { result } = setup();
     const textarea = document.createElement('textarea');
     result.current.inputRef.current = textarea;

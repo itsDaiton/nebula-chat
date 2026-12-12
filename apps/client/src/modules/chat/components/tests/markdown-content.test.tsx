@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { MarkdownContent } from '@/shared/components/ui/markdown-content';
+import { MarkdownContent } from '@/modules/chat/components/markdown-content';
 import { renderWithProviders } from '@/test/render';
 
 vi.mock('@/shared/hooks/useThemeMode', () => ({

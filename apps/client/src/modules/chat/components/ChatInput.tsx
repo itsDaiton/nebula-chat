@@ -13,9 +13,9 @@ import {
   PromptInput,
   PromptInputActions,
   PromptInputTextarea,
-} from '@/shared/components/ui/prompt-input';
-import { useKeyboardHandler } from '@/shared/hooks/useKeyboardHandler';
-import { useTextareaAutoResize } from '@/shared/hooks/useTextareaAutoResize';
+} from '@/modules/chat/components/prompt-input';
+import { useKeyboardHandler } from '@/modules/chat/hooks/useKeyboardHandler';
+import { useTextareaAutoResize } from '@/modules/chat/hooks/useTextareaAutoResize';
 
 export const ChatInput = ({ onSendMessage, isLoading, onStop }: ChatInputProps) => {
   const { message, setMessage, handleSubmit, handleMessageSend } = useMessageHandler({
