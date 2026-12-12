@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.5...nebula-chat-contracts-v1.11.6) (2026-12-12)
+
+
+### Bug Fixes
+
+* **worker,server,contracts:** NEB-981 per-question timeout job ([#1229](https://github.com/itsDaiton/nebula-chat/issues/1229)) ([aabdb45](https://github.com/itsDaiton/nebula-chat/commit/aabdb45eeecfc906942d3cc058a6e878ac07f1bb))
+
 ## [1.11.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.4...nebula-chat-contracts-v1.11.5) (2026-12-11)
 
 
