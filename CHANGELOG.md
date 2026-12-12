@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.1.54](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.53...nebula-chat-v9.1.54) (2026-12-12)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 consolidate auth session helpers and settings 2FA hooks ([#1227](https://github.com/itsDaiton/nebula-chat/issues/1227)) ([1eb2f48](https://github.com/itsDaiton/nebula-chat/commit/1eb2f487758cf553ac91c93c76a4f0368669099b))
+* **client:** NEB-1009 move chat classification out of components and hooks ([#1228](https://github.com/itsDaiton/nebula-chat/issues/1228)) ([88c3364](https://github.com/itsDaiton/nebula-chat/commit/88c33643d8247d93144ac5408e975da143b49cfc))
+
 ## [9.1.53](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.52...nebula-chat-v9.1.53) (2026-12-12)
 
 
