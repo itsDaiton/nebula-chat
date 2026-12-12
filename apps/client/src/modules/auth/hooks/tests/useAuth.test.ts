@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { authClient } from '@/libs/auth/client';
+import { notifySessionChanged } from '@/libs/auth/utils/notifySessionChanged';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';
@@ -10,7 +10,7 @@ import { server } from '@/test/msw';
 const renderAuth = async (body: ReturnType<typeof aSession> | null) => {
   server.use(mockGetSession(body));
   const hook = renderHook(() => useAuth());
-  act(() => authClient.$store.notify('$sessionSignal'));
+  act(() => notifySessionChanged());
   await waitFor(() => expect(hook.result.current.user?.id ?? null).toBe(body?.user.id ?? null));
   return hook;
 };

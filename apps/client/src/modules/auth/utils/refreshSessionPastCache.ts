@@ -1,4 +1,5 @@
 import { authClient } from '@/libs/auth/client';
+import { notifySessionChanged } from '@/libs/auth/utils/notifySessionChanged';
 
 /**
  * Re-reads the session past better-auth's cookie cache, which would otherwise keep showing a
@@ -6,5 +7,5 @@ import { authClient } from '@/libs/auth/client';
  */
 export const refreshSessionPastCache = async () => {
   await authClient.getSession({ query: { disableCookieCache: true } });
-  authClient.$store.notify('$sessionSignal');
+  notifySessionChanged();
 };

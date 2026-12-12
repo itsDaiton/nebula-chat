@@ -126,7 +126,7 @@ export type SegmentedControlProps<Value extends string> = {
 };
 
 export type TwoFactorSetupHeaderProps = {
-  step: number;
+  step?: number;
   text: string;
   onCancel?: () => void;
 };

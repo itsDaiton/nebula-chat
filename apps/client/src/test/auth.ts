@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { HttpResponse, http, type HttpHandler, type JsonBodyType } from 'msw';
 import { expect } from 'vitest';
 import { authClient } from '@/libs/auth/client';
+import { notifySessionChanged } from '@/libs/auth/utils/notifySessionChanged';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { API_ROUTE } from '@/test/api';
 import { server } from '@/test/msw';
@@ -229,7 +230,7 @@ export const resetSession = () =>
   });
 
 /** Refetches the session the way better-auth's own auth calls do; its store outlives a test. */
-export const refreshSession = () => act(() => authClient.$store.notify('$sessionSignal'));
+export const refreshSession = () => act(() => notifySessionChanged());
 
 /** Serves `aSession(options)` and waits until better-auth's singleton session store holds it. */
 export const holdSession = async (options: SessionOptions) => {

@@ -1,13 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { TwoFactorSetupHeader } from '@/modules/settings/components/TwoFactorSetupHeader';
 import { TwoFactorCodeField } from '@/modules/settings/components/TwoFactorCodeField';
-import { useStepUpTwoFactor } from '@/modules/settings/hooks/useTwoFactor';
+import { useVerifyTotp } from '@/modules/settings/hooks/useTwoFactor';
 import { useTwoFactorSetupStore } from '@/modules/settings/stores/useTwoFactorSetupStore';
 import type { SetupCodeValues } from '@/modules/settings/types/types';
 import { setupCodeSchema } from '@/modules/settings/utils/settingsSchemas';
 import { resources } from '@/resources';
-import { Button } from '@/shared/components/ui/button';
 
 const { twoFactor } = resources.settings.security;
 
@@ -18,7 +18,7 @@ export const TwoFactorVerifyStep = () => {
     resolver: zodResolver(setupCodeSchema),
     defaultValues: { code: '' },
   });
-  const verify = useStepUpTwoFactor();
+  const verify = useVerifyTotp({ pastCache: true });
 
   return (
     <form
@@ -34,15 +34,7 @@ export const TwoFactorVerifyStep = () => {
         )(event)
       }
     >
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium">{twoFactor.label}</p>
-          <p className="text-[13px] text-muted-foreground">{twoFactor.verifyStep}</p>
-        </div>
-        <Button type="button" variant="ghost" onClick={reset}>
-          {twoFactor.cancel}
-        </Button>
-      </div>
+      <TwoFactorSetupHeader text={twoFactor.verifyStep} onCancel={reset} />
       <TwoFactorCodeField
         control={control}
         isPending={verify.isPending}

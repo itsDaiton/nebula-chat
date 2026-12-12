@@ -1,18 +1,15 @@
 import { CopyIcon, DownloadIcon } from 'lucide-react';
-import { toast } from 'sonner';
 import type { BackupCodesProps } from '@/modules/settings/types/types';
-import { downloadBackupCodes } from '@/modules/settings/utils/backupCodes';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
+import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
+import { downloadText } from '@/shared/utils/downloadText';
 
 const { twoFactor } = resources.settings.security;
 
 /** The backup codes, with Copy and Download; they are only ever shown once. */
 export const BackupCodes = ({ codes }: BackupCodesProps) => {
-  const copy = async () => {
-    await navigator.clipboard.writeText(codes.join('\n'));
-    toast(twoFactor.copied);
-  };
+  const { copy } = useCopyToClipboard();
 
   return (
     <div className="flex flex-col gap-3">
@@ -27,13 +24,13 @@ export const BackupCodes = ({ codes }: BackupCodesProps) => {
         ))}
       </ul>
       <div className="flex gap-2">
-        <Button variant="outline" onClick={() => void copy()}>
+        <Button variant="outline" onClick={() => void copy(codes.join('\n'))}>
           <CopyIcon />
           {twoFactor.copyCodes}
         </Button>
         <Button
           variant="outline"
-          onClick={() => downloadBackupCodes(codes, twoFactor.downloadName)}
+          onClick={() => downloadText(`${codes.join('\n')}\n`, twoFactor.downloadName)}
         >
           <DownloadIcon />
           {twoFactor.downloadCodes}

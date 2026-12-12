@@ -1,12 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
 import { AuthForm } from '@/modules/auth/components/AuthForm';
 import { CHANGE_PASSWORD_FORM } from '@/modules/settings/utils/settingsForms';
-import {
-  ACCOUNTS_KEY,
-  useHasPassword,
-  usePasswordChangedAt,
-} from '@/modules/settings/hooks/useHasPassword';
+import { useHasPassword, usePasswordChangedAt } from '@/modules/settings/hooks/useHasPassword';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
 import { usePasswordChangeStore } from '@/modules/settings/stores/usePasswordChangeStore';
 import { resources } from '@/resources';
@@ -29,7 +26,7 @@ export const PasswordSetting = () => {
 
   const onChanged = () => {
     closePasswordForm();
-    void queryClient.invalidateQueries({ queryKey: ACCOUNTS_KEY });
+    void queryClient.invalidateQueries({ queryKey: authQueryKeys.accounts });
     toast.success(changePassword.done);
   };
 
