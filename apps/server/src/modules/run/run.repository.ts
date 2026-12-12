@@ -17,7 +17,7 @@ const loadWithSteps = async (where: SQL | undefined): Promise<RunWithSteps | nul
 };
 
 // While a Run waits, its questions are its only assistant Messages, so the latest is the one it waits on.
-const currentQuestionId = () =>
+const currentQuestionQuery = () =>
   db
     .select({ id: messages.id })
     .from(messages)
@@ -60,7 +60,7 @@ export const runRepository: {
       .returning({
         id: runs.id,
         messageId: runs.messageId,
-        questionMessageId: sql<string | null>`(${currentQuestionId()})`,
+        questionMessageId: sql<string | null>`(${currentQuestionQuery()})`,
       });
     return row ?? null;
   },
@@ -69,7 +69,7 @@ export const runRepository: {
       .select({
         id: runs.id,
         sessionId: runs.sessionId,
-        questionMessageId: sql<string | null>`(${currentQuestionId()})`,
+        questionMessageId: sql<string | null>`(${currentQuestionQuery()})`,
       })
       .from(runs)
       .where(

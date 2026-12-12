@@ -779,6 +779,19 @@ describe('answering a Clarifying question', () => {
     expect(enqueued).toEqual([]);
   });
 
+  it('still resumes a claimed Run with no question found, with no timeout job to remove', async () => {
+    runRepo.claimWaitingTx.mockResolvedValue({
+      id: RUN_ID,
+      messageId: TRIGGER_ID,
+      questionMessageId: null,
+    });
+
+    await send(validBody);
+
+    expect(removeClarifyingQuestionTimeout).not.toHaveBeenCalled();
+    expect(enqueuedRuns).toHaveLength(1);
+  });
+
   it('is an ordinary Message when the timeout got to the Run first', async () => {
     const res = await send(validBody);
 
