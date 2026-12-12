@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 
 const store = () => useChatStreamStore.getState();
 

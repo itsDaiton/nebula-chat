@@ -4,7 +4,7 @@ import type {
   SseFrame,
   StreamEventResult,
 } from '@/modules/chat/types/types';
-import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { parseFrame } from '@/modules/chat/streaming/parseFrame';
 import { applyRunEvent } from '@/modules/chat/streaming/runProgress';
 import { failReply, withReply } from '@/modules/chat/streaming/replyHistory';

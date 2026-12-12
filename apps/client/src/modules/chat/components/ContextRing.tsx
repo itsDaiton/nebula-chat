@@ -1,11 +1,6 @@
-import type { ContextLevel, ContextRingProps } from '@/modules/chat/types/types';
+import { levelColor } from '@/modules/chat/utils/contextLevel';
+import type { ContextRingProps } from '@/modules/chat/types/types';
 import { cn } from '@/shared/utils/cn';
-
-export const levelColor: Record<ContextLevel, string> = {
-  normal: 'text-muted-foreground',
-  warning: 'text-warning',
-  critical: 'text-destructive',
-};
 
 export const ContextRing = ({ share, level, size = 18, strokeWidth = 2.4 }: ContextRingProps) => {
   const radius = (size - strokeWidth) / 2;

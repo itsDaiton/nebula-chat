@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { onIdentityChange } from '@/modules/auth/utils/identityReset';
 import type { ChatStreamState } from '@/modules/chat/types/types';
-import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 
 export const useChatStreamStore = create<ChatStreamState>((set) => ({
   history: [],

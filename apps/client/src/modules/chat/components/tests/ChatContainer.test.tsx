@@ -12,7 +12,7 @@ import {
   getListSessionsMockHandler,
 } from '@/libs/api/generated/sessions/sessions.msw';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { resources } from '@/resources';
 import { API_ROUTE } from '@/test/api';
 import { holdSession } from '@/test/auth';

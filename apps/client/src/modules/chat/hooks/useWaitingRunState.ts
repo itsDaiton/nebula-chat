@@ -1,5 +1,5 @@
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 
 /** The open Session's Run waiting on its Clarifying question, or null; read-only, so cheap for any caller. */

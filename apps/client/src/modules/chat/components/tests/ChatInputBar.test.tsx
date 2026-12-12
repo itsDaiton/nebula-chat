@@ -7,7 +7,7 @@ import { ChatInputBar } from '@/modules/chat/components/ChatInputBar';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
-import { isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { resources } from '@/resources';
 import { API_ROUTE } from '@/test/api';
 import { aSession, mockGetSession, refreshSession } from '@/test/auth';

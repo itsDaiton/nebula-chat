@@ -5,7 +5,7 @@ import { useReplyControls } from '@/modules/chat/hooks/useReplyControls';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import type { ChatMessage } from '@/modules/chat/types/types';
-import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { resources } from '@/resources';
 import { server } from '@/test/msw';

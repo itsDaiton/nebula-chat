@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ReplyState } from '@/modules/chat/types/types';
-import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 
 describe('isReplyInFlight', () => {
   it.each<ReplyState>([

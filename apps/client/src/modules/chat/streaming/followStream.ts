@@ -1,7 +1,7 @@
 import { parseErrorEnvelope } from '@nebula-chat/errors';
 import { readReplyStream } from '@/libs/api/generated/streams/streams';
 import type { FollowStreamOptions, ReplyEnd, StreamCursor } from '@/modules/chat/types/types';
-import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { parseSseStream } from '@/modules/chat/streaming/parseSseStream';
 import { resources } from '@/resources';
 
