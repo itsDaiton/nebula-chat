@@ -12,17 +12,10 @@ describe('useMessageStore', () => {
     expect(useMessageStore.getState().message).toBe('');
   });
 
-  it('accepts a direct value', () => {
+  it('stores the value it is given', () => {
     useMessageStore.getState().setMessage('hello');
 
     expect(useMessageStore.getState().message).toBe('hello');
-  });
-
-  it('accepts an updater function, so callers can append without a stale read', () => {
-    useMessageStore.getState().setMessage('hello');
-    useMessageStore.getState().setMessage((previous) => `${previous} world`);
-
-    expect(useMessageStore.getState().message).toBe('hello world');
   });
 
   it('can be cleared', () => {

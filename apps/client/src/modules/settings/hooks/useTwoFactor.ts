@@ -1,7 +1,9 @@
+import { AppError } from '@nebula-chat/errors';
 import { useMutation } from '@tanstack/react-query';
 import { authClient } from '@/libs/auth/client';
 import { refreshSessionPastCache } from '@/modules/auth/utils/refreshSessionPastCache';
 import { runAuthRequest } from '@/modules/auth/utils/runAuthRequest';
+import { resources } from '@/resources';
 
 // Errors show inline in the setting, so the global mutation handler stays quiet.
 const meta = { inlineError: true };
@@ -11,9 +13,10 @@ export const useEnableTwoFactor = () =>
   useMutation({
     mutationFn: async (password: string) => {
       const { data } = await runAuthRequest(() => authClient.twoFactor.enable({ password }));
-      return data && 'totpURI' in data
-        ? { totpURI: data.totpURI, backupCodes: data.backupCodes }
-        : { totpURI: '', backupCodes: [] };
+      if (!data || !('totpURI' in data)) {
+        throw new AppError('Internal', resources.errors.requestFailed);
+      }
+      return { totpURI: data.totpURI, backupCodes: data.backupCodes };
     },
     meta,
   });

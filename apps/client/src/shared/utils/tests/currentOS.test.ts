@@ -1,8 +1,7 @@
-import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { useOS } from '@/shared/hooks/useOS';
+import { currentOS } from '@/shared/utils/currentOS';
 
-describe('useOS', () => {
+describe('currentOS', () => {
   it.each([
     ['MacIntel', 'mac'],
     ['iPhone', 'mac'],
@@ -11,8 +10,6 @@ describe('useOS', () => {
   ])('maps platform %s to %s', (platform, expected) => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(platform);
 
-    const { result } = renderHook(() => useOS());
-
-    expect(result.current).toBe(expected);
+    expect(currentOS()).toBe(expected);
   });
 });

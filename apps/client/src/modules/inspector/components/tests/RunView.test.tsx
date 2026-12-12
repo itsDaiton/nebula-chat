@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
-import { RunTab } from '@/modules/inspector/components/RunTab';
+import { RunView } from '@/modules/inspector/components/RunView';
 import { resources } from '@/resources';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';
@@ -13,18 +13,12 @@ const { run: text } = resources.inspector;
 
 const renderRun = (run = aRun()) => {
   server.use(getGetRunMockHandler(run));
-  renderWithProviders(<RunTab runId={RUN_ID} />);
+  renderWithProviders(<RunView runId={RUN_ID} />);
 };
 
 const group = (name: string) => screen.findByRole('region', { name });
 
-describe('RunTab', () => {
-  it('shows the empty state while no Run is selected', () => {
-    renderWithProviders(<RunTab runId={null} />);
-
-    expect(screen.getByText(text.emptyTitle)).toBeInTheDocument();
-  });
-
+describe('RunView', () => {
   it("shows the Run's end status, Steps, duration and tokens against the Run budget", async () => {
     renderRun();
 
@@ -159,12 +153,12 @@ describe('RunTab', () => {
 
   it('says so when the Run is gone, and when it could not be loaded', async () => {
     server.use(mockApiError('get', API_ROUTE.run, 404));
-    const { unmount } = renderWithProviders(<RunTab runId={RUN_ID} />);
+    const { unmount } = renderWithProviders(<RunView runId={RUN_ID} />);
     expect(await screen.findByRole('alert')).toHaveTextContent(text.notFound);
     unmount();
 
     server.use(mockApiError('get', API_ROUTE.run, 500));
-    renderWithProviders(<RunTab runId={RUN_ID} />);
+    renderWithProviders(<RunView runId={RUN_ID} />);
     expect(await screen.findByRole('alert')).toHaveTextContent(text.loadFailed);
   });
 });

@@ -1,5 +1,6 @@
 import { SquareIcon } from 'lucide-react';
 import type { StopButtonProps } from '@/modules/chat/types/types';
+import { FILLED_BUTTON } from '@/modules/chat/utils/filledButton';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 
@@ -9,7 +10,7 @@ export const StopButton = ({ onStop }: StopButtonProps) => (
     type="button"
     size="icon"
     label={resources.chat.stopReply}
-    className="size-8 rounded-full border-transparent bg-foreground text-background hover:bg-foreground/80"
+    className={FILLED_BUTTON}
     onClick={onStop}
   >
     <SquareIcon className="size-3 fill-current" />
