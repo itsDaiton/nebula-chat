@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.50](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.49...nebula-chat-v9.1.50) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** bump googleapis/release-please-action from 5.0.0 to 5.0.1 in the github-actions-dependencies group ([#1218](https://github.com/itsDaiton/nebula-chat/issues/1218)) ([e21aec7](https://github.com/itsDaiton/nebula-chat/commit/e21aec75486cc9f3ac54c46c200de9e2380c66db))
+
 ## [9.1.49](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.48...nebula-chat-v9.1.49) (2026-12-12)
 
 
