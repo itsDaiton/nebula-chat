@@ -37,6 +37,10 @@ export type BriefPart = {
   text: string;
 };
 
+export type RunBriefDialogProps = {
+  parts: BriefPart[];
+};
+
 export type RunStepGroupProps = {
   group: StepGroup<Step>;
 };
