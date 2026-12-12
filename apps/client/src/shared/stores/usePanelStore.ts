@@ -14,8 +14,8 @@ export const usePanelStore = create<PanelState>()(
       toggleLeft: () => set((state) => ({ leftOpen: !state.leftOpen })),
       toggleRight: () => set((state) => ({ rightOpen: !state.rightOpen })),
       // The layout shows one of the two; the other stays harmless until AppShell resets it.
-      openRight: () => set({ rightOpen: true, sheetOpen: true }),
-      openRightPanel: () => set({ rightOpen: true }),
+      openRight: ({ sheet = true } = {}) =>
+        set((state) => ({ rightOpen: true, sheetOpen: sheet || state.sheetOpen })),
       closeSheet: () => set({ sheetOpen: false }),
       toggleSheet: () => set((state) => ({ sheetOpen: !state.sheetOpen })),
     }),

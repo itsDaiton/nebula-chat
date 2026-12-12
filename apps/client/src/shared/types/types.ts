@@ -61,10 +61,8 @@ export type PanelState = {
   sheetOpen: boolean;
   toggleLeft: () => void;
   toggleRight: () => void;
-  /** Opens the Inspector in whichever form the layout shows it. */
-  openRight: () => void;
-  /** Opens the Inspector's desktop panel only, leaving the mobile sheet down. */
-  openRightPanel: () => void;
+  /** Opens the Inspector in whichever form the layout shows it; `sheet: false` leaves the mobile sheet down. */
+  openRight: (options?: { sheet?: boolean }) => void;
   closeSheet: () => void;
   toggleSheet: () => void;
 };
