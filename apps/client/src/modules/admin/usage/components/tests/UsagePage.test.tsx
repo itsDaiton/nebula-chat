@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   getGetModelUsageDetailMockHandler,
   getGetModelUsageSeriesMockHandler,
@@ -22,6 +22,7 @@ import { aSession, mockGetSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
+import { stubViewport } from '@/test/viewport';
 
 const text = resources.admin.usage;
 
@@ -117,21 +118,6 @@ const anAgentDetail = (overrides: Partial<UsageAgentDetail> = {}): UsageAgentDet
   trend: [3, 5, 12],
   ...overrides,
 });
-
-const stubViewport = () =>
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: true,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  );
 
 const seriesRequests: URLSearchParams[] = [];
 const runSeriesRequests: URLSearchParams[] = [];

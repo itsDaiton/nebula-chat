@@ -13,7 +13,7 @@ import { createQueryClient } from '@/libs/api/queryClient';
 import { TooltipProvider } from '@/shared/components/ui/tooltip';
 import { ThemeProvider } from '@/shared/components/ThemeProvider';
 
-type Options = Omit<RenderOptions, 'wrapper'> & {
+export type RenderWithProvidersOptions = Omit<RenderOptions, 'wrapper'> & {
   /** The query client to render against; a fresh one (retry off) by default. */
   queryClient?: QueryClient;
 };
@@ -22,7 +22,10 @@ type Options = Omit<RenderOptions, 'wrapper'> & {
 export const createTestQueryClient = () => createQueryClient({ retry: false });
 
 /** Renders under the providers `RootLayout` mounts (query client, theme, tooltips) without a router; `renderRoute` builds on it. */
-export const renderWithProviders = (ui: ReactElement, options: Options = {}): RenderResult => {
+export const renderWithProviders = (
+  ui: ReactElement,
+  options: RenderWithProvidersOptions = {},
+): RenderResult => {
   const { queryClient = createTestQueryClient(), ...renderOptions } = options;
 
   const Wrapper = ({ children }: { children: ReactNode }) => (

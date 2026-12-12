@@ -4,13 +4,19 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resources } from '@/resources';
-import { button, detailOf, openPanel, serve, setUpAdminActionsTests } from '@/test/adminActions';
+import {
+  panelButton,
+  detailOf,
+  openUserPanel,
+  serveUser,
+  setUpUserActionsTests,
+} from '@/modules/admin/users/tests/userActions';
 import { server } from '@/test/msw';
 
 const text = resources.admin.users;
 const actions = text.actions;
 
-setUpAdminActionsTests();
+setUpUserActionsTests();
 
 afterEach(() => {
   vi.useRealTimers();
@@ -23,10 +29,10 @@ describe('Ban dialog', () => {
     vi.stubEnv('TZ', 'America/Los_Angeles');
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-30T04:00:00Z'));
-    serve(detailOf());
-    const panel = await openPanel();
+    serveUser(detailOf());
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.ban));
+    await userEvent.click(panelButton(panel, actions.ban));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.untilDate }));
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.date }));
@@ -39,16 +45,16 @@ describe('Ban dialog', () => {
 
   it('bans permanently with a required reason', async () => {
     const bodies: unknown[] = [];
-    serve(detailOf());
+    serveUser(detailOf());
     server.use(
       http.post('*/api/admin/users/:id/ban', async ({ request }) => {
         bodies.push(await request.json());
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.ban));
+    await userEvent.click(panelButton(panel, actions.ban));
     const dialog = await screen.findByRole('dialog', { name: text.ban.title('anna@example.com') });
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.confirm }));
     expect(await within(dialog).findByText(text.ban.reasonRequired)).toBeInTheDocument();
@@ -63,16 +69,16 @@ describe('Ban dialog', () => {
 
   it('sends the internal note beside the reason, each labelled for who sees it', async () => {
     const bodies: unknown[] = [];
-    serve(detailOf());
+    serveUser(detailOf());
     server.use(
       http.post('*/api/admin/users/:id/ban', async ({ request }) => {
         bodies.push(await request.json());
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.ban));
+    await userEvent.click(panelButton(panel, actions.ban));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(text.ban.reasonHint)).toBeInTheDocument();
     expect(within(dialog).getByText(text.ban.noteHint)).toBeInTheDocument();
@@ -88,16 +94,16 @@ describe('Ban dialog', () => {
 
   it('rejects a note over 2000 characters and sends nothing', async () => {
     const bodies: unknown[] = [];
-    serve(detailOf());
+    serveUser(detailOf());
     server.use(
       http.post('*/api/admin/users/:id/ban', async ({ request }) => {
         bodies.push(await request.json());
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.ban));
+    await userEvent.click(panelButton(panel, actions.ban));
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Spam');
     await userEvent.click(within(dialog).getByRole('textbox', { name: /Internal note/ }));
@@ -110,16 +116,16 @@ describe('Ban dialog', () => {
 
   it('bans until a future date and rejects a past one', async () => {
     const bodies: unknown[] = [];
-    serve(detailOf());
+    serveUser(detailOf());
     server.use(
       http.post('*/api/admin/users/:id/ban', async ({ request }) => {
         bodies.push(await request.json());
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.ban));
+    await userEvent.click(panelButton(panel, actions.ban));
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Spam');
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.untilDate }));
@@ -145,13 +151,13 @@ describe('Ban dialog', () => {
   });
 
   it('shows the confirm button busy while the ban is pending', async () => {
-    serve(detailOf());
+    serveUser(detailOf());
     server.use(
       http.post('*/api/admin/users/:id/ban', () => new Promise<Response>(() => undefined)),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.ban));
+    await userEvent.click(panelButton(panel, actions.ban));
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Spam');
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.confirm }));

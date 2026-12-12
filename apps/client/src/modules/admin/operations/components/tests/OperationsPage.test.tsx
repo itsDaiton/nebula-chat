@@ -13,7 +13,7 @@ import type { LogLevelState } from '@/libs/api/generated/model/logLevelState';
 import type { Operations } from '@/libs/api/generated/model/operations';
 import { useLogLevelFormStore } from '@/modules/admin/operations/stores/useLogLevelFormStore';
 import { resources } from '@/resources';
-import { setUpAdminActionsTests } from '@/test/adminActions';
+import { setUpAdminPageTests } from '@/modules/admin/shared/tests/adminPage';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
@@ -100,7 +100,7 @@ const serveOperations = (body: Operations = operations) => {
   return reads;
 };
 
-setUpAdminActionsTests();
+setUpAdminPageTests();
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: NOW });

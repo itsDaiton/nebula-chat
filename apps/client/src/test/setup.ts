@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react';
 import { cleanStores } from 'nanostores';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { server } from '@/test/msw';
+import { stubViewport } from '@/test/viewport';
 
 // ADR-0008: the API is mocked at the network layer so the Orval-generated client stays under test.
 // Listens at load, not in beforeAll, so `fetch` is patched before better-auth captures it.
@@ -30,19 +31,7 @@ afterAll(async () => {
 
 // jsdom implements none of these browser APIs, which the components reach for during layout.
 beforeAll(() => {
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  );
+  stubViewport(false);
 
   // Both observers must be real constructors: an open menu's positioner constructs a
   // ResizeObserver, and the infinite-scroll sentinel an IntersectionObserver, on mount.
