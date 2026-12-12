@@ -1,6 +1,7 @@
 import { ChatMessage } from '@/modules/chat/components/ChatMessage';
 import { StoppedReplyNote } from '@/modules/chat/components/StoppedReplyNote';
 import { ChatStreaming } from '@/modules/chat/components/ChatStreaming';
+import { isEmptyReply } from '@/modules/chat/utils/isEmptyReply';
 import type { ChatMessageListProps } from '@/modules/chat/types/types';
 
 export const ChatMessageList = ({
@@ -19,16 +20,8 @@ export const ChatMessageList = ({
   return (
     <>
       {history.map((message, index) => {
-        if (
-          isStreaming &&
-          index === history.length - 1 &&
-          message.role === 'assistant' &&
-          !message.content &&
-          !message.run
-        ) {
-          return null;
-        }
         const isNewestReply = index === history.length - 1;
+        if (isStreaming && isNewestReply && isEmptyReply(message)) return null;
         return (
           <ChatMessage
             key={message.id}
@@ -41,7 +34,7 @@ export const ChatMessageList = ({
           />
         );
       })}
-      {isStreaming && last?.role === 'assistant' && !last.content && !last.run && <ChatStreaming />}
+      {isStreaming && isEmptyReply(last) && <ChatStreaming />}
       {isReplyStopped && !isStreaming && (
         <StoppedReplyNote
           onRetry={retryPrompt && onRegenerate ? () => onRegenerate(retryPrompt) : undefined}

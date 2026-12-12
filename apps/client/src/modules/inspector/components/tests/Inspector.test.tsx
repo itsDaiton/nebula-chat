@@ -9,7 +9,7 @@ import {
 } from '@/libs/api/generated/sessions/sessions.msw';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';

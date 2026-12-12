@@ -22,7 +22,7 @@ import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { toast } from 'sonner';
 import { groupSteps } from '@/modules/runs/utils/groupSteps';
 import { stepLabel } from '@/modules/runs/utils/stepLabel';
-import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { resources } from '@/resources';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { mockReplyStream, sseFrame as frame } from '@/test/chat';

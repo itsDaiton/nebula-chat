@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import {
   BookOpenIcon,
   CalendarDaysIcon,
@@ -12,9 +12,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { pickStarters } from '@/modules/chat/utils/pickStarters';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useStarterFill } from '@/modules/chat/hooks/useStarterFill';
 import { resources } from '@/resources';
-import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 
 const ICONS = {
   pen: PenLineIcon,
@@ -31,21 +30,8 @@ const ICONS = {
 /** Four random starter prompts for a new chat: picking one fills the composer, ready to send or edit. A Guest sees none, so a capped allowance is not spent on a throwaway prompt. */
 export const ChatStarters = () => {
   const { isGuest } = useAuth();
-  const setMessage = useMessageStore((state) => state.setMessage);
   const starters = useMemo(() => pickStarters(resources.chat.starters), []);
-
-  const filled = useRef<string | null>(null);
-
-  // A starter is a suggestion, not a draft: it goes when the chat leaves the screen, unless edited.
-  const clearOnLeave = useOnUnmount(() => {
-    if (useMessageStore.getState().message === filled.current) setMessage('');
-  });
-
-  const fill = (prompt: string) => {
-    filled.current = prompt;
-    setMessage(prompt);
-    document.querySelector<HTMLTextAreaElement>('[data-slot="prompt-input-textarea"]')?.focus();
-  };
+  const { fill, clearOnLeave } = useStarterFill();
 
   if (isGuest) return null;
 

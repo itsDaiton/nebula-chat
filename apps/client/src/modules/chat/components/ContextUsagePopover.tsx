@@ -1,6 +1,7 @@
 import { useParams } from '@tanstack/react-router';
-import { ContextRing, levelColor } from '@/modules/chat/components/ContextRing';
+import { ContextRing } from '@/modules/chat/components/ContextRing';
 import { useContextUsage } from '@/modules/chat/hooks/useContextUsage';
+import { levelColor } from '@/modules/chat/utils/contextLevel';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { Button } from '@/shared/components/ui/button';

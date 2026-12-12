@@ -6,7 +6,7 @@ import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { failReply } from '@/modules/chat/streaming/replyHistory';
 import { replyErrorMessage } from '@/modules/chat/streaming/sendErrors';
-import { IDLE_REPLY } from '@/modules/chat/utils/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 
 // Starts, stops and settles the newest reply; only the reply begun last can be aborted.
 export const useReplyControls = () => {

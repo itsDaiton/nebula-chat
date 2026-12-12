@@ -13,7 +13,7 @@ import type {
 import { useReplyControls } from '@/modules/chat/hooks/useReplyControls';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
-import { isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/invalidOwnKey';
 import { followReply } from '@/modules/chat/streaming/followReply';
 import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';

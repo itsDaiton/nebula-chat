@@ -3,7 +3,7 @@ import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
-import { isReplyInFlight } from '@/modules/chat/utils/replyState';
+import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 import { useSessionMessages } from '@/shared/hooks/useSessionMessages';

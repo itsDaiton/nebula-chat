@@ -1,14 +1,7 @@
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
-import type { ContextLevel, ContextUsage } from '@/modules/chat/types/types';
-
-const WARNING_FROM = 70;
-const CRITICAL_FROM = 90;
-
-const levelFor = (percent: number): ContextLevel => {
-  if (percent >= CRITICAL_FROM) return 'critical';
-  return percent >= WARNING_FROM ? 'warning' : 'normal';
-};
+import { levelFor } from '@/modules/chat/utils/contextLevel';
+import type { ContextUsage } from '@/modules/chat/types/types';
 
 export const useContextUsage = (sessionId: string | undefined): ContextUsage | null => {
   const { data: messages } = useSessionMessages(sessionId);
