@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay } from 'msw';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   getGetAdminOverviewMockHandler,
   getListAuditEntriesMockHandler,
@@ -14,6 +14,7 @@ import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 import { TICK_MARGIN_MS } from '@/test/time';
+import { stubViewport } from '@/test/viewport';
 
 const text = resources.admin.overview;
 
@@ -42,21 +43,6 @@ const anOverview = (overrides: Partial<AdminOverview> = {}): AdminOverview => ({
   },
   ...overrides,
 });
-
-const stubViewport = () =>
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: true,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  );
 
 const tile = (label: string) => screen.getByText(label).closest('div')!.parentElement!;
 

@@ -1,4 +1,4 @@
-import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import {
   Outlet,
   RouterProvider,
@@ -7,15 +7,17 @@ import {
   createRoute,
   createRouter,
 } from '@tanstack/react-router';
-import { render, type RenderOptions, type RenderResult } from '@testing-library/react';
+import type { RenderResult } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { SESSION_BOOTSTRAP_KEY } from '@/modules/auth/utils/sessionBootstrap';
 import { createAppRouter, type AppRouter } from '@/routing/router';
-import { createTestQueryClient, renderWithProviders } from '@/test/render';
+import {
+  createTestQueryClient,
+  renderWithProviders,
+  type RenderWithProvidersOptions,
+} from '@/test/render';
 
-type Options = Omit<RenderOptions, 'wrapper'> & {
-  /** The query client the router context carries; a fresh one (retry off) by default. */
-  queryClient?: QueryClient;
+type Options = RenderWithProvidersOptions & {
   /** False leaves the session guard to bootstrap the session, as the app does on page load. */
   seedSession?: boolean;
 };
@@ -63,11 +65,7 @@ export const renderInRouter = async (
   await router.load();
 
   return {
-    ...render(
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>,
-    ),
+    ...renderWithProviders(<RouterProvider router={router} />, { queryClient }),
     router,
   };
 };

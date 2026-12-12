@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay } from 'msw';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getListAuditEntriesMockHandler } from '@/libs/api/generated/admin/admin.msw';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import { resources } from '@/resources';
@@ -11,6 +11,7 @@ import { aSession, mockGetSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
+import { stubViewport, stubLayoutSizes } from '@/test/viewport';
 
 // The API issues only UUID cursors, and the search drops anything else.
 const CURSOR = '5c1c57b4-a6ef-4f6c-9d8c-3f0c8f2d1e11';
@@ -66,36 +67,7 @@ const serveAudit = (entries: AuditEntry[], nextCursor: string | null = null) =>
     }),
   );
 
-const stubViewport = (desktop: boolean) =>
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: desktop,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  );
-
-// jsdom lays nothing out, so the virtualizer would see a zero-height scroller and render no rows.
-beforeAll(() => {
-  Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 600 });
-  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 900 });
-  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, value: 40 });
-});
-
-afterAll(() => {
-  // @ts-expect-error restores jsdom's own layout properties
-  delete HTMLElement.prototype.clientHeight;
-  // @ts-expect-error restores jsdom's own layout properties
-  delete HTMLElement.prototype.clientWidth;
-  // @ts-expect-error restores jsdom's own layout properties
-  delete HTMLElement.prototype.offsetHeight;
-});
+stubLayoutSizes();
 
 beforeEach(() => {
   serveChatPage();

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   getGetUserMockHandler,
   getListAllSessionsMockHandler,
@@ -17,6 +17,7 @@ import { serveChatPage } from '@/test/chat';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
+import { stubViewport, stubLayoutSizes } from '@/test/viewport';
 
 const text = resources.admin.sessions;
 
@@ -103,36 +104,7 @@ const serveTranscript = () => {
   return reads;
 };
 
-const stubViewport = (desktop: boolean) =>
-  vi.stubGlobal(
-    'matchMedia',
-    vi.fn().mockImplementation((query: string) => ({
-      matches: desktop,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    })),
-  );
-
-// jsdom lays nothing out, so the virtualizer would see a zero-height scroller and render no rows.
-beforeAll(() => {
-  Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, value: 600 });
-  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, value: 900 });
-  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, value: 40 });
-});
-
-afterAll(() => {
-  // @ts-expect-error restores jsdom's own layout properties
-  delete HTMLElement.prototype.clientHeight;
-  // @ts-expect-error restores jsdom's own layout properties
-  delete HTMLElement.prototype.clientWidth;
-  // @ts-expect-error restores jsdom's own layout properties
-  delete HTMLElement.prototype.offsetHeight;
-});
+stubLayoutSizes();
 
 beforeEach(() => {
   serveChatPage();

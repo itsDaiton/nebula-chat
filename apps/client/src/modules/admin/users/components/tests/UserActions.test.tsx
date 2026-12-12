@@ -4,33 +4,33 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { resources } from '@/resources';
 import {
-  button,
+  panelButton,
   detailOf,
-  openPanel,
-  serve,
+  openUserPanel,
+  serveUser,
   summary,
-  setUpAdminActionsTests,
-} from '@/test/adminActions';
+  setUpUserActionsTests,
+} from '@/modules/admin/users/tests/userActions';
 import { server } from '@/test/msw';
 
 const text = resources.admin.users;
 const actions = text.actions;
 
-setUpAdminActionsTests();
+setUpUserActionsTests();
 
 describe('User actions', () => {
   it('grants Admin after a confirmation, refreshes the detail and toasts', async () => {
     const bodies: unknown[] = [];
-    const fetches = serve(detailOf());
+    const fetches = serveUser(detailOf());
     server.use(
       http.post('*/api/admin/users/:id/role', async ({ request }) => {
         bodies.push(await request.json());
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.grantAdmin));
+    await userEvent.click(panelButton(panel, actions.grantAdmin));
     expect(bodies).toEqual([]);
     const dialog = await screen.findByRole('dialog', {
       name: actions.grantTitle('anna@example.com'),
@@ -45,7 +45,7 @@ describe('User actions', () => {
 
   it('revokes Admin from an Admin who is not the last', async () => {
     const bodies: unknown[] = [];
-    serve(detailOf({ status: 'admin', role: 'admin' }), [
+    serveUser(detailOf({ status: 'admin', role: 'admin' }), [
       summary({ status: 'admin', role: 'admin' }),
       summary({ id: 'b' }),
     ]);
@@ -55,9 +55,9 @@ describe('User actions', () => {
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.revokeAdmin));
+    await userEvent.click(panelButton(panel, actions.revokeAdmin));
     await userEvent.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: actions.revokeAdmin }),
     );
@@ -67,9 +67,9 @@ describe('User actions', () => {
   });
 
   it('disables Grant Admin for a Guest, an unverified and a banned User, with the reason', async () => {
-    serve(detailOf({ status: 'guest' }));
-    const panel = await openPanel();
-    const grant = button(panel, actions.grantAdmin);
+    serveUser(detailOf({ status: 'guest' }));
+    const panel = await openUserPanel();
+    const grant = panelButton(panel, actions.grantAdmin);
     expect(grant).toHaveAttribute('aria-disabled', 'true');
     expect(grant).toHaveAccessibleName(`${actions.grantAdmin}. ${actions.reasons.guest}`);
     await userEvent.click(grant);
@@ -77,10 +77,10 @@ describe('User actions', () => {
   });
 
   it('tells the Admin to unban a banned User before granting Admin', async () => {
-    serve(detailOf({ status: 'banned', ban: { reason: 'Spam', note: null, expiresAt: null } }));
-    const panel = await openPanel();
+    serveUser(detailOf({ status: 'banned', ban: { reason: 'Spam', note: null, expiresAt: null } }));
+    const panel = await openUserPanel();
 
-    const grant = button(panel, actions.grantAdmin);
+    const grant = panelButton(panel, actions.grantAdmin);
     expect(grant).toHaveAttribute('aria-disabled', 'true');
     await userEvent.hover(grant);
     expect(await screen.findByText('Unban this User before granting Admin')).toBeInTheDocument();
@@ -88,16 +88,16 @@ describe('User actions', () => {
   });
 
   it('disables Revoke Admin and Ban for the last Admin', async () => {
-    serve(detailOf({ status: 'admin', role: 'admin' }), [
+    serveUser(detailOf({ status: 'admin', role: 'admin' }), [
       summary({ status: 'admin', role: 'admin' }),
     ]);
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
     await waitFor(() =>
-      expect(button(panel, actions.revokeAdmin)).toHaveAttribute('aria-disabled', 'true'),
+      expect(panelButton(panel, actions.revokeAdmin)).toHaveAttribute('aria-disabled', 'true'),
     );
-    expect(button(panel, actions.ban)).toHaveAttribute('aria-disabled', 'true');
-    expect(button(panel, actions.ban)).toHaveAccessibleName(
+    expect(panelButton(panel, actions.ban)).toHaveAttribute('aria-disabled', 'true');
+    expect(panelButton(panel, actions.ban)).toHaveAccessibleName(
       `${actions.ban}. ${actions.reasons.lastAdmin}`,
     );
   });
@@ -108,17 +108,17 @@ describe('User actions', () => {
       role: 'admin',
       ban: { reason: 'Spam', note: null, expiresAt: null },
     });
-    serve(banned, [summary({ id: 'b', role: 'admin', status: 'admin' })]);
-    const panel = await openPanel();
+    serveUser(banned, [summary({ id: 'b', role: 'admin', status: 'admin' })]);
+    const panel = await openUserPanel();
 
-    expect(button(panel, actions.revokeAdmin)).not.toHaveAttribute('aria-disabled', 'true');
+    expect(panelButton(panel, actions.revokeAdmin)).not.toHaveAttribute('aria-disabled', 'true');
     expect(
       within(panel).queryByRole('button', { name: actions.grantAdmin }),
     ).not.toBeInTheDocument();
   });
 
   it('disables Revoke Admin for a banned Admin who is the last active one', async () => {
-    serve(
+    serveUser(
       detailOf({
         status: 'banned',
         role: 'admin',
@@ -126,15 +126,15 @@ describe('User actions', () => {
       }),
       [],
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
     await waitFor(() =>
-      expect(button(panel, actions.revokeAdmin)).toHaveAttribute('aria-disabled', 'true'),
+      expect(panelButton(panel, actions.revokeAdmin)).toHaveAttribute('aria-disabled', 'true'),
     );
-    expect(button(panel, actions.revokeAdmin)).toHaveAccessibleName(
+    expect(panelButton(panel, actions.revokeAdmin)).toHaveAccessibleName(
       `${actions.revokeAdmin}. ${actions.reasons.lastAdmin}`,
     );
-    expect(button(panel, actions.unban)).not.toHaveAttribute('aria-disabled', 'true');
+    expect(panelButton(panel, actions.unban)).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('offers Revoke Admin, not Grant, to a Pending-deletion Admin', async () => {
@@ -143,17 +143,17 @@ describe('User actions', () => {
       role: 'admin',
       pendingDeletionAt: '2026-10-25T12:00:00Z',
     });
-    serve(pending, [summary({ id: 'b', role: 'admin', status: 'admin' })]);
-    const panel = await openPanel();
+    serveUser(pending, [summary({ id: 'b', role: 'admin', status: 'admin' })]);
+    const panel = await openUserPanel();
 
-    expect(button(panel, actions.revokeAdmin)).not.toHaveAttribute('aria-disabled', 'true');
+    expect(panelButton(panel, actions.revokeAdmin)).not.toHaveAttribute('aria-disabled', 'true');
     expect(
       within(panel).queryByRole('button', { name: actions.grantAdmin }),
     ).not.toBeInTheDocument();
   });
 
   it('disables Revoke Admin and Ban for a Pending-deletion Admin who is the last one', async () => {
-    serve(
+    serveUser(
       detailOf({
         status: 'pendingDeletion',
         role: 'admin',
@@ -161,17 +161,17 @@ describe('User actions', () => {
       }),
       [],
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
     await waitFor(() =>
-      expect(button(panel, actions.revokeAdmin)).toHaveAttribute('aria-disabled', 'true'),
+      expect(panelButton(panel, actions.revokeAdmin)).toHaveAttribute('aria-disabled', 'true'),
     );
-    expect(button(panel, actions.ban)).toHaveAttribute('aria-disabled', 'true');
+    expect(panelButton(panel, actions.ban)).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('asks for other Admins who are not banned, whatever their status', async () => {
     const queries: string[] = [];
-    serve(detailOf({ status: 'admin', role: 'admin' }));
+    serveUser(detailOf({ status: 'admin', role: 'admin' }));
     server.use(
       http.get('*/api/admin/users', ({ request }) => {
         const { search } = new URL(request.url);
@@ -180,7 +180,7 @@ describe('User actions', () => {
         return HttpResponse.json({ users: [], nextCursor: null, hasMore: false });
       }),
     );
-    await openPanel();
+    await openUserPanel();
 
     await waitFor(() => expect(queries).toHaveLength(1));
     const params = new URLSearchParams(queries[0]);
@@ -191,7 +191,7 @@ describe('User actions', () => {
 
   it('keeps Revoke Admin and Ban enabled when the only other Admin is Pending deletion', async () => {
     const peer = summary({ id: 'b', role: 'admin', status: 'pendingDeletion' });
-    serve(detailOf({ status: 'admin', role: 'admin' }));
+    serveUser(detailOf({ status: 'admin', role: 'admin' }));
     server.use(
       http.get('*/api/admin/users', ({ request }) => {
         const { searchParams } = new URL(request.url);
@@ -204,15 +204,15 @@ describe('User actions', () => {
         });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await waitFor(() => expect(button(panel, actions.revokeAdmin)).toBeInTheDocument());
-    expect(button(panel, actions.revokeAdmin)).not.toHaveAttribute('aria-disabled', 'true');
-    expect(button(panel, actions.ban)).not.toHaveAttribute('aria-disabled', 'true');
+    await waitFor(() => expect(panelButton(panel, actions.revokeAdmin)).toBeInTheDocument());
+    expect(panelButton(panel, actions.revokeAdmin)).not.toHaveAttribute('aria-disabled', 'true');
+    expect(panelButton(panel, actions.ban)).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('shows the typed refusal and keeps the dialog open when the server says no', async () => {
-    serve(detailOf({ status: 'admin', role: 'admin' }), [
+    serveUser(detailOf({ status: 'admin', role: 'admin' }), [
       summary({ status: 'admin', role: 'admin' }),
       summary({ id: 'b' }),
     ]);
@@ -228,9 +228,9 @@ describe('User actions', () => {
         ),
       ),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.revokeAdmin));
+    await userEvent.click(panelButton(panel, actions.revokeAdmin));
     await userEvent.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: actions.revokeAdmin }),
     );
@@ -243,16 +243,16 @@ describe('User actions', () => {
 
   it('unbans a banned User after a confirmation', async () => {
     let unbanned = 0;
-    serve(detailOf({ status: 'banned', ban: { reason: 'Spam', note: null, expiresAt: null } }));
+    serveUser(detailOf({ status: 'banned', ban: { reason: 'Spam', note: null, expiresAt: null } }));
     server.use(
       http.post('*/api/admin/users/:id/unban', () => {
         unbanned += 1;
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.unban));
+    await userEvent.click(panelButton(panel, actions.unban));
     await userEvent.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: actions.unban }),
     );
@@ -263,16 +263,16 @@ describe('User actions', () => {
 
   it('restores a User in Pending deletion and disables Restore otherwise', async () => {
     let restored = 0;
-    serve(detailOf({ pendingDeletionAt: '2026-10-25T12:00:00Z' }));
+    serveUser(detailOf({ pendingDeletionAt: '2026-10-25T12:00:00Z' }));
     server.use(
       http.post('*/api/admin/users/:id/restore', () => {
         restored += 1;
         return new HttpResponse(null, { status: 204 });
       }),
     );
-    const panel = await openPanel();
+    const panel = await openUserPanel();
 
-    await userEvent.click(button(panel, actions.restore));
+    await userEvent.click(panelButton(panel, actions.restore));
     await userEvent.click(
       within(await screen.findByRole('dialog')).getByRole('button', { name: actions.restore }),
     );
@@ -282,11 +282,11 @@ describe('User actions', () => {
   });
 
   it('disables Restore for a User who is not pending deletion', async () => {
-    serve(detailOf());
-    const panel = await openPanel();
+    serveUser(detailOf());
+    const panel = await openUserPanel();
 
-    expect(button(panel, actions.restore)).toHaveAttribute('aria-disabled', 'true');
-    expect(button(panel, actions.restore)).toHaveAccessibleName(
+    expect(panelButton(panel, actions.restore)).toHaveAttribute('aria-disabled', 'true');
+    expect(panelButton(panel, actions.restore)).toHaveAccessibleName(
       `${actions.restore}. ${actions.reasons.notPending}`,
     );
   });
