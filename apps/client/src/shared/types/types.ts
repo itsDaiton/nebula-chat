@@ -183,3 +183,8 @@ export type KeyHintsFooterProps = {
   hints: KeyHint[];
   trailing?: string;
 };
+
+export type PendingSpinnerProps = {
+  label: string;
+  className?: string;
+};
