@@ -173,3 +173,13 @@ export type TotpInputProps = {
   /** `large` is the sign-in card's, split in two groups. */
   size?: 'compact' | 'large';
 };
+
+type KeyHint = {
+  keys: string[];
+  label: string;
+};
+
+export type KeyHintsFooterProps = {
+  hints: KeyHint[];
+  trailing?: string;
+};

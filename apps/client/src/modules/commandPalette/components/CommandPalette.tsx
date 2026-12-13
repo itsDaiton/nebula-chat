@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { HighlightedText } from '@/modules/commandPalette/components/HighlightedText';
 import { PaletteSessionsGroup } from '@/modules/commandPalette/components/PaletteSessionsGroup';
 import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
-import { groupClass, itemClass, kbdClass } from '@/modules/commandPalette/utils/paletteClasses';
+import { groupClass, itemClass } from '@/modules/commandPalette/utils/paletteClasses';
 import { matchesQuery } from '@/modules/commandPalette/utils/matchesQuery';
 import { resources } from '@/resources';
 import { ShortcutKeys } from '@/shared/components/ShortcutKeys';
@@ -18,6 +18,8 @@ import {
   Command,
 } from '@/shared/components/ui/command';
 import { Badge } from '@/shared/components/ui/badge';
+import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
+import { KEY_HINT_CLASS } from '@/shared/utils/keyHintClass';
 import { Kbd } from '@/shared/components/ui/kbd';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 
@@ -59,7 +61,7 @@ export const CommandPalette = () => {
           value={query}
           onValueChange={setQuery}
           placeholder={resources.commandPalette.placeholder}
-          adornment={<Kbd className={kbdClass}>esc</Kbd>}
+          adornment={<Kbd className={KEY_HINT_CLASS}>esc</Kbd>}
         />
         <CommandList className="h-[30rem] max-h-[55dvh] p-1.5">
           <CommandEmpty className="text-faint">{resources.commandPalette.empty}</CommandEmpty>
@@ -94,7 +96,7 @@ export const CommandPalette = () => {
                     )}
                     {action.shortcut && (
                       <CommandShortcut className="tracking-normal">
-                        <ShortcutKeys shortcut={action.shortcut} kbdClassName={kbdClass} />
+                        <ShortcutKeys shortcut={action.shortcut} kbdClassName={KEY_HINT_CLASS} />
                       </CommandShortcut>
                     )}
                   </CommandItem>
@@ -102,21 +104,13 @@ export const CommandPalette = () => {
               </CommandGroup>
             ))}
         </CommandList>
-        <div className="flex items-center gap-4 border-t border-border bg-raised px-3.5 py-2 text-[11.5px] text-faint">
-          <span className="inline-flex items-center gap-1.5">
-            <Kbd className={kbdClass}>↑</Kbd>
-            <Kbd className={kbdClass}>↓</Kbd>
-            {resources.commandPalette.navigate}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Kbd className={kbdClass}>↵</Kbd>
-            {resources.commandPalette.open}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Kbd className={kbdClass}>esc</Kbd>
-            {resources.commandPalette.close}
-          </span>
-        </div>
+        <KeyHintsFooter
+          hints={[
+            { keys: ['↑', '↓'], label: resources.commandPalette.navigate },
+            { keys: ['↵'], label: resources.commandPalette.open },
+            { keys: ['esc'], label: resources.commandPalette.close },
+          ]}
+        />
       </Command>
     </CommandDialog>
   );
