@@ -1,8 +1,9 @@
 import type { HighlightedTextProps } from '@/modules/commandPalette/types/types';
+import { normalizeQuery } from '@/modules/commandPalette/utils/normalizeQuery';
 
 /** The text with each case-insensitive occurrence of the query set in bold. */
 export const HighlightedText = ({ text, query }: HighlightedTextProps) => {
-  const needle = query.trim().toLowerCase();
+  const needle = normalizeQuery(query);
   if (!needle) return text;
 
   const lower = text.toLowerCase();

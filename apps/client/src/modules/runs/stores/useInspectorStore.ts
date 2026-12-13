@@ -10,7 +10,7 @@ export const useInspectorStore = create<InspectorState>()((set) => ({
   },
   showRun: (runId) => {
     set({ selectedRunId: runId });
-    usePanelStore.getState().openRightPanel();
+    usePanelStore.getState().openRight({ sheet: false });
   },
   restoreRun: (selectedRunId) => set({ selectedRunId }),
 }));

@@ -72,4 +72,14 @@ describe('usePanelStore', () => {
 
     expect(state()).toMatchObject({ rightOpen: true, sheetOpen: true });
   });
+
+  it('opens only the panel with sheet: false, keeping an open sheet', () => {
+    usePanelStore.setState({ rightOpen: false, sheetOpen: false });
+    state().openRight({ sheet: false });
+    expect(state()).toMatchObject({ rightOpen: true, sheetOpen: false });
+
+    usePanelStore.setState({ sheetOpen: true });
+    state().openRight({ sheet: false });
+    expect(state().sheetOpen).toBe(true);
+  });
 });
