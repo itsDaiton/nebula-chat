@@ -14,7 +14,20 @@ export type InspectorSectionProps = {
 
 export type InspectorRowProps = {
   label: string;
-  value: string;
+  value: ReactNode;
+  tone?: 'destructive';
+};
+
+export type FullContentDialogProps = {
+  trigger: string;
+  triggerClassName: string;
+  title: ReactNode;
+  description: string;
+  children: ReactNode;
+};
+
+export type ClippedPreviewProps = {
+  children: ReactNode;
 };
 
 export type RunViewProps = {

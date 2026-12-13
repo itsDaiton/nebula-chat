@@ -4,6 +4,3 @@ export const itemClass =
 
 export const groupClass =
   'p-0 text-foreground-secondary **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:pt-2 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:text-[11px] **:[[cmdk-group-heading]]:text-faint';
-
-// Key hints carry a border; Kbd's own fill matches the popover and would vanish.
-export const kbdClass = 'border border-border-strong bg-raised';

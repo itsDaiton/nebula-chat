@@ -15,14 +15,11 @@ import {
   CommandInput,
   CommandList,
 } from '@/shared/components/ui/command';
-import { Kbd } from '@/shared/components/ui/kbd';
+import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
 import type { ModelProvider } from '@nebula-chat/contracts';
 import { cn } from '@/shared/utils/cn';
-
-// The mockup's key hints carry a border; Kbd's own fill matches the footer and would vanish.
-const kbdClass = 'border border-border-strong bg-raised';
 
 const groupByProvider = (options: Model[]) => {
   const groups = new Map<ModelProvider, Model[]>();
@@ -161,18 +158,13 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
                 </CommandGroup>
               ))}
             </CommandList>
-            <div className="flex items-center gap-4 border-t border-border bg-raised px-3.5 py-2 text-[11.5px] text-faint">
-              <span className="inline-flex items-center gap-1.5">
-                <Kbd className={kbdClass}>↑</Kbd>
-                <Kbd className={kbdClass}>↓</Kbd>
-                {text.move}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Kbd className={kbdClass}>↵</Kbd>
-                {text.select}
-              </span>
-              <span className="ml-auto">{text.contextSize}</span>
-            </div>
+            <KeyHintsFooter
+              hints={[
+                { keys: ['↑', '↓'], label: text.move },
+                { keys: ['↵'], label: text.select },
+              ]}
+              trailing={text.contextSize}
+            />
           </Command>
         )}
       </PopoverContent>
