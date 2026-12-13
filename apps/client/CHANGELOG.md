@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.34](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.33...nebula-chat-client-v5.1.34) (2026-12-13)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the Inspector row, preview, dialog and key-hint pieces ([#1236](https://github.com/itsDaiton/nebula-chat/issues/1236)) ([fc31f10](https://github.com/itsDaiton/nebula-chat/commit/fc31f1031605e719673b0aaf84f06540e201fcdb))
+
 ## [5.1.33](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.32...nebula-chat-client-v5.1.33) (2026-12-13)
 
 
