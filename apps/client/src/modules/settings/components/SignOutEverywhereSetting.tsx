@@ -10,12 +10,7 @@ export const SignOutEverywhereSetting = () => {
 
   return (
     <SettingsRow label={signOutEverywhere.label} description={signOutEverywhere.description}>
-      <Button
-        variant="destructive"
-        className="border-destructive/40 bg-transparent dark:bg-transparent"
-        loading={isPending}
-        onClick={() => mutate()}
-      >
+      <Button variant="destructive-outline" loading={isPending} onClick={() => mutate()}>
         {isPending ? signOutEverywhere.working : signOutEverywhere.action}
       </Button>
     </SettingsRow>
