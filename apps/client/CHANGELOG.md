@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.1.33](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.32...nebula-chat-client-v5.1.33) (2026-12-13)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 one panel-open action and one palette query reader ([#1232](https://github.com/itsDaiton/nebula-chat/issues/1232)) ([19a62e2](https://github.com/itsDaiton/nebula-chat/commit/19a62e29e2f383785aa307e44b3dd02ece766ff5))
+* **client:** NEB-1009 share error-code copy lookup and destructive outline button ([#1231](https://github.com/itsDaiton/nebula-chat/issues/1231)) ([738af07](https://github.com/itsDaiton/nebula-chat/commit/738af0737b57d60eae358c4fa8c8bf362baef0da))
+
 ## [5.1.32](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.31...nebula-chat-client-v5.1.32) (2026-12-12)
 
 
