@@ -1,10 +1,5 @@
+import type { SessionTitleEditState } from '@/modules/sessions/types/types';
 import { create } from 'zustand';
-
-type SessionTitleEditState = {
-  editingSessionId: string | null;
-  startEditing: (sessionId: string) => void;
-  stopEditing: () => void;
-};
 
 // Keyed by Session so opening another one never inherits an edit left open.
 export const useSessionTitleEditStore = create<SessionTitleEditState>((set) => ({

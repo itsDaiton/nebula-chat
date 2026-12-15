@@ -1,4 +1,15 @@
-import type { Dispatch, ReactNode, SetStateAction } from 'react';
+import type { Run } from '@/libs/api/generated/model/run';
+import type { QueryClient } from '@tanstack/react-query';
+import type {
+  AnchorHTMLAttributes,
+  ComponentProps,
+  Dispatch,
+  HTMLAttributes,
+  ReactNode,
+  Ref,
+  SetStateAction,
+} from 'react';
+import type { ExtraProps } from 'react-markdown';
 import type { ReplyStreamEvent, ReplyStreamEventType, RunEndStatus } from '@nebula-chat/contracts';
 import type { useSendMessage } from '@/libs/api/generated/chat/chat';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
@@ -341,3 +352,28 @@ export type UseKeyboardHandlerProps = {
   isLoading: boolean;
   handleMessageSend: () => void;
 };
+
+export type ChatScrollerProps = ComponentProps<'div'> & {
+  /** The element at the end of the thread: what scrolling to the newest Message reveals. */
+  anchorRef?: Ref<HTMLDivElement>;
+};
+
+export type CodeBlockProps = {
+  code: string;
+  language: string;
+};
+
+export type RunThrottle = { timer: ReturnType<typeof setTimeout>; queued: boolean };
+
+export type AllowanceRefusal = {
+  state: AllowanceReached;
+  invalidate: (queryClient: QueryClient) => void;
+};
+
+export type RunCardInput = { live?: RunProgress; saved?: Run; isStreaming: boolean };
+
+export type PreProps = HTMLAttributes<HTMLPreElement> & ExtraProps;
+
+export type AnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & ExtraProps;
+
+export type CodeElementProps = { className?: string; children?: ReactNode };

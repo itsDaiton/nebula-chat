@@ -4,11 +4,7 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
 import { highlightCode } from '@/shared/utils/highlightCode';
-
-type CodeBlockProps = {
-  code: string;
-  language: string;
-};
+import type { CodeBlockProps } from '@/modules/chat/types/types';
 
 const CodeBlock = ({ code, language }: CodeBlockProps) => {
   const { copy, copied } = useCopyToClipboard();

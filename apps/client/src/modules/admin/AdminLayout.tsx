@@ -8,11 +8,10 @@ import { SessionMetaPanel } from '@/modules/admin/sessions/components/SessionMet
 import { UsageDetailPanel } from '@/modules/admin/usage/components/UsageDetailPanel';
 import { UserDetailPanel } from '@/modules/admin/users/components/UserDetailPanel';
 import { AppShell } from '@/shared/components/layout/AppShell';
-
-type PanelProps = { onClose: () => void };
+import type { AdminPanelProps } from '@/modules/admin/shared/types/types';
 
 // A page with a right panel is listed here; the others hide it.
-const panels: Record<string, ComponentType<PanelProps>> = {
+const panels: Record<string, ComponentType<AdminPanelProps>> = {
   '/admin/audit': AuditDetailPanel,
   '/admin/operations': LogLevelPanel,
   '/admin/runs': RunDetailPanel,

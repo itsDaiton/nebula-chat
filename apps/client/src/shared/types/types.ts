@@ -1,3 +1,4 @@
+import type { createHighlighter } from 'shiki';
 import type { ModelProvider } from '@nebula-chat/contracts';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
@@ -188,3 +189,10 @@ export type PendingSpinnerProps = {
   label: string;
   className?: string;
 };
+
+export type CopiedState = {
+  copiedId: string | null;
+  setCopiedId: (copiedId: string | null) => void;
+};
+
+export type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;

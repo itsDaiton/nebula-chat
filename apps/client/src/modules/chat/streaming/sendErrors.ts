@@ -1,12 +1,11 @@
 import { isAppError } from '@nebula-chat/errors';
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
-import type { QueryClient } from '@tanstack/react-query';
 import {
   invalidateMessageAllowance,
   invalidateSpendAllowance,
 } from '@/modules/chat/streaming/invalidations';
-import type { AllowanceReached, SendFailure } from '@/modules/chat/types/types';
+import type { AllowanceRefusal, SendFailure } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 
 export const replyErrorMessage = (err: unknown): string =>
@@ -20,11 +19,6 @@ export const sendFailureOf = (err: unknown, mode: CreateSessionBodyReplyMode): S
   return mode === CreateSessionBodyReplyMode.run && err.code === ErrorCode.Forbidden
     ? 'run-forbidden'
     : 'failed';
-};
-
-type AllowanceRefusal = {
-  state: AllowanceReached;
-  invalidate: (queryClient: QueryClient) => void;
 };
 
 // A send refused at an allowance goes back to the composer and refreshes that allowance's read.

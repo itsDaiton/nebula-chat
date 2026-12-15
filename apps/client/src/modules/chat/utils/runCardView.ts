@@ -1,12 +1,9 @@
-import type { Run } from '@/libs/api/generated/model/run';
-import type { RunProgress } from '@/modules/chat/types/types';
+import type { RunCardInput } from '@/modules/chat/types/types';
 import { mapSavedRun } from '@/modules/chat/utils/mapSavedRun';
 import { runDurationMs } from '@/modules/runs/utils/runDuration';
 import { groupSteps } from '@/modules/runs/utils/groupSteps';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { resources } from '@/resources';
-
-type RunCardInput = { live?: RunProgress; saved?: Run; isStreaming: boolean };
 
 /** What the card draws: the live Run while the reply streams, else the saved one, with its status and summary line. */
 export const runCardView = ({ live, saved, isStreaming }: RunCardInput) => {

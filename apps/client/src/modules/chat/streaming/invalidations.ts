@@ -10,6 +10,7 @@ import {
   getGetSessionQueryKey,
   getListSessionsInfiniteQueryKey,
 } from '@/libs/api/generated/sessions/sessions';
+import type { RunThrottle } from '@/modules/chat/types/types';
 
 // SSE isn't a query, so the cache is invalidated rather than seeded (ADR-0012).
 export const invalidateSessionList = (queryClient: QueryClient) =>
@@ -36,8 +37,6 @@ export const invalidateAfterSend = (queryClient: QueryClient, sessionId: string)
 };
 
 const RUN_REFRESH_MS = 500;
-
-type RunThrottle = { timer: ReturnType<typeof setTimeout>; queued: boolean };
 
 // Module-level, not React state: a burst of finished Steps spans renders and components.
 const throttles = new Map<string, RunThrottle>();
