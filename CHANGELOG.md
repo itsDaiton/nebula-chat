@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.58](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.57...nebula-chat-v9.1.58) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 share the transcript column and pending spinner, use generated Own key hooks ([#1238](https://github.com/itsDaiton/nebula-chat/issues/1238)) ([5a50577](https://github.com/itsDaiton/nebula-chat/commit/5a50577c7e565aa5a0365407da4a19f3cd10c991))
+
 ## [9.1.57](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.56...nebula-chat-v9.1.57) (2026-12-13)
 
 
