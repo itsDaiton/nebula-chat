@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.10...nebula-chat-auth-v3.6.11) (2026-12-15)
+
+
+### Bug Fixes
+
+* NEB-1012 tooling sweep (X1) ([#1259](https://github.com/itsDaiton/nebula-chat/issues/1259)) ([a18fba0](https://github.com/itsDaiton/nebula-chat/commit/a18fba041c4b677d19c62e89c51687bfe15796ef))
+
 ## [3.6.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.9...nebula-chat-auth-v3.6.10) (2026-12-15)
 
 

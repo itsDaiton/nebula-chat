@@ -1,14 +1,14 @@
 {
-  ".": "9.2.4",
-  "apps/client": "5.1.42",
-  "apps/server": "5.0.18",
-  "libs/db": "1.15.2",
+  ".": "9.2.5",
+  "apps/client": "5.1.43",
+  "apps/server": "5.0.19",
+  "libs/db": "1.15.3",
   "openapi": "5.0.3",
-  "libs/otel": "2.15.8",
-  "libs/redis": "0.2.15",
-  "libs/auth": "3.6.10",
-  "libs/errors": "0.2.11",
-  "apps/cli": "2.0.4",
-  "libs/contracts": "1.11.7",
-  "apps/worker": "2.3.2"
+  "libs/otel": "2.15.9",
+  "libs/redis": "0.2.16",
+  "libs/auth": "3.6.11",
+  "libs/errors": "0.2.12",
+  "apps/cli": "2.0.5",
+  "libs/contracts": "1.11.8",
+  "apps/worker": "2.3.3"
 }
