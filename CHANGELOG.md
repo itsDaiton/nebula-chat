@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.0...nebula-chat-v9.2.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 name files and setters for what they do ([#1248](https://github.com/itsDaiton/nebula-chat/issues/1248)) ([3c398e2](https://github.com/itsDaiton/nebula-chat/commit/3c398e2d6a6bf188cbd826c2903e0b75b7fc5510))
+
 ## [9.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.61...nebula-chat-v9.2.0) (2026-12-15)
 
 
