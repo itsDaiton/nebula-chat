@@ -2,15 +2,16 @@ import { isValidElement, memo } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CodeBlock } from '@/modules/chat/components/code-block';
-import type { MarkdownContentProps } from '@/modules/chat/types/types';
+import type {
+  AnchorProps,
+  CodeElementProps,
+  MarkdownContentProps,
+  PreProps,
+} from '@/modules/chat/types/types';
 import { normalizeMarkdown } from '@/shared/utils/normalizeMarkdown';
 import { isSafeUrl } from '@/shared/utils/urlUtils';
 import type { Components, ExtraProps } from 'react-markdown';
-import type { AnchorHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
-
-type PreProps = HTMLAttributes<HTMLPreElement> & ExtraProps;
-type AnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & ExtraProps;
-type CodeElementProps = { className?: string; children?: ReactNode };
+import type { HTMLAttributes, ReactNode } from 'react';
 
 const toText = (node: ReactNode): string => {
   if (typeof node === 'string' || typeof node === 'number') return String(node);

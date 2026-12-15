@@ -4,16 +4,12 @@ import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { useScrollPositionStore } from '@/modules/chat/stores/useScrollPositionStore';
 import { cn } from '@/shared/utils/cn';
+import type { ChatScrollerProps } from '@/modules/chat/types/types';
 
 const BOTTOM_TOLERANCE_PX = 48;
 
 const distanceFromBottom = ({ scrollHeight, scrollTop, clientHeight }: HTMLElement) =>
   scrollHeight - scrollTop - clientHeight;
-
-type ChatScrollerProps = React.ComponentProps<'div'> & {
-  /** The element at the end of the thread: what scrolling to the newest Message reveals. */
-  anchorRef?: React.Ref<HTMLDivElement>;
-};
 
 // Only the end anchor takes part in scroll anchoring, so a thread already at the bottom stays pinned to it as a reply streams in.
 const ChatScroller = ({

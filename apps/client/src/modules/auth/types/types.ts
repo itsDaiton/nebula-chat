@@ -14,7 +14,7 @@ import type {
 import type { authSearchSchema } from '@/modules/auth/utils/authSearch';
 
 /** The fields the admin and two-factor plugins add to the user once the server enables them. */
-export type UserPluginFields = { role?: string | null; twoFactorEnabled?: boolean | null };
+type UserPluginFields = { role?: string | null; twoFactorEnabled?: boolean | null };
 
 /** Set on the auth session once a second factor was verified on it; the admin gate reads it. */
 export type SessionPluginFields = { twoFactorVerified?: boolean | null };
@@ -175,3 +175,14 @@ export type SocialProviderConfig = {
 };
 
 export type SocialIconProps = { provider: SocialProvider };
+
+export type AccessSessionData = { user: object; session: object } | null | undefined;
+
+export type AccessUser = UserPluginFields & {
+  isAnonymous?: boolean | null;
+  emailVerified?: boolean;
+};
+
+/** A new password and its confirmation, as every form that sets one holds them. */
+
+/** Where a rule comparing two fields reports, and what it says. */

@@ -15,6 +15,18 @@ const NO_USE_STATE = {
     'No useState: client state lives in a Zustand store, form fields in react-hook-form (client-state rule).',
 };
 
+const NO_ZOD_VALUES = {
+  selector: "ImportDeclaration[source.value='zod']:not([importKind='type'])",
+  message:
+    'No Zod values in components or hooks: the schema lives in utils/ and a component takes its type with `import type` (client-components rule).',
+};
+
+const NO_TYPE_ALIAS = {
+  selector: 'TSTypeAliasDeclaration',
+  message:
+    "Declare types in the module's types/types.ts, not beside the code that uses them (client-components rule).",
+};
+
 const FORMATTING_MESSAGE =
   'Format through shared/utils/format/, on one locale (client-formatting rule).';
 
@@ -132,6 +144,40 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
       '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+  {
+    files: ['apps/client/src/**/*.{ts,tsx}'],
+    ignores: [
+      'apps/client/src/**/types/**',
+      'apps/client/src/shared/components/ui/**',
+      'apps/client/src/**/tests/**',
+      'apps/client/src/test/**',
+      // Orval's mutator contract names these two aliases; the router's type is inferred from its own factory.
+      'apps/client/src/libs/api/client.ts',
+      'apps/client/src/libs/api/streamClient.ts',
+      'apps/client/src/routing/router.ts',
+      // A form schema's helper types stay beside it: types.ts derives its form values from the schema.
+      'apps/client/src/**/utils/*Schemas.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': ['error', NO_USE_STATE, NO_TYPE_ALIAS, ...NO_AD_HOC_FORMATTING],
+    },
+  },
+  {
+    files: [
+      'apps/client/src/**/components/**/*.{ts,tsx}',
+      'apps/client/src/**/hooks/**/*.{ts,tsx}',
+    ],
+    ignores: ['apps/client/src/**/tests/**', 'apps/client/src/shared/components/ui/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        NO_USE_STATE,
+        NO_TYPE_ALIAS,
+        NO_ZOD_VALUES,
+        ...NO_AD_HOC_FORMATTING,
+      ],
     },
   },
   {
