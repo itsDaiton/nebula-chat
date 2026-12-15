@@ -20,6 +20,18 @@ _Avoid_: Turn.
 The specific LLM (e.g. `gpt-4o-mini`) a Session is bound to, used for its Direct replies. Set per-Session, not per-message. Runs ignore it — every Agent's model is fixed by the application.
 _Avoid_: Provider (a model belongs to a provider, but the domain concept users and code select is the model).
 
+**Parameters**:
+How a Session's Model is asked to answer: reasoning effort, temperature, max output and verbosity. Kept on the Session beside its Model, sent with each Message and changeable at any time; a Model accepts only the Parameters it declares, and anything else is refused rather than ignored. A Parameter left unset takes the Model's own default. A Model call records the Parameters it was made with. Runs ignore a Session's Parameters: each Agent's are fixed by the application.
+_Avoid_: Generation settings, model params, options, config; and confusion with a route's or a tool call's parameters.
+
+**Retired model**:
+A Model kept in the catalog that can no longer be chosen or called. Sessions bound to one stay readable, but nothing can be sent until their owner picks another Model. No Agent may use one.
+_Avoid_: Deprecated model (the provider's word for a Model that still works), removed model.
+
+**Premium model**:
+A Model a Metered user may not use for Direct replies: the picker shows it but won't select it, and a send on it is refused. Every provider's default Model is open to Metered users. Runs are unaffected, since Agents' Models are fixed by the application.
+_Avoid_: Registered-only model, paid model (nothing is charged for it), guest-restricted model (the line is Metered users, not only Guests).
+
 **Favorite model**:
 A Model a User has starred so the model picker lists it first. Kept per browser, never with the account, so it is not shared across devices and a Guest has them too. It does not change which Model a Session is bound to.
 _Avoid_: Pinned model, bookmarked model, default model (a Favorite model is not the Model new Sessions start with).
