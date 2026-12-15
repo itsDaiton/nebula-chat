@@ -1,0 +1,30 @@
+name: Validate rules
+
+# Every `paths:` glob in .claude/rules must match a tracked file and every rule must be listed in its package's
+# AGENTS.md, so a moved folder cannot leave a rule silently unloaded. No path filter: a move anywhere can break a glob.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  validate-rules:
+    name: Validate rules
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: '.nvmrc'
+
+      # Node runs the TypeScript directly and the script needs only node: builtins, so nothing is installed.
+      - name: Check rule globs and listings
+        run: node --no-warnings scripts/check-rules.ts

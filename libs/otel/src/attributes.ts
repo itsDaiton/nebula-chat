@@ -18,7 +18,7 @@ export type LogComponent = (typeof LOG_COMPONENTS)[number];
 /** What a runtime level change applies to: the root level, or one component's. */
 export type LogLevelTarget = 'root' | LogComponent;
 
-export type LogAttributeValues = {
+type LogAttributeValues = {
   'event.name': LogEventName;
   // Service (also stamped as base fields by createLogger)
   'service.name': string;
@@ -89,7 +89,7 @@ export type LogAttributeValues = {
   args: unknown[];
 };
 
-export type LogAttributeKey = keyof LogAttributeValues;
+type LogAttributeKey = keyof LogAttributeValues;
 
 /**
  * What a log call may carry. Every key is optional and may be `undefined`, which

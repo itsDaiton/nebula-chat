@@ -178,8 +178,7 @@ also tested at its own seam (`tools/tests/`), with faked Tavily responses. `jobs
 reaches Postgres, Redis, a provider or the web.
 
 Coverage excludes construction-only files (`worker.ts`, `boot/`, `env.ts`, `logger.ts`, `db.ts`, `redis.ts`) and
-the Drizzle repository, as in the server. The list lives in `vitest.config.mts` and `matrix.coverage` in
-`.github/workflows/build.yml`; change both together.
+the Drizzle repository, as in the server. The list is `coverage-exclude.json`, read by `vitest.config.mts` and the Sonar scan.
 
 ---
 

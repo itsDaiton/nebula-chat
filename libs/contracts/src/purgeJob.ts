@@ -8,5 +8,3 @@ export const PURGE_SCHEDULER_ID = 'daily-purge';
 
 /** The Purge reads everything it needs from Postgres, so the payload is empty. */
 export const purgeJobSchema = z.object({});
-
-export type PurgeJob = z.infer<typeof purgeJobSchema>;

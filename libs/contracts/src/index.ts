@@ -23,22 +23,18 @@ export {
 } from './clarifyingQuestionTimeoutJob';
 export type { ClarifyingQuestionTimeoutJob } from './clarifyingQuestionTimeoutJob';
 export { PURGE_QUEUE, PURGE_SCHEDULER_ID, purgeJobSchema } from './purgeJob';
-export type { PurgeJob } from './purgeJob';
-export { ownKeyRefsSchema } from './ownKeyRefs';
 export type { OwnKeyRefs } from './ownKeyRefs';
 export { RUN_PROVIDERS } from './runProviders';
 export { OWN_KEY_VALIDATION_QUEUE, ownKeyValidationJobSchema } from './ownKeyValidationJob';
 export type { OwnKeyValidationJob } from './ownKeyValidationJob';
 export { OWN_KEY_REWRAP_QUEUE, ownKeyRewrapJobSchema } from './ownKeyRewrapJob';
-export type { OwnKeyRewrapJob } from './ownKeyRewrapJob';
-
 // Reply streams: what the worker appends and the server relays (ADR-0014)
 export {
   replyStreamEventSchema,
   serializeReplyStreamEvent,
   parseReplyStreamEvent,
 } from './replyStreamEvent';
-export { replyUsageSchema, usageEventSchema } from './replyStreamEvent';
+export { replyUsageSchema } from './replyStreamEvent';
 export type { ReplyStreamEvent, ReplyStreamEventType, ReplyUsage } from './replyStreamEvent';
 
 // The model catalog: the Models a Session may be bound to, with their limits and prices (ADR-0030)
@@ -53,10 +49,8 @@ export {
   modelIdSchema,
   modelProviderSchema,
 } from './models/modelCatalog';
-export type { Model, ModelPrices, ModelProvider } from './models/modelCatalog';
+export type { ModelProvider } from './models/modelCatalog';
 export { estimateCost } from './models/estimateCost';
-export type { TokenUsage } from './models/estimateCost';
-
 // Vocabularies every process agrees on: roles, statuses, limits and the auth error codes
 export { ADMIN_ROLE, DEFAULT_USER_ROLE, MESSAGE_ROLES, USER_ROLES } from './roles';
 export type { MessageRole, UserRole } from './roles';
@@ -65,7 +59,6 @@ export {
   OWN_KEY_STATUSES,
   RUN_END_STATUSES,
   RUN_STATUSES,
-  STEP_END_STATUSES,
   STEP_PHASES,
   STEP_STATUSES,
 } from './statuses';
@@ -93,5 +86,4 @@ export {
 } from './limits';
 export type { SocialProvider } from './limits';
 export { AUTH_ERROR_CODES } from './authCodes';
-export type { AuthErrorCode } from './authCodes';
 export { formatBanNotice, parseBanNotice } from './banNotice';

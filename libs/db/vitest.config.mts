@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitest/config';
+import coverageExclude from './coverage-exclude.json' with { type: 'json' };
 
 export default defineConfig({
   test: {
@@ -8,18 +9,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
       include: ['src/**/*.ts'],
-      // ADR-0008: `schema.ts` is Drizzle table declarations with no behaviour to
-      // assert on, and the migration entrypoints require a live Postgres, which
-      // this ticket excludes.
-      // Mirrored into `matrix.coverage` in .github/workflows/build.yml so the
-      // Sonar gate measures the same denominator. Change one, change the other.
-      exclude: [
-        'src/**/tests/**',
-        'src/index.ts',
-        'src/schema.ts',
-        'src/migrate.ts',
-        'src/baseline.ts',
-      ],
+      // The list is `coverage-exclude.json`, which build.yml reads too so Sonar measures the same denominator.
+      exclude: coverageExclude,
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

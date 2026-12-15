@@ -85,66 +85,45 @@ jobs:
               - '.npmrc'
               - 'eslint.config.ts'
               - 'prettier.config.mts'
-              - 'tsconfig.eslint.json'
               - 'tsconfig.scripts.json'
               - 'turbo.json'
-              - 'knip.json'
       - name: Compute build matrix
         id: set
         env:
           EVENT: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
-          F_CLIENT: ${{ steps.filter.outputs.client }}
-          F_SERVER: ${{ steps.filter.outputs.server }}
-          F_CLI: ${{ steps.filter.outputs.cli }}
-          F_WORKER: ${{ steps.filter.outputs.worker }}
-          F_AUTH: ${{ steps.filter.outputs.auth }}
-          F_CONTRACTS: ${{ steps.filter.outputs.contracts }}
-          F_DB: ${{ steps.filter.outputs.db }}
-          F_ERRORS: ${{ steps.filter.outputs.errors }}
-          F_OTEL: ${{ steps.filter.outputs.otel }}
-          F_REDIS: ${{ steps.filter.outputs.redis }}
-          F_SHARED: ${{ steps.filter.outputs.shared }}
+          CHANGES: ${{ steps.filter.outputs.changes }}
         run: |
           set -euo pipefail
-          # `coverage` mirrors that package's `vitest.config` coverage.exclude,
-          # so Sonar and Vitest measure the same denominator. They cannot be one
-          # shared list: `logger.ts` is excluded in server but is the
-          # main tested unit in otel, and `env.ts` is excluded in server but is
-          # tested in db. Change one, change the other.
+          # Each package's coverage excludes come from its `coverage-exclude.json`, the file its vitest.config reads,
+          # so Sonar and Vitest measure the same denominator.
           # An empty `key` means the package has no Sonar project yet: its Sonar steps skip.
           all='[
-            {"id":"client","name":"nebula-chat-client","dir":"apps/client","filter":"@nebula-chat/client","lint":"apps/client/","key":"itsDaiton_nebula-chat-client","project":"Nebula-Chat-Client","coverage":"src/main.tsx,src/libs/api/generated/**,src/routeTree.gen.ts,src/test/**,src/**/tests/**,src/**/types/**,src/resources.ts,src/routing/RouterDevtools.tsx"},
-            {"id":"server","name":"nebula-chat-server","dir":"apps/server","filter":"@nebula-chat/server","lint":"apps/server/","key":"itsDaiton_nebula-chat-server","project":"Nebula-Chat-Server","coverage":"src/**/tests/**,src/test/**,src/server.ts,src/app.ts,src/logger.ts,src/env.ts,src/db.ts,src/auth.ts,src/profileImageStore.ts,src/generated/**,src/scripts/**,src/**/*.repository.ts"},
-            {"id":"cli","name":"nebula-chat-cli","dir":"apps/cli","filter":"@nebula-chat/cli","lint":"apps/cli/","key":"itsDaiton_nebula-chat-cli","project":"Nebula-Chat-CLI","coverage":"src/**/tests/**,src/test/**,src/api/generated/**,src/bin.ts"},
-            {"id":"worker","name":"nebula-chat-worker","dir":"apps/worker","filter":"@nebula-chat/worker","lint":"apps/worker/","key":"","project":"Nebula-Chat-Worker","coverage":"src/**/tests/**,src/worker.ts,src/boot/**,src/env.ts,src/logger.ts,src/db.ts,src/redis.ts,src/runs/checkpointer.ts,src/**/*Repository.ts"},
-            {"id":"auth","name":"nebula-chat-auth","dir":"libs/auth","filter":"@nebula-chat/auth","lint":"libs/auth/","key":"itsDaiton_nebula-chat-auth","project":"Nebula-Chat-Auth","coverage":"src/**/tests/**,src/index.ts,src/auth.ts"},
-            {"id":"contracts","name":"nebula-chat-contracts","dir":"libs/contracts","filter":"@nebula-chat/contracts","lint":"libs/contracts/","key":"","project":"Nebula-Chat-Contracts","coverage":"src/**/tests/**,src/index.ts"},
-            {"id":"db","name":"nebula-chat-db","dir":"libs/db","filter":"@nebula-chat/db","lint":"libs/db/","key":"itsDaiton_nebula-chat-db","project":"Nebula-Chat-DB","coverage":"src/**/tests/**,src/index.ts,src/schema.ts,src/migrate.ts,src/baseline.ts"},
-            {"id":"errors","name":"nebula-chat-errors","dir":"libs/errors","filter":"@nebula-chat/errors","lint":"libs/errors/","key":"itsDaiton_nebula-chat-errors","project":"Nebula-Chat-Errors","coverage":"src/**/tests/**,src/index.ts"},
-            {"id":"otel","name":"nebula-chat-otel","dir":"libs/otel","filter":"@nebula-chat/otel","lint":"libs/otel/","key":"itsDaiton_nebula-chat-otel","project":"Nebula-Chat-OTel","coverage":"src/**/tests/**,src/index.ts"},
-            {"id":"redis","name":"nebula-chat-redis","dir":"libs/redis","filter":"@nebula-chat/redis","lint":"libs/redis/","key":"itsDaiton_nebula-chat-redis","project":"Nebula-Chat-Redis","coverage":"src/**/tests/**,src/index.ts,src/connection.ts,src/factory.ts,src/metrics.ts"}
+            {"id":"client","name":"nebula-chat-client","dir":"apps/client","filter":"@nebula-chat/client","lint":"apps/client/","key":"itsDaiton_nebula-chat-client","project":"Nebula-Chat-Client"},
+            {"id":"server","name":"nebula-chat-server","dir":"apps/server","filter":"@nebula-chat/server","lint":"apps/server/","key":"itsDaiton_nebula-chat-server","project":"Nebula-Chat-Server"},
+            {"id":"cli","name":"nebula-chat-cli","dir":"apps/cli","filter":"@nebula-chat/cli","lint":"apps/cli/","key":"itsDaiton_nebula-chat-cli","project":"Nebula-Chat-CLI"},
+            {"id":"worker","name":"nebula-chat-worker","dir":"apps/worker","filter":"@nebula-chat/worker","lint":"apps/worker/","key":"","project":"Nebula-Chat-Worker"},
+            {"id":"auth","name":"nebula-chat-auth","dir":"libs/auth","filter":"@nebula-chat/auth","lint":"libs/auth/","key":"itsDaiton_nebula-chat-auth","project":"Nebula-Chat-Auth"},
+            {"id":"contracts","name":"nebula-chat-contracts","dir":"libs/contracts","filter":"@nebula-chat/contracts","lint":"libs/contracts/","key":"","project":"Nebula-Chat-Contracts"},
+            {"id":"db","name":"nebula-chat-db","dir":"libs/db","filter":"@nebula-chat/db","lint":"libs/db/","key":"itsDaiton_nebula-chat-db","project":"Nebula-Chat-DB"},
+            {"id":"errors","name":"nebula-chat-errors","dir":"libs/errors","filter":"@nebula-chat/errors","lint":"libs/errors/","key":"itsDaiton_nebula-chat-errors","project":"Nebula-Chat-Errors"},
+            {"id":"otel","name":"nebula-chat-otel","dir":"libs/otel","filter":"@nebula-chat/otel","lint":"libs/otel/","key":"itsDaiton_nebula-chat-otel","project":"Nebula-Chat-OTel"},
+            {"id":"redis","name":"nebula-chat-redis","dir":"libs/redis","filter":"@nebula-chat/redis","lint":"libs/redis/","key":"itsDaiton_nebula-chat-redis","project":"Nebula-Chat-Redis"}
           ]'
+          all=$(echo "$all" | jq -c '.[]' | while read -r pkg; do
+            dir=$(jq -r .dir <<<"$pkg")
+            jq -c --arg c "$(jq -r 'join(",")' "$dir/coverage-exclude.json")" '. + {coverage: $c}' <<<"$pkg"
+          done | jq -sc .)
           # Non-PR runs (push to main, manual) and any change to shared
           # files build everything; PRs build only the changed packages.
           # A release PR only bumps versions and changelogs (the root package.json among them, which
           # trips `shared`), so it builds nothing; the push to main after it merges builds everything.
           if [ "$EVENT" = "pull_request" ] && [ "$HEAD_REF" = "release-please--branches--main" ]; then
             selected='[]'
-          elif [ "$EVENT" != "pull_request" ] || [ "$F_SHARED" = "true" ]; then
+          elif [ "$EVENT" != "pull_request" ] || echo "$CHANGES" | jq -e 'index("shared")' >/dev/null; then
             selected="$all"
           else
-            ids='[]'
-            if [ "$F_CLIENT" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["client"]'); fi
-            if [ "$F_SERVER" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["server"]'); fi
-            if [ "$F_CLI" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["cli"]'); fi
-            if [ "$F_WORKER" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["worker"]'); fi
-            if [ "$F_AUTH" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["auth"]'); fi
-            if [ "$F_CONTRACTS" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["contracts"]'); fi
-            if [ "$F_DB" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["db"]'); fi
-            if [ "$F_ERRORS" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["errors"]'); fi
-            if [ "$F_OTEL" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["otel"]'); fi
-            if [ "$F_REDIS" = "true" ]; then ids=$(echo "$ids" | jq -c '. + ["redis"]'); fi
+            ids="$CHANGES"
             selected=$(echo "$all" | jq -c --argjson ids "$ids" '[.[] | select(.id as $i | $ids | index($i))]')
           fi
           matrix=$(echo "$selected" | jq -c '{include: .}')
@@ -222,8 +201,8 @@ jobs:
       # Sonar steps are guarded on SONAR_TOKEN: dependabot/fork PRs do not
       # receive the secret, so Sonar is skipped (not failed) there while
       # lint/typecheck/build still gate the PR.
-      # `-Dsonar.coverage.exclusions` is `matrix.coverage`, which mirrors the
-      # package's vitest.config coverage.exclude. A file excluded from one gate
+      # `-Dsonar.coverage.exclusions` is `matrix.coverage`, built from the
+      # package's coverage-exclude.json, which its vitest.config reads too. A file excluded from one gate
       # and not the other makes "80% enforced twice" two different numbers.
       - name: SonarQube scan
         if: ${{ env.SONAR_TOKEN != '' && matrix.key != '' }}

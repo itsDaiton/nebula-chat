@@ -1,0 +1,1 @@
+["src/**/tests/**", "src/test/**", "src/api/generated/**", "src/bin.ts"]

@@ -264,7 +264,7 @@ export type User = BetterAuthUser & {
 };
 
 /** The session record as seen by the server. */
-export type Session = BetterAuthSession & {
+type Session = BetterAuthSession & {
   /** Set once a second factor was verified on this auth session; a trusted-device or social sign-in leaves it false. */
   twoFactorVerified?: boolean | null;
 };

@@ -25,7 +25,7 @@ export type LogLevelPubSub = {
 };
 
 /** One instance's answer to a report request: the levels it applies right now. */
-export type LogLevelReport = { instance: string; levels: LogLevelState[] };
+type LogLevelReport = { instance: string; levels: LogLevelState[] };
 
 export type LogLevelReports = {
   /** How many instances received the request; more than `reports.length` means some never answered. */

@@ -8,10 +8,13 @@ import { agentHash } from '@worker/runs/agentHash';
 
 const AGENT_DIR = resolve(__dirname, '../../agents');
 const FILES = ['language', 'session', 'orchestrator', 'output', 'analyst', 'critic', 'researcher'];
+// Fixtures the tests corrupt on purpose (unknown keys, deletes), so no schema type fits.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ShippedFiles = Record<string, any>;
 
 const prompts = loadPrompts();
 
-const shippedFiles = (): Record<string, any> =>
+const shippedFiles = (): ShippedFiles =>
   Object.fromEntries(
     FILES.map((file) => [
       file,
@@ -19,7 +22,7 @@ const shippedFiles = (): Record<string, any> =>
     ]),
   );
 
-const rejects = (edit: (files: Record<string, any>) => void) => {
+const rejects = (edit: (files: ShippedFiles) => void) => {
   const files = shippedFiles();
   edit(files);
 

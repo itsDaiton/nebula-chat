@@ -5,7 +5,7 @@ import type {
   sendMessageSchema,
   sentMessageSchema,
   spendAllowanceSchema,
-} from './chat.validation';
+} from '@server/modules/chat/chat.validation';
 
 type SendMessageParams = z.infer<typeof sendMessageParamsSchema>;
 

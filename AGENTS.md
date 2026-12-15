@@ -11,7 +11,7 @@ each package's own file — read the one you're about to touch:
 The server, client and worker keep their topic conventions (error handling, Drizzle, forms, env and so on) in
 path-scoped rules under [`.claude/rules/`](./.claude/rules/), one `<app>-<topic>.md` each. Claude Code loads a rule
 when it reads a matching file; each package's `AGENTS.md` links every rule for other agents. The shared libs have `libs-<topic>.md` rules
-the same way (`libs-contracts`: every value two processes agree on has one owner; `libs-auth`: auth.ts is config only).
+the same way ([libs-contracts](./.claude/rules/libs-contracts.md): every value two processes agree on has one owner; [libs-auth](./.claude/rules/libs-auth.md): auth.ts is config only).
 
 How the pieces fit: [docs/architecture.md](./docs/architecture.md). Domain vocabulary: [GLOSSARY.md](./GLOSSARY.md).
 Local setup and env files: [README.md](./README.md).
@@ -25,8 +25,9 @@ pnpm turbo run typecheck --filter=<pkg>        # builds workspace libs (dist/*.d
 pnpm turbo run test                            # every package (or `pnpm backend|frontend|worker test`)
 pnpm turbo run test --output-logs=errors-only  # same, printing only failing tasks' logs
 pnpm knip                                      # on demand: after deleting/moving files or changing exports
-pnpm deps:check                                # import boundaries (.dependency-cruiser.cjs); CI fails on new ones
+pnpm deps:check                                # import boundaries across apps, libs and scripts (.dependency-cruiser.cjs); CI fails on new ones
 pnpm deps:baseline                             # after fixing a known violation, shrink the baseline
+pnpm rules:check                               # every .claude/rules `paths:` glob matches a file and every rule is listed
 pnpm deps:graph apps/server/src/modules        # an area's import graph as Mermaid
 pnpm catalog:stamp                             # after editing a catalog, an Agent's JSON or its prompt (docs/catalogs.md)
 podman compose up -d                           # PostgreSQL :5332, Redis :6380
@@ -66,8 +67,8 @@ records the rest.
 - One test file per source file, named after it, in a `tests/` folder beside the code
   (`hooks/useX.ts` → `hooks/tests/useX.test.ts`). Tests hold their own assertions.
 - Tests run against built libs; never alias `@nebula-chat/*` to `libs/*/src`.
-- 80% coverage gate. Below the bar, exclude a file with no behavior in both its `vitest.config` and
-  `matrix.coverage` in `.github/workflows/build.yml` — never lower a threshold.
+- 80% coverage gate. Below the bar, exclude a file with no behavior in the package's
+  `coverage-exclude.json` (vitest and Sonar both read it) — never lower a threshold.
 - Never fix a failing test by skipping, deleting or weakening it.
 
 ## Cross-cutting conventions

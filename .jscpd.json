@@ -1,0 +1,17 @@
+{
+  "threshold": 1,
+  "format": ["typescript", "tsx"],
+  "minLines": 8,
+  "minTokens": 100,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/build/**",
+    "**/generated/**",
+    "**/*.gen.ts",
+    "**/tests/**",
+    "**/test/**",
+    "libs/db/migrations/**",
+    "**/coverage/**"
+  ]
+}

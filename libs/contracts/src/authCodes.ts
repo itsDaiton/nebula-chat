@@ -13,5 +13,3 @@ export const AUTH_ERROR_CODES = {
   /** A CLI sign-in needs the approving Admin's auth session to have passed two-factor authentication. */
   twoFactorRequired: 'TWO_FACTOR_REQUIRED',
 } as const;
-
-export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[keyof typeof AUTH_ERROR_CODES];

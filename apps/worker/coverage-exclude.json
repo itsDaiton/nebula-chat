@@ -1,0 +1,11 @@
+[
+  "src/**/tests/**",
+  "src/worker.ts",
+  "src/boot/**",
+  "src/env.ts",
+  "src/logger.ts",
+  "src/db.ts",
+  "src/redis.ts",
+  "src/runs/checkpointer.ts",
+  "src/**/*Repository.ts"
+]

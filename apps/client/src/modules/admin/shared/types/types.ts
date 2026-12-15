@@ -9,7 +9,7 @@ import type { ErrorType } from '@/libs/api/client';
 
 export type AdminTableFeatures = typeof adminTableFeatures;
 
-export type AdminColumns<TRow extends RowData> = ColumnDef<AdminTableFeatures, TRow, any>[];
+export type AdminColumns<TRow extends RowData> = ColumnDef<AdminTableFeatures, TRow, unknown>[];
 
 /** One server page of an admin table: its rows and where the next one starts. */
 export type AdminPage<TRow> = { rows: TRow[]; nextCursor: string | null; total?: number };

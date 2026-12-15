@@ -1,0 +1,10 @@
+[
+  "src/main.tsx",
+  "src/libs/api/generated/**",
+  "src/routeTree.gen.ts",
+  "src/test/**",
+  "src/**/tests/**",
+  "src/**/types/**",
+  "src/resources.ts",
+  "src/routing/RouterDevtools.tsx"
+]

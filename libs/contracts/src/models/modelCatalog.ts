@@ -14,8 +14,6 @@ const modelPricesSchema = z.object({
   output: z.number().positive(),
 });
 
-export type ModelPrices = z.infer<typeof modelPricesSchema>;
-
 // The tiktoken encodings the worker can load; an approximation for a provider with no public tokenizer.
 const tokenizerSchema = z.enum(['o200k_base', 'cl100k_base']);
 
