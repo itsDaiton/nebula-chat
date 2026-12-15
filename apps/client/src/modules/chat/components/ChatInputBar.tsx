@@ -1,3 +1,4 @@
+import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { AnswerHintRow } from '@/modules/chat/components/AnswerHintRow';
 import { EmailVerificationPrompt } from '@/modules/chat/components/EmailVerificationPrompt';
 import { ChatComposerFooter } from '@/modules/chat/components/ChatComposerFooter';
@@ -7,15 +8,12 @@ import { SpendAllowancePrompt } from '@/modules/chat/components/SpendAllowancePr
 import type { ChatInputBarProps } from '@/modules/chat/types/types';
 
 export const ChatInputBar = ({ onSend, isLoading, onStop }: ChatInputBarProps) => (
-  <div
-    data-slot="chat-input-bar"
-    className="mx-auto w-full max-w-(--transcript-width) shrink-0 px-3 pb-3 sm:px-7"
-  >
+  <TranscriptColumn data-slot="chat-input-bar" className="shrink-0 pb-3">
     <MessageAllowancePrompt />
     <SpendAllowancePrompt />
     <EmailVerificationPrompt />
     <AnswerHintRow />
     <ChatInput onSendMessage={onSend} isLoading={isLoading} onStop={onStop} />
     <ChatComposerFooter />
-  </div>
+  </TranscriptColumn>
 );

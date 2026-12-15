@@ -12,12 +12,12 @@ import { useHandleSendMessage } from '@/modules/chat/hooks/useHandleSendMessage'
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
+import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { ChatScroller } from '@/modules/chat/components/chat-scroller';
 import { scrollToBottom } from '@/modules/chat/utils/scrollUtils';
 import { resources } from '@/resources';
 
 const BOX = 'relative flex h-full w-full flex-col overflow-hidden';
-const COLUMN = 'mx-auto w-full max-w-(--transcript-width) px-3 sm:px-7';
 
 export const ChatContainer = () => {
   const { id: sessionId } = useParams({ strict: false });
@@ -78,9 +78,9 @@ export const ChatContainer = () => {
     return (
       <div className={BOX}>
         <ChatScroller anchorRef={scrollRef}>
-          <div className={`${COLUMN} pt-7 pb-2`}>
+          <TranscriptColumn className="pt-7 pb-2">
             <ChatMessagesSkeletons count={5} />
-          </div>
+          </TranscriptColumn>
         </ChatScroller>
         {composer}
       </div>
@@ -122,7 +122,7 @@ export const ChatContainer = () => {
         </div>
       ) : (
         <ChatScroller anchorRef={scrollRef}>
-          <div className={`${COLUMN} pt-7 pb-2`}>
+          <TranscriptColumn className="pt-7 pb-2">
             <ChatMessageList
               history={history}
               isStreaming={isStreaming}
@@ -133,16 +133,16 @@ export const ChatContainer = () => {
                   : (prompt) => void handleSendMessage(prompt, selectedModel, replyMode)
               }
             />
-          </div>
+          </TranscriptColumn>
         </ChatScroller>
       )}
       {composer}
       {isEmpty && (
         <div className="min-h-0 flex-1 overflow-y-auto">
           {!sessionId && (
-            <div className={COLUMN}>
+            <TranscriptColumn>
               <ChatStarters />
-            </div>
+            </TranscriptColumn>
           )}
         </div>
       )}

@@ -4,6 +4,7 @@ import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
 import { resources } from '@/resources';
+import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { FieldError } from '@/shared/components/ui/field';
 
@@ -34,7 +35,7 @@ export const SessionTranscriptPage = () => {
         </Link>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-(--transcript-width) px-3 pt-6 sm:px-7">
+        <TranscriptColumn className="pt-6">
           {isPending && (
             <output aria-label={text.loading} className="flex flex-col gap-4">
               <Skeleton className="ml-auto h-10 w-2/3" />
@@ -52,7 +53,7 @@ export const SessionTranscriptPage = () => {
               readOnly
             />
           )}
-        </div>
+        </TranscriptColumn>
       </div>
     </div>
   );

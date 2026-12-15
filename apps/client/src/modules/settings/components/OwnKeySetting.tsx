@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { OwnKeyStatus } from '@/libs/api/generated/model/ownKeyStatus';
+import { useRemoveOwnKey, useSaveOwnKey } from '@/libs/api/generated/own-keys/own-keys';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
-import { useRemoveOwnKey, useSaveOwnKey } from '@/modules/settings/hooks/useOwnKeys';
+import { useOwnKeyMutationOptions } from '@/modules/settings/hooks/useOwnKeys';
 import type { OwnKeySettingProps, OwnKeyValues } from '@/modules/settings/types/types';
 import { useOwnKeyEditStore } from '@/modules/settings/stores/useOwnKeyEditStore';
 import { ownKeySchema } from '@/modules/settings/utils/settingsSchemas';
@@ -34,15 +35,16 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
     defaultValues: { key: '' },
   });
   const { errorId, fieldProps } = useFieldIds(Boolean(errors.key));
-  const save = useSaveOwnKey();
-  const removal = useRemoveOwnKey();
+  const options = useOwnKeyMutationOptions();
+  const save = useSaveOwnKey(options);
+  const removal = useRemoveOwnKey(options);
   const showInput = !stored || isEditing;
   const error = save.error ?? removal.error;
 
   const onSubmit = handleSubmit((values) => {
     removal.reset();
     save.mutate(
-      { provider, key: values.key },
+      { provider, data: { key: values.key } },
       {
         onSuccess: () => {
           // The key leaves the page the moment it is sent.
@@ -56,7 +58,7 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
 
   const onRemove = () => {
     save.reset();
-    removal.mutate(provider, { onSuccess: () => toast.success(copy.removed) });
+    removal.mutate({ provider }, { onSuccess: () => toast.success(copy.removed) });
   };
 
   const description = stored ? (

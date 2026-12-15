@@ -1,3 +1,4 @@
+import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { ArchiveIcon, ArchiveRestoreIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useSessionRestore } from '@/modules/sessions/hooks/useSessionRestore';
@@ -11,10 +12,7 @@ export const ArchivedSessionBar = ({ sessionId }: { sessionId: string }) => {
   const { mutate, isPending } = useSessionRestore();
 
   return (
-    <div
-      data-slot="archived-session-bar"
-      className="mx-auto w-full max-w-(--transcript-width) shrink-0 px-3 pb-3 sm:px-7"
-    >
+    <TranscriptColumn data-slot="archived-session-bar" className="shrink-0 pb-3">
       <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/30 px-4 py-3">
         <ArchiveIcon className="size-4 shrink-0 text-muted-foreground" />
         <p className="flex-1 text-sm">{archived.bar}</p>
@@ -27,6 +25,6 @@ export const ArchivedSessionBar = ({ sessionId }: { sessionId: string }) => {
           {isPending ? archived.restoring : archived.restore}
         </Button>
       </div>
-    </div>
+    </TranscriptColumn>
   );
 };
