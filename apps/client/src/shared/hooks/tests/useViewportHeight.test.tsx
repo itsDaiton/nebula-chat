@@ -6,7 +6,7 @@ describe('useViewportHeight', () => {
   it('reports the current viewport height in pixels', () => {
     const { result } = renderHook(() => useViewportHeight());
 
-    expect(result.current).toBe(`${window.innerHeight}px`);
+    expect(result.current).toBe('768px');
   });
 
   it('updates when the window resizes', () => {

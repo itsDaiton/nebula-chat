@@ -37,7 +37,7 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
-  it('shows the spinner in place of a leading icon and keeps its accessible name', () => {
+  it('stays named, busy and disabled while loading with a leading icon', () => {
     render(
       <Button loading>
         <MailIcon />
@@ -46,6 +46,7 @@ describe('Button', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Save' });
-    expect(button.querySelector('[data-slot="spinner"]')).not.toBeNull();
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
   });
 });

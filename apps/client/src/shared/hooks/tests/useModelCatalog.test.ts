@@ -31,6 +31,7 @@ describe('modelCatalogQueryOptions', () => {
       .catch(() => {});
 
     expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 });
 
