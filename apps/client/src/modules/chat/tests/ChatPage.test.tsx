@@ -19,6 +19,7 @@ import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { useRunCardStore } from '@/modules/chat/stores/useRunCardStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { toast as sonner } from 'sonner';
@@ -89,7 +90,8 @@ beforeEach(() => {
     getListMessagesMockHandler([]),
     getGetMessageAllowanceMockHandler({ metered: false }),
   );
-  useMessageStore.setState({ message: '', isRunMode: false });
+  useMessageStore.setState({ message: '' });
+  useRunModeStore.setState({ isRunMode: false });
   useInspectorStore.getState().restoreRun(null);
   useChatStreamStore.setState({
     history: [],
@@ -538,7 +540,7 @@ describe('ChatPage', () => {
       const sent = serveSends();
       server.use(mockReplyStream(sseFrame('end', {})));
       // Run mode left on by a Registered user who then signed out.
-      useMessageStore.setState({ isRunMode: true });
+      useRunModeStore.setState({ isRunMode: true });
       await renderPage(`/s/${SESSION_ID}`);
       await screen.findByRole('textbox', { name: resources.chat.composer.label });
 

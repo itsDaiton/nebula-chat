@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { RunToggle } from '@/modules/chat/components/RunToggle';
 import { getGetSessionMockHandler } from '@/libs/api/generated/sessions/sessions.msw';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { resources } from '@/resources';
 import { aSession, mockGetSession, refreshSession } from '@/test/auth';
 import { server } from '@/test/msw';
@@ -13,7 +13,7 @@ import { renderWithProviders } from '@/test/render';
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 
 beforeEach(() => {
-  useMessageStore.setState({ isRunMode: false });
+  useRunModeStore.setState({ isRunMode: false });
   useChatStreamStore.setState({ sessionId: undefined });
 });
 
@@ -95,7 +95,7 @@ describe('RunToggle', () => {
       }),
     );
     // The toggle was left on from an earlier new chat; the Session's mode wins.
-    useMessageStore.setState({ isRunMode: true });
+    useRunModeStore.setState({ isRunMode: true });
     renderWithProviders(<RunToggle />);
     refreshSession();
     await waitFor(() => expect(toggle()).toHaveAttribute('aria-disabled', 'true'));

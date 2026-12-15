@@ -126,6 +126,8 @@ client, migrations — are added to `sonar.coverage.exclusions` as they are iden
 Excluding a file from _coverage_ is not excluding it from _testing_; it is an assertion that there is no
 behavior there to assert on.
 
+**Amended 2026-12-15 (NEB-1196).** 80% is a floor, not a target to pad past: coverage is expected to settle near it, and the `prune-tests` skill defines what a test must guard.
+
 **The gate goes live in the same PR that adds the tests**, so the PR gates itself. A threshold deferred to "the next PR" has a way of not arriving.
 
 ### "Always add tests" replaces the seams gate, it does not remove it

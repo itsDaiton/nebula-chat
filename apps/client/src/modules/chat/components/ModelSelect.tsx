@@ -2,6 +2,7 @@ import { ChevronDownIcon, StarIcon } from 'lucide-react';
 import type { Model } from '@/libs/api/generated/model/model';
 import { ModelOptionRow } from '@/modules/chat/components/ModelOptionRow';
 import { useFavoriteModelsStore } from '@/modules/chat/stores/useFavoriteModelsStore';
+import { groupByProvider } from '@/modules/chat/utils/groupByProvider';
 import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { ModelSelectProps } from '@/modules/chat/types/types';
@@ -18,16 +19,7 @@ import {
 import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
-import type { ModelProvider } from '@nebula-chat/contracts';
 import { cn } from '@/shared/utils/cn';
-
-const groupByProvider = (options: Model[]) => {
-  const groups = new Map<ModelProvider, Model[]>();
-  for (const option of options) {
-    groups.set(option.provider, [...(groups.get(option.provider) ?? []), option]);
-  }
-  return [...groups];
-};
 
 const groupClass =
   'p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:pt-2 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:text-[11px] **:[[cmdk-group-heading]]:text-faint';
