@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v2.15.7...nebula-chat-otel-v2.15.8) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-dependencies group with 48 updates ([#1258](https://github.com/itsDaiton/nebula-chat/issues/1258)) ([c60ce4a](https://github.com/itsDaiton/nebula-chat/commit/c60ce4afb0d64db25739cac41383044499b9ef6c))
+
 ## [2.15.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v2.15.6...nebula-chat-otel-v2.15.7) (2026-12-05)
 
 
