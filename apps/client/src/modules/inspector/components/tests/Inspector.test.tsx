@@ -10,7 +10,7 @@ import {
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { resources } from '@/resources';
@@ -65,7 +65,7 @@ beforeEach(() => {
   layout.showSidePanels = true;
   usePanelStore.setState({ leftOpen: true, rightOpen: true, sheetOpen: false });
   useInspectorStore.setState({ selectedRunId: null });
-  useMessageStore.setState({ isRunMode: false });
+  useRunModeStore.setState({ isRunMode: false });
   useChatStreamStore.setState({ history: [], sessionId: undefined, reply: IDLE_REPLY });
   useModelStore.setState({ selectedModel: MODEL_ID });
   server.use(
@@ -196,7 +196,7 @@ describe('Inspector view by Reply mode', () => {
     const panel = within(await inspector());
     expect(await panel.findByText(resources.inspector.session.model)).toBeInTheDocument();
 
-    act(() => useMessageStore.setState({ isRunMode: true }));
+    act(() => useRunModeStore.setState({ isRunMode: true }));
 
     expect(await panel.findByText(resources.inspector.run.emptyTitle)).toBeInTheDocument();
     expect(panel.queryByText(resources.inspector.session.model)).not.toBeInTheDocument();

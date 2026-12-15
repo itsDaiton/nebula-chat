@@ -1,4 +1,4 @@
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
@@ -28,7 +28,7 @@ export const useChatSession = (sessionId: string | undefined) => {
         useChatStreamStore.getState().clearSession();
         useInspectorStore.getState().restoreRun(null);
         // The Run toggle chose the last new chat's Reply mode; a new chat starts Direct.
-        useMessageStore.getState().resetRunMode();
+        useRunModeStore.getState().resetRunMode();
       });
     }
   } else if (isSettled && chat.sessionId !== sessionId) {

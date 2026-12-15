@@ -1,14 +1,14 @@
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { useWaitingRunState } from '@/modules/chat/hooks/useWaitingRunState';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 
 /** The Session's Reply mode once it has one; on a new chat, the toggle. A Guest's is always Direct. */
 export const useRunMode = () => {
   const { isRegistered } = useAuth();
-  const { isRunMode: isToggledOn, toggleRunMode } = useMessageStore();
+  const { isRunMode: isToggledOn, toggleRunMode } = useRunModeStore();
   const sessionId = useChatStreamStore((chat) => chat.sessionId);
   const { data: session } = useSessionDetail(sessionId);
   // A waiting Run takes the next message as its answer, so there is no mode to pick.
