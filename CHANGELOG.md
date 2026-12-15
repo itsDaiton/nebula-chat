@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.5...nebula-chat-v9.2.6) (2026-12-15)
+
+
+### Bug Fixes
+
+* propose the WebSocket Live channel (ADR-0040) ([#1260](https://github.com/itsDaiton/nebula-chat/issues/1260)) ([8308907](https://github.com/itsDaiton/nebula-chat/commit/83089078ba8a35374054acc6dd20d9310648120b))
+
 ## [9.2.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.4...nebula-chat-v9.2.5) (2026-12-15)
 
 
