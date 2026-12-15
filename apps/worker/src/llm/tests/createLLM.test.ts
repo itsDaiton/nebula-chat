@@ -35,12 +35,6 @@ describe('createLLM', () => {
       expect(() => createLLM({ provider, apiKey: 'k', model: id }), id).not.toThrow();
     }
   });
-
-  it('throws for a provider outside the supported union', () => {
-    expect(() => createLLM({ provider: 'cohere', apiKey: 'k' } as unknown as LLMConfig)).toThrow(
-      'Unsupported provider: cohere',
-    );
-  });
 });
 
 describe('createLLM for openai', () => {

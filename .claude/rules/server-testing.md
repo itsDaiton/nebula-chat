@@ -53,3 +53,7 @@ pnpm backend test:coverage
   too: validation failure, not-found, and rate-limited.
 - **`AppError` mapping is a seam worth its own tests** — `errors/error.handler.ts` is what every route
   depends on for correct status codes.
+- **A repository test asserts a bug-relevant fragment, never the whole query.** Owner scoping, a qualified column or
+  literal `%`/`_` escaping are checked by `sqlOf` (`src/test/sqlOf.ts`) against that one fragment; an exact SQL string
+  restates the builder and breaks on a rename. The rest belongs to the integration-test debt ADR-0008 records.
+- **Never assert a constant's own properties** (a page size within its maximum): nothing but an edit to the constant can fail it.

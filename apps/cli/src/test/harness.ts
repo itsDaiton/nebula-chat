@@ -3,9 +3,12 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach } from 'vitest';
 import type { Deps } from '@cli/context';
+import { configFilePath } from '@cli/config/config';
 import { run } from '@cli/run';
 
 export const SERVER_URL = 'http://nebula.test';
+
+export const envelope = (error: string, message: string) => ({ success: false, error, message });
 const NOW = new Date('2026-10-19T12:00:00.000Z');
 
 const tempDirs: string[] = [];
@@ -50,7 +53,6 @@ export const createHarness = async ({
   const home = await mkdtemp(join(tmpdir(), 'nebula-cli-'));
   tempDirs.push(home);
   const xdgConfigHome = join(home, 'xdg');
-  const configFile = join(xdgConfigHome, 'nebula-chat', 'config.json');
   const stdout = captureStream(isTTY);
   const stderr = captureStream(isTTY);
   const asked: string[] = [];
@@ -89,10 +91,12 @@ export const createHarness = async ({
     },
   };
 
+  const configFile = configFilePath(deps.env, home);
+
   return {
     home,
     configFile,
-    credentialsFile: join(xdgConfigHome, 'nebula-chat', 'credentials.json'),
+    credentialsFile: join(dirname(configFile), 'credentials.json'),
     secrets,
     opened,
     slept,

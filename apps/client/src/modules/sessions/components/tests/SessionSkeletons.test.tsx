@@ -1,35 +1,26 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { SessionSkeletons } from '@/modules/sessions/components/SessionSkeletons';
+import { paginationConfig } from '@/shared/config/paginationConfig';
 import { render } from '@testing-library/react';
 
-beforeEach(() => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-  vi.setSystemTime(new Date('2026-06-15T12:00:00.000Z'));
-});
-
-afterEach(() => {
-  vi.useRealTimers();
-});
+const rowsOf = (container: HTMLElement) => container.firstElementChild?.childElementCount;
 
 describe('SessionSkeletons', () => {
-  it('renders the configured default number of placeholders', () => {
+  it('renders one placeholder row per page-size item by default', () => {
     const { container } = render(<SessionSkeletons />);
 
-    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0);
+    expect(rowsOf(container)).toBe(paginationConfig.defaultLimit);
   });
 
   it('renders exactly the requested count', () => {
-    const { container: three } = render(<SessionSkeletons count={3} />);
-    const { container: six } = render(<SessionSkeletons count={6} />);
+    const { container } = render(<SessionSkeletons count={3} />);
 
-    expect(six.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(
-      three.querySelectorAll('[data-slot="skeleton"]').length * 2,
-    );
+    expect(rowsOf(container)).toBe(3);
   });
 
-  it('renders nothing for a count of zero', () => {
+  it('renders no rows for a count of zero', () => {
     const { container } = render(<SessionSkeletons count={0} />);
 
-    expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(0);
+    expect(rowsOf(container)).toBe(0);
   });
 });

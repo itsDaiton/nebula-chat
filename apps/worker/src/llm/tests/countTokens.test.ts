@@ -30,13 +30,6 @@ describe('countTokens', () => {
     }
   });
 
-  it('reuses a cached encoder across calls for the same model', () => {
-    const first = countTokens('cache me', 'gpt-4o');
-    const second = countTokens('cache me', 'gpt-4o');
-
-    expect(first).toBe(second);
-  });
-
   it('counts multi-byte characters without throwing', () => {
     expect(countTokens('こんにちは 🌍')).toBeGreaterThan(0);
   });

@@ -85,3 +85,8 @@ pnpm frontend test:coverage
 - **Coverage-excluded**: `src/libs/api/generated/**` (Orval output) and
   `src/routeTree.gen.ts` (router plugin output).
   Everything else faces the 80% bar.
+- **Query like a user, not like the markup.** By role, name or text; never by a library's `data-slot`, a class name, a
+  `data-testid` the component carries only for the test, or `.closest('div')!.parentElement!` depth. A count of
+  placeholders is the exact configured number, never `> 0`.
+- **Never test a prop passing through** (a `role` that renders because React spread it) or that a wrapper called
+  `toast.error`: assert what the user sees.

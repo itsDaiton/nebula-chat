@@ -195,3 +195,4 @@ when it reads a matching file; any other agent opens the file when it works in t
 | [worker-runs](../../.claude/rules/worker-runs.md)               | one file per job in `runs/`, Step ids, limits, what ends a Run                     |
 | [worker-replies](../../.claude/rules/worker-replies.md)         | how a reply ends: `failReply`, `cancelReply`, one runner never imports another     |
 | [worker-jobs](../../.claude/rules/worker-jobs.md)               | one `defineProcessor` per job type, how a rejected payload and a trace are handled |
+| [worker-testing](../../.claude/rules/worker-testing.md)         | what a worker test asserts, and the mirrors it never writes                        |

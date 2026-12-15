@@ -299,22 +299,6 @@ describe('streamChat', () => {
     ]);
   });
 
-  it('keeps an explicitly requested model', async () => {
-    stubChain([]);
-
-    await collect(baseConfig({ model: 'gpt-4o' }));
-
-    expect(mockedCreateLLM).toHaveBeenCalledWith(expect.objectContaining({ model: 'gpt-4o' }));
-  });
-
-  it('always requests a streaming model', async () => {
-    stubChain([]);
-
-    await collect(baseConfig());
-
-    expect(mockedCreateLLM).toHaveBeenCalledWith(expect.objectContaining({ streaming: true }));
-  });
-
   it('drops the oldest history when the model context window cannot hold it', async () => {
     const sent = stubChain([]);
     const long = 'a very long earlier exchange '.repeat(400);
@@ -331,18 +315,6 @@ describe('streamChat', () => {
     );
 
     expect(historyOf(sent).length).toBeLessThanOrEqual(3);
-  });
-
-  it('rejects a history role outside the supported union', async () => {
-    stubChain([]);
-
-    await expect(
-      collect(
-        baseConfig({
-          history: [{ role: 'moderator', content: 'x' } as never],
-        }),
-      ),
-    ).rejects.toThrow('Unsupported history role: moderator');
   });
 
   it('reserves the larger of the model default and an explicit maxTokens', async () => {

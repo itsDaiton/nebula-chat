@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { getGetUserUrl } from '@cli/api/generated/admin/admin';
 import type { AdminUserDetail } from '@cli/api/generated/model/adminUserDetail';
 import type { AdminUserSummary } from '@cli/api/generated/model/adminUserSummary';
-import { createHarness, SERVER_URL } from '@cli/test/harness';
+import { SERVER_URL, createHarness, envelope } from '@cli/test/harness';
 import { server } from '@cli/test/msw';
 
 const TOKEN = 'session-token';
@@ -32,8 +32,6 @@ const detail = (overrides: Partial<AdminUserDetail> = {}): AdminUserDetail => ({
   pendingDeletionAt: null,
   ...overrides,
 });
-
-const envelope = (error: string, message: string) => ({ success: false, error, message });
 
 const loggedIn = async () => {
   const cli = await createHarness();
