@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.41](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.40...nebula-chat-client-v5.1.41) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 name the settings strings object text ([#1253](https://github.com/itsDaiton/nebula-chat/issues/1253)) ([5af38c6](https://github.com/itsDaiton/nebula-chat/commit/5af38c6d092da97493bdc7caca0517e751a1d665))
+
 ## [5.1.40](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.39...nebula-chat-client-v5.1.40) (2026-12-15)
 
 
