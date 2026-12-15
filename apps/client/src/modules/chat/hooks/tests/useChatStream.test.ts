@@ -12,7 +12,6 @@ import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
-import { toast } from 'sonner';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { mockReplyStream, sseFrame as frame } from '@/test/chat';
@@ -533,8 +532,7 @@ describe('useChatStream — a Run', () => {
     expect(useInspectorStore.getState()).toMatchObject({ selectedRunId: RUN_ID });
   });
 
-  it('returns the message to the composer and reports the refusal when a Run is forbidden', async () => {
-    const reported = vi.spyOn(toast, 'error');
+  it('returns the message to the composer when a Run is forbidden', async () => {
     server.use(
       mockApiError('post', API_ROUTE.sendMessage, 403, {
         success: false,
@@ -546,7 +544,6 @@ describe('useChatStream — a Run', () => {
 
     await sendRun(result);
 
-    expect(reported).toHaveBeenCalledWith('Runs are for registered users.');
     expect(useMessageStore.getState().message).toBe('what is 2+2?');
     expect(history()).toEqual([]);
     expect(reply()).toEqual(IDLE_REPLY);

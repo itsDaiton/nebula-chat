@@ -19,7 +19,7 @@ const isAfter = (id: string, lastId: string | undefined): boolean => {
 // Resolves after `ms`, or at once when `signal` aborts.
 const wait = (ms: number, signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
-    if (ms <= 0 || signal.aborted) {
+    if (signal.aborted) {
       resolve();
       return;
     }

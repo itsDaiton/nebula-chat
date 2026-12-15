@@ -110,10 +110,9 @@ describe('ModelSelect', () => {
     renderPicker('gpt-5');
     await openPicker();
 
-    const highlighted = (await screen.findAllByRole('option')).filter(
-      (option) => option.getAttribute('data-selected') === 'true',
+    expect(await screen.findByRole('option', { selected: true })).toBe(
+      screen.getByRole('option', { name: /GPT-5(?! mini)/ }),
     );
-    expect(highlighted).toEqual([screen.getByRole('option', { name: /GPT-5(?! mini)/ })]);
   });
 
   it('filters as you type, by label, id and provider', async () => {

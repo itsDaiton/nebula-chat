@@ -41,7 +41,7 @@ const refusal =
 
 const networkFailure: Reply = () => HttpResponse.error();
 
-/** Answers each open with the next reply in turn, recording what it was asked for. */
+// Bodies are single-use, so each open builds its reply afresh.
 const serve = (...replies: Reply[]) => {
   const opened: { streamId: unknown; lastEventId: string | null }[] = [];
   server.use(
@@ -174,6 +174,12 @@ describe('followStream', () => {
 
     await expect(follow().result).rejects.toThrow('Not your stream');
     expect(opened).toHaveLength(1);
+  });
+
+  it('throws the generic message for a refusal without an envelope', async () => {
+    serve(() => new HttpResponse(null, { status: 403 }));
+
+    await expect(follow().result).rejects.toThrow(resources.chat.streamError);
   });
 
   it('gives up once the reconnects run out', async () => {
