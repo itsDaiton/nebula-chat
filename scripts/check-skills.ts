@@ -15,7 +15,7 @@ const EXCLUDED_DIRS = new Set(['.git', '__pycache__', '__pypackages__']);
 // Skills whose text must carry a repo edit: they're pinned to the patched hash, so an update that wipes
 // the edit fails here. After re-applying the edit from git history, update the hash.
 const PATCHED: Record<string, string> = {
-  tdd: 'ad0aee73bb59a9c1ebadfce8e699cc2abb1f10c262739d1bf841ce88c6c6aa7d',
+  tdd: '93a8e1ac2669e463264e96068f6df699f0806939e455df4b2e1adde20d3b99f6',
   'to-tickets': 'd8efd6b1824bee1868a96b37d26f7e2a1f3b2bb9ca7dbcaa4e8183e29be42f97',
 };
 
