@@ -28,6 +28,10 @@ _Avoid_: Generation settings, model params, options, config; and confusion with 
 A Model kept in the catalog that can no longer be chosen or called. Sessions bound to one stay readable, but nothing can be sent until their owner picks another Model. No Agent may use one.
 _Avoid_: Deprecated model (the provider's word for a Model that still works), removed model.
 
+**Registered-only model**:
+A Model a Metered user may not use for Direct replies: the picker shows it but won't select it, and a send on it is refused. Every provider's default Model is open to Metered users. Runs are unaffected, since Agents' Models are fixed by the application.
+_Avoid_: Premium model, paid model, guest-restricted model (the line is Metered users, not only Guests).
+
 **Favorite model**:
 A Model a User has starred so the model picker lists it first. Kept per browser, never with the account, so it is not shared across devices and a Guest has them too. It does not change which Model a Session is bound to.
 _Avoid_: Pinned model, bookmarked model, default model (a Favorite model is not the Model new Sessions start with).
