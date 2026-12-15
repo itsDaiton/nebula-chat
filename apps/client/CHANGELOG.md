@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.37](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.36...nebula-chat-client-v5.1.37) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 split the Run mode toggle from the draft store and type the appearance options ([#1242](https://github.com/itsDaiton/nebula-chat/issues/1242)) ([b19865c](https://github.com/itsDaiton/nebula-chat/commit/b19865c5669dcdb1f4f33f39b14e77b5e09ac491))
+
 ## [5.1.36](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.35...nebula-chat-client-v5.1.36) (2026-12-15)
 
 
