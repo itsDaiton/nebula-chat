@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.1.59](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.58...nebula-chat-v9.1.59) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 split the Settings dialog and move the TOTP manual key to a util ([#1240](https://github.com/itsDaiton/nebula-chat/issues/1240)) ([b2802e2](https://github.com/itsDaiton/nebula-chat/commit/b2802e26266c5137aeaaba0d50861303958851df))
+
 ## [9.1.58](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.57...nebula-chat-v9.1.58) (2026-12-15)
 
 
