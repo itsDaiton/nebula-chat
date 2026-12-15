@@ -27,7 +27,7 @@ export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
       <IconButton
         variant="ghost"
         size="icon-xs"
-        label={meta.copy}
+        label={resources.common.copy}
         onClick={() => void copy(message.content)}
       >
         {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}

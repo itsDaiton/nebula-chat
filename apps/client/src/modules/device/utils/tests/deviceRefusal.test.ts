@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
+import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
 import { serverRefusal, sessionRefusal } from '@/modules/device/utils/deviceRefusal';
 
 const refused = (authCode: string) =>

@@ -4,7 +4,7 @@ import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { RunSessionHeader } from '@/modules/inspector/components/RunSessionHeader';
 import { RunEmptyState } from '@/modules/inspector/components/RunEmptyState';
 import { RunView } from '@/modules/inspector/components/RunView';
-import { SessionTab } from '@/modules/inspector/components/SessionTab';
+import { SessionView } from '@/modules/inspector/components/SessionView';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import type { InspectorProps } from '@/modules/inspector/types/types';
 import { resources } from '@/resources';
@@ -45,7 +45,7 @@ export const Inspector = ({ onClose }: InspectorProps) => {
             {selectedRunId === null ? <RunEmptyState /> : <RunView runId={selectedRunId} />}
           </>
         ) : (
-          (!id || session) && <SessionTab />
+          (!id || session) && <SessionView />
         )}
       </div>
     </div>

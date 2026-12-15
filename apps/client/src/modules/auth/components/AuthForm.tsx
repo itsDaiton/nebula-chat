@@ -7,7 +7,7 @@ import { CardStatus } from '@/shared/components/form/CardStatus';
 import { useAuthMutation } from '@/modules/auth/hooks/useAuthMutation';
 import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import type { AuthFormProps } from '@/modules/auth/types/types';
-import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
+import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { cn } from '@/shared/utils/cn';

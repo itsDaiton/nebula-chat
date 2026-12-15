@@ -1,6 +1,6 @@
 import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import type { AdminRequirement } from '@/modules/auth/types/types';
-import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
+import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
 import type { DeviceRefusal } from '@/modules/device/types/types';
 
 const SERVER_REFUSALS: Partial<Record<string, DeviceRefusal>> = {

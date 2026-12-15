@@ -19,7 +19,8 @@ import { Input } from '@/shared/components/ui/input';
 
 /** Settings as a modal over the app: the sections on the left, the active one on the right. */
 export const SettingsDialog = () => {
-  const { isOpen, section, query, closeSettings, setSection, setQuery } = useSettingsDialogStore();
+  const { isOpen, section, query, closeSettings, selectSection, changeQuery } =
+    useSettingsDialogStore();
   const activeNav = useRef<HTMLButtonElement>(null);
   const { isRegistered, isPending } = useAuth();
 
@@ -29,8 +30,8 @@ export const SettingsDialog = () => {
   const results = searchSettings(sections, query);
 
   const pick = (id: SettingsSectionId) => {
-    setSection(id);
-    setQuery('');
+    selectSection(id);
+    changeQuery('');
   };
 
   return (
@@ -56,7 +57,7 @@ export const SettingsDialog = () => {
             <Input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => changeQuery(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && results[0]) pick(results[0].section);
               }}
@@ -72,7 +73,7 @@ export const SettingsDialog = () => {
               sections={sections}
               activeId={active?.id}
               activeRef={activeNav}
-              onPick={setSection}
+              onPick={selectSection}
             />
           )}
         </div>

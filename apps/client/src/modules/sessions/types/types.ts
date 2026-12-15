@@ -12,7 +12,7 @@ export type SessionListItemProps = {
   onArchive: (session: Session) => void;
 };
 
-export type SessionListSkeletonsProps = {
+export type SessionSkeletonsProps = {
   count?: number;
 };
 

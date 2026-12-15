@@ -5,7 +5,7 @@ import { ArchivedSessionBar } from '@/modules/chat/components/ArchivedSessionBar
 import { ChatEmptyState } from '@/modules/chat/components/ChatEmptyState';
 import { ChatInputBar } from '@/modules/chat/components/ChatInputBar';
 import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
-import { ChatMessagesSkeletons } from '@/modules/chat/components/ChatMessagesSkeletons';
+import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
 import { ChatStarters } from '@/modules/chat/components/ChatStarters';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useHandleSendMessage } from '@/modules/chat/hooks/useHandleSendMessage';
@@ -79,7 +79,7 @@ export const ChatContainer = () => {
       <div className={BOX}>
         <ChatScroller anchorRef={scrollRef}>
           <TranscriptColumn className="pt-7 pb-2">
-            <ChatMessagesSkeletons count={5} />
+            <ChatMessageSkeletons count={5} />
           </TranscriptColumn>
         </ChatScroller>
         {composer}
