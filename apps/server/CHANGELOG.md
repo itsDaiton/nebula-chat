@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.21](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.20...nebula-chat-server-v5.0.21) (2026-12-15)
+
+
+### Bug Fixes
+
+* NEB-1012 tests sweep (X3) ([#1271](https://github.com/itsDaiton/nebula-chat/issues/1271)) ([2d24296](https://github.com/itsDaiton/nebula-chat/commit/2d24296869ea830752ec65bdca64ffa1d75cb8d3))
+
 ## [5.0.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.19...nebula-chat-server-v5.0.20) (2026-12-15)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-errors-v0.2.13...nebula-chat-errors-v0.2.14) (2026-12-15)
+
+
+### Bug Fixes
+
+* NEB-1012 tests sweep (X3) ([#1271](https://github.com/itsDaiton/nebula-chat/issues/1271)) ([2d24296](https://github.com/itsDaiton/nebula-chat/commit/2d24296869ea830752ec65bdca64ffa1d75cb8d3))
+
 ## [0.2.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-errors-v0.2.12...nebula-chat-errors-v0.2.13) (2026-12-15)
 
 

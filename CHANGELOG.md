@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.7...nebula-chat-v9.2.8) (2026-12-15)
+
+
+### Bug Fixes
+
+* NEB-1012 tests sweep (X3) ([#1271](https://github.com/itsDaiton/nebula-chat/issues/1271)) ([2d24296](https://github.com/itsDaiton/nebula-chat/commit/2d24296869ea830752ec65bdca64ffa1d75cb8d3))
+
 ## [9.2.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.6...nebula-chat-v9.2.7) (2026-12-15)
 
 
