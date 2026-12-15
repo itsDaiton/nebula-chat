@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
 

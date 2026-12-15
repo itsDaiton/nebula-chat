@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '@/shared/utils/cn';
 
 const Textarea = ({ className, ...props }: React.ComponentProps<'textarea'>) => (
