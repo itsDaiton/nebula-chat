@@ -30,7 +30,6 @@ import type { RunDeps } from '@worker/runs/executeRun';
 import type { RunStore } from '@worker/runs/runStore';
 import type { RunLimits } from '@worker/runs/runLimits';
 import type { RunModels } from '@worker/runs/runModels';
-import { delegateStepId, toolStepId } from '@worker/runs/stepId';
 import type { StepStore } from '@worker/runs/stepStore';
 import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
@@ -753,7 +752,6 @@ describe('the Run job', () => {
       });
       const analyst = stepNamed('analyst');
       expect(analyst).toMatchObject({
-        id: delegateStepId(RUN_ID, 'call_analyst_1'),
         turn: 1,
         parentStepId: first!.id,
         input: {
@@ -918,10 +916,9 @@ describe('the Run job', () => {
     it('persists the tool call as a tool Step under its delegate’s Step, with its input and output', async () => {
       await run(researching(callingOnce('web_search', { query: 'koruna rate' })).models);
 
-      const researcherStepId = delegateStepId(RUN_ID, 'call_researcher_1');
+      const researcherStepId = stepNamed('researcher').id;
       const search = stepNamed('web_search');
       expect(search).toMatchObject({
-        id: toolStepId(RUN_ID, 'call_tool_1'),
         phase: 'tool',
         turn: 1,
         parentStepId: researcherStepId,

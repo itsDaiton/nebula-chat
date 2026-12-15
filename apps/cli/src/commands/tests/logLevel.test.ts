@@ -7,7 +7,7 @@ import type { LogLevelReport } from '@cli/api/generated/model/logLevelReport';
 import type { LogLevelReports } from '@cli/api/generated/model/logLevelReports';
 import type { LogLevelState } from '@cli/api/generated/model/logLevelState';
 import { getChangeLogLevelUrl, getGetLogLevelsUrl } from '@cli/api/generated/operator/operator';
-import { createHarness, SERVER_URL } from '@cli/test/harness';
+import { SERVER_URL, createHarness, envelope } from '@cli/test/harness';
 import { server } from '@cli/test/msw';
 
 const TOKEN = 'operator-secret';
@@ -34,8 +34,6 @@ const answerWith = (status: number, body: JsonBodyType) =>
   server.use(
     http.post(`${SERVER_URL}${getChangeLogLevelUrl()}`, () => HttpResponse.json(body, { status })),
   );
-
-const envelope = (error: string, message: string) => ({ success: false, error, message });
 
 const operatorCli = (env: Record<string, string | undefined> = {}) =>
   createHarness({ env: { NEBULA_OPERATOR_TOKEN: TOKEN, USER: 'dana', ...env } });

@@ -7,7 +7,7 @@ import {
   getListAdminsUrl,
   getRevokeAdminUrl,
 } from '@cli/api/generated/operator/operator';
-import { createHarness, SERVER_URL } from '@cli/test/harness';
+import { SERVER_URL, createHarness, envelope } from '@cli/test/harness';
 import { server } from '@cli/test/msw';
 
 const TOKEN = 'operator-secret';
@@ -20,8 +20,6 @@ const admin = (email = EMAIL, name = 'Dana', createdAt = '2026-09-01T08:30:00.00
   twoFactorEnabled: false,
   createdAt,
 });
-
-const envelope = (error: string, message: string) => ({ success: false, error, message });
 
 const cliWith = async (options: Parameters<typeof createHarness>[0] = {}) => {
   const cli = await createHarness({
