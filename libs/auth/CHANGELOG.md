@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.9...nebula-chat-auth-v3.6.10) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-dependencies group with 48 updates ([#1258](https://github.com/itsDaiton/nebula-chat/issues/1258)) ([c60ce4a](https://github.com/itsDaiton/nebula-chat/commit/c60ce4afb0d64db25739cac41383044499b9ef6c))
+
 ## [3.6.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v3.6.8...nebula-chat-auth-v3.6.9) (2026-12-05)
 
 

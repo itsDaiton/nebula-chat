@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.42](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.41...nebula-chat-client-v5.1.42) (2026-12-15)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-dependencies group with 48 updates ([#1258](https://github.com/itsDaiton/nebula-chat/issues/1258)) ([c60ce4a](https://github.com/itsDaiton/nebula-chat/commit/c60ce4afb0d64db25739cac41383044499b9ef6c))
+
 ## [5.1.41](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.40...nebula-chat-client-v5.1.41) (2026-12-15)
 
 
