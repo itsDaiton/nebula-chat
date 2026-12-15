@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.38](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.37...nebula-chat-client-v5.1.38) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 extract groupByProvider and rename ChatStreaming ([#1245](https://github.com/itsDaiton/nebula-chat/issues/1245)) ([4b6f342](https://github.com/itsDaiton/nebula-chat/commit/4b6f34229d5f8a0e6faa5c778615eaf3ee25e669))
+
 ## [5.1.37](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.36...nebula-chat-client-v5.1.37) (2026-12-15)
 
 
