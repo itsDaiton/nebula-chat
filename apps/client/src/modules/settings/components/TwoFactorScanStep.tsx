@@ -17,7 +17,7 @@ const { twoFactor } = resources.settings.security;
 
 /** Step 2: scan the code, then confirm with the 6 digits the app shows. */
 export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepProps) => {
-  const { setStep, reset } = useTwoFactorSetupStore();
+  const { goToStep, reset } = useTwoFactorSetupStore();
   const { control, handleSubmit } = useForm<SetupCodeValues>({
     resolver: zodResolver(setupCodeSchema),
     defaultValues: { code: '' },
@@ -35,7 +35,7 @@ export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepPro
           className="flex min-w-0 flex-1 flex-col gap-3"
           onSubmit={(event) =>
             void handleSubmit(({ code }) =>
-              verify.mutate(code, { onSuccess: () => setStep({ name: 'backup', backupCodes }) }),
+              verify.mutate(code, { onSuccess: () => goToStep({ name: 'backup', backupCodes }) }),
             )(event)
           }
         >

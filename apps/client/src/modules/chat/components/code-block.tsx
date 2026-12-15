@@ -35,7 +35,7 @@ const CodeBlock = ({ code, language }: CodeBlockProps) => {
           onClick={() => void copy(code)}
         >
           {copied ? <CheckIcon /> : <CopyIcon />}
-          {copied ? resources.chat.meta.copied : resources.chat.code.copy}
+          {copied ? resources.common.copied : resources.common.copy}
         </Button>
       </div>
       {html ? (

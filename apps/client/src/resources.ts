@@ -115,8 +115,6 @@ export const resources = {
       cancelling: 'Cancelling…',
     },
     meta: {
-      copy: 'Copy',
-      copied: 'Copied',
       regenerate: 'Regenerate',
       tokens: (count: string) => `${count} tokens`,
       cost: (usd: string) => `~${usd}`,
@@ -124,8 +122,6 @@ export const resources = {
       openRun: 'Open this Run in the Inspector',
     },
     stopped: { note: 'Reply stopped', retry: 'Retry' },
-    code: { copy: 'Copy' },
-    copyFailed: "Couldn't copy to the clipboard.",
     scrollToBottom: 'Scroll to bottom',
     messageAllowance: {
       title: "You've reached the free message limit",
@@ -970,9 +966,7 @@ export const resources = {
       accountId: {
         label: 'Account ID',
         description: 'Quote this if you contact support.',
-        copy: 'Copy',
         copyLabel: 'Copy account ID',
-        copied: 'Copied',
       },
     },
     changePassword: {
@@ -984,6 +978,11 @@ export const resources = {
       submit: 'Save new password',
       done: 'Password changed. Other devices have been signed out.',
     },
+  },
+  common: {
+    copy: 'Copy',
+    copied: 'Copied',
+    copyFailed: "Couldn't copy to the clipboard.",
   },
   ui: {
     close: 'Close',

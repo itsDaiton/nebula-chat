@@ -3,7 +3,7 @@ import type { SetStateAction } from 'react';
 import type { Message } from '@/libs/api/generated/model/message';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import type { ChatMessage } from '@/modules/chat/types/types';
-import { showSavedReply, showSavedReplyMeta } from '@/modules/chat/streaming/savedReply';
+import { showSavedReply, showSavedReplyMeta } from '@/modules/chat/streaming/showSavedReply';
 import { server } from '@/test/msw';
 import { createTestQueryClient } from '@/test/render';
 

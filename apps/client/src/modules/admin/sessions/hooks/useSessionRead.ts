@@ -9,7 +9,6 @@ export const useSessionRead = (id: string) =>
       enabled: Boolean(id),
       staleTime: Infinity,
       gcTime: 0,
-      refetchOnWindowFocus: false,
       refetchOnReconnect: false,
       meta: { inlineError: true },
     },

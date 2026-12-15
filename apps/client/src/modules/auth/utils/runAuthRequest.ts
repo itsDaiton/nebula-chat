@@ -1,7 +1,7 @@
 import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import { AppError, errorCodeForStatus } from '@nebula-chat/errors';
 import type { AuthErrorDescription, AuthResult } from '@/modules/auth/types/types';
-import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
+import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
 import { resources } from '@/resources';
 
 const { errors, validation, resetPassword, social } = resources.auth;

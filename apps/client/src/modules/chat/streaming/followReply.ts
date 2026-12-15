@@ -7,7 +7,7 @@ import {
   invalidateRun,
   invalidateRunThrottled,
 } from '@/modules/chat/streaming/invalidations';
-import { showSavedReply, showSavedReplyMeta } from '@/modules/chat/streaming/savedReply';
+import { showSavedReply, showSavedReplyMeta } from '@/modules/chat/streaming/showSavedReply';
 
 const applyFrame = (
   queryClient: QueryClient,

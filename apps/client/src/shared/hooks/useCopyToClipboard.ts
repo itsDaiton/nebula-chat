@@ -15,12 +15,12 @@ export const useCopyToClipboard = () => {
     async (text: string) => {
       try {
         await navigator.clipboard.writeText(text);
-        toast.success(resources.chat.meta.copied);
+        toast.success(resources.common.copied);
         useCopiedStore.getState().setCopiedId(id);
         clearTimeout(resetTimer);
         resetTimer = setTimeout(() => useCopiedStore.getState().setCopiedId(null), COPIED_MS);
       } catch {
-        toast.error(resources.chat.copyFailed);
+        toast.error(resources.common.copyFailed);
       }
     },
     [id],

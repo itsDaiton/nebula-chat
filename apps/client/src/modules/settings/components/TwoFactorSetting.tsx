@@ -17,7 +17,7 @@ const { twoFactor } = resources.settings.security;
 export const TwoFactorSetting = () => {
   const { hasTwoFactor, isAdmin, isTwoFactorVerified } = useAuth();
   const { data: hasPassword } = useHasPassword();
-  const { step, setStep, reset } = useTwoFactorSetupStore();
+  const { step, goToStep, reset } = useTwoFactorSetupStore();
   // The setup, its URI and its backup codes are dropped when Settings leaves this section.
   const dropOnLeave = useOnUnmount(reset);
 
@@ -43,12 +43,12 @@ export const TwoFactorSetting = () => {
         <SettingsRow label={twoFactor.label} description={twoFactor.on}>
           <div className="flex gap-2">
             {isAdmin && !isTwoFactorVerified && (
-              <Button onClick={() => setStep({ name: 'verify' })}>{twoFactor.verifySignIn}</Button>
+              <Button onClick={() => goToStep({ name: 'verify' })}>{twoFactor.verifySignIn}</Button>
             )}
-            <Button variant="outline" onClick={() => setStep({ name: 'regenerate' })}>
+            <Button variant="outline" onClick={() => goToStep({ name: 'regenerate' })}>
               {twoFactor.regenerate}
             </Button>
-            <Button variant="destructive-outline" onClick={() => setStep({ name: 'disable' })}>
+            <Button variant="destructive-outline" onClick={() => goToStep({ name: 'disable' })}>
               {twoFactor.turnOff}
             </Button>
           </div>
@@ -63,7 +63,7 @@ export const TwoFactorSetting = () => {
 
     return (
       <SettingsRow label={twoFactor.label} description={twoFactor.description}>
-        <Button variant="outline" onClick={() => setStep({ name: 'password' })}>
+        <Button variant="outline" onClick={() => goToStep({ name: 'password' })}>
           {twoFactor.turnOn}
         </Button>
       </SettingsRow>

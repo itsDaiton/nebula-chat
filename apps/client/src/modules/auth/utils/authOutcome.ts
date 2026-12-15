@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AUTH_ERROR_CODES, parseBanNotice } from '@nebula-chat/contracts';
 import type { AuthOutcome, AuthResult, AuthSearch } from '@/modules/auth/types/types';
-import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
+import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
 
 const pendingDeletionBody = z.object({
   // better-fetch revives an ISO date in a JSON body into a Date.
