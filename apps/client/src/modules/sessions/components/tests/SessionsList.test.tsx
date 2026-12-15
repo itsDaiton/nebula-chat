@@ -67,6 +67,18 @@ describe('SessionsList data states', () => {
     expect(screen.queryByRole('status', { name: copy.loading })).not.toBeInTheDocument();
   });
 
+  it('says there are no Sessions yet when the list comes back empty', async () => {
+    server.use(
+      http.get(API_ROUTE.sessions, () =>
+        HttpResponse.json({ sessions: [], nextCursor: null, hasMore: false }),
+      ),
+    );
+
+    await renderRoute('/');
+
+    expect(await screen.findByText(copy.empty)).toBeInTheDocument();
+  });
+
   it('shows the loadFailed copy, not the raw error message, when the list fails', async () => {
     server.use(
       http.get(API_ROUTE.sessions, () =>

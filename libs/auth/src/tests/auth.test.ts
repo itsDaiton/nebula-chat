@@ -9,33 +9,9 @@ import { handleOAuthUserInfo } from 'better-auth/oauth2';
 import { describe, expect, it, vi } from 'vitest';
 import type { DbClient } from '@nebula-chat/db';
 import type { Logger } from '@nebula-chat/otel';
-import type { AuthStore } from '@nebula-chat/redis';
+import { createMemoryAuthStore } from '@nebula-chat/redis/testing';
 import { createAuth } from '../auth';
 import type { CreateAuthConfig } from '../auth';
-
-/** An in-memory `authStore`: `sign-in/social` keeps its OAuth state there. */
-const makeAuthStore = (): AuthStore => {
-  const entries = new Map<string, string>();
-  return {
-    get: async (key) => entries.get(key) ?? null,
-    getAndDelete: async (key) => {
-      const value = entries.get(key) ?? null;
-      entries.delete(key);
-      return value;
-    },
-    increment: async (key) => {
-      const next = Number(entries.get(key) ?? 0) + 1;
-      entries.set(key, String(next));
-      return next;
-    },
-    set: async (key, value) => {
-      entries.set(key, value);
-    },
-    delete: async (key) => {
-      entries.delete(key);
-    },
-  };
-};
 
 const logger = {
   child: () => logger,
@@ -52,7 +28,7 @@ const buildAuth = (
 ) =>
   createAuth({
     db: {} as DbClient,
-    authStore: makeAuthStore(),
+    authStore: createMemoryAuthStore(),
     logger: logger as unknown as Logger,
     secret: 'test-secret-that-is-long-enough-for-better-auth',
     baseURL: 'http://localhost:3000',
@@ -225,7 +201,7 @@ describe('createAuth rate limiting', () => {
 
   // Rate limiting is off outside production, so the keys it writes are read from the store.
   const keysFor = async (headers: Record<string, string>) => {
-    const authStore = makeAuthStore();
+    const authStore = createMemoryAuthStore();
     const incremented: string[] = [];
     const increment = authStore.increment;
     authStore.increment = async (key, ttl) => {
@@ -491,7 +467,7 @@ describe('createAuth CLI session lifetime', () => {
     const select = vi.fn(() => ({ from: () => ({ where: async () => [] }) }));
     const auth = createAuth({
       db: { select } as unknown as DbClient,
-      authStore: makeAuthStore(),
+      authStore: createMemoryAuthStore(),
       logger: logger as unknown as Logger,
       secret: 'test-secret-that-is-long-enough-for-better-auth',
       baseURL: 'http://localhost:3000',

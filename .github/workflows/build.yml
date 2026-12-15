@@ -38,55 +38,13 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Derive path filters
+        run: bash scripts/path-filters.sh > .github/path-filters.generated.yml
       - name: Detect changed packages
         id: filter
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
-          filters: |
-            client:
-              - 'apps/client/**'
-              # The only lib the client consumes.
-              - 'libs/errors/**'
-            server:
-              - 'apps/server/**'
-              - 'libs/**'
-            cli:
-              - 'apps/cli/**'
-            worker:
-              - 'apps/worker/**'
-              - 'libs/**'
-            auth:
-              - 'libs/auth/**'
-            contracts:
-              - 'libs/contracts/**'
-            db:
-              - 'libs/db/**'
-            errors:
-              - 'libs/errors/**'
-            otel:
-              - 'libs/otel/**'
-            redis:
-              - 'libs/redis/**'
-            # `scripts/` belongs to no workspace package, so it is outside the
-            # build matrix and gets its own lint/format/typecheck job below.
-            scripts:
-              - 'scripts/**'
-              - 'tsconfig.scripts.json'
-              - 'eslint.config.ts'
-              - 'prettier.config.mts'
-            # Root-level files that change how every package is installed,
-            # linted, typechecked or built — any of these rebuilds everything.
-            shared:
-              - 'scripts/post-sonar-quality-comment.ts'
-              - '.github/workflows/build.yml'
-              - 'pnpm-workspace.yaml'
-              - 'pnpm-lock.yaml'
-              - 'package.json'
-              - '.npmrc'
-              - 'eslint.config.ts'
-              - 'prettier.config.mts'
-              - 'tsconfig.scripts.json'
-              - 'turbo.json'
+          filters: .github/path-filters.generated.yml
       - name: Compute build matrix
         id: set
         env:

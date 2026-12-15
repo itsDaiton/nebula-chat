@@ -1,0 +1,56 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { resources } from '@/resources';
+import { aSession } from '@/test/auth';
+import { describe, expect, it } from 'vitest';
+import { renderPanel, setUpLeftPanelTests } from '@/test/leftPanel';
+
+setUpLeftPanelTests();
+
+describe('the account footer', () => {
+  it('shows a Registered user with their name and status', async () => {
+    await renderPanel();
+
+    const footer = await screen.findByRole('button', { name: resources.userMenu.label });
+    expect(footer).toHaveTextContent('Ada');
+    expect(footer).toHaveTextContent(resources.account.registered);
+  });
+
+  it('shows an Admin with the two-factor badge', async () => {
+    await renderPanel('/', aSession({ isAnonymous: false, role: 'admin', twoFactorEnabled: true }));
+
+    const footer = await screen.findByRole('button', { name: resources.userMenu.label });
+    await waitFor(() => expect(footer).toHaveTextContent(resources.account.admin));
+    expect(footer).toHaveTextContent(resources.account.twoFactor);
+  });
+
+  it('offers a Guest Sign in and Sign up instead of a menu', async () => {
+    await renderPanel('/', aSession());
+
+    expect(await screen.findByRole('link', { name: resources.auth.actions.signIn })).toBeVisible();
+    expect(screen.getByRole('link', { name: resources.auth.actions.signUp })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: resources.userMenu.label }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('lists Settings and Sign out in the menu', async () => {
+    await renderPanel();
+
+    await userEvent.click(await screen.findByRole('button', { name: resources.userMenu.label }));
+
+    expect(
+      await screen.findByRole('menuitem', { name: resources.userMenu.settings }),
+    ).toBeVisible();
+    expect(screen.getByRole('menuitem', { name: resources.auth.actions.signOut })).toBeVisible();
+    expect(screen.queryByRole('menuitem', { name: /^Admin/ })).not.toBeInTheDocument();
+  });
+
+  it('offers an Admin the way into the dashboard', async () => {
+    await renderPanel('/', aSession({ isAnonymous: false, role: 'admin', twoFactorEnabled: true }));
+
+    await userEvent.click(await screen.findByRole('button', { name: resources.userMenu.label }));
+
+    expect(await screen.findByRole('menuitem', { name: /^Admin/ })).toBeVisible();
+  });
+});

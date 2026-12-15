@@ -58,7 +58,7 @@ describe('TwoFactorSetting', () => {
     await turnOn();
 
     expect(await screen.findByRole('img', { name: twoFactor.qr })).toBeInTheDocument();
-    expect(screen.getByTestId('manual-key')).toHaveTextContent('JBSW Y3DP EHPK 3PXP');
+    expect(screen.getByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument();
     await userEvent.type(screen.getByLabelText(twoFactor.code), '482100');
     await userEvent.click(screen.getByRole('button', { name: twoFactor.verify }));
 

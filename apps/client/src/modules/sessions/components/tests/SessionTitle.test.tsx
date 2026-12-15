@@ -8,10 +8,8 @@ import { useSessionTitleEditStore } from '@/modules/sessions/stores/useSessionTi
 import { resources } from '@/resources';
 import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';
+import { Toaster } from '@/shared/components/ui/sonner';
 import { renderInRouter } from '@/test/renderRoute';
-
-const toastError = vi.hoisted(() => vi.fn());
-vi.mock('sonner', () => ({ toast: Object.assign(vi.fn(), { error: toastError }) }));
 
 const renames: unknown[] = [];
 
@@ -31,7 +29,12 @@ const answerRename = (status = 200) =>
   );
 
 const openEditor = async () => {
-  await renderInRouter(<SessionTitle sessionId="abc" title="Old title" />);
+  await renderInRouter(
+    <>
+      <SessionTitle sessionId="abc" title="Old title" />
+      <Toaster />
+    </>,
+  );
   await userEvent.click(screen.getByRole('button', { name: 'Old title' }));
   return screen.getByRole('textbox', { name: resources.sessions.rename.label });
 };
@@ -127,7 +130,7 @@ describe('SessionTitle', () => {
     await userEvent.clear(input);
     await userEvent.type(input, 'Doomed{Enter}');
 
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith(resources.sessions.rename.failed));
+    expect(await screen.findByText(resources.sessions.rename.failed)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Old title' })).toBeInTheDocument();
   });
 });
