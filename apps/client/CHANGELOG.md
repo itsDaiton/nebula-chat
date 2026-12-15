@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.46](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.45...nebula-chat-client-v5.1.46) (2026-12-15)
+
+
+### Bug Fixes
+
+* NEB-1012 remaining tests and tooling findings ([#1273](https://github.com/itsDaiton/nebula-chat/issues/1273)) ([6f20ccb](https://github.com/itsDaiton/nebula-chat/commit/6f20ccb1d1ad769ef5190b1e35a79a6b5c938a45))
+
 ## [5.1.45](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.44...nebula-chat-client-v5.1.45) (2026-12-15)
 
 
