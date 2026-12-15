@@ -42,7 +42,7 @@ export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepPro
           <div className="flex flex-col gap-1">
             <p className="text-[13px] text-muted-foreground">{twoFactor.manualKey}</p>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-1.5 font-mono text-sm">
-              <span data-testid="manual-key">{key}</span>
+              <span>{key}</span>
               <IconButton
                 type="button"
                 variant="ghost"

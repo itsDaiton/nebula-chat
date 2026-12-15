@@ -43,3 +43,4 @@ coverage/
 
 # Playwright MCP snapshots and console logs
 .playwright-mcp/
+.github/path-filters.generated.yml

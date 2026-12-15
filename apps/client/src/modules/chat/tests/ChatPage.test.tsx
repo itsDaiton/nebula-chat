@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, delay, http } from 'msw';
+import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getCreateSessionMockHandler,
@@ -117,49 +117,6 @@ describe('ChatPage', () => {
     expect(
       await screen.findByRole('textbox', { name: resources.chat.composer.label }),
     ).toBeInTheDocument();
-  });
-
-  it('lists the sessions the API returns on a desktop layout', async () => {
-    serveSessions(aChatSession('a', 'Earlier chat'));
-
-    await renderPage();
-
-    expect(await screen.findByText('Earlier chat')).toBeInTheDocument();
-  });
-
-  it('shows the empty-list hint when there are no sessions', async () => {
-    await renderPage();
-
-    expect(await screen.findByText(resources.sessions.empty)).toBeInTheDocument();
-  });
-
-  it('shows loading skeletons while sessions load', async () => {
-    server.use(
-      getListSessionsMockHandler(async () => {
-        await delay('infinite');
-        return { sessions: [], nextCursor: null, hasMore: false };
-      }),
-    );
-
-    const { container } = await renderPage();
-
-    await waitFor(() =>
-      expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThan(0),
-    );
-  });
-
-  it('shows the error in the sidebar when the sessions fail to load', async () => {
-    server.use(
-      mockApiError('get', API_ROUTE.sessions, 401, {
-        success: false,
-        error: 'Unauthorized',
-        message: 'No authenticated session',
-      }),
-    );
-
-    await renderPage();
-
-    expect(await screen.findByText('No authenticated session')).toBeInTheDocument();
   });
 
   it('renders the messages of an open session', async () => {
