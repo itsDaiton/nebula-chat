@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.1...nebula-chat-v9.2.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **contracts,worker:** NEB-983 require questionMessageId on timeouts ([#1254](https://github.com/itsDaiton/nebula-chat/issues/1254)) ([0b04735](https://github.com/itsDaiton/nebula-chat/commit/0b04735013e1964d9e74bfc994561ee4518b9afe))
+
 ## [9.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.0...nebula-chat-v9.2.1) (2026-12-15)
 
 
