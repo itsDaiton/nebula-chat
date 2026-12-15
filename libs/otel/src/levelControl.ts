@@ -150,9 +150,7 @@ const createLevelControl = (root: pino.Logger, boot: LevelOverrides): LevelContr
   return { levelFor, track, change, snapshot };
 };
 
-/**
- * Records the level state on the root logger; Pino builds every child with `Object.create(parent)`, so the whole chain inherits it (pinned by `componentLogger.test.ts`).
- */
+/** Records the level state on the root logger; Pino builds every child with `Object.create(parent)`, so the whole chain inherits it (pinned by `componentLogger.test.ts`). */
 export const attachLevelControl = (root: pino.Logger, overrides: LevelOverrides): void => {
   (root as WithControl)[LEVEL_CONTROL] = createLevelControl(root, overrides);
 };

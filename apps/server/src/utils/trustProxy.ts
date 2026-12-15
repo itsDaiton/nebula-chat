@@ -3,9 +3,7 @@ import { env } from '@server/env';
 
 type TrustProxy = NonNullable<FastifyServerOptions['trustProxy']>;
 
-/**
- * Trusts the first `hops` proxies in X-Forwarded-For, as the predicate @fastify/proxy-addr takes in place of Fastify's old hop count.
- */
+/** Trusts the first `hops` proxies in X-Forwarded-For, as the predicate @fastify/proxy-addr takes in place of Fastify's old hop count. */
 const trustHops =
   (hops: number): TrustProxy =>
   (_address: string, hop: number) =>

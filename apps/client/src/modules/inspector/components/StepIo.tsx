@@ -1,7 +1,6 @@
 import type { StepIoProps } from '@/modules/inspector/types/types';
 import { formatJson } from '@/modules/inspector/utils/formatJson';
 
-/** One side of a Step in full, scrolling inside the dialog. */
 export const StepIo = ({ label, value }: StepIoProps) => (
   <section className="flex min-h-0 flex-col gap-1.5">
     <h3 className="text-[11.5px] font-medium text-muted-foreground">{label}</h3>

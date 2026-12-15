@@ -1,7 +1,6 @@
 import { ADMIN_DEFAULT_RANGE } from '@/modules/admin/shared/utils/adminDefaults';
 import type { UsageParams, UsageSearch } from '@/modules/admin/usage/types/types';
 
-/** The tab the Model usage page opens on. */
 export const USAGE_DEFAULT_TAB = 'prompts';
 
 export const resolveUsageSearch = (search: UsageSearch): UsageParams => ({

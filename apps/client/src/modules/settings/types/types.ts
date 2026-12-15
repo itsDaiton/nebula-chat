@@ -74,14 +74,12 @@ export type SettingsRowProps = {
 };
 
 export type ProfileNameFormProps = {
-  /** The Registered user's current name. */
   name: string;
 };
 
 export type ProfileImageSettingProps = {
   /** The Registered user's name, for the initials shown without a Profile image. */
   name: string;
-  /** Their Profile image URL, if they have one. */
   image: string | null;
 };
 
@@ -114,7 +112,6 @@ export type PasswordPromptProps = {
   prompt: string;
   submitLabel: string;
   isPending: boolean;
-  /** An inline error from the last attempt. */
   error?: string;
   onSubmit: (password: string) => void;
   onCancel: () => void;

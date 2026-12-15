@@ -76,11 +76,7 @@ export const formatPercent = (value: string | undefined): string => {
   return Number.isFinite(numeric) ? `${numeric.toFixed(1)}%` : '0.0%';
 };
 
-/**
- * Sonar omits a new-code condition entirely when the PR adds no coverable
- * lines. `Number('')` is 0, so treating that as a value renders a misleading
- * `0.0%` shortfall — absent and genuinely-zero have to stay distinguishable.
- */
+/** Sonar omits a new-code condition when the PR adds no coverable lines; `Number('')` is 0, so absent and zero must stay distinct. */
 export const isMetricPresent = (value: string | undefined): boolean =>
   value !== undefined && value.trim() !== '' && Number.isFinite(Number(value));
 
@@ -122,14 +118,7 @@ export const buildOverallCoverageLabel = (coverage: number): string =>
     ? `${coverage.toFixed(1)}% Coverage on Overall Code`
     : 'Coverage on Overall Code unavailable';
 
-/**
- * How the comment should read at a glance.
- *
- * `attention` is the case this exists for: the gate can pass while new issues or
- * security hotspots are outstanding, and reporting that as a plain green tick
- * hides them. The gate verdict stays truthful in the wording — only the signal
- * changes.
- */
+/** `attention` is a passing gate with new issues or hotspots outstanding, which a plain green tick would hide. */
 export type OverallState = 'clean' | 'attention' | 'failed' | 'unknown';
 
 export type QualitySignals = {
@@ -186,11 +175,7 @@ export const buildStatusTitle = (
   return `Quality Gate passed for ${appName} — ${outstanding.join(', ')} outstanding`;
 };
 
-/**
- * The badge image tracks the gate verdict alone. Sonar ships only passed/failed
- * artwork, and its alt text states the verdict literally, so showing the failed
- * badge on a passing gate would assert something untrue.
- */
+/** The badge tracks the gate verdict alone: Sonar ships only passed/failed artwork, so a failed badge on a pass would lie. */
 export const buildBadgeName = (gateStatus: string): string =>
   gateStatus === 'FAILED' ? 'qg-failed-20px.png' : 'qg-passed-20px.png';
 
@@ -272,11 +257,7 @@ export const hasCondition = (
   return conditions.some((item) => item.metricKey === metricKey);
 };
 
-/**
- * Icon for a measure row. The gate condition is the authority when there is
- * one; otherwise the locally computed value is judged against the same 80%
- * bar, and a value we do not have renders as neither pass nor fail.
- */
+/** The gate condition decides a row's icon; without one the local value is judged against the 80% bar. */
 export const measureIcon = (
   qualityGateData: SonarQualityGateResponse | null,
   metricKey: string,
@@ -288,13 +269,8 @@ export const measureIcon = (
 };
 
 /**
- * A count from the PR's own measures. This is the number SonarCloud's UI
- * renders, which `api/issues/search` does not always agree with: a search over
- * a pull request returns issues on the changed *files*, while the dashboard
- * counts only those on the changed *lines*. An issue sitting on an untouched
- * line of a touched file therefore showed up in the comment while the
- * dashboard showed none. NaN when the measure is absent, so callers can fall
- * back rather than report a confident zero.
+ * The count SonarCloud's dashboard shows (changed lines), which `api/issues/search` (changed files) disagrees with.
+ * NaN when the measure is absent, so callers fall back instead of reporting a confident zero.
  */
 export const getMeasureCount = (data: SonarMeasuresResponse | null, metric: string): number => {
   const measures = Array.isArray(data?.component?.measures) ? data.component.measures : [];
@@ -309,12 +285,7 @@ export const getMeasureCount = (data: SonarMeasuresResponse | null, metric: stri
 const stripProjectKey = (component: string): string =>
   component.split(':').slice(1).join(':') || component;
 
-/**
- * The findings themselves, not just how many there are. Without this the
- * comment says "2 New issues" and the only way to learn what they are is to
- * open SonarCloud, which is not always reachable from where the fix gets
- * written.
- */
+/** The findings themselves, so the comment names the issues without a trip to SonarCloud. */
 export const buildIssueList = (data: SonarIssueSearchResponse | null, limit = 10): string => {
   const issues = Array.isArray(data?.issues) ? data.issues : [];
   if (issues.length === 0) return '';
@@ -453,10 +424,8 @@ export const postSonarComment = async (): Promise<void> => {
     'No new lines to analyse',
   );
 
-  // Overall coverage comes from the gate when it reports one, and otherwise
-  // from the lcov report Vitest wrote in the same package — a PR that only
-  // touches coverage-excluded files has no new-code coverage at all, and the
-  // suite's real number was invisible without this row.
+  // Overall coverage comes from the gate when it reports one, else from the lcov report Vitest wrote:
+  // a PR touching only coverage-excluded files has no new-code coverage.
   const gateOverallCoverage = getMetricValue(qualityGateData, 'coverage');
   const overallCoverage = isMetricPresent(gateOverallCoverage)
     ? Number(gateOverallCoverage)
@@ -468,9 +437,7 @@ export const postSonarComment = async (): Promise<void> => {
   const hotspotIcon =
     Number.isFinite(hotspotCount) && hotspotCount > 0 ? STATUS_ICON_FAILED : STATUS_ICON_PASSED;
 
-  // The coverage and duplication rows follow their own gate conditions rather
-  // than always rendering green — a 0% coverage row with a tick was reporting a
-  // shortfall as a pass.
+  // The coverage and duplication rows follow their own gate conditions, so a shortfall never renders as a pass.
   const coverageIcon = measureIcon(qualityGateData, 'new_coverage', Number.NaN);
   const duplicationIcon = measureIcon(qualityGateData, 'new_duplicated_lines_density', Number.NaN);
   const overallCoverageIcon = measureIcon(qualityGateData, 'coverage', overallCoverage);

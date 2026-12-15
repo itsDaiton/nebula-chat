@@ -11,7 +11,6 @@ export type StreamWriteConnection = {
 /** A raw `XREAD` reply: per stream, its key and `[id, [field, value, …]]` entries; nil on timeout. */
 export type XReadReply = [key: string, entries: [id: string, fields: string[]][]][] | null;
 
-/** The subset of a dedicated ioredis connection a stream reader calls. */
 export type StreamReadConnection = {
   xread(
     countToken: 'COUNT',
@@ -46,11 +45,8 @@ type StreamReader = {
   close(): void;
 };
 
-/**
- * Redis Streams: an append-only log per key that readers tail from any offset (unlike pub/sub); errors propagate since nothing here fails open.
- */
+/** Redis Streams: an append-only log per key that readers tail from any offset (unlike pub/sub); errors propagate since nothing here fails open. */
 export type RedisStreams = {
-  /** Appends `payload` to `key` and resolves to the new entry's id. */
   append(key: string, payload: string): Promise<string>;
   /** Deletes `key` once `ttlSeconds` have passed. */
   expire(key: string, ttlSeconds: number): Promise<void>;
@@ -63,7 +59,6 @@ export type RedisStreams = {
 type CreateStreamsDeps = {
   writer: StreamWriteConnection;
   connect: Connect;
-  /** Opens a dedicated connection for one reader. */
   readerConnection: () => StreamReadConnection;
 };
 

@@ -62,13 +62,9 @@ const AUTH_RATE_LIMIT_RULES = {
 export type CreateAuthConfig = {
   /** The Drizzle client from `@nebula-chat/db` (better-auth owns the auth tables). */
   db: DbClient;
-  /**
-   * The Redis-backed `authStore` as better-auth's `SecondaryStorage`: sessions, verification records and rate-limit counters (ADR-0010 §3).
-   */
+  /** The Redis-backed `authStore` as better-auth's `SecondaryStorage`: sessions, verification records and rate-limit counters (ADR-0010 §3). */
   authStore: AuthStore;
-  /**
-   * Injected `@nebula-chat/otel` logger, the sink for better-auth's internal logs; the lib never touches `console`.
-   */
+  /** Injected `@nebula-chat/otel` logger, the sink for better-auth's internal logs; the lib never touches `console`. */
   logger: Logger;
   /** `BETTER_AUTH_SECRET` — signs sessions and the session cookie cache. */
   secret: string;
@@ -124,9 +120,8 @@ export const createAuth = ({
     }),
     user: {
       modelName: 'users',
-      // Settings → Delete account: the password confirms it, or for a user without one a
-      // sign-in under a day old. The `/delete-user` before hook then starts a Pending deletion
-      // (ADR-0028) instead of deleting, so these hooks only run for the Purge that follows.
+      // The `/delete-user` before hook starts a Pending deletion (ADR-0028) instead of deleting,
+      // so these hooks only run for the Purge that follows.
       deleteUser: {
         enabled: true,
         ...(onUserDeleted && userDeletionHooks(db, logger, onUserDeleted)),
@@ -246,14 +241,10 @@ export const createAuth = ({
     ],
   }) as unknown as Auth;
 
-/**
- * The instance type `createAuth` returns, annotated as the base `Auth` because the inferred type's plugin options aren't portable in `.d.ts` emit (TS2883).
- */
+/** The instance type `createAuth` returns, annotated as the base `Auth` because the inferred type's plugin options aren't portable in `.d.ts` emit (TS2883). */
 export type AuthInstance = Auth;
 
-/**
- * The user record as the server sees it: better-auth's `User` plus the anonymous plugin's `isAnonymous`, which `requireRegistered` reads.
- */
+/** The user record as the server sees it: better-auth's `User` plus the anonymous plugin's `isAnonymous`, which `requireRegistered` reads. */
 export type User = BetterAuthUser & {
   /** `true` for a Guest (anonymous plugin); falsy/absent for a Registered user. */
   isAnonymous?: boolean | null;
@@ -263,7 +254,6 @@ export type User = BetterAuthUser & {
   twoFactorEnabled?: boolean | null;
 };
 
-/** The session record as seen by the server. */
 type Session = BetterAuthSession & {
   /** Set once a second factor was verified on this auth session; a trusted-device or social sign-in leaves it false. */
   twoFactorVerified?: boolean | null;

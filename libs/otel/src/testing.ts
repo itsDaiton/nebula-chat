@@ -19,9 +19,7 @@ export type LogLine = Record<string, unknown> & { level: number; msg: string };
 /** Pino's numeric levels, so assertions read as words. */
 export const LEVEL = pino.levels.values as Record<LogLevel, number>;
 
-/**
- * An in-memory Pino destination whose lines are parsed back to objects, so tests assert on emitted JSON, not on which method was called.
- */
+/** An in-memory Pino destination whose lines are parsed back to objects, so tests assert on emitted JSON, not on which method was called. */
 export const captureDestination = (): { lines: LogLine[]; destination: DestinationStream } => {
   const lines: LogLine[] = [];
   return {
@@ -34,9 +32,7 @@ export const captureDestination = (): { lines: LogLine[]; destination: Destinati
   };
 };
 
-/**
- * A real logger writing parsed lines to memory, at `trace` unless a level or options say otherwise, so nothing is filtered before the assertion sees it.
- */
+/** A real logger writing parsed lines to memory, at `trace` unless a level or options say otherwise, so nothing is filtered before the assertion sees it. */
 export const captureLogger = (
   levelOrOptions: string | Partial<CreateLoggerOptions> = 'trace',
 ): { logger: Logger; lines: LogLine[] } => {
@@ -51,7 +47,6 @@ export const captureLogger = (
   return { logger, lines };
 };
 
-/** The lines stamped with one event name. */
 export const eventLines = (lines: LogLine[], event: LogEventName): LogLine[] =>
   lines.filter((line) => line['event.name'] === event);
 

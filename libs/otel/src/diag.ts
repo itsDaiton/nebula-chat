@@ -19,9 +19,7 @@ const DIAG_LEVELS: Record<DiagLevelName, DiagLogLevel> = {
 
 const isDiagLevelName = (value: string): value is DiagLevelName => value in DIAG_LEVELS;
 
-/**
- * Maps an `OTEL_LOG_LEVEL` string to a `DiagLogLevel`, case-insensitively; unknown or absent is `ERROR`, not `NONE`, so a broken exporter isn't invisible.
- */
+/** Maps an `OTEL_LOG_LEVEL` string to a `DiagLogLevel`, case-insensitively; unknown or absent is `ERROR`, not `NONE`, so a broken exporter isn't invisible. */
 export const resolveDiagLevel = (raw?: string): DiagLogLevel => {
   const name = raw?.trim().toLowerCase();
   return name !== undefined && isDiagLevelName(name) ? DIAG_LEVELS[name] : DiagLogLevel.ERROR;

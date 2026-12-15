@@ -47,6 +47,12 @@ case "$edited" in
         echo "$long" >&2
         exit 2
       fi
+      # A comment that only repeats the name it documents is noise at any length.
+      if ! restating="$(node --no-warnings scripts/restating-comments.ts "$edited" 2>&1)"; then
+        echo "[lint-changed-files] comment restates the code; delete it or say why:" >&2
+        echo "$restating" >&2
+        exit 2
+      fi
     fi
     ;;
 esac

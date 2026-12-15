@@ -3,7 +3,6 @@ import { getModel } from './modelCatalog';
 export type TokenUsage = {
   /** Input tokens billed at the full input rate: those not served from the provider's prompt cache. */
   inputTokens: number;
-  /** Input tokens served from the prompt cache. */
   cachedInputTokens?: number;
   outputTokens: number;
 };

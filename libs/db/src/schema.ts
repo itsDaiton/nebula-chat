@@ -25,9 +25,8 @@ import {
 } from '@nebula-chat/contracts';
 import { oneOf } from './oneOf';
 
-// better-auth owns this table's shape (modelName `users`), so field names match its core user model exactly.
-// `isAnonymous` comes from the anonymous plugin, `role`/`banned*` from the admin plugin, `twoFactorEnabled` from the
-// two-factor plugin; `profileImageKey` is a server-only field (ADR-0022).
+// better-auth owns this table's shape (modelName `users`): fields match its core user model and its plugins' fields.
+// `profileImageKey` is the one server-only field (ADR-0022).
 export const users = pgTable(
   'users',
   {
@@ -202,7 +201,6 @@ export const runs = pgTable(
     sessionId: uuid('session_id')
       .notNull()
       .references(() => sessions.id, { onDelete: 'cascade' }),
-    // The user Message that triggered the Run.
     messageId: uuid('message_id')
       .notNull()
       .references((): AnyPgColumn => messages.id, { onDelete: 'cascade' }),
@@ -232,8 +230,7 @@ export const steps = pgTable(
       .references(() => runs.id, { onDelete: 'cascade' }),
     turn: integer('turn').notNull().default(0),
     phase: text('phase', { enum: STEP_PHASES }).notNull(),
-    // The Agent's name, or the tool's.
-    name: text('name').notNull(),
+        name: text('name').notNull(),
     parentStepId: uuid('parent_step_id').references((): AnyPgColumn => steps.id, {
       onDelete: 'cascade',
     }),

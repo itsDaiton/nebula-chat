@@ -3,7 +3,6 @@ import { messages, runs } from '@nebula-chat/db';
 import { db } from '@worker/db';
 import type { WaitingRunStore } from '@worker/runs/waitingRunStore';
 
-/** The Postgres `WaitingRunStore`. */
 export const waitingRunRepository: WaitingRunStore = {
   async settleWaiting(runId, next, questionMessageId) {
     // While a Run waits, its questions are its only assistant Messages, so the latest is the one waited on.

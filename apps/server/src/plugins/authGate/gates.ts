@@ -35,9 +35,7 @@ const resolveSession = async (
   return typed;
 };
 
-/**
- * onRequest: requires any authenticated session (Guest or Registered) and attaches it for `getSessionData`.
- */
+/** onRequest: requires any authenticated session (Guest or Registered) and attaches it for `getSessionData`. */
 export const requireAuthentication: onRequestAsyncHookHandler = async (req, reply) => {
   await resolveSession(req, reply);
 };
@@ -92,9 +90,7 @@ export const requireAdmin: onRequestAsyncHookHandler = async (req, reply) => {
   }
 };
 
-/**
- * Whether the caller would pass `requireAdmin`, read past the cookie cache: for a route an Admin may use more widely than a User.
- */
+/** Whether the caller would pass `requireAdmin`, read past the cookie cache: for a route an Admin may use more widely than a User. */
 export const isActingAdmin = async (req: FastifyRequest): Promise<boolean> => {
   const sessionData = await auth.api.getSession({
     headers: fromNodeHeaders(req.headers),

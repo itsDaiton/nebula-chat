@@ -25,12 +25,10 @@ export type ReplyStreamReader = {
 };
 
 /**
- * The reply-stream protocol (ADR-0014), both halves over one set of keys: the worker appends and
- * ends a stream and polls its cancel flag; the server records the owner and latest stream, reads
- * the flags and relays. Errors propagate: a Redis failure never reads as "not ended" or "not cancelled".
+ * The reply-stream protocol (ADR-0014): the worker's half and the server's half over one set of keys.
+ * Errors propagate, so a Redis failure never reads as "not ended" or "not cancelled".
  */
 export type ReplyStreams = {
-  /** Appends one serialized event and resolves to its entry id. */
   append(streamId: string, payload: string): Promise<string>;
   /** Deletes the stream once `ttlSeconds` have passed; Postgres holds the durable reply. */
   expire(streamId: string, ttlSeconds: number): Promise<void>;

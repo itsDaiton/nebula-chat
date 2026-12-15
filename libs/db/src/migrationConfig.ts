@@ -2,9 +2,7 @@ import { resolve } from 'node:path';
 
 const packageRoot = resolve(__dirname, '..');
 
-/**
- * Resolves `DATABASE_URL` for the migration tooling from the environment only; the `db:*` scripts load the server's `.env` through `dotenvx` (ADR-0019).
- */
+/** Resolves `DATABASE_URL` for the migration tooling from the environment only; the `db:*` scripts load the server's `.env` through `dotenvx` (ADR-0019). */
 export const loadDatabaseUrl = (): string => {
   const databaseUrl = process.env['DATABASE_URL'];
   if (!databaseUrl) {

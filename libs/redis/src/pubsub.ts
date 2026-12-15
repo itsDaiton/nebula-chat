@@ -13,9 +13,7 @@ export type SubscribeConnection = Pick<Redis, 'subscribe' | 'unsubscribe'> & {
   on(event: 'message', listener: (channel: string, message: string) => void): unknown;
 };
 
-/**
- * Redis pub/sub: fire-and-forget broadcast to whoever is subscribed now, so use it for resendable control signals, not data.
- */
+/** Redis pub/sub: fire-and-forget broadcast to whoever is subscribed now, so use it for resendable control signals, not data. */
 export type RedisPubSub = {
   /** Sends `message` on `channel`; resolves to how many subscribers received it. */
   publish: (channel: string, message: string) => Promise<number>;
@@ -35,9 +33,7 @@ type CreatePubSubDeps = {
   subscriber: () => SubscribeConnection;
 };
 
-/**
- * A subscriber-mode connection runs no other command, so subscriptions share one lazily opened connection; publishing uses the main one.
- */
+/** A subscriber-mode connection runs no other command, so subscriptions share one lazily opened connection; publishing uses the main one. */
 export const createPubSub = ({ publisher, connect, subscriber }: CreatePubSubDeps): RedisPubSub => {
   const run = afterConnect(connect);
   const handlers = new Map<string, Set<(message: string) => void>>();

@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { optionalSearchError, optionalSearchText } from '@/routing/searchParams';
 
-// `error` and `error_description`: what better-auth's `errorCallbackURL` adds after a failed social sign-in.
-// `pending` and `restoreToken`: a social sign-in found the User in Pending deletion (the Purge date, the restore token).
-// `device`: the CLI code a Guest came to approve; signing in returns to `/device` with it.
+// `error`/`error_description` come from better-auth's `errorCallbackURL`; `pending`/`restoreToken` from a social sign-in
+// that found the User in Pending deletion; `device` is the CLI code a Guest came to approve.
 export const authSearchSchema = z.object({
   device: optionalSearchText,
   error: optionalSearchError,

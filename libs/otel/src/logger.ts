@@ -10,7 +10,7 @@ import { traceFields } from './traceFields';
 export type CreateLoggerOptions = {
   /** `service.name` on every line. Required: a line that cannot say who wrote it is noise. */
   serviceName: string;
-  /** `service.version` on every line. */
+  /** OTel resource attribute, set on every line. */
   serviceVersion?: string;
   /** `deployment.environment.name` on every line (e.g. `production`). */
   environment?: string;

@@ -20,9 +20,7 @@ type InitTelemetryOptions = {
 
 type SpanProcessor = NonNullable<NodeSDKConfiguration['spanProcessors']>[number];
 
-/**
- * A span processor that drops every span; registering one makes the SDK install a real tracer, so lines still get a `trace_id`.
- */
+/** A span processor that drops every span; registering one makes the SDK install a real tracer, so lines still get a `trace_id`. */
 const discardingSpanProcessor: SpanProcessor = {
   onStart: () => undefined,
   onEnd: () => undefined,
@@ -48,9 +46,7 @@ const exportConfiguration = (logger: Logger, env: TelemetryEnv): Partial<NodeSDK
 let sdk: NodeSDK | null = null;
 let shutdownPromise: Promise<void> | null = null;
 
-/**
- * How long shutdown waits on the span flush: an unreachable collector makes the exporter retry for ~8s, and `tsx watch` waits on that exit.
- */
+/** How long shutdown waits on the span flush: an unreachable collector makes the exporter retry for ~8s, and `tsx watch` waits on that exit. */
 export const SHUTDOWN_FLUSH_CAP_MS = 2_000;
 
 /**

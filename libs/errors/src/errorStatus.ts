@@ -16,9 +16,7 @@ for (const code of errorCodeSchema.options) {
   }
 }
 
-/**
- * The code for an HTTP status on errors with no code of their own (framework errors): an unmapped 4xx is `BadRequest`, the rest `Internal`.
- */
+/** The code for an HTTP status on errors with no code of their own (framework errors): an unmapped 4xx is `BadRequest`, the rest `Internal`. */
 export const errorCodeForStatus = (status: number): ErrorCode => {
   const code = CODE_BY_STATUS.get(status);
   if (code) {

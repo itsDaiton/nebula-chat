@@ -1,7 +1,6 @@
 import type { SettingsSearchResultsProps } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
 
-/** The settings that match the search box, each with the section it lives in. */
 export const SettingsSearchResults = ({
   results,
   sections,

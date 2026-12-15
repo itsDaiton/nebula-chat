@@ -1,9 +1,7 @@
 import { bindAttributes, componentLogger, logWithArgs } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 
-/**
- * better-auth's log levels as a `logger.log` handler sees them: `success` is mapped to `info` upstream, so only these four map onto Pino.
- */
+/** better-auth's log levels as a `logger.log` handler sees them: `success` is mapped to `info` upstream, so only these four map onto Pino. */
 export type BetterAuthLogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 /**
