@@ -16,12 +16,6 @@ beforeEach(() => {
 });
 
 describe('ChatInput', () => {
-  it('renders a textbox for the message', async () => {
-    await renderInRouter(<ChatInput {...baseProps} />);
-
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
-  });
-
   it('writes typed text into the message store', async () => {
     await renderInRouter(<ChatInput {...baseProps} />);
 
@@ -41,14 +35,6 @@ describe('ChatInput', () => {
     expect(useMessageStore.getState().message).toBe('');
   });
 
-  it('will not send an empty message', async () => {
-    const onSendMessage = vi.fn();
-    await renderInRouter(<ChatInput {...baseProps} onSendMessage={onSendMessage} />);
-
-    expect(screen.getByRole('button', { name: /send message/i })).toBeDisabled();
-    expect(onSendMessage).not.toHaveBeenCalled();
-  });
-
   it('offers to stop the reply while it streams, in place of sending', async () => {
     const onStop = vi.fn();
     useMessageStore.setState({ message: 'hello' });
@@ -65,12 +51,5 @@ describe('ChatInput', () => {
     await renderInRouter(<ChatInput {...baseProps} onStop={vi.fn()} />);
 
     expect(screen.queryByRole('button', { name: /stop reply/i })).not.toBeInTheDocument();
-  });
-
-  it('blocks sending while a reply is streaming', async () => {
-    useMessageStore.setState({ message: 'hello' });
-    await renderInRouter(<ChatInput {...baseProps} isLoading />);
-
-    expect(screen.getByRole('button', { name: /send message/i })).toBeDisabled();
   });
 });

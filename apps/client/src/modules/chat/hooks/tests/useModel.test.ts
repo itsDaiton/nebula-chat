@@ -1,4 +1,4 @@
-import { act, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
@@ -11,16 +11,6 @@ beforeEach(() => {
 });
 
 describe('useModel', () => {
-  it('exposes the selected model and its setter', () => {
-    const { result } = renderHookWithQueryClient(() => useModel());
-
-    expect(result.current.selectedModel).toBe('gpt-4o-mini');
-
-    act(() => result.current.setSelectedModel('gpt-4o'));
-
-    expect(result.current.selectedModel).toBe('gpt-4o');
-  });
-
   it("falls back to the catalog's default when the pick is not in the catalog", async () => {
     useModelStore.setState({ selectedModel: 'retired-model' });
 

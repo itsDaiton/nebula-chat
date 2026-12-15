@@ -39,7 +39,7 @@ describe('ChatMessageList', () => {
     expect(WAITING_PHRASES.some((phrase) => screen.queryByText(phrase))).toBe(true);
   });
 
-  it('shows no Waiting phrase once the newest reply has content', () => {
+  it('shows the reply in place of the Waiting phrase once it has content', () => {
     renderWithProviders(
       <ChatMessageList
         history={[
@@ -50,6 +50,7 @@ describe('ChatMessageList', () => {
       />,
     );
 
+    expect(screen.getByText('partial')).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(WAITING_PHRASES.some((phrase) => screen.queryByText(phrase))).toBe(false);
   });
@@ -66,20 +67,6 @@ describe('ChatMessageList', () => {
     );
 
     expect(screen.queryByRole('button', { name: 'Copy' })).not.toBeInTheDocument();
-  });
-
-  it('keeps the assistant message once tokens have arrived', () => {
-    renderWithProviders(
-      <ChatMessageList
-        history={[
-          { id: 'm1', role: 'user', content: 'question' },
-          { id: 'm2', role: 'assistant', content: 'partial answer' },
-        ]}
-        isStreaming
-      />,
-    );
-
-    expect(screen.getByText('partial answer')).toBeInTheDocument();
   });
 });
 

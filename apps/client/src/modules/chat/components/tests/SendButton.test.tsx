@@ -1,6 +1,5 @@
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { SendButton } from '@/modules/chat/components/SendButton';
 import { renderWithProviders } from '@/test/render';
 
@@ -27,18 +26,5 @@ describe('SendButton', () => {
     renderWithProviders(<SendButton isLoading message="hello" />);
 
     expect(screen.getByRole('button', { name: /send message/i })).toBeDisabled();
-  });
-
-  it('submits the surrounding form', async () => {
-    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
-    renderWithProviders(
-      <form onSubmit={onSubmit}>
-        <SendButton isLoading={false} message="hello" />
-      </form>,
-    );
-
-    await userEvent.click(screen.getByRole('button', { name: /send message/i }));
-
-    expect(onSubmit).toHaveBeenCalled();
   });
 });

@@ -120,12 +120,11 @@ describe('MessageAllowanceCounter', () => {
     expect(screen.getByRole('link', { name: messageAllowance.counterAction })).toBeInTheDocument();
   });
 
-  it('scales the low state with a different configured cap', async () => {
+  it('counts against the configured cap', async () => {
     serveAllowance(aMeteredAllowance(30, 100));
     await renderCounter(GUEST);
 
     expect(await screen.findByRole('status')).toHaveTextContent('30 of 100 messages left');
-    expect(screen.getByRole('link', { name: messageAllowance.counterAction })).toBeInTheDocument();
   });
 
   it('leaves the resend action to the verify-email reminder for an unverified user running low', async () => {

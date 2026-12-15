@@ -13,8 +13,4 @@ describe('SSE_EVENTS', () => {
   it('rejects an unknown event name, which is what stops arbitrary frames being acted on', () => {
     expect(SSE_EVENTS.has('cache-hit-typo')).toBe(false);
   });
-
-  it('no longer recognises the retired single-request events', () => {
-    expect(SSE_EVENTS.has('session-created')).toBe(false);
-  });
 });

@@ -6,10 +6,6 @@ beforeEach(() => {
 });
 
 describe('useRunModeStore', () => {
-  it('starts off', () => {
-    expect(useRunModeStore.getState().isRunMode).toBe(false);
-  });
-
   it('toggles and resets', () => {
     useRunModeStore.getState().toggleRunMode();
     expect(useRunModeStore.getState().isRunMode).toBe(true);

@@ -5,6 +5,9 @@ import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { parseSseStream } from '@/modules/chat/streaming/parseSseStream';
 import { resources } from '@/resources';
 
+// How long to wait before each reconnect of a dropped reply stream; once they run out, the reply fails.
+const RECONNECT_DELAYS_MS = [500, 1_000, 2_000, 4_000, 8_000];
+
 // Stream entry ids are `<ms>-<seq>`, ordered by both parts.
 const isAfter = (id: string, lastId: string | undefined): boolean => {
   if (lastId === undefined) return true;
@@ -16,7 +19,7 @@ const isAfter = (id: string, lastId: string | undefined): boolean => {
 // Resolves after `ms`, or at once when `signal` aborts.
 const wait = (ms: number, signal: AbortSignal): Promise<void> =>
   new Promise((resolve) => {
-    if (ms <= 0 || signal.aborted) {
+    if (signal.aborted) {
       resolve();
       return;
     }
@@ -83,16 +86,16 @@ const readReply = async (
 
 // One connection: its end, or null when it closed or dropped first. A 404 (expired) shows the saved reply.
 const readConnection = async (
-  { streamId, signal, reconnectDelaysMs, onEvent, onExpired, open }: Required<FollowStreamOptions>,
+  { streamId, signal, onEvent, onExpired }: FollowStreamOptions,
   cursor: StreamCursor,
 ): Promise<ReplyEnd | null> => {
-  const response = await open(streamId, cursor.lastEventId, signal);
+  const response = await openReplyStream(streamId, cursor.lastEventId, signal);
   if (response?.status === 404) {
     await onExpired();
     return IDLE_REPLY;
   }
   if (response && (!response.ok || !response.body)) {
-    await assertRetryable(response, cursor.retries < reconnectDelaysMs.length);
+    await assertRetryable(response, cursor.retries < RECONNECT_DELAYS_MS.length);
     return null;
   }
   return response?.body ? readReply(response.body, cursor, onEvent) : null;
@@ -100,7 +103,7 @@ const readConnection = async (
 
 // Each reconnect is the next call, not a loop turn, so one connection is open at a time.
 const followFrom = async (
-  options: Required<FollowStreamOptions>,
+  options: FollowStreamOptions,
   cursor: StreamCursor,
 ): Promise<ReplyEnd | null> => {
   if (options.signal.aborted) return null;
@@ -108,7 +111,7 @@ const followFrom = async (
   if (end || options.signal.aborted) return end;
 
   // The body closed without `end`, or never opened: the connection dropped mid-reply.
-  const delay = options.reconnectDelaysMs[cursor.retries];
+  const delay = RECONNECT_DELAYS_MS[cursor.retries];
   if (delay === undefined) throw new Error(resources.chat.streamError);
   cursor.retries += 1;
   await wait(delay, options.signal);
@@ -117,5 +120,5 @@ const followFrom = async (
 
 // Reconnects after the last event it saw (ADR-0014); an expired stream falls back to the saved reply.
 // Null once aborted; throws once retries run out.
-export const followStream = ({ open = openReplyStream, ...options }: FollowStreamOptions) =>
-  followFrom({ ...options, open }, { lastEventId: undefined, retries: 0 });
+export const followStream = (options: FollowStreamOptions) =>
+  followFrom(options, { lastEventId: undefined, retries: 0 });

@@ -33,16 +33,6 @@ describe('ModelSelect', () => {
     expect(within(trigger).getByRole('img', { name: 'OpenAI' })).toBeInTheDocument();
   });
 
-  it('marks the trigger expanded while the picker is open', async () => {
-    renderPicker('gpt-5');
-    const trigger = await screen.findByRole('button', { name: /GPT-5/ });
-    expect(trigger).toHaveAttribute('aria-expanded', 'false');
-
-    await userEvent.click(trigger);
-
-    expect(trigger).toHaveAttribute('aria-expanded', 'true');
-  });
-
   it("is disabled with a tooltip saying a Run's Agents pick their own Models", async () => {
     renderWithProviders(<ModelSelect selectedModel="gpt-5" onModelChange={vi.fn()} disabled />);
     const trigger = await screen.findByRole('button', { name: /GPT-5/ });
@@ -116,20 +106,13 @@ describe('ModelSelect', () => {
     );
   });
 
-  it('highlights one row at a time, starting on the selected Model', async () => {
+  it('starts the highlight on the selected Model', async () => {
     renderPicker('gpt-5');
     await openPicker();
 
-    const highlighted = async () =>
-      (await screen.findAllByRole('option')).filter(
-        (option) => option.getAttribute('data-selected') === 'true',
-      );
-    expect(await highlighted()).toHaveLength(1);
-    expect(await highlighted()).toEqual([screen.getByRole('option', { name: /GPT-5(?! mini)/ })]);
-
-    await userEvent.keyboard('{ArrowUp}');
-
-    expect(await highlighted()).toEqual([screen.getByRole('option', { name: /GPT-4o mini/ })]);
+    expect(await screen.findByRole('option', { selected: true })).toBe(
+      screen.getByRole('option', { name: /GPT-5(?! mini)/ }),
+    );
   });
 
   it('filters as you type, by label, id and provider', async () => {

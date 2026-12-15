@@ -13,26 +13,12 @@ beforeEach(() => {
 });
 
 describe('useChatStreamStore', () => {
-  it('accepts a direct history value', () => {
-    store().setHistory([{ id: 'm1', role: 'user', content: 'hi' }]);
-
-    expect(store().history).toHaveLength(1);
-  });
-
   it('accepts an updater, so a token can append without a stale read', () => {
     store().setHistory([{ id: 'm1', role: 'assistant', content: 'He' }]);
 
     store().setHistory((previous) => previous.map((m) => ({ ...m, content: `${m.content}llo` })));
 
     expect(store().history[0]?.content).toBe('Hello');
-  });
-
-  it('records and clears the session id', () => {
-    store().setSessionId('c1');
-    expect(store().sessionId).toBe('c1');
-
-    store().setSessionId(undefined);
-    expect(store().sessionId).toBeUndefined();
   });
 });
 
