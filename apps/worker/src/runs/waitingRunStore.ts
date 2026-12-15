@@ -6,6 +6,6 @@ export type WaitingRunStore = {
   settleWaiting: (
     runId: string,
     next: 'queued' | 'cancelled',
-    questionMessageId?: string,
+    questionMessageId: string,
   ) => Promise<WaitingRun | null>;
 };

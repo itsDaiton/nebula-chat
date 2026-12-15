@@ -6,8 +6,8 @@ export const CLARIFYING_QUESTION_TIMEOUT_QUEUE = 'clarifying-question-timeout';
 
 export const clarifyingQuestionTimeoutJobSchema = z.object({
   runId: z.uuid(),
-  // The question whose wait this job ends; becomes required one release after it was added.
-  questionMessageId: z.uuid().optional(),
+  // The question whose wait this job ends.
+  questionMessageId: z.uuid(),
   // Carried over so the timeout's resume runs on the same Own keys as the Run did.
   keyRefs: ownKeyRefsSchema.optional(),
 });

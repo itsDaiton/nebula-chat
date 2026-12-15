@@ -20,7 +20,7 @@ export const waitingRunRepository: WaitingRunStore = {
         and(
           eq(runs.id, runId),
           eq(runs.status, 'waiting'),
-          questionMessageId ? sql`${questionMessageId} = (${currentQuestion})` : undefined,
+          sql`${questionMessageId} = (${currentQuestion})`,
         ),
       )
       .returning({ userId: runs.userId, sessionId: runs.sessionId, messageId: runs.messageId });
