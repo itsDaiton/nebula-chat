@@ -418,7 +418,8 @@ flowchart LR
   `RUN_TURN_CAP` turns or once the Run's tokens pass `RUN_HANDOFF_THRESHOLD` of `RUN_TOKEN_BUDGET`.
   A forced handoff passes the delegates' results so far as partial findings, and the Run ends
   `partial`, as it does when any delegate Step failed.
-- **Clarifying question.** The Orchestrator may call `askUser` once. The question is saved as an assistant
+- **Clarifying question.** The Orchestrator may call `askUser` once per turn, again after each answer, and never
+  after an unanswered question (ADR-0038). Each question is saved as an assistant
   Message, the Run becomes `waiting`, `run-waiting` ends the stream and the job completes, so the Run holds no
   job. The user's next Message in the Session is the answer: the server claims the `waiting` Run (to `queued`) in the
   transaction that saves it, removes the delayed `clarifying-question-timeout` job and enqueues a resume job.

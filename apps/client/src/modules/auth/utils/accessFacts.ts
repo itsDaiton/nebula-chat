@@ -1,17 +1,14 @@
 import { ADMIN_ROLE } from '@nebula-chat/contracts';
 import type {
   AccessFacts,
+  AccessSessionData,
+  AccessUser,
   AdminRequirement,
   SessionPluginFields,
-  UserPluginFields,
 } from '@/modules/auth/types/types';
 
-type SessionData = { user: object; session: object } | null | undefined;
-
-type AccessUser = UserPluginFields & { isAnonymous?: boolean | null; emailVerified?: boolean };
-
 /** The one place the plugin fields are read off a better-auth session. */
-export const accessFacts = (data: SessionData): AccessFacts => {
+export const accessFacts = (data: AccessSessionData): AccessFacts => {
   const user = (data?.user as AccessUser | undefined) ?? null;
   const session = data?.session as SessionPluginFields | undefined;
 

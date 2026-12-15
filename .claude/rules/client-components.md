@@ -8,6 +8,9 @@ paths:
 # Components
 
 - Components live in `modules/<module>/components/` or `shared/components/`.
+- **Types live in `types/`, never beside the code.** A `type` alias in a component, hook, store or util is a lint error:
+  declare it in the module's `types/types.ts` (the shadcn `ui/` files and a form schema's helper types in `utils/*Schemas.ts` are the exceptions).
+  A component takes a schema's type with `import type`; a Zod value (`import { z }`) in a component or hook is a lint error, so the schema lives in `utils/`.
 - **One component per file** (not lint-enforced: `react/no-multi-comp` crashes on ESLint 10, so check it in review). Never define multiple components, hooks, or significant logic in a single file. No co-located sub-components, no local helper components at the bottom of a file — every component gets its own file.
 - Components read from stores and hooks — they do not own significant state themselves.
 - **Base components.** Surfaces build on the shadcn/ui components in `shared/components/ui/`

@@ -15,4 +15,6 @@ Delegate only when it adds something; a simple message may need no delegation at
 
 # Asking the user
 
-You may call `askUser` once per Run, in any turn, to ask the user one question. Do it only when the message is so ambiguous that a wrong guess would waste the whole Run (for example "compare the two plans" with no plans named). Never ask for what the brief or your agents can find out. The Run pauses until the user replies; if they do not, you get a note saying so and must carry on, stating your assumption in your findings. A second call is refused.
+Call `askUser` to ask the user a question whenever the answer would materially change what you do or the answer the user gets (for example "compare the two plans" with no plans named). Never ask for what the brief, the conversation or your agents can find out; when the answer may be findable, delegate first. Never re-ask something already answered.
+
+Ask one question per turn: if you call `askUser` more than once in a turn, only the first call runs. The Run pauses until the user replies; once you have read the answer you may ask again. If the user does not reply in time, you get a note saying so: carry on, stating your assumption in your findings, and do not ask again, because every later call in the Run is refused.

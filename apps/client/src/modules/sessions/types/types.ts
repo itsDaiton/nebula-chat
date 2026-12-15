@@ -54,3 +54,9 @@ export type SessionTitleProps = {
   sessionId: string;
   title: string;
 };
+
+export type SessionTitleEditState = {
+  editingSessionId: string | null;
+  startEditing: (sessionId: string) => void;
+  stopEditing: () => void;
+};

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.27...nebula-chat-worker-v2.3.0) (2026-12-15)
+
+
+### Features
+
+* **worker:** NEB-982 any number of Clarifying questions, one at a time ([#1244](https://github.com/itsDaiton/nebula-chat/issues/1244)) ([5440887](https://github.com/itsDaiton/nebula-chat/commit/54408878d9871212dbbfcfa920be5278c9e06a21))
+
 ## [2.2.27](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.2.26...nebula-chat-worker-v2.2.27) (2026-12-12)
 
 

@@ -52,6 +52,17 @@ module.exports = {
       to: { path: '^apps/client/src/modules/(?!runs/)' },
     },
     {
+      name: 'client-no-cross-module-utils',
+      comment:
+        "Another module's utils/ are its internals: `runs` and `auth` publish theirs, anything else a second module needs moves to shared/.",
+      severity: 'warn',
+      from: { path: '^apps/client/src/modules/([^/]+)/' },
+      to: {
+        path: '^apps/client/src/modules/.*/utils/[^/]+$',
+        pathNot: ['^apps/client/src/modules/$1/', '^apps/client/src/modules/(runs|auth)/'],
+      },
+    },
+    {
       name: 'client-admin-tabs-isolated',
       comment:
         'An admin tab imports no other tab: what two tabs use lives in admin/shared/, and AdminLayout composes the tabs.',

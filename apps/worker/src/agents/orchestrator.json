@@ -1,6 +1,6 @@
 {
-  "version": "2026-11-27-97e63e81-8a88-4d7d-90f6-3f4768ff47b1",
-  "hash": "f0cf5f2d1bcfab36f342bb94de038ebb6333e19c5088afc94edeed923b8167ee",
+  "version": "2026-12-15-b846a173-f48b-45c0-88f6-79708cab292b",
+  "hash": "55a70c89726819a4c328e06ec752462e092007e37c1d01ea2f5debf39e54e44b",
   "name": "orchestrator",
   "kind": "agent",
   "label": "Planning the work",

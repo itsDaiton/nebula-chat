@@ -162,3 +162,7 @@ export type AdminSegmentedProps<T extends string | number> = {
   options: AdminSegmentOption<T>[];
   onChange: (value: T) => void;
 };
+
+export type AdminPanelProps = { onClose: () => void };
+
+export type RetirableChoice = { value: string; label: string };

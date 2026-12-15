@@ -16,3 +16,7 @@ Utility hooks that are inherently parameterised per call-site (`useDebounce`, `u
 A hook sequences calls and writes results to stores. The step that classifies a result (an error code to an outcome, a lookup table, a copy string) lives in a React-free helper beside it (`streaming/`, `utils/`) with its own test.
 
 `useChatStream.ts` is the model: it calls `sendFailureOf` and `allowanceRefusalOf`, then acts. A new failure kind is a new entry in `streaming/sendErrors.ts`; the hook gains no branch and no module-level constant. Sonar's cognitive-complexity limit (15) trips when this slips.
+
+## No Zod values, no local types
+
+A hook imports no Zod value (`import type` for an inferred type is fine) and declares no `type` alias: the schema lives in `utils/` and the type in `types/types.ts`. ESLint enforces both (see [client-components](client-components.md)).

@@ -1,7 +1,9 @@
-type Choice = { value: string; label: string };
-
+import type { RetirableChoice } from '@/modules/admin/shared/types/types';
 /** `options` plus a chosen value the catalog no longer lists, shown under its id so it still filters. */
-export const withRetiredChoices = (options: Choice[], chosen: string | string[] | undefined) =>
+export const withRetiredChoices = (
+  options: RetirableChoice[],
+  chosen: string | string[] | undefined,
+) =>
   [chosen ?? []]
     .flat()
     .reduce(

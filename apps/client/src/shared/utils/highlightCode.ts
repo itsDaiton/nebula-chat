@@ -1,7 +1,5 @@
-import type { createHighlighter } from 'shiki';
 import { allowedLangs } from '@/shared/utils/allowedLangs';
-
-type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;
+import type { Highlighter } from '@/shared/types/types';
 
 const THEME = 'css-variables';
 
