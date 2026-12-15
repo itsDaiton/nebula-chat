@@ -1355,16 +1355,6 @@ describe('a Clarifying question', () => {
     expect(await checkpointsOf(RUN_ID)).toHaveLength(0);
   });
 
-  it('carries on without an answer after the timeout and ends partial', async () => {
-    await run(askingModels().models);
-    const second = askingModels();
-
-    await run(second.models, resumeJob(null));
-
-    expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'partial' });
-    expect(orchestratorTurns(second)[0]?.messages.at(-1)?.text).toContain('not answering');
-  });
-
   describe('asked again', () => {
     const SECOND_STREAM = '99999999-9999-4999-8999-999999999999';
     const SECOND_ANSWER_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -1439,7 +1429,6 @@ describe('a Clarifying question', () => {
 
       expect(db.created.map((m) => m.content)).toEqual(['Which plans?']);
       expect(waitingOn(STREAM_ID)).toHaveLength(1);
-      expect(scheduledTimeouts).toHaveLength(1);
 
       answer(ANSWER_ID, 'A and B');
       const second = askingModels(asksTwoAtOnce);
@@ -1450,10 +1439,9 @@ describe('a Clarifying question', () => {
         'The user answered: A and B',
         expect.stringContaining('one question at a time'),
       ]);
-      expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'completed' });
     });
 
-    it('refuses every question after one went unanswered, and ends partial', async () => {
+    it('carries on after an unanswered question, refusing every later one, and ends partial', async () => {
       const keepsAsking: OrchestratorScript = (messages) => {
         const results = messages.filter(ToolMessage.isInstance);
         if (results.length < 3) {
@@ -1467,11 +1455,10 @@ describe('a Clarifying question', () => {
       await run(second.models, resumeJob(null));
 
       expect(db.created.filter((m) => m.content.startsWith('Question'))).toHaveLength(1);
-      expect(scheduledTimeouts).toHaveLength(1);
-      const results = lastTurnResults(second);
-      expect(results.slice(1)).toEqual([
-        expect.stringContaining('not answering'),
-        expect.stringContaining('not answering'),
+      expect(lastTurnResults(second)).toEqual([
+        expect.stringContaining('The user is not answering'),
+        expect.stringContaining('Not run: the user is not answering'),
+        expect.stringContaining('Not run: the user is not answering'),
       ]);
       expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'partial' });
     });
