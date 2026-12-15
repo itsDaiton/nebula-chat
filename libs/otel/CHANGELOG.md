@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.15.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v2.15.9...nebula-chat-otel-v2.15.10) (2026-12-15)
+
+
+### Bug Fixes
+
+* NEB-1012 comments sweep (X2) ([#1269](https://github.com/itsDaiton/nebula-chat/issues/1269)) ([6c53452](https://github.com/itsDaiton/nebula-chat/commit/6c53452ed39b036b9299e7f443a5ad8798d1ab0d))
+
 ## [2.15.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v2.15.8...nebula-chat-otel-v2.15.9) (2026-12-15)
 
 
