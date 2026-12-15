@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-db-v1.15.2...nebula-chat-db-v1.15.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* NEB-1012 tooling sweep (X1) ([#1259](https://github.com/itsDaiton/nebula-chat/issues/1259)) ([a18fba0](https://github.com/itsDaiton/nebula-chat/commit/a18fba041c4b677d19c62e89c51687bfe15796ef))
+
 ## [1.15.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-db-v1.15.1...nebula-chat-db-v1.15.2) (2026-12-05)
 
 
