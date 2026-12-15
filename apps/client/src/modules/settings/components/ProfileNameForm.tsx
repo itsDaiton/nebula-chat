@@ -12,7 +12,7 @@ import { Input } from '@/shared/components/ui/input';
 import { useFieldIds } from '@/shared/hooks/useFieldIds';
 import { setServerError } from '@/shared/utils/setServerError';
 
-const { name: copy } = resources.settings.profile;
+const { name: text } = resources.settings.profile;
 
 /** The Full name row: edit in place, Save once it differs from the saved name. */
 export const ProfileNameForm = ({ name }: ProfileNameFormProps) => {
@@ -35,24 +35,24 @@ export const ProfileNameForm = ({ name }: ProfileNameFormProps) => {
     mutate(values, {
       onSuccess: () => {
         reset(values);
-        toast.success(copy.saved);
+        toast.success(text.saved);
       },
       onError: (error) => setServerError(setError, ['name'], 'name', error.message),
     });
 
   return (
     <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate>
-      <SettingsRow label={copy.label}>
+      <SettingsRow label={text.label}>
         <div className="flex w-full flex-col gap-1 sm:w-80">
           <div className="flex gap-2">
             <Input
-              aria-label={copy.label}
+              aria-label={text.label}
               autoComplete="name"
               {...fieldProps}
               {...register('name')}
             />
             <Button type="submit" variant="outline" disabled={!isDirty} loading={isPending}>
-              {isPending ? copy.saving : copy.save}
+              {isPending ? text.saving : text.save}
             </Button>
           </div>
           <FieldError id={errorId}>{errors.name?.message}</FieldError>
