@@ -20,9 +20,13 @@ _Avoid_: Turn.
 The specific LLM (e.g. `gpt-4o-mini`) a Session is bound to, used for its Direct replies. Set per-Session, not per-message. Runs ignore it — every Agent's model is fixed by the application.
 _Avoid_: Provider (a model belongs to a provider, but the domain concept users and code select is the model).
 
-**Generation settings**:
-How a Session's Model is asked to answer: reasoning effort, temperature, max output and verbosity. Kept on the Session beside its Model, sent with each Message and changeable at any time; only the settings the Model accepts are offered, and a Model call records the ones it was made with. Runs ignore them: each Agent's are fixed by the application.
-_Avoid_: Parameters, model params, options, config.
+**Parameters**:
+How a Session's Model is asked to answer: reasoning effort, temperature, max output and verbosity. Kept on the Session beside its Model, sent with each Message and changeable at any time; a Model accepts only the Parameters it declares, and anything else is refused rather than ignored. A Parameter left unset takes the Model's own default. A Model call records the Parameters it was made with. Runs ignore a Session's Parameters: each Agent's are fixed by the application.
+_Avoid_: Generation settings, model params, options, config; and confusion with a route's or a tool call's parameters.
+
+**Retired model**:
+A Model kept in the catalog that can no longer be chosen or called. Sessions bound to one stay readable, but nothing can be sent until their owner picks another Model. No Agent may use one.
+_Avoid_: Deprecated model (the provider's word for a Model that still works), removed model.
 
 **Favorite model**:
 A Model a User has starred so the model picker lists it first. Kept per browser, never with the account, so it is not shared across devices and a Guest has them too. It does not change which Model a Session is bound to.
