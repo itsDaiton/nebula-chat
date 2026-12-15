@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.10...nebula-chat-v9.2.11) (2026-12-15)
+
+
+### Bug Fixes
+
+* propose Model Parameters (ADR-0041) and their glossary terms ([#1278](https://github.com/itsDaiton/nebula-chat/issues/1278)) ([f84ed5b](https://github.com/itsDaiton/nebula-chat/commit/f84ed5be7bde9737d6bdc4a6488d5cfef49cd5f5))
+
 ## [9.2.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.9...nebula-chat-v9.2.10) (2026-12-15)
 
 
