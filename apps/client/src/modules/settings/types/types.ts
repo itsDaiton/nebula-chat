@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import type { ReactNode, RefObject } from 'react';
 import type { Control } from 'react-hook-form';
 import type { AdminRequirement } from '@/modules/auth/types/types';
 import type { OwnKey } from '@/libs/api/generated/model/ownKey';
@@ -17,6 +18,32 @@ import type {
 /** The Settings dialog's sections, in nav order. */
 export type SettingsSectionId =
   'profile' | 'security' | 'archived' | 'keys' | 'appearance' | 'account';
+
+export type SettingsSection = {
+  id: SettingsSectionId;
+  label: string;
+  icon: LucideIcon;
+  guest: boolean;
+};
+
+export type SettingsIndexEntry = {
+  section: SettingsSectionId;
+  label: string;
+  keywords: string;
+};
+
+export type SettingsNavProps = {
+  sections: SettingsSection[];
+  activeId: SettingsSectionId | undefined;
+  activeRef: RefObject<HTMLButtonElement | null>;
+  onPick: (id: SettingsSectionId) => void;
+};
+
+export type SettingsSearchResultsProps = {
+  results: SettingsIndexEntry[];
+  sections: SettingsSection[];
+  onPick: (id: SettingsSectionId) => void;
+};
 
 export type SettingsDialogState = {
   isOpen: boolean;

@@ -1,8 +1,7 @@
 import { OWN_KEY_PROVIDERS } from '@nebula-chat/contracts';
 import type { OwnKeyProvider } from '@nebula-chat/contracts';
 import { ArchiveIcon, KeyIcon, KeyRoundIcon, LockIcon, MonitorIcon, UserIcon } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import type { SettingsSectionId } from '@/modules/settings/types/types';
+import type { SettingsIndexEntry, SettingsSection } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
 
 const OWN_KEY_KEYWORDS: Record<OwnKeyProvider, string> = {
@@ -20,7 +19,7 @@ export const SETTINGS_SECTIONS = [
   { id: 'keys', label: sections.keys, icon: KeyIcon, guest: false },
   { id: 'appearance', label: sections.appearance, icon: MonitorIcon, guest: true },
   { id: 'account', label: sections.account, icon: KeyRoundIcon, guest: false },
-] satisfies { id: SettingsSectionId; label: string; icon: LucideIcon; guest: boolean }[];
+] satisfies SettingsSection[];
 
 const { profile, security, archived, appearance, account, ownKeys } = resources.settings;
 
@@ -62,4 +61,4 @@ export const SETTINGS_INDEX = [
     label: account.deleteAccount.label,
     keywords: 'remove close pending deletion',
   },
-] satisfies { section: SettingsSectionId; label: string; keywords: string }[];
+] satisfies SettingsIndexEntry[];

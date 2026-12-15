@@ -8,15 +8,12 @@ import { useVerifyTotp } from '@/modules/settings/hooks/useTwoFactor';
 import { useTwoFactorSetupStore } from '@/modules/settings/stores/useTwoFactorSetupStore';
 import type { SetupCodeValues, TwoFactorScanStepProps } from '@/modules/settings/types/types';
 import { setupCodeSchema } from '@/modules/settings/utils/settingsSchemas';
+import { manualKey } from '@/modules/settings/utils/totp';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
 
 const { twoFactor } = resources.settings.security;
-
-/** The secret inside a `otpauth://` URI, grouped in fours the way an app asks for it. */
-const manualKey = (totpURI: string) =>
-  (new URL(totpURI).searchParams.get('secret') ?? '').replace(/(.{4})(?=.)/g, '$1 ');
 
 /** Step 2: scan the code, then confirm with the 6 digits the app shows. */
 export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepProps) => {

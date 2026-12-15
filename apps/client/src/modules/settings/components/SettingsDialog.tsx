@@ -1,10 +1,13 @@
 import { SearchIcon } from 'lucide-react';
 import { useRef } from 'react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
+import { SettingsNav } from '@/modules/settings/components/SettingsNav';
+import { SettingsSearchResults } from '@/modules/settings/components/SettingsSearchResults';
 import { SettingsSectionContent } from '@/modules/settings/components/SettingsSectionContent';
 import type { SettingsSectionId } from '@/modules/settings/types/types';
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
-import { SETTINGS_INDEX, SETTINGS_SECTIONS } from '@/modules/settings/utils/settingsSections';
+import { searchSettings } from '@/modules/settings/utils/searchSettings';
+import { SETTINGS_SECTIONS } from '@/modules/settings/utils/settingsSections';
 import { resources } from '@/resources';
 import {
   Dialog,
@@ -13,7 +16,6 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 import { Input } from '@/shared/components/ui/input';
-import { cn } from '@/shared/utils/cn';
 
 /** Settings as a modal over the app: the sections on the left, the active one on the right. */
 export const SettingsDialog = () => {
@@ -24,14 +26,7 @@ export const SettingsDialog = () => {
   const sections = SETTINGS_SECTIONS.filter(({ guest }) => isRegistered || guest);
   const active = sections.find(({ id }) => id === section) ?? sections[0];
 
-  const needle = query.trim().toLowerCase();
-  const results = needle
-    ? SETTINGS_INDEX.filter(
-        ({ section: id, label, keywords }) =>
-          sections.some((entry) => entry.id === id) &&
-          `${label} ${keywords}`.toLowerCase().includes(needle),
-      )
-    : [];
+  const results = searchSettings(sections, query);
 
   const pick = (id: SettingsSectionId) => {
     setSection(id);
@@ -70,50 +65,15 @@ export const SettingsDialog = () => {
               className="pl-8"
             />
           </div>
-          {needle ? (
-            <ul aria-label={resources.settings.search.label} className="flex flex-col gap-1">
-              {results.length === 0 && (
-                <li className="px-2.5 py-2 text-sm text-muted-foreground">
-                  {resources.settings.search.empty}
-                </li>
-              )}
-              {results.map(({ section: id, label }) => (
-                <li key={`${id}-${label}`}>
-                  <button
-                    type="button"
-                    onClick={() => pick(id)}
-                    className="flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left text-sm outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
-                    {label}
-                    <span className="text-xs text-muted-foreground">
-                      {sections.find((entry) => entry.id === id)?.label}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+          {query.trim() ? (
+            <SettingsSearchResults results={results} sections={sections} onPick={pick} />
           ) : (
-            <nav
-              aria-label={resources.settings.nav}
-              className="flex gap-1 overflow-x-auto md:flex-col"
-            >
-              {sections.map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  ref={active?.id === id ? activeNav : undefined}
-                  aria-current={active?.id === id ? 'page' : undefined}
-                  onClick={() => setSection(id)}
-                  className={cn(
-                    'flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                    active?.id === id ? 'bg-muted font-medium' : 'hover:bg-hover',
-                  )}
-                >
-                  <Icon className="size-4" />
-                  {label}
-                </button>
-              ))}
-            </nav>
+            <SettingsNav
+              sections={sections}
+              activeId={active?.id}
+              activeRef={activeNav}
+              onPick={setSection}
+            />
           )}
         </div>
         <div className="flex min-h-0 flex-col">
