@@ -33,6 +33,13 @@
     },
     "libs/otel": {
       "project": ["src/**/*.ts"]
+    },
+    "libs/auth": {
+      "project": ["src/**/*.{ts,tsx}"]
+    },
+    "libs/redis": {
+      "project": ["src/**/*.ts"]
     }
-  }
+  },
+  "includeEntryExports": true
 }

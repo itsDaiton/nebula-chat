@@ -1,15 +1,9 @@
 // Envelope: the on-wire error contract (ADR-0011)
-export {
-  errorEnvelopeSchema,
-  errorCodeSchema,
-  INTERNAL_ERROR_ENVELOPE,
-  isErrorEnvelope,
-  parseErrorEnvelope,
-} from './errorEnvelope';
+export { errorEnvelopeSchema, INTERNAL_ERROR_ENVELOPE, parseErrorEnvelope } from './errorEnvelope';
 export type { ErrorEnvelope, ErrorCode } from './errorEnvelope';
 
 // Every code's status and message, in one table
-export { ERROR_CODES, GENERIC_ERROR_MESSAGE } from './errorCodes';
+export { GENERIC_ERROR_MESSAGE } from './errorCodes';
 
 // Codes → HTTP statuses
 export { ERROR_STATUS, errorCodeForStatus } from './errorStatus';

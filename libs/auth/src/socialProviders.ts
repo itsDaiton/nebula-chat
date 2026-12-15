@@ -1,5 +1,5 @@
 /** A provider's OAuth app; it redirects back to `${baseURL}/api/auth/callback/<provider>`. */
-export type OAuthCredentials = {
+type OAuthCredentials = {
   clientId: string;
   clientSecret: string;
 };

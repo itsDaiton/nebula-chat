@@ -13,7 +13,7 @@ export const replyUsageSchema = z.object({
 
 export type ReplyUsage = z.infer<typeof replyUsageSchema>;
 
-export const usageEventSchema = replyUsageSchema.extend({ type: z.literal('usage') });
+const usageEventSchema = replyUsageSchema.extend({ type: z.literal('usage') });
 
 // The same envelope the JSON error handler sends (ADR-0011), so a client reads errors one way.
 const errorEventSchema = errorEnvelopeSchema.extend({ type: z.literal('error') });
