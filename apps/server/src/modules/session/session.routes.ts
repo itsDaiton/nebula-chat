@@ -29,8 +29,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         429: jsonResponse('Rate limit exceeded', errorEnvelopeSchema),
       },
     },
-    // A Session needs an owner (sessions.userId is NOT NULL), so an auth
-    // session is required; the owner id is read from it, never the body.
     config: { access: 'user', rateLimit: { max: 30, timeWindow: '1 minute' } },
     handler: sessionController.create,
   });
@@ -48,7 +46,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         400: jsonResponse('Invalid search query', errorEnvelopeSchema),
       },
     },
-    // Owner-scoped: results are filtered to the auth session's user (ADR-0010 §2).
     config: { access: 'user' },
     handler: sessionController.search,
   });
@@ -67,7 +64,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
       },
     },
-    // Owner-scoped: another user's session reads as 404, never 403 (no leak).
     config: { access: 'user' },
     handler: sessionController.archive,
   });
@@ -85,7 +81,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
       },
     },
-    // Owner-scoped: another user's session reads as 404, never 403 (no leak).
     config: { access: 'user' },
     handler: sessionController.restore,
   });
@@ -105,7 +100,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
       },
     },
-    // Owner-scoped: another user's session reads as 404, never 403 (no leak).
     config: { access: 'user' },
     handler: sessionController.rename,
   });
@@ -123,7 +117,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
       },
     },
-    // Owner-scoped: another user's session reads as 404, never 403 (no leak).
     config: { access: 'user' },
     handler: sessionController.get,
   });
@@ -143,7 +136,6 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         ),
       },
     },
-    // Owner-scoped: only the auth session's user's Sessions are listed (ADR-0010 §2).
     config: { access: 'user' },
     handler: sessionController.list,
   });

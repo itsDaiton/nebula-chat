@@ -5,7 +5,6 @@ import type { DbClient } from '@nebula-chat/db';
 export type ClaimSessionsParams = {
   /** The anonymous Guest user whose sessions are being claimed. */
   fromUserId: string;
-  /** The newly linked (Registered) user the sessions move to. */
   toUserId: string;
 };
 

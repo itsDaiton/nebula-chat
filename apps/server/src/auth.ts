@@ -8,9 +8,7 @@ import { profileImageStore } from '@server/profileImageStore';
 import { redis } from '@server/redis';
 import { socialProvidersFromEnv } from '@server/env/socialProviders';
 
-/**
- * The server's single better-auth instance: the lib owns the config, the server injects its env, DB, Redis `authStore`, email sender and cleanup callbacks.
- */
+/** The server's single better-auth instance: the lib owns the config, the server injects its env, DB, Redis `authStore`, email sender and cleanup callbacks. */
 export const auth: AuthInstance = createAuth({
   db,
   authStore: redis.authStore,

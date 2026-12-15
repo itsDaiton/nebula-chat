@@ -4,7 +4,6 @@ import type { Step } from '@/libs/api/generated/model/step';
 import type { StepStatus } from '@/libs/api/generated/model/stepStatus';
 
 export type InspectorState = {
-  /** The Run the Run view shows; null while none is selected. */
   selectedRunId: string | null;
   /** The User picked a Run: select it and open the Inspector. */
   selectRun: (runId: string) => void;

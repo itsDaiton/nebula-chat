@@ -63,9 +63,7 @@ const persistMessage = (sessionId: string, userId: string, input: SendMessageDTO
   });
 
 export const chatService = {
-  /**
-   * Persists a user Message, records who may read the reply stream and enqueues the job; the worker does the LLM work (ADR-0013, ADR-0014).
-   */
+  /** Persists a user Message, records who may read the reply stream and enqueues the job; the worker does the LLM work (ADR-0013, ADR-0014). */
   async sendMessage(
     sessionId: string,
     input: SendMessageDTO,

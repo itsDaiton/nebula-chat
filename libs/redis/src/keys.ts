@@ -1,17 +1,13 @@
 import { createHash } from 'node:crypto';
 
-/**
- * Short, stable hex digest of text for use inside a cache key; identical input hashes to the same key.
- */
+/** Short, stable hex digest of text for use inside a cache key; identical input hashes to the same key. */
 export const hashText = (text: string, length = 16): string =>
   createHash('sha256').update(text).digest('hex').slice(0, length);
 
 /** Composes a cache key from ordered parts as `a:b:c`, so key formats live in one place. */
 export const buildKey = (...parts: (string | number)[]): string => parts.join(':');
 
-/**
- * Namespace prefix for every key the `authStore` writes, so auth state never collides with cache keys.
- */
+/** Namespace prefix for every key the `authStore` writes, so auth state never collides with cache keys. */
 const AUTH_KEY_PREFIX = 'auth';
 
 /**

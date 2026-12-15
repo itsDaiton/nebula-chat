@@ -102,9 +102,8 @@ export const ChatContainer = () => {
 
   const isEmpty = history.length === 0;
 
-  // The composer keeps one slot in both layouts: remounting it mid-send unsubscribes the allowance
-  // footer and cancels the check the send is awaiting. A new chat centres it between the greeting
-  // (above) and the starters (below).
+  // One composer slot in both layouts: remounting it mid-send unsubscribes the allowance footer
+  // and cancels the check the send awaits.
   return (
     <div className={BOX}>
       {isArchived && (

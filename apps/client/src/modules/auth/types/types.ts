@@ -66,7 +66,6 @@ export type AuthFieldConfig<Values extends FieldValues> = {
   comparedWith?: Path<Values>;
 };
 
-/** Everything that tells one auth form from another. */
 export type AuthFormConfig<Values extends FieldValues> = {
   label: string;
   title: string;
@@ -135,7 +134,6 @@ export type BannedNoticeProps = Extract<AuthOutcome, { kind: 'banned' }>;
 
 type TwoFactorMethod = 'totp' | 'backup';
 
-/** One go at the sign-in's second factor. */
 export type SecondFactorAttempt = TwoFactorCodeValues & { method: TwoFactorMethod };
 
 export type TwoFactorChallengeProps = Omit<Extract<AuthOutcome, { kind: 'twoFactor' }>, 'kind'>;

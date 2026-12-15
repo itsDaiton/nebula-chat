@@ -2,16 +2,12 @@ import { INTERNAL_ERROR_ENVELOPE } from './errorEnvelope';
 import type { ErrorCode, ErrorEnvelope } from './errorEnvelope';
 import { ERROR_STATUS } from './errorStatus';
 
-/**
- * A classified error: its code decides its HTTP status and `toEnvelope()` what the client sees; anything else thrown is treated as `Internal`.
- */
+/** A classified error: its code decides its HTTP status and `toEnvelope()` what the client sees; anything else thrown is treated as `Internal`. */
 export class AppError extends Error {
   readonly code: ErrorCode;
   readonly status: number;
 
-  /**
-   * `options.cause` keeps the error this one was mapped from; it stays server-side (the logger's `err` serializer shows it, `toEnvelope()` never does).
-   */
+  /** `options.cause` keeps the error this one was mapped from; it stays server-side (the logger's `err` serializer shows it, `toEnvelope()` never does). */
   constructor(code: ErrorCode, message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = new.target.name;

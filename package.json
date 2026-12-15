@@ -23,6 +23,7 @@
     "test": "turbo run test",
     "test:coverage": "turbo run test -- --coverage",
     "skills:check": "node --no-warnings scripts/check-skills.ts",
+    "comments:check": "node --no-warnings scripts/restating-comments.ts",
     "rules:check": "node --no-warnings scripts/check-rules.ts",
     "deps:check": "depcruise apps/server/src apps/client/src apps/worker/src apps/cli/src libs/*/src scripts --config .dependency-cruiser.cjs --ignore-known --output-type err",
     "deps:baseline": "depcruise-baseline apps/server/src apps/client/src apps/worker/src apps/cli/src libs/*/src scripts --config .dependency-cruiser.cjs",

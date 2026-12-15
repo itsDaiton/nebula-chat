@@ -4,16 +4,12 @@ import type { Logger } from '@nebula-chat/otel';
 
 import { recordCacheHit, recordCacheMiss } from './metrics';
 
-/**
- * The subset of ioredis the cache calls, so tests can use a plain fake and a real `Redis` satisfies it structurally.
- */
+/** The subset of ioredis the cache calls, so tests can use a plain fake and a real `Redis` satisfies it structurally. */
 export type CacheConnection = Pick<Redis, 'get'> & {
   set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
 };
 
-/**
- * A single-tier JSON Redis cache, fail-open (ADR-0009): an error degrades a read to a miss and a write to a no-op, logged as a `warn` (`cache.*.failed`).
- */
+/** A single-tier JSON Redis cache, fail-open (ADR-0009): an error degrades a read to a miss and a write to a no-op, logged as a `warn` (`cache.*.failed`). */
 export type RedisCache = {
   /** Returns the cached value, or `null` on a miss or any Redis error. */
   get<T>(key: string): Promise<T | null>;

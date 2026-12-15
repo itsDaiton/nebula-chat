@@ -3,9 +3,7 @@ import { afterConnect } from './connector';
 import { authKey } from './keys';
 import type { Connect } from './types';
 
-/**
- * The subset of ioredis the `authStore` calls (`getdel`, `incr` + `expire` for TTL-on-create counters, `set` with and without `EX`).
- */
+/** The subset of ioredis the `authStore` calls (`getdel`, `incr` + `expire` for TTL-on-create counters, `set` with and without `EX`). */
 export type AuthStoreConnection = Pick<Redis, 'get' | 'del' | 'getdel' | 'incr' | 'expire'> & {
   set(key: string, value: string, expiryMode: 'EX', ttlSeconds: number): Promise<unknown>;
   set(key: string, value: string): Promise<unknown>;
@@ -27,9 +25,7 @@ export type AuthStore = {
   delete(key: string): Promise<void>;
   /** Atomically reads and removes a key (`GETDEL`). Errors propagate. */
   getAndDelete(key: string): Promise<string | null>;
-  /**
-   * Increments the counter at `key` and returns it; `ttlSeconds` applies only on creation (`INCR` returns 1), the fixed window better-auth's rate limiter needs.
-   */
+  /** Increments the counter at `key` and returns it; `ttlSeconds` applies only on creation (`INCR` returns 1), the fixed window better-auth's rate limiter needs. */
   increment(key: string, ttlSeconds: number): Promise<number>;
 };
 

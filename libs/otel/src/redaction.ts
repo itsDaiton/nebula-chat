@@ -1,6 +1,4 @@
-/**
- * Keys whose value must never reach a log line (credentials, Message content, personal data), censored at any of the first three nesting depths.
- */
+/** Keys whose value must never reach a log line (credentials, Message content, personal data), censored at any of the first three nesting depths. */
 const SENSITIVE_KEYS = [
   'cookie',
   'authorization',
@@ -21,9 +19,7 @@ const SENSITIVE_KEYS = [
   'tokens',
 ] as const;
 
-/**
- * Flat dotted keys (OTel-style): Pino redact paths treat dots as nesting, so `user.email` needs bracket notation to match.
- */
+/** Flat dotted keys (OTel-style): Pino redact paths treat dots as nesting, so `user.email` needs bracket notation to match. */
 const SENSITIVE_FLAT_KEYS = [
   'http.request.header.cookie',
   'http.request.header.authorization',

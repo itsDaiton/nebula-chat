@@ -23,7 +23,6 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         404: jsonResponse('Message not found or not owned by the caller', errorEnvelopeSchema),
       },
     },
-    // Owner-scoped: another user's message reads as 404, never 403 (no leak).
     config: { access: 'user' },
     handler: messageController.get,
   });
@@ -42,7 +41,6 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         404: jsonResponse('Session not found or not owned by the caller', errorEnvelopeSchema),
       },
     },
-    // Owner-scoped: only messages in the auth session's user's Sessions are listed,
     // and a `sessionId` filter narrows within them (ADR-0010 §2).
     config: { access: 'user' },
     handler: messageController.list,

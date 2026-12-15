@@ -23,7 +23,6 @@ export const delegateStepId = (runId: string, toolCallId: string): string =>
 export const toolStepId = (runId: string, toolCallId: string): string =>
   derivedId(runId, 'tool', toolCallId);
 
-/** The Message that carries a Clarifying question. */
 export const questionMessageId = (runId: string, toolCallId: string): string =>
   derivedId(runId, 'orchestrator', `ask:${toolCallId}`);
 

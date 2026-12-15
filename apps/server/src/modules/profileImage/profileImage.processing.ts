@@ -1,7 +1,6 @@
 import sharp from 'sharp';
 import { BadRequestError } from '@nebula-chat/errors';
 
-/** The one size every Profile image is stored at. */
 const PROFILE_IMAGE_SIZE = 256;
 
 const ACCEPTED_FORMATS = new Set(['jpeg', 'png', 'webp']);

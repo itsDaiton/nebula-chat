@@ -16,7 +16,7 @@ export type Deps = {
   homeDir: string;
   /** The OS keychain; every call rejects on a machine without one. */
   keychain: Keychain;
-  /** Rejects when there is no browser to open. */
+  /** Throws on a headless machine. */
   openBrowser: (url: string) => Promise<void>;
   sleep: (ms: number) => Promise<void>;
 };
