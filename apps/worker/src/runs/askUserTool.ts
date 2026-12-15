@@ -5,6 +5,10 @@ import { questionMessageId } from '@worker/runs/stepId';
 
 export const ASK_USER = 'askUser';
 
+// The Orchestrator reads it as its cue to stop asking; the guard matches it to refuse any later question.
+export const UNANSWERED =
+  'The user is not answering. Do not ask again in this Run: carry on without the answer, stating any assumption you make.';
+
 /** What pauses the graph: read at the root to persist the wait and tell the client. */
 export type ClarifyingQuestion = { questionMessageId: string; question: string };
 
@@ -26,14 +30,12 @@ export const askUserTool = ({ runId, saveQuestion }: AskUserDeps) =>
         questionMessageId: id,
         question,
       });
-      return answer.answered
-        ? `The user answered: ${answer.text}`
-        : 'The user did not answer in time. Carry on without the answer, stating any assumption you make.';
+      return answer.answered ? `The user answered: ${answer.text}` : UNANSWERED;
     },
     {
       name: ASK_USER,
       description:
-        'Ask the user one clarifying question and wait for the reply. Only when the input is so ambiguous that a wrong guess would waste the Run. At most once per Run.',
+        'Ask the user one clarifying question and wait for the reply. Ask only when the answer would materially change what the Run does or the answer it gives, and never for what the brief, the conversation or your agents can find out. One question per call and per turn; after reading the answer you may ask again, but never re-ask what was already answered.',
       schema: z.object({
         question: z.string().min(1).describe('The single question to put to the user'),
       }),

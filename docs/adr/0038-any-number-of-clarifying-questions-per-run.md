@@ -1,6 +1,6 @@
 # ADR-0038: A Run may ask any number of Clarifying questions, one at a time
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-27
 - **Deciders:** @itsDaiton
 - **Related:** [ADR-0033](./0033-runs-on-langgraph-checkpointer-owns-resume.md) — §6 superseded: "one Clarifying
