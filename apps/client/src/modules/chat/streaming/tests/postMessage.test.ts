@@ -11,7 +11,7 @@ import {
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
-import { createChatSession, postMessage } from '@/modules/chat/streaming/sendReply';
+import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
 import type { CreateSessionMutation, SendMessageMutation } from '@/modules/chat/types/types';
 import { wakeWorker } from '@/shared/utils/wakeWorker';
 import { aMeteredAllowance } from '@/test/allowance';

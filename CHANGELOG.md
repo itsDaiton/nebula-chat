@@ -1,5 +1,26 @@
 # Changelog
 
+## [9.2.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.2...nebula-chat-v9.2.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 name the settings strings object text ([#1253](https://github.com/itsDaiton/nebula-chat/issues/1253)) ([5af38c6](https://github.com/itsDaiton/nebula-chat/commit/5af38c6d092da97493bdc7caca0517e751a1d665))
+
+## [9.2.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.1...nebula-chat-v9.2.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **contracts,worker:** NEB-983 require questionMessageId on timeouts ([#1254](https://github.com/itsDaiton/nebula-chat/issues/1254)) ([0b04735](https://github.com/itsDaiton/nebula-chat/commit/0b04735013e1964d9e74bfc994561ee4518b9afe))
+
+## [9.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.0...nebula-chat-v9.2.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 name files and setters for what they do ([#1248](https://github.com/itsDaiton/nebula-chat/issues/1248)) ([3c398e2](https://github.com/itsDaiton/nebula-chat/commit/3c398e2d6a6bf188cbd826c2903e0b75b7fc5510))
+
 ## [9.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.61...nebula-chat-v9.2.0) (2026-12-15)
 
 

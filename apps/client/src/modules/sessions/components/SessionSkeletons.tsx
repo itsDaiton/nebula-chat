@@ -1,10 +1,10 @@
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { paginationConfig } from '@/shared/config/paginationConfig';
-import type { SessionListSkeletonsProps } from '@/modules/sessions/types/types';
+import type { SessionSkeletonsProps } from '@/modules/sessions/types/types';
 
 export const SessionSkeletons = ({
   count = paginationConfig.defaultLimit,
-}: SessionListSkeletonsProps) => (
+}: SessionSkeletonsProps) => (
   <div className="flex flex-col gap-px">
     {Array.from({ length: count }).map((_, index) => (
       <div key={index} className="flex h-8 items-center px-2">

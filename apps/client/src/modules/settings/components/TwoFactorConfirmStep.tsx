@@ -12,7 +12,7 @@ const { twoFactor } = resources.settings.security;
 
 /** Turning two-factor off, or asking for new backup codes: both need the password again. */
 export const TwoFactorConfirmStep = ({ action }: TwoFactorConfirmStepProps) => {
-  const { setStep, reset } = useTwoFactorSetupStore();
+  const { goToStep, reset } = useTwoFactorSetupStore();
   const disable = useDisableTwoFactor();
   const regenerate = useRegenerateBackupCodes();
   const isDisable = action === 'disable';
@@ -36,7 +36,7 @@ export const TwoFactorConfirmStep = ({ action }: TwoFactorConfirmStepProps) => {
                 },
               })
             : regenerate.mutate(password, {
-                onSuccess: (backupCodes) => setStep({ name: 'backup', backupCodes }),
+                onSuccess: (backupCodes) => goToStep({ name: 'backup', backupCodes }),
               })
         }
       />

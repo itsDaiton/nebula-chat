@@ -19,7 +19,7 @@ describe('useCopyToClipboard', () => {
     await act(() => result.current.copy('some text'));
 
     expect(await navigator.clipboard.readText()).toBe('some text');
-    expect(toast.success).toHaveBeenCalledWith(resources.chat.meta.copied);
+    expect(toast.success).toHaveBeenCalledWith(resources.common.copied);
     expect(result.current.copied).toBe(true);
   });
 
@@ -30,7 +30,7 @@ describe('useCopyToClipboard', () => {
 
     await act(() => result.current.copy('some text'));
 
-    expect(toast.error).toHaveBeenCalledWith(resources.chat.copyFailed);
+    expect(toast.error).toHaveBeenCalledWith(resources.common.copyFailed);
     expect(toast.success).not.toHaveBeenCalled();
     expect(result.current.copied).toBe(false);
   });

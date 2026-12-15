@@ -8,8 +8,8 @@ export const useSettingsDialogStore = create<SettingsDialogState>((set) => ({
   query: '',
   openSettings: (section = 'profile') => set({ isOpen: true, section }),
   closeSettings: () => set({ isOpen: false, query: '' }),
-  setSection: (section) => set({ section }),
-  setQuery: (query) => set({ query }),
+  selectSection: (section) => set({ section }),
+  changeQuery: (query) => set({ query }),
 }));
 
 // The dialog was the previous user's.

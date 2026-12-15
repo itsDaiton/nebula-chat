@@ -14,12 +14,12 @@ import { useReplyControls } from '@/modules/chat/hooks/useReplyControls';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
-import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/invalidOwnKey';
+import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/offerSettingsForInvalidKey';
 import { followReply } from '@/modules/chat/streaming/followReply';
 import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';
 import { startRun, withEmptyReply } from '@/modules/chat/streaming/replyHistory';
 import { allowanceRefusalOf, sendFailureOf } from '@/modules/chat/streaming/sendErrors';
-import { createChatSession, postMessage } from '@/modules/chat/streaming/sendReply';
+import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
 
 // A failed send or stream renders inside the reply, so the global toaster stays out of it.
 const INLINE_ERROR = { mutation: { meta: { inlineError: true } } };

@@ -17,7 +17,7 @@ export const AccountIdSetting = ({ id }: AccountIdSettingProps) => {
     >
       <Button variant="outline" aria-label={accountId.copyLabel} onClick={() => void copy(id)}>
         {copied ? <CheckIcon /> : <CopyIcon />}
-        {copied ? accountId.copied : accountId.copy}
+        {copied ? resources.common.copied : resources.common.copy}
       </Button>
     </SettingsRow>
   );

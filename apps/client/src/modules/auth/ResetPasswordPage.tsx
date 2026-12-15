@@ -4,7 +4,7 @@ import { AuthForm } from '@/modules/auth/components/AuthForm';
 import { AuthLayout } from '@/modules/auth/components/AuthLayout';
 import { CardStatus } from '@/shared/components/form/CardStatus';
 import { BackToSignIn } from '@/modules/auth/components/BackToSignIn';
-import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
+import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
 import { resetPasswordForm } from '@/modules/auth/utils/authForms';
 import { resources } from '@/resources';
 import { buttonVariants } from '@/shared/components/ui/button';

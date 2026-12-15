@@ -17,11 +17,11 @@ import { cn } from '@/shared/utils/cn';
 import { FieldError } from '@/shared/components/ui/field';
 import { useFieldIds } from '@/shared/hooks/useFieldIds';
 
-const copy = resources.settings.ownKeys;
+const text = resources.settings.ownKeys;
 
 /** One provider's key: write-only input to save or replace it, and its last four characters, status and removal once stored. */
 export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
-  const name = copy.providers[provider];
+  const name = text.providers[provider];
   const isEditing = useOwnKeyEditStore((state) => state.editing === provider);
   const { startEditing, stopEditing } = useOwnKeyEditStore.getState();
   const {
@@ -50,7 +50,7 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
           // The key leaves the page the moment it is sent.
           reset();
           stopEditing();
-          toast.success(copy.saved);
+          toast.success(text.saved);
         },
       },
     );
@@ -58,21 +58,21 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
 
   const onRemove = () => {
     save.reset();
-    removal.mutate({ provider }, { onSuccess: () => toast.success(copy.removed) });
+    removal.mutate({ provider }, { onSuccess: () => toast.success(text.removed) });
   };
 
   const description = stored ? (
     <span className="flex flex-wrap items-center gap-2">
-      <span className="font-mono">{copy.stored(stored.lastFour)}</span>
-      <Badge variant="outline">{copy.status[stored.status]}</Badge>
-      {stored.status === OwnKeyStatus.invalid && <span>{copy.invalidHint}</span>}
+      <span className="font-mono">{text.stored(stored.lastFour)}</span>
+      <Badge variant="outline">{text.status[stored.status]}</Badge>
+      {stored.status === OwnKeyStatus.invalid && <span>{text.invalidHint}</span>}
     </span>
   ) : (
-    copy.none
+    text.none
   );
 
   return (
-    <SettingsRow label={copy.label(name)} description={description} stacked={showInput}>
+    <SettingsRow label={text.label(name)} description={description} stacked={showInput}>
       <div className={cn('flex flex-col gap-2', !showInput && 'sm:items-end')}>
         {showInput ? (
           <form onSubmit={(event) => void onSubmit(event)} className="flex gap-2" noValidate>
@@ -81,26 +81,26 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
               type="password"
               autoComplete="off"
               spellCheck={false}
-              aria-label={copy.inputLabel(name)}
+              aria-label={text.inputLabel(name)}
               {...fieldProps}
               {...register('key')}
             />
             <Button type="submit" loading={save.isPending}>
-              {save.isPending ? copy.saving : copy.save}
+              {save.isPending ? text.saving : text.save}
             </Button>
             {isEditing && (
               <Button type="button" variant="ghost" onClick={stopEditing}>
-                {copy.cancel}
+                {text.cancel}
               </Button>
             )}
           </form>
         ) : (
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => startEditing(provider)}>
-              {copy.replace}
+              {text.replace}
             </Button>
             <Button variant="ghost" loading={removal.isPending} onClick={onRemove}>
-              {copy.remove}
+              {text.remove}
             </Button>
           </div>
         )}

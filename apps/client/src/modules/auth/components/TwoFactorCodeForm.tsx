@@ -4,7 +4,7 @@ import { FormAlert } from '@/shared/components/form/FormAlert';
 import { TotpInput } from '@/shared/components/form/TotpInput';
 import { useVerifySecondFactor } from '@/modules/auth/hooks/useVerifySecondFactor';
 import type { TwoFactorCodeFormProps, TwoFactorCodeValues } from '@/modules/auth/types/types';
-import { AuthRequestError } from '@/modules/auth/utils/AuthRequestError';
+import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
 import { authOutcomeOf } from '@/modules/auth/utils/authOutcome';
 import { backupCodeSchema, totpCodeSchema } from '@/modules/auth/utils/authSchemas';
 import { resources } from '@/resources';

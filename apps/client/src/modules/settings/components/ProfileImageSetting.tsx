@@ -15,7 +15,7 @@ import { Button } from '@/shared/components/ui/button';
 import { FieldError } from '@/shared/components/ui/field';
 import { initialsOf } from '@/shared/utils/initialsOf';
 
-const { image: copy } = resources.settings.profile;
+const { image: text } = resources.settings.profile;
 
 /** The Profile image row: the Avatar large, uploaded straight from the picker, removable while set. */
 export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) => {
@@ -34,16 +34,16 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
     event.target.value = '';
     if (!file) return;
     removal.reset();
-    upload.mutate(file, { onSuccess: () => toast.success(copy.uploaded) });
+    upload.mutate(file, { onSuccess: () => toast.success(text.uploaded) });
   };
 
   const onRemove = () => {
     upload.reset();
-    removal.mutate(undefined, { onSuccess: () => toast.success(copy.removed) });
+    removal.mutate(undefined, { onSuccess: () => toast.success(text.removed) });
   };
 
   return (
-    <SettingsRow label={copy.label} description={copy.description}>
+    <SettingsRow label={text.label} description={text.description}>
       <div className="flex flex-col gap-2 sm:items-end">
         <div className="flex items-center gap-3">
           <div className="relative" aria-busy={isPending}>
@@ -53,7 +53,7 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
             </Avatar>
             {upload.isPending && (
               <Loader2Icon
-                aria-label={copy.uploading}
+                aria-label={text.uploading}
                 className="absolute inset-0 m-auto size-4 animate-spin"
               />
             )}
@@ -65,7 +65,7 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
                 type="file"
                 accept={PROFILE_IMAGE_CONTENT_TYPES.join(',')}
                 hidden
-                aria-label={copy.label}
+                aria-label={text.label}
                 onChange={onPick}
               />
               <Button
@@ -74,7 +74,7 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
                 loading={upload.isPending}
                 onClick={() => inputRef.current?.click()}
               >
-                {copy.upload}
+                {text.upload}
               </Button>
             </>
           )}
@@ -86,7 +86,7 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
               loading={removal.isPending}
               onClick={onRemove}
             >
-              {copy.remove}
+              {text.remove}
             </Button>
           )}
         </div>

@@ -54,8 +54,8 @@ export type SettingsDialogState = {
   /** Opens the dialog on `section`, or on Profile. */
   openSettings: (section?: SettingsSectionId) => void;
   closeSettings: () => void;
-  setSection: (section: SettingsSectionId) => void;
-  setQuery: (query: string) => void;
+  selectSection: (section: SettingsSectionId) => void;
+  changeQuery: (query: string) => void;
 };
 
 export type PasswordChangeState = {
@@ -132,7 +132,7 @@ type TwoFactorStep =
 
 export type TwoFactorSetupState = {
   step: TwoFactorStep;
-  setStep: (step: TwoFactorStep) => void;
+  goToStep: (step: TwoFactorStep) => void;
   reset: () => void;
 };
 

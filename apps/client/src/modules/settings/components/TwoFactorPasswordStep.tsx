@@ -8,7 +8,7 @@ const { twoFactor } = resources.settings.security;
 
 /** Step 1: the password that starts the setup. */
 export const TwoFactorPasswordStep = () => {
-  const { setStep, reset } = useTwoFactorSetupStore();
+  const { goToStep, reset } = useTwoFactorSetupStore();
   const enable = useEnableTwoFactor();
 
   return (
@@ -23,7 +23,7 @@ export const TwoFactorPasswordStep = () => {
         onSubmit={(password) =>
           enable.mutate(password, {
             onSuccess: ({ totpURI, backupCodes }) =>
-              setStep({ name: 'scan', totpURI, backupCodes }),
+              goToStep({ name: 'scan', totpURI, backupCodes }),
           })
         }
       />

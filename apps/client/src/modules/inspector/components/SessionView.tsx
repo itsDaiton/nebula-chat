@@ -17,7 +17,7 @@ import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
 
 const { session: text } = resources.inspector;
 
-export const SessionTab = () => {
+export const SessionView = () => {
   const { id } = useParams({ strict: false });
   const now = useNow();
   const { selectedModel } = useModel();

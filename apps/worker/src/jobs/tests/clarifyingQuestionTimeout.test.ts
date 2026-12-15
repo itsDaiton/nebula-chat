@@ -25,13 +25,13 @@ let deleted: string[];
 const store: WaitingRunStore = {
   settleWaiting: async (_runId, next, questionMessageId) => {
     if (status !== 'waiting') return null;
-    if (questionMessageId && questionMessageId !== currentQuestionId) return null;
+    if (questionMessageId !== currentQuestionId) return null;
     status = next;
     return IDS;
   },
 };
 
-const fire = (data: unknown = { runId: RUN_ID }) =>
+const fire = (data: unknown = { runId: RUN_ID, questionMessageId: QUESTION_ID }) =>
   createClarifyingQuestionTimeoutProcessor({
     runs: store,
     checkpointer,
@@ -119,8 +119,15 @@ describe('the Clarifying question timeout job', () => {
     expect(deleted).toEqual([]);
   });
 
+  it('drops a payload without a question Message ID', async () => {
+    await fire({ runId: RUN_ID });
+
+    expect(status).toBe('waiting');
+    expect(enqueued).toEqual([]);
+  });
+
   it('drops a payload that breaks the contract', async () => {
-    await fire({ runId: 'nope' });
+    await fire({ runId: 'nope', questionMessageId: QUESTION_ID });
 
     expect(status).toBe('waiting');
     expect(enqueued).toEqual([]);
