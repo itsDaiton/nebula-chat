@@ -43,18 +43,6 @@ allowBuilds:
 minimumReleaseAge: 14400
 minimumReleaseAgeExclude:
   - remeda
-  # Security patches younger than minimumReleaseAge; drop once they age past it.
-  - fast-uri@3.1.9
-  - fast-uri@4.2.3
-  - markdown-it@14.3.3
-  - undici@6.29.1
-  - undici@7.30.1
-  - undici@8.12.2
-  - '@isaacs/nonrecursive-glob-match@1.0.3'
-  - path-scurry@3.0.0
-  - follow-redirects@1.16.2
-  - cross-spawn@7.1.1
-  - minimatch@11.0.10
 
 ignoredOptionalDependencies:
   - prisma

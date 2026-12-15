@@ -23,9 +23,7 @@
     "db:baseline": "dotenvx run -f ../../apps/server/.env --ignore=MISSING_ENV_FILE -- tsx src/baseline.ts",
     "db:push": "dotenvx run -f ../../apps/server/.env --ignore=MISSING_ENV_FILE -- drizzle-kit push",
     "db:studio": "dotenvx run -f ../../apps/server/.env --ignore=MISSING_ENV_FILE -- drizzle-kit studio",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test": "vitest run"
   },
   "dependencies": {
     "@nebula-chat/contracts": "workspace:*",

@@ -33,6 +33,13 @@ module.exports = {
       to: { path: '^apps/', pathNot: '^apps/$1/' },
     },
     {
+      name: 'libs-not-apps',
+      comment: 'A lib is under every app, so it imports none of them.',
+      severity: 'error',
+      from: { path: '^libs/[^/]+/src/' },
+      to: { path: '^apps/' },
+    },
+    {
       name: 'client-shared-not-modules',
       comment:
         'shared/ is cross-module, except the app shell in layout/, which composes the modules.',

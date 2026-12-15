@@ -8,7 +8,6 @@ import type { DestinationStream } from 'pino';
 import { componentLogger } from './componentLogger';
 import type { TelemetryEnv } from './env';
 import { logEvent } from './logEvent';
-import type { Logger } from './logger';
 
 /** Opt-in, unlike the OTel default, so spending log quota is a choice (ADR-0023). */
 export const isLogExportEnabled = (
@@ -81,7 +80,7 @@ export const logExportStream = (): DestinationStream => {
  */
 export const reportExportFailures = (
   exporter: LogRecordExporter,
-  logger: Logger,
+  logger: pino.Logger,
 ): LogRecordExporter => {
   const log = componentLogger(logger, 'otel');
   let failing = false;

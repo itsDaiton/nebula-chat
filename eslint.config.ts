@@ -39,6 +39,7 @@ const NO_AD_HOC_FORMATTING = [
 ];
 
 export default [
+  ...tseslint.configs['flat/recommended'],
   {
     ignores: [
       '**/dist/**',
@@ -53,7 +54,6 @@ export default [
       'apps/client/orval.config.*',
       'apps/cli/orval.config.*',
       'apps/cli/tsdown.config.*',
-      'apps/server/src/generated/**',
       'libs/db/migrations/**',
       'apps/client/src/libs/api/generated/**',
       'apps/client/src/routeTree.gen.ts',
@@ -185,63 +185,61 @@ export default [
     rules: { 'no-restricted-syntax': ['error', NO_USE_STATE] },
   },
   {
-    files: ['apps/server/**/*.{ts,js}'],
+    files: ['apps/{server,worker,cli}/**/*.{ts,js}', 'libs/*/**/*.{ts,tsx,js}'],
     languageOptions: {
       parser: tsParser,
-      parserOptions: {
-        project: './apps/server/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
-    plugins: {
-      n: nPlugin,
-      '@typescript-eslint': tseslint,
+    rules: {
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
     },
+  },
+  {
+    files: ['apps/{server,worker}/**/*.{ts,js}'],
+    plugins: { n: nPlugin },
     rules: {
       'n/no-unsupported-features/es-syntax': 'off',
       'n/no-missing-import': 'off',
       'no-var': 'error',
       'no-new-require': 'error',
       'n/no-deprecated-api': 'warn',
-      '@typescript-eslint/no-misused-promises': 'error',
-      '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+  {
+    files: ['apps/server/**/*.{ts,js}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^\.+\/`,
+              message: 'Use @server/ absolute path imports instead of relative paths.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
     files: ['apps/worker/**/*.{ts,js}'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: './apps/worker/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    plugins: {
-      n: nPlugin,
-      '@typescript-eslint': tseslint,
-    },
     rules: {
-      'n/no-unsupported-features/es-syntax': 'off',
-      'n/no-missing-import': 'off',
-      'no-var': 'error',
-      'no-new-require': 'error',
-      'n/no-deprecated-api': 'warn',
-      '@typescript-eslint/no-misused-promises': 'error',
-      '@typescript-eslint/no-floating-promises': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: String.raw`^\.+\/`,
+              message: 'Use @worker/ absolute path imports instead of relative paths.',
+            },
+          ],
+        },
+      ],
     },
   },
   {
     files: ['apps/cli/**/*.ts'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: './apps/cli/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
-    },
     rules: {
       'no-restricted-imports': [
         'error',
@@ -254,21 +252,6 @@ export default [
           ],
         },
       ],
-      '@typescript-eslint/no-misused-promises': 'error',
-      '@typescript-eslint/no-floating-promises': 'error',
-    },
-  },
-  {
-    files: ['libs/db/**/*.{ts,js}'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: './libs/db/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
     },
   },
   {
@@ -282,71 +265,6 @@ export default [
     ],
     rules: {
       'no-console': 'off',
-    },
-  },
-  {
-    files: ['libs/auth/**/*.{ts,tsx,js}'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: './libs/auth/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
-    },
-  },
-  {
-    files: ['libs/contracts/**/*.{ts,js}'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: './libs/contracts/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
-    },
-  },
-  {
-    files: ['libs/errors/**/*.{ts,js}'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: './libs/errors/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
-    },
-  },
-  {
-    files: ['libs/otel/**/*.{ts,js}'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: './libs/otel/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
-    },
-  },
-  {
-    files: ['libs/redis/**/*.{ts,js}'],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        project: './libs/redis/tsconfig.json',
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    plugins: {
-      '@typescript-eslint': tseslint,
     },
   },
   {

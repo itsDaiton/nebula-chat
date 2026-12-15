@@ -37,7 +37,6 @@ export default defineConfig({
         'src/auth.ts',
         // Pure wiring like auth.ts: picks the Supabase store from env; route tests mock it.
         'src/profileImageStore.ts',
-        'src/generated/**',
         'src/scripts/**',
         'src/test/**',
         'src/**/*.types.ts',

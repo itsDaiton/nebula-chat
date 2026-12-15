@@ -6,6 +6,8 @@ on:
   pull_request:
     paths:
       - apps/*/src/**
+      - libs/*/src/**
+      - scripts/**
       - .dependency-cruiser.cjs
       - .dependency-cruiser-known-violations.json
       - tsconfig.depcruise.json
