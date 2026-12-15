@@ -12,10 +12,7 @@ import { createReplyStreams } from './replyStreams';
 import type { ReplyStreams } from './replyStreams';
 import type { RedisConfig } from './types';
 
-/**
- * The namespaced toolkit `createRedis` returns: `authStore` (better-auth), `pubsub` (runtime log levels, ADR-0020) and `replyStreams` (ADR-0014);
- * `lock` is a designed-for seam.
- */
+/** The namespaced toolkit `createRedis` returns: `authStore` (better-auth), `pubsub` (runtime log levels, ADR-0020) and `replyStreams` (ADR-0014). */
 export type RedisToolkit = {
   cache: RedisCache;
   /**

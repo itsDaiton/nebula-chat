@@ -230,7 +230,7 @@ export const steps = pgTable(
       .references(() => runs.id, { onDelete: 'cascade' }),
     turn: integer('turn').notNull().default(0),
     phase: text('phase', { enum: STEP_PHASES }).notNull(),
-        name: text('name').notNull(),
+    name: text('name').notNull(),
     parentStepId: uuid('parent_step_id').references((): AnyPgColumn => steps.id, {
       onDelete: 'cascade',
     }),

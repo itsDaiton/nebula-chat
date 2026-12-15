@@ -23,7 +23,7 @@ Every route declares exactly one level in `config: { access: '…' }` ([ADR-0036
 - **`onRequest` only.** A gate runs before the body is parsed, so an anonymous caller gets 401, not a 400 describing the schema. A hook that needs the body (`messageAllowanceHook`) stays `preHandler` and runs after the gate; a hook that needs the session but not the body goes in `onRequest`, which the gate precedes.
 - **`public` is an allowlist,** each entry with a one-line reason: `/` and `/health` (probes), `/api/auth/*` (better-auth checks itself), `/docs` and `/openapi.json` (the docs), and CORS preflights.
 - **Privileged routes hide.** `admin` answers a signed-in non-Admin (Guest, Registered, banned, unverified) and `operator` answers a missing, wrong or unset token with `reply.callNotFound()`, byte-identical to an unknown route. Only an admin-role user short of a second factor gets `403 TwoFactorRequired`, so the dashboard can send them to enrol.
-- **Ownership is not a level.** Another User's Session, Message, Run or stream answers 404, enforced in the repository query. "Owner or Admin" stays `user`, with an explicit audited Admin branch in the service (`isActingAdmin`).
+- **Ownership is not a level.** Another User's Session, Message, Run or stream answers 404, never 403 (so ids don't leak), enforced in the repository query. "Owner or Admin" stays `user`, with an explicit audited Admin branch in the service (`isActingAdmin`).
 - **The spec follows the level.** Each operation's `security`, its 401/403/500 (or the operator's 404/500)
   responses, the sentence closing its description ("Requires an Admin…") and its "Access: …" line all come from
   the level (`plugins/authGate/accessLevel.ts`); never write them by hand. A route declares only its own responses (400,
