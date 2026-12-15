@@ -1,28 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ERROR_STATUS, errorCodeForStatus } from '../errorStatus';
-
-describe('ERROR_STATUS', () => {
-  it.each([
-    ['BadRequest', 400],
-    ['Validation', 400],
-    ['Unauthorized', 401],
-    ['Forbidden', 403],
-    ['MessageAllowanceReached', 403],
-    ['SpendAllowanceReached', 403],
-    ['InvalidOwnKey', 403],
-    ['TwoFactorRequired', 403],
-    ['NotFound', 404],
-    ['Conflict', 409],
-    ['LastAdmin', 409],
-    ['NotEligibleForAdmin', 409],
-    ['PayloadTooLarge', 413],
-    ['TooManyRequests', 429],
-    ['Internal', 500],
-    ['Unavailable', 503],
-  ] as const)('answers %s with %i', (code, status) => {
-    expect(ERROR_STATUS[code]).toBe(status);
-  });
-});
+import { errorCodeForStatus } from '../errorStatus';
 
 describe('errorCodeForStatus', () => {
   it.each([

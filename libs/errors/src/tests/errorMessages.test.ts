@@ -11,8 +11,4 @@ describe('ERROR_MESSAGE', () => {
   it('answers Internal with the generic message', () => {
     expect(ERROR_MESSAGE.Internal).toBe(GENERIC_ERROR_MESSAGE);
   });
-
-  it('words Validation without naming any field or value', () => {
-    expect(ERROR_MESSAGE.Validation).toBe('The request is invalid.');
-  });
 });

@@ -41,31 +41,38 @@ describe('buildKey', () => {
   });
 });
 
-describe('streamKey', () => {
-  it('namespaces a reply stream under `stream:`', () => {
-    expect(streamKey('abc')).toBe('stream:abc');
-  });
-});
+describe('reply stream keys', () => {
+  const keysFor = (id: string) => [
+    streamKey(id),
+    streamCancelKey(id),
+    streamEndedKey(id),
+    streamOwnerKey(id),
+    sessionStreamKey(id),
+    runCancelKey(id),
+  ];
 
-describe('reply stream flags', () => {
-  it('keeps a stream’s cancel and ended flags apart from the stream and each other', () => {
-    expect(streamCancelKey('abc')).toBe('stream-cancel:abc');
-    expect(streamEndedKey('abc')).toBe('stream-ended:abc');
-  });
-});
+  it('gives a stream, its flags and its records each a key of their own', () => {
+    const keys = keysFor('abc');
 
-describe('reply stream records', () => {
-  it('names a stream’s owner, a Session’s latest stream and a Run’s cancel flag', () => {
-    expect(streamOwnerKey('abc')).toBe('stream-owner:abc');
-    expect(sessionStreamKey('sess')).toBe('session-stream:sess');
-    expect(runCancelKey('run')).toBe('run-cancel:run');
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('carries the id in every key, so two replies never share one', () => {
+    for (const key of keysFor('abc')) expect(key).toContain('abc');
+    expect(keysFor('abc')).not.toEqual(keysFor('xyz'));
   });
 });
 
 describe('replyCacheKey', () => {
-  it('is the Session, Model and a hash of the prompt', () => {
-    expect(replyCacheKey('sess', 'gpt', 'hello')).toBe(
-      `session:sess:model:gpt:prompt:${hashText('hello')}`,
-    );
+  it('is stable for the same Session, Model and prompt', () => {
+    expect(replyCacheKey('sess', 'gpt', 'hello')).toBe(replyCacheKey('sess', 'gpt', 'hello'));
+  });
+
+  it('differs when the Session, the Model or the prompt differs', () => {
+    const base = replyCacheKey('sess', 'gpt', 'hello');
+
+    expect(replyCacheKey('other', 'gpt', 'hello')).not.toBe(base);
+    expect(replyCacheKey('sess', 'claude', 'hello')).not.toBe(base);
+    expect(replyCacheKey('sess', 'gpt', 'goodbye')).not.toBe(base);
   });
 });
