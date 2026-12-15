@@ -1292,9 +1292,10 @@ describe('a Clarifying question', () => {
   const askingModels = (orchestrator: OrchestratorScript = askingOnce()) =>
     scriptedModels(INTAKE, ANSWER, { orchestrator });
   const questionId = () => db.created.find((m) => m.content === 'Which two plans do you mean?')?.id;
+  const RESUME_STREAM = '77777777-7777-4777-8777-777777777777';
   const resumeJob = (answerMessageId: string | null) => ({
     ...payload,
-    streamId: '77777777-7777-4777-8777-777777777777',
+    streamId: RESUME_STREAM,
     resume: { answerMessageId },
   });
 
@@ -1373,6 +1374,12 @@ describe('a Clarifying question', () => {
       (redis.events.get(streamId) ?? []).filter((e) => e.type === 'run-waiting');
     const lastTurnInput = (models: ReturnType<typeof scriptedModels>) =>
       orchestratorTurns(models).at(-1)?.messages.at(-1)?.text ?? '';
+    const lastTurnResults = (models: ReturnType<typeof scriptedModels>) =>
+      (orchestratorTurns(models).at(-1)?.messages ?? [])
+        .filter(ToolMessage.isInstance)
+        .map((m) => m.text);
+    const nextQuestion = (asked: number) =>
+      askCall(`call_ask_${asked + 1}`, `Question ${asked + 1}?`);
 
     // Asks one question per turn until it holds `count` answers, then hands off.
     const asking =
@@ -1383,7 +1390,7 @@ describe('a Clarifying question', () => {
           results.length < count &&
           results.every((r) => r.text.startsWith('The user answered'))
         ) {
-          return askCall(`call_ask_${results.length + 1}`, `Question ${results.length + 1}?`);
+          return nextQuestion(results.length);
         }
         return orchestratorReply(`Findings: ${results.map((m) => m.text).join(' | ')}`);
       };
@@ -1401,7 +1408,7 @@ describe('a Clarifying question', () => {
       const questions = db.created.filter((m) => m.content.startsWith('Question'));
       expect(questions.map((m) => m.content)).toEqual(['Question 1?', 'Question 2?']);
       expect(new Set(questions.map((m) => m.id)).size).toBe(2);
-      const waits = [...waitingOn(STREAM_ID), ...waitingOn('77777777-7777-4777-8777-777777777777')];
+      const waits = [...waitingOn(STREAM_ID), ...waitingOn(RESUME_STREAM)];
       expect(waits.map((e) => e.type === 'run-waiting' && e.questionMessageId)).toEqual(
         questions.map((m) => m.id),
       );
@@ -1438,10 +1445,7 @@ describe('a Clarifying question', () => {
       const second = askingModels(asksTwoAtOnce);
       await run(second.models, resumeJob(ANSWER_ID));
 
-      const results = orchestratorTurns(second)
-        .at(-1)!
-        .messages.filter(ToolMessage.isInstance)
-        .map((m) => m.text);
+      const results = lastTurnResults(second);
       expect(results).toEqual([
         'The user answered: A and B',
         expect.stringContaining('one question at a time'),
@@ -1453,7 +1457,7 @@ describe('a Clarifying question', () => {
       const keepsAsking: OrchestratorScript = (messages) => {
         const results = messages.filter(ToolMessage.isInstance);
         if (results.length < 3) {
-          return askCall(`call_ask_${results.length + 1}`, `Question ${results.length + 1}?`);
+          return nextQuestion(results.length);
         }
         return orchestratorReply('Findings: done');
       };
@@ -1464,10 +1468,7 @@ describe('a Clarifying question', () => {
 
       expect(db.created.filter((m) => m.content.startsWith('Question'))).toHaveLength(1);
       expect(scheduledTimeouts).toHaveLength(1);
-      const results = orchestratorTurns(second)
-        .at(-1)!
-        .messages.filter(ToolMessage.isInstance)
-        .map((m) => m.text);
+      const results = lastTurnResults(second);
       expect(results.slice(1)).toEqual([
         expect.stringContaining('not answering'),
         expect.stringContaining('not answering'),

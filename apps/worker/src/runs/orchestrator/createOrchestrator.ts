@@ -19,11 +19,11 @@ const askRefusal = (messages: BaseMessage[], toolCallId: string): string | undef
   const calls = messages
     .filter(AIMessage.isInstance)
     .find((m) => m.tool_calls?.some((c) => c.id === toolCallId))?.tool_calls;
-  if (calls?.find((c) => c.name === ASK_USER)?.id !== toolCallId) {
-    return 'Not run: ask one question at a time. You may ask again after reading the answer.';
-  }
   if (messages.some((m) => ToolMessage.isInstance(m) && m.text === UNANSWERED)) {
     return 'Not run: the user is not answering. Carry on without asking, stating any assumption you make.';
+  }
+  if (calls?.find((c) => c.name === ASK_USER)?.id !== toolCallId) {
+    return 'Not run: ask one question at a time. You may ask again after reading the answer.';
   }
   return undefined;
 };

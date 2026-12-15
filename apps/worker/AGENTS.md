@@ -107,9 +107,9 @@ Run `running` and its checkpoints in place; the last try ends the Run `failed` w
 Steps, a re-run Step's Model call gets its own ledger row (`<stepId>:<attempt>`), and a failed Run persists no
 assistant Message: its error event is the explanation.
 
-A Run may pause on each Clarifying question it asks, one at a time (ADR-0038). The Orchestrator's middleware runs only the first
-`askUser` call of a turn and refuses every call after an unanswered one, deciding from the messages so a re-run after resume passes. The Orchestrator's `askUser` tool (`runs/askUserTool.ts`)
-upserts the question Message, then interrupts. `executeRun` reads the interrupt from the root graph's pending task, sets the
+A Run may pause on each Clarifying question it asks, one at a time (ADR-0038). The Orchestrator's middleware runs only
+the first `askUser` call of a turn and refuses every call after an unanswered one, deciding from the messages so a re-run
+after resume passes. The `askUser` tool (`runs/askUserTool.ts`) upserts the question Message, then interrupts. `executeRun` reads the interrupt from the root graph's pending task, sets the
 Run `waiting`, appends `run-waiting`, ends the stream, schedules the delayed `clarifying-question-timeout` job
 (`jobs/clarifyingQuestionTimeout.ts`, `CLARIFYING_QUESTION_TIMEOUT_MS`) and completes: a waiting Run holds no job. A Run job
 whose payload has `resume` continues from the checkpoint with `Command({ resume })`; `answerMessageId: null` is the timeout and
