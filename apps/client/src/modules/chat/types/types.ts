@@ -128,14 +128,8 @@ export type StreamEventResult = {
 export type FollowStreamOptions = {
   streamId: string;
   signal: AbortSignal;
-  reconnectDelaysMs: readonly number[];
   onEvent: (frame: SseFrame) => ReplyEnd | null;
   onExpired: () => Promise<void>;
-  open?: (
-    streamId: string,
-    lastEventId: string | undefined,
-    signal: AbortSignal,
-  ) => Promise<Response | null>;
 };
 
 /** Where a followed reply lands; `isCurrent` turns false once another Session is on screen. */
@@ -150,7 +144,6 @@ export type FollowReplyOptions = {
   streamId: string;
   sessionId: string;
   signal: AbortSignal;
-  reconnectDelaysMs: readonly number[];
   sink: ReplySink;
 };
 
@@ -176,11 +169,6 @@ export type StreamCursor = {
 
 export type StopButtonProps = {
   onStop: () => void;
-};
-
-export type UseChatStreamOptions = {
-  /** The wait before each reconnect of a dropped reply stream; once they run out, the reply fails. */
-  reconnectDelaysMs?: readonly number[];
 };
 
 export type UseMessageHandlerProps = {

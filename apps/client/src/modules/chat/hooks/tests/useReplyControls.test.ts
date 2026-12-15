@@ -147,6 +147,20 @@ describe('useReplyControls — stop', () => {
     expect(cancelled).not.toHaveBeenCalled();
     expect(reply()).toEqual(IDLE_REPLY);
   });
+
+  it('sends no cancel once the reply has ended, even while a new chat is still navigating', async () => {
+    useChatStreamStore.setState({
+      reply: { status: 'navigating', end: IDLE_REPLY },
+      streamId: STREAM_ID,
+    });
+    const cancelled = serveCancel();
+    const result = render();
+
+    await act(() => result.current.stop());
+
+    expect(cancelled).not.toHaveBeenCalled();
+    expect(reply()).toEqual({ status: 'navigating', end: IDLE_REPLY });
+  });
 });
 
 describe('useReplyControls — failures', () => {

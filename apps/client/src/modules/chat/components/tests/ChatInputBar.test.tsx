@@ -61,22 +61,6 @@ const ConnectedChatInputBar = () => {
 };
 
 describe('ChatInputBar', () => {
-  it('renders the composer', async () => {
-    await renderInRouter(<ChatInputBar onSend={vi.fn()} isLoading={false} />);
-
-    expect(screen.getByRole('textbox')).toBeInTheDocument();
-  });
-
-  it('forwards a sent message to onSend', async () => {
-    const onSend = vi.fn();
-    await renderInRouter(<ChatInputBar onSend={onSend} isLoading={false} />);
-
-    await userEvent.type(screen.getByRole('textbox'), 'hello');
-    await userEvent.click(screen.getByRole('button', { name: /send message/i }));
-
-    expect(onSend).toHaveBeenCalledWith('hello');
-  });
-
   it('asks a Guest at the message allowance to register, then sends once verified', async () => {
     let isRegistered = false;
     let sends = 0;

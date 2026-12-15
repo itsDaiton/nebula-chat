@@ -5,11 +5,7 @@ import { useCreateSession } from '@/libs/api/generated/sessions/sessions';
 import { useSendMessage } from '@/libs/api/generated/chat/chat';
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
-import type {
-  ChatHistoryStreamOptions,
-  ResumeStreamOptions,
-  UseChatStreamOptions,
-} from '@/modules/chat/types/types';
+import type { ChatHistoryStreamOptions, ResumeStreamOptions } from '@/modules/chat/types/types';
 import { useReplyControls } from '@/modules/chat/hooks/useReplyControls';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
@@ -24,12 +20,7 @@ import { createChatSession, postMessage } from '@/modules/chat/streaming/postMes
 // A failed send or stream renders inside the reply, so the global toaster stays out of it.
 const INLINE_ERROR = { mutation: { meta: { inlineError: true } } };
 
-// How long to wait before each reconnect of a dropped reply stream; once they run out, the reply fails.
-const RECONNECT_DELAYS_MS = [500, 1_000, 2_000, 4_000, 8_000];
-
-export const useChatStream = ({
-  reconnectDelaysMs = RECONNECT_DELAYS_MS,
-}: UseChatStreamOptions = {}) => {
+export const useChatStream = () => {
   const { history, reply, sessionId, setHistory, setSessionId } = useChatStreamStore();
   const queryClient = useQueryClient();
   const { mutateAsync: createSession } = useCreateSession(INLINE_ERROR);
@@ -56,7 +47,6 @@ export const useChatStream = ({
         streamId,
         sessionId: followedSessionId,
         signal,
-        reconnectDelaysMs,
         onInvalidOwnKey: offerSettingsForInvalidKey,
         sink: {
           getHistory: () => useChatStreamStore.getState().history,
@@ -66,7 +56,7 @@ export const useChatStream = ({
       });
       if (end) settle(end, isNew ? followedSessionId : undefined);
     },
-    [queryClient, reconnectDelaysMs, setHistory, settle],
+    [queryClient, setHistory, settle],
   );
 
   // A new chat gets its Session first; the send names the reply's stream, then the reply is followed.

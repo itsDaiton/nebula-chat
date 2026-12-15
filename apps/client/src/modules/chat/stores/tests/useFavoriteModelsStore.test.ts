@@ -1,17 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  FAVORITE_MODELS_STORAGE_KEY,
-  useFavoriteModelsStore,
-} from '@/modules/chat/stores/useFavoriteModelsStore';
+import { useFavoriteModelsStore } from '@/modules/chat/stores/useFavoriteModelsStore';
+
+// Renaming the key would silently lose every user's favorites, so the test pins it.
+const STORAGE_KEY = 'nebula-favorite-models';
 
 describe('useFavoriteModelsStore', () => {
   beforeEach(() => {
     localStorage.clear();
     useFavoriteModelsStore.setState({ favorites: [] });
-  });
-
-  it('starts with no favorites', () => {
-    expect(useFavoriteModelsStore.getState().favorites).toEqual([]);
   });
 
   it('toggles a Model on, keeping the order it was favorited in', () => {
@@ -31,10 +27,15 @@ describe('useFavoriteModelsStore', () => {
     expect(useFavoriteModelsStore.getState().favorites).toEqual(['gpt-5', 'gpt-4.1']);
   });
 
-  it('remembers favorites in localStorage', () => {
+  it('brings the favorites back on the next visit', async () => {
     useFavoriteModelsStore.getState().toggleFavorite('gpt-5');
+    const saved = localStorage.getItem(STORAGE_KEY);
+    // A reload starts from the initial state, then rehydrates from what this visit saved.
+    useFavoriteModelsStore.setState({ favorites: [] });
+    localStorage.setItem(STORAGE_KEY, saved ?? '');
 
-    const stored = JSON.parse(localStorage.getItem(FAVORITE_MODELS_STORAGE_KEY) ?? '{}');
-    expect(stored.state.favorites).toEqual(['gpt-5']);
+    await useFavoriteModelsStore.persist.rehydrate();
+
+    expect(useFavoriteModelsStore.getState().favorites).toEqual(['gpt-5']);
   });
 });

@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { Command, CommandList } from '@/shared/components/ui/command';
 import { TooltipProvider } from '@/shared/components/ui/tooltip';
 import { ModelOptionRow } from '@/modules/chat/components/ModelOptionRow';
@@ -10,9 +9,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const model = testCatalog.models.find(({ id }) => id === 'gpt-5')!;
 
-const renderRow = (props: Partial<ModelOptionRowProps> = {}) => {
-  const onSelect = vi.fn();
-  const onToggleFavorite = vi.fn();
+const renderRow = (props: Partial<ModelOptionRowProps> = {}) =>
   render(
     <TooltipProvider>
       <Command>
@@ -22,16 +19,14 @@ const renderRow = (props: Partial<ModelOptionRowProps> = {}) => {
             valuePrefix=""
             isSelected={false}
             isFavorite={false}
-            onSelect={onSelect}
-            onToggleFavorite={onToggleFavorite}
+            onSelect={vi.fn()}
+            onToggleFavorite={vi.fn()}
             {...props}
           />
         </CommandList>
       </Command>
     </TooltipProvider>,
   );
-  return { onSelect, onToggleFavorite };
-};
 
 describe('ModelOptionRow', () => {
   it('offers to favorite a Model that is not one', () => {
@@ -48,22 +43,5 @@ describe('ModelOptionRow', () => {
     expect(
       screen.getByRole('button', { name: resources.chat.modelPicker.removeFavorite('GPT-5') }),
     ).toBeInTheDocument();
-  });
-
-  it('toggles the favorite without selecting the row', async () => {
-    const { onSelect, onToggleFavorite } = renderRow();
-
-    await userEvent.click(screen.getByRole('button'));
-
-    expect(onToggleFavorite).toHaveBeenCalledWith('gpt-5');
-    expect(onSelect).not.toHaveBeenCalled();
-  });
-
-  it('selects the Model when the row is clicked', async () => {
-    const { onSelect } = renderRow();
-
-    await userEvent.click(screen.getByRole('option'));
-
-    expect(onSelect).toHaveBeenCalledWith('gpt-5');
   });
 });

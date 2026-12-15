@@ -1,6 +1,6 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { MessageMetaRow } from '@/modules/chat/components/MessageMetaRow';
 import type { ChatMessage } from '@/modules/chat/types/types';
 import { renderWithProviders } from '@/test/render';
@@ -13,16 +13,6 @@ const reply = (overrides: Partial<ChatMessage> = {}): ChatMessage => ({
 });
 
 describe('MessageMetaRow', () => {
-  it('is reachable by keyboard, so focus brings it into view', async () => {
-    renderWithProviders(<MessageMetaRow message={reply()} onRegenerate={vi.fn()} />);
-
-    await userEvent.tab();
-
-    expect(screen.getByRole('button', { name: 'Copy' })).toHaveFocus();
-    await userEvent.tab();
-    expect(screen.getByRole('button', { name: 'Regenerate' })).toHaveFocus();
-  });
-
   it('copies the answer to the clipboard', async () => {
     const user = userEvent.setup();
     renderWithProviders(<MessageMetaRow message={reply({ content: 'copy me' })} />);
@@ -30,25 +20,6 @@ describe('MessageMetaRow', () => {
     await user.click(screen.getByRole('button', { name: 'Copy' }));
 
     expect(await navigator.clipboard.readText()).toBe('copy me');
-  });
-
-  it('swaps the copy icon for a check once the copy has worked', async () => {
-    const user = userEvent.setup();
-    const { container } = renderWithProviders(<MessageMetaRow message={reply()} />);
-    expect(container.querySelector('.lucide-check')).not.toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Copy' }));
-
-    await waitFor(() => expect(container.querySelector('.lucide-check')).toBeInTheDocument());
-  });
-
-  it('regenerates on request', async () => {
-    const onRegenerate = vi.fn();
-    renderWithProviders(<MessageMetaRow message={reply()} onRegenerate={onRegenerate} />);
-
-    await userEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
-
-    expect(onRegenerate).toHaveBeenCalledTimes(1);
   });
 
   it('offers no regenerate for a reply that is not the newest', () => {

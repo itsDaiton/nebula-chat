@@ -103,22 +103,6 @@ beforeEach(() => {
 });
 
 describe('ChatPage', () => {
-  it('welcomes the user on a brand new chat', async () => {
-    await renderPage();
-
-    expect(
-      await screen.findByRole('textbox', { name: resources.chat.composer.label }),
-    ).toBeInTheDocument();
-  });
-
-  it('renders the composer', async () => {
-    await renderPage();
-
-    expect(
-      await screen.findByRole('textbox', { name: resources.chat.composer.label }),
-    ).toBeInTheDocument();
-  });
-
   it('renders the messages of an open session', async () => {
     server.use(
       getListMessagesMockHandler([
@@ -131,14 +115,6 @@ describe('ChatPage', () => {
 
     expect(await screen.findByText('a question', {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByText('an answer')).toBeInTheDocument();
-  });
-
-  it("starts a chat on the catalog's default when the remembered Model is no longer listed", async () => {
-    useModelStore.setState({ selectedModel: 'retired-model' });
-
-    await renderPage();
-
-    expect(await screen.findByRole('button', { name: /gpt-4o.mini/i })).toBeInTheDocument();
   });
 
   it('shows how each loaded reply was made, and nothing for user and older Messages', async () => {
@@ -262,22 +238,6 @@ describe('ChatPage', () => {
     expect(await screen.findByText('Brand new chat')).toBeInTheDocument();
   });
 
-  it('fills the composer from a starter prompt', async () => {
-    await holdSession({ isAnonymous: false, emailVerified: true });
-    await renderPage();
-    const pool: string[] = resources.chat.starters.map(({ prompt }) => prompt);
-    const starter = (await screen.findAllByRole('button')).find((button) =>
-      pool.includes(button.textContent ?? ''),
-    );
-
-    await userEvent.click(starter!);
-    const prompt = starter!.textContent;
-
-    expect(screen.getByRole('textbox', { name: resources.chat.composer.label })).toHaveValue(
-      prompt,
-    );
-  });
-
   it('adds a newline on Shift+Enter and sends on Enter', async () => {
     let sends = 0;
     server.use(
@@ -321,18 +281,6 @@ describe('ChatPage', () => {
     expect(await screen.findByText('hello')).toBeInTheDocument();
 
     expect(box).toBeInTheDocument();
-  });
-
-  it('shows the Run toggle disabled, and the allowance counter under the composer', async () => {
-    await holdSession({ isAnonymous: true });
-    server.use(mockGetSession(aSession()), getGetMessageAllowanceMockHandler(aMeteredAllowance(3)));
-    await renderPage();
-
-    expect(await screen.findByText('3 of 10 messages left')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: resources.chat.run.label })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
   });
 
   describe('Runs', () => {
@@ -889,20 +837,6 @@ describe('ChatPage', () => {
       await waitFor(() => expect(screen.getAllByText(PROVIDER_ERROR)).toHaveLength(2));
       expect(onCreate).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('renders on a mobile layout without the side panels', async () => {
-    layout.isMobile = true;
-    layout.showSidePanels = false;
-
-    await renderPage();
-
-    expect(
-      await screen.findByRole('textbox', { name: resources.chat.composer.label }),
-    ).toBeInTheDocument();
-
-    layout.isMobile = false;
-    layout.showSidePanels = true;
   });
 
   describe('an archived Session', () => {

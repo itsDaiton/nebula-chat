@@ -38,12 +38,11 @@ const completeReply = (queryClient: QueryClient, sessionId: string, sink: ReplyS
 // Follows a reply into the trailing assistant Message; null once aborted, and throws once retries run out.
 export const followReply = async (
   queryClient: QueryClient,
-  { streamId, sessionId, signal, reconnectDelaysMs, onInvalidOwnKey, sink }: FollowReplyOptions,
+  { streamId, sessionId, signal, onInvalidOwnKey, sink }: FollowReplyOptions,
 ): Promise<ReplyEnd | null> => {
   const end = await followStream({
     streamId,
     signal,
-    reconnectDelaysMs,
     onEvent: (frame) => applyFrame(queryClient, sink, onInvalidOwnKey, frame),
     onExpired: () => showSavedReply(queryClient, sessionId, sink.setHistory),
   });

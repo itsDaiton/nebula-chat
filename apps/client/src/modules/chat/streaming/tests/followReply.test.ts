@@ -62,7 +62,6 @@ const follow = (sink: ReplySink, signal = new AbortController().signal) =>
     streamId: 'st1',
     sessionId: SESSION_ID,
     signal,
-    reconnectDelaysMs: [0],
     onInvalidOwnKey,
     sink,
   });

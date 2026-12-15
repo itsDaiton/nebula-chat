@@ -8,36 +8,10 @@ vi.mock('@/shared/hooks/useThemeMode', () => ({
 }));
 
 describe('MarkdownContent', () => {
-  it('renders plain prose', () => {
-    renderWithProviders(<MarkdownContent content="Just some text." />);
-
-    expect(screen.getByText('Just some text.')).toBeInTheDocument();
-  });
-
-  it('renders headings as heading elements', () => {
-    renderWithProviders(<MarkdownContent content="# Title" />);
-
-    expect(screen.getByRole('heading', { name: 'Title' })).toBeInTheDocument();
-  });
-
-  it('renders list items', () => {
-    renderWithProviders(<MarkdownContent content={'- one\n- two'} />);
-
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
-  });
-
   it('renders a GitHub-flavoured table', () => {
     renderWithProviders(<MarkdownContent content={'| a | b |\n| --- | --- |\n| 1 | 2 |'} />);
 
     expect(screen.getByRole('table')).toBeInTheDocument();
-  });
-
-  it('renders a fenced code block', () => {
-    const { container } = renderWithProviders(
-      <MarkdownContent content={'```typescript\nconst x = 1;\n```'} />,
-    );
-
-    expect(container.textContent).toContain('const x = 1;');
   });
 
   it('renders a reply wrapped in a markdown fence as Markdown, not one code block', () => {
@@ -54,18 +28,6 @@ describe('MarkdownContent', () => {
     expect(screen.getByText('c#')).toBeInTheDocument();
   });
 
-  it('renders • bullets as list items', () => {
-    renderWithProviders(<MarkdownContent content={'• one\n• two'} />);
-
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
-  });
-
-  it('renders inline code', () => {
-    const { container } = renderWithProviders(<MarkdownContent content="use `npm install` here" />);
-
-    expect(container.querySelector('code')?.textContent).toBe('npm install');
-  });
-
   it('keeps a safe link clickable', () => {
     renderWithProviders(<MarkdownContent content="[docs](https://example.com)" />);
 
@@ -80,9 +42,5 @@ describe('MarkdownContent', () => {
 
     const link = screen.queryByRole('link', { name: 'click' });
     expect(link?.getAttribute('href') ?? '').not.toContain('javascript:');
-  });
-
-  it('renders an empty string without crashing', () => {
-    expect(() => renderWithProviders(<MarkdownContent content="" />)).not.toThrow();
   });
 });

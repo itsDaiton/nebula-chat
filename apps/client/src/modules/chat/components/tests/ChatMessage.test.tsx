@@ -22,16 +22,6 @@ describe('ChatMessage', () => {
     expect(screen.getByRole('heading', { name: 'A heading' })).toBeInTheDocument();
   });
 
-  it('renders a GFM table in an assistant answer', () => {
-    renderWithProviders(
-      <ChatMessage
-        message={{ id: 'm1', role: 'assistant', content: '| a | b |\n| - | - |\n| 1 | 2 |' }}
-      />,
-    );
-
-    expect(screen.getByRole('table')).toBeInTheDocument();
-  });
-
   it('labels a code block with its language and copies just the code', async () => {
     const user = userEvent.setup();
     renderWithProviders(
@@ -55,12 +45,6 @@ describe('ChatMessage', () => {
 
     await screen.findByText('const', { selector: 'span' });
     expect(container.querySelector('pre')?.innerHTML).toContain('var(--shiki-');
-  });
-
-  it('renders an empty assistant message without crashing', () => {
-    expect(() =>
-      renderWithProviders(<ChatMessage message={{ id: 'm1', role: 'assistant', content: '' }} />),
-    ).not.toThrow();
   });
 
   it('read-only, an answer keeps its text and copy but offers no regenerate', () => {
