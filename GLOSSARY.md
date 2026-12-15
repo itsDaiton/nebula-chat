@@ -20,6 +20,10 @@ _Avoid_: Turn.
 The specific LLM (e.g. `gpt-4o-mini`) a Session is bound to, used for its Direct replies. Set per-Session, not per-message. Runs ignore it — every Agent's model is fixed by the application.
 _Avoid_: Provider (a model belongs to a provider, but the domain concept users and code select is the model).
 
+**Generation settings**:
+How a Session's Model is asked to answer: reasoning effort, temperature, max output and verbosity. Kept on the Session beside its Model, sent with each Message and changeable at any time; only the settings the Model accepts are offered, and a Model call records the ones it was made with. Runs ignore them: each Agent's are fixed by the application.
+_Avoid_: Parameters, model params, options, config.
+
 **Favorite model**:
 A Model a User has starred so the model picker lists it first. Kept per browser, never with the account, so it is not shared across devices and a Guest has them too. It does not change which Model a Session is bound to.
 _Avoid_: Pinned model, bookmarked model, default model (a Favorite model is not the Model new Sessions start with).
