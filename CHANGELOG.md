@@ -1,5 +1,13 @@
 # Changelog
 
+## [9.1.61](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.60...nebula-chat-v9.1.61) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 extract groupByProvider and rename ChatStreaming ([#1245](https://github.com/itsDaiton/nebula-chat/issues/1245)) ([4b6f342](https://github.com/itsDaiton/nebula-chat/commit/4b6f34229d5f8a0e6faa5c778615eaf3ee25e669))
+* NEB-1196 add the prune-tests skill and make it testing doctrine ([#1246](https://github.com/itsDaiton/nebula-chat/issues/1246)) ([8fbb7b1](https://github.com/itsDaiton/nebula-chat/commit/8fbb7b1c0baf5aa29bfe1797d42b3bad8092ca2e))
+
 ## [9.1.60](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.1.59...nebula-chat-v9.1.60) (2026-12-15)
 
 
