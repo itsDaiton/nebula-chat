@@ -1,0 +1,14 @@
+[
+  "src/**/tests/**",
+  "src/server.ts",
+  "src/app.ts",
+  "src/logger.ts",
+  "src/env.ts",
+  "src/db.ts",
+  "src/auth.ts",
+  "src/profileImageStore.ts",
+  "src/scripts/**",
+  "src/test/**",
+  "src/**/*.types.ts",
+  "src/**/*.repository.ts"
+]

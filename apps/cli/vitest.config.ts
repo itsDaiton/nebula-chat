@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import coverageExclude from './coverage-exclude.json' with { type: 'json' };
 
 const dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -17,9 +18,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
       include: ['src/**/*.ts'],
-      // `bin.ts` only wires real process deps into `run`, which the tests drive directly.
-      // Mirrored into `matrix.coverage` in .github/workflows/build.yml. Change one, change the other.
-      exclude: ['src/**/tests/**', 'src/test/**', 'src/api/generated/**', 'src/bin.ts'],
+      // The list is `coverage-exclude.json`, which build.yml reads too so Sonar measures the same denominator.
+      exclude: coverageExclude,
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

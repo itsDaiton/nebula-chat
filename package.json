@@ -22,7 +22,8 @@
     "catalog:stamp": "tsx scripts/stamp-catalogs.ts",
     "test": "turbo run test",
     "test:coverage": "turbo run test -- --coverage",
-    "skills:check": "tsx scripts/check-skills.ts",
+    "skills:check": "node --no-warnings scripts/check-skills.ts",
+    "rules:check": "node --no-warnings scripts/check-rules.ts",
     "deps:check": "depcruise apps/server/src apps/client/src apps/worker/src apps/cli/src libs/*/src scripts --config .dependency-cruiser.cjs --ignore-known --output-type err",
     "deps:baseline": "depcruise-baseline apps/server/src apps/client/src apps/worker/src apps/cli/src libs/*/src scripts --config .dependency-cruiser.cjs",
     "deps:graph": "depcruise --config .dependency-cruiser.cjs --output-type mermaid"

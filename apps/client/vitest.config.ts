@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import coverageExclude from './coverage-exclude.json' with { type: 'json' };
 
 const dirname = fileURLToPath(new URL('.', import.meta.url));
 
@@ -22,25 +23,8 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text-summary', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
-      // ADR-0008: the Orval-generated API client has no behaviour of its own;
-      // `main.tsx` is the bootstrap entrypoint, and `RouterDevtools` loads only
-      // under `vite dev`.
-      // Mirrored into `matrix.coverage` in .github/workflows/build.yml so the
-      // Sonar gate measures the same denominator. Change one, change the other.
-      exclude: [
-        'src/main.tsx',
-        'src/libs/api/generated/**',
-        // TanStack Router's generated route tree (the router plugin's output).
-        'src/routeTree.gen.ts',
-        'src/test/**',
-        // Tests and their local helpers live in `tests/` folders next to the
-        // code under test; neither is product code.
-        'src/**/tests/**',
-        'src/**/types/**',
-        // ADR-0008: UI strings, no behaviour to assert on.
-        'src/resources.ts',
-        'src/routing/RouterDevtools.tsx',
-      ],
+      // The list is `coverage-exclude.json`, which build.yml reads too so Sonar measures the same denominator.
+      exclude: coverageExclude,
       thresholds: { lines: 80, functions: 80, branches: 80, statements: 80 },
     },
   },

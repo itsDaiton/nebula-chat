@@ -18,8 +18,7 @@ APPLY_FIXES: none
 # ENABLE_LINTERS:
 
 DISABLE:
-  - COPYPASTE # Uncomment to disable checks of excessive copy-pastes
-  - SPELL # Uncomment to disable checks of spelling mistakes
+  - SPELL # Spell-checking a code base this size is mostly noise
 
 # MegaLinter bundles its own ESLint in /node-deps, which cannot load this repo's
 # eslint.config.ts: it needs `jiti` for a TypeScript config file and does not

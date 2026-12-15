@@ -67,7 +67,7 @@ Also prune **production code that exists only for tests**: exports and injection
 
 ## Coverage
 
-80% is a floor, never lowered, and coverage is expected to settle near it. Never delete a test that catches a real regression to move the number. If pruning takes a package below 80%, add behavior tests at the module's seam (see `tdd`); exclude a file from coverage only if it has no behavior, in both its `vitest.config` and `matrix.coverage` in `.github/workflows/build.yml`. Each PR's Evidence shows the package's coverage before and after.
+80% is a floor, never lowered, and coverage is expected to settle near it. Never delete a test that catches a real regression to move the number. If pruning takes a package below 80%, add behavior tests at the module's seam (see `tdd`); exclude a file from coverage only if it has no behavior, in the package's `coverage-exclude.json`. Each PR's Evidence shows the package's coverage before and after.
 
 ## Relation to AGENTS.md
 
