@@ -4,6 +4,14 @@ import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
 import { SegmentedControl } from '@/modules/settings/components/SegmentedControl';
 import { ThemePreview } from '@/modules/settings/components/ThemePreview';
+import {
+  FONT_OPTIONS,
+  MOTION_OPTIONS,
+  RESPONSE_FONT_OPTIONS,
+  TEXT_SIZE_OPTIONS,
+  THEMES,
+  WIDTH_OPTIONS,
+} from '@/modules/settings/utils/appearanceOptions';
 import { resources } from '@/resources';
 import { useAppearanceStore } from '@/shared/stores/useAppearanceStore';
 import { cn } from '@/shared/utils/cn';
@@ -16,8 +24,6 @@ const {
   width,
   motion,
 } = resources.settings.appearance;
-
-const THEMES = ['system', 'light', 'dark'] as const;
 
 /** Theme and interface font, both applied at once and remembered. */
 export const AppearanceSetting = () => {
@@ -56,10 +62,7 @@ export const AppearanceSetting = () => {
           label={fontCopy.label}
           value={font}
           onChange={(value) => setAppearance({ font: value })}
-          options={[
-            { value: 'geist', label: fontCopy.geist },
-            { value: 'system', label: fontCopy.system },
-          ]}
+          options={FONT_OPTIONS}
         />
       </SettingsRow>
       <SettingsRow label={responseFont.label} description={responseFont.description}>
@@ -67,11 +70,7 @@ export const AppearanceSetting = () => {
           label={responseFont.label}
           value={appearance.responseFont}
           onChange={(value) => setAppearance({ responseFont: value })}
-          options={[
-            { value: 'match', label: responseFont.match },
-            { value: 'geist', label: responseFont.geist },
-            { value: 'system', label: responseFont.system },
-          ]}
+          options={RESPONSE_FONT_OPTIONS}
         />
       </SettingsRow>
       <SettingsRow label={textSize.label} description={textSize.description}>
@@ -79,11 +78,7 @@ export const AppearanceSetting = () => {
           label={textSize.label}
           value={appearance.transcriptSize}
           onChange={(value) => setAppearance({ transcriptSize: value })}
-          options={[
-            { value: 'small', label: textSize.small },
-            { value: 'medium', label: textSize.medium },
-            { value: 'large', label: textSize.large },
-          ]}
+          options={TEXT_SIZE_OPTIONS}
         />
       </SettingsRow>
       <SettingsRow label={width.label} description={width.description}>
@@ -91,10 +86,7 @@ export const AppearanceSetting = () => {
           label={width.label}
           value={appearance.transcriptWidth}
           onChange={(value) => setAppearance({ transcriptWidth: value })}
-          options={[
-            { value: 'narrow', label: width.narrow },
-            { value: 'wide', label: width.wide },
-          ]}
+          options={WIDTH_OPTIONS}
         />
       </SettingsRow>
       <SettingsRow label={motion.label} description={motion.description}>
@@ -102,11 +94,7 @@ export const AppearanceSetting = () => {
           label={motion.label}
           value={appearance.motion}
           onChange={(value) => setAppearance({ motion: value })}
-          options={[
-            { value: 'system', label: motion.system },
-            { value: 'reduced', label: motion.reduced },
-            { value: 'full', label: motion.full },
-          ]}
+          options={MOTION_OPTIONS}
         />
       </SettingsRow>
     </SettingsGroup>

@@ -40,7 +40,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   `applyStreamEvent` switches on one typed event; an invalid Own key comes back as `invalidOwnKey` and the hook's
   `onInvalidOwnKey` offers Settings, so no toast lives in the pipeline.
 - **Runs** ride the same stream. A Session's Reply mode (`replyMode`, ADR-0035) is fixed with its first Message:
-  on a new chat the composer's Run toggle (`isRunMode` in `useMessageStore`) chooses it and `streamMessage` passes
+  on a new chat the composer's Run toggle (`isRunMode` in `useRunModeStore`) chooses it and `streamMessage` passes
   it to `createSession`; once a Session exists `useRunMode` reads `replyMode` from it (off for a Guest whatever
   the store holds), the toggle shows it read-only and `ModelSelect` is disabled in a Run Session. The toggle
   resets when a new chat starts, not per send, and regenerate passes the Session's mode to `streamMessage`. A `run` send answers with a `runId`: the hook puts it and an empty

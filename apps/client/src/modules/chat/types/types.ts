@@ -303,6 +303,9 @@ export type AllowanceReached = Partial<
 export type MessageState = {
   message: string;
   setMessage: (message: string) => void;
+};
+
+export type RunModeState = {
   /** A new chat's draft is to start a Run Session; a Session's own Reply mode wins once it exists. */
   isRunMode: boolean;
   toggleRunMode: () => void;
