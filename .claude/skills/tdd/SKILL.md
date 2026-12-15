@@ -27,7 +27,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 ## Anti-patterns
 
-**Never test what the code doesn't do.** The `prune-tests` skill (`.claude/skills/prune-tests/SKILL.md`) applies this rule to existing tests.
+**Never test what the code doesn't do.** The [`prune-tests`](../prune-tests/SKILL.md) skill applies this rule to existing tests.
 
 - **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
 - **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.

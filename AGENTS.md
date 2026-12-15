@@ -59,7 +59,7 @@ the notes (write `@nebula-chat/app-name`, not `@nebula-chat/<app>`).
 ## Testing
 
 A PR that changes behavior ships tests at the seams that behavior crosses — not a test per file. The
-`tdd` skill defines good tests and seams; [ADR-0008](./docs/adr/0008-vitest-unit-testing-with-an-enforced-coverage-gate.md)
+`tdd` skill defines good tests and seams, `prune-tests` what a test must guard; [ADR-0008](./docs/adr/0008-vitest-unit-testing-with-an-enforced-coverage-gate.md)
 records the rest.
 
 - Vitest in every package, config per package. Unit tests only: no live database or network.

@@ -43,12 +43,13 @@ Feature or non-trivial change: **`/grill-with-docs`** → **`/to-spec`** → **`
 **`/implement`** per ticket (drives `/tdd`, ends with `/code-review`) → **`/pr`**. Go straight to `/implement` for a
 single-session change. Incoming reports: **`/triage`**. Foggy multi-session effort: **`/wayfinder`**.
 Unsure: **`/ask-matt`**. Structural cleanup: **`/improve-codebase-architecture`** surveys for candidates;
-**`/untangle-codebase`** (user-invoked) runs the refactor itself. Test cleanup: **`/prune-tests`** removes tests that guard no behavior.
+**`/untangle-codebase`** (user-invoked) runs the refactor itself. Test cleanup: **`/prune-tests`** removes tests
+that guard no behavior.
 
 `pnpm skills:check` (CI) holds vendored skills to `skills-lock.json`. The CLI symlinks into the gitignored
-`.agents/skills`: replace the links with copies before committing. `tdd` (seams don't block on confirmation; the `prune-tests` anti-pattern) and
-`to-tickets` (our ticket template) carry edits in their own text, pinned by hash in `scripts/check-skills.ts`: after
-`npx skills@latest update`, re-apply them from git history and update the hash. Lighter overrides live here:
+`.agents/skills`: replace the links with copies before committing. `tdd` (seams don't block on confirmation; the
+`prune-tests` anti-pattern) and `to-tickets` (our ticket template) carry edits in their own text, pinned by hash in
+`scripts/check-skills.ts`: after `npx skills@latest update`, re-apply them from git history and update the hash. Lighter overrides live here:
 
 - **`untangle-codebase`:** keep the decision log in a GitHub issue and land one fix per `fix(<scope>)` PR. Its
   Tests option never drops coverage below the gate or deletes a failing test.
