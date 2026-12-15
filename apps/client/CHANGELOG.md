@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.39](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.38...nebula-chat-client-v5.1.39) (2026-12-15)
+
+
+### Bug Fixes
+
+* **client:** NEB-1009 lint rules for local types, Zod in components, cross-module utils ([#1249](https://github.com/itsDaiton/nebula-chat/issues/1249)) ([d889cdd](https://github.com/itsDaiton/nebula-chat/commit/d889cddb82f2ea6f8852dbb71c81a2d1ef015995))
+
 ## [5.1.38](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.37...nebula-chat-client-v5.1.38) (2026-12-15)
 
 
