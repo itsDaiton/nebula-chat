@@ -15,7 +15,7 @@ export const modelCatalogQueryOptions = () => ({
 export const findModel = (models: Model[], id: string | null | undefined) =>
   models.find((model) => model.id === id);
 
-export const modelLabel = (models: Model[], id: string) => findModel(models, id)?.label ?? id;
+const modelLabel = (models: Model[], id: string) => findModel(models, id)?.label ?? id;
 
 export const useModelCatalog = () => {
   const query = useGetModelCatalog({

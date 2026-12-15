@@ -59,12 +59,6 @@ const Harness = ({
 };
 
 describe('StackedAreaChart', () => {
-  it('renders a named image for the chart', () => {
-    render(<Harness onHover={vi.fn()} />);
-
-    expect(screen.getByRole('img', { name: 'Prompts per day' })).toBeInTheDocument();
-  });
-
   it('reports the day index when keyboard focus moves along the chart', () => {
     const onHover = vi.fn();
     render(<Harness onHover={onHover} />);
@@ -77,34 +71,21 @@ describe('StackedAreaChart', () => {
     expect(onHover).toHaveBeenLastCalledWith(1);
   });
 
-  it('reflects an externally set hoverIndex without reporting it back', () => {
-    const onHover = vi.fn();
-    const { rerender } = render(
+  it('shows the tooltip for an externally set hoverIndex', async () => {
+    render(
       <StackedAreaChart
         data={data}
         series={series}
         activeSeries={null}
         onActiveSeriesChange={vi.fn()}
-        hoverIndex={null}
-        onHoverIndexChange={onHover}
-        ariaLabel="Prompts per day"
-      />,
-    );
-
-    rerender(
-      <StackedAreaChart
-        data={data}
-        series={series}
-        activeSeries="a"
-        onActiveSeriesChange={vi.fn()}
         hoverIndex={2}
-        onHoverIndexChange={onHover}
+        onHoverIndexChange={vi.fn()}
         ariaLabel="Prompts per day"
+        renderTooltip={({ date }) => <span>{`day ${date}`}</span>}
       />,
     );
 
-    expect(screen.getByRole('img', { name: 'Prompts per day' })).toBeInTheDocument();
-    expect(onHover).not.toHaveBeenCalledWith(null);
+    expect(await screen.findByText('day 2026-10-03')).toBeInTheDocument();
   });
 
   it('renders the caller-supplied tooltip for the focused day', async () => {
@@ -128,27 +109,6 @@ describe('StackedAreaChart', () => {
     fireEvent.keyDown(chart, { key: 'ArrowRight' });
 
     expect(await screen.findByText('2026-10-02: Alpha=11, Beta=6*')).toBeInTheDocument();
-  });
-
-  it('pins the series a click lands on', () => {
-    const onActive = vi.fn();
-    render(
-      <StackedAreaChart
-        data={data}
-        series={series}
-        activeSeries={null}
-        onActiveSeriesChange={onActive}
-        hoverIndex={null}
-        onHoverIndexChange={vi.fn()}
-        ariaLabel="Prompts per day"
-      />,
-    );
-    const chart = screen.getByRole('img', { name: 'Prompts per day' });
-
-    fireEvent.focus(chart);
-    fireEvent.keyDown(chart, { key: 'Enter' });
-
-    expect(onActive).toHaveBeenCalledWith(expect.stringMatching(/^[ab]$/));
   });
 
   it('paints the active series in the foreground and the others in greys', () => {

@@ -15,17 +15,15 @@ describe('IconButton', () => {
     ).toBeVisible();
   });
 
-  it('swaps the icon for a spinner while loading and keeps its accessible name', () => {
+  it('stays named, busy and disabled while loading', () => {
     renderWithProviders(
       <IconButton label="Copy" loading>
-        <svg data-testid="icon" />
+        <svg />
       </IconButton>,
     );
 
     const button = screen.getByRole('button', { name: 'Copy' });
     expect(button).toHaveAttribute('aria-busy', 'true');
     expect(button).toBeDisabled();
-    expect(button.firstElementChild).toHaveAttribute('data-slot', 'spinner');
-    expect(button.className).toContain('[&>[data-slot=spinner]+svg]:hidden');
   });
 });

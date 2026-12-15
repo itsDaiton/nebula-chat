@@ -6,7 +6,7 @@ const MUTED_STEPS = [58, 44, 33, 24, 17, 12, 8];
 
 export const ACTIVE_PAINT = 'var(--foreground)';
 
-export const mutedPaint = (step: number): string => {
+const mutedPaint = (step: number): string => {
   const share = MUTED_STEPS[Math.min(step, MUTED_STEPS.length - 1)];
   return `color-mix(in oklab, var(--foreground) ${share}%, var(--panel))`;
 };

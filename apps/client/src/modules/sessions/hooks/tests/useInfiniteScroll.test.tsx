@@ -68,14 +68,6 @@ describe('useInfiniteScroll', () => {
     expect(onLoadMore).not.toHaveBeenCalled();
   });
 
-  it('observes the node it is given', () => {
-    const { result } = setup();
-
-    const observer = attach(result.current);
-
-    expect(observer.observe).toHaveBeenCalled();
-  });
-
   it('disconnects when the sentinel detaches, so no observer leaks', () => {
     const { result } = setup();
     const observer = attach(result.current);

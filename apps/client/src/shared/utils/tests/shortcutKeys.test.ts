@@ -3,13 +3,9 @@ import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { shortcutKeys } from '@/shared/utils/shortcutKeys';
 
 describe('shortcutKeys', () => {
-  it('prints a plain chord as its upper-cased key', () => {
-    expect(shortcutKeys(SHORTCUTS.newChat)).toEqual(['E']);
-    expect(shortcutKeys(SHORTCUTS.settings)).toEqual([',']);
-  });
-
-  it('puts the shift cap before the key', () => {
-    expect(shortcutKeys(SHORTCUTS.toggleTheme)).toEqual(['⇧', 'Y']);
+  it('upper-cases the key and puts the shift cap before it', () => {
+    expect(shortcutKeys({ key: 'e' })).toEqual(['E']);
+    expect(shortcutKeys({ key: 'y', shift: true })).toEqual(['⇧', 'Y']);
   });
 
   it('never gives two actions the same chord', () => {

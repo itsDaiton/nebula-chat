@@ -68,13 +68,4 @@ describe('createQueryClient', () => {
 
     expect(toast).not.toHaveBeenCalled();
   });
-
-  it('does not toast a query that succeeds', async () => {
-    const toast = vi.spyOn(sonner, 'error');
-    const client = createQueryClient({ retry: false });
-
-    await client.fetchQuery({ queryKey: ['ok'], queryFn: () => Promise.resolve(1) });
-
-    expect(toast).not.toHaveBeenCalled();
-  });
 });

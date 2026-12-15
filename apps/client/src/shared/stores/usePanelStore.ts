@@ -3,8 +3,6 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { PanelState } from '@/shared/types/types';
 import { safeStorage } from '@/shared/utils/safeStorage';
 
-export const PANEL_STORAGE_KEY = 'nebula-panels';
-
 export const usePanelStore = create<PanelState>()(
   persist(
     (set) => ({
@@ -20,7 +18,7 @@ export const usePanelStore = create<PanelState>()(
       toggleSheet: () => set((state) => ({ sheetOpen: !state.sheetOpen })),
     }),
     {
-      name: PANEL_STORAGE_KEY,
+      name: 'nebula-panels',
       storage: createJSONStorage(() => safeStorage),
       // The sheet is a mobile overlay: it never survives a reload.
       partialize: ({ leftOpen, rightOpen }) => ({ leftOpen, rightOpen }),

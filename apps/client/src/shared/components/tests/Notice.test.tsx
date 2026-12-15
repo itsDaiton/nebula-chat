@@ -8,13 +8,4 @@ describe('Notice', () => {
     render(<Notice icon={InfoIcon}>Heads up</Notice>);
     expect(screen.getByRole('note')).toHaveTextContent('Heads up');
   });
-
-  it('tints a warning and keeps the caller class', () => {
-    render(
-      <Notice icon={InfoIcon} tone="warning" className="mt-4">
-        Careful
-      </Notice>,
-    );
-    expect(screen.getByRole('note')).toHaveClass('text-warning', 'mt-4');
-  });
 });

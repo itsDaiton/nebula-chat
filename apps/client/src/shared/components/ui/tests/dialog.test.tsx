@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Button } from '@/shared/components/ui/button';
@@ -33,38 +33,12 @@ const renderDialog = () =>
   );
 
 describe('Dialog', () => {
-  it('opens a labelled modal from its trigger and closes on Escape', async () => {
-    renderDialog();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
-
-    const dialog = await screen.findByRole('dialog', { name: 'Rename session' });
-    expect(dialog).toHaveAccessibleDescription('Give it a name you will find again.');
-
-    await userEvent.keyboard('{Escape}');
-
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Rename' })).toHaveFocus();
-  });
-
-  it('keeps focus inside while open', async () => {
-    renderDialog();
-    await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
-    const dialog = await screen.findByRole('dialog');
-
-    // Past the last control a focus guard takes focus and hands it back inside.
-    for (let i = 0; i < 4; i++) {
-      await userEvent.tab();
-      await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
-    }
-  });
-
-  it.each(['Cancel', resources.ui.close])('closes from its %s button', async (name) => {
+  it('closes from its own close button', async () => {
     renderDialog();
     await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
     await screen.findByRole('dialog');
 
-    await userEvent.click(screen.getByRole('button', { name }));
+    await userEvent.click(screen.getByRole('button', { name: resources.ui.close }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

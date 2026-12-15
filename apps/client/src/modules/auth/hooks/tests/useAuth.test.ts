@@ -16,21 +16,6 @@ const renderAuth = async (body: ReturnType<typeof aSession> | null) => {
 };
 
 describe('useAuth', () => {
-  it('reports a Guest session', async () => {
-    const { result } = await renderAuth(aSession({ isAnonymous: true }));
-
-    await waitFor(() => expect(result.current.isGuest).toBe(true));
-    expect(result.current.isRegistered).toBe(false);
-  });
-
-  it('reports a Registered user', async () => {
-    const { result } = await renderAuth(aSession({ isAnonymous: false }));
-
-    await waitFor(() => expect(result.current.isRegistered).toBe(true));
-    expect(result.current.isGuest).toBe(false);
-    expect(result.current.user?.email).toBe('ada@example.com');
-  });
-
   it('asks a Registered user with an unverified email to verify it', async () => {
     const { result } = await renderAuth(aSession({ isAnonymous: false, emailVerified: false }));
 

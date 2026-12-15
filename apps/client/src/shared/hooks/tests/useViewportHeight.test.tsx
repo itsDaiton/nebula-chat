@@ -1,23 +1,16 @@
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { useViewportHeight } from '@/shared/hooks/useViewportHeight';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
-
-beforeEach(() => {
-  vi.clearAllMocks();
-  useSearchStore.setState({ isOpen: false });
-});
 
 describe('useViewportHeight', () => {
   it('reports the current viewport height in pixels', () => {
     const { result } = renderHook(() => useViewportHeight());
 
-    expect(result.current).toMatch(/^\d+px$/);
+    expect(result.current).toBe(`${window.innerHeight}px`);
   });
 
   it('updates when the window resizes', () => {
     const { result } = renderHook(() => useViewportHeight());
-    const before = result.current;
 
     act(() => {
       Object.defineProperty(window, 'innerHeight', { value: 500, configurable: true });
@@ -25,7 +18,6 @@ describe('useViewportHeight', () => {
       window.dispatchEvent(new Event('resize'));
     });
 
-    expect(result.current).not.toBe(before);
     expect(result.current).toBe('500px');
   });
 });

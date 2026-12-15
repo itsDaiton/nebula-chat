@@ -4,7 +4,6 @@ import { cn } from '@/shared/utils/cn';
 
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
-import { Textarea } from '@/shared/components/ui/textarea';
 
 const InputGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div
@@ -83,16 +82,6 @@ const InputGroupButton = ({
   />
 );
 
-const InputGroupText = ({ className, ...props }: React.ComponentProps<'span'>) => (
-  <span
-    className={cn(
-      "flex items-center gap-2 text-sm text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-      className,
-    )}
-    {...props}
-  />
-);
-
 const InputGroupInput = ({ className, ...props }: React.ComponentProps<'input'>) => (
   <Input
     data-slot="input-group-control"
@@ -104,22 +93,4 @@ const InputGroupInput = ({ className, ...props }: React.ComponentProps<'input'>)
   />
 );
 
-const InputGroupTextarea = ({ className, ...props }: React.ComponentProps<'textarea'>) => (
-  <Textarea
-    data-slot="input-group-control"
-    className={cn(
-      'flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
-      className,
-    )}
-    {...props}
-  />
-);
-
-export {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupText,
-  InputGroupInput,
-  InputGroupTextarea,
-};
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput };

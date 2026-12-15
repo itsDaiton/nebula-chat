@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ACTIVE_PAINT,
-  dateIndexOf,
-  mutedPaint,
-  seriesPaints,
-  sortedDates,
-} from '@/shared/utils/chartSeries';
+import { ACTIVE_PAINT, dateIndexOf, seriesPaints, sortedDates } from '@/shared/utils/chartSeries';
 
 const series = [
   { key: 'a', label: 'A' },
@@ -18,8 +12,7 @@ describe('seriesPaints', () => {
     const paints = seriesPaints(series, 'b');
 
     expect(paints[1]).toBe(ACTIVE_PAINT);
-    expect(paints[0]).toBe(mutedPaint(0));
-    expect(paints[2]).toBe(mutedPaint(1));
+    expect(paints[0]).not.toBe(ACTIVE_PAINT);
     expect(paints[0]).not.toBe(paints[2]);
   });
 
@@ -30,11 +23,16 @@ describe('seriesPaints', () => {
   it('keeps a series’ own paint and gives the others the next greys', () => {
     const paints = seriesPaints([{ ...series[0], paint: 'red' }, series[1], series[2]], 'c');
 
-    expect(paints).toEqual(['red', mutedPaint(0), ACTIVE_PAINT]);
+    expect(paints[0]).toBe('red');
+    expect(paints[2]).toBe(ACTIVE_PAINT);
+    expect(paints[1]).toBe(seriesPaints([series[1]], null)[0]);
   });
 
   it('reuses the lightest grey past the last step', () => {
-    expect(mutedPaint(50)).toBe(mutedPaint(100));
+    const many = Array.from({ length: 20 }, (_, i) => ({ key: `s${i}`, label: `S${i}` }));
+    const paints = seriesPaints(many, null);
+
+    expect(paints.at(-1)).toBe(paints.at(-2));
   });
 });
 

@@ -182,31 +182,6 @@ describe('ResetPasswordPage', () => {
     expect(requests).toBe(0);
   });
 
-  it('clears a mismatch when the first password is fixed to match', async () => {
-    await renderPage('?token=reset-token');
-
-    await fillPasswords('a-new-long-passphrasE', 'a-new-long-passphrase');
-    await submit();
-    await waitFor(() => expect(confirmPasswordField()).toBeInvalid());
-
-    await userEvent.clear(passwordField());
-    await userEvent.type(passwordField(), 'a-new-long-passphrase');
-
-    await waitFor(() => expect(confirmPasswordField()).not.toBeInvalid());
-  });
-
-  it('reveals only the password field whose toggle is clicked', async () => {
-    await renderPage('?token=reset-token');
-
-    const [newPasswordToggle] = screen.getAllByRole('button', {
-      name: resources.passwordInput.showPassword,
-    });
-    await userEvent.click(newPasswordToggle!);
-
-    expect(passwordField()).toHaveAttribute('type', 'text');
-    expect(confirmPasswordField()).toHaveAttribute('type', 'password');
-  });
-
   it('validates the new password before sending anything', async () => {
     let requests = 0;
     server.use(

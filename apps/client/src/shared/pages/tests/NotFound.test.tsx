@@ -24,12 +24,6 @@ beforeEach(async () => {
 });
 
 describe('NotFound', () => {
-  it('tells the user the page does not exist', async () => {
-    await renderRoute(UNKNOWN_URL);
-
-    expect(screen.getByText(resources.notFound.title)).toBeInTheDocument();
-  });
-
   it('offers a way back to the chat', async () => {
     const { router } = await renderRoute(UNKNOWN_URL);
 

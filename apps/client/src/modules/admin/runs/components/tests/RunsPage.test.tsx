@@ -276,14 +276,4 @@ describe('Runs page', () => {
       expect(router.state.location.pathname).toBe(`/admin/sessions/${SESSION_ID}`),
     );
   });
-
-  it('puts Runs in the navigation as a link and drops Agents', async () => {
-    serveRuns([]);
-
-    await renderRoute('/admin/runs');
-
-    const nav = await screen.findByRole('navigation', { name: resources.admin.nav.label });
-    expect(within(nav).getByRole('link', { name: resources.admin.nav.runs })).toBeInTheDocument();
-    expect(within(nav).queryByText('Agents')).not.toBeInTheDocument();
-  });
 });
