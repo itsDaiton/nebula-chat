@@ -28,6 +28,10 @@ _Avoid_: Pinned model, bookmarked model, default model (a Favorite model is not 
 One incremental chunk of a model's completion, sent to the client as an SSE `token` event as soon as it's generated. Distinct from an LLM tokenizer token used for budgeting (see Token budget) — this is a transport-level unit.
 _Avoid_: Chunk (reserve for describing SSE mechanics, not this domain concept).
 
+**Live channel**:
+The always-open, two-way connection between one open tab and Nebula, over which a User is told that their own things changed elsewhere (another tab, another device, or the worker). It never carries Streaming tokens.
+_Avoid_: Socket, realtime connection, notifications (names one use, not the channel).
+
 **Waiting phrase**:
 A short decorative line shown while a Direct reply has been asked for and its first Streaming token has not arrived, chosen at random from a fixed list. It says nothing about what the Model is doing. A Run never shows one; its Steps are its progress.
 _Avoid_: Thinking message (suggests model reasoning), loading message, status.
