@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.2.18...nebula-chat-redis-v0.2.19) (2026-12-15)
+
+
+### Bug Fixes
+
+* NEB-1012 remaining tests and tooling findings ([#1273](https://github.com/itsDaiton/nebula-chat/issues/1273)) ([6f20ccb](https://github.com/itsDaiton/nebula-chat/commit/6f20ccb1d1ad769ef5190b1e35a79a6b5c938a45))
+
 ## [0.2.18](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.2.17...nebula-chat-redis-v0.2.18) (2026-12-15)
 
 
