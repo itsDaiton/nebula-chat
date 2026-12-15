@@ -2,7 +2,7 @@ import { LoaderCircleIcon } from 'lucide-react';
 import { useWaitingPhrase } from '@/modules/chat/hooks/useWaitingPhrase';
 import { resources } from '@/resources';
 
-export const ChatStreaming = () => {
+export const ChatWaitingIndicator = () => {
   const phrase = useWaitingPhrase();
   return (
     <output

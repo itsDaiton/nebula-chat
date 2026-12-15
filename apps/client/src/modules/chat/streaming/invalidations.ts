@@ -68,6 +68,10 @@ export const invalidateRunThrottled = (queryClient: QueryClient, runId: string) 
   throttles.set(runId, next);
 };
 
+// Orval's Run key is its URL path with the id on the end, so every Run's key starts with the id-less path.
+const isRunQueryKey = (queryKey: readonly unknown[]) =>
+  String(queryKey[0]).startsWith(getGetRunQueryKey('')[0]);
+
 export const invalidateCompletedStream = (queryClient: QueryClient, sessionId: string) => {
   invalidateSpendAllowance(queryClient);
   invalidateSession(queryClient, sessionId);
@@ -75,7 +79,6 @@ export const invalidateCompletedStream = (queryClient: QueryClient, sessionId: s
   // A Run cached before it ended (one waiting on a Clarifying question) has moved on; ended Runs never change.
   void queryClient.invalidateQueries({
     predicate: ({ queryKey, state }) =>
-      String(queryKey[0]).startsWith(getGetRunQueryKey('')[0]) &&
-      !(state.data as Run | undefined)?.finishedAt,
+      isRunQueryKey(queryKey) && !(state.data as Run | undefined)?.finishedAt,
   });
 };
