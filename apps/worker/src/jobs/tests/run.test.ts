@@ -1292,9 +1292,10 @@ describe('a Clarifying question', () => {
   const askingModels = (orchestrator: OrchestratorScript = askingOnce()) =>
     scriptedModels(INTAKE, ANSWER, { orchestrator });
   const questionId = () => db.created.find((m) => m.content === 'Which two plans do you mean?')?.id;
+  const RESUME_STREAM = '77777777-7777-4777-8777-777777777777';
   const resumeJob = (answerMessageId: string | null) => ({
     ...payload,
-    streamId: '77777777-7777-4777-8777-777777777777',
+    streamId: RESUME_STREAM,
     resume: { answerMessageId },
   });
 
@@ -1354,32 +1355,133 @@ describe('a Clarifying question', () => {
     expect(await checkpointsOf(RUN_ID)).toHaveLength(0);
   });
 
-  it('carries on without an answer after the timeout and ends partial', async () => {
-    await run(askingModels().models);
-    const second = askingModels();
+  describe('asked again', () => {
+    const SECOND_STREAM = '99999999-9999-4999-8999-999999999999';
+    const SECOND_ANSWER_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const answer = (id: string, content: string) =>
+      db.messages.push({ id, sessionId: SESSION_ID, role: 'user', content });
+    const waitingOn = (streamId: string) =>
+      (redis.events.get(streamId) ?? []).filter((e) => e.type === 'run-waiting');
+    const lastTurnInput = (models: ReturnType<typeof scriptedModels>) =>
+      orchestratorTurns(models).at(-1)?.messages.at(-1)?.text ?? '';
+    const lastTurnResults = (models: ReturnType<typeof scriptedModels>) =>
+      (orchestratorTurns(models).at(-1)?.messages ?? [])
+        .filter(ToolMessage.isInstance)
+        .map((m) => m.text);
+    const nextQuestion = (asked: number) =>
+      askCall(`call_ask_${asked + 1}`, `Question ${asked + 1}?`);
 
-    await run(second.models, resumeJob(null));
+    // Asks one question per turn until it holds `count` answers, then hands off.
+    const asking =
+      (count: number): OrchestratorScript =>
+      (messages) => {
+        const results = messages.filter(ToolMessage.isInstance);
+        if (
+          results.length < count &&
+          results.every((r) => r.text.startsWith('The user answered'))
+        ) {
+          return nextQuestion(results.length);
+        }
+        return orchestratorReply(`Findings: ${results.map((m) => m.text).join(' | ')}`);
+      };
 
-    expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'partial' });
-    expect(orchestratorTurns(second)[0]?.messages.at(-1)?.text).toContain('did not answer');
-  });
+    it('pauses once per question, each with its own Message, event and timeout, and ends completed', async () => {
+      await run(askingModels(asking(2)).models);
+      answer(ANSWER_ID, 'First answer');
+      await run(askingModels(asking(2)).models, resumeJob(ANSWER_ID));
 
-  it('refuses a second question with an error result and the Orchestrator carries on', async () => {
-    const asksTwice: OrchestratorScript = (messages) => {
-      const results = messages.filter(ToolMessage.isInstance);
-      if (results.length === 0) return askCall('call_ask_1', 'Which two plans do you mean?');
-      if (results.length === 1) return askCall('call_ask_2', 'And which year?');
-      return orchestratorReply('Findings: done');
-    };
-    await run(askingModels(asksTwice).models);
-    db.messages.push({ id: ANSWER_ID, sessionId: SESSION_ID, role: 'user', content: 'A and B' });
-    const second = askingModels(asksTwice);
+      expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'waiting' });
+      answer(SECOND_ANSWER_ID, 'Second answer');
+      const last = askingModels(asking(2));
+      await run(last.models, { ...resumeJob(SECOND_ANSWER_ID), streamId: SECOND_STREAM });
 
-    await run(second.models, resumeJob(ANSWER_ID));
+      const questions = db.created.filter((m) => m.content.startsWith('Question'));
+      expect(questions.map((m) => m.content)).toEqual(['Question 1?', 'Question 2?']);
+      expect(new Set(questions.map((m) => m.id)).size).toBe(2);
+      const waits = [...waitingOn(STREAM_ID), ...waitingOn(RESUME_STREAM)];
+      expect(waits.map((e) => e.type === 'run-waiting' && e.questionMessageId)).toEqual(
+        questions.map((m) => m.id),
+      );
+      expect(scheduledTimeouts.map((t) => t.questionMessageId)).toEqual(questions.map((m) => m.id));
+      expect(lastTurnInput(last)).toContain('The user answered: Second answer');
+      expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'completed' });
+    });
 
-    expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'completed' });
-    expect(db.created.filter((m) => m.content === 'And which year?')).toHaveLength(0);
-    expect(orchestratorTurns(second).at(-1)?.messages.at(-1)?.text).toContain('already asked');
+    it('runs only the first of two askUser calls in one turn, refusing the other', async () => {
+      const asksTwoAtOnce: OrchestratorScript = (messages) =>
+        messages.some(ToolMessage.isInstance)
+          ? orchestratorReply('Findings: done')
+          : orchestratorReply('', [
+              {
+                name: 'askUser',
+                id: 'call_ask_1',
+                args: { question: 'Which plans?' },
+                type: 'tool_call',
+              },
+              {
+                name: 'askUser',
+                id: 'call_ask_2',
+                args: { question: 'Which year?' },
+                type: 'tool_call',
+              },
+            ]);
+      await run(askingModels(asksTwoAtOnce).models);
+
+      expect(db.created.map((m) => m.content)).toEqual(['Which plans?']);
+      expect(waitingOn(STREAM_ID)).toHaveLength(1);
+
+      answer(ANSWER_ID, 'A and B');
+      const second = askingModels(asksTwoAtOnce);
+      await run(second.models, resumeJob(ANSWER_ID));
+
+      const results = lastTurnResults(second);
+      expect(results).toEqual([
+        'The user answered: A and B',
+        expect.stringContaining('one question at a time'),
+      ]);
+    });
+
+    it('carries on after an unanswered question, refusing every later one, and ends partial', async () => {
+      const keepsAsking: OrchestratorScript = (messages) => {
+        const results = messages.filter(ToolMessage.isInstance);
+        if (results.length < 3) {
+          return nextQuestion(results.length);
+        }
+        return orchestratorReply('Findings: done');
+      };
+      await run(askingModels(keepsAsking).models);
+      const second = askingModels(keepsAsking);
+
+      await run(second.models, resumeJob(null));
+
+      expect(db.created.filter((m) => m.content.startsWith('Question'))).toHaveLength(1);
+      expect(lastTurnResults(second)).toEqual([
+        expect.stringContaining('The user is not answering'),
+        expect.stringContaining('Not run: the user is not answering'),
+        expect.stringContaining('Not run: the user is not answering'),
+      ]);
+      expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'partial' });
+    });
+
+    it('still ends at the turn cap with an answer when it keeps asking', async () => {
+      const limits = { turnCap: 2 };
+      await run(askingModels(asking(5)).models, payload, { limits });
+      answer(ANSWER_ID, 'First answer');
+      await run(askingModels(asking(5)).models, resumeJob(ANSWER_ID), { limits });
+      answer(SECOND_ANSWER_ID, 'Second answer');
+      const last = askingModels(asking(5));
+
+      await run(
+        last.models,
+        { ...resumeJob(SECOND_ANSWER_ID), streamId: SECOND_STREAM },
+        { limits },
+      );
+
+      expect(orchestratorTurns(last)).toHaveLength(0);
+      expect(outputHuman(last)).toContain('because it ran out of turns');
+      expect(db.created.at(-1)).toMatchObject({ content: 'Dva plus dva jsou čtyři.' });
+      expect(db.runs.get(RUN_ID)).toMatchObject({ status: 'partial' });
+    });
   });
 
   it('keeps asking out of the delegates’ toolset', async () => {

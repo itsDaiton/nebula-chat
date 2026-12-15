@@ -16,6 +16,8 @@ Kept by hand: adding, changing or removing an Agent (its JSON or its prompt) upd
 | `critic`       | delegate | Reviewing               | `gpt-4.1-mini` | `critic.md`       | none                      | 0.2         | default    |
 | `researcher`   | delegate | Researching             | `gpt-4.1-mini` | `researcher.md`   | `web_search`, `web_fetch` | 0.2         | default    |
 
+The Orchestrator also has `askUser`: one Clarifying question per call and per turn, asked again only after reading the answer.
+
 What the Orchestrator sees of each delegate:
 
 - `analyst`: Works through a question or problem step by step and reports a reasoned conclusion. Give it everything it needs in the task.

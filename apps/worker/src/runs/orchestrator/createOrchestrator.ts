@@ -1,10 +1,10 @@
-import { AIMessage } from '@langchain/core/messages';
+import { AIMessage, ToolMessage } from '@langchain/core/messages';
 import type { BaseMessage } from '@langchain/core/messages';
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import { createAgent, createMiddleware } from 'langchain';
 import { llmConfigFor } from '@worker/runs/agentDefinition';
 import { AGENTS, DELEGATES } from '@worker/runs/agentCatalog';
-import { ASK_USER, askUserTool } from '@worker/runs/askUserTool';
+import { ASK_USER, askUserTool, UNANSWERED } from '@worker/runs/askUserTool';
 import { delegateTool } from '@worker/runs/delegates/delegateTool';
 import { createDelegateCall } from '@worker/runs/orchestrator/delegateCall';
 import type { LoopOutcome, OrchestratorDeps } from '@worker/runs/orchestrator/deps';
@@ -14,12 +14,19 @@ import { errorToolMessage } from '@worker/runs/toolResults';
 // A turn is three graph steps (hook, model, tools); the turn cap ends the loop well before this backstop.
 const recursionLimitFor = (turnCap: number): number => (turnCap + 1) * 5;
 
-// Only the first askUser call of a Run runs; a re-run of that same call after a resume is still the first.
-const isFirstAsk = (messages: BaseMessage[], toolCallId: string): boolean =>
-  messages
+// Decided from the messages alone, so the re-run of the call being answered after a resume passes again: it has no result yet.
+const askRefusal = (messages: BaseMessage[], toolCallId: string): string | undefined => {
+  const calls = messages
     .filter(AIMessage.isInstance)
-    .flatMap((m) => m.tool_calls ?? [])
-    .find((c) => c.name === ASK_USER)?.id === toolCallId;
+    .find((m) => m.tool_calls?.some((c) => c.id === toolCallId))?.tool_calls;
+  if (messages.some((m) => ToolMessage.isInstance(m) && m.text === UNANSWERED)) {
+    return 'Not run: the user is not answering. Carry on without asking, stating any assumption you make.';
+  }
+  if (calls?.find((c) => c.name === ASK_USER)?.id !== toolCallId) {
+    return 'Not run: ask one question at a time. You may ask again after reading the answer.';
+  }
+  return undefined;
+};
 
 // A `createAgent` loop whose only tools are the delegate Agents; its middleware records Steps and enforces the limits.
 // The loop's model, and so its key, is loaded once per execution of the node: a resume or a retry loads it again.
@@ -38,12 +45,11 @@ export const createOrchestrator = async (deps: OrchestratorDeps) => {
     wrapModelCall: (request, handler) => executeTurn(deps, request, async () => handler(request)),
     wrapToolCall: async (request, handler) => {
       const { toolCall } = request;
-      if (toolCall.name === ASK_USER && !isFirstAsk(request.state.messages, toolCall.id ?? '')) {
-        return errorToolMessage(
-          toolCall,
-          'Not run: you already asked your one question in this Run.',
-        );
-      }
+      const refusal =
+        toolCall.name === ASK_USER
+          ? askRefusal(request.state.messages, toolCall.id ?? '')
+          : undefined;
+      if (refusal) return errorToolMessage(toolCall, refusal);
       const delegate = DELEGATES.find((d) => d.name === toolCall.name);
       if (!delegate) return handler(request);
       return callDelegate(
