@@ -3,7 +3,7 @@ import { LoggerProvider } from '@opentelemetry/sdk-logs';
 import type { ReadableLogRecord } from '@opentelemetry/sdk-logs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TelemetryEnv } from '../env';
-import { isLogExportEnabled, LOG_EXPORT_TIMEOUT_MS } from '../logExport';
+import { isLogExportEnabled } from '../logExport';
 import { logEvent } from '../logEvent';
 import { createLogger } from '../logger';
 import { initTelemetry } from '../tracing';
@@ -242,7 +242,7 @@ describe('OTLP log export', () => {
         exporter.outcome = 'hang';
         logEvent(logger, 'info', 'http.request.completed', {}, 'stuck');
         const flushed = flushLogs();
-        await vi.advanceTimersByTimeAsync(LOG_EXPORT_TIMEOUT_MS);
+        await vi.advanceTimersByTimeAsync(15_000);
         await flushed;
       } finally {
         vi.useRealTimers();

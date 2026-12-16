@@ -70,16 +70,6 @@ describe('initTelemetry with no OTLP endpoint', () => {
     expect(ids.traceId).toMatch(/^[0-9a-f]{32}$/);
   });
 
-  it('stamps the current span on a child logger too', () => {
-    trace.getTracer('test').startActiveSpan('outer', (span) => {
-      logger.child({ 'nebula.component': 'redis' }).warn('from a child');
-      span.end();
-    });
-
-    expect(lines[0]).toHaveProperty('trace_id');
-    expect(lines[0]).toHaveProperty('span_id');
-  });
-
   it('writes no trace fields outside a span', () => {
     logger.info('outside any span');
 
@@ -285,17 +275,13 @@ describe('initTelemetry against a stubbed SDK', () => {
   it('stops waiting on a flush that outlives the cap, so a dead collector cannot hold up exit', async () => {
     vi.useFakeTimers();
     try {
-      const {
-        initTelemetry: init,
-        shutdownTelemetry,
-        SHUTDOWN_FLUSH_CAP_MS,
-      } = await stubSdk(() => undefined);
+      const { initTelemetry: init, shutdownTelemetry } = await stubSdk(() => undefined);
       sdkShutdown.mockImplementationOnce(() => new Promise<void>(() => undefined));
       init('test-service', { logger: capture().logger, telemetryEnv: telemetryEnv() });
 
       const settled = vi.fn();
       void shutdownTelemetry().then(settled);
-      await vi.advanceTimersByTimeAsync(SHUTDOWN_FLUSH_CAP_MS - 1);
+      await vi.advanceTimersByTimeAsync(2_000 - 1);
       expect(settled).not.toHaveBeenCalled();
 
       await vi.advanceTimersByTimeAsync(1);

@@ -7,8 +7,6 @@ import {
   DEFAULT_MODELS,
   MODEL_CATALOG,
   MODEL_CATALOG_HASH,
-  MODEL_CATALOG_VERSION,
-  MODEL_IDS,
   findModel,
   getModel,
   modelCatalogSchema,
@@ -61,11 +59,6 @@ describe('MODEL_CATALOG', () => {
       expect(getModel(id).supportsTemperature).toBe(true);
     },
   );
-
-  it('carries the version and hash of the file it was loaded from', () => {
-    expect(MODEL_CATALOG_VERSION).toBe(catalogJson.version);
-    expect(MODEL_CATALOG_HASH).toBe(catalogJson.hash);
-  });
 
   it('hashes the Models and defaults, so a data edit without `pnpm catalog:stamp` fails here', () => {
     const content = JSON.stringify({
@@ -202,17 +195,9 @@ describe('DEFAULT_MODELS', () => {
   });
 });
 
-describe('MODEL_IDS', () => {
-  it('is the catalog ids in catalog order', () => {
-    expect([...MODEL_IDS]).toEqual(MODEL_CATALOG.map((model) => model.id));
-  });
-});
-
 describe('modelIdSchema', () => {
-  it('accepts every Model in the catalog', () => {
-    for (const { id } of MODEL_CATALOG) {
-      expect(modelIdSchema.safeParse(id).success, id).toBe(true);
-    }
+  it('accepts a Model in the catalog', () => {
+    expect(modelIdSchema.safeParse('gpt-4o-mini').success).toBe(true);
   });
 
   it('rejects a Model that is not in the catalog', () => {

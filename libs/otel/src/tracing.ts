@@ -47,7 +47,7 @@ let sdk: NodeSDK | null = null;
 let shutdownPromise: Promise<void> | null = null;
 
 /** How long shutdown waits on the span flush: an unreachable collector makes the exporter retry for ~8s, and `tsx watch` waits on that exit. */
-export const SHUTDOWN_FLUSH_CAP_MS = 2_000;
+const SHUTDOWN_FLUSH_CAP_MS = 2_000;
 
 /**
  * Flushes pending spans and stops the SDK, giving up after `SHUTDOWN_FLUSH_CAP_MS`. Never rejects (a failed flush is reported through `diag`),

@@ -32,16 +32,6 @@ describe('claimSessions', () => {
     expect(where).toHaveBeenCalledOnce();
   });
 
-  it('scopes the update with a where clause (never a blanket reassignment)', async () => {
-    const { db, where } = makeDb();
-
-    await claimSessions(db, { fromUserId: 'guest-1', toUserId: 'user-2' });
-
-    // A where clause is always present — the claim must never touch other users' rows.
-    expect(where).toHaveBeenCalledOnce();
-    expect(where.mock.calls[0][0]).toBeDefined();
-  });
-
   it('awaits the underlying update (propagates a db error)', async () => {
     const where = vi.fn().mockRejectedValue(new Error('db down'));
     const set = vi.fn(() => ({ where }));

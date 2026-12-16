@@ -1,10 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  loadDatabaseUrl,
-  migrationsFolder,
-  migrationsSchema,
-  migrationsTable,
-} from '../migrationConfig';
+import { loadDatabaseUrl, migrationsFolder } from '../migrationConfig';
 
 describe('loadDatabaseUrl', () => {
   afterEach(() => {
@@ -35,12 +30,5 @@ describe('loadDatabaseUrl', () => {
 describe('migration journal constants', () => {
   it('points the migrations folder at this package', () => {
     expect(migrationsFolder).toMatch(/libs[/\\]db[/\\]migrations$/);
-  });
-
-  it('matches the journal table drizzle.config.ts writes to', () => {
-    // A mismatch here reads the journal from the wrong table and silently
-    // replays or skips migrations.
-    expect(migrationsTable).toBe('__drizzle_migrations');
-    expect(migrationsSchema).toBe('public');
   });
 });

@@ -20,7 +20,7 @@ export const isLogExportEnabled = (
   Boolean(env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT);
 
 /** Above the OTLP exporter's own 10 s timeout, below the batch processor's 30 s. */
-export const LOG_EXPORT_TIMEOUT_MS = 15_000;
+const LOG_EXPORT_TIMEOUT_MS = 15_000;
 
 const SEVERITY: Readonly<Record<string, SeverityNumber>> = {
   trace: SeverityNumber.TRACE,

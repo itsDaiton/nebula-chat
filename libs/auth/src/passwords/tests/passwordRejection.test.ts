@@ -33,13 +33,13 @@ describe('findPasswordRejection', () => {
     expect(await attempt('a-brand-new-passphrase', checks)).toBe('PASSWORD_COMPROMISED');
   });
 
-  it('checks the password of the user the token belongs to', async () => {
-    const checks = makeChecks();
+  it("refuses reuse of the token owner's password, not another user's", async () => {
+    const checks = makeChecks({
+      findPasswordHash: vi.fn(async (userId: string) => `hash-of-${userId}`),
+      verifyPassword: vi.fn(async (hash: string) => hash === 'hash-of-user-1'),
+    });
 
-    await attempt('a-brand-new-passphrase', checks);
-
-    expect(checks.findResetToken).toHaveBeenCalledWith('token-1');
-    expect(checks.findPasswordHash).toHaveBeenCalledWith('user-1');
+    expect(await attempt('whatever-passphrase', checks)).toBe('PASSWORD_REUSED');
   });
 
   it.each([

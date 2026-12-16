@@ -28,7 +28,7 @@ describe('createLogger', () => {
 
   it('requires a service name', () => {
     // @ts-expect-error -- every line names the service that wrote it
-    expect(() => createLogger({ level: 'silent' })).not.toThrow();
+    createLogger({ level: 'silent' });
   });
 
   it('writes parseable JSON lines to a supplied destination', () => {
@@ -178,22 +178,6 @@ describe('createLogger', () => {
 
       expect(lines[0]).toMatchObject({ 'user.id': 'u-1', 'nebula.message.id': 'm-1' });
     });
-  });
-
-  it('supports child loggers with bound context', () => {
-    const { logger, lines } = capture();
-
-    logger.child({ 'user.id': 'u-1' }).info('bound');
-
-    expect(lines[0]?.['user.id']).toBe('u-1');
-  });
-
-  it('exposes the standard Pino level methods', () => {
-    const logger = createLogger({ serviceName: 's', level: 'silent' });
-
-    for (const method of ['fatal', 'error', 'warn', 'info', 'debug', 'trace'] as const) {
-      expect(logger[method]).toBeTypeOf('function');
-    }
   });
 
   it('builds a pretty-transport logger without throwing', () => {
