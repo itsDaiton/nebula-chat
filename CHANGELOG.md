@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.14](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.13...nebula-chat-v9.2.14) (2026-12-16)
+
+
+### Bug Fixes
+
+* NEB-1280 mockups for Retired model, Premium model and Parameters ([#1294](https://github.com/itsDaiton/nebula-chat/issues/1294)) ([7366b2a](https://github.com/itsDaiton/nebula-chat/commit/7366b2ac0de8fb2441550a03b4cddc4932041012))
+
 ## [9.2.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.12...nebula-chat-v9.2.13) (2026-12-16)
 
 
