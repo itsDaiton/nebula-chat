@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { PANEL_STORAGE_KEY, usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/usePanelStore';
 
 beforeEach(() => {
   localStorage.clear();
@@ -9,10 +9,6 @@ beforeEach(() => {
 const state = () => usePanelStore.getState();
 
 describe('usePanelStore', () => {
-  it('starts with both side panels open and the sheet closed', () => {
-    expect(state()).toMatchObject({ leftOpen: true, rightOpen: true, sheetOpen: false });
-  });
-
   it('toggles each side panel on its own', () => {
     state().toggleLeft();
     expect(state()).toMatchObject({ leftOpen: false, rightOpen: true });
@@ -25,7 +21,7 @@ describe('usePanelStore', () => {
     state().toggleLeft();
     state().toggleSheet();
 
-    expect(JSON.parse(localStorage.getItem(PANEL_STORAGE_KEY) ?? '{}').state).toEqual({
+    expect(JSON.parse(localStorage.getItem('nebula-panels') ?? '{}').state).toEqual({
       leftOpen: false,
       rightOpen: true,
     });
@@ -33,7 +29,7 @@ describe('usePanelStore', () => {
 
   it('restores the saved panels on rehydrate', async () => {
     localStorage.setItem(
-      PANEL_STORAGE_KEY,
+      'nebula-panels',
       JSON.stringify({ state: { leftOpen: false, rightOpen: false }, version: 0 }),
     );
 

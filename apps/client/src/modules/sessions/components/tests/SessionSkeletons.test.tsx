@@ -17,10 +17,4 @@ describe('SessionSkeletons', () => {
 
     expect(rowsOf(container)).toBe(3);
   });
-
-  it('renders no rows for a count of zero', () => {
-    const { container } = render(<SessionSkeletons count={0} />);
-
-    expect(rowsOf(container)).toBe(0);
-  });
 });

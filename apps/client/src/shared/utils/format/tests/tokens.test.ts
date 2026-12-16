@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatCompactTokens, formatTokens } from '@/shared/utils/format/tokens';
-
-describe('formatTokens', () => {
-  it('groups the full count', () => {
-    expect(formatTokens(128000)).toBe('128,000');
-  });
-});
+import { formatCompactTokens } from '@/shared/utils/format/tokens';
 
 describe('formatCompactTokens', () => {
   it('uses K and M with one decimal that is dropped when zero', () => {

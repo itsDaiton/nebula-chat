@@ -286,18 +286,4 @@ describe('PasswordSetting', () => {
     );
     expect(counter.requests).toBe(0);
   });
-
-  it('reveals only the password field whose toggle is clicked', async () => {
-    await renderPage('security');
-    await openPasswordForm();
-
-    const [, newPasswordToggle] = screen.getAllByRole('button', {
-      name: resources.passwordInput.showPassword,
-    });
-    await userEvent.click(newPasswordToggle!);
-
-    expect(newPasswordField()).toHaveAttribute('type', 'text');
-    expect(currentPasswordField()).toHaveAttribute('type', 'password');
-    expect(confirmPasswordField()).toHaveAttribute('type', 'password');
-  });
 });

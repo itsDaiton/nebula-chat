@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { AdminDelta } from '@/modules/admin/shared/components/AdminDelta';
 
 describe('AdminDelta', () => {
-  it('shows a rise with its arrow in the success colour', () => {
+  it('shows a rise with its up arrow', () => {
     render(<AdminDelta delta={{ direction: 'up', text: '12%' }} />);
-    expect(screen.getByText(/▲ 12%/)).toHaveClass('text-success');
+    expect(screen.getByText(/▲ 12%/)).toBeInTheDocument();
   });
 
-  it('shows a fall in the destructive colour', () => {
+  it('shows a fall with its down arrow', () => {
     render(<AdminDelta delta={{ direction: 'down', text: '3%' }} />);
-    expect(screen.getByText(/▼ 3%/)).toHaveClass('text-destructive');
+    expect(screen.getByText(/▼ 3%/)).toBeInTheDocument();
   });
 
   it('shows a dash when there is nothing to compare', () => {

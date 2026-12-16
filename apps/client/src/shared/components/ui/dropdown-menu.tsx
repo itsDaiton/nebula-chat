@@ -1,7 +1,7 @@
 import type * as React from 'react';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { cn } from '@/shared/utils/cn';
-import { CheckIcon, ChevronRightIcon, Loader2Icon } from 'lucide-react';
+import { CheckIcon, Loader2Icon } from 'lucide-react';
 
 const DropdownMenu = ({ ...props }: MenuPrimitive.Root.Props) => (
   <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
@@ -91,54 +91,6 @@ const DropdownMenuItem = ({
     {loading && <Loader2Icon data-slot="spinner" className="animate-spin" />}
     {children}
   </MenuPrimitive.Item>
-);
-
-const DropdownMenuSub = ({ ...props }: MenuPrimitive.SubmenuRoot.Props) => (
-  <MenuPrimitive.SubmenuRoot data-slot="dropdown-menu-sub" {...props} />
-);
-
-const DropdownMenuSubTrigger = ({
-  className,
-  inset,
-  children,
-  ...props
-}: MenuPrimitive.SubmenuTrigger.Props & {
-  inset?: boolean;
-}) => (
-  <MenuPrimitive.SubmenuTrigger
-    data-slot="dropdown-menu-sub-trigger"
-    data-inset={inset}
-    className={cn(
-      "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-popup-open:bg-accent data-popup-open:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-      className,
-    )}
-    {...props}
-  >
-    {children}
-    <ChevronRightIcon className="ml-auto" />
-  </MenuPrimitive.SubmenuTrigger>
-);
-
-const DropdownMenuSubContent = ({
-  align = 'start',
-  alignOffset = -3,
-  side = 'right',
-  sideOffset = 0,
-  className,
-  ...props
-}: React.ComponentProps<typeof DropdownMenuContent>) => (
-  <DropdownMenuContent
-    data-slot="dropdown-menu-sub-content"
-    className={cn(
-      'w-auto min-w-[96px] rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
-      className,
-    )}
-    align={align}
-    alignOffset={alignOffset}
-    side={side}
-    sideOffset={sideOffset}
-    {...props}
-  />
 );
 
 const DropdownMenuCheckboxItem = ({
@@ -236,7 +188,4 @@ export {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
 };

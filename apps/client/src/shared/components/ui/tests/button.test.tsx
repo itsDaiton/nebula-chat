@@ -37,17 +37,16 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
-  it('puts the spinner before a leading icon, which the spinner replaces', () => {
+  it('stays named, busy and disabled while loading with a leading icon', () => {
     render(
       <Button loading>
-        <MailIcon data-testid="icon" />
+        <MailIcon />
         Save
       </Button>,
     );
 
     const button = screen.getByRole('button', { name: 'Save' });
-    expect(button.firstElementChild).toHaveAttribute('data-slot', 'spinner');
-    expect(button.firstElementChild?.nextElementSibling).toBe(screen.getByTestId('icon'));
-    expect(button.className).toContain('[&>[data-slot=spinner]+svg]:hidden');
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
   });
 });

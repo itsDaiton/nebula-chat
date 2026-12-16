@@ -88,10 +88,10 @@ describe('TwoFactorSetting', () => {
   it('downloads the backup codes as a text file', async () => {
     await holdSession({ isAnonymous: false });
     server.use(mockTwoFactorEnable(), mockTwoFactorVerify());
-    const createUrl = vi.fn(() => 'blob:codes');
+    const createUrl = vi.fn<(blob: Blob) => string>(() => 'blob:codes');
     URL.createObjectURL = createUrl;
     URL.revokeObjectURL = vi.fn();
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     await renderSecurity();
     await turnOn();
     await userEvent.type(await screen.findByLabelText(twoFactor.code), '482100');
@@ -99,8 +99,13 @@ describe('TwoFactorSetting', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: twoFactor.downloadCodes }));
 
-    expect(createUrl).toHaveBeenCalled();
-    expect(click).toHaveBeenCalled();
+    const file = createUrl.mock.calls[0]![0];
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(file);
+    });
+    for (const code of BACKUP_CODES) expect(text).toContain(code);
   });
 
   it('shows a wrong password inline and stays on the password step', async () => {

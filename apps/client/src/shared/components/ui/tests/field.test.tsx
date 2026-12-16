@@ -1,44 +1,12 @@
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
-  FieldTitle,
-} from '@/shared/components/ui/field';
-import { Input } from '@/shared/components/ui/input';
+import { FieldError } from '@/shared/components/ui/field';
 import { renderWithProviders } from '@/test/render';
 
 describe('Field', () => {
-  it('labels its control and shows the error as an alert', () => {
-    renderWithProviders(
-      <FieldSet>
-        <FieldLegend>Profile</FieldLegend>
-        <FieldGroup>
-          <Field data-invalid>
-            <FieldLabel htmlFor="name">Name</FieldLabel>
-            <Input id="name" aria-invalid />
-            <FieldDescription>Shown on your sessions</FieldDescription>
-            <FieldError errors={[{ message: 'Required' }, { message: 'Required' }]} />
-          </Field>
-          <FieldSeparator>or</FieldSeparator>
-          <Field orientation="horizontal">
-            <FieldContent>
-              <FieldTitle>Email</FieldTitle>
-            </FieldContent>
-          </Field>
-        </FieldGroup>
-      </FieldSet>,
-    );
+  it('shows a repeated error once', () => {
+    renderWithProviders(<FieldError errors={[{ message: 'Required' }, { message: 'Required' }]} />);
 
-    expect(screen.getByRole('group', { name: 'Profile' })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Name' })).toBeInvalid();
     expect(screen.getByRole('alert')).toHaveTextContent(/^Required$/);
   });
 

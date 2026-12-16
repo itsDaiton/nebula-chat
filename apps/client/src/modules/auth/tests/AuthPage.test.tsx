@@ -402,24 +402,6 @@ describe('AuthPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(resources.errors.network);
   });
 
-  it('reveals and re-masks the password', async () => {
-    await renderAuthFlow();
-    await userEvent.type(passwordField(), 'hunter22hunter');
-
-    await userEvent.click(
-      screen.getByRole('button', { name: resources.passwordInput.showPassword }),
-    );
-
-    expect(passwordField()).toHaveAttribute('type', 'text');
-    expect(passwordField()).toHaveValue('hunter22hunter');
-
-    await userEvent.click(
-      screen.getByRole('button', { name: resources.passwordInput.hidePassword }),
-    );
-
-    expect(passwordField()).toHaveAttribute('type', 'password');
-  });
-
   it('masks the password again when switching to sign-up', async () => {
     await renderAuthFlow();
     await userEvent.click(

@@ -9,7 +9,7 @@ import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messag
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { resources } from '@/resources';
 import { useDrawerStore } from '@/shared/stores/useDrawerStore';
-import { PANEL_STORAGE_KEY, usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
@@ -106,9 +106,9 @@ describe('AppShell on desktop', () => {
     first.unmount();
 
     // A reload forgets memory but not localStorage.
-    const saved = localStorage.getItem(PANEL_STORAGE_KEY) ?? '';
+    const saved = localStorage.getItem('nebula-panels') ?? '';
     usePanelStore.setState({ leftOpen: true });
-    localStorage.setItem(PANEL_STORAGE_KEY, saved);
+    localStorage.setItem('nebula-panels', saved);
     await usePanelStore.persist.rehydrate();
     await renderRoute('/');
 

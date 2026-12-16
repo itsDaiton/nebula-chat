@@ -8,7 +8,7 @@ paths:
 
 A concept has one owning place. A piece a second module needs moves to `shared/` as one wrapper or hook, never a copy.
 
-- **The model catalog** is `shared/hooks/useModelCatalog.ts`: `useModelCatalog`, `findModel`, `modelLabel` and
+- **The model catalog** is `shared/hooks/useModelCatalog.ts`: `useModelCatalog` (with its `getModelLabel`), `findModel` and
   `modelCatalogQueryOptions`, typed with the generated `Model`. Never `models.find(...)` by hand, and never rebuild the
   query options in a route.
 - **Who may act as what** is `modules/auth/utils/accessFacts.ts`. `accessFacts(session)` is the one place the plugin

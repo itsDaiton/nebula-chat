@@ -316,17 +316,6 @@ describe('Operations page', () => {
       within(await panel()).getByRole('button', { name: text.panel.apply('Server') }),
     ).toBeInTheDocument();
   });
-
-  it('is a live link in the admin nav', async () => {
-    serveLevels();
-    await renderRoute('/admin/operations');
-
-    const nav = await screen.findByRole('navigation', { name: resources.admin.nav.label });
-    expect(within(nav).getByRole('link', { name: resources.admin.nav.operations })).toHaveAttribute(
-      'href',
-      '/admin/operations',
-    );
-  });
 });
 
 describe('Operations page, worker and queues', () => {

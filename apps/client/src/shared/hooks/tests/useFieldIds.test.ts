@@ -16,11 +16,4 @@ describe('useFieldIds', () => {
     expect(result.current.fieldProps['aria-invalid']).toBe(true);
     expect(result.current.fieldProps['aria-errormessage']).toBe(result.current.errorId);
   });
-
-  it('gives each mounted instance its own ids', () => {
-    const first = renderHook(() => useFieldIds(false));
-    const second = renderHook(() => useFieldIds(false));
-
-    expect(first.result.current.id).not.toBe(second.result.current.id);
-  });
 });

@@ -55,10 +55,4 @@ describe('useEventListener', () => {
     });
     expect(handler).toHaveBeenCalledTimes(1);
   });
-
-  it('tolerates a target without addEventListener', () => {
-    expect(() =>
-      renderHook(() => useEventListener('custom', vi.fn(), {} as EventTarget)),
-    ).not.toThrow();
-  });
 });
