@@ -206,7 +206,6 @@ erDiagram
     uuid user_id FK
     text title
     text model
-    text system_prompt
   }
   messages {
     uuid id PK

@@ -5,7 +5,7 @@ An AI chat application: users hold Sessions with an LLM assistant that answers e
 ## Language
 
 **Session**:
-A titled thread between a user and the assistant, holding its Messages and the Runs behind them, with an optional system prompt for Direct replies. Not to be confused with an _auth session_ (Better Auth's sign-in session), which is always called that in full.
+A titled thread between a user and the assistant, holding its Messages and the Runs behind them. Not to be confused with an _auth session_ (Better Auth's sign-in session), which is always called that in full.
 _Avoid_: Conversation, chat, thread, workflow.
 
 **Archived Session**:
