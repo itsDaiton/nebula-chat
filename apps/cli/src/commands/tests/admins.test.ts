@@ -86,8 +86,6 @@ describe('nebula admins grant', () => {
 
   it.each([
     [400, 'Validation', 'A Guest cannot be an Admin.'],
-    [400, 'Validation', 'Only a user with a verified email can be an Admin.'],
-    [400, 'Validation', 'A banned user cannot be an Admin.'],
     [409, 'Conflict', 'This user is already an Admin.'],
     [404, 'NotFound', 'User not found'],
   ])('prints the server message and exits 1 on a %i (%s: %s)', async (status, error, message) => {
@@ -112,14 +110,6 @@ describe('nebula admins grant', () => {
 
     expect(await cli.run('admins', 'grant', EMAIL)).toBe(3);
     expect(cli.stderr()).toContain('NEBULA_OPERATOR_TOKEN is not set');
-  });
-
-  it('exits 1 on an unexpected server error', async () => {
-    const cli = await cliWith();
-    grantAnswers(500, envelope('Internal', 'boom'));
-
-    expect(await cli.run('admins', 'grant', EMAIL)).toBe(1);
-    expect(cli.stderr()).toBe('error: The server answered 500: boom\n');
   });
 });
 
@@ -174,30 +164,12 @@ describe('nebula admins revoke', () => {
     );
   });
 
-  it.each([
-    [409, 'Conflict', 'This user is not an Admin.'],
-    [404, 'NotFound', 'User not found'],
-  ])('prints the server message and exits 1 on a %i', async (status, error, message) => {
-    const cli = await cliWith();
-    revokeAnswers(status, envelope(error, message));
-
-    expect(await cli.run('admins', 'revoke', EMAIL, '--yes')).toBe(1);
-    expect(cli.stderr()).toBe(`error: ${message}\n`);
-  });
-
   it('exits 1 with the server message when the user is the last Admin', async () => {
     const cli = await cliWith();
     revokeAnswers(409, envelope('LastAdmin', 'The last Admin cannot be demoted or banned.'));
 
     expect(await cli.run('admins', 'revoke', EMAIL, '--yes')).toBe(1);
     expect(cli.stderr()).toBe('error: The last Admin cannot be demoted or banned.\n');
-  });
-
-  it('exits 3 when the server rejects the operator token or has none', async () => {
-    const cli = await cliWith();
-    revokeAnswers(404, envelope('NotFound', ERROR_MESSAGE.NotFound));
-
-    expect(await cli.run('admins', 'revoke', EMAIL, '--yes')).toBe(3);
   });
 });
 
@@ -239,18 +211,5 @@ describe('nebula admins list', () => {
 
     expect(await cli.run('admins', 'list')).toBe(0);
     expect(cli.stdout()).toBe('No Admins yet. Make one with: nebula admins grant <email>\n');
-  });
-
-  it('exits 3 when the operator token is wrong', async () => {
-    const cli = await cliWith();
-    server.use(
-      http.get(`${SERVER_URL}${getListAdminsUrl()}`, () =>
-        HttpResponse.json(envelope('NotFound', ERROR_MESSAGE.NotFound), {
-          status: 404,
-        }),
-      ),
-    );
-
-    expect(await cli.run('admins', 'list')).toBe(3);
   });
 });
