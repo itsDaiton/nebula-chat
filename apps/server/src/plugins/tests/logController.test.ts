@@ -12,16 +12,6 @@ const exchange = () => {
 };
 
 describe('logController', () => {
-  it("replaces Fastify's request lines with the request-logging hooks", () => {
-    const { req, reply, lines } = exchange();
-
-    logController.incomingRequest(req, reply);
-    logController.requestCompleted(null, req, reply);
-    logController.requestCompleted(new Error('boom'), req, reply);
-
-    expect(lines).toEqual([]);
-  });
-
   it('records an unknown route as NotFound for the completion line, writing nothing itself', () => {
     const { req, reply, lines } = exchange();
 

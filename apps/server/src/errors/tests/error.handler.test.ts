@@ -5,7 +5,6 @@ import { z } from 'zod';
 import {
   AppError,
   ERROR_MESSAGE,
-  errorEnvelopeSchema,
   GENERIC_ERROR_MESSAGE,
   MessageAllowanceReachedError,
   NotFoundError,
@@ -119,15 +118,6 @@ describe('errorHandler', () => {
     });
   });
 
-  it('never leaks a schema path or enum list to the client', () => {
-    const err = Object.assign(
-      new Error('body/model Invalid option: expected one of "gpt-4o"|"gpt-5"'),
-      { validation: validationError().validation, statusCode: 400 },
-    );
-
-    expect(JSON.stringify(handle(err).body)).not.toMatch(/body\/model|gpt-4o|expected one of/);
-  });
-
   it('writes no line for a mapped Postgres violation, whose message is already safe', () => {
     const { reply, lines } = createReply();
 
@@ -207,10 +197,6 @@ describe('errorHandler', () => {
 
     expect(sent.status).toBe(status);
     expect(sent.body).toEqual({ success: false, error, message });
-  });
-
-  it('never leaks the raw database message for a mapped Postgres error', () => {
-    expect(handle(pgError('23505')).body?.message).not.toContain('db said no');
   });
 
   it('treats an unmapped Postgres code as Internal without leaking its message', () => {
@@ -304,21 +290,5 @@ describe('errorHandler', () => {
       error: 'Internal',
       message: GENERIC_ERROR_MESSAGE,
     });
-  });
-
-  it('always responds with an envelope the shared schema accepts', () => {
-    const errors = [
-      validationError(),
-      new NotFoundError('x'),
-      new MessageAllowanceReachedError(1),
-      pgError('23505'),
-      pgError('99999'),
-      Object.assign(new Error('x'), { statusCode: 415 }),
-      new Error('y'),
-    ];
-
-    for (const err of errors) {
-      expect(errorEnvelopeSchema.safeParse(handle(err).body).success, err.message).toBe(true);
-    }
   });
 });

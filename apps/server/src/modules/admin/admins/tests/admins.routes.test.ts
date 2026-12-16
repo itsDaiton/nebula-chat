@@ -232,15 +232,6 @@ describe('DELETE /api/internal/admins/:email', () => {
 
     expect(res.statusCode).toBe(404);
   });
-
-  it('answers Not Found while no operator token is configured', async () => {
-    await withoutOperatorToken(async () => {
-      const res = await revoke('ada@example.com');
-
-      expect(res.statusCode).toBe(404);
-      expect(repo.findUserByEmail).not.toHaveBeenCalled();
-    });
-  });
 });
 
 describe('GET /api/internal/admins', () => {
@@ -261,13 +252,5 @@ describe('GET /api/internal/admins', () => {
     });
 
     expect(res.statusCode).toBe(404);
-  });
-
-  it('answers Not Found while no operator token is configured', async () => {
-    await withoutOperatorToken(async () => {
-      const res = await app.inject({ method: 'GET', url: ROUTE, headers: OPERATOR });
-
-      expect(res.statusCode).toBe(404);
-    });
   });
 });

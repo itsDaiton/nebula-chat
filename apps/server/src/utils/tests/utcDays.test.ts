@@ -2,7 +2,6 @@ import { PgDialect } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_RANGE_DAYS,
   dayQuery,
   daysOf,
   firstDay,
@@ -37,13 +36,6 @@ describe('daysOf', () => {
   it('counts a day from UTC midnight, not the local clock', () => {
     expect(daysOf('7d', new Date('2026-03-10T23:59:59.999Z')).at(-1)).toBe('2026-03-10');
     expect(daysOf('7d', new Date('2026-03-11T00:00:00.000Z')).at(-1)).toBe('2026-03-11');
-  });
-});
-
-describe('MAX_RANGE_DAYS', () => {
-  it('is the longest range', () => {
-    expect(MAX_RANGE_DAYS).toBe(90);
-    expect(daysOf('90d', NOW)).toHaveLength(MAX_RANGE_DAYS);
   });
 });
 

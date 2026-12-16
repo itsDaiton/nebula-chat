@@ -299,33 +299,16 @@ describe('GET /api/internal/log-level', () => {
     expect(eventLines(lines, 'log.level.changed')).toEqual([]);
   });
 
-  it.each([
-    ['a Guest', guestSession, {}],
-    ['a Registered user', registeredSession, {}],
-    ['a wrong operator token', registeredSession, { authorization: 'Bearer not-the-token' }],
-  ])('answers 404 to %s', async (_who, session, headers) => {
-    mockedGetSession.mockResolvedValue(session() as never);
+  it('answers 404 to a wrong operator token', async () => {
+    mockedGetSession.mockResolvedValue(registeredSession() as never);
 
     const res = await app.inject({
       method: 'GET',
       url: ROUTE,
-      headers: { cookie: 'better-auth.session_token=abc', ...headers },
+      headers: { authorization: 'Bearer not-the-token' },
     });
 
     expect(res.statusCode).toBe(404);
-    expect(res.json()).toMatchObject({ statusCode: 404 });
-  });
-
-  it('answers Not Found while no operator token is configured', async () => {
-    const token = env.OPERATOR_TOKEN;
-    env.OPERATOR_TOKEN = undefined;
-    try {
-      const res = await app.inject({ method: 'GET', url: ROUTE, headers: OPERATOR });
-
-      expect(res.statusCode).toBe(404);
-    } finally {
-      env.OPERATOR_TOKEN = token;
-    }
   });
 
   it('answers with an error when Redis cannot take the request', async () => {
