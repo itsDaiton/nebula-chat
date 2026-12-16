@@ -162,6 +162,13 @@
       "when": 1795777041757,
       "tag": "0022_audit-log-level-changed",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797423479136,
+      "tag": "0023_drop-session-system-prompt",
+      "breakpoints": true
     }
   ]
 }
