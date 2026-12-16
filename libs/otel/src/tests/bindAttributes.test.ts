@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { bindAttributes } from '../bindAttributes';
 import { createLogger } from '../logger';
 import { captureDestination } from '../testing';
@@ -37,13 +37,17 @@ describe('bindAttributes', () => {
     const { logger } = capture();
 
     // @ts-expect-error -- flat dotted catalogue keys only
-    bindAttributes(logger, { userId: 'u-1' });
+    const bind = () => bindAttributes(logger, { userId: 'u-1' });
+
+    expectTypeOf(bind).toBeFunction();
   });
 
   it('rejects a value outside the attribute type at compile time', () => {
     const { logger } = capture();
 
     // @ts-expect-error -- a User is a guest or registered
-    bindAttributes(logger, { 'nebula.user.kind': 'admin' });
+    const bind = () => bindAttributes(logger, { 'nebula.user.kind': 'admin' });
+
+    expectTypeOf(bind).toBeFunction();
   });
 });

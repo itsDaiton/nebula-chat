@@ -87,14 +87,18 @@ describe('logEvent', () => {
       const { logger } = capture();
 
       // @ts-expect-error -- not in the event catalogue
-      logEvent(logger, 'info', 'http.request.finished', {}, 'x');
+      const log = () => logEvent(logger, 'info', 'http.request.finished', {}, 'x');
+
+      expectTypeOf(log).toBeFunction();
     });
 
     it('rejects an unknown attribute key in a literal', () => {
       const { logger } = capture();
 
       // @ts-expect-error -- not in the attribute catalogue
-      logEvent(logger, 'info', 'server.started', { 'session.id': 's-1' }, 'x');
+      const log = () => logEvent(logger, 'info', 'server.started', { 'session.id': 's-1' }, 'x');
+
+      expectTypeOf(log).toBeFunction();
     });
 
     it('rejects an unknown attribute key held in a variable', () => {
@@ -102,7 +106,9 @@ describe('logEvent', () => {
       const attributes = { 'server.port': 3000, userId: 'u-1' };
 
       // @ts-expect-error -- `userId` is not a catalogue key, even outside a literal
-      logEvent(logger, 'info', 'server.started', attributes, 'x');
+      const log = () => logEvent(logger, 'info', 'server.started', attributes, 'x');
+
+      expectTypeOf(log).toBeFunction();
     });
 
     it('rejects an attribute of the wrong type', () => {
@@ -110,7 +116,9 @@ describe('logEvent', () => {
       const attributes = { 'http.response.status_code': '200' };
 
       // @ts-expect-error -- status codes are numbers
-      logEvent(logger, 'info', 'http.request.completed', attributes, 'x');
+      const log = () => logEvent(logger, 'info', 'http.request.completed', attributes, 'x');
+
+      expectTypeOf(log).toBeFunction();
     });
 
     it('names the Session nebula.session.id, never the OTel session.id', () => {

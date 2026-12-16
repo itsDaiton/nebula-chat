@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { createLogger } from '../logger';
 import type { CreateLoggerOptions } from '../logger';
 import { captureDestination } from '../testing';
@@ -28,7 +28,9 @@ describe('createLogger', () => {
 
   it('requires a service name', () => {
     // @ts-expect-error -- every line names the service that wrote it
-    createLogger({ level: 'silent' });
+    const create = () => createLogger({ level: 'silent' });
+
+    expectTypeOf(create).toBeFunction();
   });
 
   it('writes parseable JSON lines to a supplied destination', () => {
