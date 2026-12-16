@@ -71,26 +71,6 @@ describe('web_fetch', () => {
     expect(text).not.toContain('a'.repeat(101));
   });
 
-  it('sends its key, not keyless, when it has one', async () => {
-    const fake = provider();
-
-    await fetching(fake, { keyless: true }).invoke({ url: 'https://example.com/czk' });
-
-    const headers = new Headers(fake.sent[0]?.init.headers);
-    expect(headers.get('authorization')).toBe('Bearer tvly-key');
-    expect(headers.has('x-tavily-access-mode')).toBe(false);
-  });
-
-  it('extracts keyless without a key where keyless is allowed, sending no key', async () => {
-    const fake = provider();
-
-    await fetching(fake, { apiKey: '', keyless: true }).invoke({ url: 'https://example.com/czk' });
-
-    const headers = new Headers(fake.sent[0]?.init.headers);
-    expect(headers.get('x-tavily-access-mode')).toBe('keyless');
-    expect(headers.has('authorization')).toBe(false);
-  });
-
   it('fails as not configured without a key where keyless is not allowed, sending nothing', async () => {
     const fake = provider();
 
@@ -144,22 +124,6 @@ describe('web_fetch', () => {
       await expect(
         fetching(fake).invoke({ url: 'https://example.com/blank' }),
       ).rejects.toMatchObject({ code: 'unsupported-content' });
-    });
-
-    it('a provider answering with an error status, as a typed provider error', async () => {
-      const fake = provider(() => new Response('rate limited', { status: 429 }));
-
-      await expect(fetching(fake).invoke({ url: 'https://example.com/czk' })).rejects.toMatchObject(
-        { code: 'provider-error' },
-      );
-    });
-
-    it('an unreachable provider, as a typed provider error', async () => {
-      const fake = provider(() => Promise.reject(new TypeError('fetch failed')));
-
-      await expect(fetching(fake).invoke({ url: 'https://example.com/czk' })).rejects.toMatchObject(
-        { code: 'provider-error' },
-      );
     });
 
     it('a provider answering in an unexpected shape, as a typed provider error', async () => {

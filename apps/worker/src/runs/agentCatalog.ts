@@ -68,7 +68,7 @@ export type AgentCatalog = {
 };
 
 /** Validates each Agent file, keyed by its file name, and sorts them into the two registries. */
-export const parseAgentCatalog = (files: Record<string, unknown>): AgentCatalog => {
+const parseAgentCatalog = (files: Record<string, unknown>): AgentCatalog => {
   const expected = [...AGENT_NAMES, ...DELEGATE_NAMES];
   const missing = expected.filter((name) => !(name in files));
   const extra = Object.keys(files).filter((file) => !expected.some((name) => name === file));

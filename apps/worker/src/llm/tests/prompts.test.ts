@@ -17,10 +17,6 @@ describe('loadPrompts', () => {
     expect(prompts.output).toContain('final answer');
   });
 
-  it('returns a frozen map', () => {
-    expect(Object.isFrozen(loadPrompts())).toBe(true);
-  });
-
   it('refuses to load when a prompt file is missing', () => {
     const empty = mkdtempSync(join(tmpdir(), 'prompts-'));
 

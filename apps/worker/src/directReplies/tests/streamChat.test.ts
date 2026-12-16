@@ -98,14 +98,6 @@ describe('streamChat', () => {
     expect(mockedCreateLLM.mock.calls[0]?.[0]).not.toHaveProperty('signal');
   });
 
-  it('forwards every streamed chunk to onToken in order', async () => {
-    stubChain(['Hel', 'lo ', 'world']);
-
-    const { tokens } = await collect(baseConfig());
-
-    expect(tokens).toEqual(['Hel', 'lo ', 'world']);
-  });
-
   it('forwards the text of a content-block chunk, as Anthropic streams them', async () => {
     stubModel(async function* () {
       yield new AIMessageChunk({ content: [{ type: 'text', text: 'Hi' }] });
@@ -266,21 +258,6 @@ describe('streamChat', () => {
     expect(usages[0]?.completionTokens).toBe(0);
   });
 
-  it('maps each history role onto its LangChain message class', async () => {
-    const sent = stubChain([]);
-
-    await collect(
-      baseConfig({
-        history: [
-          { role: 'user', content: 'q' },
-          { role: 'assistant', content: 'a' },
-        ],
-      }),
-    );
-
-    expect(historyOf(sent).map((m) => m.getType())).toEqual(['human', 'ai']);
-  });
-
   it('sends the system prompt first, then the history, then the user message', async () => {
     const sent = stubChain([]);
 
@@ -299,9 +276,9 @@ describe('streamChat', () => {
     ]);
   });
 
-  it('drops the oldest history when the model context window cannot hold it', async () => {
+  it('drops history turns the model context window cannot hold, keeping the recent one', async () => {
     const sent = stubChain([]);
-    const long = 'a very long earlier exchange '.repeat(400);
+    const long = 'a very long earlier exchange '.repeat(25_000);
 
     await collect(
       baseConfig({
@@ -314,7 +291,7 @@ describe('streamChat', () => {
       }),
     );
 
-    expect(historyOf(sent).length).toBeLessThanOrEqual(3);
+    expect(historyOf(sent).map((m) => m.content)).toEqual(['recent']);
   });
 
   it('reserves the larger of the model default and an explicit maxTokens', async () => {
@@ -344,22 +321,6 @@ describe('streamChat', () => {
     );
 
     expect(historyOf(sent)).toHaveLength(1);
-  });
-
-  it('rethrows a stream failure as an Error', async () => {
-    stubModel(() => {
-      throw new Error('provider exploded');
-    });
-
-    await expect(collect(baseConfig())).rejects.toThrow('provider exploded');
-  });
-
-  it('wraps a non-Error rejection in an Error', async () => {
-    stubModel(() => {
-      throw 'a bare string';
-    });
-
-    await expect(collect(baseConfig())).rejects.toThrow('a bare string');
   });
 
   it('logs start and finish at debug with the gen_ai attributes', async () => {

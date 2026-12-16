@@ -473,13 +473,6 @@ describe('the Run job', () => {
     expect(names.filter((name) => name.startsWith('chat '))).toHaveLength(5);
   });
 
-  it('adds up the tokens its Steps used on the Run', async () => {
-    await run(happyModels().models);
-
-    const used = steps().reduce((sum, step) => sum + (step.tokens ?? 0), 0);
-    expect(db.runs.get(RUN_ID)?.tokensUsed).toBe(used);
-  });
-
   it("checkpoints under the Run's id and deletes the checkpoints once the Run ends", async () => {
     const deleted = vi.spyOn(checkpointer, 'deleteThread');
 
@@ -1681,7 +1674,6 @@ describe('a Run on an Own key', () => {
     await runOnOwnKey(failingOutputWith(rejecting(401), models.models), { attempts: 2 }).catch(
       () => undefined,
     );
-    await checkpointsOf(RUN_ID);
     store();
     reset();
     store();

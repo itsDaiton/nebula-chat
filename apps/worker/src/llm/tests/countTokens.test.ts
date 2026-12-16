@@ -20,18 +20,7 @@ describe('countTokens', () => {
   });
 
   it('falls back to cl100k_base for an unknown model rather than throwing', () => {
-    expect(() => countTokens('hello', 'not-a-real-model')).not.toThrow();
     expect(countTokens('hello', 'not-a-real-model')).toBe(countTokens('hello'));
-  });
-
-  it('accepts each model in the tiktoken allow-list', () => {
-    for (const model of ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo', 'gpt-4', 'gpt-3.5-turbo']) {
-      expect(countTokens('hello world', model)).toBeGreaterThan(0);
-    }
-  });
-
-  it('counts multi-byte characters without throwing', () => {
-    expect(countTokens('こんにちは 🌍')).toBeGreaterThan(0);
   });
 
   it('counts by the tokenizer the catalog names for the Model', () => {

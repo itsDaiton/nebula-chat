@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NotFoundError } from '@nebula-chat/errors';
-import { loadConversation, MAX_HISTORY_MESSAGES } from '@worker/messages/loadConversation';
+import { loadConversation } from '@worker/messages/loadConversation';
 import type { MessageStore, StoredMessage } from '@worker/messages/messageStore';
 
 const message = (id: string, role: StoredMessage['role'] = 'user'): StoredMessage => ({
@@ -42,12 +42,12 @@ describe('loadConversation', () => {
     expect(conversation.recent.map((m) => m.id)).toEqual(['trigger', 'answer']);
   });
 
-  it('loads at most the most recent MAX_HISTORY_MESSAGES', async () => {
+  it('loads at most the 20 most recent Messages', async () => {
     const { store, limits } = storeOf([message('trigger')]);
 
     await loadConversation(store, 's1', 'trigger');
 
-    expect(limits).toEqual([MAX_HISTORY_MESSAGES]);
+    expect(limits).toEqual([20]);
   });
 
   it('fails NotFound when the triggering Message is not among them', async () => {
