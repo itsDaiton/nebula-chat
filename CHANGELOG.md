@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.11...nebula-chat-v9.2.12) (2026-12-16)
+
+
+### Bug Fixes
+
+* **client:** NEB-1199 prune shared and module tests that guard no behavior ([#1290](https://github.com/itsDaiton/nebula-chat/issues/1290)) ([792ef9f](https://github.com/itsDaiton/nebula-chat/commit/792ef9ff88136c89d3af11cf4e73641591b3af5b))
+
 ## [9.2.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.10...nebula-chat-v9.2.11) (2026-12-15)
 
 
