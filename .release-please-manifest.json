@@ -10,5 +10,5 @@
   "libs/errors": "0.2.14",
   "apps/cli": "2.0.8",
   "libs/contracts": "1.11.9",
-  "apps/worker": "2.3.5"
+  "apps/worker": "2.3.6"
 }

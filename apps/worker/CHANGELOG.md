@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.3.5...nebula-chat-worker-v2.3.6) (2026-12-16)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1201 prune tests that guard no behavior ([#1293](https://github.com/itsDaiton/nebula-chat/issues/1293)) ([b3a3bc1](https://github.com/itsDaiton/nebula-chat/commit/b3a3bc113b95ca4c1303ae459c9253fb66d6096d))
+
 ## [2.3.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.3.4...nebula-chat-worker-v2.3.5) (2026-12-15)
 
 
