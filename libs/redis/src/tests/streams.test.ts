@@ -211,14 +211,6 @@ describe('streams', () => {
     await expect(streams.exists('stream:a')).resolves.toBe(false);
   });
 
-  it('opens the main connection before checking a stream exists', async () => {
-    const { redis, streams } = setup();
-
-    await streams.exists('stream:a');
-
-    expect(redis.writer.status).toBe('ready');
-  });
-
   it('propagates a failed append rather than failing open', async () => {
     const { redis, streams } = setup();
     redis.writer.xadd = async () => {

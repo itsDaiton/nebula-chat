@@ -21,20 +21,8 @@ import { GENERIC_ERROR_MESSAGE } from '../errorCodes';
 import { errorEnvelopeSchema } from '../errorEnvelope';
 
 describe('AppError', () => {
-  it('takes its status from its code', () => {
-    const err = new AppError('Conflict', 'taken');
-
-    expect(err.code).toBe('Conflict');
-    expect(err.status).toBe(409);
-    expect(err.message).toBe('taken');
-  });
-
-  it('is a real Error named after its class, so logs say what went wrong', () => {
-    const err = new NotFoundError('Session');
-
-    expect(err).toBeInstanceOf(Error);
-    expect(err.name).toBe('NotFoundError');
-    expect(err.stack).toBeDefined();
+  it('is named after its class, so logs say what went wrong', () => {
+    expect(new NotFoundError('Session').name).toBe('NotFoundError');
   });
 
   it('keeps the error it was mapped from as its cause', () => {

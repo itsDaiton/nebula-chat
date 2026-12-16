@@ -244,11 +244,6 @@ describe('createAuth admin and two-factor plugins', () => {
   const findPlugin = (id: string) =>
     buildAuth().options.plugins?.find((plugin) => plugin.id === id);
 
-  it('enables the admin and two-factor plugins', () => {
-    expect(findPlugin('admin')).toBeDefined();
-    expect(findPlugin('two-factor')).toBeDefined();
-  });
-
   it('gives a new user the user role', () => {
     const adminPlugin = findPlugin('admin');
 

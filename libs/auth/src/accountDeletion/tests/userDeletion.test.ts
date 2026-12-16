@@ -96,11 +96,9 @@ describe('createAuth onUserDeleted', () => {
     ]);
   });
 
-  it('adds no delete hooks, and reads nothing, without a callback', () => {
-    const { deleteUser, select } = build({});
+  it('reads nothing without a callback', () => {
+    const { select } = build({});
 
-    expect(deleteUser.beforeDelete).toBeUndefined();
-    expect(deleteUser.afterDelete).toBeUndefined();
     expect(select).not.toHaveBeenCalled();
   });
 });

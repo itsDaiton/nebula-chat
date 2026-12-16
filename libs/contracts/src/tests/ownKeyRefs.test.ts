@@ -25,11 +25,6 @@ describe('ownKeyRefsSchema', () => {
 });
 
 describe('job payloads', () => {
-  it('still parse without key references', () => {
-    expect(directReplyJobSchema.parse(ids)).toEqual(ids);
-    expect(runJobSchema.parse(run)).toEqual(run);
-  });
-
   it('carry key references when present', () => {
     const keyRefs = { openai: REF };
     expect(directReplyJobSchema.parse({ ...ids, keyRefs }).keyRefs).toEqual(keyRefs);

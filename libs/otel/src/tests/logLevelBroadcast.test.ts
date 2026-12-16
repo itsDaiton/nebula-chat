@@ -94,7 +94,7 @@ describe('log level broadcast', () => {
     const { logger, lines } = instance();
     await listenForLogLevelChanges({ logger, pubsub, serviceName: 'server', instanceId: 'a' });
 
-    await pubsub.publish(pubsub.channels()[0] ?? '', message);
+    await pubsub.publish('log-level:server', message);
     logger.debug('not emitted');
 
     expect(lines).toEqual([
@@ -258,9 +258,11 @@ describe('log level reports', () => {
     const pubsub = memoryPubSub();
     await listen(pubsub, 'web-1');
 
+    const published = vi.spyOn(pubsub, 'publish');
     await collectLogLevelReports({ pubsub, serviceName: 'server' });
+    const { replyTo } = JSON.parse(String(published.mock.calls[0]?.[1])) as { replyTo: string };
 
-    expect(pubsub.channels().filter((c) => c.startsWith('log-level-reply:'))).toEqual([]);
+    expect(await pubsub.publish(replyTo, '{}')).toBe(0);
   });
 
   it.each([
