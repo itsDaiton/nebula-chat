@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.9...nebula-chat-contracts-v1.11.10) (2026-12-16)
+
+
+### Bug Fixes
+
+* NEB-1203 prune lib tests that guard no behavior ([#1301](https://github.com/itsDaiton/nebula-chat/issues/1301)) ([3b7921f](https://github.com/itsDaiton/nebula-chat/commit/3b7921f8316a713a05ca9a41b4275a26bca38f4d))
+
 ## [1.11.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.8...nebula-chat-contracts-v1.11.9) (2026-12-15)
 
 
