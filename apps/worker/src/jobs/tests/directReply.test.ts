@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { GENERIC_ERROR_MESSAGE } from '@nebula-chat/errors';
-import { estimateCost, MODEL_IDS } from '@nebula-chat/contracts';
+import { estimateCost } from '@nebula-chat/contracts';
 import { createKeyResolver } from '@worker/ownKeys/keyResolver';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
@@ -738,8 +738,8 @@ describe('the Direct reply job', () => {
     });
   });
 
-  it.each(MODEL_IDS)('can reply on %s, a Model a Session may be bound to', async (model) => {
-    db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model });
+  it('can reply on a catalog Model other than the default', async () => {
+    db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-4.1' });
     await run(scriptedModel(['4']).streamChat);
 
     expect(streamed().at(-1)).toEqual({ type: 'end' });

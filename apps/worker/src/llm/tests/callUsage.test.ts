@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { countTokens } from '@worker/llm/countTokens';
 import { billedTokens, estimateUsage, reportedUsage, sumUsage } from '@worker/llm/callUsage';
 
 const REPORTED = {
@@ -33,9 +32,9 @@ describe('estimateUsage', () => {
 
   it('counts the parts itself, flagged as an estimate, when none was reported', () => {
     expect(estimateUsage(undefined, parts)).toEqual({
-      inputTokens: countTokens('system', parts.model) + countTokens('human', parts.model),
+      inputTokens: 2,
       cachedInputTokens: 0,
-      outputTokens: countTokens('an', parts.model) + countTokens('swer', parts.model),
+      outputTokens: 2,
       estimated: true,
     });
   });

@@ -3,7 +3,7 @@ import type { HistoryMessage } from '@worker/llm/history';
 import type { MessageStore, StoredMessage } from '@worker/messages/messageStore';
 
 /** The most recent Messages loaded into a reply's context. */
-export const MAX_HISTORY_MESSAGES = 20;
+const MAX_HISTORY_MESSAGES = 20;
 
 /** The Message that triggered a reply, the Session's earlier Messages oldest first, and every Message loaded. */
 export const loadConversation = async (
