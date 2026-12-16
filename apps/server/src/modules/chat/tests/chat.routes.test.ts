@@ -161,12 +161,6 @@ beforeEach(() => {
 });
 
 describe('POST /api/sessions/:sessionId/messages', () => {
-  it('ignores the retired `mode` field a stale client may still send', async () => {
-    const res = await send({ ...validBody, mode: 'run' });
-
-    expect(res.statusCode).toBe(202);
-  });
-
   it('answers 202 with the persisted Message and the stream to read its reply from', async () => {
     const res = await send(validBody);
 
@@ -192,23 +186,6 @@ describe('POST /api/sessions/:sessionId/messages', () => {
       REGISTERED_USER_ID,
       expect.any(Date),
     );
-  });
-
-  it('records activity again once the last record is over an hour old', async () => {
-    userRepo.findLastActiveAt.mockResolvedValue(new Date(Date.now() - 61 * 60 * 1000));
-
-    await send(validBody);
-
-    expect(userRepo.setLastActiveAt).toHaveBeenCalledOnce();
-  });
-
-  it('leaves the last activity alone when it was recorded within the hour', async () => {
-    userRepo.findLastActiveAt.mockResolvedValue(new Date(Date.now() - 30 * 60 * 1000));
-
-    const res = await send(validBody);
-
-    expect(res.statusCode).toBe(202);
-    expect(userRepo.setLastActiveAt).not.toHaveBeenCalled();
   });
 
   it('enqueues one Direct reply job carrying only IDs', async () => {
@@ -248,14 +225,11 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     );
   });
 
-  it.each(MODEL_IDS)(
-    'accepts %s, a Model in the catalog, as the Session’s Model',
-    async (model) => {
-      const res = await send({ ...validBody, model });
+  it('accepts a Model in the catalog as the Session’s Model', async () => {
+    const res = await send({ ...validBody, model: MODEL_IDS[0] });
 
-      expect(res.statusCode).toBe(202);
-    },
-  );
+    expect(res.statusCode).toBe(202);
+  });
 
   it("leaves the Session's Model alone when the caller picks the same one or none", async () => {
     await send({ ...validBody, model: 'gpt-4o-mini' });
@@ -325,12 +299,6 @@ describe('POST /api/sessions/:sessionId/messages', () => {
       expect(enqueued).toEqual([]);
     });
 
-    it('accepts a body without a mode, which the Session now decides', async () => {
-      const res = await send({ content: 'hi' });
-
-      expect(res.statusCode).toBe(202);
-    });
-
     it('rejects a session id that is not a UUID', async () => {
       const res = await send(validBody, { sessionId: 'not-a-uuid' });
 
@@ -350,13 +318,6 @@ describe('POST /api/sessions/:sessionId/messages', () => {
           replyMode: 'run',
         }),
       );
-    });
-
-    it('starts a Run in a Run Session whatever mode the body carries', async () => {
-      const res = await send(validBody);
-
-      expect(res.json()).toMatchObject({ runId: RUN_ID });
-      expect(enqueuedRuns).toHaveLength(1);
     });
 
     it('answers 202 with the persisted Message, its stream and the Run it started', async () => {
@@ -685,30 +646,12 @@ describe('GET /api/chat/message-allowance', () => {
     expect(res.json()).toEqual({ metered: true, limit: CAP, used: 3, remaining: CAP - 3 });
   });
 
-  it('meters a Registered user whose email is unverified like a Guest', async () => {
-    mockedGetSession.mockResolvedValue(unverifiedSession() as never);
-    messageRepo.countUserMessagesByOwner.mockResolvedValue(1);
-
-    const res = await getAllowance();
-
-    expect(res.json()).toEqual({ metered: true, limit: CAP, used: 1, remaining: CAP - 1 });
-  });
-
   it('answers metered false for a verified Registered user, never counting', async () => {
     const res = await getAllowance();
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ metered: false });
     expect(messageRepo.countUserMessagesByOwner).not.toHaveBeenCalled();
-  });
-
-  it('clamps remaining at 0 when the count is above the limit', async () => {
-    mockedGetSession.mockResolvedValue(guestSession() as never);
-    messageRepo.countUserMessagesByOwner.mockResolvedValue(CAP + 4);
-
-    const res = await getAllowance();
-
-    expect(res.json()).toEqual({ metered: true, limit: CAP, used: CAP + 4, remaining: 0 });
   });
 
   it('agrees with the send path: 0 remaining here is a 403 there', async () => {

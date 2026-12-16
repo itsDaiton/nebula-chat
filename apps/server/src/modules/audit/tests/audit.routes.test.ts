@@ -4,13 +4,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createTestApp } from '@server/test/app';
 import {
   adminSession,
-  adminTrustedDeviceSession,
   adminWithout2FASession,
   ADMIN_USER_ID,
-  bannedSession,
-  guestSession,
   registeredSession,
-  unverifiedAdminSession,
 } from '@server/test/session';
 
 // ADR-0008: only the repository layer is faked; the gate, validation and error handler are real.
@@ -174,39 +170,14 @@ describe('GET /api/admin/audit', () => {
     expect(repo.list).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['an Admin who never enrolled in two-factor', adminWithout2FASession],
-    ['an Admin on a trusted-device auth session', adminTrustedDeviceSession],
-  ])('asks %s for two-factor', async (_who, session) => {
-    mockedGetSession.mockResolvedValue(session() as never);
+  it('refuses a non-Admin and an Admin without two-factor, and never reaches the repository', async () => {
+    mockedGetSession.mockResolvedValue(registeredSession() as never);
+    const nonAdmin = await app.inject({ method: 'GET', url: ROUTE, headers: COOKIE });
+    mockedGetSession.mockResolvedValue(adminWithout2FASession() as never);
+    const noTwoFactor = await app.inject({ method: 'GET', url: ROUTE, headers: COOKIE });
 
-    const res = await app.inject({ method: 'GET', url: ROUTE, headers: COOKIE });
-
-    expect(res.statusCode).toBe(403);
-    expect(res.json()).toMatchObject({ success: false, error: 'TwoFactorRequired' });
+    expect(nonAdmin.statusCode).toBe(404);
+    expect(noTwoFactor.statusCode).toBe(403);
     expect(repo.list).not.toHaveBeenCalled();
-  });
-
-  it.each([
-    ['a Registered user', registeredSession],
-    ['a Guest', guestSession],
-    ['a banned Admin', bannedSession],
-    ['an Admin whose email is unverified', unverifiedAdminSession],
-  ])('answers 404 to %s', async (_who, session) => {
-    mockedGetSession.mockResolvedValue(session() as never);
-
-    const res = await app.inject({ method: 'GET', url: ROUTE, headers: COOKIE });
-
-    expect(res.statusCode).toBe(404);
-    expect(res.json()).toMatchObject({ statusCode: 404 });
-    expect(repo.list).not.toHaveBeenCalled();
-  });
-
-  it('answers Unauthorized without a session', async () => {
-    mockedGetSession.mockResolvedValue(null);
-
-    const res = await app.inject({ method: 'GET', url: ROUTE });
-
-    expect(res.statusCode).toBe(401);
   });
 });

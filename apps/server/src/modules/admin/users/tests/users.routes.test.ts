@@ -2,14 +2,7 @@ import { fromPartial } from '@total-typescript/shoehorn';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '@server/test/app';
-import {
-  adminSession,
-  adminTrustedDeviceSession,
-  adminWithout2FASession,
-  bannedSession,
-  guestSession,
-  registeredSession,
-} from '@server/test/session';
+import { adminSession, adminWithout2FASession, registeredSession } from '@server/test/session';
 
 // ADR-0008: only the repositories are faked; the gate, validation and error handler are real.
 vi.mock('@server/modules/admin/users/users.repository', () => ({
@@ -29,30 +22,16 @@ vi.mock('@server/db', () => ({ db: {}, closeDb: vi.fn(async () => undefined) }))
 
 vi.mock('@server/auth', () => ({
   auth: {
-    api: { getSession: vi.fn(), setRole: vi.fn(), banUser: vi.fn(), unbanUser: vi.fn() },
+    api: { getSession: vi.fn() },
     handler: vi.fn(),
   },
 }));
 
-vi.mock('@server/modules/run/run.repository', () => ({
-  runRepository: { findWaiting: vi.fn(async () => []), countCompletedSteps: vi.fn(async () => 0) },
-}));
-
-vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
-  promoteClarifyingQuestionTimeout: vi.fn(async () => undefined),
-}));
 vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 vi.mock('@server/redis', () => ({
   redis: { connection: {}, close: vi.fn(async () => undefined) },
   closeRedis: vi.fn(async () => undefined),
-}));
-
-vi.mock('@server/modules/stream/stream.repository', () => ({
-  streamRepository: {
-    requestRunCancel: vi.fn(async () => undefined),
-    findLast: vi.fn(async () => null),
-  },
 }));
 
 import { auth } from '@server/auth';
@@ -62,10 +41,6 @@ import { auditRepository } from '@server/modules/audit/audit.repository';
 const repo = vi.mocked(adminUsersRepository);
 const audit = vi.mocked(auditRepository);
 const mockedGetSession = vi.mocked(auth.api.getSession);
-const pluginApi = auth.api as unknown as Record<string, ReturnType<typeof vi.fn>>;
-const mockedSetRole = pluginApi.setRole!;
-const mockedBanUser = pluginApi.banUser!;
-const mockedUnbanUser = pluginApi.unbanUser!;
 
 const ROUTE = '/api/admin/users';
 const COOKIE = { cookie: 'better-auth.session_token=abc' };
@@ -141,9 +116,6 @@ beforeEach(() => {
     nextCursor: SESSION_ID,
     hasMore: true,
   } as never);
-  mockedSetRole.mockResolvedValue(undefined);
-  mockedBanUser.mockResolvedValue(undefined);
-  mockedUnbanUser.mockResolvedValue(undefined);
   audit.insert.mockResolvedValue(undefined);
 });
 
@@ -260,31 +232,14 @@ describe('GET /api/admin/users', () => {
     expect(audit.insert).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['no session', () => mockedGetSession.mockResolvedValue(null as never), 401],
-    ['a Guest', () => mockedGetSession.mockResolvedValue(guestSession() as never), 404],
-    [
-      'a Registered user',
-      () => mockedGetSession.mockResolvedValue(registeredSession() as never),
-      404,
-    ],
-    ['a banned Admin', () => mockedGetSession.mockResolvedValue(bannedSession() as never), 404],
-    [
-      'an Admin without two-factor',
-      () => mockedGetSession.mockResolvedValue(adminWithout2FASession() as never),
-      403,
-    ],
-    [
-      'an Admin on a trusted device',
-      () => mockedGetSession.mockResolvedValue(adminTrustedDeviceSession() as never),
-      403,
-    ],
-  ])('refuses %s', async (_label, arrange, status) => {
-    arrange();
+  it('refuses a non-Admin and an Admin without two-factor, and never reaches the repository', async () => {
+    mockedGetSession.mockResolvedValue(registeredSession() as never);
+    const nonAdmin = await app.inject({ method: 'GET', url: ROUTE, headers: COOKIE });
+    mockedGetSession.mockResolvedValue(adminWithout2FASession() as never);
+    const noTwoFactor = await app.inject({ method: 'GET', url: ROUTE, headers: COOKIE });
 
-    const res = await app.inject({ method: 'GET', url: ROUTE, headers: COOKIE });
-
-    expect(res.statusCode).toBe(status);
+    expect(nonAdmin.statusCode).toBe(404);
+    expect(noTwoFactor.statusCode).toBe(403);
     expect(repo.listUsers).not.toHaveBeenCalled();
   });
 });

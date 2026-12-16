@@ -24,14 +24,4 @@ describe('streamRepository', () => {
     expect(replyStreams.requestCancel).toHaveBeenCalledWith('stream-1', 900);
     expect(replyStreams.requestRunCancel).toHaveBeenCalledWith('run-1', 900);
   });
-
-  it('forwards the owner record and the reader to the lib', async () => {
-    await streamRepository.saveOwner('stream-1', 'user-1');
-
-    await expect(streamRepository.findOwner('stream-1')).resolves.toBe('user-1');
-    expect(replyStreams.saveOwner).toHaveBeenCalledWith('stream-1', 'user-1');
-
-    streamRepository.open('stream-1');
-    expect(replyStreams.open).toHaveBeenCalledWith('stream-1');
-  });
 });

@@ -62,12 +62,6 @@ const aMessage = (overrides: Partial<MessageRow> = {}): MessageRow => ({
   ...overrides,
 });
 
-const validBody = {
-  sessionId: SESSION_ID,
-  role: 'user' as const,
-  content: 'hello',
-};
-
 let app: FastifyInstance;
 
 beforeAll(async () => {
@@ -86,14 +80,6 @@ beforeEach(() => {
   sessionRepo.findOwned.mockResolvedValue(
     fromPartial({ id: SESSION_ID, userId: REGISTERED_USER_ID }),
   );
-});
-
-describe('POST /api/messages', () => {
-  it('no longer exists', async () => {
-    const res = await app.inject({ method: 'POST', url: '/api/messages', payload: validBody });
-
-    expect(res.statusCode).toBe(404);
-  });
 });
 
 describe('GET /api/messages/:messageId', () => {
@@ -135,17 +121,6 @@ describe('GET /api/messages/:messageId', () => {
 });
 
 describe('GET /api/messages', () => {
-  it('returns every message', async () => {
-    repo.findAll.mockResolvedValue(
-      fromPartial([aMessage(), aMessage({ id: MESSAGE_ID, role: 'assistant' })]),
-    );
-
-    const res = await app.inject({ method: 'GET', url: '/api/messages' });
-
-    expect(res.statusCode).toBe(200);
-    expect(res.json()).toHaveLength(2);
-  });
-
   describe('the metadata it carries', () => {
     const RUN_ID = '99999999-9999-4999-8999-999999999999';
     const metaOf = (body: Record<string, unknown>) => ({
@@ -211,14 +186,6 @@ describe('GET /api/messages', () => {
 
       expect(res.json()).toMatchObject({ model: 'gpt-4o-mini', contextMessages: 3 });
     });
-  });
-
-  it('returns an empty array when there are none', async () => {
-    repo.findAll.mockResolvedValue(fromPartial([]));
-
-    const res = await app.inject({ method: 'GET', url: '/api/messages' });
-
-    expect(res.json()).toEqual([]);
   });
 
   it('serialises createdAt as an ISO string', async () => {

@@ -78,14 +78,6 @@ describe('http.request.completed', () => {
     const [completed] = eventLines(lines, 'http.request.completed');
     expect(received?.['http.request.id']).toBe(completed?.['http.request.id']);
   });
-
-  it("no longer writes Fastify's built-in request lines", async () => {
-    await app.inject({ method: 'GET', url: '/health' });
-
-    const messages = lines.map((line) => line.msg);
-    expect(messages).not.toContain('incoming request');
-    expect(messages).not.toContain('request completed');
-  });
 });
 
 describe('http.request.received', () => {

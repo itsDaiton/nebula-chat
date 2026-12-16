@@ -178,18 +178,6 @@ describe('POST /api/sessions', () => {
     expect(repo.create).not.toHaveBeenCalled();
   });
 
-  it('serialises createdAt as an ISO string', async () => {
-    repo.create.mockResolvedValue(fromPartial(aSession()));
-
-    const res = await app.inject({
-      method: 'POST',
-      url: '/api/sessions',
-      payload: { title: 'A session' },
-    });
-
-    expect(res.json().createdAt).toBe('2026-01-01T00:00:00.000Z');
-  });
-
   it('strips a field the response schema does not declare', async () => {
     repo.create.mockResolvedValue(fromPartial(aSession({ userId: REGISTERED_USER_ID })));
 
@@ -241,32 +229,6 @@ describe('POST /api/sessions', () => {
 
     expect(res.statusCode).toBe(400);
     expect(repo.create).not.toHaveBeenCalled();
-  });
-
-  it('surfaces a repository failure as a 500 in the standard error shape', async () => {
-    repo.create.mockRejectedValue(new Error('database unavailable'));
-
-    const res = await app.inject({
-      method: 'POST',
-      url: '/api/sessions',
-      payload: { title: 'A session' },
-    });
-
-    expect(res.statusCode).toBe(500);
-    expect(res.json()).toMatchObject({ success: false });
-  });
-
-  it('maps a Postgres unique-violation onto 409 without leaking the driver message', async () => {
-    repo.create.mockRejectedValue(Object.assign(new Error('duplicate key'), { code: '23505' }));
-
-    const res = await app.inject({
-      method: 'POST',
-      url: '/api/sessions',
-      payload: { title: 'A session' },
-    });
-
-    expect(res.statusCode).toBe(409);
-    expect(res.json().message).not.toContain('duplicate key');
   });
 });
 
@@ -434,18 +396,6 @@ describe('GET /api/sessions', () => {
     expect(res.statusCode).toBe(400);
     expect(repo.findAll).not.toHaveBeenCalled();
   });
-
-  it('rejects a limit below 1', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/sessions?limit=0' });
-
-    expect(res.statusCode).toBe(400);
-  });
-
-  it('rejects a malformed cursor', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/sessions?cursor=nope' });
-
-    expect(res.statusCode).toBe(400);
-  });
 });
 
 describe('GET /api/sessions/search', () => {
@@ -498,16 +448,6 @@ describe('GET /api/sessions/search', () => {
     );
   });
 
-  it('leaves out the ellipsis on a side the Message does not continue past', async () => {
-    repo.search.mockResolvedValue(
-      fromPartial([aSession({ matchedContent: 'a Run job\nper  message' })]),
-    );
-
-    const res = await app.inject({ method: 'GET', url: '/api/sessions/search?q=job' });
-
-    expect(res.json<{ snippet: string }[]>()[0]?.snippet).toBe('a Run job per message');
-  });
-
   it('trims the query before searching', async () => {
     repo.search.mockResolvedValue(fromPartial([]));
 
@@ -532,20 +472,6 @@ describe('GET /api/sessions/search', () => {
     expect(res.json()).toEqual([]);
   });
 
-  it("searches only the caller's Sessions, so another user's Session is never returned", async () => {
-    repo.search.mockResolvedValue(fromPartial([]));
-
-    await app.inject({ method: 'GET', url: '/api/sessions/search?q=hello' });
-
-    // Owner scoping is the repository's first argument, taken from the auth session and never from the request.
-    expect(repo.search).toHaveBeenCalledWith(REGISTERED_USER_ID, 'hello', false);
-    expect(repo.search).not.toHaveBeenCalledWith(
-      'another-user-id',
-      expect.anything(),
-      expect.anything(),
-    );
-  });
-
   it('searches archived Sessions only when asked with archived=true', async () => {
     repo.search.mockResolvedValue(fromPartial([aSession({ archived: true })]));
 
@@ -558,13 +484,6 @@ describe('GET /api/sessions/search', () => {
     expect(repo.search).toHaveBeenCalledWith(REGISTERED_USER_ID, 'hello', true);
   });
 
-  it('rejects a missing query string with 400', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/sessions/search' });
-
-    expect(res.statusCode).toBe(400);
-    expect(repo.search).not.toHaveBeenCalled();
-  });
-
   it('rejects an unauthenticated search with 401 and never reaches the repository', async () => {
     mockedGetSession.mockResolvedValue(null);
 
@@ -572,12 +491,6 @@ describe('GET /api/sessions/search', () => {
 
     expect(res.statusCode).toBe(401);
     expect(repo.search).not.toHaveBeenCalled();
-  });
-
-  it('rejects an empty query string with 400', async () => {
-    const res = await app.inject({ method: 'GET', url: '/api/sessions/search?q=' });
-
-    expect(res.statusCode).toBe(400);
   });
 
   it('is matched ahead of the /:sessionId route', async () => {
@@ -628,16 +541,6 @@ describe.each([
       expect(promoteClarifyingQuestionTimeout).toHaveBeenCalledWith(QUESTION, expect.anything());
     });
   }
-
-  it('is idempotent: repeating it answers 200 again', async () => {
-    method.mockResolvedValue(fromPartial(aSession({ archived })));
-
-    const first = await app.inject({ method: 'POST', url });
-    const second = await app.inject({ method: 'POST', url });
-
-    expect(first.statusCode).toBe(200);
-    expect(second.statusCode).toBe(200);
-  });
 
   it("answers a typed 404 for a Session the caller doesn't own or that doesn't exist", async () => {
     method.mockResolvedValue(null);

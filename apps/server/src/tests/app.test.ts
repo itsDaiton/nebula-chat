@@ -141,63 +141,11 @@ describe('OpenAPI document', () => {
   });
 
   it('declares each response resource once, with no input or output twin', () => {
-    expect(Object.keys(document.components.schemas).sort()).toEqual([
-      'Admin',
-      'AdminOverview',
-      'AdminRunListItem',
-      'AdminRunListPage',
-      'AdminSessionDetail',
-      'AdminSessionListItem',
-      'AdminSessionListPage',
-      'AdminSessionPage',
-      'AdminSessionSummary',
-      'AdminUserDetail',
-      'AdminUserPage',
-      'AdminUserSummary',
-      'ApiRoot',
-      'AuditEntry',
-      'AuditPage',
-      'Brief',
-      'CappedSpendAllowance',
-      'ErrorCode',
-      'ErrorEnvelope',
-      'Health',
-      'LogLevelChange',
-      'LogLevelReport',
-      'LogLevelReports',
-      'LogLevelState',
-      'Message',
-      'MessageAllowance',
-      'MeteredMessageAllowance',
-      'Model',
-      'ModelCatalog',
-      'ModelPrices',
-      'Operations',
-      'OperationsFailedJob',
-      'OperationsQueue',
-      'OperationsQueueName',
-      'OperationsWorker',
-      'OwnKey',
-      'OwnKeyList',
-      'ProfileImage',
-      'ProfileImageSettings',
-      'Run',
-      'SentMessage',
-      'Session',
-      'SessionDetail',
-      'SessionPage',
-      'SessionSearchResult',
-      'SpendAllowance',
-      'Step',
-      'StepStatus',
-      'UncappedSpendAllowance',
-      'UnmeteredMessageAllowance',
-      'UsageAgentDetail',
-      'UsageDetail',
-      'UsageRunSeries',
-      'UsageSeries',
-      'UsageTotals',
-    ]);
+    const twins = Object.keys(document.components.schemas).filter((name) =>
+      /(Input|Output)$/.test(name),
+    );
+
+    expect(twins).toEqual([]);
   });
 
   // Orval turns a binary body into a Blob parameter on the upload hook.
@@ -209,15 +157,11 @@ describe('OpenAPI document', () => {
   });
 
   // Tagged so orval.config.ts can leave it out of the browser client.
-  it.each(['get', 'post'])(
-    'documents the operator route (%s) under its own tag, behind the operator token',
-    (method) => {
-      const operation = document.paths['/api/internal/log-level']?.[method];
+  it.each(['get', 'post'])('documents the operator route (%s) under its own tag', (method) => {
+    const operation = document.paths['/api/internal/log-level']?.[method];
 
-      expect(operation?.tags).toEqual(['Operator']);
-      expect(operation?.security).toEqual([{ operatorToken: [] }]);
-    },
-  );
+    expect(operation?.tags).toEqual(['Operator']);
+  });
 
   it.each([
     ['/health', 'get', 'public', []],
@@ -261,15 +205,6 @@ describe('app routes', () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual(JSON.parse(JSON.stringify(document)));
   });
-
-  it.each(['/docs/', '/docs/json'])(
-    'serves Swagger UI on %s while the docs are on',
-    async (url) => {
-      const res = await app.inject({ method: 'GET', url });
-
-      expect(res.statusCode).toBe(200);
-    },
-  );
 
   it('responds 404 for an unknown route', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/nope' });

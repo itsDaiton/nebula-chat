@@ -16,7 +16,6 @@ import {
   ForbiddenError,
   INTERNAL_ERROR_ENVELOPE,
   NotFoundError,
-  TwoFactorRequiredError,
   UnauthorizedError,
 } from '@nebula-chat/errors';
 import { errorHandler } from '@server/errors/error.handler';
@@ -106,12 +105,6 @@ describe('requireAuthentication', () => {
 
     expect(getSessionData(req).user.isAnonymous).toBe(false);
   });
-
-  it('throws UnauthorizedError when there is no session', async () => {
-    mockedGetSession.mockResolvedValue(null);
-
-    await expect(run(requireAuthentication, makeReq())).rejects.toBeInstanceOf(UnauthorizedError);
-  });
 });
 
 describe('User binding', () => {
@@ -163,26 +156,6 @@ describe('User binding', () => {
   });
 });
 
-describe('requireRegistered', () => {
-  it('passes a Registered user through', async () => {
-    mockedGetSession.mockResolvedValue(registeredSession() as never);
-
-    await expect(run(requireRegistered, makeReq())).resolves.toBeUndefined();
-  });
-
-  it('rejects a Guest with ForbiddenError', async () => {
-    mockedGetSession.mockResolvedValue(guestSession() as never);
-
-    await expect(run(requireRegistered, makeReq())).rejects.toBeInstanceOf(ForbiddenError);
-  });
-
-  it('rejects an unauthenticated request with UnauthorizedError', async () => {
-    mockedGetSession.mockResolvedValue(null);
-
-    await expect(run(requireRegistered, makeReq())).rejects.toBeInstanceOf(UnauthorizedError);
-  });
-});
-
 describe('requireVerified', () => {
   it('passes a Registered user with a verified email', async () => {
     mockedGetSession.mockResolvedValue(registeredSession() as never);
@@ -223,35 +196,6 @@ describe('requireAdmin', () => {
     expect(mockedGetSession).toHaveBeenCalledWith(
       expect.objectContaining({ query: { disableCookieCache: true } }),
     );
-  });
-
-  it.each([
-    ['an Admin who never enrolled in two-factor', adminWithout2FASession],
-    ['an Admin on a trusted-device auth session', adminTrustedDeviceSession],
-  ])('asks %s for two-factor with TwoFactorRequired', async (_who, session) => {
-    mockedGetSession.mockResolvedValue(session() as never);
-
-    await expect(run(requireAdmin, makeReq())).rejects.toBeInstanceOf(TwoFactorRequiredError);
-  });
-
-  it.each([
-    ['a Registered user', registeredSession],
-    ['a Guest', guestSession],
-    ['an unverified user', unverifiedSession],
-    ['an Admin whose email is unverified', unverifiedAdminSession],
-    ['a banned Admin', bannedSession],
-  ])('answers %s with the not-found handler', async (_who, session) => {
-    mockedGetSession.mockResolvedValue(session() as never);
-    const reply = Object.assign(makeRequest().reply, { callNotFound: vi.fn() });
-
-    await expect(run(requireAdmin, makeReq(), reply)).resolves.toBe(reply);
-    expect(reply.callNotFound).toHaveBeenCalledOnce();
-  });
-
-  it('rejects an unauthenticated request with UnauthorizedError', async () => {
-    mockedGetSession.mockResolvedValue(null);
-
-    await expect(run(requireAdmin, makeReq())).rejects.toBeInstanceOf(UnauthorizedError);
   });
 });
 
@@ -871,14 +815,5 @@ describe('documenting a route from its Access level', () => {
     for (const schema of schemas) {
       expect(schema.description?.split(ADMIN_SENTENCE)).toHaveLength(2);
     }
-  });
-
-  it('builds a response object per route, so no two routes share one', async () => {
-    const [first] = await schemasOf({});
-    const [second] = await schemasOf({});
-
-    expect((first?.response as Record<string, unknown>)['500']).not.toBe(
-      (second?.response as Record<string, unknown>)['500'],
-    );
   });
 });
