@@ -9,14 +9,14 @@
 
 Providers no longer share one set of request parameters. Older Models take any temperature; newer ones reject
 it, or take it only when reasoning effort is `none` (OpenAI 6.x Luna and Terra). Effort levels and their defaults
-differ per Model even within a family, verbosity exists only on OpenAI, and some Anthropic Models cannot turn
+differ per Model even within a family, and some Anthropic Models cannot turn
 thinking off. The catalog's single `supportsTemperature` boolean cannot express this, and the worker silently
 dropped what a Model did not take.
 
 ## Decision
 
 1. **Each catalog Model declares the Parameters it accepts**: its effort levels and default, temperature and its
-   range, verbosity, and max output. A Parameter allowed only at some effort levels lists them (`onlyAtEffort`).
+   range, and max output. A Parameter allowed only at some effort levels lists them (`onlyAtEffort`).
    There is no grouping by era or API version: the cases do not line up with one.
 2. **One Nebula effort scale**, `none | minimal | low | medium | high | xhigh | max`. A Model declares a subset;
    the worker translates a level into the provider's own field. The client and server only know Nebula's scale.
