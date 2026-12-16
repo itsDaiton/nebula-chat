@@ -89,7 +89,7 @@ These came out of the mockup review and apply to every screen.
 | `m-chat.png`, `m-drawer.png`, `m-sheet.png` | Mobile (390 px): chat, left panel as a drawer, Inspector as a bottom sheet | #547 #551 |
 | `retired-model.png` | Session on a Retired model: banner above the composer, Choose Model in place of send, and the picker listing the Model as Retired | #1283 |
 | `premium-model.png` | Guest picker with a greyed-out Premium model (Fable 5.2) and its "Sign up to use" tooltip; an unverified user sees "Verify your email to use" | #1284 |
-| `parameters.png`, `m-parameters.png` | Effort chip beside the Model picker and the Parameters popover (a bottom sheet on mobile, chip icon-only) on an OpenAI Model with verbosity, unset values as "Default (…)", levels above `medium` locked for a Metered user, and the Inspector's Session view listing the Parameters | #1288 #1289 |
+| `parameters.png`, `m-parameters.png` | Effort chip beside the Model picker and the Parameters popover (a bottom sheet on mobile, chip icon-only) on an OpenAI Model, unset values as "Default (…)", levels above `medium` locked for a Metered user, and the Inspector's Session view listing the Parameters | #1288 #1289 |
 | `*-light.png` | Light-mode versions of `chat-empty`, `chat-thread`, `run-finished`, `admin-usage`, `settings-appearance`, `retired-model`, `premium-model`, `parameters` | as above |
 
 ## Regenerating
