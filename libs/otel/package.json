@@ -1,6 +1,6 @@
 {
   "name": "@nebula-chat/otel",
-  "version": "2.15.10",
+  "version": "2.15.11",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

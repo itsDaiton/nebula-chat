@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.20](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.2.19...nebula-chat-redis-v0.2.20) (2026-12-16)
+
+
+### Bug Fixes
+
+* NEB-1203 prune lib tests that guard no behavior ([#1301](https://github.com/itsDaiton/nebula-chat/issues/1301)) ([3b7921f](https://github.com/itsDaiton/nebula-chat/commit/3b7921f8316a713a05ca9a41b4275a26bca38f4d))
+
 ## [0.2.19](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.2.18...nebula-chat-redis-v0.2.19) (2026-12-15)
 
 

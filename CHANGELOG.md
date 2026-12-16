@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.17](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.16...nebula-chat-v9.2.17) (2026-12-16)
+
+
+### Bug Fixes
+
+* NEB-1203 prune lib tests that guard no behavior ([#1301](https://github.com/itsDaiton/nebula-chat/issues/1301)) ([3b7921f](https://github.com/itsDaiton/nebula-chat/commit/3b7921f8316a713a05ca9a41b4275a26bca38f4d))
+
 ## [9.2.16](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.15...nebula-chat-v9.2.16) (2026-12-16)
 
 
