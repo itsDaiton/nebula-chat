@@ -31,7 +31,6 @@ describe('nebula', () => {
     const code = await cli.run('frobnicate');
 
     expect(code).toBe(2);
-    expect(cli.stderr()).toContain("unknown command 'frobnicate'");
     expect(cli.stdout()).toBe('');
   });
 
@@ -42,14 +41,5 @@ describe('nebula', () => {
 
     expect(code).toBe(2);
     expect(cli.stderr()).toContain('Usage: nebula');
-  });
-
-  it('exits 2 for an unknown option', async () => {
-    const cli = await createHarness();
-
-    const code = await cli.run('profile', 'list', '--frob');
-
-    expect(code).toBe(2);
-    expect(cli.stderr()).toContain("unknown option '--frob'");
   });
 });

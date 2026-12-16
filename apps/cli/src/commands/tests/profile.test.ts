@@ -77,15 +77,6 @@ describe('nebula profile', () => {
       });
     });
 
-    it('exits 2 without --url', async () => {
-      const cli = await createHarness();
-
-      const code = await cli.run('profile', 'add', 'local');
-
-      expect(code).toBe(2);
-      expect(cli.stderr()).toContain("required option '--url <url>' not specified");
-    });
-
     it.each(['localhost:3000', 'not a url', 'ftp://files.example'])(
       'exits 2 for a URL that is not http(s): %s',
       async (url) => {

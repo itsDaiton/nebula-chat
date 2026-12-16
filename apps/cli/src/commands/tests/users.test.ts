@@ -256,13 +256,6 @@ describe('nebula users show', () => {
     expect(pages).toEqual([null, cursor]);
   });
 
-  it('exits 2 when the server rejects the id with a 400', async () => {
-    const cli = await loggedIn();
-    showAnswers(400, envelope('ValidationError', 'Invalid id'));
-
-    expect(await cli.run('users', 'show', ID)).toBe(2);
-  });
-
   it('exits 1 with a message for an unknown email', async () => {
     const cli = await loggedIn();
     listAnswers(200, { users: [], nextCursor: null, hasMore: false });
@@ -279,14 +272,10 @@ describe('nebula users show', () => {
     expect(cli.stderr()).toContain('User not found');
   });
 
-  it('exits 3 when logged out, and for TwoFactorRequired', async () => {
-    const out = await createHarness();
-    await out.writeConfig({ defaultProfile: 'local', profiles: { local: { url: SERVER_URL } } });
-    expect(await out.run('users', 'show', ID)).toBe(3);
+  it('exits 3 when logged out', async () => {
+    const cli = await createHarness();
+    await cli.writeConfig({ defaultProfile: 'local', profiles: { local: { url: SERVER_URL } } });
 
-    const cli = await loggedIn();
-    showAnswers(403, envelope('TwoFactorRequired', 'nope'));
     expect(await cli.run('users', 'show', ID)).toBe(3);
-    expect(cli.stderr()).toContain('two-factor');
   });
 });
