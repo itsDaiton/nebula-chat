@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.2.16](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.15...nebula-chat-v9.2.16) (2026-12-16)
+
+
+### Bug Fixes
+
+* **db,server:** NEB-1282 drop the unread sessions.systemPrompt column ([#1300](https://github.com/itsDaiton/nebula-chat/issues/1300)) ([daaeb00](https://github.com/itsDaiton/nebula-chat/commit/daaeb00e47d6791ad38bb060e6687d167ccef916))
+
 ## [9.2.15](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.2.14...nebula-chat-v9.2.15) (2026-12-16)
 
 
