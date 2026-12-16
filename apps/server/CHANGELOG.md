@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.22](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.21...nebula-chat-server-v5.0.22) (2026-12-16)
+
+
+### Bug Fixes
+
+* **server:** NEB-1200 prune tests that guard no behavior ([#1298](https://github.com/itsDaiton/nebula-chat/issues/1298)) ([9e1bb84](https://github.com/itsDaiton/nebula-chat/commit/9e1bb847670aaf00134566b9141876a4dabdb103))
+
 ## [5.0.21](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v5.0.20...nebula-chat-server-v5.0.21) (2026-12-15)
 
 
