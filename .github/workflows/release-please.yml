@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # GitHub intermittently answers the history walk with a 5xx; one retry clears it.
-      - uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         id: release
         continue-on-error: true
         with:
@@ -28,7 +28,7 @@ jobs:
         if: ${{ steps.release.outcome == 'failure' }}
         run: sleep 30
 
-      - uses: googleapis/release-please-action@21a2b05a5faf3c5fea4996318c611f7d506ce848 # v5.0.1
+      - uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
         id: release_retry
         if: ${{ steps.release.outcome == 'failure' }}
         with:
