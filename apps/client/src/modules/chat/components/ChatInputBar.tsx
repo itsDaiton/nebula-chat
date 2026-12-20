@@ -4,6 +4,7 @@ import { EmailVerificationPrompt } from '@/modules/chat/components/EmailVerifica
 import { ChatComposerFooter } from '@/modules/chat/components/ChatComposerFooter';
 import { ChatInput } from '@/modules/chat/components/ChatInput';
 import { MessageAllowancePrompt } from '@/modules/chat/components/MessageAllowancePrompt';
+import { RetiredModelNotice } from '@/modules/chat/components/RetiredModelNotice';
 import { SpendAllowancePrompt } from '@/modules/chat/components/SpendAllowancePrompt';
 import type { ChatInputBarProps } from '@/modules/chat/types/types';
 
@@ -13,6 +14,7 @@ export const ChatInputBar = ({ onSend, isLoading, onStop }: ChatInputBarProps) =
     <SpendAllowancePrompt />
     <EmailVerificationPrompt />
     <AnswerHintRow />
+    <RetiredModelNotice />
     <ChatInput onSendMessage={onSend} isLoading={isLoading} onStop={onStop} />
     <ChatComposerFooter />
   </TranscriptColumn>

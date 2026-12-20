@@ -66,6 +66,14 @@ describe('GET /api/models', () => {
     }
   });
 
+  it('says which Models are Retired, so the picker can show them unavailable', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/models' });
+    const models = res.json<{ models: { id: string; retired: boolean }[] }>().models;
+
+    expect(models.find((model) => model.id === 'gpt-5')?.retired).toBe(true);
+    expect(models.find((model) => model.id === 'gpt-4o')?.retired).toBe(false);
+  });
+
   it("lets only the caller's own cache keep the catalog for an hour", async () => {
     const res = await app.inject({ method: 'GET', url: '/api/models' });
 

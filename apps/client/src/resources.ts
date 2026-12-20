@@ -78,6 +78,11 @@ export const resources = {
       favorites: 'Favorites',
       addFavorite: (label: string) => `Add ${label} to favorites`,
       removeFavorite: (label: string) => `Remove ${label} from favorites`,
+      retired: 'Retired',
+    },
+    retiredModel: {
+      notice: 'This Model is retired. Choose another to continue.',
+      chooseModel: 'Choose Model',
     },
     contextUsage: {
       label: (percent: number) => `Context window, ${percent}% used`,

@@ -26,6 +26,7 @@ subclass that matches the situation, imported from `@nebula-chat/errors`:
 | `ConflictError`                | 409         | `Conflict`                | The data clashes with an existing record    |
 | `LastAdminError`               | 409         | `LastAdmin`               | Demoting or banning the only Admin left     |
 | `NotEligibleForAdminError`     | 409         | `NotEligibleForAdmin`     | A Guest, unverified or banned user as Admin |
+| `ModelRetiredError`            | 410         | `ModelRetired`            | A send names or would call a Retired model  |
 | `PayloadTooLargeError`         | 413         | `PayloadTooLarge`         | Message exceeds token limit                 |
 | `TooManyRequestsError`         | 429         | `TooManyRequests`         | A rate limit was hit                        |
 | `ServiceUnavailableError`      | 503         | `Unavailable`             | Redis did not answer a read that needs it   |

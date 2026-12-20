@@ -3,13 +3,20 @@ import type { ModelId } from '@/libs/api/generated/model/modelId';
 
 const prices = { input: 1, cachedInput: 0.5, output: 4 };
 
-const openai = (id: ModelId, label: string, contextWindow: number, maxOutput: number) => ({
+const openai = (
+  id: ModelId,
+  label: string,
+  contextWindow: number,
+  maxOutput: number,
+  retired = false,
+) => ({
   id,
   label,
   provider: 'openai' as const,
   contextWindow,
   maxOutput,
   supportsTemperature: true,
+  retired,
   prices,
 });
 
@@ -25,6 +32,7 @@ export const testCatalog: ModelCatalog = {
     openai('gpt-4o-mini', 'GPT-4o mini', 128_000, 16_384),
     openai('gpt-5', 'GPT-5', 400_000, 128_000),
     openai('gpt-5-mini', 'GPT-5 mini', 400_000, 128_000),
+    openai('gpt-4-turbo', 'GPT-4 Turbo', 128_000, 4_096, true),
     {
       id: 'claude-3-5-haiku-20241022',
       label: 'Claude 3.5 Haiku',
@@ -32,6 +40,7 @@ export const testCatalog: ModelCatalog = {
       contextWindow: 200_000,
       maxOutput: 8_192,
       supportsTemperature: true,
+      retired: false,
       prices,
     },
   ],

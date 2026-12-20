@@ -5,6 +5,7 @@ import {
   invalidateMessageAllowance,
   invalidateSpendAllowance,
 } from '@/modules/chat/streaming/invalidations';
+import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
 import type { AllowanceRefusal, SendFailure } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 
@@ -16,6 +17,7 @@ export const sendFailureOf = (err: unknown, mode: CreateSessionBodyReplyMode): S
   if (!isAppError(err)) return 'failed';
   if (err.code === ErrorCode.MessageAllowanceReached) return 'allowance-reached';
   if (err.code === ErrorCode.SpendAllowanceReached) return 'spend-allowance-reached';
+  if (err.code === ErrorCode.ModelRetired) return 'model-retired';
   return mode === CreateSessionBodyReplyMode.run && err.code === ErrorCode.Forbidden
     ? 'run-forbidden'
     : 'failed';
@@ -30,6 +32,11 @@ const ALLOWANCE_REFUSALS: Partial<Record<SendFailure, AllowanceRefusal>> = {
   'spend-allowance-reached': {
     state: { isSpendAllowanceReached: true },
     invalidate: invalidateSpendAllowance,
+  },
+  // A Model retired since this tab cached the catalog: the composer asks for another, as it does for one the catalog marks.
+  'model-retired': {
+    state: {},
+    invalidate: (_queryClient, model) => useRetiredModelStore.getState().markRetired(model),
   },
 };
 

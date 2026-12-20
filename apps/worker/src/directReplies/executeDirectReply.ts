@@ -1,6 +1,6 @@
 import { findModel } from '@nebula-chat/contracts';
 import type { DirectReplyJob, ModelProvider, ReplyUsage } from '@nebula-chat/contracts';
-import { BadRequestError, NotFoundError } from '@nebula-chat/errors';
+import { BadRequestError, ModelRetiredError, NotFoundError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { LogAttributes, Logger } from '@nebula-chat/otel';
 import { replyCacheKey } from '@nebula-chat/redis';
@@ -104,6 +104,8 @@ export const executeDirectReply = async (
 
     const catalogModel = findModel(model);
     if (!catalogModel) throw new BadRequestError(`Unsupported model: ${model}`);
+    // A job queued before its Model was Retired; the cache is skipped too, as a Retired model takes no replies.
+    if (catalogModel.retired) throw new ModelRetiredError(model);
     provider = catalogModel.provider;
     const subject: ModelCallSubject = {
       idempotencyKey: job.streamId,

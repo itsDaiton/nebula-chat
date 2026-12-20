@@ -19,6 +19,11 @@ const modelResponseSchema = z
     supportsTemperature: z
       .boolean()
       .describe('False when the Model fixes its temperature and rejects any other value'),
+    retired: z
+      .boolean()
+      .describe(
+        'True when the Model can no longer be chosen or called; it stays listed for history',
+      ),
     prices: modelPricesSchema,
   })
   .meta({ id: 'Model' });

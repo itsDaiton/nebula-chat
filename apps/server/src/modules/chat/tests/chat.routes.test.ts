@@ -1,7 +1,7 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { fromPartial } from '@total-typescript/shoehorn';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MODEL_IDS } from '@nebula-chat/contracts';
+import { MODEL_CATALOG, MODEL_IDS } from '@nebula-chat/contracts';
 import type { DirectReplyJob, RunJob } from '@nebula-chat/contracts';
 import { env } from '@server/env';
 import { createTestApp } from '@server/test/app';
@@ -236,6 +236,53 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     await send(validBody);
 
     expect(sessionRepo.updateModelTx).not.toHaveBeenCalled();
+  });
+
+  describe('on a Retired model', () => {
+    const onSessionModel = (model: string, replyMode: 'direct' | 'run' = 'direct') =>
+      sessionRepo.findOwned.mockResolvedValue(
+        fromPartial({ id: SESSION_ID, userId: REGISTERED_USER_ID, model, replyMode }),
+      );
+
+    it("answers 410 ModelRetired to a send naming one, leaving the Session's Model, persisting and enqueuing nothing", async () => {
+      const res = await send({ ...validBody, model: 'gpt-5' });
+
+      expect(res.statusCode).toBe(410);
+      expect(res.json()).toMatchObject({ success: false, error: 'ModelRetired' });
+      expect(sessionRepo.updateModelTx).not.toHaveBeenCalled();
+      expect(messageRepo.createTx).not.toHaveBeenCalled();
+      expect(enqueued).toEqual([]);
+    });
+
+    it('answers 410 to a Direct send that would reply on the Session’s Retired model', async () => {
+      onSessionModel('gpt-5');
+
+      const res = await send(validBody);
+
+      expect(res.statusCode).toBe(410);
+      expect(enqueued).toEqual([]);
+    });
+
+    it('accepts a send that moves the Session off its Retired model', async () => {
+      onSessionModel('gpt-5');
+
+      const res = await send({ ...validBody, model: 'gpt-4.1' });
+
+      expect(res.statusCode).toBe(202);
+      expect(sessionRepo.updateModelTx).toHaveBeenCalledExactlyOnceWith(
+        fakeTx,
+        SESSION_ID,
+        'gpt-4.1',
+      );
+    });
+
+    it('accepts a Run send on a Session left on one, since a Run never calls it', async () => {
+      onSessionModel('gpt-5', 'run');
+
+      const res = await send(validBody);
+
+      expect(res.statusCode).toBe(202);
+    });
   });
 
   it("answers 404 for a Session the caller doesn't own, persisting and enqueuing nothing", async () => {
@@ -487,7 +534,9 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('uses the Model the caller picks to choose the provider', async () => {
       useSession('gpt-4o-mini', 'direct');
-      const claude = MODEL_IDS.find((id) => id.startsWith('claude'));
+      const claude = MODEL_CATALOG.find(
+        (model) => model.provider === 'anthropic' && !model.retired,
+      )?.id;
       ownKeyRepo.findValid.mockResolvedValue([{ id: ANTHROPIC_KEY_ID, provider: 'anthropic' }]);
 
       await send({ ...validBody, model: claude });

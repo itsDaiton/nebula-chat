@@ -20,6 +20,7 @@ export const ErrorCode = {
   Conflict: 'Conflict',
   LastAdmin: 'LastAdmin',
   NotEligibleForAdmin: 'NotEligibleForAdmin',
+  ModelRetired: 'ModelRetired',
   PayloadTooLarge: 'PayloadTooLarge',
   TooManyRequests: 'TooManyRequests',
   Unavailable: 'Unavailable',

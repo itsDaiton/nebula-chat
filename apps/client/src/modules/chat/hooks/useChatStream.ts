@@ -83,7 +83,7 @@ export const useChatStream = () => {
         const { streamId, runId } = await postMessage(queryClient, sendMessage, {
           sessionId: activeSessionId,
           content,
-          model: model as SendMessageBodyModel,
+          ...(mode !== CreateSessionBodyReplyMode.run && { model: model as SendMessageBodyModel }),
         });
         if (controller.signal.aborted) return;
         const sent = useChatStreamStore.getState().reply;
@@ -101,7 +101,7 @@ export const useChatStream = () => {
         if (refusal) {
           returnToComposer(messages, refusal.state);
           // The figure shown may be stale (another tab, or a Run's cost landing), so resync it.
-          refusal.invalidate(queryClient);
+          refusal.invalidate(queryClient, model);
           return;
         }
         // Aborted: `abort` has already settled the reply, and a newer one may be in flight.

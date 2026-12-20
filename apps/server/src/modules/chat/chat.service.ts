@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { ConflictError, PayloadTooLargeError } from '@nebula-chat/errors';
+import { getModel } from '@nebula-chat/contracts';
+import { ConflictError, ModelRetiredError, PayloadTooLargeError } from '@nebula-chat/errors';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat/chat.types';
@@ -27,6 +28,11 @@ const assertWithinTokenLimit = (content: string): void => {
   }
 };
 
+// A Retired model stays in the catalog for history only: no Session is bound to it and no reply calls it.
+const assertNotRetired = (model: string): void => {
+  if (getModel(model).retired) throw new ModelRetiredError(model);
+};
+
 /** What the transaction decided: which Run (if any) the Message belongs to and whether it answers a waiting one. */
 const persistMessage = (sessionId: string, userId: string, input: SendMessageDTO) =>
   db.transaction(async (tx: DbTransaction) => {
@@ -41,11 +47,14 @@ const persistMessage = (sessionId: string, userId: string, input: SendMessageDTO
     }
     // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
     if (input.model !== undefined && input.model !== session.model) {
+      assertNotRetired(input.model);
       await sessionService.setModelTx(tx, sessionId, input.model);
     }
     // The next Message answers a Run waiting on its question, whatever its mode. Claiming the Run and
     // saving the answer share this transaction, so the timeout job and the answer settle it once.
     const waiting = await runService.claimWaitingTx(tx, sessionId, userId);
+    // Only a Direct reply calls the Session's Model; a Run calls its Agents' (the throw rolls back the claim).
+    if (!waiting && session.replyMode === 'direct') assertNotRetired(input.model ?? session.model);
     const message = await messageService.createTx(tx, {
       sessionId,
       role: 'user',

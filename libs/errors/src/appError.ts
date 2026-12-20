@@ -114,6 +114,13 @@ export class NotEligibleForAdminError extends AppError {
   }
 }
 
+/** A send named, or a reply would call, a Model the catalog marks Retired. */
+export class ModelRetiredError extends AppError {
+  constructor(model: string) {
+    super('ModelRetired', `The Model ${model} is retired. Choose another Model to continue.`);
+  }
+}
+
 export class PayloadTooLargeError extends AppError {
   constructor(message: string) {
     super('PayloadTooLarge', message);

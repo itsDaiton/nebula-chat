@@ -154,12 +154,13 @@ export type SendMessageMutation = ReturnType<typeof useSendMessage>['mutateAsync
 export type PostMessageOptions = {
   sessionId: string;
   content: string;
-  model: SendMessageBodyModel;
+  /** Omitted on a Run send, which calls only its Agents' Models. */
+  model?: SendMessageBodyModel;
 };
 
 /** How a send that never streamed ends: back to the composer, or a failed reply. */
 export type SendFailure =
-  'allowance-reached' | 'spend-allowance-reached' | 'run-forbidden' | 'failed';
+  'allowance-reached' | 'spend-allowance-reached' | 'model-retired' | 'run-forbidden' | 'failed';
 
 /** Where a followed reply stream got to: the last event applied, and reconnects since then. */
 export type StreamCursor = {
@@ -236,6 +237,8 @@ export type ModelOptionRowProps = {
   valuePrefix: string;
   isSelected: boolean;
   isFavorite: boolean;
+  /** Listed for history only: shown unavailable and never picked. */
+  isRetired: boolean;
   onSelect: (modelId: string) => void;
   onToggleFavorite: (modelId: string) => void;
 };
@@ -254,6 +257,12 @@ export type ChatMessageListProps = {
   isReplyStopped?: boolean;
   onRegenerate?: (prompt: string) => void;
   readOnly?: boolean;
+};
+
+/** Models a send was refused on as Retired, which this tab's cached catalog may not show yet. */
+export type RetiredModelState = {
+  learned: string[];
+  markRetired: (modelId: string) => void;
 };
 
 export type ModelState = {
@@ -355,7 +364,7 @@ export type RunThrottle = { timer: ReturnType<typeof setTimeout>; queued: boolea
 
 export type AllowanceRefusal = {
   state: AllowanceReached;
-  invalidate: (queryClient: QueryClient) => void;
+  invalidate: (queryClient: QueryClient, model: string) => void;
 };
 
 export type RunCardInput = { live?: RunProgress; saved?: Run; isStreaming: boolean };

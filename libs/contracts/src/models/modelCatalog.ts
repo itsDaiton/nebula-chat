@@ -29,6 +29,8 @@ const modelSchema = z
     supportsTemperature: z.boolean(),
     /** The encoding the worker counts this Model's tokens by. */
     tokenizer: tokenizerSchema,
+    /** A Retired model stays listed so history keeps its label and prices, but can no longer be chosen or called. */
+    retired: z.boolean().default(false),
     prices: modelPricesSchema,
   })
   .refine((model) => model.maxOutput < model.contextWindow, {
@@ -74,6 +76,13 @@ export const modelCatalogSchema = z
         ([provider, id]) => catalog.models.find((model) => model.id === id)?.provider === provider,
       ),
     { message: 'each default must be a catalog Model of its own provider' },
+  )
+  .refine(
+    (catalog) =>
+      Object.values(catalog.defaultModels).every(
+        (id) => !catalog.models.find((model) => model.id === id)?.retired,
+      ),
+    { message: 'a default must not be Retired' },
   );
 
 const catalog = modelCatalogSchema.parse(catalogJson);

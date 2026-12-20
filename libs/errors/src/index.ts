@@ -27,6 +27,7 @@ export {
   ConflictError,
   LastAdminError,
   NotEligibleForAdminError,
+  ModelRetiredError,
   PayloadTooLargeError,
   TooManyRequestsError,
   ServiceUnavailableError,

@@ -96,6 +96,29 @@ describe('useChatStream — send, then subscribe', () => {
     expect(received).toEqual({ content: 'newest', model: 'gpt-4o' });
   });
 
+  it('names no Model on a Run send, since a Run calls only its Agents', async () => {
+    let received: unknown;
+    server.use(
+      getSendMessageMockHandler(async ({ request }) => {
+        received = await request.json();
+        return { messageId: MESSAGE_ID, streamId: STREAM_ID };
+      }),
+    );
+    streamFrames(frame('end', {}));
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+
+    await act(async () => {
+      await result.current.streamMessage({
+        model: 'gpt-4o',
+        mode: 'run',
+        sessionId: EXISTING_ID,
+        messages: [{ id: 'u1', role: 'user', content: 'research this' }],
+      });
+    });
+
+    expect(received).toEqual({ content: 'research this' });
+  });
+
   it('subscribes to the stream the send answered with', async () => {
     let opened: unknown;
     server.use(

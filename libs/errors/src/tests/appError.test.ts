@@ -6,6 +6,7 @@ import {
   ForbiddenError,
   isAppError,
   MessageAllowanceReachedError,
+  ModelRetiredError,
   MissingConfigurationError,
   NotFoundError,
   PayloadTooLargeError,
@@ -77,6 +78,19 @@ describe('MessageAllowanceReachedError', () => {
       success: false,
       error: 'MessageAllowanceReached',
       message: 'Message allowance exceeded: a Guest can send at most 10 messages.',
+    });
+  });
+});
+
+describe('ModelRetiredError', () => {
+  it('answers 410 with its own code, so the client can ask for another Model', () => {
+    const err = new ModelRetiredError('gpt-5');
+
+    expect(err.status).toBe(410);
+    expect(err.toEnvelope()).toEqual({
+      success: false,
+      error: 'ModelRetired',
+      message: 'The Model gpt-5 is retired. Choose another Model to continue.',
     });
   });
 });
