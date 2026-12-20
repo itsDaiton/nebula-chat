@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.3.6...nebula-chat-worker-v2.4.0) (2026-12-20)
+
+
+### Features
+
+* **contracts:** NEB-1281 add current OpenAI and Anthropic Models ([#1307](https://github.com/itsDaiton/nebula-chat/issues/1307)) ([e2661a4](https://github.com/itsDaiton/nebula-chat/commit/e2661a480046891d15737c5895a77f55dcec1580))
+
 ## [2.3.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v2.3.5...nebula-chat-worker-v2.3.6) (2026-12-16)
 
 
