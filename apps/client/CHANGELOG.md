@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.48...nebula-chat-client-v5.2.0) (2026-12-20)
+
+
+### Features
+
+* **contracts,errors,server,worker,client:** NEB-1283 Retired models ([#1310](https://github.com/itsDaiton/nebula-chat/issues/1310)) ([c626fae](https://github.com/itsDaiton/nebula-chat/commit/c626faee1f6c5074f75177c2611fe21fc0e21afc))
+
 ## [5.1.48](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.1.47...nebula-chat-client-v5.1.48) (2026-12-16)
 
 
