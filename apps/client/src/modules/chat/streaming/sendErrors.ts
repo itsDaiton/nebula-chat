@@ -5,6 +5,7 @@ import {
   invalidateMessageAllowance,
   invalidateSpendAllowance,
 } from '@/modules/chat/streaming/invalidations';
+import { usePremiumModelStore } from '@/modules/chat/stores/usePremiumModelStore';
 import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
 import type { SendRefusal, SendFailure } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
@@ -18,6 +19,7 @@ export const sendFailureOf = (err: unknown, mode: CreateSessionBodyReplyMode): S
   if (err.code === ErrorCode.MessageAllowanceReached) return 'allowance-reached';
   if (err.code === ErrorCode.SpendAllowanceReached) return 'spend-allowance-reached';
   if (err.code === ErrorCode.ModelRetired) return 'model-retired';
+  if (err.code === ErrorCode.ModelNotAllowed) return 'model-not-allowed';
   return mode === CreateSessionBodyReplyMode.run && err.code === ErrorCode.Forbidden
     ? 'run-forbidden'
     : 'failed';
@@ -37,6 +39,11 @@ const SEND_REFUSALS: Partial<Record<SendFailure, SendRefusal>> = {
   'model-retired': {
     state: {},
     onRefused: (_queryClient, model) => useRetiredModelStore.getState().markRetired(model),
+  },
+  // A Premium model this tab's catalog did not flag: the picker locks it like one it did.
+  'model-not-allowed': {
+    state: {},
+    onRefused: (_queryClient, model) => usePremiumModelStore.getState().markPremium(model),
   },
 };
 

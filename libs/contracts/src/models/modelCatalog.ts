@@ -31,6 +31,8 @@ const modelSchema = z
     tokenizer: tokenizerSchema,
     /** A Retired model stays listed so history keeps its label and prices, but can no longer be chosen or called. */
     retired: z.boolean().default(false),
+    /** A Premium model is closed to Metered users for Direct replies; nothing is charged for it. */
+    premium: z.boolean().default(false),
     prices: modelPricesSchema,
   })
   .refine((model) => model.maxOutput < model.contextWindow, {
@@ -83,6 +85,13 @@ export const modelCatalogSchema = z
         (id) => !catalog.models.find((model) => model.id === id)?.retired,
       ),
     { message: 'a default must not be Retired' },
+  )
+  .refine(
+    (catalog) =>
+      Object.values(catalog.defaultModels).every(
+        (id) => !catalog.models.find((model) => model.id === id)?.premium,
+      ),
+    { message: 'a default must not be Premium' },
   );
 
 const catalog = modelCatalogSchema.parse(catalogJson);

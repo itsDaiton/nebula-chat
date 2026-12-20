@@ -22,5 +22,9 @@ export type MessageAllowance = z.infer<typeof messageAllowanceSchema>;
 /** What is left of the caller's Spend allowance; `capped: false` for a Metered user. */
 export type SpendAllowance = z.input<typeof spendAllowanceSchema>;
 
-/** Who is sending: a Guest (`isAnonymous`) may not start a Run. */
-export type ChatUser = { id: string; isAnonymous?: boolean | null | undefined };
+/** Who is sending: a Guest (`isAnonymous`) may not start a Run; a Metered user may not use a Premium model. */
+export type ChatUser = {
+  id: string;
+  isAnonymous?: boolean | null | undefined;
+  emailVerified?: boolean | null | undefined;
+};

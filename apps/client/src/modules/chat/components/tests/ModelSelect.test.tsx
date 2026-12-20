@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, delay, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,7 @@ import { useFavoriteModelsStore } from '@/modules/chat/stores/useFavoriteModelsS
 import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
 import { resources } from '@/resources';
 import { API_ROUTE, mockApiError } from '@/test/api';
+import { holdSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 
@@ -63,7 +64,7 @@ describe('ModelSelect', () => {
     expect(mini).toHaveTextContent('1M');
     expect(
       within(screen.getByRole('group', { name: 'Anthropic' })).getAllByRole('option'),
-    ).toHaveLength(1);
+    ).toHaveLength(2);
   });
 
   it('lists only what the catalog serves', async () => {
@@ -81,6 +82,7 @@ describe('ModelSelect', () => {
             maxOutput: 8_192,
             supportsTemperature: true,
             retired: false,
+            premium: false,
             prices: { input: 1, cachedInput: 0.5, output: 4 },
           },
         ],
@@ -103,6 +105,48 @@ describe('ModelSelect', () => {
     await userEvent.click(turbo);
 
     expect(onModelChange).not.toHaveBeenCalled();
+  });
+
+  describe('a Premium model', () => {
+    const lockedFor = async (session: Parameters<typeof holdSession>[0], tooltip: string) => {
+      await holdSession(session);
+      const onModelChange = renderPicker('claude-3-5-haiku-20241022');
+      await openPicker(/Claude 3.5 Haiku/);
+
+      await waitFor(() =>
+        expect(screen.getByRole('option', { name: /Claude Fable 5.2/ })).toHaveAttribute(
+          'data-locked',
+          'true',
+        ),
+      );
+      const fable = screen.getByRole('option', { name: /Claude Fable 5.2/ });
+      await userEvent.hover(within(fable).getByText('Claude Fable 5.2'));
+      expect(await screen.findByText(tooltip)).toBeInTheDocument();
+      await userEvent.click(fable);
+      expect(onModelChange).not.toHaveBeenCalled();
+    };
+
+    it('is greyed out and never picked for a Guest, who is told to sign up', async () => {
+      await lockedFor({}, resources.chat.modelPicker.signUpToUse);
+    });
+
+    it('is greyed out and never picked for an unverified user, who is told to verify', async () => {
+      await lockedFor(
+        { isAnonymous: false, emailVerified: false },
+        resources.chat.modelPicker.verifyToUse,
+      );
+    });
+
+    it('can be picked by a verified Registered user', async () => {
+      await holdSession({ isAnonymous: false, emailVerified: true });
+      const onModelChange = renderPicker('claude-3-5-haiku-20241022');
+      await openPicker(/Claude 3.5 Haiku/);
+
+      const fable = await screen.findByRole('option', { name: /Claude Fable 5.2/ });
+      await userEvent.click(fable);
+
+      expect(onModelChange).toHaveBeenCalledWith('claude-fable-5-2');
+    });
   });
 
   it('marks a Retired selected Model on the trigger', async () => {
@@ -142,7 +186,7 @@ describe('ModelSelect', () => {
 
     await userEvent.type(await screen.findByRole('combobox'), 'claude');
 
-    expect(screen.getAllByRole('option')).toHaveLength(1);
+    expect(screen.getAllByRole('option')).toHaveLength(2);
     expect(screen.getByRole('option', { name: /Claude 3.5 Haiku/ })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'OpenAI' })).not.toBeInTheDocument();
   });

@@ -85,6 +85,7 @@ components:
         - MessageAllowanceReached
         - SpendAllowanceReached
         - InvalidOwnKey
+        - ModelNotAllowed
         - TwoFactorRequired
         - NotFound
         - Conflict
@@ -574,6 +575,9 @@ components:
           description: >-
             True when the Model can no longer be chosen or called; it stays
             listed for history
+        premium:
+          type: boolean
+          description: True when the Model is closed to Metered users for Direct replies
         prices:
           $ref: '#/components/schemas/ModelPrices'
       required:
@@ -584,6 +588,7 @@ components:
         - maxOutput
         - supportsTemperature
         - retired
+        - premium
         - prices
       additionalProperties: false
     ModelPrices:
@@ -3648,7 +3653,8 @@ paths:
           description: >-
             Guest message allowance reached, monthly spend allowance reached
             (`SpendAllowanceReached`, with its reset date) — registration
-            required
+            required; or a Premium model sent by a Metered user
+            (`ModelNotAllowed`)
           content:
             application/json:
               schema:

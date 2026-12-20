@@ -15,6 +15,7 @@ export const ErrorCode = {
   MessageAllowanceReached: 'MessageAllowanceReached',
   SpendAllowanceReached: 'SpendAllowanceReached',
   InvalidOwnKey: 'InvalidOwnKey',
+  ModelNotAllowed: 'ModelNotAllowed',
   TwoFactorRequired: 'TwoFactorRequired',
   NotFound: 'NotFound',
   Conflict: 'Conflict',

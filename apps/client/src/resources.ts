@@ -79,6 +79,8 @@ export const resources = {
       addFavorite: (label: string) => `Add ${label} to favorites`,
       removeFavorite: (label: string) => `Remove ${label} from favorites`,
       retired: 'Retired',
+      signUpToUse: 'Sign up to use',
+      verifyToUse: 'Verify your email to use',
     },
     retiredModel: {
       notice: 'This Model is retired. Choose another to continue.',

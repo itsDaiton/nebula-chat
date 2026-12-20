@@ -29,5 +29,7 @@ export interface Model {
   supportsTemperature: boolean;
   /** True when the Model can no longer be chosen or called; it stays listed for history */
   retired: boolean;
+  /** True when the Model is closed to Metered users for Direct replies */
+  premium: boolean;
   prices: ModelPrices;
 }

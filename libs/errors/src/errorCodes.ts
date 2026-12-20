@@ -14,6 +14,11 @@ export const ERROR_CODES = {
   SpendAllowanceReached: { status: 403, message: 'The monthly spend allowance has been reached.' },
   // The User's stored Own key is missing, not yet validated, rejected by its provider or unreadable.
   InvalidOwnKey: { status: 403, message: 'Your API key cannot be used. Update it in Settings.' },
+  // The Model is Premium and the caller is a Metered user (a Guest or an unverified Registered user).
+  ModelNotAllowed: {
+    status: 403,
+    message: 'This Model is not available to your account.',
+  },
   // An Admin whose auth session has not passed two-factor authentication.
   TwoFactorRequired: { status: 403, message: 'Two-factor authentication is required.' },
   NotFound: { status: 404, message: 'The requested resource was not found.' },

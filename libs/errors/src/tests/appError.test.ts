@@ -6,6 +6,7 @@ import {
   ForbiddenError,
   isAppError,
   MessageAllowanceReachedError,
+  ModelNotAllowedError,
   ModelRetiredError,
   MissingConfigurationError,
   NotFoundError,
@@ -78,6 +79,19 @@ describe('MessageAllowanceReachedError', () => {
       success: false,
       error: 'MessageAllowanceReached',
       message: 'Message allowance exceeded: a Guest can send at most 10 messages.',
+    });
+  });
+});
+
+describe('ModelNotAllowedError', () => {
+  it('answers 403 with its own code, so the client can point a Metered user to sign up or verify', () => {
+    const err = new ModelNotAllowedError('claude-fable-5-2');
+
+    expect(err.status).toBe(403);
+    expect(err.toEnvelope()).toEqual({
+      success: false,
+      error: 'ModelNotAllowed',
+      message: 'The Model claude-fable-5-2 is not available to your account.',
     });
   });
 });

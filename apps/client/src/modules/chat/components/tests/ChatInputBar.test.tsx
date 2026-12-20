@@ -9,6 +9,7 @@ import { useModel } from '@/modules/chat/hooks/useModel';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
+import { usePremiumModelStore } from '@/modules/chat/stores/usePremiumModelStore';
 import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { resources } from '@/resources';
@@ -36,6 +37,7 @@ beforeEach(() => {
   useMessageStore.setState({ message: '' });
   useModelStore.setState({ selectedModel: 'gpt-4o-mini' });
   useRetiredModelStore.setState({ learned: [] });
+  usePremiumModelStore.setState({ learned: [] });
   // An open Session, so a send goes straight to it.
   useChatStreamStore.setState({
     history: [],
@@ -132,6 +134,45 @@ describe('ChatInputBar on a Retired model', () => {
     expect(
       screen.getByRole('button', { name: resources.chat.retiredModel.chooseModel }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('ChatInputBar on a Premium model', () => {
+  it('asks a Guest to sign up in place of sending', async () => {
+    useModelStore.setState({ selectedModel: 'claude-fable-5-2' });
+    await renderInRouter(<PickedModelChatInputBar />);
+
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      resources.chat.modelPicker.signUpToUse,
+    );
+    expect(screen.queryByRole('button', { name: /send message/i })).not.toBeInTheDocument();
+  });
+
+  it('shows the same guidance when a stale tab is refused, keeping the draft', async () => {
+    server.use(
+      mockGetSession(aSession({ isAnonymous: false, emailVerified: false })),
+      http.post(API_ROUTE.sendMessage, () =>
+        HttpResponse.json(
+          {
+            success: false,
+            error: 'ModelNotAllowed',
+            message: 'The Model gpt-4o is not available to your account.',
+          },
+          { status: 403 },
+        ),
+      ),
+    );
+    useModelStore.setState({ selectedModel: 'gpt-4o' });
+    await renderInRouter(<PickedModelChatInputBar />);
+    refreshSession();
+
+    await userEvent.type(screen.getByRole('textbox'), 'hello');
+    await userEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      resources.chat.modelPicker.verifyToUse,
+    );
+    expect(screen.getByRole('textbox')).toHaveValue('hello');
   });
 });
 

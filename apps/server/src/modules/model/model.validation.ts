@@ -24,6 +24,9 @@ const modelResponseSchema = z
       .describe(
         'True when the Model can no longer be chosen or called; it stays listed for history',
       ),
+    premium: z
+      .boolean()
+      .describe('True when the Model is closed to Metered users for Direct replies'),
     prices: modelPricesSchema,
   })
   .meta({ id: 'Model' });
