@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.13.0...nebula-chat-contracts-v1.14.0) (2026-12-20)
+
+
+### Features
+
+* **server,client:** NEB-1284 Premium models closed to Metered users ([#1315](https://github.com/itsDaiton/nebula-chat/issues/1315)) ([630f2a6](https://github.com/itsDaiton/nebula-chat/commit/630f2a60bdcd31cb57990fd368e9262b6434b62e))
+
 ## [1.13.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.12.0...nebula-chat-contracts-v1.13.0) (2026-12-20)
 
 

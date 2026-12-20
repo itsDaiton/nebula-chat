@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.17](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-errors-v0.2.16...nebula-chat-errors-v0.2.17) (2026-12-20)
+
+
+### Features
+
+* **server,client:** NEB-1284 Premium models closed to Metered users ([#1315](https://github.com/itsDaiton/nebula-chat/issues/1315)) ([630f2a6](https://github.com/itsDaiton/nebula-chat/commit/630f2a60bdcd31cb57990fd368e9262b6434b62e))
+
 ## [0.2.16](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-errors-v0.2.15...nebula-chat-errors-v0.2.16) (2026-12-20)
 
 
