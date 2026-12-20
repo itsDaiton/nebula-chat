@@ -52,6 +52,7 @@ export const getGetModelCatalogResponseMock = (
       maxOutput: faker.number.int({ min: 1, max: 9007199254740991 }),
       supportsTemperature: faker.datatype.boolean(),
       retired: faker.datatype.boolean(),
+      premium: faker.datatype.boolean(),
       prices: {
         input: faker.number.float({ fractionDigits: 2 }),
         cachedInput: faker.number.float({ fractionDigits: 2 }),

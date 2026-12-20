@@ -114,6 +114,13 @@ export class NotEligibleForAdminError extends AppError {
   }
 }
 
+/** A Metered user sent on a Model the catalog marks Premium. */
+export class ModelNotAllowedError extends AppError {
+  constructor(model: string) {
+    super('ModelNotAllowed', `The Model ${model} is not available to your account.`);
+  }
+}
+
 /** A send named, or a reply would call, a Model the catalog marks Retired. */
 export class ModelRetiredError extends AppError {
   constructor(model: string) {

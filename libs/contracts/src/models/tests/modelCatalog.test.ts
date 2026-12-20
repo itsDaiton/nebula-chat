@@ -206,6 +206,15 @@ describe('DEFAULT_MODELS', () => {
     expect(modelCatalogSchema.safeParse({ ...catalog, models }).success).toBe(false);
   });
 
+  it('rejects a default that is Premium', () => {
+    const catalog = aCatalog();
+    const models = catalog.models.map((model) =>
+      model.id === 'gpt-test' ? { ...model, premium: true } : model,
+    );
+
+    expect(modelCatalogSchema.safeParse({ ...catalog, models }).success).toBe(false);
+  });
+
   it('rejects a default that belongs to another provider', () => {
     const catalog = aCatalog();
     catalog.defaultModels.openai = 'claude-test';
@@ -228,6 +237,16 @@ describe('retired', () => {
     'claude-3-opus-20240229',
   ])('keeps %s in the catalog, Retired', (id) => {
     expect(getModel(id).retired).toBe(true);
+  });
+});
+
+describe('premium', () => {
+  it('reads as false on a Model that does not say', () => {
+    expect(modelCatalogSchema.parse(aCatalog()).models[0]!.premium).toBe(false);
+  });
+
+  it('flags Claude Fable 5.2', () => {
+    expect(getModel('claude-fable-5-2').premium).toBe(true);
   });
 });
 

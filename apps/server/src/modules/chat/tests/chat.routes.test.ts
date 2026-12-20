@@ -285,6 +285,71 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
   });
 
+  describe('on a Premium model', () => {
+    const PREMIUM = 'claude-fable-5-2';
+    const onSessionModel = (model: string, replyMode: 'direct' | 'run' = 'direct') =>
+      sessionRepo.findOwned.mockResolvedValue(
+        fromPartial({ id: SESSION_ID, userId: REGISTERED_USER_ID, model, replyMode }),
+      );
+
+    it.each([
+      ['a Guest', guestSession],
+      ['an unverified Registered user', unverifiedSession],
+    ])(
+      "answers 403 ModelNotAllowed to %s, leaving the Session's Model, persisting and enqueuing nothing",
+      async (_who, session) => {
+        mockedGetSession.mockResolvedValue(session() as never);
+
+        const res = await send({ ...validBody, model: PREMIUM });
+
+        expect(res.statusCode).toBe(403);
+        expect(res.json()).toMatchObject({ success: false, error: 'ModelNotAllowed' });
+        expect(sessionRepo.updateModelTx).not.toHaveBeenCalled();
+        expect(messageRepo.createTx).not.toHaveBeenCalled();
+        expect(enqueued).toEqual([]);
+      },
+    );
+
+    it('answers 403 to a Metered Direct send that would reply on the Session’s Premium model', async () => {
+      mockedGetSession.mockResolvedValue(guestSession() as never);
+      onSessionModel(PREMIUM);
+
+      const res = await send(validBody);
+
+      expect(res.statusCode).toBe(403);
+      expect(enqueued).toEqual([]);
+    });
+
+    it('lets a verified Registered user send on one', async () => {
+      const res = await send({ ...validBody, model: PREMIUM });
+
+      expect(res.statusCode).toBe(202);
+      expect(sessionRepo.updateModelTx).toHaveBeenCalledExactlyOnceWith(
+        fakeTx,
+        SESSION_ID,
+        PREMIUM,
+      );
+    });
+
+    it('leaves a Metered Run send alone, since a Run never calls the Session’s Model', async () => {
+      mockedGetSession.mockResolvedValue(unverifiedSession() as never);
+      onSessionModel(PREMIUM, 'run');
+
+      const res = await send(validBody);
+
+      expect(res.statusCode).toBe(202);
+    });
+
+    it('leaves a Metered Run send naming one alone', async () => {
+      mockedGetSession.mockResolvedValue(guestSession() as never);
+      onSessionModel('gpt-4o-mini', 'run');
+
+      const res = await send({ ...validBody, model: PREMIUM });
+
+      expect(res.statusCode).toBe(202);
+    });
+  });
+
   it("answers 404 for a Session the caller doesn't own, persisting and enqueuing nothing", async () => {
     sessionRepo.findOwned.mockResolvedValue(null);
 

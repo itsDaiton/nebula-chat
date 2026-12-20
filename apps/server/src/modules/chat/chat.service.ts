@@ -1,8 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { getModel } from '@nebula-chat/contracts';
-import { ConflictError, ModelRetiredError, PayloadTooLargeError } from '@nebula-chat/errors';
+import {
+  ConflictError,
+  ModelNotAllowedError,
+  ModelRetiredError,
+  PayloadTooLargeError,
+} from '@nebula-chat/errors';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
+import { isMetered } from '@server/modules/chat/chat.messageAllowance.service';
 import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat/chat.types';
 import { messageService } from '@server/modules/message/message.service';
 import { replyProvidersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
@@ -33,8 +39,18 @@ const assertNotRetired = (model: string): void => {
   if (getModel(model).retired) throw new ModelRetiredError(model);
 };
 
+// A Premium model is closed to Metered users, who spend the Operator key with no Spend allowance.
+const assertAllowed = (model: string, metered: boolean): void => {
+  if (metered && getModel(model).premium) throw new ModelNotAllowedError(model);
+};
+
 /** What the transaction decided: which Run (if any) the Message belongs to and whether it answers a waiting one. */
-const persistMessage = (sessionId: string, userId: string, input: SendMessageDTO) =>
+const persistMessage = (
+  sessionId: string,
+  userId: string,
+  input: SendMessageDTO,
+  metered: boolean,
+) =>
   db.transaction(async (tx: DbTransaction) => {
     // Owner-scoped (ADR-0010 §2): another user's Session reads as absent.
     const session = orNotFound(
@@ -48,13 +64,19 @@ const persistMessage = (sessionId: string, userId: string, input: SendMessageDTO
     // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
     if (input.model !== undefined && input.model !== session.model) {
       assertNotRetired(input.model);
+      // A Run never calls the Session's Model, so only a Direct Session refuses a Premium one here.
+      if (session.replyMode === 'direct') assertAllowed(input.model, metered);
       await sessionService.setModelTx(tx, sessionId, input.model);
     }
     // The next Message answers a Run waiting on its question, whatever its mode. Claiming the Run and
     // saving the answer share this transaction, so the timeout job and the answer settle it once.
     const waiting = await runService.claimWaitingTx(tx, sessionId, userId);
     // Only a Direct reply calls the Session's Model; a Run calls its Agents' (the throw rolls back the claim).
-    if (!waiting && session.replyMode === 'direct') assertNotRetired(input.model ?? session.model);
+    if (!waiting && session.replyMode === 'direct') {
+      const model = input.model ?? session.model;
+      assertNotRetired(model);
+      assertAllowed(model, metered);
+    }
     const message = await messageService.createTx(tx, {
       sessionId,
       role: 'user',
@@ -85,6 +107,7 @@ export const chatService = {
       sessionId,
       userId,
       input,
+      isMetered(user),
     );
     await userService.touchLastActive(userId);
 

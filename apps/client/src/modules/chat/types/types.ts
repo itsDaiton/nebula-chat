@@ -160,7 +160,12 @@ export type PostMessageOptions = {
 
 /** How a send that never streamed ends: back to the composer, or a failed reply. */
 export type SendFailure =
-  'allowance-reached' | 'spend-allowance-reached' | 'model-retired' | 'run-forbidden' | 'failed';
+  | 'allowance-reached'
+  | 'spend-allowance-reached'
+  | 'model-retired'
+  | 'model-not-allowed'
+  | 'run-forbidden'
+  | 'failed';
 
 /** Where a followed reply stream got to: the last event applied, and reconnects since then. */
 export type StreamCursor = {
@@ -231,6 +236,15 @@ export type FavoriteModelsState = {
   toggleFavorite: (modelId: string) => void;
 };
 
+/** What a Metered user must do to use a Premium model. */
+export type ModelLock = 'sign-up' | 'verify';
+
+/** Models a send was refused on as not allowed, which this tab's cached auth state may not show yet. */
+export type PremiumModelState = {
+  learned: string[];
+  markPremium: (modelId: string) => void;
+};
+
 export type ModelOptionRowProps = {
   model: Model;
   // Keeps the row's cmdk value unique when the same Model is listed in two groups.
@@ -239,6 +253,8 @@ export type ModelOptionRowProps = {
   isFavorite: boolean;
   /** Listed for history only: shown unavailable and never picked. */
   isRetired: boolean;
+  /** Premium and closed to this Metered user: shown greyed out with what unlocks it, never picked. */
+  lock: ModelLock | null;
   onSelect: (modelId: string) => void;
   onToggleFavorite: (modelId: string) => void;
 };

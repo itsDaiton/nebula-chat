@@ -8,6 +8,7 @@ import {
   replyErrorMessage,
   sendFailureOf,
 } from '@/modules/chat/streaming/sendErrors';
+import { usePremiumModelStore } from '@/modules/chat/stores/usePremiumModelStore';
 import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
 import { resources } from '@/resources';
 
@@ -42,6 +43,12 @@ describe('sendFailureOf', () => {
     expect(sendFailureOf(retired, CreateSessionBodyReplyMode.run)).toBe('model-retired');
   });
 
+  it('names a send refused because its Model is Premium and the caller Metered', () => {
+    const refused = new AppError(ErrorCode.ModelNotAllowed, 'The Model is not available.');
+
+    expect(sendFailureOf(refused, CreateSessionBodyReplyMode.direct)).toBe('model-not-allowed');
+  });
+
   it('calls anything else a failed reply', () => {
     expect(sendFailureOf(new Error('Network down'), CreateSessionBodyReplyMode.run)).toBe('failed');
   });
@@ -72,6 +79,14 @@ describe('sendRefusalOf', () => {
 
     expect(useRetiredModelStore.getState().learned).toEqual(['gpt-4o']);
     useRetiredModelStore.setState({ learned: [] });
+  });
+
+  it('teaches the tab that a refused Model is Premium, even before its catalog says so', () => {
+    usePremiumModelStore.setState({ learned: [] });
+    sendRefusalOf('model-not-allowed')?.onRefused(new QueryClient(), 'claude-fable-5-2');
+
+    expect(usePremiumModelStore.getState().learned).toEqual(['claude-fable-5-2']);
+    usePremiumModelStore.setState({ learned: [] });
   });
 
   it('leaves other failures to the generic handling', () => {

@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-20-6ee1529b-6196-42da-af12-5270ac324c96",
-  "hash": "bab36b1004cd0226b31d6d0721042354a53cb4018afda9023b1668108bce6e26",
+  "version": "2026-12-20-1f2e969d-b84a-452b-9f49-6adc77e3a803",
+  "hash": "8d83714a92aefb71ac009a5fa067f6e712f879a20da8abed24e872e1231c67ab",
   "defaultModels": {
     "openai": "gpt-6-luna",
     "anthropic": "claude-haiku-5-5"
@@ -258,6 +258,7 @@
       "maxOutput": 128000,
       "supportsTemperature": false,
       "tokenizer": "cl100k_base",
+      "premium": true,
       "prices": {
         "input": 8,
         "cachedInput": 0.2,

@@ -3,6 +3,7 @@ import type { Model } from '@/libs/api/generated/model/model';
 import { ModelOptionRow } from '@/modules/chat/components/ModelOptionRow';
 import { RetiredBadge } from '@/modules/chat/components/RetiredBadge';
 import { useIsModelRetired } from '@/modules/chat/hooks/useIsModelRetired';
+import { useModelLock } from '@/modules/chat/hooks/useModelLock';
 import { useFavoriteModelsStore } from '@/modules/chat/stores/useFavoriteModelsStore';
 import { groupByProvider } from '@/modules/chat/utils/groupByProvider';
 import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
@@ -37,6 +38,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
   const current = findModel(models, selectedModel);
   const { favorites, toggleFavorite } = useFavoriteModelsStore();
   const isRetired = useIsModelRetired();
+  const lockOf = useModelLock();
   // A stored id the catalog no longer serves is skipped, not pruned: it returns with the Model.
   const favoriteOptions = favorites.flatMap((id) => findModel(models, id) ?? []);
 
@@ -48,6 +50,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
       isSelected={model.id === selectedModel}
       isFavorite={favorites.includes(model.id)}
       isRetired={isRetired(model.id)}
+      lock={lockOf(model.id)}
       onSelect={(modelId) => {
         onModelChange(modelId);
         setOpen(false);

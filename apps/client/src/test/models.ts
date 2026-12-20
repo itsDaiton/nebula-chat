@@ -9,6 +9,7 @@ const openai = (
   contextWindow: number,
   maxOutput: number,
   retired = false,
+  premium = false,
 ) => ({
   id,
   label,
@@ -17,6 +18,7 @@ const openai = (
   maxOutput,
   supportsTemperature: true,
   retired,
+  premium,
   prices,
 });
 
@@ -41,6 +43,18 @@ export const testCatalog: ModelCatalog = {
       maxOutput: 8_192,
       supportsTemperature: true,
       retired: false,
+      premium: false,
+      prices,
+    },
+    {
+      id: 'claude-fable-5-2',
+      label: 'Claude Fable 5.2',
+      provider: 'anthropic',
+      contextWindow: 1_000_000,
+      maxOutput: 128_000,
+      supportsTemperature: false,
+      retired: false,
+      premium: true,
       prices,
     },
   ],

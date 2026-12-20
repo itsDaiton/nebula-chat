@@ -74,6 +74,14 @@ describe('GET /api/models', () => {
     expect(models.find((model) => model.id === 'gpt-4o')?.retired).toBe(false);
   });
 
+  it('says which Models are Premium, so the picker can grey them out for a Metered user', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/models' });
+    const models = res.json<{ models: { id: string; premium: boolean }[] }>().models;
+
+    expect(models.find((model) => model.id === 'claude-fable-5-2')?.premium).toBe(true);
+    expect(models.find((model) => model.id === 'gpt-4o')?.premium).toBe(false);
+  });
+
   it("lets only the caller's own cache keep the catalog for an hour", async () => {
     const res = await app.inject({ method: 'GET', url: '/api/models' });
 
