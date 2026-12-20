@@ -7,8 +7,8 @@ Kept by hand: adding, changing or removing a Model updates this page in the same
 
 Prices are USD per million tokens. A Model whose temperature is `fixed` rejects any other value, so an
 Agent's temperature is dropped for it. `Tokenizer` is the tiktoken encoding the worker counts a Model's tokens by (cl100k is an approximation for
-Anthropic, which publishes none). Default Model per provider: openai `gpt-4o-mini`, anthropic
-`claude-3-5-haiku-20241022`.
+Anthropic, which publishes none). Default Model per provider: openai `gpt-6-luna`, anthropic
+`claude-haiku-5-5`. Context window is the usable one, below the provider's higher-price long-context threshold; Claude Haiku 5.5's max output is capped at 64,000 to fit its 100,000 window.
 
 | Model             | Id                           | Provider  | Context window | Max output | Temperature | Tokenizer | Input  | Cached input | Output |
 | ----------------- | ---------------------------- | --------- | -------------- | ---------- | ----------- | --------- | ------ | ------------ | ------ |
@@ -23,3 +23,15 @@ Anthropic, which publishes none). Default Model per provider: openai `gpt-4o-min
 | Claude 3.5 Sonnet | `claude-3-5-sonnet-20241022` | anthropic | 200,000        | 8,192      | yes         | cl100k    | $3.00  | $0.30        | $15.00 |
 | Claude 3.5 Haiku  | `claude-3-5-haiku-20241022`  | anthropic | 200,000        | 8,192      | yes         | cl100k    | $0.80  | $0.08        | $4.00  |
 | Claude 3 Opus     | `claude-3-opus-20240229`     | anthropic | 200,000        | 4,096      | yes         | cl100k    | $15.00 | $1.50        | $75.00 |
+| GPT-6.3 Astra     | `gpt-6.3-astra`              | openai    | 272,000        | 128,000    | fixed       | o200k     | $8.00  | $0.40        | $40.00 |
+| GPT-6.2 Sol       | `gpt-6.2-sol`                | openai    | 272,000        | 128,000    | fixed       | o200k     | $2.00  | $0.10        | $10.00 |
+| GPT-6.1 Terra     | `gpt-6.1-terra`              | openai    | 272,000        | 128,000    | fixed       | o200k     | $1.00  | $0.05        | $5.00  |
+| GPT-6 Luna        | `gpt-6-luna`                 | openai    | 272,000        | 128,000    | fixed       | o200k     | $0.10  | $0.01        | $0.50  |
+| GPT-5.6 Sol       | `gpt-5.6-sol`                | openai    | 272,000        | 128,000    | fixed       | o200k     | $5.00  | $0.50        | $30.00 |
+| GPT-5.6 Terra     | `gpt-5.6-terra`              | openai    | 272,000        | 128,000    | fixed       | o200k     | $2.00  | $0.20        | $12.00 |
+| Claude Fable 5.2  | `claude-fable-5-2`           | anthropic | 1,000,000      | 128,000    | fixed       | cl100k    | $8.00  | $0.20        | $40.00 |
+| Claude Opus 5.5   | `claude-opus-5-5`            | anthropic | 1,000,000      | 128,000    | fixed       | cl100k    | $4.00  | $0.20        | $20.00 |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5`          | anthropic | 1,000,000      | 128,000    | fixed       | cl100k    | $2.00  | $0.10        | $10.00 |
+| Claude Haiku 5.5  | `claude-haiku-5-5`           | anthropic | 100,000        | 64,000     | fixed       | cl100k    | $0.10  | $0.01        | $0.50  |
+| Claude Sonnet 4.6 | `claude-sonnet-4-6`          | anthropic | 1,000,000      | 128,000    | yes         | cl100k    | $3.00  | $0.30        | $15.00 |
+| Claude Haiku 4.5  | `claude-haiku-4-5`           | anthropic | 200,000        | 64,000     | yes         | cl100k    | $1.00  | $0.10        | $5.00  |
