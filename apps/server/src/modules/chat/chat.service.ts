@@ -64,7 +64,8 @@ const persistMessage = (
     // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
     if (input.model !== undefined && input.model !== session.model) {
       assertNotRetired(input.model);
-      assertAllowed(input.model, metered);
+      // A Run never calls the Session's Model, so only a Direct Session refuses a Premium one here.
+      if (session.replyMode === 'direct') assertAllowed(input.model, metered);
       await sessionService.setModelTx(tx, sessionId, input.model);
     }
     // The next Message answers a Run waiting on its question, whatever its mode. Claiming the Run and

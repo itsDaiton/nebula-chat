@@ -339,6 +339,15 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
       expect(res.statusCode).toBe(202);
     });
+
+    it('leaves a Metered Run send naming one alone', async () => {
+      mockedGetSession.mockResolvedValue(guestSession() as never);
+      onSessionModel('gpt-4o-mini', 'run');
+
+      const res = await send({ ...validBody, model: PREMIUM });
+
+      expect(res.statusCode).toBe(202);
+    });
   });
 
   it("answers 404 for a Session the caller doesn't own, persisting and enqueuing nothing", async () => {
