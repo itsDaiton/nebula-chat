@@ -7,7 +7,7 @@ import { Notice } from '@/shared/components/Notice';
 
 const lockText = { 'sign-up': 'signUpToUse', verify: 'verifyToUse' } as const;
 
-/** Above the composer while the picked Model is Retired; the send button becomes Choose Model. */
+/** Above the composer while the picked Model is Retired or Premium for a Metered user; the send button becomes Choose Model. */
 export const RetiredModelNotice = () => {
   const needsAnotherModel = useNeedsAnotherModel();
   const { selectedModel } = useModel();
