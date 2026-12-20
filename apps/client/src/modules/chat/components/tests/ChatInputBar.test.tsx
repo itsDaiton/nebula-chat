@@ -5,8 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { ChatInputBar } from '@/modules/chat/components/ChatInputBar';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
+import { useModel } from '@/modules/chat/hooks/useModel';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useModelStore } from '@/modules/chat/stores/useModelStore';
+import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { resources } from '@/resources';
 import { API_ROUTE } from '@/test/api';
@@ -31,6 +34,8 @@ const accepted = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   useMessageStore.setState({ message: '' });
+  useModelStore.setState({ selectedModel: 'gpt-4o-mini' });
+  useRetiredModelStore.setState({ learned: [] });
   // An open Session, so a send goes straight to it.
   useChatStreamStore.setState({
     history: [],
@@ -59,6 +64,76 @@ const ConnectedChatInputBar = () => {
     />
   );
 };
+
+// As ChatContainer wires it: the send carries the composer's picked Model.
+const PickedModelChatInputBar = () => {
+  const { streamMessage } = useChatStream();
+  const { selectedModel } = useModel();
+  return (
+    <ChatInputBar
+      onSend={(content) =>
+        void streamMessage({
+          model: selectedModel,
+          messages: [{ id: crypto.randomUUID(), role: 'user', content }],
+        })
+      }
+      isLoading={false}
+    />
+  );
+};
+
+describe('ChatInputBar on a Retired model', () => {
+  it('asks for another Model in place of sending, then sends on the one chosen', async () => {
+    let sent: unknown;
+    server.use(
+      http.post(API_ROUTE.sendMessage, async ({ request }) => {
+        sent = await request.json();
+        return accepted();
+      }),
+    );
+    useModelStore.setState({ selectedModel: 'gpt-4-turbo' });
+    await renderInRouter(<PickedModelChatInputBar />);
+
+    expect(await screen.findByRole('note')).toHaveTextContent(resources.chat.retiredModel.notice);
+    expect(screen.queryByRole('button', { name: /send message/i })).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: resources.chat.retiredModel.chooseModel }),
+    );
+    await userEvent.click(await screen.findByRole('option', { name: /GPT-4o mini/ }));
+
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByRole('textbox'), 'hello');
+    await userEvent.click(screen.getByRole('button', { name: /send message/i }));
+    await waitFor(() => expect(sent).toEqual({ content: 'hello', model: 'gpt-4o-mini' }));
+  });
+
+  it('shows the same guidance when a stale tab sends on a Model retired since, keeping the draft', async () => {
+    server.use(
+      http.post(API_ROUTE.sendMessage, () =>
+        HttpResponse.json(
+          {
+            success: false,
+            error: 'ModelRetired',
+            message: 'The Model gpt-4o is retired. Choose another Model to continue.',
+          },
+          { status: 410 },
+        ),
+      ),
+    );
+    useModelStore.setState({ selectedModel: 'gpt-4o' });
+    await renderInRouter(<PickedModelChatInputBar />);
+
+    await userEvent.type(screen.getByRole('textbox'), 'hello');
+    await userEvent.click(screen.getByRole('button', { name: /send message/i }));
+
+    expect(await screen.findByRole('note')).toHaveTextContent(resources.chat.retiredModel.notice);
+    expect(screen.getByRole('textbox')).toHaveValue('hello');
+    expect(
+      screen.getByRole('button', { name: resources.chat.retiredModel.chooseModel }),
+    ).toBeInTheDocument();
+  });
+});
 
 describe('ChatInputBar', () => {
   it('asks a Guest at the message allowance to register, then sends once verified', async () => {

@@ -197,11 +197,37 @@ describe('DEFAULT_MODELS', () => {
     expect(modelCatalogSchema.safeParse(catalog).success).toBe(false);
   });
 
+  it('rejects a default that is Retired', () => {
+    const catalog = aCatalog();
+    const models = catalog.models.map((model) =>
+      model.id === 'gpt-test' ? { ...model, retired: true } : model,
+    );
+
+    expect(modelCatalogSchema.safeParse({ ...catalog, models }).success).toBe(false);
+  });
+
   it('rejects a default that belongs to another provider', () => {
     const catalog = aCatalog();
     catalog.defaultModels.openai = 'claude-test';
 
     expect(modelCatalogSchema.safeParse(catalog).success).toBe(false);
+  });
+});
+
+describe('retired', () => {
+  it('reads as false on a Model that does not say', () => {
+    expect(modelCatalogSchema.parse(aCatalog()).models[0]!.retired).toBe(false);
+  });
+
+  it.each([
+    'gpt-5',
+    'gpt-5-mini',
+    'gpt-4-turbo',
+    'claude-3-5-sonnet-20241022',
+    'claude-3-5-haiku-20241022',
+    'claude-3-opus-20240229',
+  ])('keeps %s in the catalog, Retired', (id) => {
+    expect(getModel(id).retired).toBe(true);
   });
 });
 

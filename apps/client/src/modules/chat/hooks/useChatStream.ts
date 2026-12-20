@@ -14,7 +14,7 @@ import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/offerSettin
 import { followReply } from '@/modules/chat/streaming/followReply';
 import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';
 import { startRun, withEmptyReply } from '@/modules/chat/streaming/replyHistory';
-import { allowanceRefusalOf, sendFailureOf } from '@/modules/chat/streaming/sendErrors';
+import { sendRefusalOf, sendFailureOf } from '@/modules/chat/streaming/sendErrors';
 import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
 
 // A failed send or stream renders inside the reply, so the global toaster stays out of it.
@@ -83,7 +83,7 @@ export const useChatStream = () => {
         const { streamId, runId } = await postMessage(queryClient, sendMessage, {
           sessionId: activeSessionId,
           content,
-          model: model as SendMessageBodyModel,
+          ...(mode !== CreateSessionBodyReplyMode.run && { model: model as SendMessageBodyModel }),
         });
         if (controller.signal.aborted) return;
         const sent = useChatStreamStore.getState().reply;
@@ -97,11 +97,11 @@ export const useChatStream = () => {
         await follow(streamId, activeSessionId, controller.signal, isNewSession);
       } catch (err) {
         const failure = sendFailureOf(err, mode);
-        const refusal = allowanceRefusalOf(failure);
+        const refusal = sendRefusalOf(failure);
         if (refusal) {
           returnToComposer(messages, refusal.state);
           // The figure shown may be stale (another tab, or a Run's cost landing), so resync it.
-          refusal.invalidate(queryClient);
+          refusal.onRefused(queryClient, model);
           return;
         }
         // Aborted: `abort` has already settled the reply, and a newer one may be in flight.

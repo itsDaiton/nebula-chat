@@ -148,7 +148,7 @@ describe('the Direct reply job', () => {
     db.sessions.set(SESSION_ID, {
       id: SESSION_ID,
       userId: USER_ID,
-      model: 'claude-3-5-haiku-20241022',
+      model: 'claude-haiku-4-5',
     });
     const model = scriptedModel(['4']);
     await run(model.streamChat);
@@ -265,6 +265,16 @@ describe('the Direct reply job', () => {
         error: 'BadRequest',
         message: 'Unsupported model: gpt-0',
       });
+    });
+
+    it('fails a reply on a Retired model with ModelRetired, without calling the model', async () => {
+      db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-5' });
+      const model = scriptedModel(['4']);
+      await run(model.streamChat);
+
+      expect(model.calls).toEqual([]);
+      expect(streamed()[0]).toMatchObject({ type: 'error', error: 'ModelRetired' });
+      expect(db.created).toEqual([]);
     });
 
     it('reports a missing provider key as an internal error without naming the key', async () => {
@@ -590,7 +600,7 @@ describe('the Direct reply job', () => {
       db.sessions.set(SESSION_ID, {
         id: SESSION_ID,
         userId: USER_ID,
-        model: 'claude-3-5-haiku-20241022',
+        model: 'claude-haiku-4-5',
       });
 
       await run(scriptedModel(['4'], undefined, billed).streamChat);
@@ -598,8 +608,8 @@ describe('the Direct reply job', () => {
       expect(ledger.calls).toMatchObject([
         {
           provider: 'anthropic',
-          model: 'claude-3-5-haiku-20241022',
-          costUsd: estimateCost('claude-3-5-haiku-20241022', billed),
+          model: 'claude-haiku-4-5',
+          costUsd: estimateCost('claude-haiku-4-5', billed),
         },
       ]);
     });

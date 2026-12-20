@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-20-64f85742-b96d-481d-be93-0ba0a5ab1991",
-  "hash": "bee75b04d8ec8e66e5ec0e78847564d9de87fb4a83a4ef54fb76d5250c0187c1",
+  "version": "2026-12-20-6ee1529b-6196-42da-af12-5270ac324c96",
+  "hash": "bab36b1004cd0226b31d6d0721042354a53cb4018afda9023b1668108bce6e26",
   "defaultModels": {
     "openai": "gpt-6-luna",
     "anthropic": "claude-haiku-5-5"
@@ -42,6 +42,7 @@
       "maxOutput": 4096,
       "supportsTemperature": true,
       "tokenizer": "cl100k_base",
+      "retired": true,
       "prices": {
         "input": 10,
         "cachedInput": 10,
@@ -84,6 +85,7 @@
       "maxOutput": 128000,
       "supportsTemperature": false,
       "tokenizer": "o200k_base",
+      "retired": true,
       "prices": {
         "input": 1.25,
         "cachedInput": 0.125,
@@ -98,6 +100,7 @@
       "maxOutput": 128000,
       "supportsTemperature": false,
       "tokenizer": "o200k_base",
+      "retired": true,
       "prices": {
         "input": 0.25,
         "cachedInput": 0.025,
@@ -126,6 +129,7 @@
       "maxOutput": 8192,
       "supportsTemperature": true,
       "tokenizer": "cl100k_base",
+      "retired": true,
       "prices": {
         "input": 3,
         "cachedInput": 0.3,
@@ -140,6 +144,7 @@
       "maxOutput": 8192,
       "supportsTemperature": true,
       "tokenizer": "cl100k_base",
+      "retired": true,
       "prices": {
         "input": 0.8,
         "cachedInput": 0.08,
@@ -154,6 +159,7 @@
       "maxOutput": 4096,
       "supportsTemperature": true,
       "tokenizer": "cl100k_base",
+      "retired": true,
       "prices": {
         "input": 15,
         "cachedInput": 1.5,

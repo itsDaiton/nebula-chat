@@ -1,12 +1,14 @@
+import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 import { AppError } from '@nebula-chat/errors';
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import {
-  allowanceRefusalOf,
+  sendRefusalOf,
   replyErrorMessage,
   sendFailureOf,
 } from '@/modules/chat/streaming/sendErrors';
+import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
 import { resources } from '@/resources';
 
 describe('sendFailureOf', () => {
@@ -33,6 +35,13 @@ describe('sendFailureOf', () => {
     expect(sendFailureOf(forbidden, CreateSessionBodyReplyMode.direct)).toBe('failed');
   });
 
+  it('names a send refused because its Model is Retired, in either mode', () => {
+    const retired = new AppError(ErrorCode.ModelRetired, 'The Model gpt-5 is retired.');
+
+    expect(sendFailureOf(retired, CreateSessionBodyReplyMode.direct)).toBe('model-retired');
+    expect(sendFailureOf(retired, CreateSessionBodyReplyMode.run)).toBe('model-retired');
+  });
+
   it('calls anything else a failed reply', () => {
     expect(sendFailureOf(new Error('Network down'), CreateSessionBodyReplyMode.run)).toBe('failed');
   });
@@ -49,16 +58,24 @@ describe('replyErrorMessage', () => {
   });
 });
 
-describe('allowanceRefusalOf', () => {
+describe('sendRefusalOf', () => {
   it.each([
     ['allowance-reached', { isMessageAllowanceReached: true }],
     ['spend-allowance-reached', { isSpendAllowanceReached: true }],
   ] as const)('flags %s in the store so the wall shows', (failure, state) => {
-    expect(allowanceRefusalOf(failure)?.state).toEqual(state);
+    expect(sendRefusalOf(failure)?.state).toEqual(state);
+  });
+
+  it('teaches the tab that a refused Model is Retired, even before its catalog says so', () => {
+    useRetiredModelStore.setState({ learned: [] });
+    sendRefusalOf('model-retired')?.onRefused(new QueryClient(), 'gpt-4o');
+
+    expect(useRetiredModelStore.getState().learned).toEqual(['gpt-4o']);
+    useRetiredModelStore.setState({ learned: [] });
   });
 
   it('leaves other failures to the generic handling', () => {
-    expect(allowanceRefusalOf('failed')).toBeUndefined();
-    expect(allowanceRefusalOf('run-forbidden')).toBeUndefined();
+    expect(sendRefusalOf('failed')).toBeUndefined();
+    expect(sendRefusalOf('run-forbidden')).toBeUndefined();
   });
 });

@@ -19,6 +19,7 @@ const renderRow = (props: Partial<ModelOptionRowProps> = {}) =>
             valuePrefix=""
             isSelected={false}
             isFavorite={false}
+            isRetired={false}
             onSelect={vi.fn()}
             onToggleFavorite={vi.fn()}
             {...props}

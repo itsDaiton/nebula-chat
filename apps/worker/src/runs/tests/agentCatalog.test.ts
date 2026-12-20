@@ -64,6 +64,12 @@ describe('loading the Agent catalog', () => {
     await expect(loadWithAnalyst({ model: 'gpt-nope' })).rejects.toThrow(/analyst\.json/);
   });
 
+  it('fails to load with a Retired model', async () => {
+    await expect(loadWithAnalyst({ model: 'gpt-5' })).rejects.toThrow(
+      /analyst\.json[\s\S]*Retired/,
+    );
+  });
+
   it('fails to load with a name that does not match its file', async () => {
     await expect(loadWithAnalyst({ name: 'critic' })).rejects.toThrow(/does not match/);
   });

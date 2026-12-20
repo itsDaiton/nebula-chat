@@ -5,7 +5,8 @@ import {
   invalidateMessageAllowance,
   invalidateSpendAllowance,
 } from '@/modules/chat/streaming/invalidations';
-import type { AllowanceRefusal, SendFailure } from '@/modules/chat/types/types';
+import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
+import type { SendRefusal, SendFailure } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 
 export const replyErrorMessage = (err: unknown): string =>
@@ -16,22 +17,28 @@ export const sendFailureOf = (err: unknown, mode: CreateSessionBodyReplyMode): S
   if (!isAppError(err)) return 'failed';
   if (err.code === ErrorCode.MessageAllowanceReached) return 'allowance-reached';
   if (err.code === ErrorCode.SpendAllowanceReached) return 'spend-allowance-reached';
+  if (err.code === ErrorCode.ModelRetired) return 'model-retired';
   return mode === CreateSessionBodyReplyMode.run && err.code === ErrorCode.Forbidden
     ? 'run-forbidden'
     : 'failed';
 };
 
-// A send refused at an allowance goes back to the composer and refreshes that allowance's read.
-const ALLOWANCE_REFUSALS: Partial<Record<SendFailure, AllowanceRefusal>> = {
+// A refused send goes back to the composer and resyncs what the refusal showed to be stale.
+const SEND_REFUSALS: Partial<Record<SendFailure, SendRefusal>> = {
   'allowance-reached': {
     state: { isMessageAllowanceReached: true },
-    invalidate: invalidateMessageAllowance,
+    onRefused: invalidateMessageAllowance,
   },
   'spend-allowance-reached': {
     state: { isSpendAllowanceReached: true },
-    invalidate: invalidateSpendAllowance,
+    onRefused: invalidateSpendAllowance,
+  },
+  // A Model retired since this tab cached the catalog: the composer asks for another, as it does for one the catalog marks.
+  'model-retired': {
+    state: {},
+    onRefused: (_queryClient, model) => useRetiredModelStore.getState().markRetired(model),
   },
 };
 
-export const allowanceRefusalOf = (failure: SendFailure): AllowanceRefusal | undefined =>
-  ALLOWANCE_REFUSALS[failure];
+export const sendRefusalOf = (failure: SendFailure): SendRefusal | undefined =>
+  SEND_REFUSALS[failure];

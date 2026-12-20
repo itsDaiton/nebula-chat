@@ -27,5 +27,7 @@ export interface Model {
   maxOutput: number;
   /** False when the Model fixes its temperature and rejects any other value */
   supportsTemperature: boolean;
+  /** True when the Model can no longer be chosen or called; it stays listed for history */
+  retired: boolean;
   prices: ModelPrices;
 }

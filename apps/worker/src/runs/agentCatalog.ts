@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { modelIdSchema } from '@nebula-chat/contracts';
+import { getModel, modelIdSchema } from '@nebula-chat/contracts';
 import analystJson from '@worker/agents/analyst.json';
 import criticJson from '@worker/agents/critic.json';
 import languageJson from '@worker/agents/language.json';
@@ -31,7 +31,9 @@ const versionSchema = z
 export const agentDefinitionSchema = z.object({
   name: z.string().min(1),
   label: z.string().trim().min(1),
-  model: modelIdSchema,
+  model: modelIdSchema.refine((id) => !getModel(id).retired, {
+    message: 'the Model is Retired and can no longer be called',
+  }),
   prompt: z.enum(PROMPT_NAMES),
   tools: z.array(toolNameSchema),
   parameters: z.strictObject({

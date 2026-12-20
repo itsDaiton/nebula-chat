@@ -25,6 +25,11 @@ export const ERROR_CODES = {
   LastAdmin: { status: 409, message: 'The last remaining Admin cannot be changed.' },
   // A Guest, unverified or banned user asked to become an Admin.
   NotEligibleForAdmin: { status: 409, message: 'This user is not eligible to be an Admin.' },
+  // The Model is Retired in the catalog: it still labels history but can no longer be chosen or called.
+  ModelRetired: {
+    status: 410,
+    message: 'This Model is retired. Choose another Model to continue.',
+  },
   PayloadTooLarge: { status: 413, message: 'The request is too large.' },
   TooManyRequests: { status: 429, message: 'Too many requests. Please try again later.' },
   // A backing service (Redis) did not answer, so the read cannot be served right now.

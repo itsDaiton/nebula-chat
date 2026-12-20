@@ -90,6 +90,7 @@ components:
         - Conflict
         - LastAdmin
         - NotEligibleForAdmin
+        - ModelRetired
         - PayloadTooLarge
         - TooManyRequests
         - Unavailable
@@ -533,6 +534,18 @@ components:
             - claude-3-5-sonnet-20241022
             - claude-3-5-haiku-20241022
             - claude-3-opus-20240229
+            - gpt-6.3-astra
+            - gpt-6.2-sol
+            - gpt-6.1-terra
+            - gpt-6-luna
+            - gpt-5.6-sol
+            - gpt-5.6-terra
+            - claude-fable-5-2
+            - claude-opus-5-5
+            - claude-sonnet-5-5
+            - claude-haiku-5-5
+            - claude-sonnet-4-6
+            - claude-haiku-4-5
         label:
           type: string
           description: The name people see, e.g. "GPT-4.1 mini"
@@ -556,6 +569,11 @@ components:
           description: >-
             False when the Model fixes its temperature and rejects any other
             value
+        retired:
+          type: boolean
+          description: >-
+            True when the Model can no longer be chosen or called; it stays
+            listed for history
         prices:
           $ref: '#/components/schemas/ModelPrices'
       required:
@@ -565,6 +583,7 @@ components:
         - contextWindow
         - maxOutput
         - supportsTemperature
+        - retired
         - prices
       additionalProperties: false
     ModelPrices:
@@ -3581,6 +3600,18 @@ paths:
                     - claude-3-5-sonnet-20241022
                     - claude-3-5-haiku-20241022
                     - claude-3-opus-20240229
+                    - gpt-6.3-astra
+                    - gpt-6.2-sol
+                    - gpt-6.1-terra
+                    - gpt-6-luna
+                    - gpt-5.6-sol
+                    - gpt-5.6-terra
+                    - claude-fable-5-2
+                    - claude-opus-5-5
+                    - claude-sonnet-5-5
+                    - claude-haiku-5-5
+                    - claude-sonnet-4-6
+                    - claude-haiku-4-5
               required:
                 - content
       parameters:

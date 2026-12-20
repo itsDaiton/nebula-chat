@@ -57,7 +57,7 @@ describe('ModelSelect', () => {
     await openPicker();
 
     const openai = await screen.findByRole('group', { name: 'OpenAI' });
-    expect(within(openai).getAllByRole('option')).toHaveLength(6);
+    expect(within(openai).getAllByRole('option')).toHaveLength(7);
     const mini = within(openai).getByRole('option', { name: /GPT-4.1 mini/ });
     expect(mini).toHaveTextContent('gpt-4.1-mini');
     expect(mini).toHaveTextContent('1M');
@@ -80,6 +80,7 @@ describe('ModelSelect', () => {
             contextWindow: 200_000,
             maxOutput: 8_192,
             supportsTemperature: true,
+            retired: false,
             prices: { input: 1, cachedInput: 0.5, output: 4 },
           },
         ],
@@ -90,6 +91,26 @@ describe('ModelSelect', () => {
 
     expect(await screen.findAllByRole('option')).toHaveLength(1);
     expect(screen.queryByRole('group', { name: 'OpenAI' })).not.toBeInTheDocument();
+  });
+
+  it('lists a Retired model as unavailable, and never picks it', async () => {
+    const onModelChange = renderPicker();
+    await openPicker();
+
+    const turbo = await screen.findByRole('option', { name: /GPT-4 Turbo/ });
+    expect(turbo).toHaveAttribute('aria-disabled', 'true');
+    expect(turbo).toHaveTextContent(resources.chat.modelPicker.retired);
+    await userEvent.click(turbo);
+
+    expect(onModelChange).not.toHaveBeenCalled();
+  });
+
+  it('marks a Retired selected Model on the trigger', async () => {
+    renderPicker('gpt-4-turbo');
+
+    expect(await screen.findByRole('button', { name: /GPT-4 Turbo/ })).toHaveTextContent(
+      resources.chat.modelPicker.retired,
+    );
   });
 
   it('marks the selected Model', async () => {
