@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.10...nebula-chat-contracts-v1.12.0) (2026-12-20)
+
+
+### Features
+
+* **contracts:** NEB-1281 add current OpenAI and Anthropic Models ([#1307](https://github.com/itsDaiton/nebula-chat/issues/1307)) ([e2661a4](https://github.com/itsDaiton/nebula-chat/commit/e2661a480046891d15737c5895a77f55dcec1580))
+
 ## [1.11.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v1.11.9...nebula-chat-contracts-v1.11.10) (2026-12-16)
 
 
