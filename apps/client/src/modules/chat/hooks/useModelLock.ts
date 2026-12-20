@@ -8,7 +8,9 @@ export const useModelLock = () => {
   const { models } = useModelCatalog();
   const { isGuest, needsEmailVerification } = useAuth();
   const learned = usePremiumModelStore((state) => state.learned);
-  const lock: ModelLock | null = isGuest ? 'sign-up' : needsEmailVerification ? 'verify' : null;
+  let lock: ModelLock | null = null;
+  if (isGuest) lock = 'sign-up';
+  else if (needsEmailVerification) lock = 'verify';
 
   return (modelId: string): ModelLock | null =>
     lock !== null && (learned.includes(modelId) || findModel(models, modelId)?.premium === true)
