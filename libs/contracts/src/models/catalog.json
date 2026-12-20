@@ -1,9 +1,9 @@
 {
-  "version": "2026-12-11-6c141372-b426-4577-90c6-6a87a8bf425a",
-  "hash": "3f30f851f13823ba141814036aa6102894df4ce92633c7504ee7c69d5efa022e",
+  "version": "2026-12-20-64f85742-b96d-481d-be93-0ba0a5ab1991",
+  "hash": "bee75b04d8ec8e66e5ec0e78847564d9de87fb4a83a4ef54fb76d5250c0187c1",
   "defaultModels": {
-    "openai": "gpt-4o-mini",
-    "anthropic": "claude-3-5-haiku-20241022"
+    "openai": "gpt-6-luna",
+    "anthropic": "claude-haiku-5-5"
   },
   "models": [
     {
@@ -158,6 +158,174 @@
         "input": 15,
         "cachedInput": 1.5,
         "output": 75
+      }
+    },
+    {
+      "id": "gpt-6.3-astra",
+      "label": "GPT-6.3 Astra",
+      "provider": "openai",
+      "contextWindow": 272000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "o200k_base",
+      "prices": {
+        "input": 8,
+        "cachedInput": 0.4,
+        "output": 40
+      }
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "label": "GPT-6.2 Sol",
+      "provider": "openai",
+      "contextWindow": 272000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "o200k_base",
+      "prices": {
+        "input": 2,
+        "cachedInput": 0.1,
+        "output": 10
+      }
+    },
+    {
+      "id": "gpt-6.1-terra",
+      "label": "GPT-6.1 Terra",
+      "provider": "openai",
+      "contextWindow": 272000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "o200k_base",
+      "prices": {
+        "input": 1,
+        "cachedInput": 0.05,
+        "output": 5
+      }
+    },
+    {
+      "id": "gpt-6-luna",
+      "label": "GPT-6 Luna",
+      "provider": "openai",
+      "contextWindow": 272000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "o200k_base",
+      "prices": {
+        "input": 0.1,
+        "cachedInput": 0.01,
+        "output": 0.5
+      }
+    },
+    {
+      "id": "gpt-5.6-sol",
+      "label": "GPT-5.6 Sol",
+      "provider": "openai",
+      "contextWindow": 272000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "o200k_base",
+      "prices": {
+        "input": 5,
+        "cachedInput": 0.5,
+        "output": 30
+      }
+    },
+    {
+      "id": "gpt-5.6-terra",
+      "label": "GPT-5.6 Terra",
+      "provider": "openai",
+      "contextWindow": 272000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "o200k_base",
+      "prices": {
+        "input": 2,
+        "cachedInput": 0.2,
+        "output": 12
+      }
+    },
+    {
+      "id": "claude-fable-5-2",
+      "label": "Claude Fable 5.2",
+      "provider": "anthropic",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "cl100k_base",
+      "prices": {
+        "input": 8,
+        "cachedInput": 0.2,
+        "output": 40
+      }
+    },
+    {
+      "id": "claude-opus-5-5",
+      "label": "Claude Opus 5.5",
+      "provider": "anthropic",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "cl100k_base",
+      "prices": {
+        "input": 4,
+        "cachedInput": 0.2,
+        "output": 20
+      }
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "label": "Claude Sonnet 5.5",
+      "provider": "anthropic",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "supportsTemperature": false,
+      "tokenizer": "cl100k_base",
+      "prices": {
+        "input": 2,
+        "cachedInput": 0.1,
+        "output": 10
+      }
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "label": "Claude Haiku 5.5",
+      "provider": "anthropic",
+      "contextWindow": 100000,
+      "maxOutput": 64000,
+      "supportsTemperature": false,
+      "tokenizer": "cl100k_base",
+      "prices": {
+        "input": 0.1,
+        "cachedInput": 0.01,
+        "output": 0.5
+      }
+    },
+    {
+      "id": "claude-sonnet-4-6",
+      "label": "Claude Sonnet 4.6",
+      "provider": "anthropic",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "supportsTemperature": true,
+      "tokenizer": "cl100k_base",
+      "prices": {
+        "input": 3,
+        "cachedInput": 0.3,
+        "output": 15
+      }
+    },
+    {
+      "id": "claude-haiku-4-5",
+      "label": "Claude Haiku 4.5",
+      "provider": "anthropic",
+      "contextWindow": 200000,
+      "maxOutput": 64000,
+      "supportsTemperature": true,
+      "tokenizer": "cl100k_base",
+      "prices": {
+        "input": 1,
+        "cachedInput": 0.1,
+        "output": 5
       }
     }
   ]

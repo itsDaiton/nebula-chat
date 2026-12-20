@@ -41,7 +41,7 @@ describe('createLLM for openai', () => {
   // ChatOpenAI accepts `modelName` as a constructor alias but exposes the
   // resolved value as `model`; ChatAnthropic still exposes `modelName`.
   it("defaults to the provider's default model", () => {
-    expect(openaiModel(openai()).model).toBe('gpt-4o-mini');
+    expect(openaiModel(openai()).model).toBe('gpt-6-luna');
   });
 
   it('honours an explicitly requested model', () => {
@@ -49,11 +49,11 @@ describe('createLLM for openai', () => {
   });
 
   it('defaults temperature to 0.7', () => {
-    expect(openaiModel(openai()).temperature).toBe(0.7);
+    expect(openaiModel(openai({ model: 'gpt-4o' })).temperature).toBe(0.7);
   });
 
   it('preserves an explicit temperature of 0 rather than treating it as unset', () => {
-    expect(openaiModel(openai({ temperature: 0 })).temperature).toBe(0);
+    expect(openaiModel(openai({ model: 'gpt-4o', temperature: 0 })).temperature).toBe(0);
   });
 
   it('sends no temperature to a Model that fixes it, whatever was asked', () => {
@@ -81,7 +81,7 @@ describe('createLLM for openai', () => {
 
 describe('createLLM for anthropic', () => {
   it("defaults to the provider's default model", () => {
-    expect(anthropicModel(anthropic()).modelName).toBe('claude-3-5-haiku-20241022');
+    expect(anthropicModel(anthropic()).modelName).toBe('claude-haiku-5-5');
   });
 
   it('honours an explicitly requested model', () => {
@@ -91,11 +91,13 @@ describe('createLLM for anthropic', () => {
   });
 
   it('defaults temperature to 0.7', () => {
-    expect(anthropicModel(anthropic()).temperature).toBe(0.7);
+    expect(anthropicModel(anthropic({ model: 'claude-haiku-4-5' })).temperature).toBe(0.7);
   });
 
   it('preserves an explicit temperature of 0', () => {
-    expect(anthropicModel(anthropic({ temperature: 0 })).temperature).toBe(0);
+    expect(
+      anthropicModel(anthropic({ model: 'claude-haiku-4-5', temperature: 0 })).temperature,
+    ).toBe(0);
   });
 
   it('defaults streaming to off and enables it when asked', () => {
