@@ -6,21 +6,21 @@ packages:
 catalog:
   '@dotenvx/dotenvx': ^2.38.2
   '@opentelemetry/api': ^1.10.0
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0
   '@vitest/coverage-v8': ^5.1.2
-  better-auth: 1.7.29
-  bullmq: ^6.7.12
+  better-auth: 1.7.30
+  bullmq: ^6.7.13
   drizzle-orm: ^0.45.4
-  msw: ^3.0.9
+  msw: ^3.0.10
   nodemon: ^3.1.14
-  orval: ^8.51.0
+  orval: ^8.52.0
   react: ^19.3.1
   react-dom: ^19.3.1
   tiktoken: ^1.0.0
   tsc-alias: ^1.9.12
-  tsdown: ^0.23.8
+  tsdown: ^0.23.9
   tsx: ^4.23.15
   typescript: ^6.0.3
   vitest: ^5.1.2
