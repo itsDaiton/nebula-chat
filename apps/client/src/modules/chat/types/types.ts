@@ -362,9 +362,10 @@ export type CodeBlockProps = {
 
 export type RunThrottle = { timer: ReturnType<typeof setTimeout>; queued: boolean };
 
-export type AllowanceRefusal = {
+export type SendRefusal = {
   state: AllowanceReached;
-  invalidate: (queryClient: QueryClient, model: string) => void;
+  /** Resyncs what the refusal showed to be stale: an allowance read, or the Model's Retired mark. */
+  onRefused: (queryClient: QueryClient, model: string) => void;
 };
 
 export type RunCardInput = { live?: RunProgress; saved?: Run; isStreaming: boolean };

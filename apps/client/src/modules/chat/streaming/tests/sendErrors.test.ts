@@ -4,7 +4,7 @@ import { AppError } from '@nebula-chat/errors';
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import {
-  allowanceRefusalOf,
+  sendRefusalOf,
   replyErrorMessage,
   sendFailureOf,
 } from '@/modules/chat/streaming/sendErrors';
@@ -58,22 +58,24 @@ describe('replyErrorMessage', () => {
   });
 });
 
-describe('allowanceRefusalOf', () => {
+describe('sendRefusalOf', () => {
   it.each([
     ['allowance-reached', { isMessageAllowanceReached: true }],
     ['spend-allowance-reached', { isSpendAllowanceReached: true }],
   ] as const)('flags %s in the store so the wall shows', (failure, state) => {
-    expect(allowanceRefusalOf(failure)?.state).toEqual(state);
+    expect(sendRefusalOf(failure)?.state).toEqual(state);
   });
 
   it('teaches the tab that a refused Model is Retired, even before its catalog says so', () => {
-    allowanceRefusalOf('model-retired')?.invalidate(new QueryClient(), 'gpt-4o');
+    useRetiredModelStore.setState({ learned: [] });
+    sendRefusalOf('model-retired')?.onRefused(new QueryClient(), 'gpt-4o');
 
-    expect(useRetiredModelStore.getState().learned).toContain('gpt-4o');
+    expect(useRetiredModelStore.getState().learned).toEqual(['gpt-4o']);
+    useRetiredModelStore.setState({ learned: [] });
   });
 
   it('leaves other failures to the generic handling', () => {
-    expect(allowanceRefusalOf('failed')).toBeUndefined();
-    expect(allowanceRefusalOf('run-forbidden')).toBeUndefined();
+    expect(sendRefusalOf('failed')).toBeUndefined();
+    expect(sendRefusalOf('run-forbidden')).toBeUndefined();
   });
 });

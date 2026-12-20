@@ -23,6 +23,8 @@ export const ChatInput = ({ onSendMessage, isLoading, onStop }: ChatInputProps) 
   // A Retired model takes no sends: Enter and submit wait, as they do while a reply streams.
   const needsAnotherModel = useNeedsAnotherModel();
   const isSendBlocked = isLoading || needsAnotherModel;
+  // Stop takes send's place only while a reply streams.
+  const stop = isLoading ? onStop : undefined;
   const { message, setMessage, handleSubmit, handleMessageSend } = useMessageHandler({
     onSendMessage,
     isLoading: isSendBlocked,
@@ -59,11 +61,9 @@ export const ChatInput = ({ onSendMessage, isLoading, onStop }: ChatInputProps) 
           onModelChange={setSelectedModel}
           disabled={isRunMode}
         />
-        {isLoading && onStop && <StopButton onStop={onStop} />}
-        {!(isLoading && onStop) && needsAnotherModel && <ChooseModelButton />}
-        {!(isLoading && onStop) && !needsAnotherModel && (
-          <SendButton isLoading={isLoading} message={message} />
-        )}
+        {stop && <StopButton onStop={stop} />}
+        {!stop && needsAnotherModel && <ChooseModelButton />}
+        {!stop && !needsAnotherModel && <SendButton isLoading={isLoading} message={message} />}
       </PromptInputActions>
     </PromptInput>
   );
