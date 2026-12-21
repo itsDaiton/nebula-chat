@@ -475,7 +475,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  pr[Pull request] --> build["build.yml<br/>per changed package: lint, format,<br/>typecheck, build, test + coverage, Sonar"]
+  pr[Pull request] --> build["build.yml<br/>per changed package: format, typecheck,<br/>lint, build, test + coverage, Sonar"]
   pr --> mega[mega-linter.yml]
   build --> result{build-result}
   result -->|green| main[Merge to main]

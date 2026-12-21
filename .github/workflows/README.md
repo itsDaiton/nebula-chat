@@ -11,7 +11,7 @@ All apps and libs are built by a single workflow, [`build.yml`](./build.yml):
   The Release Please PR (`release-please--branches--main`) builds nothing: it
   only bumps versions and changelogs, and its merge to `main` builds everything.
 - **`build`** runs the pipeline once per selected package as a matrix leg:
-  `install → lint → format check → typecheck → build → Sonar scan →
+  `install → format check → typecheck → lint → build → Sonar scan →
   quality gate → PR comment`. The Sonar steps are guarded on `SONAR_TOKEN`, so
   dependabot/fork PRs (which do not receive the secret) skip Sonar instead of
   failing — lint/typecheck/build still gate those PRs.
