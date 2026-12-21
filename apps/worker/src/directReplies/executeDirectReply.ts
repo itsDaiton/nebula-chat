@@ -57,6 +57,7 @@ export const executeDirectReply = async (
   let provider: ModelProvider | undefined;
   let usage: ReplyUsage | undefined;
   let contextMessages = 0;
+  let cutOff = false;
   // What the model has produced so far: the whole reply, or what a cancelled one keeps.
   let reply = '';
   const tokens: string[] = [];
@@ -185,6 +186,9 @@ export const executeDirectReply = async (
                   events.push({ type: 'usage', ...u });
                 },
                 onCallUsage,
+                onCutOff: () => {
+                  cutOff = true;
+                },
                 onContext: (count) => {
                   contextMessages = count;
                 },
@@ -212,14 +216,15 @@ export const executeDirectReply = async (
     }
     await record({ messageId: job.streamId, contextMessages });
     await endStream(job.streamId, { type: 'end' }, stream);
-    await deps.cache.set(cacheKey, { tokens, ...(usage && { usage }) });
+    // Replaying a cut-off reply would keep answering a repeat with the same broken-off text.
+    if (!cutOff) await deps.cache.set(cacheKey, { tokens, ...(usage && { usage }) });
 
     logEvent(
       componentLogger(logger, 'chat'),
       'info',
       'chat.reply.completed',
       { ...summary(), 'nebula.outcome': 'completed' },
-      `Direct reply completed · ${model} · ${usage?.totalTokens ?? 0} tokens · ${durationOf(startMs).text}`,
+      `Direct reply completed${cutOff ? ', cut off at a token limit' : ''} · ${model} · ${usage?.totalTokens ?? 0} tokens · ${durationOf(startMs).text}`,
     );
   } catch (error) {
     stopWatching();

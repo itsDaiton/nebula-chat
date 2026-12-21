@@ -1,6 +1,7 @@
 import { AIMessageChunk } from '@langchain/core/messages';
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { describe, expect, it } from 'vitest';
+import { BadRequestError } from '@nebula-chat/errors';
 import { streamModel } from '@worker/llm/streamModel';
 
 const chunk = (text: string, usage?: { input: number; output: number }) =>
@@ -13,6 +14,9 @@ const chunk = (text: string, usage?: { input: number; output: number }) =>
       },
     }),
   });
+
+const lastChunk = (text: string, reason: string) =>
+  new AIMessageChunk({ content: text, response_metadata: { normalized_finish_reason: reason } });
 
 const modelOf = (chunks: () => AsyncGenerator<AIMessageChunk>) =>
   ({ stream: async () => chunks() }) as unknown as BaseChatModel;
@@ -53,4 +57,44 @@ describe('streamModel', () => {
 
     await expect(streamModel(model, [])).rejects.toThrow(new Error('rate limited'));
   });
+
+  it.each(['length', 'context_exceeded'])(
+    'flags a reply the provider cut off (%s), keeping its text',
+    async (reason) => {
+      const model = modelOf(async function* () {
+        yield chunk('half a');
+        yield lastChunk('', reason);
+      });
+
+      expect(await streamModel(model, [])).toMatchObject({
+        chunks: ['half a', ''],
+        cutOff: true,
+      });
+    },
+  );
+
+  it('does not flag a reply that finished', async () => {
+    const model = modelOf(async function* () {
+      yield lastChunk('done', 'stop');
+    });
+
+    expect((await streamModel(model, [])).cutOff).toBe(false);
+  });
+
+  it.each(['refusal', 'content_filter'])(
+    'rejects a reply the provider declined (%s) with a message for the User, still reporting its usage',
+    async (reason) => {
+      const model = modelOf(async function* () {
+        yield chunk('partial', { input: 70, output: 5 });
+        yield lastChunk('', reason);
+      });
+      const ended: { chunks: string[] }[] = [];
+
+      await expect(streamModel(model, [], { onEnd: (r) => ended.push(r) })).rejects.toBeInstanceOf(
+        BadRequestError,
+      );
+
+      expect(ended).toMatchObject([{ reported: { input_tokens: 70, output_tokens: 5 } }]);
+    },
+  );
 });
