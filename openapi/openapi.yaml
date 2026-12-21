@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Nebula Chat API
-  version: 5.3.0
+  version: 5.3.1
   description: REST API for Nebula Chat
   contact:
     name: Nebula Chat
@@ -653,7 +653,9 @@ components:
             - max
           additionalProperties: false
       additionalProperties: false
-      description: The Parameters the Model accepts beside `maxOutput`; any other is refused
+      description: >-
+        The Parameters the Model accepts beside `maxOutput`; any other is
+        refused
     ModelPrices:
       type: object
       properties:

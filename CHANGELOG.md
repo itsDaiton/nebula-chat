@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.6.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.6.0...nebula-chat-v9.6.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **contracts,worker:** NEB-1285 Models declare their Parameters ([#1321](https://github.com/itsDaiton/nebula-chat/issues/1321)) ([9a44f26](https://github.com/itsDaiton/nebula-chat/commit/9a44f269c2596ca36692acc9aaa93be448c58452))
+
 ## [9.6.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.5.1...nebula-chat-v9.6.0) (2026-12-21)
 
 
