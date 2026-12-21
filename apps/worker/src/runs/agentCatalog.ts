@@ -40,7 +40,8 @@ export const agentDefinitionSchema = z.object({
   model: modelIdSchema,
   prompt: z.enum(PROMPT_NAMES),
   tools: z.array(toolNameSchema),
-  parameters: parametersSchema,
+  // No call sends an effort until NEB-1286, so an Agent asking for one is refused, not ignored.
+  parameters: parametersSchema.omit({ effort: true }),
 });
 
 // Premium is refused to Metered users only, so a refusal of no single Parameter is a Retired model.

@@ -92,7 +92,13 @@ describe('loading the Agent catalog', () => {
     );
   });
 
-  it('keeps the Parameters as written, leaving defaults to the provider', async () => {
+  it('fails to load with an effort, which no call sends yet', async () => {
+    await expect(
+      loadWithAnalyst({ model: 'gpt-6-luna', parameters: { effort: 'none', temperature: 0.3 } }),
+    ).rejects.toThrow(/analyst\.json[\s\S]*effort/);
+  });
+
+  it('keeps the Parameters as written, without filling the Model’s defaults', async () => {
     const { DELEGATES: delegates } = await loadWithAnalyst({ parameters: { maxOutput: 512 } });
 
     expect(delegates.find(({ name }) => name === 'analyst')?.parameters).toEqual({

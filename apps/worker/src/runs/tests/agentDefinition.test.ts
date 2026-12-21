@@ -28,7 +28,7 @@ describe('llmConfigFor', () => {
     expect(await llmConfigFor(agent, keys)).toHaveProperty('temperature', 0);
   });
 
-  it('sends nothing for a Parameter the Agent leaves unset', async () => {
+  it('leaves out a Parameter the Agent does not set', async () => {
     const config = await llmConfigFor(anAgent({ parameters: {} }), keys);
 
     expect(config).not.toHaveProperty('temperature');

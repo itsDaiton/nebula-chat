@@ -26,7 +26,10 @@ export type ModelParameters = z.infer<typeof parametersSchema>;
 export const parameterDeclarationSchema = z
   .strictObject({
     effort: z
-      .strictObject({ levels: z.array(effortSchema).min(1).max(7), default: effortSchema })
+      .strictObject({
+        levels: z.array(effortSchema).min(1).max(EFFORT_LEVELS.length),
+        default: effortSchema,
+      })
       .exactOptional()
       .describe('Absent on a Model without reasoning'),
     temperature: z
@@ -36,7 +39,7 @@ export const parameterDeclarationSchema = z
         onlyAtEffort: z
           .array(effortSchema)
           .min(1)
-          .max(7)
+          .max(EFFORT_LEVELS.length)
           .exactOptional()
           .describe('The effort levels that take a temperature; absent when all do'),
       })

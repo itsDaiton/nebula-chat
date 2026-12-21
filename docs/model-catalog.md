@@ -14,7 +14,8 @@ Anthropic, which publishes none). Default Model per provider: openai `gpt-6-luna
 
 - **Effort** lists the levels the Model takes on Nebula's scale (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`,
   `max`), with its default in bold. `none` is listed only where reasoning can be turned off; `–` is a Model without
-  reasoning. Claude Sonnet 4.6 thinks only when asked to, so it has no separate `none`.
+  reasoning. Claude Sonnet 4.6 thinks only when asked to, so it has no separate `none`; its temperature
+  range holds only while thinking stays off.
 - **Temperature** is the range the Model takes, and the effort it needs if it takes one only there. `fixed` takes none.
 - **Max output** is the most a reply may be, and the default. A Metered user's effort is capped at `medium`: an unset
   effort resolves to the cap, an explicit higher one is refused.

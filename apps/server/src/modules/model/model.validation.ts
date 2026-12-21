@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { modelIdSchema, modelProviderSchema, parameterDeclarationSchema } from '@nebula-chat/contracts';
+import {
+  modelIdSchema,
+  modelProviderSchema,
+  parameterDeclarationSchema,
+} from '@nebula-chat/contracts';
 
 const modelPricesSchema = z
   .object({

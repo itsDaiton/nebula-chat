@@ -71,6 +71,7 @@ A Model's `parameters` declare what it accepts beside `maxOutput`: `effort` (its
 rejects it. The Model catalog fails to load when a default effort is not one of the levels, `onlyAtEffort` names an
 undeclared level, or a Model that is not Premium has no effort at or below the Metered cap (`medium`).
 
-An Agent's `parameters` are the values it asks for: `effort`, `temperature`, `maxOutput`, each optional. Both sides
+An Agent's `parameters` are the values it asks for: `temperature` and `maxOutput`, each optional. `effort` is refused
+until the worker sends it (NEB-1286). Both sides
 meet in `resolveParameters` (`libs/contracts/src/models/resolveParameters.ts`), which fills defaults or names why a
 value is refused ([ADR-0041](./adr/0041-models-declare-their-parameters.md)).
