@@ -16,7 +16,7 @@ const healthRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         200: jsonResponse('API is reachable', apiRootSchema),
       },
     },
-    handler: async () => ({ message: 'Welcome to the Nebula Chat API' }),
+    handler: () => ({ message: 'Welcome to the Nebula Chat API' }),
   });
 
   app.get('/health', {
@@ -30,7 +30,7 @@ const healthRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         200: jsonResponse('Server is healthy', healthSchema),
       },
     },
-    handler: async () => ({ status: 'ok' as const, timestamp: new Date().toISOString() }),
+    handler: () => ({ status: 'ok' as const, timestamp: new Date().toISOString() }),
   });
   done();
 };

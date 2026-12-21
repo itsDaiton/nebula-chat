@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, sql, type SQL } from 'drizzle-orm';
 import type { RunStatus } from '@nebula-chat/contracts';
 import { modelCalls, runs, sessions, steps, users } from '@nebula-chat/db';
 import { db } from '@server/db';
@@ -25,6 +25,8 @@ const runRows = (name: string, sortBy: RunFilters['sortBy']) => {
     .groupBy(modelCalls.runId)
     .as(`${name}_costs`);
   const startedAt = sql`coalesce(${runs.startedAt}, ${runs.createdAt})`;
+  // Null while the Run is in flight, which `mapWith` alone would drop from the type.
+  const finishedAt: SQL<Date | null> = sql`${runs.finishedAt}`.mapWith(runs.finishedAt);
   const sortValues = {
     startedAt,
     duration: sql`coalesce(extract(epoch from (${runs.finishedAt} - ${startedAt})) * 1000, -1)`,
@@ -37,8 +39,7 @@ const runRows = (name: string, sortBy: RunFilters['sortBy']) => {
       status: sql<RunStatus>`${runs.status}`.as('status'),
       userId: sql<string>`${runs.userId}`.as('user_id'),
       startedAt: sql<Date>`${startedAt}`.mapWith(runs.createdAt).as('started_at'),
-      // Null while the Run is in flight, which `mapWith` alone would drop from the type.
-      finishedAt: sql`${runs.finishedAt}`.mapWith(runs.finishedAt).as<Date | null>('finished_at'),
+      finishedAt: finishedAt.as('finished_at'),
       stepCount: sql<number>`coalesce(${stepCounts.stepCount}, 0)`.as('step_count'),
       tokensUsed: sql<number>`${runs.tokensUsed}`.as('tokens_used'),
       tokenBudget: sql<number | null>`${runs.tokenBudget}`.as('token_budget'),

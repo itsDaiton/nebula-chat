@@ -34,7 +34,7 @@ const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done
       },
     },
     config: { access: 'user' },
-    handler: async () => profileImageService.settings(),
+    handler: () => profileImageService.settings(),
   });
 
   app.put('', {
