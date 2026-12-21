@@ -593,7 +593,7 @@ a capped Guest never leaves an empty Session behind.
 
 A Metered user (a Guest, or an unverified Registered user) sees the allowance before the
 wall: `MessageAllowanceCounter`, directly above the chat input, reads "N of M messages
-left" from `useMessageAllowance`, which wraps `useGetMessageAllowance`. The query runs only
+left" from `useAllowance`, which reads `useGetMessageAllowance`. The query runs only
 for a Metered user, so a verified Registered user makes no request and sees nothing. While it
 loads, or if it fails, the counter renders nothing and is not toasted (`meta.inlineError`):
 the `403` stays the authority, so a failed read never blocks a send. At or below 30% of

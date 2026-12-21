@@ -1,30 +1,28 @@
-import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
+import { useWaitingRun } from '@/modules/chat/hooks/useWaitingRun';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
-import { useWaitingRunState } from '@/modules/chat/hooks/useWaitingRunState';
+import type { RunModeBlock } from '@/modules/chat/types/types';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 
 /** The Session's Reply mode once it has one; on a new chat, the toggle. A Guest's is always Direct. */
 export const useRunMode = () => {
   const { isRegistered } = useAuth();
-  const { isRunMode: isToggledOn, toggleRunMode } = useRunModeStore();
+  const { isRunMode, toggleRunMode } = useRunModeStore();
   const sessionId = useChatStreamStore((chat) => chat.sessionId);
   const { data: session } = useSessionDetail(sessionId);
-  // A waiting Run takes the next message as its answer, so there is no mode to pick.
-  const isAnswering = useWaitingRunState().waitingRun !== null;
+  const isAnswering = useWaitingRun() !== null;
   // Between the first send and the Session read, the toggle that chose the mode still holds it.
-  const isRun = session ? session.replyMode === 'run' : isToggledOn;
-  const isLocked = Boolean(sessionId);
+  const pickedMode = isRunMode ? 'run' : 'direct';
+
+  let block: RunModeBlock | null = null;
+  if (!isRegistered) block = 'guest';
+  else if (isAnswering) block = 'answering';
+  else if (sessionId) block = 'locked';
 
   return {
-    canRun: isRegistered && !isLocked && !isAnswering,
-    isRegistered,
-    isAnswering,
-    isRunMode: isRegistered && isRun,
-    // What a send or a regenerate asks for.
-    replyMode:
-      isRegistered && isRun ? CreateSessionBodyReplyMode.run : CreateSessionBodyReplyMode.direct,
+    replyMode: isRegistered ? (session?.replyMode ?? pickedMode) : 'direct',
+    block,
     toggleRunMode,
   };
 };

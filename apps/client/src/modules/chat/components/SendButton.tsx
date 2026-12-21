@@ -4,7 +4,7 @@ import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { cn } from '@/shared/utils/cn';
 
-export const SendButton = ({ isLoading, message }: { isLoading: boolean; message: string }) => (
+export const SendButton = ({ disabled }: { disabled: boolean }) => (
   <IconButton
     type="submit"
     size="icon"
@@ -13,7 +13,7 @@ export const SendButton = ({ isLoading, message }: { isLoading: boolean; message
       FILLED_BUTTON,
       'disabled:bg-border-strong disabled:text-muted-foreground disabled:opacity-100',
     )}
-    disabled={!message.trim() || isLoading}
+    disabled={disabled}
   >
     <ArrowUpIcon className="size-4" />
   </IconButton>

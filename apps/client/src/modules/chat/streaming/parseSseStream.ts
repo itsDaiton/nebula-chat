@@ -1,5 +1,4 @@
-import type { SseEvent, SseFrame } from '@/modules/chat/types/types';
-import { SSE_EVENTS } from '@/modules/chat/streaming/sseEvents';
+import type { SseFrame } from '@/modules/chat/types/types';
 
 const frameOf = (block: string): SseFrame | null => {
   let event: string | null = null;
@@ -11,12 +10,12 @@ const frameOf = (block: string): SseFrame | null => {
     else if (line.startsWith('id: ')) id = line.slice(4);
     // `:` comments (keep-alives) carry nothing the reply needs.
   }
-  if (event === null || !SSE_EVENTS.has(event)) return null;
-  return { event: event as SseEvent, data: data.join('\n'), ...(id === undefined ? {} : { id }) };
+  if (event === null) return null;
+  return { event, data: data.join('\n'), ...(id === undefined ? {} : { id }) };
 };
 
 /**
- * The known events of an SSE body, in order. The reader hands back arbitrary byte
+ * The events of an SSE body, in order. The reader hands back arbitrary byte
  * slices, so a partial event is buffered until its blank-line terminator arrives.
  */
 export const parseSseStream = async function* (

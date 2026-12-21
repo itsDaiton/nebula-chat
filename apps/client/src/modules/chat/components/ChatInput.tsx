@@ -5,44 +5,45 @@ import { ModelSelect } from '@/modules/chat/components/ModelSelect';
 import { RunToggle } from '@/modules/chat/components/RunToggle';
 import { SendButton } from '@/modules/chat/components/SendButton';
 import { StopButton } from '@/modules/chat/components/StopButton';
-import { useModel } from '@/modules/chat/hooks/useModel';
-import { useMessageHandler } from '@/modules/chat/hooks/useMessageHandler';
-import { useNeedsAnotherModel } from '@/modules/chat/hooks/useNeedsAnotherModel';
-import { useRunMode } from '@/modules/chat/hooks/useRunMode';
-import type { ChatInputProps } from '@/modules/chat/types/types';
-import { resources } from '@/resources';
 import {
   PromptInput,
   PromptInputActions,
   PromptInputTextarea,
 } from '@/modules/chat/components/prompt-input';
 import { useKeyboardHandler } from '@/modules/chat/hooks/useKeyboardHandler';
+import { useModel } from '@/modules/chat/hooks/useModel';
+import { useComposerBlock } from '@/modules/chat/hooks/useModelBlock';
+import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { useTextareaAutoResize } from '@/modules/chat/hooks/useTextareaAutoResize';
+import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import type { ChatInputProps } from '@/modules/chat/types/types';
+import { resources } from '@/resources';
 
-export const ChatInput = ({ onSendMessage, isLoading, onStop }: ChatInputProps) => {
-  // A Retired model takes no sends: Enter and submit wait, as they do while a reply streams.
-  const needsAnotherModel = useNeedsAnotherModel();
-  const isSendBlocked = isLoading || needsAnotherModel;
-  // Stop takes send's place only while a reply streams.
-  const stop = isLoading ? onStop : undefined;
-  const { message, setMessage, handleSubmit, handleMessageSend } = useMessageHandler({
-    onSendMessage,
-    isLoading: isSendBlocked,
-  });
-
-  const { isRunMode } = useRunMode();
+export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
+  const { message, setMessage } = useMessageStore();
+  const { replyMode } = useRunMode();
   const { selectedModel, setSelectedModel } = useModel();
+  const isBlocked = useComposerBlock() !== null;
+  const canSend = message.trim() !== '' && !isLoading && !isBlocked;
 
-  const { inputRef } = useKeyboardHandler({
-    message,
-    isLoading: isSendBlocked,
-    handleMessageSend,
-  });
+  const send = () => {
+    if (!canSend) return;
+    onSend(message);
+    setMessage('');
+  };
 
+  const { inputRef } = useKeyboardHandler({ canSend, send });
   useTextareaAutoResize(inputRef, message);
 
+  const sendControl = isBlocked ? <ChooseModelButton /> : <SendButton disabled={!canSend} />;
+
   return (
-    <PromptInput onSubmit={handleSubmit}>
+    <PromptInput
+      onSubmit={(event) => {
+        event.preventDefault();
+        send();
+      }}
+    >
       <PromptInputTextarea
         ref={inputRef}
         value={message}
@@ -59,11 +60,9 @@ export const ChatInput = ({ onSendMessage, isLoading, onStop }: ChatInputProps) 
         <ModelSelect
           selectedModel={selectedModel}
           onModelChange={setSelectedModel}
-          disabled={isRunMode}
+          disabled={replyMode === 'run'}
         />
-        {stop && <StopButton onStop={stop} />}
-        {!stop && needsAnotherModel && <ChooseModelButton />}
-        {!stop && !needsAnotherModel && <SendButton isLoading={isLoading} message={message} />}
+        {isLoading ? <StopButton /> : sendControl}
       </PromptInputActions>
     </PromptInput>
   );

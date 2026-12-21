@@ -2,8 +2,7 @@ import { ChevronDownIcon, StarIcon } from 'lucide-react';
 import type { Model } from '@/libs/api/generated/model/model';
 import { ModelOptionRow } from '@/modules/chat/components/ModelOptionRow';
 import { RetiredBadge } from '@/modules/chat/components/RetiredBadge';
-import { useIsModelRetired } from '@/modules/chat/hooks/useIsModelRetired';
-import { useModelLock } from '@/modules/chat/hooks/useModelLock';
+import { useModelBlock } from '@/modules/chat/hooks/useModelBlock';
 import { useFavoriteModelsStore } from '@/modules/chat/stores/useFavoriteModelsStore';
 import { groupByProvider } from '@/modules/chat/utils/groupByProvider';
 import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
@@ -37,8 +36,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
   const { models, isPending, isError, refetch } = useModelCatalog();
   const current = findModel(models, selectedModel);
   const { favorites, toggleFavorite } = useFavoriteModelsStore();
-  const isRetired = useIsModelRetired();
-  const lockOf = useModelLock();
+  const blockOf = useModelBlock();
   // A stored id the catalog no longer serves is skipped, not pruned: it returns with the Model.
   const favoriteOptions = favorites.flatMap((id) => findModel(models, id) ?? []);
 
@@ -49,8 +47,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
       valuePrefix={valuePrefix}
       isSelected={model.id === selectedModel}
       isFavorite={favorites.includes(model.id)}
-      isRetired={isRetired(model.id)}
-      lock={lockOf(model.id)}
+      block={blockOf(model.id)}
       onSelect={(modelId) => {
         onModelChange(modelId);
         setOpen(false);
@@ -65,7 +62,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
     <>
       {current && <ProviderLogo provider={current.provider} className="size-3.5" />}
       {current?.label ?? selectedModel}
-      {isRetired(selectedModel) && <RetiredBadge />}
+      {blockOf(selectedModel) === 'retired' && <RetiredBadge />}
       <ChevronDownIcon className="size-3.5 transition-transform group-aria-expanded:rotate-180" />
     </>
   );

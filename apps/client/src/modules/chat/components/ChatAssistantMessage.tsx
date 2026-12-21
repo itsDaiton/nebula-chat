@@ -9,7 +9,7 @@ import { resources } from '@/resources';
 import { MarkdownContent } from '@/modules/chat/components/markdown-content';
 
 export const ChatAssistantMessage = ({ message, onRegenerate, isStreaming }: ChatMessageProps) => {
-  const { waitingRun } = useWaitingRun();
+  const waitingRun = useWaitingRun();
 
   // The Clarifying question its Run still waits on: there is no answer yet to copy or inspect.
   if (waitingRun && waitingRun.id === message.runId) {

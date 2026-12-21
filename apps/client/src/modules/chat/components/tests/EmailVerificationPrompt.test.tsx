@@ -25,7 +25,7 @@ const resend = () =>
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  useChatStreamStore.setState({ isMessageAllowanceReached: false });
+  useChatStreamStore.setState({ allowanceReached: null });
   server.use(getGetMessageAllowanceMockHandler(aMeteredAllowance(4)));
 });
 
@@ -39,7 +39,7 @@ describe('EmailVerificationPrompt', () => {
   });
 
   it('tells an unverified user at the message allowance that verifying lifts it', async () => {
-    useChatStreamStore.setState({ isMessageAllowanceReached: true });
+    useChatStreamStore.setState({ allowanceReached: 'message' });
     await renderPrompt({ isAnonymous: false, emailVerified: false });
 
     const prompt = screen.getByRole('alert');

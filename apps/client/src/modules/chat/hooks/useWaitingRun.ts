@@ -1,29 +1,15 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { useCancelReplyStream } from '@/libs/api/generated/streams/streams';
-import { useWaitingRunState } from '@/modules/chat/hooks/useWaitingRunState';
-import { invalidateRun, invalidateSession } from '@/modules/chat/streaming/invalidations';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 
-/** The open Session's Run waiting on its Clarifying question, and the cancel that ends the wait. */
+/** The open Session's Run waiting on its Clarifying question, or null. */
 export const useWaitingRun = () => {
-  const queryClient = useQueryClient();
-  const { sessionId, waitingRun } = useWaitingRunState();
-  const { mutate, isPending } = useCancelReplyStream();
+  const { data } = useSessionDetail(useChatStreamStore((chat) => chat.sessionId));
+  const waitingRun = data?.waitingRun ?? null;
+  // A reply in flight is the answer's: the Session read still names the Run until it refetches.
+  const isHidden = useChatStreamStore(
+    ({ reply, cancelledRunId }) => isReplyInFlight(reply) || cancelledRunId === waitingRun?.id,
+  );
 
-  const cancel = () => {
-    if (!waitingRun?.streamId || !sessionId) return;
-    const { id: runId, streamId } = waitingRun;
-    mutate(
-      { streamId },
-      {
-        onSuccess: () => {
-          useChatStreamStore.getState().markRunCancelled(runId);
-          invalidateSession(queryClient, sessionId);
-          invalidateRun(queryClient, runId);
-        },
-      },
-    );
-  };
-
-  return { waitingRun, cancel, isCancelling: isPending };
+  return isHidden ? null : waitingRun;
 };

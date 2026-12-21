@@ -26,7 +26,7 @@ describe('useChatStreamStore transitions', () => {
   const thread = [{ id: 'm1', role: 'user' as const, content: 'hi' }];
 
   it('begins a send with a fresh reply, no stream and no remembered refusal', () => {
-    useChatStreamStore.setState({ streamId: 'old', isMessageAllowanceReached: true });
+    useChatStreamStore.setState({ streamId: 'old', allowanceReached: 'message' });
 
     store().beginSend(thread);
 
@@ -34,8 +34,7 @@ describe('useChatStreamStore transitions', () => {
       history: thread,
       streamId: null,
       reply: { status: 'sending', stopRequested: false },
-      isMessageAllowanceReached: false,
-      isSpendAllowanceReached: false,
+      allowanceReached: null,
     });
   });
 
@@ -59,16 +58,14 @@ describe('useChatStreamStore transitions', () => {
     });
   });
 
-  it('hands a refused send back, with the allowance it hit', () => {
-    store().beginSend(thread);
+  it('rests a navigating reply at the end it reached, and leaves any other alone', () => {
+    store().setReply({ status: 'navigating', end: { status: 'stopped' } });
+    store().restReply();
+    expect(store().reply).toEqual({ status: 'stopped' });
 
-    store().rejectSend([], { isSpendAllowanceReached: true });
-
-    expect(store()).toMatchObject({
-      history: [],
-      reply: IDLE_REPLY,
-      isSpendAllowanceReached: true,
-    });
+    store().setReply({ status: 'streaming' });
+    store().restReply();
+    expect(store().reply).toEqual({ status: 'streaming' });
   });
 
   it('opens a Session keeping a reply in flight, and drops a finished one', () => {

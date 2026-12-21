@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ChatMessage, SseEvent } from '@/modules/chat/types/types';
+import type { ChatMessage } from '@/modules/chat/types/types';
 import type { RunStep } from '@/modules/runs/types/types';
 import { applyStreamEvent } from '@/modules/chat/streaming/applyStreamEvent';
 import { resources } from '@/resources';
@@ -16,7 +16,7 @@ const reply = (patch: Partial<ChatMessage> = {}): ChatMessage => ({
   content: '',
   ...patch,
 });
-const frame = (event: SseEvent, data: unknown) => ({ event, data: JSON.stringify(data) });
+const frame = (event: string, data: unknown) => ({ event, data: JSON.stringify(data) });
 
 const step: RunStep = {
   id: STEP_ID,

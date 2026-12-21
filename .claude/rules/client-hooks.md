@@ -15,7 +15,7 @@ Utility hooks that are inherently parameterised per call-site (`useDebounce`, `u
 
 A hook sequences calls and writes results to stores. The step that classifies a result (an error code to an outcome, a lookup table, a copy string) lives in a React-free helper beside it (`streaming/`, `utils/`) with its own test.
 
-`useChatStream.ts` is the model: it calls `sendFailureOf` and `sendRefusalOf`, then acts. A new failure kind is a new entry in `streaming/sendErrors.ts`; the hook gains no branch and no module-level constant. Sonar's cognitive-complexity limit (15) trips when this slips.
+`useChatStream.ts` is the model: it asks `handleRefusal` whether the server refused the send, then settles the reply. A new refusal is a new entry in `streaming/sendErrors.ts`; the hook gains no branch and no module-level constant. Sonar's cognitive-complexity limit (15) trips when this slips.
 
 ## No Zod values, no local types
 

@@ -7,10 +7,9 @@ import { ChatInputBar } from '@/modules/chat/components/ChatInputBar';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
-import { usePremiumModelStore } from '@/modules/chat/stores/usePremiumModelStore';
-import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { resources } from '@/resources';
 import { API_ROUTE } from '@/test/api';
@@ -36,12 +35,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   useMessageStore.setState({ message: '' });
   useModelStore.setState({ selectedModel: 'gpt-4o-mini' });
-  useRetiredModelStore.setState({ learned: [] });
-  usePremiumModelStore.setState({ learned: [] });
+  useLearnedBlocksStore.setState({ learned: {} });
   // An open Session, so a send goes straight to it.
   useChatStreamStore.setState({
     history: [],
-    isMessageAllowanceReached: false,
+    allowanceReached: null,
     sessionId: SESSION_ID,
   });
   server.use(
@@ -51,34 +49,13 @@ beforeEach(() => {
   );
 });
 
-// The bar wired to the real chat-send path, as ChatContainer wires it.
-const ConnectedChatInputBar = () => {
-  const { streamMessage } = useChatStream();
-  return (
-    <ChatInputBar
-      onSend={(content) =>
-        void streamMessage({
-          model: 'gpt-4o-mini',
-          messages: [{ id: crypto.randomUUID(), role: 'user', content }],
-        })
-      }
-      isLoading={false}
-    />
-  );
-};
-
 // As ChatContainer wires it: the send carries the composer's picked Model.
-const PickedModelChatInputBar = () => {
-  const { streamMessage } = useChatStream();
-  const { selectedModel } = useModel();
+const ConnectedChatInputBar = () => {
+  const { send } = useChatStream();
+  const { selectedModel: model } = useModel();
   return (
     <ChatInputBar
-      onSend={(content) =>
-        void streamMessage({
-          model: selectedModel,
-          messages: [{ id: crypto.randomUUID(), role: 'user', content }],
-        })
-      }
+      onSend={(content) => void send(content, { model, mode: 'direct' })}
       isLoading={false}
     />
   );
@@ -94,7 +71,7 @@ describe('ChatInputBar on a Retired model', () => {
       }),
     );
     useModelStore.setState({ selectedModel: 'gpt-4-turbo' });
-    await renderInRouter(<PickedModelChatInputBar />);
+    await renderInRouter(<ConnectedChatInputBar />);
 
     expect(await screen.findByRole('note')).toHaveTextContent(resources.chat.retiredModel.notice);
     expect(screen.queryByRole('button', { name: /send message/i })).not.toBeInTheDocument();
@@ -124,7 +101,7 @@ describe('ChatInputBar on a Retired model', () => {
       ),
     );
     useModelStore.setState({ selectedModel: 'gpt-4o' });
-    await renderInRouter(<PickedModelChatInputBar />);
+    await renderInRouter(<ConnectedChatInputBar />);
 
     await userEvent.type(screen.getByRole('textbox'), 'hello');
     await userEvent.click(screen.getByRole('button', { name: /send message/i }));
@@ -140,7 +117,7 @@ describe('ChatInputBar on a Retired model', () => {
 describe('ChatInputBar on a Premium model', () => {
   it('asks a Guest to sign up in place of sending', async () => {
     useModelStore.setState({ selectedModel: 'claude-fable-5-2' });
-    await renderInRouter(<PickedModelChatInputBar />);
+    await renderInRouter(<ConnectedChatInputBar />);
 
     expect(await screen.findByRole('note')).toHaveTextContent(
       resources.chat.modelPicker.signUpToUse,
@@ -163,7 +140,7 @@ describe('ChatInputBar on a Premium model', () => {
       ),
     );
     useModelStore.setState({ selectedModel: 'gpt-4o' });
-    await renderInRouter(<PickedModelChatInputBar />);
+    await renderInRouter(<ConnectedChatInputBar />);
     refreshSession();
 
     await userEvent.type(screen.getByRole('textbox'), 'hello');
@@ -217,7 +194,7 @@ describe('ChatInputBar', () => {
 
     await waitFor(() => expect(sends).toBe(2));
     await waitFor(() => expect(isReplyInFlight(useChatStreamStore.getState().reply)).toBe(false));
-    expect(useChatStreamStore.getState().isMessageAllowanceReached).toBe(false);
+    expect(useChatStreamStore.getState().allowanceReached).toBeNull();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 

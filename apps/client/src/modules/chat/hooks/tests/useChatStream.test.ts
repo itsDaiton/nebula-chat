@@ -12,6 +12,7 @@ import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
+import { stopReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { mockReplyStream, sseFrame as frame } from '@/test/chat';
@@ -29,10 +30,7 @@ const EXISTING_ID = '44444444-4444-4444-8444-444444444444';
 
 const sendMessage = async (result: { current: ReturnType<typeof useChatStream> }) => {
   await act(async () => {
-    await result.current.streamMessage({
-      model: 'gpt-4o-mini',
-      messages: [{ id: 'u1', role: 'user', content: 'what is 2+2?' }],
-    });
+    await result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
   });
 };
 
@@ -50,7 +48,7 @@ beforeEach(() => {
     history: [],
     reply: IDLE_REPLY,
     sessionId: undefined,
-    isMessageAllowanceReached: false,
+    allowanceReached: null,
     streamId: null,
   });
   useMessageStore.setState({ message: '' });
@@ -72,7 +70,8 @@ beforeEach(() => {
 });
 
 describe('useChatStream — send, then subscribe', () => {
-  it('sends the newest message as a Direct reply on the picked Model', async () => {
+  it('sends the message as a Direct reply on the picked Model, after the thread so far', async () => {
+    useChatStreamStore.setState({ history: [{ id: 'u1', role: 'user', content: 'older' }] });
     let received: unknown;
     server.use(
       getSendMessageMockHandler(async ({ request }) => {
@@ -84,16 +83,11 @@ describe('useChatStream — send, then subscribe', () => {
     const { result } = renderHookWithQueryClient(() => useChatStream());
 
     await act(async () => {
-      await result.current.streamMessage({
-        model: 'gpt-4o',
-        messages: [
-          { id: 'u1', role: 'user', content: 'older' },
-          { id: 'u2', role: 'user', content: 'newest' },
-        ],
-      });
+      await result.current.send('newest', { model: 'gpt-4o', mode: 'direct' });
     });
 
     expect(received).toEqual({ content: 'newest', model: 'gpt-4o' });
+    expect(history().map(({ content }) => content)).toEqual(['older', 'newest', '']);
   });
 
   it('names no Model on a Run send, since a Run calls only its Agents', async () => {
@@ -108,12 +102,7 @@ describe('useChatStream — send, then subscribe', () => {
     const { result } = renderHookWithQueryClient(() => useChatStream());
 
     await act(async () => {
-      await result.current.streamMessage({
-        model: 'gpt-4o',
-        mode: 'run',
-        sessionId: EXISTING_ID,
-        messages: [{ id: 'u1', role: 'user', content: 'research this' }],
-      });
+      await result.current.send('research this', { model: 'gpt-4o', mode: 'run' });
     });
 
     expect(received).toEqual({ content: 'research this' });
@@ -234,10 +223,7 @@ describe('useChatStream — send, then subscribe', () => {
 
     let sending: Promise<void> = Promise.resolve();
     act(() => {
-      sending = result.current.streamMessage({
-        model: 'gpt-4o-mini',
-        messages: [{ id: 'u1', role: 'user', content: 'what is 2+2?' }],
-      });
+      sending = result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
     });
 
     await waitFor(() =>
@@ -289,6 +275,16 @@ describe('useChatStream — a failed first reply', () => {
 
     expect(assistantContent()).toBe('Rate limit exceeded, retry in 1 minute');
     expectHeldForNavigation();
+  });
+
+  it('falls back to the generic message for an error that has none', async () => {
+    server.use(http.post(API_ROUTE.sendMessage, () => HttpResponse.error()));
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+
+    await sendMessage(result);
+
+    expect(reply()).toMatchObject({ status: 'navigating', end: { status: 'failed' } });
+    expect(assistantContent()).not.toBe('');
   });
 
   it('stays on the new chat when no Session was created to move to', async () => {
@@ -359,14 +355,11 @@ describe('useChatStream — stopping a reply', () => {
 
     let sent: Promise<void> | undefined;
     act(() => {
-      sent = result.current.streamMessage({
-        model: 'gpt-4o-mini',
-        messages: [{ id: 'u1', role: 'user', content: 'what is 2+2?' }],
-      });
+      sent = result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
     });
     await waitFor(() => expect(assistantContent()).toBe('Two'));
     await act(async () => {
-      await result.current.stop();
+      await stopReply();
       await sent;
     });
 
@@ -391,15 +384,12 @@ describe('useChatStream — stopping a reply', () => {
 
     let sent: Promise<void> | undefined;
     act(() => {
-      sent = result.current.streamMessage({
-        model: 'gpt-4o-mini',
-        messages: [{ id: 'u1', role: 'user', content: 'what is 2+2?' }],
-      });
+      sent = result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
     });
     // Stop while the send is held at the server, which only a request that has arrived can be.
     await waitFor(() => expect(releaseSend).toBeDefined());
     await act(async () => {
-      await result.current.stop();
+      await stopReply();
     });
     await act(async () => {
       releaseSend?.();
@@ -433,7 +423,7 @@ describe('useChatStream — re-attaching', () => {
     });
 
     await act(async () => {
-      await result.current.resumeStream({ sessionId: EXISTING_ID, streamId: STREAM_ID });
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID });
     });
 
     expect(resumedAfter).toBeNull();
@@ -461,7 +451,7 @@ describe('useChatStream — re-attaching', () => {
     const { result } = renderHookWithQueryClient(() => useChatStream());
 
     await act(async () => {
-      await result.current.resumeStream({ sessionId: EXISTING_ID, streamId: STREAM_ID });
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID });
     });
 
     expect(history().map((m) => m.content)).toEqual(['what is 2+2?', '4']);
@@ -479,7 +469,7 @@ describe('useChatStream — re-attaching', () => {
     const { result } = renderHookWithQueryClient(() => useChatStream());
 
     await act(async () => {
-      await result.current.resumeStream({ sessionId: EXISTING_ID, streamId: STREAM_ID });
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID });
     });
 
     expect(opened).toBe(0);
@@ -502,7 +492,7 @@ describe('useChatStream — message allowance', () => {
     expect(history()).toEqual([]);
     expect(useMessageStore.getState().message).toBe('what is 2+2?');
     expect(useChatStreamStore.getState()).toMatchObject({
-      isMessageAllowanceReached: true,
+      allowanceReached: 'message',
       reply: IDLE_REPLY,
     });
   });
@@ -524,11 +514,7 @@ describe('useChatStream — a Run', () => {
 
   const sendRun = async (result: { current: ReturnType<typeof useChatStream> }) => {
     await act(async () => {
-      await result.current.streamMessage({
-        model: 'gpt-4o-mini',
-        mode: 'run',
-        messages: [{ id: 'u1', role: 'user', content: 'what is 2+2?' }],
-      });
+      await result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'run' });
     });
   };
 

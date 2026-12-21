@@ -17,10 +17,10 @@ const { views } = resources.inspector;
 export const Inspector = ({ onClose }: InspectorProps) => {
   const { id } = useParams({ strict: false });
   const selectedRunId = useInspectorStore((state) => state.selectedRunId);
-  const { isRunMode } = useRunMode();
+  const { replyMode } = useRunMode();
   const { data: session } = useSessionDetail(id);
   // A Session on screen decides by its own mode; a new chat follows the toggle.
-  const isRun = id ? session?.replyMode === 'run' : isRunMode;
+  const isRun = (id ? session?.replyMode : replyMode) === 'run';
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

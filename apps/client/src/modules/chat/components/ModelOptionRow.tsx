@@ -1,6 +1,7 @@
 import { LockIcon, StarIcon } from 'lucide-react';
 import { formatCompactTokens } from '@/shared/utils/format/tokens';
 import type { ModelOptionRowProps } from '@/modules/chat/types/types';
+import { MODEL_BLOCK_TEXT } from '@/modules/chat/utils/modelBlockText';
 import { resources } from '@/resources';
 import { RetiredBadge } from '@/modules/chat/components/RetiredBadge';
 import { ProviderLogo, providerNames } from '@/shared/components/ProviderLogo';
@@ -16,15 +17,15 @@ export const ModelOptionRow = ({
   valuePrefix,
   isSelected,
   isFavorite,
-  isRetired,
-  lock,
+  block,
   onSelect,
   onToggleFavorite,
 }: ModelOptionRowProps) => {
-  const isDimmed = isRetired || lock !== null;
+  const isRetired = block === 'retired';
+  const isLocked = block !== null && !isRetired;
   const content = (
     <>
-      <span aria-hidden="true" className={cn(isDimmed && 'opacity-45')}>
+      <span aria-hidden="true" className={cn(block && 'opacity-45')}>
         <ProviderLogo provider={model.provider} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
@@ -32,8 +33,8 @@ export const ModelOptionRow = ({
         <span className="truncate font-mono text-[10.5px] text-faint">{model.id}</span>
       </span>
       {isRetired && <RetiredBadge />}
-      {!isRetired && lock && <LockIcon aria-hidden="true" className="size-3.5 text-faint" />}
-      {!isRetired && !lock && (
+      {isLocked && <LockIcon aria-hidden="true" className="size-3.5 text-faint" />}
+      {!block && (
         <>
           <IconButton
             type="button"
@@ -68,20 +69,18 @@ export const ModelOptionRow = ({
       data-checked={isSelected}
       disabled={isRetired}
       // Not `disabled` (cmdk owns aria-disabled, and it drops pointer events): the tooltip saying what unlocks it needs them.
-      data-locked={lock ? true : undefined}
+      data-locked={isLocked || undefined}
       onSelect={() => {
-        if (!lock) onSelect(model.id);
+        if (!block) onSelect(model.id);
       }}
       className="h-[42px] gap-2.5 rounded-lg px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:text-faint"
     >
-      {lock ? (
+      {isLocked ? (
         <Tooltip>
           <TooltipTrigger render={<span className="flex min-w-0 flex-1 items-center gap-2.5" />}>
             {content}
           </TooltipTrigger>
-          <TooltipContent side="left">
-            {lock === 'sign-up' ? text.signUpToUse : text.verifyToUse}
-          </TooltipContent>
+          <TooltipContent side="left">{MODEL_BLOCK_TEXT[block]}</TooltipContent>
         </Tooltip>
       ) : (
         content

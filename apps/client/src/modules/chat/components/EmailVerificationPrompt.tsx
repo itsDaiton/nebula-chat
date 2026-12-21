@@ -1,7 +1,7 @@
 import { InfoIcon, TriangleAlertIcon } from 'lucide-react';
 import { ResendVerificationButton } from '@/modules/auth/components/ResendVerificationButton';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useMessageAllowance } from '@/modules/chat/hooks/useMessageAllowance';
+import { useAllowance } from '@/modules/chat/hooks/useAllowance';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 
@@ -10,7 +10,8 @@ const { emailVerification } = resources.auth;
 /** Reminds an unverified Registered user to verify; once they hit the allowance, verifying is the way on. */
 export const EmailVerificationPrompt = () => {
   const { needsEmailVerification } = useAuth();
-  const { isSpent } = useMessageAllowance();
+  const allowance = useAllowance();
+  const isSpent = allowance?.status === 'spent' && allowance.kind === 'message';
 
   if (!needsEmailVerification) return null;
 

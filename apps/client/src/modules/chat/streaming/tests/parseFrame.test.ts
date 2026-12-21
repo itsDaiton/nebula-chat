@@ -14,8 +14,7 @@ const started = {
   parentStepId: PLAN_ID,
 };
 
-const frame = (event: string, data: unknown) =>
-  parseFrame({ event, data: JSON.stringify(data) } as Parameters<typeof parseFrame>[0]);
+const frame = (event: string, data: unknown) => parseFrame({ event, data: JSON.stringify(data) });
 
 describe('parseFrame', () => {
   it('reads the event the frame names, with its data as the contract defines it', () => {
@@ -34,6 +33,10 @@ describe('parseFrame', () => {
     ['usage', null],
   ])('drops a malformed %s', (event, data) => {
     expect(frame(event, data)).toBeNull();
+  });
+
+  it('drops an event the contract does not know, which stops arbitrary frames being acted on', () => {
+    expect(frame('heartbeat', {})).toBeNull();
   });
 
   it('drops data that is not JSON', () => {
