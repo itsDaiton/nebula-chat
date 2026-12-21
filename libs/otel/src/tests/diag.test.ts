@@ -85,7 +85,7 @@ describe('attachDiagLogger', () => {
       expect(line['event.name']).toBe('otel.diag.log');
       expect(line['nebula.component']).toBe('otel');
     }
-    expect(lines[0].msg).toBe('exporter unreachable');
+    expect(lines[0]?.msg).toBe('exporter unreachable');
   });
 
   it('routes each DiagLogger method onto its Pino level', () => {
@@ -108,8 +108,8 @@ describe('attachDiagLogger', () => {
 
     diag.error('export failed', { status: 503 }, 'retrying');
 
-    expect(lines[0].msg).toBe('export failed');
-    expect(lines[0].args).toEqual([{ status: 503 }, 'retrying']);
+    expect(lines[0]?.msg).toBe('export failed');
+    expect(lines[0]?.args).toEqual([{ status: 503 }, 'retrying']);
   });
 
   it('omits the args object when the diagnostic carries no extras', () => {
@@ -118,7 +118,7 @@ describe('attachDiagLogger', () => {
 
     diag.error('bare message');
 
-    expect(lines[0].args).toBeUndefined();
+    expect(lines[0]?.args).toBeUndefined();
   });
 
   it('suppresses diagnostics below the requested level', () => {
@@ -129,7 +129,7 @@ describe('attachDiagLogger', () => {
     diag.error('should appear');
 
     expect(lines).toHaveLength(1);
-    expect(lines[0].msg).toBe('should appear');
+    expect(lines[0]?.msg).toBe('should appear');
   });
 
   it("emits nothing at all when the level is 'none'", () => {

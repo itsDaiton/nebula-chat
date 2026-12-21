@@ -59,13 +59,7 @@ export const createKeyResolver =
     const ownKey = async (provider: ModelProvider, ref: string): Promise<string> => {
       const row = await own?.store.find(ref);
       // A reference to another User's key, or another provider's, is as good as none.
-      if (
-        !own ||
-        !row ||
-        row.userId !== userId ||
-        row.provider !== provider ||
-        row.status !== 'valid'
-      ) {
+      if (!own || row?.userId !== userId || row.provider !== provider || row.status !== 'valid') {
         throw new InvalidOwnKeyError(provider);
       }
       let plaintext: string;

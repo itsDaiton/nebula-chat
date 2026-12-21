@@ -57,7 +57,7 @@ const post = async (
   if (!response.ok) {
     throw new WebToolError('provider-error', `The search provider answered ${response.status}.`);
   }
-  return response.json().catch((err) => {
+  return response.json().catch((err: unknown) => {
     if (signal.aborted) throw err;
     return null;
   });

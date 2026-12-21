@@ -8,13 +8,23 @@ import { REPLY_DECLINED_MESSAGE } from '@worker/replies/replyCopy';
 export type StreamedModel = {
   chunks: string[];
   reported: UsageMetadata | undefined;
-  /** The provider ended the reply at a token limit, so its text is incomplete. */
-  cutOff: boolean;
+  /** `cutOff` at a token limit, so the text is incomplete; `declined` when the provider refused. */
+  end: StreamEnd;
 };
 
-// LangChain's provider-neutral finish reasons.
-const CUT_OFF_REASONS: unknown[] = ['length', 'context_exceeded'];
-const DECLINED_REASONS: unknown[] = ['refusal', 'content_filter'];
+type StreamEnd = 'complete' | 'cutOff' | 'declined';
+
+// LangChain's provider-neutral finish reasons; any other is a complete reply.
+const STREAM_ENDS: Partial<Record<string, StreamEnd>> = {
+  length: 'cutOff',
+  context_exceeded: 'cutOff',
+  refusal: 'declined',
+  content_filter: 'declined',
+};
+
+// LangChain infers a chunk's usage as always `undefined`; the parameter says what a provider really sends.
+const addUsage = (sum: UsageMetadata | undefined, used: UsageMetadata | undefined) =>
+  used ? mergeUsageMetadata(sum, used) : sum;
 
 // `onEnd` fires once the stream ends, stopped or failed too, so what a cut-off call used is still reported.
 export const streamModel = async (
@@ -30,18 +40,14 @@ export const streamModel = async (
     onEnd?: (streamed: StreamedModel) => void;
   } = {},
 ): Promise<StreamedModel> => {
-  const streamed: StreamedModel = { chunks: [], reported: undefined, cutOff: false };
-  let declined = false;
+  const streamed: StreamedModel = { chunks: [], reported: undefined, end: 'complete' };
   try {
     for await (const chunk of await model.stream(messages, config)) {
       streamed.chunks.push(chunk.text);
       onToken?.(chunk.text);
-      const finishReason = chunk.response_metadata['normalized_finish_reason'];
-      if (CUT_OFF_REASONS.includes(finishReason)) streamed.cutOff = true;
-      if (DECLINED_REASONS.includes(finishReason)) declined = true;
-      if (chunk.usage_metadata) {
-        streamed.reported = mergeUsageMetadata(streamed.reported, chunk.usage_metadata);
-      }
+      const reason: unknown = chunk.response_metadata['normalized_finish_reason'];
+      streamed.end = STREAM_ENDS[String(reason)] ?? streamed.end;
+      streamed.reported = addUsage(streamed.reported, chunk.usage_metadata);
     }
   } catch (error) {
     // Some providers reject with a bare value; callers read `.message`.
@@ -50,6 +56,6 @@ export const streamModel = async (
     onEnd?.(streamed);
   }
   // A declined reply arrives as a normal response, and any text before the refusal is not an answer.
-  if (declined) throw new BadRequestError(REPLY_DECLINED_MESSAGE);
+  if (streamed.end === 'declined') throw new BadRequestError(REPLY_DECLINED_MESSAGE);
   return streamed;
 };

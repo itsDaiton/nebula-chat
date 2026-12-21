@@ -9,15 +9,14 @@ import { componentLogger } from './componentLogger';
 import type { TelemetryEnv } from './env';
 import { logEvent } from './logEvent';
 
-/** Opt-in, unlike the OTel default, so spending log quota is a choice (ADR-0023). */
-export const isLogExportEnabled = (
-  env: Pick<
-    TelemetryEnv,
-    'OTEL_LOGS_EXPORTER' | 'OTEL_EXPORTER_OTLP_LOGS_ENDPOINT' | 'OTEL_EXPORTER_OTLP_ENDPOINT'
-  >,
-): boolean =>
-  env.OTEL_LOGS_EXPORTER === 'otlp' &&
-  Boolean(env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT);
+/** Where logs go, `undefined` for nowhere. Opt-in, unlike the OTel default, so spending log quota is a choice (ADR-0023). */
+export const logExportEndpoint = (env: TelemetryEnv): string | undefined =>
+  env.OTEL_LOGS_EXPORTER === 'otlp'
+    ? (env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT ?? env.OTEL_EXPORTER_OTLP_ENDPOINT)
+    : undefined;
+
+export const isLogExportEnabled = (env: TelemetryEnv): boolean =>
+  logExportEndpoint(env) !== undefined;
 
 /** Above the OTLP exporter's own 10 s timeout, below the batch processor's 30 s. */
 const LOG_EXPORT_TIMEOUT_MS = 15_000;
@@ -126,6 +125,6 @@ export const reportExportFailures = (
       }
     },
     shutdown: () => exporter.shutdown(),
-    forceFlush: () => exporter.forceFlush?.() ?? Promise.resolve(),
+    forceFlush: () => exporter.forceFlush(),
   };
 };

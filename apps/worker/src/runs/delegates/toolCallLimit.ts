@@ -7,4 +7,4 @@ export const toolCallLimit = (runLimit: number): AgentMiddleware =>
   toolCallLimitMiddleware({
     runLimit,
     exitBehavior: 'continue',
-  } as never) as unknown as AgentMiddleware;
+  } as never) as AgentMiddleware;

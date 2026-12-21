@@ -1,12 +1,12 @@
 import { and, eq, sql } from 'drizzle-orm';
-import { steps } from '@nebula-chat/db';
+import { steps, onlyRow } from '@nebula-chat/db';
 import { db } from '@worker/db';
 import type { StepStore } from '@worker/runs/stepStore';
 
 /** The Postgres `StepStore`: a Step started again is a re-run, so its row is reset and its attempt goes up. */
 export const stepRepository: StepStore = {
   async start({ id, runId, phase, name, turn, parentStepId, input }) {
-    const [row] = await db
+    const rows = await db
       .insert(steps)
       .values({ id, runId, phase, name, turn, parentStepId, input })
       .onConflictDoUpdate({
@@ -23,14 +23,14 @@ export const stepRepository: StepStore = {
         },
       })
       .returning({ attempt: steps.attempt });
-    return row!.attempt;
+    return onlyRow(rows).attempt;
   },
   async completedTokens(runId) {
-    const [row] = await db
+    const rows = await db
       .select({ total: sql<number>`coalesce(sum(${steps.tokens}), 0)::int` })
       .from(steps)
       .where(and(eq(steps.runId, runId), eq(steps.status, 'completed')));
-    return row!.total;
+    return onlyRow(rows).total;
   },
   async finish(stepId, result) {
     await db

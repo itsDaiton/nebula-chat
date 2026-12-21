@@ -65,8 +65,8 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 - `directReplies/` — the Direct reply runner (load Session and history, model call, stream events, persist
   the assistant Message), the streamed model call (`streamChat.ts`), its Drizzle queries, and the response
   cache (`replyCache.ts`).
-- `replies/` — what a Direct reply and a Run share: the terminal event, cancel poll and ordered event queue (`replyStream.ts`), and how a reply fails or
-  is stopped (`replyOutcome.ts`: `failReply`, `cancelReply`, `durationOf`); the copy both runners share (`replyCopy.ts`).
+- `replies/` — what a Direct reply and a Run share: the terminal event, cancel poll and ordered event queue (`replyStream.ts`), and the one
+  lifecycle that runs, stops, retries or fails either reply (`executeReply.ts`); the copy both runners share (`replyCopy.ts`).
 - `llm/` — the model layer: the provider table (`providers.ts`: client, key variable and key check per provider), `createLLM`, `callModel` (concurrency slot plus model span for every call),
   `streamModel`, call usage, history types, structured output, token counting, `packHistory`, the
   concurrency limiter and the prompt loader. A Model's provider, limits, prices and each provider's default Model come from the
@@ -78,7 +78,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 - `purge/` — the daily Purge (ADR-0028): `executePurge.ts` picks the Users and Guests past their thresholds, erases each in
   its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `purgeStore.ts`) sits beside it. `worker.ts`
   upserts the job scheduler (fixed id, `0 3 * * *` UTC) so every instance shares one schedule.
-- `modelCalls/` — the Model call ledger (ADR-0030): `recordModelCall.ts` is the only writer (`executeModelCall` for a Direct reply, which links its Message; `recordModelCall` for a Step); the port is `modelCallLedger.ts` and the Drizzle `ModelCallLedger` sits beside it. `scrubError.ts` cleans a caught model error of any key it echoes before it is stored, streamed or logged.
+- `modelCalls/` — the Model call ledger (ADR-0030): `recordModelCall.ts` is the only writer (a Direct reply passes `save`, which links its Message; a Step does not); the port is `modelCallLedger.ts` and the Drizzle `ModelCallLedger` sits beside it. `scrubError.ts` cleans a caught model error of any key it echoes before it is stored, streamed or logged.
 - `resources/prompts/` — one static Markdown system prompt per file, no template variables: dynamic
   content goes in the human message. `llm/prompts.ts` reads them once at boot and a missing one fails
   boot; `build` copies the folder into `dist/`, since `tsc` does not.
@@ -193,6 +193,6 @@ when it reads a matching file; any other agent opens the file when it works in t
 | [worker-model-calls](../../.claude/rules/worker-model-calls.md) | the one model-call wrapper, usage accounting, streaming                            |
 | [worker-stores](../../.claude/rules/worker-stores.md)           | a port file per store, repositories implement it, the ledger writer                |
 | [worker-runs](../../.claude/rules/worker-runs.md)               | one file per job in `runs/`, Step ids, limits, what ends a Run                     |
-| [worker-replies](../../.claude/rules/worker-replies.md)         | how a reply ends: `failReply`, `cancelReply`, one runner never imports another     |
+| [worker-replies](../../.claude/rules/worker-replies.md)         | one lifecycle for both runners: `executeReply`, one never imports the other        |
 | [worker-jobs](../../.claude/rules/worker-jobs.md)               | one `defineProcessor` per job type, how a rejected payload and a trace are handled |
 | [worker-testing](../../.claude/rules/worker-testing.md)         | what a worker test asserts, and the mirrors it never writes                        |

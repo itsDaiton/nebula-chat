@@ -1,4 +1,5 @@
 import { tool } from '@langchain/core/tools';
+import type { ToolRunnableConfig } from '@langchain/core/tools';
 import { interrupt } from '@langchain/langgraph';
 import { z } from 'zod';
 import { questionMessageId } from '@worker/runs/stepId';
@@ -23,7 +24,7 @@ export type AskUserDeps = {
 
 export const askUserTool = ({ runId, saveQuestion }: AskUserDeps) =>
   tool(
-    async ({ question }, config) => {
+    async ({ question }, config: ToolRunnableConfig) => {
       const id = questionMessageId(runId, config.toolCall?.id ?? '');
       await saveQuestion({ id, content: question });
       const answer = interrupt<ClarifyingQuestion, ClarifyingAnswer>({

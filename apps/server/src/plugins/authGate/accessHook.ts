@@ -1,4 +1,4 @@
-import type { FastifyInstance, onRequestAsyncHookHandler } from 'fastify';
+import type { FastifyInstance, RouteOptions, onRequestAsyncHookHandler } from 'fastify';
 import {
   ACCESS_LEVELS,
   ACCESS_SENTENCE,
@@ -38,51 +38,43 @@ const GATES: Record<AccessLevel, onRequestAsyncHookHandler | null> = {
 const isPublicPlugin = (method: string | string[], url: string): boolean =>
   url === DOCS_PREFIX || url.startsWith(`${DOCS_PREFIX}/`) || (method === 'OPTIONS' && url === '*');
 
+/** The route's declared level, `public` for the plugins' own routes; a route with neither is refused at boot. */
+const levelOf = ({ url, method, config }: RouteOptions): AccessLevel => {
+  const declared = config?.access;
+  const level = declared ?? (isPublicPlugin(method, url) ? 'public' : undefined);
+  if (isAccessLevel(level)) return level;
+  throw new Error(
+    `Route ${[method].flat().join('|')} ${url} must declare an Access level in config.access (one of ${ACCESS_LEVELS.join(', ')}), got ${String(declared)}.`,
+  );
+};
+
+const describeAccess = (description: string, level: AccessLevel): string => {
+  const line = `Access: ${level}`;
+  // A HEAD route Fastify derives from a GET arrives here already documented.
+  if (description.endsWith(line)) return description;
+  const sentences = [description, ACCESS_SENTENCE[level]].filter(Boolean).join(' ');
+  return `${sentences}\n\n${line}`.trim();
+};
+
 /** The app-wide `onRoute` hook: refuses a route with no Access level, gates it, and documents it from its level. */
 export const applyAccessLevels = (app: FastifyInstance) => {
   // App-wide (this plugin is fastify-plugin wrapped), so every route is checked, whichever scope registers it.
   app.addHook('onRoute', (route) => {
-    const url = route.url;
-    const declared = route.config?.access;
-    const level = declared ?? (isPublicPlugin(route.method, url) ? 'public' : undefined);
-    if (!isAccessLevel(level)) {
-      const method = Array.isArray(route.method) ? route.method.join('|') : route.method;
-      throw new Error(
-        `Route ${method} ${url} must declare an Access level in config.access (one of ${ACCESS_LEVELS.join(', ')}), got ${String(declared)}.`,
-      );
-    }
-
+    const level = levelOf(route);
     const gate = GATES[level];
+    const hooks = [route.onRequest ?? []].flat();
     // A HEAD route Fastify derives from a GET reuses the options this hook already changed.
-    if (gate) {
-      const existing = route.onRequest ?? [];
-      const hooks = Array.isArray(existing) ? existing : [existing];
-      if (!hooks.includes(gate)) {
-        route.onRequest = [gate, ...hooks];
-      }
-    }
+    if (gate && !hooks.includes(gate)) route.onRequest = [gate, ...hooks];
 
-    const schema = route.schema;
-    if (schema && !schema.hide) {
-      const line = `Access: ${level}`;
-      const description = schema.description ?? '';
-      // A HEAD route Fastify derives from a GET arrives here already documented.
-      const documented = description.endsWith(line);
-      const ownResponses = typeof schema.response === 'object' ? schema.response : {};
-      route.schema = {
-        ...schema,
-        // A copy per route: shared arrays serialize as YAML anchors in the generated spec.
-        security: structuredClone(SECURITY[level]),
-        // The route's own entries win, so one can describe an error more precisely.
-        response: { ...accessErrors(level), ...ownResponses },
-        description: documented
-          ? description
-          : [description, ACCESS_SENTENCE[level]]
-              .filter(Boolean)
-              .join(' ')
-              .concat(`\n\n${line}`)
-              .trim(),
-      };
-    }
+    const { schema } = route;
+    if (!schema || schema.hide) return;
+    route.schema = {
+      ...schema,
+      // A copy per route: shared arrays serialize as YAML anchors in the generated spec.
+      security: structuredClone(SECURITY[level]),
+      // The route's own entries win, so one can describe an error more precisely.
+      response: { ...accessErrors(level), ...(schema.response as object | undefined) },
+      description: describeAccess(schema.description ?? '', level),
+    };
   });
 };

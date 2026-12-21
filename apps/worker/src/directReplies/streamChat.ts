@@ -23,13 +23,13 @@ export type ChatStreamConfig = Omit<LLMConfig, 'model'> & {
   signal?: AbortSignal;
 };
 
-export type ChatStreamCallbacks = {
+type ChatStreamCallbacks = {
   onToken: (token: string) => void;
   /** What the call used, for the ledger: once it ends, stopped or failed too, unless it never streamed. */
   onCallUsage: (usage: CallUsage) => void;
 };
 
-export type StreamedChat = {
+type StreamedChat = {
   /** The provider's figure, else our estimate. */
   usage: ReplyUsage;
   /** The provider ended the reply at a token limit, so its text is incomplete. */
@@ -76,7 +76,7 @@ export const streamChat: StreamChat = async (config, { onToken, onCallUsage }) =
   const input = [systemPrompt, userMessage, ...trimmedHistory.map((m) => m.text)];
 
   let callUsage: CallUsage | undefined;
-  const { cutOff } = await streamModel(llm, messages, {
+  const { end } = await streamModel(llm, messages, {
     ...(signal && { config: { signal } }),
     onToken,
     onEnd: ({ chunks: streamed, reported }) => {
@@ -107,7 +107,7 @@ export const streamChat: StreamChat = async (config, { onToken, onCallUsage }) =
   );
   return {
     usage: { promptTokens, completionTokens, totalTokens },
-    cutOff,
+    cutOff: end === 'cutOff',
     contextMessages: trimmedHistory.length,
   };
 };

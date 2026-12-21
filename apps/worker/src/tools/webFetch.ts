@@ -1,4 +1,5 @@
 import { tool } from '@langchain/core/tools';
+import type { ToolRunnableConfig } from '@langchain/core/tools';
 import { z } from 'zod';
 import { extractTavily, requireTavily } from '@worker/web/tavily';
 import { WebToolError, withDeadline } from '@worker/web/webToolError';
@@ -21,7 +22,7 @@ const cutToBudget = (text: string, maxChars: number): string =>
 
 export const webFetchTool = ({ apiKey, keyless, timeoutMs, maxChars, ...deps }: WebFetchDeps) =>
   tool(
-    async ({ url }, config): Promise<string> => {
+    async ({ url }, config: ToolRunnableConfig): Promise<string> => {
       let start: URL;
       try {
         start = new URL(url);

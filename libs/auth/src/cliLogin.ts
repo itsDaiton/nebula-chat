@@ -134,16 +134,19 @@ const BEARER_PATHS = new Set(['/get-session', '/sign-out']);
  * bearer token names, so anywhere else it would walk past every guard that reads one.
  */
 export const cliBearerPlugin = (): BetterAuthPlugin => {
-  const [{ matcher, handler }] = bearer().hooks.before;
-  const onCliRoute: typeof matcher = (ctx) => BEARER_PATHS.has(ctx.path ?? '') && matcher(ctx);
+  const onCliRoute = bearer().hooks.before.map(({ matcher, handler }) => ({
+    matcher: (ctx: Parameters<typeof matcher>[0]) =>
+      BEARER_PATHS.has(ctx.path ?? '') && matcher(ctx),
+    handler,
+  }));
   return {
     id: 'cli-bearer',
     hooks: {
       before: [
-        { matcher: onCliRoute, handler },
+        ...onCliRoute,
         {
           // The CLI session's expiry is fixed at approval; a refresh would push it out to the full default.
-          matcher: onCliRoute,
+          matcher: (ctx) => onCliRoute.some(({ matcher }) => matcher(ctx)),
           handler: createAuthMiddleware(async () => ({
             context: { query: { disableRefresh: true } },
           })),

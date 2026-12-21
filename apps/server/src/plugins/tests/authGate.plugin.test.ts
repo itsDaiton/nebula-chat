@@ -1,3 +1,4 @@
+import type { AccessLevel } from '@server/plugins/authGate/accessLevel';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type * as BetterAuthNode from 'better-auth/node';
 import type {
@@ -779,7 +780,7 @@ describe('documenting a route from its Access level', () => {
   const ADMIN_SENTENCE = 'Requires an Admin whose auth session passed two-factor authentication.';
 
   // The schemas the gate leaves on each route, read by a hook registered after it.
-  const schemasOf = async (schema: FastifySchema) => {
+  const schemasOf = async (schema: FastifySchema, access: AccessLevel = 'admin') => {
     const app = Fastify();
     app.setSerializerCompiler(serializerCompiler);
     await app.register(authGate);
@@ -787,7 +788,7 @@ describe('documenting a route from its Access level', () => {
     app.addHook('onRoute', (route) => {
       if (route.url === '/doc' && route.schema) seen.push(route.schema);
     });
-    app.get('/doc', { config: { access: 'admin' }, schema }, ok);
+    app.get('/doc', { config: { access }, schema }, ok);
     await app.ready();
     await app.close();
     return seen;
@@ -798,6 +799,12 @@ describe('documenting a route from its Access level', () => {
 
     expect(Object.keys(schema?.response as object)).toEqual(['401', '403', '500']);
     expect(schema?.description).toBe(`Does a thing. ${ADMIN_SENTENCE}\n\nAccess: admin`);
+  });
+
+  it('adds only the level to a level with no sentence of its own', async () => {
+    const [schema] = await schemasOf({ description: 'Does a thing.' }, 'user');
+
+    expect(schema?.description).toBe('Does a thing.\n\nAccess: user');
   });
 
   it('keeps a response the route declares for a status', async () => {

@@ -3,8 +3,11 @@ const NO_REASON = 'No reason';
 
 const BAN_NOTICE = /Reason: ([\s\S]*)\. (?:The ban ends (\S+)\.|The ban has no end\.)$/;
 
-export const formatBanNotice = (reason: unknown, banExpires: Date | null | undefined): string =>
-  `You have been banned. Reason: ${String(reason ?? NO_REASON)}. ${
+export const formatBanNotice = (
+  reason: string | null | undefined,
+  banExpires: Date | null | undefined,
+): string =>
+  `You have been banned. Reason: ${reason ?? NO_REASON}. ${
     banExpires ? `The ban ends ${banExpires.toISOString()}.` : 'The ban has no end.'
   }`;
 

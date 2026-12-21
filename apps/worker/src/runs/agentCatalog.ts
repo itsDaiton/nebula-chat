@@ -108,12 +108,23 @@ const parseAgentCatalog = (files: Record<string, unknown>): AgentCatalog => {
         `Agent file ${file}.json names the Agent ${agent.name}, which does not match`,
       );
 
-  // The file/name checks above are what make the per-name literal types true.
-  const named = (name: string) => parsed.find(({ agent }) => agent.name === name)?.agent;
+  const agents = parsed.map(({ agent }) => agent);
+  const named = <K extends AgentFile['kind'], N extends string>(kind: K, name: N): Loaded<K, N> => {
+    const isNamed = (agent: AgentFile): agent is AgentFile & Loaded<K, N> =>
+      agent.kind === kind && agent.name === name;
+    const agent = agents.find(isNamed);
+    if (!agent) throw new Error(`Agent file ${name}.json must be of kind ${kind}`);
+    return agent;
+  };
   return {
-    AGENTS: Object.fromEntries(AGENT_NAMES.map((name) => [name, named(name)])),
-    DELEGATES: DELEGATE_NAMES.map((name) => named(name)),
-  } as unknown as AgentCatalog;
+    AGENTS: {
+      language: named('agent', 'language'),
+      session: named('agent', 'session'),
+      orchestrator: named('agent', 'orchestrator'),
+      output: named('agent', 'output'),
+    },
+    DELEGATES: DELEGATE_NAMES.map((name) => named('delegate', name)),
+  };
 };
 
 // Intake Agents run on cheap Models, the Output Agent on a mid-tier one; the Orchestrator's delegates are the only tool users.

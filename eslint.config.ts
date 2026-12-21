@@ -38,6 +38,33 @@ const NO_AD_HOC_FORMATTING = [
   },
 ];
 
+const ERROR_HANDLING = [
+  {
+    selector:
+      'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.name="error"]',
+    message:
+      'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
+  },
+  {
+    selector:
+      'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.value="error"]',
+    message:
+      'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
+  },
+  {
+    selector:
+      "NewExpression[callee.name=/^(?!Error$).+Error$/] > MemberExpression[property.name='message'][object.name=/^(err|error|e|cause)$/]",
+    message:
+      "A caught error's message can name schema paths or framework internals: answer with ERROR_MESSAGE[code] and keep the original as `cause` (server-error-handling rule).",
+  },
+];
+
+const NO_DOUBLE_CAST = {
+  selector: 'TSAsExpression > TSAsExpression',
+  message:
+    'A double cast switches type checking off: narrow or parse the value, or disable this line with the reason (ADR-0043).',
+};
+
 export default [
   ...tseslint.configs['flat/recommended'],
   {
@@ -277,27 +304,47 @@ export default [
       'libs/{auth,contracts,db,errors,otel,redis}/**/*.{ts,tsx,js}',
     ],
     rules: {
-      'no-restricted-syntax': [
+      'no-restricted-syntax': ['error', ...ERROR_HANDLING],
+    },
+  },
+  {
+    // The mistakes agents make most: a branch the types rule out, a cast over an error, a union case left out (ADR-0043).
+    files: ['apps/{server,worker,cli}/src/**/*.ts', 'libs/*/src/**/*.ts'],
+    ignores: ['**/tests/**', '**/src/test/**', '**/generated/**'],
+    rules: {
+      '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
-        {
-          selector:
-            'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.name="error"]',
-          message:
-            'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
-        },
-        {
-          selector:
-            'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.value="error"]',
-          message:
-            'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
-        },
-        {
-          selector:
-            "NewExpression[callee.name=/^(?!Error$).+Error$/] > MemberExpression[property.name='message'][object.name=/^(err|error|e|cause)$/]",
-          message:
-            "A caught error's message can name schema paths or framework internals: answer with ERROR_MESSAGE[code] and keep the original as `cause` (server-error-handling rule).",
-        },
+        { allowDefaultCaseForExhaustiveSwitch: false, considerDefaultExhaustiveForUnions: false },
       ],
+      '@typescript-eslint/no-unnecessary-condition': 'error',
+      '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+      '@typescript-eslint/no-unnecessary-type-conversion': 'error',
+      '@typescript-eslint/no-unnecessary-type-arguments': 'error',
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/no-unsafe-argument': 'error',
+      '@typescript-eslint/no-unsafe-assignment': 'error',
+      '@typescript-eslint/no-unsafe-call': 'error',
+      '@typescript-eslint/no-unsafe-member-access': 'error',
+      '@typescript-eslint/no-unsafe-return': 'error',
+      '@typescript-eslint/only-throw-error': 'error',
+      '@typescript-eslint/prefer-optional-chain': 'error',
+      // An empty string counts as unset where `||` is used on one.
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: { string: true } },
+      ],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNullish: false }],
+      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
+      complexity: ['error', 10],
+      'max-depth': ['error', 4],
+      'no-else-return': 'error',
+      'no-empty': 'error',
+      'no-lonely-if': 'error',
+      'no-nested-ternary': 'error',
+      'no-restricted-syntax': ['error', ...ERROR_HANDLING, NO_DOUBLE_CAST],
+      'no-useless-catch': 'error',
+      'preserve-caught-error': 'error',
     },
   },
   {

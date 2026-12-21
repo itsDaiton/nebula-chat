@@ -45,6 +45,17 @@ const renderFields = (
     .join('\n');
 };
 
+const renderView = (view: View, bold: (text: string) => string): string => {
+  switch (view.kind) {
+    case 'table':
+      return renderTable(view, bold);
+    case 'fields':
+      return renderFields(view, bold);
+    case 'message':
+      return view.text;
+  }
+};
+
 export const print = ({ data, view }: Result, { json, color, write }: PrintOptions) => {
   if (json) {
     write(`${JSON.stringify(data, null, 2)}\n`);
@@ -53,11 +64,5 @@ export const print = ({ data, view }: Result, { json, color, write }: PrintOptio
   // The caller decides on colour (TTY, NO_COLOR), so styleText must not second-guess the stream.
   const bold = (text: string) =>
     color ? styleText('bold', text, { validateStream: false }) : text;
-  const text =
-    view.kind === 'table'
-      ? renderTable(view, bold)
-      : view.kind === 'fields'
-        ? renderFields(view, bold)
-        : view.text;
-  write(`${text}\n`);
+  write(`${renderView(view, bold)}\n`);
 };
