@@ -499,7 +499,6 @@ export const resources = {
       title: 'Operations',
       updated: (time: string) => `Updated ${time}`,
       refresh: 'Refresh',
-      services: { server: 'Server', worker: 'Worker' },
       unavailable: 'Worker health and queues are unavailable: Redis did not answer.',
       loading: 'Loading worker health and queues',
       tiles: { worker: 'Worker', waiting: 'Waiting jobs', failed: 'Failed jobs' },
@@ -532,45 +531,6 @@ export const resources = {
           error: 'Error',
           run: 'Run',
         },
-      },
-      logLevels: {
-        title: 'Log levels',
-        note: 'Changes revert on their own and are recorded in the Audit log',
-        loading: 'Loading log levels',
-        loadFailed: 'Could not load the log levels.',
-        columns: {
-          service: 'Service',
-          target: 'Target',
-          level: 'Level',
-          reverts: 'Reverts',
-          setBy: 'Set by',
-        },
-        bootLevel: 'boot level',
-        revertsIn: (wait: string) => `in ${wait}`,
-        revert: 'Revert',
-        reverting: 'Reverting…',
-        reverted: (service: string, target: string) =>
-          `${service} ${target} is back at its boot level`,
-        noInstance: 'No instance answered',
-        instances: (service: string, answered: number, receivers: number) => {
-          if (answered !== receivers)
-            return `${service}: ${answered} of ${receivers} instances answered`;
-          return `${service}: ${answered} ${plural(answered, 'instance', 'instances')}`;
-        },
-      },
-      panel: {
-        title: 'Change log level',
-        close: 'Close',
-        service: 'Service',
-        target: 'Target',
-        level: 'Level',
-        ttl: 'Reverts after',
-        notice: (service: string, ttl: string) =>
-          `Applies to every running ${service} instance and is logged under your name. It reverts to the boot level after ${ttl}.`,
-        apply: (service: string) => `Apply to ${service}`,
-        applying: 'Applying…',
-        sent: (receivers: number) =>
-          `Sent to ${receivers} ${plural(receivers, 'instance', 'instances')}`,
       },
     },
     audit: {

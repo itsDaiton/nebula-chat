@@ -14,8 +14,6 @@ pnpm nebula whoami
 pnpm nebula logout
 pnpm nebula users list --status banned --json | jq .
 pnpm nebula users show dana@example.com
-NEBULA_OPERATOR_TOKEN=… pnpm nebula --profile local log-level set redis debug --ttl 600
-NEBULA_OPERATOR_TOKEN=… pnpm nebula --profile local log-level get
 NEBULA_OPERATOR_TOKEN=… pnpm nebula admins grant dana@example.com   # how the first Admin is made
 NEBULA_OPERATOR_TOKEN=… pnpm nebula admins revoke dana@example.com --yes
 NEBULA_OPERATOR_TOKEN=… pnpm nebula admins list
@@ -34,12 +32,7 @@ pnpm nebula --json profile list | jq .
   - Admin routes take `adminTarget(ctx)` (`src/api/target.ts`): the profile plus `Authorization: Bearer <token>`.
     better-auth's own routes are not in `openapi.yaml`, so `src/api/auth.ts` calls them through `apiFetch` by hand.
 - **`users list`** takes `--search`, `--status` (repeatable), `--sort`, `--limit` and `--cursor`; Guests are left out unless `--status guest`. The next cursor goes to stderr as a `--cursor` hint (`--json` carries `nextCursor`). **`users show <id|email>`** resolves an email through the list's search, following its cursor; unknown exits `1`. A `401`, a `403` or `TwoFactorRequired` exits `3`.
-- **The operator token** is read only from `NEBULA_OPERATOR_TOKEN` and never written to disk. `log-level set` records `--operator`, else `$NEBULA_OPERATOR`, else `$USER` (`$USERNAME` on Windows), as who asked.
-- **`--service server|worker`** on `log-level get` and `set` picks whose levels (default `server`). `receivers: 0` for the worker means none is awake: on the free plan it sleeps when idle.
-- **`log-level get`** prints one row per instance and target (the root, then every component): its level, when a runtime change expires, and who set it (`-` at the boot-time level).
-  - Every instance answers for itself ([ADR-0034](../../docs/adr/0034-reading-log-levels-from-every-instance.md)).
-  - A warning on stderr flags instances that disagree on a level, or that did not answer within the server's 2 seconds.
-  - `--json` prints the server's `{ receivers, reports }` as is.
+- **The operator token** is read only from `NEBULA_OPERATOR_TOKEN` and never written to disk.
 - **`admins revoke`** asks `[y/N]` on a TTY, and without `--yes` refuses in a non-interactive shell (exit `2`). The server's own message (unknown email, Guest, unverified, banned, already or not an Admin, last Admin) prints with exit `1`.
   - `list` shows the account's creation time as "granted at": the API records no grant time.
 - **Output:** a table, key–value list or sentence for humans (bold headers only on a TTY without `NO_COLOR`); `--json` prints exactly one JSON document to stdout. Errors go to stderr.

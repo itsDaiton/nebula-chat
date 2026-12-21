@@ -80,15 +80,11 @@ There is **one Pino instance** on the server's runtime path, created in
 [`apps/server/src/logger.ts`](../apps/server/src/logger.ts):
 
 ```ts
-export const {
-  logger,
-  serviceName: SERVICE_NAME,
-  instanceId: INSTANCE_ID,
-} = createServiceLogger('server', env);
+export const { logger, serviceName: SERVICE_NAME } = createServiceLogger('server', env);
 ```
 
 `createServiceLogger(service, env)` takes the app's parsed env and stamps `service.name` (one name per
-service, shared with log level targeting), the version from the package's `package.json`, the level,
+service), the version from the package's `package.json`, the level,
 overrides and the opt-in OTLP log export. The lib never reads `process.env`, and `createLogger` itself
 requires a `serviceName`: a line that cannot say who wrote it is noise.
 `server.ts` hands this instance to `initTelemetry` and to
@@ -252,19 +248,18 @@ rejects an `error` key in a log call's object across the backend packages.
 
 ## The attribute catalogue
 
-| Concern     | Keys                                                                                                                                                                       |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Service     | `service.name`, `service.version`, `deployment.environment.name`, `pid` (base fields); no `hostname`                                                                       |
-| Request     | `http.request.method`, `url.path` (no query string, path tokens redacted), `http.route`, `http.response.status_code`, `http.request.id`, `server.address`, `server.port`   |
-| Error       | `err` (object; `err.type` is the class name), `error.type` (the classification: the `AppError` code, `Internal` when unclassified)                                         |
-| LLM         | `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`                                                                  |
-| User        | `user.id`, `nebula.user.kind` (`guest` \| `registered`)                                                                                                                    |
-| Domain      | `nebula.session.id`, `nebula.message.id`, `nebula.reply.message.id`, `nebula.run.id`, `nebula.agent.name`, `nebula.job.id`, `nebula.cache.key`, `nebula.profile_image.key` |
-| Subsystem   | `nebula.component` (`auth`, `chat`, `http`, `llm`, `otel`, `redis`)                                                                                                        |
-| Log control | `nebula.log.target` (`root` or a component), `nebula.log.level.from`, `nebula.log.level.to`, `nebula.log.level.expires_at`, `nebula.operator`                              |
-| Outcome     | `nebula.duration_ms`, `nebula.outcome`                                                                                                                                     |
-| Trace       | `trace_id`, `span_id`                                                                                                                                                      |
-| Adapters    | `args` (a third-party logger's extra arguments)                                                                                                                            |
+| Concern   | Keys                                                                                                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Service   | `service.name`, `service.version`, `deployment.environment.name`, `pid` (base fields); no `hostname`                                                                       |
+| Request   | `http.request.method`, `url.path` (no query string, path tokens redacted), `http.route`, `http.response.status_code`, `http.request.id`, `server.address`, `server.port`   |
+| Error     | `err` (object; `err.type` is the class name), `error.type` (the classification: the `AppError` code, `Internal` when unclassified)                                         |
+| LLM       | `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`                                                                  |
+| User      | `user.id`, `nebula.user.kind` (`guest` \| `registered`)                                                                                                                    |
+| Domain    | `nebula.session.id`, `nebula.message.id`, `nebula.reply.message.id`, `nebula.run.id`, `nebula.agent.name`, `nebula.job.id`, `nebula.cache.key`, `nebula.profile_image.key` |
+| Subsystem | `nebula.component` (`auth`, `chat`, `http`, `llm`, `otel`, `redis`)                                                                                                        |
+| Outcome   | `nebula.duration_ms`, `nebula.outcome`                                                                                                                                     |
+| Trace     | `trace_id`, `span_id`                                                                                                                                                      |
+| Adapters  | `args` (a third-party logger's extra arguments)                                                                                                                            |
 
 Keys follow [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/)
 where one exists, and `nebula.*` for domain concepts.
@@ -336,112 +331,13 @@ still writes its `debug` lines.
 `OTEL_LOG_LEVEL` works the same way for the SDK's own diagnostics. It is
 independent of both.
 
-## Changing levels at runtime
-
-On Render, changing an env var means a redeploy, and the restart often hides the
-problem you wanted `debug` lines for. An operator can instead change the root
-level, or one component's, on every running instance of the server or the worker
-at once, and the
-change reverts on its own ([ADR-0020](./adr/0020-runtime-log-level-switching.md)):
-
-```bash
-curl -X POST "$SERVER_URL/api/internal/log-level" \
-  -H "Authorization: Bearer $OPERATOR_TOKEN" -H 'Content-Type: application/json' \
-  -d '{"component":"redis","level":"debug","ttlSeconds":900,"operator":"ada"}'
-# 202 {"receivers":2,"expiresAt":"2026-10-02T09:15:00.000Z"}
-```
-
-- **Body.** `level` is one of the six levels. `component` is optional: omit it to
-  change the root level. `service` is `server` (the default) or `worker`; any
-  other value is a `400`. `ttlSeconds` defaults to 15 minutes, at most 4 hours.
-  `operator` names who is asking.
-- **Auth.** Only `Authorization: Bearer <OPERATOR_TOKEN>` gets through. A Guest
-  or Registered user's session counts for nothing: `403 Forbidden`. With
-  `OPERATOR_TOKEN` unset the route answers `404`, as if it did not exist.
-- **Reach.** The route publishes on the Redis pub/sub channel
-  `log-level:nebula-chat-server`, or `log-level:nebula-chat-worker` for
-  `"service":"worker"`. Every instance subscribes at boot and applies what
-  arrives. `receivers` is how many instances got it; `0` means none was
-  listening. For the worker that means none is awake: on Render's free plan it
-  sleeps when idle and only the server's `/health` ping on enqueue wakes it. The
-  route does not wake it, since a change matters only to a worker doing work.
-- **Record.** Each instance writes `log.level.changed` (target, from, to,
-  `expires_at`, operator) and, on expiry, `log.level.reverted`. Both are `info`
-  lines that bypass the level being changed, so a switch to `error` is still
-  recorded.
-- **Expiry.** The boot-time level (`LOG_LEVEL` / `LOG_LEVEL_OVERRIDES`) comes
-  back after `ttlSeconds`. Changing the same target again restarts its expiry;
-  the root and each component expire independently.
-
-To read the levels back, `GET` the same route with the same token, and
-`?service=worker` for the worker. Every instance
-answers for itself, so one that missed a change shows as it is
-([ADR-0034](./adr/0034-reading-log-levels-from-every-instance.md)):
-
-```bash
-curl "$SERVER_URL/api/internal/log-level" -H "Authorization: Bearer $OPERATOR_TOKEN"
-# 200 {"receivers":2,"reports":[{"instance":"srv-a:1","levels":[{"target":"root","level":"info","expiresAt":null,"operator":null}, …]}, …]}
-```
-
-The route publishes `{ replyTo }` on `log-level-report:<service>`. It
-waits for `receivers` reports, or 2 seconds. Fewer reports than `receivers` means
-an instance did not answer in time. `nebula log-level get` does the same from the
-terminal and warns when instances disagree; both `nebula log-level set` and `get`
-take `--service server|worker`.
-
-Both routes are in the OpenAPI spec (Swagger UI at `/docs`, tag `Operator`, which
-`orval.config.ts` leaves out of the browser client).
-
-An Admin does the same from the dashboard's Operations page (`/admin/operations`)
-through `GET` and `POST /api/admin/log-levels`, tag `Admin`, at the `admin` Access level
-([ADR-0039](./adr/0039-admins-change-log-levels-and-revert-by-expiry.md)):
-
-- **Who.** The services log the acting Admin's account name as `nebula.operator`,
-  or their id when the name is blank; an `operator` in the body is dropped.
-- **Audit.** Each change writes a `log_level.changed` Audit entry (service, target,
-  level, `ttlSeconds`) before it is published, so a failed write changes nothing.
-- **Revert.** Reports carry no boot-time level, so `{"revert":true}` re-sends the
-  level the target holds now with `ttlSeconds: 1`: each instance's own timer then
-  restores its boot level and logs `log.level.reverted`. It is audited as a change
-  with `ttlSeconds: 1`, and answers `409` when the target has no temporary change.
-
-In code, `changeLogLevel(logger, change)` from `@nebula-chat/otel` does the
-in-process part, and `readLogLevels(logger)` reads it back.
-`listenForLogLevelChanges`, `publishLogLevelChange` and `collectLogLevelReports`
-carry it over any pub/sub with `@nebula-chat/redis`'s `pubsub` shape.
-
-```mermaid
-sequenceDiagram
-  participant O as Operator<br/>nebula log-level set
-  participant S as Server instance<br/>that took the request
-  participant R as Redis pub/sub
-  participant I as Every instance of the<br/>service (server or worker)
-
-  O->>S: POST /api/internal/log-level (Bearer OPERATOR_TOKEN)
-  Note over S: requireOperator: 404 if unset, 403 if wrong
-  S->>R: PUBLISH log-level:{service}
-  R-->>S: receivers
-  S-->>O: 202 {receivers, expiresAt}
-  R->>I: change
-  Note over I: changeLogLevel · log.level.changed<br/>timer reverts it: log.level.reverted
-  O->>S: GET /api/internal/log-level
-  S->>R: SUBSCRIBE log-level-reply:{service}:id<br/>PUBLISH log-level-report:{service} {replyTo}
-  R->>I: report request
-  I->>R: PUBLISH replyTo {instance, levels}
-  R-->>S: one report per instance, or 2 s pass
-  S-->>O: 200 {receivers, reports}
-```
-
-`<service>` is `nebula-chat-server` or `nebula-chat-worker`, from `service`.
+All three are read once at boot, so changing one means a restart
+([ADR-0044](./adr/0044-log-levels-change-by-restart.md)).
 
 ## Never logged
 
 Message content, prompts, completions, Streaming tokens, emails, names,
 cookies, `Authorization` headers and API keys. Opaque ids are fine.
-
-The one name that is logged is `nebula.operator` on a runtime level change: what an
-Operator calls themselves (use a handle, not a full name), or an Admin's account name
-when the change comes from the dashboard.
 
 The catalogue already keeps these out of `logEvent`. As a second line of
 defence, `createLogger` censors (`[Redacted]`) credential and content-bearing
@@ -608,9 +504,7 @@ never blocks or fails a request. The first failed batch writes one `warn`,
 **Volume.** An exported line comes to about 1.4 KB in Loki once structured
 metadata is counted. Grafana Cloud's free tier caps logs at 50 GB a month,
 around 35 million lines or 13 a second sustained, against roughly one `info`
-line per request today. A runtime switch to `debug` (see
-[Changing levels at runtime](#changing-levels-at-runtime)) multiplies that while
-it lasts.
+line per request today. `LOG_LEVEL=debug` multiplies that while it is set.
 
 ## Reading it in Grafana
 
@@ -772,11 +666,3 @@ Three things do not go through Pino, on purpose. Don't "fix" them:
 - **No metrics.** Traces and logs only; the dashboard derives its rates and
   percentiles from log lines. `@fastify/under-pressure` exposes event-loop health
   in the meantime.
-- **A runtime level change is fire-and-forget.** Redis pub/sub keeps nothing,
-  so an instance that starts, or reconnects to Redis, after the change was sent
-  never gets it, and a restart drops it. An instance that boots while Redis is
-  down subscribes once Redis is back, and misses changes until then. `receivers`
-  shows how many got it; send it again if that is short.
-- **A root change reaches requests from the next one on.** Fastify fixes a
-  request logger's level when the request starts. A component change reaches
-  in-flight requests at once.

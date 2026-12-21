@@ -3,7 +3,6 @@ import {
   FAILED_REASON_MAX_LENGTH,
   LATEST_FAILED_JOBS,
 } from '@server/modules/admin/operations/operations.limits';
-import { REPORT_TIMEOUT_SECONDS } from '@server/modules/logLevel/logLevel.validation';
 import { PRODUCED_QUEUES } from '@server/queue/producedQueues';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 
@@ -15,12 +14,8 @@ export const operationsResponseSchema = z
       .object({
         status: z
           .enum(['answering', 'not_answering'])
-          .describe('`not_answering` when no instance answered: asleep or down'),
-        instances: z
-          .int()
-          .describe(
-            `How many worker instances answered within ${REPORT_TIMEOUT_SECONDS} seconds; asking wakes none`,
-          ),
+          .describe('`not_answering` when no instance is connected: asleep or down'),
+        instances: z.int().describe('How many worker instances are connected; asking wakes none'),
       })
       .meta({ id: 'OperationsWorker' }),
     queues: z

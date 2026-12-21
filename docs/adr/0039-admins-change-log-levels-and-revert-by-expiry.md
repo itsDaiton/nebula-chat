@@ -1,6 +1,6 @@
 # ADR-0039: Admins change log levels from the dashboard, and a revert is a one-second change
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0044](./0044-log-levels-change-by-restart.md)
 - **Date:** 2026-11-27
 - **Deciders:** @itsDaiton
 - **Related:** [ADR-0020](./0020-runtime-log-level-switching.md) (runtime level switching),

@@ -4,9 +4,8 @@ import {
   CLARIFYING_QUESTION_TIMEOUT_QUEUE,
   DIRECT_REPLY_QUEUE,
   RUN_QUEUE,
+  WORKER_PRESENCE_CHANNEL,
 } from '@nebula-chat/contracts';
-import { listenForLogLevelChanges } from '@nebula-chat/otel';
-import { captureLogger, memoryPubSub } from '@nebula-chat/otel/testing';
 import { createTestApp } from '@server/test/app';
 import { adminSession, adminWithout2FASession, registeredSession } from '@server/test/session';
 
@@ -16,7 +15,7 @@ vi.mock('@server/auth', () => ({
   auth: { api: { getSession: vi.fn() }, handler: vi.fn() },
 }));
 
-// BullMQ sits behind the queue inspector, faked here; worker liveness runs over an in-memory pubsub.
+// BullMQ sits behind the queue inspector, faked here; a publish answers how many workers are subscribed.
 vi.mock('@server/modules/admin/operations/operations.repository', () => ({
   adminOperationsRepository: { inspectQueues: vi.fn() },
 }));
@@ -26,7 +25,12 @@ vi.mock('@server/queue/run', () => ({ enqueueRun: vi.fn() }));
 vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 vi.mock('@server/redis', () => ({
-  redis: { cache: {}, connection: {}, close: vi.fn(async () => undefined) },
+  redis: {
+    cache: {},
+    connection: {},
+    pubsub: { publish: vi.fn() },
+    close: vi.fn(async () => undefined),
+  },
   closeRedis: vi.fn(async () => undefined),
 }));
 
@@ -39,6 +43,7 @@ import { redis } from '@server/redis';
 
 const mockedGetSession = vi.mocked(auth.api.getSession);
 const inspect = vi.mocked(adminOperationsRepository.inspectQueues);
+const publish = vi.mocked(redis.pubsub.publish);
 
 const ROUTE = '/api/admin/operations';
 const COOKIE = { cookie: 'better-auth.session_token=abc' };
@@ -72,15 +77,6 @@ const queueStats: Awaited<ReturnType<typeof adminOperationsRepository.inspectQue
 
 let app: FastifyInstance;
 
-const startWorker = async (instanceId: string) => {
-  await listenForLogLevelChanges({
-    logger: captureLogger().logger,
-    pubsub: redis.pubsub,
-    serviceName: 'nebula-chat-worker',
-    instanceId,
-  });
-};
-
 const read = () => app.inject({ method: 'GET', url: ROUTE, headers: COOKIE });
 
 beforeAll(async () => {
@@ -95,7 +91,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockedGetSession.mockResolvedValue(adminSession() as never);
   inspect.mockResolvedValue(queueStats);
-  redis.pubsub = memoryPubSub();
+  publish.mockResolvedValue(0);
 });
 
 afterEach(() => {
@@ -104,8 +100,7 @@ afterEach(() => {
 
 describe('GET /api/admin/operations', () => {
   it('shapes the queue counts, the latest failed jobs and the answering worker instances', async () => {
-    await startWorker('worker-1');
-    await startWorker('worker-2');
+    publish.mockImplementation(async (channel) => (channel === WORKER_PRESENCE_CHANNEL ? 2 : 0));
 
     const res = await read();
 

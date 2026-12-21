@@ -1,13 +1,7 @@
-import {
-  createShutdown,
-  initTelemetry,
-  listenForLogLevelChanges,
-  logEvent,
-  shutdownTelemetry,
-} from '@nebula-chat/otel';
+import { createShutdown, initTelemetry, logEvent, shutdownTelemetry } from '@nebula-chat/otel';
 import { env, ownKeyConfig } from '@worker/env';
 import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
-import { INSTANCE_ID, logger, SERVICE_NAME } from '@worker/logger';
+import { logger, SERVICE_NAME } from '@worker/logger';
 
 initTelemetry(SERVICE_NAME, { logger, telemetryEnv: env });
 
@@ -21,6 +15,7 @@ import {
   PURGE_QUEUE,
   PURGE_SCHEDULER_ID,
   RUN_QUEUE,
+  WORKER_PRESENCE_CHANNEL,
 } from '@nebula-chat/contracts';
 import { createBootRegistry } from '@worker/boot/bootRegistry';
 import { startHealthServer } from '@worker/boot/healthServer';
@@ -178,13 +173,18 @@ const start = async (): Promise<void> => {
     `Worker consuming ${DIRECT_REPLY_QUEUE} and ${RUN_QUEUE} · /health on :${env.PORT} (ready in ${process.uptime().toFixed(1)}s)`,
   );
 
-  // Not awaited: it never rejects, and a Redis that is down must not hold up boot.
-  void listenForLogLevelChanges({
-    logger,
-    pubsub: redis.pubsub,
-    serviceName: SERVICE_NAME,
-    instanceId: INSTANCE_ID,
-  });
+  // Being subscribed is the signal, so messages are ignored. Not awaited: a Redis that is down must not hold up boot.
+  redis.pubsub
+    .subscribe(WORKER_PRESENCE_CHANNEL, () => undefined)
+    .catch((err: unknown) => {
+      logEvent(
+        logger,
+        'warn',
+        'worker.presence.failed',
+        { err },
+        'Could not subscribe to the presence channel; Operations shows this worker as not answering',
+      );
+    });
 
   const shutdown = createShutdown({
     logger,

@@ -43,7 +43,7 @@ The domain terms are defined in [GLOSSARY.md](./GLOSSARY.md).
 - **Accounts done properly.** Email verification, password reset, social sign-in, profile images,
   sign-out everywhere, and self-serve account deletion with a 30-day grace period.
 - **Run like a service.** Token budgets enforced per request, structured logs and traces in Grafana, and an
-  operator CLI to change log levels in production without a deploy.
+  operator CLI to grant Admins and look up Users from the terminal.
 - **A worker built for it.** Every model call already runs off a job queue in its own service, which is
   where Runs will execute.
 
@@ -120,7 +120,7 @@ Then start the server, worker and client. [Full setup guide →](./docs/getting-
 | --- | --- |
 | [Architecture](./docs/architecture.md) | Deployment, packages, data model and the flows that cross apps |
 | [Authentication](./docs/auth.md) | Sign-in, guests, the message allowance and claiming |
-| [Observability](./docs/logging.md) | Logging, tracing and runtime log levels |
+| [Observability](./docs/logging.md) | Logging, tracing and log levels |
 | [Catalogs](./docs/catalogs.md) | The Model and Agent catalogs, and how `pnpm catalog:stamp` keeps them honest |
 | [Domain glossary](./GLOSSARY.md) | The language the product and code share |
 | [Contributing](./AGENTS.md) | Conventions, git workflow and testing |

@@ -2,7 +2,6 @@ import { Command, CommanderError } from 'commander';
 import packageJson from '#package.json' with { type: 'json' };
 import { registerAdminsCommands } from '@cli/commands/admins';
 import { registerLoginCommands } from '@cli/commands/login';
-import { registerLogLevelCommands } from '@cli/commands/logLevel';
 import { registerProfileCommands } from '@cli/commands/profile';
 import { registerUsersCommands } from '@cli/commands/users';
 import { createContext, type Deps, type GlobalOptions } from '@cli/context';
@@ -13,7 +12,6 @@ Examples:
   $ nebula profile add local --url http://localhost:3000
   $ nebula profile use local
   $ nebula login
-  $ NEBULA_OPERATOR_TOKEN=… nebula log-level set redis debug --ttl 600
   $ NEBULA_OPERATOR_TOKEN=… nebula admins grant dana@example.com
   $ nebula --profile prod --json profile list`;
 
@@ -37,7 +35,6 @@ const buildProgram = (deps: Deps) => {
   const ctx = createContext(deps, () => program.opts<GlobalOptions>());
   registerProfileCommands(program, ctx);
   registerLoginCommands(program, ctx);
-  registerLogLevelCommands(program, ctx);
   registerAdminsCommands(program, ctx);
   registerUsersCommands(program, ctx);
   return program;

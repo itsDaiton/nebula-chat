@@ -94,4 +94,5 @@ export {
 } from './limits';
 export type { SocialProvider } from './limits';
 export { AUTH_ERROR_CODES } from './authCodes';
+export { WORKER_PRESENCE_CHANNEL } from './workerPresence';
 export { formatBanNotice, parseBanNotice } from './banNotice';

@@ -12,7 +12,7 @@ This rule says where a file goes once a module grows.
 - **One module, one surface.** A module that serves several independent surfaces splits into feature folders,
   `modules/<module>/<feature>/<feature>.<layer>.ts`, each a full 5-layer module with its own `tests/`.
   `modules/admin` is the reference: `admins`, `users`, `moderation`, `sessions`, `runs`, `overview`,
-  `logLevels`, `operations`, `usage`.
+  `operations`, `usage`.
 - **The module's `<module>.routes.ts` only composes.** It registers each feature's routes in spec order under
   the module prefix (`admin.routes.ts` under `/api/admin`); it holds no route of its own.
 - **A feature's helpers sit beside its layers** as `<feature>.<job>.ts` (`users.status.ts`,

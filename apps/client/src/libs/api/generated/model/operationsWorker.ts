@@ -7,10 +7,10 @@
 import type { OperationsWorkerStatus } from './operationsWorkerStatus';
 
 export interface OperationsWorker {
-  /** `not_answering` when no instance answered: asleep or down */
+  /** `not_answering` when no instance is connected: asleep or down */
   status: OperationsWorkerStatus;
   /**
-   * How many worker instances answered within 2 seconds; asking wakes none
+   * How many worker instances are connected; asking wakes none
    * @minimum -9007199254740991
    * @maximum 9007199254740991
    */

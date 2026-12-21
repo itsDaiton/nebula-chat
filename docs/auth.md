@@ -471,7 +471,7 @@ sequenceDiagram
 
 The Operator grants the first Admin with `POST /api/internal/admins {email}`, revokes with
 `DELETE /api/internal/admins/{email}` and lists with `GET /api/internal/admins`, all behind the
-operator token like the log-level route. A grant needs a verified, unbanned Registered user. Each
+operator token. A grant needs a verified, unbanned Registered user. Each
 change writes one Audit log entry with the Operator as actor. The role is written the way
 `auth.api.setRole` writes it (`internalAdapter.updateUser`), so the user cached in their auth
 sessions changes too; the endpoint itself needs an Admin's session, which the Operator lacks.

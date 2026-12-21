@@ -4,20 +4,12 @@
  * Nebula Chat API
  * REST API for Nebula Chat
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import type {
-  DataTag,
-  DefinedInitialDataOptions,
-  DefinedUseQueryResult,
   MutationFunction,
   QueryClient,
-  QueryFunction,
-  QueryKey,
-  UndefinedInitialDataOptions,
   UseMutationOptions,
   UseMutationResult,
-  UseQueryOptions,
-  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type { ErrorEnvelope, ReadReplyStreamParams } from '../model';
@@ -27,21 +19,6 @@ import type { ErrorType } from '../../streamClient';
 import { axiosClient } from '../../client';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
-  for (const key of Object.keys(query)) {
-    // The explicit queryKey always wins, matching the previous
-    // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
-    Object.defineProperty(result, key, {
-      enumerable: true,
-      configurable: true,
-      get: () => (query as Record<string, unknown>)[key],
-    });
-  }
-  return result;
-};
 
 /**
  * Relay a reply stream as server-sent events, from its first event (or after `Last-Event-ID`) to its `end` (ADR-0014). Only the User who sent the Message may read it. A stream that has expired answers 404: read the persisted Message instead.
@@ -60,138 +37,6 @@ export const readReplyStream = (
     options,
   );
 };
-
-export const getReadReplyStreamQueryKey = (streamId: string, params?: ReadReplyStreamParams) => {
-  return [`/api/streams/${streamId}`, ...(params ? [params] : [])] as const;
-};
-
-export const getReadReplyStreamQueryOptions = <
-  TData = Awaited<ReturnType<typeof readReplyStream>>,
-  TError = ErrorType<ErrorEnvelope>,
->(
-  streamId: string,
-  params?: ReadReplyStreamParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readReplyStream>>, TError, TData>>;
-    request?: SecondParameter<typeof streamClient>;
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {};
-
-  const queryKey = queryOptions?.queryKey ?? getReadReplyStreamQueryKey(streamId, params);
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof readReplyStream>>> = ({ signal }) =>
-    readReplyStream(streamId, params, requestOptions, signal);
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: streamId !== null && streamId !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof readReplyStream>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-};
-
-export type ReadReplyStreamQueryResult = NonNullable<Awaited<ReturnType<typeof readReplyStream>>>;
-export type ReadReplyStreamQueryError = ErrorType<ErrorEnvelope>;
-
-/**
- * Relay a reply stream as server-sent events, from its first event (or after `Last-Event-ID`) to its `end` (ADR-0014). Only the User who sent the Message may read it. A stream that has expired answers 404: read the persisted Message instead.
- *
- * Access: user
- * @summary Read reply stream
- */
-export function useReadReplyStream<
-  TData = Awaited<ReturnType<typeof readReplyStream>>,
-  TError = ErrorType<ErrorEnvelope>,
->(
-  streamId: string,
-  params: undefined | ReadReplyStreamParams,
-  options: {
-    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof readReplyStream>>, TError, TData>> &
-      Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof readReplyStream>>,
-          TError,
-          Awaited<ReturnType<typeof readReplyStream>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof streamClient>;
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Relay a reply stream as server-sent events, from its first event (or after `Last-Event-ID`) to its `end` (ADR-0014). Only the User who sent the Message may read it. A stream that has expired answers 404: read the persisted Message instead.
- *
- * Access: user
- * @summary Read reply stream
- */
-export function useReadReplyStream<
-  TData = Awaited<ReturnType<typeof readReplyStream>>,
-  TError = ErrorType<ErrorEnvelope>,
->(
-  streamId: string,
-  params?: ReadReplyStreamParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readReplyStream>>, TError, TData>> &
-      Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof readReplyStream>>,
-          TError,
-          Awaited<ReturnType<typeof readReplyStream>>
-        >,
-        'initialData'
-      >;
-    request?: SecondParameter<typeof streamClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Relay a reply stream as server-sent events, from its first event (or after `Last-Event-ID`) to its `end` (ADR-0014). Only the User who sent the Message may read it. A stream that has expired answers 404: read the persisted Message instead.
- *
- * Access: user
- * @summary Read reply stream
- */
-export function useReadReplyStream<
-  TData = Awaited<ReturnType<typeof readReplyStream>>,
-  TError = ErrorType<ErrorEnvelope>,
->(
-  streamId: string,
-  params?: ReadReplyStreamParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readReplyStream>>, TError, TData>>;
-    request?: SecondParameter<typeof streamClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-/**
- * Relay a reply stream as server-sent events, from its first event (or after `Last-Event-ID`) to its `end` (ADR-0014). Only the User who sent the Message may read it. A stream that has expired answers 404: read the persisted Message instead.
- *
- * Access: user
- * @summary Read reply stream
- */
-export function useReadReplyStream<
-  TData = Awaited<ReturnType<typeof readReplyStream>>,
-  TError = ErrorType<ErrorEnvelope>,
->(
-  streamId: string,
-  params?: ReadReplyStreamParams,
-  options?: {
-    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof readReplyStream>>, TError, TData>>;
-    request?: SecondParameter<typeof streamClient>;
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getReadReplyStreamQueryOptions(streamId, params, options);
-
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
-  };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
 
 /**
  * Stop a Direct reply in flight: the worker aborts the model call, persists what it had produced and ends the stream with `end` { reason: "cancelled" }. Cancelling the last stream of a Run waiting on a Clarifying question cancels that Run. Cancelling a reply that already finished does nothing.

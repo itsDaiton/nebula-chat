@@ -43,13 +43,13 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 (the only `process.env` reader; its helpers sit in `env/`: `blankAsUnset`, `allOrNone`, one schema per optional group and the shared test and `generate:openapi` placeholders), singletons (`db.ts`, `redis.ts`, `auth.ts`, `logger.ts`), `queue/` (one BullMQ producer per file, and the worker ping) and:
 
 - `modules/<name>/` — one 5-layer module each (below): `chat`, `stream`, `session`, `message`,
-  `model`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 5-layer module,
+  `model`, `profileImage`, `health` (the `/` and `/health` probes: validation and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 5-layer module,
   composed by `admin.routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/`
   (`/api/admin/users`: list, read, a User's Sessions), `moderation/` (restore, grant or revoke Admin, ban and unban,
   under the same prefix), `sessions/` (`/api/admin/sessions` and the audited `/api/admin/sessions/:id`), `runs/`
   (every User's Runs, owner email left out; opening one is the audited `GET /api/runs/:runId`), `overview/` (activity
-  KPIs from Users and Messages), `logLevels/` (the audited Admin path to the `logLevel` service), `operations/` (worker
-  liveness from the log-level read plus BullMQ queue counts and the latest failed jobs), `usage/`
+  KPIs from Users and Messages), `operations/` (worker
+  liveness from the presence channel's subscriber count plus BullMQ queue counts and the latest failed jobs), `usage/`
   (`/api/admin/usage/{series,detail,totals}`: per-Model prompts, tokens and estimated spend per UTC day from user
   Messages and the Model call ledger)), `audit` (the Audit log
   writer and `GET /api/admin/audit`),
@@ -64,7 +64,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 - `errors/` — the global error handler. `config/` — CORS allowlist, pagination. Security headers (helmet) and the mutation Origin check are root plugins in `plugins/`. `utils/` — small shared helpers,
   including `pagination.ts` and `query/*` (the limit, cursor, order, boolean, search, time and id schemas, the page response, keyset cursors and page slicing every list builds from), `utcDays.ts` and `stats.ts` (the UTC-day ranges, day lists, SQL day bound and `sum`/`ratio` that Overview and Usage share),
   and `perUserLimit.hook.ts` (a route's per-User hourly cap).
-- `test/` — the shared harness (`createTestApp`, in-memory pub/sub, reply streams, profile image store).
+- `test/` — the shared harness (`createTestApp`, reply streams, profile image store).
 
 Redis lives in the `@nebula-chat/redis` lib ([ADR-0009](../../docs/adr/0009-nebula-chat-redis-lib.md)),
 registered by `plugins/redis.plugin.ts`, which closes the job queue and then the toolkit on shutdown.

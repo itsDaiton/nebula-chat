@@ -66,5 +66,3 @@ export const captureSpans = () => {
     },
   };
 };
-
-export { memoryPubSub } from './memoryPubSub';

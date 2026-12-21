@@ -57,7 +57,7 @@ flowchart LR
   It takes jobs off Redis, not HTTP. Its `/health` route exists because Render's free plan runs
   it as a web service that sleeps. The browser's ping on page load and before a send wakes it; the
   server's ping on every enqueue is a backup, since Render's edge can answer it with a bot challenge.
-- **Redis** carries auth state, the job queue, per-reply streams and log-level pub/sub; see
+- **Redis** carries auth state, the job queue, per-reply streams and worker presence; see
   [Redis keyspace](#redis-keyspace).
 - **Telemetry** goes straight from each process to Grafana Cloud over OTLP, with no collector
   ([logging.md](./logging.md#exporting-logs)).
@@ -272,22 +272,19 @@ erDiagram
 
 ## Redis keyspace
 
-| Key or channel                                                 | Written by  | Read by        | Lifetime                    | Purpose                                                                           |
-| -------------------------------------------------------------- | ----------- | -------------- | --------------------------- | --------------------------------------------------------------------------------- |
-| `auth:*`                                                       | better-auth | better-auth    | set by better-auth          | Sign-in sessions, verification tokens, auth rate-limit counters                   |
-| `auth:profile-image-uploads:<userId>`                          | server      | server         | 1 hour window               | Profile image upload limit                                                        |
-| BullMQ queue `direct-replies`                                  | server      | worker         | last 1000 kept              | Direct reply jobs, IDs only (`@nebula-chat/contracts`)                            |
-| BullMQ queue `clarifying-question-timeout`                     | worker      | worker         | removed when it completes   | One delayed job per Clarifying question (Run, question IDs); fires on no answer   |
-| BullMQ queue `runs`                                            | server      | worker         | last 1000 kept              | Run jobs, IDs only (`@nebula-chat/contracts`)                                     |
-| `stream:<streamId>` (Redis Stream)                             | worker      | server         | 1 hour after the reply ends | One reply's events: tokens, usage, a Run's Step events and status, `error`, `end` |
-| `stream-owner:<streamId>`                                      | server      | server         | 24 hours                    | Who may read a reply stream; the assistant Message does not exist yet             |
-| `session-stream:<sessionId>`                                   | server      | server         | 24 hours                    | The Session's latest reply stream, for a reloaded page to re-attach to            |
-| `stream-ended:<streamId>`                                      | worker      | server         | 24 hours                    | The stream has its terminal event: tells an expired stream from a queued one      |
-| `stream-cancel:<streamId>`                                     | server      | worker         | `STREAM_CANCEL_TTL_SECONDS` | The User asked to stop the reply                                                  |
-| `log-level:<service>` (pub/sub)                                | server      | every instance | message                     | Runtime log level change ([logging.md](./logging.md#changing-levels-at-runtime))  |
-| `log-level-report:<service>`, `log-level-reply:<service>:<id>` | server      | every instance | message                     | Reading every instance's levels back                                              |
-
-`<service>` is `nebula-chat-server` or `nebula-chat-worker`.
+| Key or channel                             | Written by  | Read by      | Lifetime                    | Purpose                                                                           |
+| ------------------------------------------ | ----------- | ------------ | --------------------------- | --------------------------------------------------------------------------------- |
+| `auth:*`                                   | better-auth | better-auth  | set by better-auth          | Sign-in sessions, verification tokens, auth rate-limit counters                   |
+| `auth:profile-image-uploads:<userId>`      | server      | server       | 1 hour window               | Profile image upload limit                                                        |
+| BullMQ queue `direct-replies`              | server      | worker       | last 1000 kept              | Direct reply jobs, IDs only (`@nebula-chat/contracts`)                            |
+| BullMQ queue `clarifying-question-timeout` | worker      | worker       | removed when it completes   | One delayed job per Clarifying question (Run, question IDs); fires on no answer   |
+| BullMQ queue `runs`                        | server      | worker       | last 1000 kept              | Run jobs, IDs only (`@nebula-chat/contracts`)                                     |
+| `stream:<streamId>` (Redis Stream)         | worker      | server       | 1 hour after the reply ends | One reply's events: tokens, usage, a Run's Step events and status, `error`, `end` |
+| `stream-owner:<streamId>`                  | server      | server       | 24 hours                    | Who may read a reply stream; the assistant Message does not exist yet             |
+| `session-stream:<sessionId>`               | server      | server       | 24 hours                    | The Session's latest reply stream, for a reloaded page to re-attach to            |
+| `stream-ended:<streamId>`                  | worker      | server       | 24 hours                    | The stream has its terminal event: tells an expired stream from a queued one      |
+| `stream-cancel:<streamId>`                 | server      | worker       | `STREAM_CANCEL_TTL_SECONDS` | The User asked to stop the reply                                                  |
+| `worker-presence` (pub/sub)                | server      | every worker | message                     | Its subscriber count is how many workers are awake, for the Operations page       |
 
 Production Redis bills per command, and an idle BullMQ worker keeps polling. Every worker therefore
 waits 60 s per idle fetch and checks for stalled jobs every 5 minutes ([ADR-0009](./adr/0009-nebula-chat-redis-lib.md)).

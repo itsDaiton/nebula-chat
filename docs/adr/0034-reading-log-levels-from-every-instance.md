@@ -1,6 +1,6 @@
 # ADR-0034: Reading runtime log levels — every instance reports its own, over Redis request/response
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0044](./0044-log-levels-change-by-restart.md)
 - **Date:** 2026-10-19
 - **Deciders:** @itsDaiton
 - **Related:** [ADR-0020](./0020-runtime-log-level-switching.md) — amended: the channel protocol gains report requests, and `LogLevelPubSub` gains `unsubscribe`; [ADR-0029](./0029-operator-cli-as-an-api-client.md) — `nebula log-level get` is its first read command

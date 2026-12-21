@@ -1,10 +1,8 @@
 import { RefreshCwIcon } from 'lucide-react';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { FailedJobsTable } from '@/modules/admin/operations/components/FailedJobsTable';
-import { LogLevelsTable } from '@/modules/admin/operations/components/LogLevelsTable';
 import { OperationsTiles } from '@/modules/admin/operations/components/OperationsTiles';
 import { QueuesTable } from '@/modules/admin/operations/components/QueuesTable';
-import { useLogLevels } from '@/modules/admin/operations/hooks/useLogLevels';
 import { useOperations } from '@/modules/admin/operations/hooks/useOperations';
 import { formatClockTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
@@ -14,29 +12,19 @@ import { SkeletonList } from '@/shared/components/SkeletonList';
 const text = resources.admin.operations;
 
 export const OperationsPage = () => {
-  const levels = useLogLevels();
-  const operations = useOperations();
-  const updatedAt = Math.max(levels.updatedAt, operations.dataUpdatedAt);
-  // A failed Refresh hides the last readout rather than showing stale counts under the error.
-  const data = operations.isError ? undefined : operations.data;
-  const refresh = () => Promise.all([levels.refresh(), operations.refetch()]);
+  const { data, dataUpdatedAt, isPending, isError, isFetching, refetch } = useOperations();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <AdminPageTitle
         actions={
           <>
-            {updatedAt > 0 && (
+            {dataUpdatedAt > 0 && (
               <span className="font-mono text-[11.5px] text-faint">
-                {text.updated(formatClockTime(updatedAt))}
+                {text.updated(formatClockTime(dataUpdatedAt))}
               </span>
             )}
-            <Button
-              variant="outline"
-              size="sm"
-              loading={levels.isFetching || operations.isFetching}
-              onClick={() => void refresh()}
-            >
+            <Button variant="outline" size="sm" loading={isFetching} onClick={() => void refetch()}>
               <RefreshCwIcon />
               {text.refresh}
             </Button>
@@ -45,18 +33,16 @@ export const OperationsPage = () => {
       >
         {text.title}
       </AdminPageTitle>
-      {operations.isPending && (
+      {isPending && (
         <output aria-label={text.loading} className="grid gap-3 px-5 pt-2 sm:grid-cols-3">
           <SkeletonList count={3} className="h-[88px] rounded-xl" />
         </output>
       )}
-      {operations.isError && (
-        <p className="px-5 pt-2 text-sm text-muted-foreground">{text.unavailable}</p>
-      )}
-      {data && <OperationsTiles operations={data} />}
-      <LogLevelsTable services={levels.services} />
-      {data && (
+      {isError && <p className="px-5 pt-2 text-sm text-muted-foreground">{text.unavailable}</p>}
+      {/* A failed Refresh hides the last readout rather than showing stale counts under the error. */}
+      {data && !isError && (
         <>
+          <OperationsTiles operations={data} />
           <QueuesTable queues={data.queues} />
           <FailedJobsTable jobs={data.failedJobs} />
         </>

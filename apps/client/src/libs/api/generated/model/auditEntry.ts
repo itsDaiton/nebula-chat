@@ -264,9 +264,9 @@ export type AuditEntry =
       action: 'log_level.changed';
       /** Ids and changed fields; never Message content */
       detail: {
-        service: 'server' | 'worker';
-        target: 'root' | 'auth' | 'chat' | 'http' | 'llm' | 'otel' | 'redis';
-        level: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace';
+        service: string;
+        target: string;
+        level: string;
         /**
          * @minimum -9007199254740991
          * @maximum 9007199254740991
