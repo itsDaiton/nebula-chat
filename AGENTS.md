@@ -20,7 +20,7 @@ Local setup and env files: [README.md](./README.md).
 
 ```bash
 pnpm install
-pnpm run lint:fix && pnpm run format           # after every code change; zero warnings tolerated
+pnpm run lint:fix && pnpm run format           # after every code change; builds the libs first (type-aware rules); zero warnings
 pnpm turbo run typecheck --filter=<pkg>        # builds workspace libs (dist/*.d.ts) first
 pnpm turbo run test                            # every package (or `pnpm backend|frontend|worker test`)
 pnpm turbo run test --output-logs=errors-only  # same, printing only failing tasks' logs
