@@ -21,8 +21,8 @@ import { renderRoute } from '@/test/renderRoute';
 import { aRun, RUN_ID } from '@/test/runs';
 import { TICK_MARGIN_MS } from '@/test/time';
 
-const layout = vi.hoisted(() => ({ isMobile: false, showSidePanels: true, showRightPanel: true }));
-vi.mock('@/shared/hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => layout }));
+const layout = vi.hoisted(() => ({ isDesktop: true }));
+vi.mock('@/shared/hooks/useIsDesktop', () => ({ useIsDesktop: () => layout.isDesktop }));
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 const MODEL_ID = 'gpt-4.1-mini';
@@ -61,8 +61,7 @@ const serveSession = (replyMode: 'run' | 'direct') =>
 
 beforeEach(() => {
   localStorage.clear();
-  layout.isMobile = false;
-  layout.showSidePanels = true;
+  layout.isDesktop = true;
   usePanelStore.setState({ leftOpen: true, rightOpen: true, sheetOpen: false });
   useInspectorStore.setState({ selectedRunId: null });
   useRunModeStore.setState({ isRunMode: false });
@@ -232,8 +231,7 @@ describe('Inspector view by Reply mode', () => {
 
 describe('Inspector on a small screen', () => {
   it('shows the same view in the bottom sheet', async () => {
-    layout.isMobile = true;
-    layout.showSidePanels = false;
+    layout.isDesktop = false;
     await renderRoute(`/s/${SESSION_ID}`);
 
     await userEvent.click(screen.getByRole('button', { name: resources.shell.togglePanel.right }));

@@ -70,7 +70,7 @@ pnpm frontend test:coverage
   returns the `router`, whose `router.state.location` asserts where a navigation landed. A component that
   only links or reads the route uses `renderInRouter(ui)` instead (it mounts the same providers as `renderWithProviders`, tooltips included).
 - **Stub the viewport with `stubViewport(desktop)` and `stubLayoutSizes()` (`@/test/viewport`)**: the `matchMedia` answer
-  `useResponsiveLayout` reads, and the jsdom sizes a virtualized table needs; never a copy in a page test. A module's own
+  `useIsDesktop` reads, and the jsdom sizes a virtualized table needs; never a copy in a page test. A module's own
   test helpers live in its `tests/` folder (`admin/shared/tests/adminPage.tsx`'s `setUpAdminPageTests`,
   `admin/users/tests/userActions.tsx`), not in `src/test/`, which holds only what two modules' tests share.
 - **Render a component with `renderWithProviders(ui)` (`@/test/render`)**: the app's own providers (query

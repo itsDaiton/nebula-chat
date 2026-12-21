@@ -4,7 +4,7 @@ import { OwnKeySetting } from '@/modules/settings/components/OwnKeySetting';
 import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
 import { useOwnKeys } from '@/modules/settings/hooks/useOwnKeys';
 import { resources } from '@/resources';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 import { FieldError } from '@/shared/components/ui/field';
 
 const { intro, unverified, off, loading, loadFailed } = resources.settings.ownKeys;
@@ -25,9 +25,7 @@ export const OwnKeysSetting = () => {
       )}
       {verified && isPending && (
         <output aria-label={loading} className="flex flex-col gap-2">
-          {OWN_KEY_PROVIDERS.map((provider) => (
-            <Skeleton key={provider} className="h-[4.25rem] rounded-xl" />
-          ))}
+          <SkeletonList count={OWN_KEY_PROVIDERS.length} className="h-[4.25rem] rounded-xl" />
         </output>
       )}
       {verified && isError && <FieldError>{loadFailed}</FieldError>}

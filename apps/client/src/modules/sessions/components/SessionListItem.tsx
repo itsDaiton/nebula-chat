@@ -33,7 +33,7 @@ export const SessionListItem = ({ session, now, onNavigate, onArchive }: Session
         side="right"
         label={`${resources.sessions.archive} ${session.title}`}
         className="absolute top-1/2 right-1 size-6 -translate-y-1/2 text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100 [&_svg]:size-3.5"
-        onClick={() => onArchive(session)}
+        onClick={() => onArchive(session.id)}
       >
         <ArchiveIcon />
       </IconButton>

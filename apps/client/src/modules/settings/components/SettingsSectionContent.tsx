@@ -44,12 +44,10 @@ export const SettingsSectionContent = ({ section }: { section: SettingsSectionId
       return <AppearanceSetting />;
     case 'account':
       return (
-        <div className="flex flex-col gap-4">
-          <SettingsGroup>
-            <AccountIdSetting id={user?.id ?? ''} />
-            <DeleteAccountSetting />
-          </SettingsGroup>
-        </div>
+        <SettingsGroup>
+          <AccountIdSetting id={user?.id ?? ''} />
+          <DeleteAccountSetting />
+        </SettingsGroup>
       );
   }
 };

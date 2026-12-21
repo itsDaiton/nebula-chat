@@ -17,9 +17,8 @@ export type DeviceReviewProps = { userCode: string };
 export type DeviceRequestCardProps = {
   request: DeviceRequest;
   secondsLeft: number;
-  isDeciding: boolean;
   /** The decision in flight, so only its button spins. */
-  deciding?: DeviceDecision;
+  deciding: DeviceDecision | null;
   hasFailed: boolean;
   onDecide: (decision: DeviceDecision) => void;
 };

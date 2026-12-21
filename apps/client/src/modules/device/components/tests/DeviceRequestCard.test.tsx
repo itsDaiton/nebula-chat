@@ -7,12 +7,11 @@ import { renderWithProviders } from '@/test/render';
 
 const { device } = resources;
 
-const renderCard = (deciding?: DeviceDecision) =>
+const renderCard = (deciding: DeviceDecision | null) =>
   renderWithProviders(
     <DeviceRequestCard
       request={{ user_code: 'WDJBMJHT', status: 'pending', client_id: 'nebula-cli' }}
       secondsLeft={300}
-      isDeciding={deciding !== undefined}
       deciding={deciding}
       hasFailed={false}
       onDecide={vi.fn()}
@@ -31,7 +30,7 @@ describe('DeviceRequestCard', () => {
   });
 
   it('leaves both buttons idle when nothing is being decided', () => {
-    renderCard();
+    renderCard(null);
 
     expect(screen.getByRole('button', { name: device.approve })).toBeEnabled();
     expect(screen.getByRole('button', { name: device.deny })).toBeEnabled();

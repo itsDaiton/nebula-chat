@@ -9,12 +9,12 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 
 const { device } = resources;
+const working = { deny: device.denying, approve: device.approving };
 
 /** The pending request as `device.png` draws it: the code to compare, who asks, who approves, and the decision. */
 export const DeviceRequestCard = ({
   request,
   secondsLeft,
-  isDeciding,
   deciding,
   hasFailed,
   onDecide,
@@ -55,25 +55,19 @@ export const DeviceRequestCard = ({
         </div>
       )}
       <div className="mt-[18px] flex gap-2">
-        <Button
-          variant="outline"
-          size="lg"
-          className="flex-1"
-          disabled={isDeciding && deciding !== 'deny'}
-          loading={isDeciding && deciding === 'deny'}
-          onClick={() => onDecide('deny')}
-        >
-          {isDeciding && deciding === 'deny' ? device.denying : device.deny}
-        </Button>
-        <Button
-          size="lg"
-          className="flex-1"
-          disabled={isDeciding && deciding !== 'approve'}
-          loading={isDeciding && deciding === 'approve'}
-          onClick={() => onDecide('approve')}
-        >
-          {isDeciding && deciding === 'approve' ? device.approving : device.approve}
-        </Button>
+        {(['deny', 'approve'] as const).map((decision) => (
+          <Button
+            key={decision}
+            variant={decision === 'deny' ? 'outline' : 'default'}
+            size="lg"
+            className="flex-1"
+            disabled={deciding !== null && deciding !== decision}
+            loading={deciding === decision}
+            onClick={() => onDecide(decision)}
+          >
+            {deciding === decision ? working[decision] : device[decision]}
+          </Button>
+        ))}
       </div>
     </div>
   );

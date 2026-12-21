@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useResponsiveLayout } from '@/shared/hooks/useResponsiveLayout';
+import { useIsDesktop } from '@/shared/hooks/useIsDesktop';
 
 const viewport = vi.hoisted(() => ({
   width: 0,
@@ -33,50 +33,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('useResponsiveLayout', () => {
-  it('is mobile with both side panels hidden on a narrow viewport', () => {
-    resize(600);
+describe('useIsDesktop', () => {
+  it.each([
+    [600, false],
+    [1100, true],
+  ])('at %i pixels wide is %s', (width, expected) => {
+    resize(width);
 
-    const { result } = renderHook(() => useResponsiveLayout());
+    const { result } = renderHook(() => useIsDesktop());
 
-    expect(result.current).toEqual({
-      isMobile: true,
-      showSidePanels: false,
-      showRightPanel: false,
-    });
-  });
-
-  it('shows the side panels, but not the right panel, on a laptop-wide viewport', () => {
-    resize(1100);
-
-    const { result } = renderHook(() => useResponsiveLayout());
-
-    expect(result.current).toEqual({
-      isMobile: false,
-      showSidePanels: true,
-      showRightPanel: false,
-    });
-  });
-
-  it('shows every panel on a wide viewport', () => {
-    resize(1400);
-
-    const { result } = renderHook(() => useResponsiveLayout());
-
-    expect(result.current).toEqual({
-      isMobile: false,
-      showSidePanels: true,
-      showRightPanel: true,
-    });
+    expect(result.current).toBe(expected);
   });
 
   it('follows the viewport as it is resized', () => {
     resize(600);
-    const { result } = renderHook(() => useResponsiveLayout());
+    const { result } = renderHook(() => useIsDesktop());
 
     resize(1400);
 
-    expect(result.current.showRightPanel).toBe(true);
-    expect(result.current.isMobile).toBe(false);
+    expect(result.current).toBe(true);
   });
 });

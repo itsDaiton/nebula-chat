@@ -1,105 +1,56 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { useKeyboardShortcut } from '@/shared/hooks/useKeyboardShortcut';
+import { useShortcut } from '@/shared/hooks/useShortcut';
 
-const pressKey = (target: EventTarget, key: string, modifiers: Partial<KeyboardEventInit> = {}) => {
+const press = (key: string, modifiers: Partial<KeyboardEventInit> = {}) => {
+  const event = new KeyboardEvent('keydown', { key, cancelable: true, ...modifiers });
   act(() => {
-    target.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true, ...modifiers }));
+    document.dispatchEvent(event);
   });
+  return event;
 };
 
-describe('useKeyboardShortcut', () => {
-  it('fires on a plain key with no modifiers required', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback));
+const listen = (shortcut: { key: string; shift?: boolean }) => {
+  const callback = vi.fn();
+  renderHook(() => useShortcut(shortcut, callback));
+  return callback;
+};
 
-    pressKey(document, 'k');
+describe('useShortcut', () => {
+  it.each([
+    ['Ctrl', 'k', { ctrlKey: true }],
+    ['Cmd, so it works on macOS', 'k', { metaKey: true }],
+    ['either case of the key', 'K', { ctrlKey: true }],
+  ])('fires on %s', (_label, key, modifiers) => {
+    const callback = listen({ key: 'k' });
 
-    expect(callback).toHaveBeenCalledTimes(1);
-  });
-
-  it('does not fire a plain shortcut when a modifier is held', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback));
-
-    pressKey(document, 'k', { ctrlKey: true });
-
-    expect(callback).not.toHaveBeenCalled();
-  });
-
-  it('fires a ctrl shortcut on Ctrl', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback, { ctrl: true }));
-
-    pressKey(document, 'k', { ctrlKey: true });
+    const event = press(key, modifiers);
 
     expect(callback).toHaveBeenCalledTimes(1);
-  });
-
-  it('accepts Cmd as the ctrl modifier, so the shortcut works on macOS', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback, { ctrl: true }));
-
-    pressKey(document, 'k', { metaKey: true });
-
-    expect(callback).toHaveBeenCalledTimes(1);
-  });
-
-  it('requires the modifier when one is configured', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback, { ctrl: true }));
-
-    pressKey(document, 'k');
-
-    expect(callback).not.toHaveBeenCalled();
-  });
-
-  it('matches the key case-insensitively', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback));
-
-    pressKey(document, 'K');
-
-    expect(callback).toHaveBeenCalledTimes(1);
-  });
-
-  it('honours a required shift modifier', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback, { shift: true }));
-
-    pressKey(document, 'k');
-    expect(callback).not.toHaveBeenCalled();
-
-    pressKey(document, 'k', { shiftKey: true });
-    expect(callback).toHaveBeenCalledTimes(1);
-  });
-
-  it('honours a required alt modifier', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback, { alt: true }));
-
-    pressKey(document, 'k', { altKey: true });
-
-    expect(callback).toHaveBeenCalledTimes(1);
-  });
-
-  it('suppresses the browser default for a matched shortcut', () => {
-    renderHook(() => useKeyboardShortcut('k', vi.fn(), { ctrl: true }));
-    const event = new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, cancelable: true });
-
-    act(() => {
-      document.dispatchEvent(event);
-    });
-
     expect(event.defaultPrevented).toBe(true);
   });
 
-  it('ignores a different key entirely', () => {
-    const callback = vi.fn();
-    renderHook(() => useKeyboardShortcut('k', callback));
+  it.each([
+    ['without the modifier', 'k', {}],
+    ['on another key', 'j', { ctrlKey: true }],
+    ['with Alt held', 'k', { ctrlKey: true, altKey: true }],
+    ['with Shift held', 'k', { ctrlKey: true, shiftKey: true }],
+  ])('stays quiet %s', (_label, key, modifiers) => {
+    const callback = listen({ key: 'k' });
 
-    pressKey(document, 'j');
+    const event = press(key, modifiers);
 
     expect(callback).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('honours a required shift modifier', () => {
+    const callback = listen({ key: 'k', shift: true });
+
+    press('k', { ctrlKey: true });
+    expect(callback).not.toHaveBeenCalled();
+
+    press('K', { ctrlKey: true, shiftKey: true });
+    expect(callback).toHaveBeenCalledTimes(1);
   });
 });

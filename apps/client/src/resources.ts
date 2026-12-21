@@ -150,7 +150,6 @@ export const resources = {
     },
   },
   sessions: {
-    title: 'Sessions',
     loading: 'Loading sessions...',
     loadingMore: 'Loading more...',
     loadFailed: "Your Sessions couldn't be loaded.",
@@ -165,7 +164,6 @@ export const resources = {
     },
     archived: (title?: string) => (title ? `“${title}” archived` : 'Session archived'),
     single: {
-      loading: 'Loading session...',
       error: 'Error loading session',
     },
   },
@@ -858,7 +856,6 @@ export const resources = {
         label: 'Two-factor authentication',
         description: 'Ask for a code from your authenticator app when you sign in.',
         on: 'On',
-        off: 'Off',
         turnOn: 'Turn on',
         turnOff: 'Turn off',
         cancel: 'Cancel',
@@ -884,12 +881,10 @@ export const resources = {
         downloadCodes: 'Download codes',
         downloadName: 'nebula-backup-codes.txt',
         done: 'Done',
-        enabled: 'Two-factor authentication is on.',
         disabled: 'Two-factor authentication is off.',
         disablePrompt: 'Enter your password to turn off two-factor authentication.',
         regenerate: 'New backup codes',
         regeneratePrompt: 'Enter your password. Your old backup codes stop working.',
-        regenerated: 'New backup codes ready.',
       },
     },
     archived: {
@@ -970,7 +965,6 @@ export const resources = {
       },
       accountId: {
         label: 'Account ID',
-        description: 'Quote this if you contact support.',
         copyLabel: 'Copy account ID',
       },
     },

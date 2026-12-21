@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, vi } from 'vitest';
 
-/** jsdom has no media queries; `desktop` is what every query answers, so `useResponsiveLayout` picks a layout. */
+/** jsdom has no media queries; `desktop` is what every query answers, so `useIsDesktop` picks a layout. */
 export const stubViewport = (desktop = true) =>
   vi.stubGlobal(
     'matchMedia',

@@ -42,8 +42,7 @@ export const DeviceReview = ({ userCode }: DeviceReviewProps) => {
     <DeviceRequestCard
       request={request.data}
       secondsLeft={secondsLeft}
-      isDeciding={decision.isPending}
-      deciding={decision.variables}
+      deciding={decision.isPending ? decision.variables : null}
       hasFailed={decision.isError}
       onDecide={decision.mutate}
     />

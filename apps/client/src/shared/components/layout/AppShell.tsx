@@ -18,7 +18,7 @@ import { useDrawerStore } from '@/shared/stores/useDrawerStore';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcut } from '@/shared/hooks/useShortcut';
-import { useResponsiveLayout } from '@/shared/hooks/useResponsiveLayout';
+import { useIsDesktop } from '@/shared/hooks/useIsDesktop';
 import { useViewportHeight } from '@/shared/hooks/useViewportHeight';
 import type { AppShellProps } from '@/shared/types/types';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
@@ -34,7 +34,7 @@ export const AppShell = ({
   renderRightPanel = inspectorPanel,
   hideRightPanel = false,
 }: AppShellProps) => {
-  const { showSidePanels: isDesktop } = useResponsiveLayout();
+  const isDesktop = useIsDesktop();
   const { leftOpen, rightOpen, sheetOpen, toggleLeft, toggleRight, closeSheet, toggleSheet } =
     usePanelStore();
   const { isOpen: isDrawerOpen, close: closeDrawer, toggle: toggleDrawer } = useDrawerStore();

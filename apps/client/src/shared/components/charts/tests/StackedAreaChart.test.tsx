@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-import { create } from 'zustand';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { StackedAreaChart } from '@/shared/components/charts/StackedAreaChart';
@@ -14,54 +12,20 @@ const data: ChartDatum[] = ['2026-10-01', '2026-10-02', '2026-10-03'].flatMap((d
   { date, seriesKey: 'b', value: 5 + i },
 ]);
 
-type HarnessState = {
-  active: string | null;
-  hover: number | null;
-  setActive: (key: string | null) => void;
-  setHover: (index: number | null) => void;
-};
-
-const Harness = ({
-  onHover,
-  initialActive = null,
-}: {
-  onHover: (index: number | null) => void;
-  initialActive?: string | null;
-}) => {
-  const useHarnessStore = useMemo(
-    () =>
-      create<HarnessState>()((set) => ({
-        active: initialActive,
-        hover: null,
-        setActive: (active) => set({ active }),
-        setHover: (hover) => set({ hover }),
-      })),
-    [initialActive],
-  );
-  const { active, hover, setActive, setHover } = useHarnessStore();
-  return (
-    <>
-      <output data-testid="state">{`${active}|${hover}`}</output>
-      <StackedAreaChart
-        data={data}
-        series={series}
-        activeSeries={active}
-        onActiveSeriesChange={setActive}
-        hoverIndex={hover}
-        onHoverIndexChange={(index) => {
-          setHover(index);
-          onHover(index);
-        }}
-        ariaLabel="Prompts per day"
-      />
-    </>
-  );
+const base = {
+  data,
+  series,
+  hoverIndex: null,
+  onHoverIndexChange: vi.fn(),
+  ariaLabel: 'Prompts per day',
+  formatValue: String,
+  formatDate: (date: string) => date,
 };
 
 describe('StackedAreaChart', () => {
   it('reports the day index when keyboard focus moves along the chart', () => {
     const onHover = vi.fn();
-    render(<Harness onHover={onHover} />);
+    render(<StackedAreaChart {...base} onHoverIndexChange={onHover} />);
     const chart = screen.getByRole('img', { name: 'Prompts per day' });
 
     fireEvent.focus(chart);
@@ -71,75 +35,28 @@ describe('StackedAreaChart', () => {
     expect(onHover).toHaveBeenLastCalledWith(1);
   });
 
-  it('shows the tooltip for an externally set hoverIndex', async () => {
-    render(
-      <StackedAreaChart
-        data={data}
-        series={series}
-        activeSeries={null}
-        onActiveSeriesChange={vi.fn()}
-        hoverIndex={2}
-        onHoverIndexChange={vi.fn()}
-        ariaLabel="Prompts per day"
-        renderTooltip={({ date }) => <span>{`day ${date}`}</span>}
-      />,
+  it('puts the crosshair on an externally set hoverIndex', () => {
+    const chart = (hoverIndex: number | null) => (
+      <StackedAreaChart {...base} hoverIndex={hoverIndex} />
     );
+    const { container, rerender } = render(chart(null));
+    const crosshair = () => container.querySelector('svg [stroke-dasharray="3 3"]');
+    expect(crosshair()).toBeNull();
 
-    expect(await screen.findByText('day 2026-10-03')).toBeInTheDocument();
-  });
+    rerender(chart(2));
 
-  it('renders the caller-supplied tooltip for the focused day', async () => {
-    render(
-      <StackedAreaChart
-        data={data}
-        series={series}
-        activeSeries="b"
-        onActiveSeriesChange={vi.fn()}
-        hoverIndex={null}
-        onHoverIndexChange={vi.fn()}
-        ariaLabel="Prompts per day"
-        renderTooltip={({ date, rows }) => (
-          <span>{`${date}: ${rows.map((r) => `${r.label}=${r.value}${r.active ? '*' : ''}`).join(', ')}`}</span>
-        )}
-      />,
-    );
-    const chart = screen.getByRole('img', { name: 'Prompts per day' });
-
-    fireEvent.focus(chart);
-    fireEvent.keyDown(chart, { key: 'ArrowRight' });
-
-    expect(await screen.findByText('2026-10-02: Alpha=11, Beta=6*')).toBeInTheDocument();
+    expect(crosshair()).not.toBeNull();
   });
 
   it('paints the active series in the foreground and the others in greys', () => {
-    const { container, rerender } = render(
-      <StackedAreaChart
-        data={data}
-        series={series}
-        activeSeries="a"
-        onActiveSeriesChange={vi.fn()}
-        hoverIndex={null}
-        onHoverIndexChange={vi.fn()}
-        ariaLabel="Prompts per day"
-      />,
-    );
+    const { container, rerender } = render(<StackedAreaChart {...base} activeSeries="a" />);
     const fills = () =>
       [...container.querySelectorAll('svg path[fill]')].map((path) => path.getAttribute('fill'));
 
     expect(fills()).toContain('var(--foreground)');
     expect(fills().filter((fill) => fill?.startsWith('color-mix'))).toHaveLength(1);
 
-    rerender(
-      <StackedAreaChart
-        data={data}
-        series={series}
-        activeSeries={null}
-        onActiveSeriesChange={vi.fn()}
-        hoverIndex={null}
-        onHoverIndexChange={vi.fn()}
-        ariaLabel="Prompts per day"
-      />,
-    );
+    rerender(<StackedAreaChart {...base} activeSeries={null} />);
 
     expect(fills()).not.toContain('var(--foreground)');
   });

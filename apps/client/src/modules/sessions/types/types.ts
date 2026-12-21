@@ -9,7 +9,7 @@ export type SessionListItemProps = {
   /** The time the relative age is measured against, in ms. */
   now: number;
   onNavigate?: () => void;
-  onArchive: (session: Session) => void;
+  onArchive: (sessionId: string) => void;
 };
 
 export type SessionSkeletonsProps = {
@@ -20,7 +20,6 @@ export type UseInfiniteScrollOptions = {
   hasMore: boolean;
   isLoading: boolean;
   onLoadMore: () => void | Promise<void>;
-  threshold?: number;
 };
 
 export type SessionsListProps = {
@@ -28,20 +27,10 @@ export type SessionsListProps = {
   onNavigate?: () => void;
 };
 
-type NavigationRowBase = {
-  id: string;
+export type NavigationRowProps = {
   icon: ReactElement;
   label: string;
-  action: 'newChat' | 'search' | 'files' | 'aiStudio';
-};
-
-export type NavigationAction =
-  | (NavigationRowBase & { shortcut: Shortcut; isSoon?: never })
-  | (NavigationRowBase & { isSoon: true; shortcut?: never });
-
-export type NavigationRowProps = {
-  action: NavigationAction;
-  onClick: () => void;
+  target: 'soon' | { open: () => void; shortcut: Shortcut };
 };
 
 /** The list cache an archive edits, kept so a failed archive can put it back. */

@@ -9,8 +9,8 @@ import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 
-const layout = vi.hoisted(() => ({ isMobile: false, showSidePanels: true, showRightPanel: true }));
-vi.mock('@/shared/hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => layout }));
+const layout = vi.hoisted(() => ({ isDesktop: true }));
+vi.mock('@/shared/hooks/useIsDesktop', () => ({ useIsDesktop: () => layout.isDesktop }));
 
 const { sessions: copy } = resources;
 
