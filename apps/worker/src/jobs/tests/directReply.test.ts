@@ -507,6 +507,19 @@ describe('the Direct reply job', () => {
       expect(responses.writes).toEqual([]);
     });
 
+    it('saves a cut-off reply but never captures it, so a repeat asks the model again', async () => {
+      const model = scriptedModel(['half a']);
+
+      await run(async (config, callbacks) => {
+        await model.streamChat(config, callbacks);
+        callbacks.onCutOff?.();
+      });
+
+      expect(db.created).toMatchObject([{ id: STREAM_ID, content: 'half a' }]);
+      expect(streamed().at(-1)).toEqual({ type: 'end' });
+      expect(responses.writes).toEqual([]);
+    });
+
     it('does not capture a reply stopped while the model streamed', async () => {
       const model = slowModel(['a', 'b', 'c', 'd'], (index) => {
         if (index === 1) redis.cancelled.add(STREAM_ID);
