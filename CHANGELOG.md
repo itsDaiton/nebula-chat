@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.5.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.5.0...nebula-chat-v9.5.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **worker:** handle declined and cut-off replies ([#1318](https://github.com/itsDaiton/nebula-chat/issues/1318)) ([6037267](https://github.com/itsDaiton/nebula-chat/commit/603726771cafe8bfe4d972202e33d7d99e7bb713))
+
 ## [9.5.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.4.2...nebula-chat-v9.5.0) (2026-12-20)
 
 
