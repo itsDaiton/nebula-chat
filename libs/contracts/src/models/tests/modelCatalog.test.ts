@@ -24,7 +24,10 @@ const aCatalog = () => ({
       provider: 'openai',
       contextWindow: 128_000,
       maxOutput: 4_096,
-      supportsTemperature: true,
+      parameters: {
+        effort: { levels: ['none', 'low', 'medium'], default: 'medium' },
+        temperature: { min: 0, max: 2, onlyAtEffort: ['none'] },
+      },
       tokenizer: 'o200k_base',
       prices: { input: 1, cachedInput: 0.5, output: 2 },
     },
@@ -34,7 +37,7 @@ const aCatalog = () => ({
       provider: 'anthropic',
       contextWindow: 200_000,
       maxOutput: 4_096,
-      supportsTemperature: true,
+      parameters: { temperature: { min: 0, max: 1 } },
       tokenizer: 'cl100k_base',
       prices: { input: 3, cachedInput: 0.3, output: 15 },
     },
@@ -49,26 +52,41 @@ describe('MODEL_CATALOG', () => {
     }
   });
 
-  it.each(['gpt-5', 'gpt-5-mini', 'gpt-5.6-luna'])('fixes the temperature of %s', (id) => {
-    expect(getModel(id).supportsTemperature).toBe(false);
+  it.each([
+    'gpt-5',
+    'gpt-5-mini',
+    'gpt-5.6-luna',
+    'gpt-6.3-astra',
+    'claude-sonnet-5-5',
+    'claude-haiku-5-5',
+  ])('fixes the temperature of %s', (id) => {
+    expect(getModel(id).parameters.temperature).toBeUndefined();
   });
 
-  it.each(['gpt-6-luna', 'claude-sonnet-5-5', 'claude-haiku-5-5'])(
-    'fixes the temperature of current Model %s',
-    (id) => {
-      expect(getModel(id).supportsTemperature).toBe(false);
-    },
-  );
+  it.each(['gpt-6-luna', 'gpt-6.1-terra'])('lets %s take a temperature only at none', (id) => {
+    expect(getModel(id).parameters.temperature).toEqual({
+      min: 0,
+      max: 2,
+      onlyAtEffort: ['none'],
+    });
+  });
 
   it.each([
-    'gpt-4o',
-    'gpt-4.1-mini',
-    'claude-3-5-haiku-20241022',
-    'claude-sonnet-4-6',
-    'claude-haiku-4-5',
-  ])('lets %s take a temperature', (id) => {
-    expect(getModel(id).supportsTemperature).toBe(true);
+    ['gpt-4o', 2],
+    ['gpt-4.1-mini', 2],
+    ['claude-3-5-haiku-20241022', 1],
+    ['claude-sonnet-4-6', 1],
+    ['claude-haiku-4-5', 1],
+  ])('lets %s take a temperature up to %d at any effort', (id, max) => {
+    expect(getModel(id).parameters.temperature).toEqual({ min: 0, max });
   });
+
+  it.each(['gpt-6.3-astra', 'gpt-6.2-sol', 'claude-opus-5-5', 'claude-sonnet-5-5'])(
+    'never lets %s stop reasoning',
+    (id) => {
+      expect(getModel(id).parameters.effort?.levels).not.toContain('none');
+    },
+  );
 
   it('hashes the Models and defaults, so a data edit without `pnpm catalog:stamp` fails here', () => {
     const content = JSON.stringify({
@@ -147,12 +165,58 @@ describe('modelCatalogSchema', () => {
     expect(modelCatalogSchema.safeParse(catalog).success).toBe(false);
   });
 
-  it('rejects a Model that does not say whether it accepts temperature', () => {
+  it('rejects a Model that does not declare its Parameters', () => {
     const catalog = aCatalog();
-    const model: Partial<(typeof catalog.models)[number]> = { ...catalog.models[0]! };
-    delete model.supportsTemperature;
+    delete (catalog.models[0] as { parameters?: object }).parameters;
 
-    expect(modelCatalogSchema.safeParse({ ...catalog, models: [model] }).success).toBe(false);
+    expect(modelCatalogSchema.safeParse(catalog).success).toBe(false);
+  });
+
+  const parseWithParameters = (parameters: object, premium = false) => {
+    const { models, ...catalog } = aCatalog();
+    const model = { ...models[0]!, id: 'gpt-edited', parameters, premium };
+
+    return modelCatalogSchema.safeParse({ ...catalog, models: [...models, model] });
+  };
+
+  it('accepts a Model that takes neither effort nor temperature', () => {
+    expect(parseWithParameters({}).success).toBe(true);
+  });
+
+  it.each([
+    [
+      'a default effort that is not one of the levels',
+      { effort: { levels: ['low', 'medium'], default: 'high' } },
+      'the default effort must be one of the levels',
+    ],
+    [
+      'a temperature tied to an effort the Model does not have',
+      {
+        effort: { levels: ['low', 'medium'], default: 'medium' },
+        temperature: { min: 0, max: 2, onlyAtEffort: ['none'] },
+      },
+      'onlyAtEffort must name declared effort levels',
+    ],
+    [
+      'a temperature tied to an effort on a Model without reasoning',
+      { temperature: { min: 0, max: 2, onlyAtEffort: ['none'] } },
+      'onlyAtEffort must name declared effort levels',
+    ],
+    [
+      'a Model whose every effort is above the Metered cap',
+      { effort: { levels: ['high', 'max'], default: 'high' } },
+      'a Model open to Metered users must accept an effort within their cap',
+    ],
+  ])('rejects %s', (_case, parameters, message) => {
+    expect(parseWithParameters(parameters).error?.issues.map((issue) => issue.message)).toEqual([
+      message,
+    ]);
+  });
+
+  it('accepts a Premium model whose every effort is above the Metered cap', () => {
+    const parameters = { effort: { levels: ['high', 'max'], default: 'high' } };
+
+    expect(parseWithParameters(parameters, true).success).toBe(true);
   });
 
   it('rejects a Model that does not name its tokenizer', () => {

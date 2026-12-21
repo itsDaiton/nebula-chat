@@ -40,12 +40,13 @@ export type Step =
       input: {
         model: string;
         parameters: {
+          effort?: 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
           temperature?: number;
           /**
            * @minimum -9007199254740991
            * @maximum 9007199254740991
            */
-          maxTokens?: number;
+          maxOutput?: number;
         };
         /** The system prompt the Agent was sent */
         system: string;
@@ -102,12 +103,13 @@ export type Step =
       input: {
         model: string;
         parameters: {
+          effort?: 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
           temperature?: number;
           /**
            * @minimum -9007199254740991
            * @maximum 9007199254740991
            */
-          maxTokens?: number;
+          maxOutput?: number;
         };
         /** The system prompt the Agent was sent */
         system: string;
@@ -166,12 +168,13 @@ export type Step =
       input: {
         model: string;
         parameters: {
+          effort?: 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
           temperature?: number;
           /**
            * @minimum -9007199254740991
            * @maximum 9007199254740991
            */
-          maxTokens?: number;
+          maxOutput?: number;
         };
         /** The system prompt the Agent was sent */
         system: string;
@@ -254,12 +257,13 @@ export type Step =
       input: {
         model: string;
         parameters: {
+          effort?: 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
           temperature?: number;
           /**
            * @minimum -9007199254740991
            * @maximum 9007199254740991
            */
-          maxTokens?: number;
+          maxOutput?: number;
         };
         /** The system prompt the Agent was sent */
         system: string;

@@ -79,4 +79,24 @@ describe('loading the Agent catalog', () => {
       /analyst\.json/,
     );
   });
+
+  it('fails to load with a Parameter its Model does not declare', async () => {
+    await expect(
+      loadWithAnalyst({ model: 'claude-haiku-5-5', parameters: { temperature: 0.3 } }),
+    ).rejects.toThrow(/analyst\.json[\s\S]*claude-haiku-5-5 refuses temperature: undeclared/);
+  });
+
+  it('fails to load with a Parameter Nebula does not have', async () => {
+    await expect(loadWithAnalyst({ parameters: { topP: 0.5 } })).rejects.toThrow(
+      /analyst\.json[\s\S]*topP/,
+    );
+  });
+
+  it('keeps the Parameters as written, leaving defaults to the provider', async () => {
+    const { DELEGATES: delegates } = await loadWithAnalyst({ parameters: { maxOutput: 512 } });
+
+    expect(delegates.find(({ name }) => name === 'analyst')?.parameters).toEqual({
+      maxOutput: 512,
+    });
+  });
 });

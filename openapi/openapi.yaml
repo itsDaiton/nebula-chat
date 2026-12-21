@@ -565,11 +565,8 @@ components:
           exclusiveMinimum: 0
           maximum: 9007199254740991
           description: Tokens reserved for a reply
-        supportsTemperature:
-          type: boolean
-          description: >-
-            False when the Model fixes its temperature and rejects any other
-            value
+        parameters:
+          $ref: '#/components/schemas/ParameterDeclaration'
         retired:
           type: boolean
           description: >-
@@ -586,11 +583,75 @@ components:
         - provider
         - contextWindow
         - maxOutput
-        - supportsTemperature
+        - parameters
         - retired
         - premium
         - prices
       additionalProperties: false
+    ParameterDeclaration:
+      type: object
+      properties:
+        effort:
+          description: Absent on a Model without reasoning
+          type: object
+          properties:
+            levels:
+              minItems: 1
+              maxItems: 7
+              type: array
+              items:
+                type: string
+                enum:
+                  - none
+                  - minimal
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+            default:
+              type: string
+              enum:
+                - none
+                - minimal
+                - low
+                - medium
+                - high
+                - xhigh
+                - max
+          required:
+            - levels
+            - default
+          additionalProperties: false
+        temperature:
+          description: Absent on a Model that fixes its temperature
+          type: object
+          properties:
+            min:
+              type: number
+            max:
+              type: number
+            onlyAtEffort:
+              description: The effort levels that take a temperature; absent when all do
+              minItems: 1
+              maxItems: 7
+              type: array
+              items:
+                type: string
+                enum:
+                  - none
+                  - minimal
+                  - low
+                  - medium
+                  - high
+                  - xhigh
+                  - max
+          required:
+            - min
+            - max
+          additionalProperties: false
+      additionalProperties: false
+      description: The Parameters the Model accepts beside `maxOutput`; any other is refused
     ModelPrices:
       type: object
       properties:
@@ -807,9 +868,19 @@ components:
                 parameters:
                   type: object
                   properties:
+                    effort:
+                      type: string
+                      enum:
+                        - none
+                        - minimal
+                        - low
+                        - medium
+                        - high
+                        - xhigh
+                        - max
                     temperature:
                       type: number
-                    maxTokens:
+                    maxOutput:
                       type: integer
                       minimum: -9007199254740991
                       maximum: 9007199254740991
@@ -938,9 +1009,19 @@ components:
                 parameters:
                   type: object
                   properties:
+                    effort:
+                      type: string
+                      enum:
+                        - none
+                        - minimal
+                        - low
+                        - medium
+                        - high
+                        - xhigh
+                        - max
                     temperature:
                       type: number
-                    maxTokens:
+                    maxOutput:
                       type: integer
                       minimum: -9007199254740991
                       maximum: 9007199254740991
@@ -1102,9 +1183,19 @@ components:
                 parameters:
                   type: object
                   properties:
+                    effort:
+                      type: string
+                      enum:
+                        - none
+                        - minimal
+                        - low
+                        - medium
+                        - high
+                        - xhigh
+                        - max
                     temperature:
                       type: number
-                    maxTokens:
+                    maxOutput:
                       type: integer
                       minimum: -9007199254740991
                       maximum: 9007199254740991
@@ -1317,9 +1408,19 @@ components:
                 parameters:
                   type: object
                   properties:
+                    effort:
+                      type: string
+                      enum:
+                        - none
+                        - minimal
+                        - low
+                        - medium
+                        - high
+                        - xhigh
+                        - max
                     temperature:
                       type: number
-                    maxTokens:
+                    maxOutput:
                       type: integer
                       minimum: -9007199254740991
                       maximum: 9007199254740991

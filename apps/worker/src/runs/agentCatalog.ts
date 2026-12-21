@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { getModel, modelIdSchema } from '@nebula-chat/contracts';
+import {
+  getModel,
+  modelIdSchema,
+  parametersSchema,
+  resolveParameters,
+} from '@nebula-chat/contracts';
+import type { ParameterRefusal } from '@nebula-chat/contracts';
 import analystJson from '@worker/agents/analyst.json';
 import criticJson from '@worker/agents/critic.json';
 import languageJson from '@worker/agents/language.json';
@@ -31,32 +37,40 @@ const versionSchema = z
 export const agentDefinitionSchema = z.object({
   name: z.string().min(1),
   label: z.string().trim().min(1),
-  model: modelIdSchema.refine((id) => !getModel(id).retired, {
-    message: 'the Model is Retired and can no longer be called',
-  }),
+  model: modelIdSchema,
   prompt: z.enum(PROMPT_NAMES),
   tools: z.array(toolNameSchema),
-  parameters: z.strictObject({
-    temperature: z.number().min(0).max(2),
-    maxTokens: z.int().positive().exactOptional(),
-  }),
+  parameters: parametersSchema,
 });
+
+// Premium is refused to Metered users only, so a refusal of no single Parameter is a Retired model.
+const refusalMessage = (model: string, refusal: ParameterRefusal): string =>
+  'parameter' in refusal
+    ? `${model} refuses ${refusal.parameter}: ${refusal.reason}`
+    : `${model} is Retired and can no longer be called`;
 
 const stamp = { version: versionSchema, hash: z.string().regex(/^[0-9a-f]{64}$/) };
 
-const agentFileSchema = z.discriminatedUnion('kind', [
-  agentDefinitionSchema
-    .extend({ ...stamp, kind: z.literal('agent'), name: z.enum(AGENT_NAMES) })
-    .strict(),
-  agentDefinitionSchema
-    .extend({
-      ...stamp,
-      kind: z.literal('delegate'),
-      name: z.enum(DELEGATE_NAMES),
-      description: z.string().trim().min(1),
-    })
-    .strict(),
-]);
+const agentFileSchema = z
+  .discriminatedUnion('kind', [
+    agentDefinitionSchema
+      .extend({ ...stamp, kind: z.literal('agent'), name: z.enum(AGENT_NAMES) })
+      .strict(),
+    agentDefinitionSchema
+      .extend({
+        ...stamp,
+        kind: z.literal('delegate'),
+        name: z.enum(DELEGATE_NAMES),
+        description: z.string().trim().min(1),
+      })
+      .strict(),
+  ])
+  // Checked only: an Agent keeps its Parameters as written, so its calls send what they always did.
+  .superRefine(({ model, parameters }, context) => {
+    const resolution = resolveParameters(getModel(model), parameters, { metered: false });
+    if (!resolution.ok)
+      context.addIssue({ code: 'custom', message: refusalMessage(model, resolution.refusal) });
+  });
 
 type AgentFile = z.infer<typeof agentFileSchema>;
 type Loaded<K extends AgentFile['kind'], N extends string> = Omit<

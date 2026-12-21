@@ -82,6 +82,18 @@ describe('GET /api/models', () => {
     expect(models.find((model) => model.id === 'gpt-4o')?.premium).toBe(false);
   });
 
+  it('says which Parameters each Model accepts', async () => {
+    const res = await app.inject({ method: 'GET', url: '/api/models' });
+    const models = res.json<{ models: { id: string; parameters: object }[] }>().models;
+
+    expect(models.find((model) => model.id === 'gpt-4o')?.parameters).toEqual({
+      temperature: { min: 0, max: 2 },
+    });
+    expect(models.find((model) => model.id === 'claude-opus-5-5')?.parameters).toEqual({
+      effort: { levels: ['low', 'medium', 'high', 'xhigh', 'max'], default: 'medium' },
+    });
+  });
+
   it("lets only the caller's own cache keep the catalog for an hour", async () => {
     const res = await app.inject({ method: 'GET', url: '/api/models' });
 

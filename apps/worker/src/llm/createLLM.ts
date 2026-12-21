@@ -14,9 +14,14 @@ export type LLMConfig = {
 
 const DEFAULT_TEMPERATURE = 0.7;
 
-/** A Model that fixes `temperature` rejects any value, so none is sent, not even the default. */
-export const acceptsTemperature = (model: string): boolean =>
-  findModel(model)?.supportsTemperature !== false;
+/** No effort is sent, so a Model runs at its default one: a temperature goes only where that effort takes it. */
+export const acceptsTemperature = (model: string): boolean => {
+  const declared = findModel(model)?.parameters;
+  if (!declared) return true;
+  const { effort, temperature } = declared;
+  if (!temperature?.onlyAtEffort) return temperature !== undefined;
+  return effort !== undefined && temperature.onlyAtEffort.includes(effort.default);
+};
 
 export const createLLM = (config: LLMConfig): BaseChatModel => {
   const provider = PROVIDERS[config.provider];

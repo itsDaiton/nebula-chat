@@ -6,7 +6,7 @@ be in the [Model catalog](./model-catalog.md).
 
 Kept by hand: adding, changing or removing an Agent (its JSON or its prompt) updates this page in the same PR.
 
-| Agent          | Kind     | Label                   | Model          | Prompt            | Tools                     | Temperature | Max tokens |
+| Agent          | Kind     | Label                   | Model          | Prompt            | Tools                     | Temperature | Max output |
 | -------------- | -------- | ----------------------- | -------------- | ----------------- | ------------------------- | ----------- | ---------- |
 | `language`     | agent    | Detecting the language  | `gpt-4o-mini`  | `language.md`     | none                      | 0           | default    |
 | `session`      | agent    | Summarising the Session | `gpt-4o-mini`  | `session.md`      | none                      | 0           | default    |

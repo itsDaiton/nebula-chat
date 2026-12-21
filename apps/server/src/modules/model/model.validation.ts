@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { modelIdSchema, modelProviderSchema } from '@nebula-chat/contracts';
+import { modelIdSchema, modelProviderSchema, parameterDeclarationSchema } from '@nebula-chat/contracts';
 
 const modelPricesSchema = z
   .object({
@@ -16,9 +16,10 @@ const modelResponseSchema = z
     provider: modelProviderSchema,
     contextWindow: z.number().int().positive().describe('Tokens the Model can take in'),
     maxOutput: z.number().int().positive().describe('Tokens reserved for a reply'),
-    supportsTemperature: z
-      .boolean()
-      .describe('False when the Model fixes its temperature and rejects any other value'),
+    parameters: parameterDeclarationSchema.meta({
+      id: 'ParameterDeclaration',
+      description: 'The Parameters the Model accepts beside `maxOutput`; any other is refused',
+    }),
     retired: z
       .boolean()
       .describe(
