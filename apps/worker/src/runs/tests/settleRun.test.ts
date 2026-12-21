@@ -26,7 +26,7 @@ describe('settleRun', () => {
   it('saves the answer, finishes the Run, drops its checkpoints, then tells the stream', async () => {
     const { calls, events, deps } = harness();
 
-    await settleRun(deps, job, { status: 'completed', tokensUsed: 5, answer: { content: 'hi' } });
+    await settleRun(deps, job, { status: 'completed', tokensUsed: 5, answer: 'hi' });
 
     expect(calls).toEqual([
       'message:{"id":"stream-1","sessionId":"session-1","runId":"run-1","content":"hi","tokenCount":5}',
@@ -37,7 +37,7 @@ describe('settleRun', () => {
     expect(events).toEqual([{ type: 'run-finished', runId: 'run-1', status: 'completed' }]);
   });
 
-  it('saves no Message without an answer, and carries a failure on the event', async () => {
+  it('saves no Message for a failure, and carries it on the event', async () => {
     const { calls, events, deps } = harness();
     const error = { error: 'Internal', message: 'x' } as never;
 
@@ -45,5 +45,13 @@ describe('settleRun', () => {
 
     expect(calls[0]).toBe('finish:{"status":"failed","tokensUsed":3}');
     expect(events).toEqual([{ type: 'run-finished', runId: 'run-1', status: 'failed', error }]);
+  });
+
+  it('saves no Message for a Run stopped before it answered', async () => {
+    const { calls, deps } = harness();
+
+    await settleRun(deps, job, { status: 'cancelled', tokensUsed: 3, answer: ' ' });
+
+    expect(calls[0]).toBe('finish:{"status":"cancelled","tokensUsed":3}');
   });
 });

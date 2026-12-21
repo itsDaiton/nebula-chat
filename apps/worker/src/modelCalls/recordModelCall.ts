@@ -53,47 +53,30 @@ const append = async (
   }
 };
 
-// A failure is recorded here and rethrown; a success only when the caller calls `record`, after saving the Message it links.
-export const executeModelCall = async <T>(
-  ledger: ModelCallLedger,
-  logger: Logger,
-  subject: ModelCallSubject,
-  call: (reportUsage: (usage: CallUsage) => void) => Promise<T>,
-  signal?: AbortSignal,
-): Promise<{ result: T; record: (link?: ModelCallLink) => Promise<void> }> => {
-  const startMs = Date.now();
-  let usage = NO_USAGE;
-  const record = (outcome: ModelCallOutcome, link?: ModelCallLink): Promise<void> =>
-    append(ledger, logger, subject, {
-      usage,
-      durationMs: Date.now() - startMs,
-      outcome,
-      cached: false,
-      link,
-    });
-  let result: T;
-  try {
-    result = await call((reported) => {
-      usage = reported;
-    });
-  } catch (error) {
-    await record(signal?.aborted ? 'cancelled' : 'failed');
-    throw error;
-  }
-  return { result, record: (link) => record('completed', link) };
-};
-
-/** Runs `call` and records it once, unlinked: a Step's call. */
+/** Runs `call` and records it once, a failure included. `save` stores the Message the row links; if it throws, the row goes in unlinked. */
 export const recordModelCall = async <T>(
   ledger: ModelCallLedger,
   logger: Logger,
   subject: ModelCallSubject,
   call: (reportUsage: (usage: CallUsage) => void) => Promise<T>,
-  signal?: AbortSignal,
+  { signal, save }: { signal?: AbortSignal; save?: (result: T) => Promise<ModelCallLink> } = {},
 ): Promise<T> => {
-  const { result, record } = await executeModelCall(ledger, logger, subject, call, signal);
-  await record();
-  return result;
+  const startMs = Date.now();
+  let usage = NO_USAGE;
+  let outcome: ModelCallOutcome = 'failed';
+  let link: ModelCallLink | undefined;
+  try {
+    const result = await call((reported) => {
+      usage = reported;
+    });
+    outcome = 'completed';
+    link = await save?.(result);
+    return result;
+  } finally {
+    if (outcome === 'failed' && signal?.aborted) outcome = 'cancelled';
+    const durationMs = Date.now() - startMs;
+    await append(ledger, logger, subject, { usage, durationMs, outcome, cached: false, link });
+  }
 };
 
 /** Records a replayed Cache entry: it called no provider, so it costs nothing. */

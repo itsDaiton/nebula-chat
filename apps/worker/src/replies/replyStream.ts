@@ -41,28 +41,30 @@ export const endStream = async (
   await stream.expire(streamId);
 };
 
-/** Aborts `controller` once the reply's cancel flag is raised; call the returned function to stop watching. */
+/** Calls `onCancel` once the reply's cancel flag is raised; a check still in flight when watching stops is ignored. */
 export const watchForCancel = (
   streamId: string,
   {
     stream,
     cancelPollMs = DEFAULT_CANCEL_POLL_MS,
   }: { stream: ReplyStreamWriter; cancelPollMs?: number | undefined },
-  controller: AbortController,
+  onCancel: () => void,
 ): (() => void) => {
-  let checking = false;
+  let watching = true;
   const check = async (): Promise<void> => {
-    checking = true;
-    try {
-      if (await stream.isCancelled(streamId)) controller.abort();
-    } catch {
-      // A failed check is not a cancel: the reply carries on, and the next check tries again.
-    } finally {
-      checking = false;
-    }
+    // A failed check is not a cancel: the next one tries again.
+    const cancelled = await stream.isCancelled(streamId).catch(() => false);
+    if (!watching) return;
+    if (cancelled) onCancel();
+    else schedule();
   };
-  const timer = setInterval(() => {
-    if (!checking) void check();
-  }, cancelPollMs);
-  return () => clearInterval(timer);
+  const schedule = (): void => {
+    timer = setTimeout(() => void check(), cancelPollMs);
+  };
+  let timer: NodeJS.Timeout | undefined;
+  schedule();
+  return () => {
+    watching = false;
+    clearTimeout(timer);
+  };
 };

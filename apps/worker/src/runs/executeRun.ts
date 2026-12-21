@@ -1,28 +1,23 @@
-import type { BaseCheckpointSaver } from '@langchain/langgraph';
+import type { BaseCheckpointSaver, StateSnapshot } from '@langchain/langgraph';
 import type { RunJob } from '@nebula-chat/contracts';
 import { NotFoundError } from '@nebula-chat/errors';
-import type { ErrorEnvelope } from '@nebula-chat/errors';
-import { componentLogger, logEvent } from '@nebula-chat/otel';
-import { cancelReply, describeFailure, durationOf, failReply } from '@worker/replies/replyOutcome';
-import type { ReplyEnd } from '@worker/replies/replyOutcome';
-import { endStream, watchForCancel, createEventQueue } from '@worker/replies/replyStream';
-import type { ReplyStreamWriter } from '@worker/replies/replyStream';
-import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
-import { scrubError } from '@worker/modelCalls/scrubError';
-import type { ClarifyingQuestion } from '@worker/runs/askUserTool';
 import { loadConversation } from '@worker/messages/loadConversation';
+import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
+import { executeReply } from '@worker/replies/executeReply';
+import type { ReplyStreamWriter } from '@worker/replies/replyStream';
+import type { ClarifyingQuestion } from '@worker/runs/askUserTool';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
 import { pauseForAnswer } from '@worker/runs/pauseForAnswer';
 import { resumeInput } from '@worker/runs/resumeInput';
-import { findAppError } from '@worker/runs/runErrors';
+import type { ResumeCommand } from '@worker/runs/resumeInput';
 import { createRunGraph } from '@worker/runs/runGraph';
 import type { RunStateValues } from '@worker/runs/runState';
 import { endStatusOf } from '@worker/runs/runStatus';
 import type { RunStore } from '@worker/runs/runStore';
 import { settleRun } from '@worker/runs/settleRun';
-import { createTokenTally } from '@worker/runs/tokenTally';
 import { toReplyStreamEvents } from '@worker/runs/streamEvents';
 import type { RunStreamChunk } from '@worker/runs/streamEvents';
+import { createTokenTally } from '@worker/runs/tokenTally';
 
 export type RunDeps = Pick<
   RunGraphDeps,
@@ -44,173 +39,109 @@ export type RunDeps = Pick<
   cancelPollMs?: number;
 };
 
+/** Where a Run's thread stands: `new`, with work `pending` (its input answers a question, if it asked one), or `finished`. */
+type ThreadState =
+  { type: 'new' } | { type: 'pending'; input: ResumeCommand | null } | { type: 'finished' };
+
+// A thread with state is never started again.
+const threadStateOf = (
+  { createdAt, next, tasks }: StateSnapshot,
+  resume: RunJob['resume'],
+  recent: Parameters<typeof resumeInput>[1],
+): ThreadState => {
+  if (createdAt === undefined) return { type: 'new' };
+  if (next.length === 0) return { type: 'finished' };
+  const asking = tasks.some((task) => task.interrupts.length > 0);
+  return { type: 'pending', input: asking && resume ? resumeInput(resume, recent) : null };
+};
+
 /** Executes one Run as its graph, streaming Step events and the answer, then ends the stream with the Run's status. */
 export const executeRun = async (
   job: RunJob,
   deps: RunDeps,
   { finalAttempt = true }: { finalAttempt?: boolean } = {},
 ): Promise<void> => {
-  const { runs, stream, logger, checkpointer } = deps;
-  const keys = deps.keys({ userId: job.userId, keyRefs: job.keyRefs });
-  const startMs = Date.now();
-  const thread = { configurable: { thread_id: job.runId } };
-  // Before the Run was found there is nothing to record.
-  let settleFailed: (envelope: ErrorEnvelope) => Promise<void> = () => Promise.resolve();
+  const { runs, checkpointer } = deps;
+  const { runId, sessionId, userId } = job;
+  const keys = deps.keys({ userId, keyRefs: job.keyRefs });
+  const thread = { configurable: { thread_id: runId } };
   const tally = createTokenTally();
-  // The answer streamed so far: what a stopped Run keeps.
+  const startMs = Date.now();
+  // Before the Run was found there is nothing to record.
+  let isFound = false;
+  // The answer streamed so far: what a stopped Run keeps, with its finished Steps.
   let answer = '';
-  const abort = new AbortController();
-  const timedOut = new Error(`The Run took longer than ${deps.runTimeoutMs} ms`);
-  let stopWatching = (): void => undefined;
-  let timer: NodeJS.Timeout | undefined;
-  // Checked at the start of each Orchestrator turn, so a stop lands between turns even between polls.
-  const checkCancelled = async (): Promise<void> => {
-    if (!abort.signal.aborted && (await stream.isCancelled(job.streamId))) abort.abort();
-    abort.signal.throwIfAborted();
-  };
 
-  // Events are appended in the order the graph produced them.
-  const events = createEventQueue(stream, job.streamId);
-
-  const runEnd: ReplyEnd = {
-    stream,
-    logger,
-    streamId: job.streamId,
-    label: 'Run',
-    event: 'chat.run.completed',
-    attributes: () => ({
-      'nebula.run.id': job.runId,
-      'nebula.duration_ms': durationOf(startMs).ms,
-    }),
-  };
-
-  // Keeps the finished Steps and what the answer had streamed.
-  const keepPartialAnswer = async (): Promise<void> =>
-    settleRun(deps, job, {
-      status: 'cancelled',
-      tokensUsed: tally.used(),
-      ...(answer.trim() ? { answer: { content: answer } } : {}),
-    });
-
-  try {
-    if ((await runs.findRun(job.runId, job.userId)) === null) {
-      throw new NotFoundError('Run', job.runId);
-    }
-    settleFailed = async (envelope) => {
-      await settleRun(deps, job, { status: 'failed', tokensUsed: tally.used(), error: envelope });
-    };
-
-    const { userMessage, history, recent } = await loadConversation(
-      runs,
-      job.sessionId,
-      job.messageId,
-    );
-
-    await runs.markRunning(job.runId, deps.limits.tokenBudget);
-    const graph = createRunGraph({
+  await executeReply(
+    {
       ...deps,
+      streamId: job.streamId,
       keys,
-      runId: job.runId,
-      userId: job.userId,
-      sessionId: job.sessionId,
-      tally,
-      checkCancelled,
-      saveBrief: (brief) => runs.saveBrief(job.runId, brief),
-      saveQuestion: ({ id, content }) =>
-        runs.createAssistantMessage({
-          id,
-          sessionId: job.sessionId,
-          runId: job.runId,
-          content,
-          tokenCount: 0,
-        }),
-      message: userMessage.content,
-      history,
-    }).compile({ checkpointer });
+      label: 'Run',
+      event: 'chat.run.completed',
+      attributes: () => ({ 'nebula.run.id': runId }),
+      detail: () => `${tally.used()} tokens`,
+      keepPartial: () =>
+        settleRun(deps, job, { status: 'cancelled', tokensUsed: tally.used(), answer }),
+      recordFailure: async (error) => {
+        const failed = { status: 'failed', tokensUsed: tally.used(), error } as const;
+        if (isFound) await settleRun(deps, job, failed);
+      },
+      canRetry: !finalAttempt,
+    },
+    async ({ events, signal, checkCancelled, cancellable, complete }) => {
+      if (!(await runs.findRun(runId, userId))) throw new NotFoundError('Run', runId);
+      isFound = true;
+      const conversation = await loadConversation(runs, sessionId, job.messageId);
+      await runs.markRunning(runId, deps.limits.tokenBudget);
+      const graph = createRunGraph({
+        ...deps,
+        keys,
+        runId,
+        userId,
+        sessionId,
+        tally,
+        // Checked at the start of each Orchestrator turn, so a stop lands between turns even between polls.
+        checkCancelled,
+        saveBrief: (brief) => runs.saveBrief(runId, brief),
+        saveQuestion: (question) =>
+          runs.createAssistantMessage({ ...question, sessionId, runId, tokenCount: 0 }),
+        message: conversation.userMessage.content,
+        history: conversation.history,
+      }).compile({ checkpointer });
 
-    // A thread with state is never started again: pending work resumes with no input, a finished graph only ends the Run.
-    const checkpoint = await graph.getState(thread);
-    const hasCheckpoint = checkpoint.createdAt !== undefined;
-    if (hasCheckpoint) tally.seed(await deps.steps.completedTokens(job.runId));
-
-    stopWatching = watchForCancel(job.streamId, deps, abort);
-    timer = setTimeout(() => abort.abort(timedOut), deps.runTimeoutMs);
-    if (!hasCheckpoint || checkpoint.next.length > 0) {
-      const asking = checkpoint.tasks.some((t) => t.interrupts.length > 0);
-      const input =
-        asking && job.resume ? resumeInput(job.resume, recent) : hasCheckpoint ? null : {};
-      const chunks = await graph.stream(input, {
-        ...thread,
-        streamMode: ['messages', 'custom'],
-        subgraphs: true,
-        signal: abort.signal,
-      });
-      for await (const chunk of chunks) {
-        for (const event of toReplyStreamEvents(chunk as RunStreamChunk)) {
-          if (event.type === 'token') answer += event.token;
-          events.push(event);
-        }
+      const state = threadStateOf(await graph.getState(thread), job.resume, conversation.recent);
+      if (state.type !== 'new') tally.seed(await deps.steps.completedTokens(runId));
+      if (state.type !== 'finished') {
+        await cancellable(async () => {
+          const chunks = await graph.stream(state.type === 'new' ? {} : state.input, {
+            ...thread,
+            streamMode: ['messages', 'custom'],
+            subgraphs: true,
+            signal,
+          });
+          for await (const chunk of chunks) {
+            for (const event of toReplyStreamEvents(chunk as RunStreamChunk)) {
+              if (event.type === 'token') answer += event.token;
+              events.push(event);
+            }
+          }
+          await events.flushed();
+        }, deps.runTimeoutMs);
       }
-    }
-    await events.flushed();
-    stopWatching();
-    clearTimeout(timer);
 
-    // The interrupt shows once per graph level in the stream; the root's pending task is the one place to read it.
-    const final = await graph.getState(thread);
-    const question = final.tasks
-      .flatMap((t) => t.interrupts)
-      .map((i) => i.value as ClarifyingQuestion)[0];
-    if (question) {
-      await pauseForAnswer(job, question, tally.used(), deps, runEnd.attributes());
-      return;
-    }
-
-    const state = final.values as RunStateValues;
-    const tokensUsed = tally.used();
-    const status = endStatusOf(state, job.resume?.answerMessageId === null);
-    await settleRun(deps, job, { status, tokensUsed, answer: { content: state.answer } });
-    await endStream(job.streamId, { type: 'end' }, stream);
-
-    logEvent(
-      componentLogger(logger, 'chat'),
-      'info',
-      'chat.run.completed',
-      { ...runEnd.attributes(), 'nebula.outcome': status },
-      `Run ${status} · ${tokensUsed} tokens · ${durationOf(startMs).text}`,
-    );
-  } catch (error) {
-    stopWatching();
-    clearTimeout(timer);
-    // Idempotent: a model error was already cleaned in its Step; this covers failures outside one.
-    scrubError(error, keys);
-    await events.settled();
-    if (abort.signal.aborted && abort.signal.reason !== timedOut) {
-      await cancelReply(runEnd, {
-        finish: keepPartialAnswer,
-        settleFailed,
-        detail: ` · ${tally.used()} tokens`,
-      });
-      return;
-    }
-    const reported = findAppError(error) ?? error;
-    const { envelope, callerCaused } = describeFailure(reported);
-    // A failure before the final attempt leaves the Run and its checkpoints for the retry; a caller error or timeout would only repeat.
-    if (!finalAttempt && !callerCaused && abort.signal.reason !== timedOut) {
-      logEvent(
-        componentLogger(logger, 'chat'),
-        'warn',
-        'chat.run.retrying',
-        {
-          ...runEnd.attributes(),
-          'nebula.outcome': 'failed',
-          'error.type': envelope.error,
-          err: reported,
-        },
-        `Run failed · ${envelope.error}; the job will resume it from its checkpoint`,
-      );
-      throw error;
-    }
-    await failReply(runEnd, reported, settleFailed);
-  }
+      // The interrupt shows once per graph level in the stream; the root's pending task is the one place to read it.
+      const final = await graph.getState(thread);
+      const [interrupted] = final.tasks.flatMap((task) => task.interrupts);
+      const tokensUsed = tally.used();
+      if (interrupted) {
+        const question = interrupted.value as ClarifyingQuestion;
+        return pauseForAnswer(job, question, tokensUsed, deps, startMs);
+      }
+      const values = final.values as RunStateValues;
+      const status = endStatusOf(values, job.resume?.answerMessageId === null);
+      await settleRun(deps, job, { status, tokensUsed, answer: values.answer });
+      await complete(status, status);
+    },
+  );
 };

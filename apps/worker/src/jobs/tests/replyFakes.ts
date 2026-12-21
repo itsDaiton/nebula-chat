@@ -4,7 +4,7 @@ import type { CallUsage } from '@worker/llm/callUsage';
 import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import type { DirectReplyStore, StoredSession } from '@worker/directReplies/directReplyStore';
 import { memoryMessages } from '@worker/messages/tests/messageFakes';
-import type { StreamChat } from '@worker/directReplies/executeDirectReply';
+import type { StreamChat } from '@worker/directReplies/streamChat';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 
 /** Postgres in memory: Sessions keyed by id with their owner, Messages oldest first. */
@@ -53,12 +53,11 @@ export const scriptedModel = (
   callUsage?: CallUsage,
 ) => {
   const calls: Parameters<StreamChat>[0][] = [];
-  const streamChat: StreamChat = async (config, { onToken, onUsage, onCallUsage, onContext }) => {
+  const streamChat: StreamChat = async (config, { onToken, onCallUsage }) => {
     calls.push(config);
-    onContext?.(config.history.length);
     for (const token of tokens) onToken(token);
-    onUsage(usage);
-    if (callUsage) onCallUsage?.(callUsage);
+    if (callUsage) onCallUsage(callUsage);
+    return { usage, cutOff: false, contextMessages: config.history.length };
   };
   return { streamChat, calls };
 };
@@ -68,7 +67,7 @@ export const failingModel =
   (error: Error, tokens: string[] = [], callUsage?: CallUsage): StreamChat =>
   async (_config, { onToken, onCallUsage }) => {
     for (const token of tokens) onToken(token);
-    if (callUsage) onCallUsage?.(callUsage);
+    if (callUsage) onCallUsage(callUsage);
     throw error;
   };
 
@@ -82,7 +81,7 @@ export const slowModel = (
   callUsage?: CallUsage,
 ) => {
   const signals: (AbortSignal | undefined)[] = [];
-  const streamChat: StreamChat = async ({ signal }, callbacks) => {
+  const streamChat: StreamChat = async ({ signal, history }, callbacks) => {
     signals.push(signal);
     try {
       for (const [index, token] of tokens.entries()) {
@@ -92,14 +91,18 @@ export const slowModel = (
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       signal?.throwIfAborted();
-      callbacks.onUsage({
-        promptTokens: 10,
-        completionTokens: tokens.length,
-        totalTokens: 10 + tokens.length,
-      });
+      return {
+        usage: {
+          promptTokens: 10,
+          completionTokens: tokens.length,
+          totalTokens: 10 + tokens.length,
+        },
+        cutOff: false,
+        contextMessages: history.length,
+      };
     } finally {
       // As `streamChat` does: a stopped or failed call still reports what the provider billed.
-      if (callUsage) callbacks.onCallUsage?.(callUsage);
+      if (callUsage) callbacks.onCallUsage(callUsage);
     }
   };
   return { streamChat, signals };

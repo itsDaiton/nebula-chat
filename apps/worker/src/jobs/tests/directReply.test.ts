@@ -10,7 +10,7 @@ import {
   memoryOwnKeys,
 } from '@worker/ownKeys/tests/ownKeyFakes';
 import type { OperatorKeys } from '@worker/ownKeys/keyResolver';
-import type { StreamChat } from '@worker/directReplies/executeDirectReply';
+import type { StreamChat } from '@worker/directReplies/streamChat';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
@@ -379,11 +379,15 @@ describe('the Direct reply job', () => {
         await new Promise((resolve) => setTimeout(resolve, 30));
         throw new Error('postgres down');
       };
-      const model: StreamChat = async (_config, { onToken, onUsage }) => {
+      const model: StreamChat = async (_config, { onToken }) => {
         onToken('4');
         // Long enough for one cancel check to start, short enough for it to resolve later.
         await new Promise((resolve) => setTimeout(resolve, 5));
-        onUsage({ promptTokens: 1, completionTokens: 1, totalTokens: 2 });
+        return {
+          usage: { promptTokens: 1, completionTokens: 1, totalTokens: 2 },
+          cutOff: false,
+          contextMessages: 0,
+        };
       };
 
       await run(model);
@@ -510,10 +514,10 @@ describe('the Direct reply job', () => {
     it('saves a cut-off reply but never captures it, so a repeat asks the model again', async () => {
       const model = scriptedModel(['half a']);
 
-      await run(async (config, callbacks) => {
-        await model.streamChat(config, callbacks);
-        callbacks.onCutOff?.();
-      });
+      await run(async (config, callbacks) => ({
+        ...(await model.streamChat(config, callbacks)),
+        cutOff: true,
+      }));
 
       expect(db.created).toMatchObject([{ id: STREAM_ID, content: 'half a' }]);
       expect(streamed().at(-1)).toEqual({ type: 'end' });

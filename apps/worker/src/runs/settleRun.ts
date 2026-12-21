@@ -4,14 +4,12 @@ import type { ErrorEnvelope } from '@nebula-chat/errors';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 import type { RunStore } from '@worker/runs/runStore';
 
-export type RunSettlement = {
-  status: RunEndStatus | 'failed' | 'cancelled';
-  tokensUsed: number;
-  /** The assistant Message the Run leaves: its answer, or what a stopped Run had streamed. */
-  answer?: { content: string };
-  /** A failed Run's explanation, on its `run-finished` event. */
-  error?: ErrorEnvelope;
-};
+type UnfailedStatus = Exclude<RunEndStatus, 'failed'>;
+
+/** A failed Run leaves its error; any other leaves the answer it wrote, or had streamed when it was stopped. */
+export type RunSettlement = { tokensUsed: number } & (
+  { status: 'failed'; error: ErrorEnvelope } | { status: UnfailedStatus; answer: string }
+);
 
 /** Records how the Run ended, drops its checkpoints and tells its stream, in that order. */
 export const settleRun = async (
@@ -21,14 +19,15 @@ export const settleRun = async (
     stream,
   }: { runs: RunStore; checkpointer: BaseCheckpointSaver; stream: ReplyStreamWriter },
   job: { runId: string; sessionId: string; streamId: string },
-  { status, tokensUsed, answer, error }: RunSettlement,
+  end: RunSettlement,
 ): Promise<void> => {
-  if (answer) {
+  const { status, tokensUsed } = end;
+  if (end.status !== 'failed' && end.answer.trim()) {
     await runs.createAssistantMessage({
       id: job.streamId,
       sessionId: job.sessionId,
       runId: job.runId,
-      content: answer.content,
+      content: end.answer,
       tokenCount: tokensUsed,
     });
   }
@@ -39,6 +38,6 @@ export const settleRun = async (
     type: 'run-finished',
     runId: job.runId,
     status,
-    ...(error ? { error } : {}),
+    ...(end.status === 'failed' && { error: end.error }),
   });
 };
