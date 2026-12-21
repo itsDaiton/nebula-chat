@@ -24,7 +24,7 @@ export const PROVIDERS: Record<ModelProvider, ProviderEntry> = {
   openai: {
     envName: 'OPENAI_API_KEY',
     createClient: ({ apiKey, model, sampling, streaming }) =>
-      new ChatOpenAI({ openAIApiKey: apiKey, modelName: model, ...sampling, streaming }),
+      new ChatOpenAI({ apiKey, modelName: model, ...sampling, streaming }),
     keyCheckRequest: (apiKey) => [
       'https://api.openai.com/v1/models',
       { headers: { Authorization: `Bearer ${apiKey}` } },
