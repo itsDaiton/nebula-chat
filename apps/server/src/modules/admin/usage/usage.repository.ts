@@ -49,6 +49,21 @@ const emptyDayStats: UsageDayStats = {
   avgDurationMs: null,
 };
 
+const emptyTotals: UsageTotals = {
+  prompts: 0,
+  activeUsers: 0,
+  tokens: 0,
+  spend: 0,
+  calls: 0,
+  cacheReplays: 0,
+  runs: 0,
+  runDurationMs: null,
+  runSteps: 0,
+  runCalls: 0,
+  runTokens: 0,
+  runSpend: 0,
+};
+
 const dayStatsWhere = async (
   condition: ReturnType<typeof sql>,
   day: string,
@@ -109,8 +124,8 @@ export const usageRepository = {
       where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}
       group by 1, 2`);
   },
-  async agentCallsByDay(from: string, to: string, audience: UsageAudience) {
-    const rows = await rowsOf<UsageAgentRow>(sql`
+  agentCallsByDay(from: string, to: string, audience: UsageAudience) {
+    return rowsOf<UsageAgentRow>(sql`
       select to_char(mc.created_at, 'YYYY-MM-DD') as day, coalesce(mc.agent, 'unknown') as key,
         coalesce(${callMetric.spend}, 0) as spend, ${callMetric.tokens} as tokens
       from model_calls mc
@@ -118,7 +133,6 @@ export const usageRepository = {
       where ${stepFilter} and ${inDays(sql.raw('mc.created_at'), from, to)}
         and ${audienceFilter(audience)}
       group by 1, 2`);
-    return rows;
   },
   agentTrendByDay(agent: string, from: string, to: string, audience: UsageAudience) {
     return rowsOf<UsageRow>(sql`
@@ -177,18 +191,12 @@ export const usageRepository = {
         where ${inDays(sql.raw('r.created_at'), from, to)} and ${audienceFilter(audience)}`),
     ]);
     return {
-      prompts: messageTotals[0]?.prompts ?? 0,
-      activeUsers: messageTotals[0]?.activeUsers ?? 0,
-      tokens: callTotals[0]?.tokens ?? 0,
-      spend: callTotals[0]?.spend ?? 0,
-      calls: callTotals[0]?.calls ?? 0,
-      cacheReplays: callTotals[0]?.cacheReplays ?? 0,
-      runs: runTotals[0]?.runs ?? 0,
-      runDurationMs: runTotals[0]?.runDurationMs ?? null,
-      runSteps: stepTotals[0]?.runSteps ?? 0,
-      runCalls: runCallTotals[0]?.runCalls ?? 0,
-      runTokens: runCallTotals[0]?.runTokens ?? 0,
-      runSpend: runCallTotals[0]?.runSpend ?? 0,
+      ...emptyTotals,
+      ...messageTotals[0],
+      ...callTotals[0],
+      ...runTotals[0],
+      ...stepTotals[0],
+      ...runCallTotals[0],
     };
   },
 };

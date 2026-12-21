@@ -1,12 +1,12 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { logLevelController } from '@server/modules/logLevel/logLevel.controller';
 import {
   changeLogLevelSchema,
   logLevelChangeResponseSchema,
   logLevelServiceQuerySchema,
   logLevelReportsResponseSchema,
 } from '@server/modules/logLevel/logLevel.validation';
+import { logLevelService } from '@server/modules/logLevel/logLevel.service';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const logLevelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -24,7 +24,7 @@ const logLevelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) =>
       },
     },
     config: { access: 'operator' },
-    handler: logLevelController.read,
+    handler: async (req) => logLevelService.read(req.query.service),
   });
 
   app.post('', {
@@ -45,7 +45,7 @@ const logLevelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) =>
       },
     },
     config: { access: 'operator' },
-    handler: logLevelController.change,
+    handler: async (req, reply) => reply.status(202).send(await logLevelService.change(req.body)),
   });
   done();
 };

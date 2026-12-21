@@ -1,15 +1,6 @@
 import type { z } from 'zod';
 import type { OwnKeyProvider, OwnKeyStatus } from '@nebula-chat/contracts';
-import type {
-  ownKeyBodySchema,
-  ownKeyListSchema,
-  ownKeyParamsSchema,
-  ownKeySchema,
-} from '@server/modules/ownKey/ownKey.validation';
-
-export type OwnKeyParams = z.infer<typeof ownKeyParamsSchema>;
-
-export type OwnKeyBody = z.infer<typeof ownKeyBodySchema>;
+import type { ownKeyListSchema, ownKeySchema } from '@server/modules/ownKey/ownKey.validation';
 
 /** What a User may read of a stored key: never the key or its ciphertext. */
 export type OwnKeyDTO = z.input<typeof ownKeySchema>;

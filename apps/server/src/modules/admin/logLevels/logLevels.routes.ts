@@ -1,13 +1,14 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { adminLogLevelsController } from '@server/modules/admin/logLevels/logLevels.controller';
-import { logLevelController } from '@server/modules/logLevel/logLevel.controller';
+import { logLevelService } from '@server/modules/logLevel/logLevel.service';
 import { adminChangeLogLevelSchema } from '@server/modules/admin/logLevels/logLevels.validation';
 import {
   logLevelChangeResponseSchema,
   logLevelReportsResponseSchema,
   logLevelServiceQuerySchema,
 } from '@server/modules/logLevel/logLevel.validation';
+import { adminLogLevelsService } from '@server/modules/admin/logLevels/logLevels.service';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const adminLogLevelsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -25,7 +26,7 @@ const adminLogLevelsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, do
       },
     },
     config: { access: 'admin' },
-    handler: logLevelController.read,
+    handler: async (req) => logLevelService.read(req.query.service),
   });
 
   app.post('', {
@@ -46,7 +47,12 @@ const adminLogLevelsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, do
       },
     },
     config: { access: 'admin' },
-    handler: adminLogLevelsController.changeLogLevel,
+    handler: async (req, reply) => {
+      const { id, name } = getSessionData(req).user;
+      return reply
+        .status(202)
+        .send(await adminLogLevelsService.changeLogLevel(req.body, { id, name }));
+    },
   });
   done();
 };

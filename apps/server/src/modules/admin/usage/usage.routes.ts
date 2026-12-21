@@ -1,6 +1,5 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { usageController } from '@server/modules/admin/usage/usage.controller';
 import {
   usageAgentDetailQuerySchema,
   usageAgentDetailSchema,
@@ -13,6 +12,7 @@ import {
   usageTotalsQuerySchema,
   usageTotalsSchema,
 } from '@server/modules/admin/usage/usage.validation';
+import { usageService } from '@server/modules/admin/usage/usage.service';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const usageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -30,7 +30,7 @@ const usageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'admin' },
-    handler: usageController.getSeries,
+    handler: async (req) => usageService.getSeries(req.query),
   });
 
   app.get('/detail', {
@@ -47,7 +47,7 @@ const usageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'admin' },
-    handler: usageController.getDetail,
+    handler: async (req) => usageService.getDetail(req.query),
   });
 
   app.get('/runs/series', {
@@ -64,7 +64,7 @@ const usageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'admin' },
-    handler: usageController.getRunSeries,
+    handler: async (req) => usageService.getRunSeries(req.query),
   });
 
   app.get('/runs/detail', {
@@ -81,7 +81,7 @@ const usageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'admin' },
-    handler: usageController.getAgentDetail,
+    handler: async (req) => usageService.getAgentDetail(req.query),
   });
 
   app.get('/totals', {
@@ -97,7 +97,7 @@ const usageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'admin' },
-    handler: usageController.getTotals,
+    handler: async (req) => usageService.getTotals(req.query),
   });
   done();
 };

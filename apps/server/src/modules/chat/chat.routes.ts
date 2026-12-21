@@ -1,6 +1,5 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { chatController } from '@server/modules/chat/chat.controller';
 import { messageAllowanceHook } from '@server/modules/chat/chat.messageAllowance.hook';
 import { spendAllowanceHook } from '@server/modules/chat/chat.spendAllowance.hook';
 import {
@@ -10,6 +9,10 @@ import {
   sentMessageSchema,
   spendAllowanceSchema,
 } from '@server/modules/chat/chat.validation';
+import { messageAllowanceService } from '@server/modules/chat/chat.messageAllowance.service';
+import { spendAllowanceService } from '@server/modules/chat/chat.spendAllowance.service';
+import { chatService } from '@server/modules/chat/chat.service';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 // Mounted at `/api`: sending lives under the Session it goes to (ADR-0014).
@@ -45,7 +48,11 @@ const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
     },
     // After the gate: reject a capped Guest before anything is persisted (ADR-0010 §4).
     preHandler: [messageAllowanceHook, spendAllowanceHook],
-    handler: chatController.sendMessage,
+    handler: async (req, reply) => {
+      const { user } = getSessionData(req);
+      const sent = await chatService.sendMessage(req.params.sessionId, req.body, user, req.log);
+      return reply.status(202).send(sent);
+    },
   });
 
   // A plain read: no rate-limit override, and not the allowance hook —
@@ -62,7 +69,7 @@ const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'user' },
-    handler: chatController.getMessageAllowance,
+    handler: async (req) => messageAllowanceService.get(getSessionData(req).user),
   });
 
   app.get('/chat/spend-allowance', {
@@ -77,7 +84,7 @@ const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'user' },
-    handler: chatController.getSpendAllowance,
+    handler: async (req) => spendAllowanceService.get(getSessionData(req).user),
   });
   done();
 };

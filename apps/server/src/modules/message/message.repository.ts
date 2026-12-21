@@ -1,6 +1,6 @@
 import { eq, asc, desc, and, count, isNotNull, sql, getTableColumns } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { messages, modelCalls, sessions } from '@nebula-chat/db';
+import { messages, modelCalls, sessions, onlyRow } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { whenDefined } from '@server/utils/query/whenDefined';
@@ -83,11 +83,12 @@ export const messageRepository: {
   },
   async createTx(tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) {
     const { sessionId, content, role, tokenCount, runId } = data;
-    const [row] = await tx
-      .insert(messages)
-      .values({ sessionId, content, role, tokenCount: tokenCount ?? null, runId: runId ?? null })
-      .returning();
-    return row!;
+    return onlyRow(
+      await tx
+        .insert(messages)
+        .values({ sessionId, content, role, tokenCount: tokenCount ?? null, runId: runId ?? null })
+        .returning(),
+    );
   },
   async countUserMessagesByOwner(userId: string) {
     // Guest message allowance (ADR-0010 §4): the owner's live count of `user` messages, joined through their sessions.

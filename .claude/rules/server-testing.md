@@ -38,8 +38,8 @@ pnpm backend test:coverage
   `authGate.plugin.test.ts` does.
 
 - **Mock at the nearest boundary to an external system, and nothing above it.** For a CRUD route that
-  is the repository: `vi.mock` the `*.repository.ts` module and leave the service and controller real —
-  mocking a service to test its own controller tests nothing. The send and stream routes also reach Redis
+  is the repository: `vi.mock` the `*.repository.ts` module and leave the service and handler real —
+  mocking a service to test its own route tests nothing. The send and stream routes also reach Redis
   and BullMQ, through `streamRepository` (`modules/stream/stream.repository.ts`, over `@server/redis`) and the queue producers
   (`src/queue/`), so their route tests fake them in memory (`src/test/memoryReplyStreams.ts`, typed as `typeof streamRepository` so it
   cannot drift from the real one; an array of enqueued jobs). The rule is the same one either way — fake the thing that would otherwise open a socket, keep

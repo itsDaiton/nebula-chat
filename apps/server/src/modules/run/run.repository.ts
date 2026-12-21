@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { messages, runs, steps } from '@nebula-chat/db';
+import { messages, runs, steps, onlyRow } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { RunWithSteps } from '@server/modules/run/run.types';
@@ -13,7 +13,8 @@ const loadWithSteps = async (where: SQL | undefined): Promise<RunWithSteps | nul
     .from(steps)
     .where(eq(steps.runId, run.id))
     .orderBy(asc(steps.startedAt), asc(steps.turn), asc(steps.id));
-  return { ...run, steps: rows };
+  // Postgres cannot tie a Step's `jsonb` payload to its phase; the response schema checks it on the way out.
+  return { ...run, steps: rows as RunWithSteps['steps'] };
 };
 
 // While a Run waits, its questions are its only assistant Messages, so the latest is the one it waits on.
@@ -47,8 +48,7 @@ export const runRepository: {
   findAnyWithSteps: (runId: string) => Promise<RunWithSteps | null>;
 } = {
   async createTx(tx, data) {
-    const [row] = await tx.insert(runs).values(data).returning({ id: runs.id });
-    return row!;
+    return onlyRow(await tx.insert(runs).values(data).returning({ id: runs.id }));
   },
   async claimWaitingTx(tx, sessionId, userId) {
     const [row] = await tx

@@ -1,7 +1,9 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { runController } from '@server/modules/run/run.controller';
 import { runIdParamsSchema, runResponseSchema } from '@server/modules/run/run.validation';
+import { runService } from '@server/modules/run/run.service';
+import { isActingAdmin } from '@server/plugins/authGate/gates';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const runRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -20,7 +22,11 @@ const runRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'user' },
-    handler: runController.get,
+    handler: async (req) =>
+      runService.getRun(req.params.runId, {
+        userId: getSessionData(req).user.id,
+        isActingAdmin: () => isActingAdmin(req),
+      }),
   });
   done();
 };

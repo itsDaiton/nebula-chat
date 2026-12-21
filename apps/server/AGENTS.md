@@ -42,8 +42,8 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 `src/` is `app.ts` (the `buildApp()` factory), `plugins.ts` (plugin registration order), `server.ts` (entry: `listen` plus signal handling), `env.ts`
 (the only `process.env` reader; its helpers sit in `env/`: `blankAsUnset`, `allOrNone`, one schema per optional group and the shared test and `generate:openapi` placeholders), singletons (`db.ts`, `redis.ts`, `auth.ts`, `logger.ts`), `queue/` (one BullMQ producer per file, and the worker ping) and:
 
-- `modules/<name>/` — one 6-layer module each (below): `chat`, `stream`, `session`, `message`,
-  `model`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation, controller and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 6-layer module,
+- `modules/<name>/` — one 5-layer module each (below): `chat`, `stream`, `session`, `message`,
+  `model`, `profileImage`, `logLevel`, `health` (the `/` and `/health` probes: validation and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 5-layer module,
   composed by `admin.routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/`
   (`/api/admin/users`: list, read, a User's Sessions), `moderation/` (restore, grant or revoke Admin, ban and unban,
   under the same prefix), `sessions/` (`/api/admin/sessions` and the audited `/api/admin/sessions/:id`), `runs/`
@@ -60,7 +60,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 - `plugins/` — Fastify plugins: request logging (and `logController`, Fastify's own-log hook), `db`, `redis`, `openapi` (the Swagger config and tag list, Swagger UI and `/openapi.json`; boot fails on a route tag it does not declare),
   `rateLimit` (the limiter, keyed on `CF-Connecting-IP`), `privilegedRoutes` (the `/api/internal/*` and `/api/admin/*` scopes with their rate limits), and `authGate` (mounts `/api/auth/*` and answers `/api/auth/admin/*`, dot segments resolved, with NotFound; `@nebula-chat/auth` refuses them too,
   its `onRoute` hook attaches the gate for each route's Access level, fills in the level's security, error responses and description sentence (`accessLevel.ts`), and fails boot on a route without one).
-  Its parts sit in `plugins/authGate/`: `sessionData` (`getSessionData`, what controllers read), `gates` (the session gates and `isActingAdmin`, for a route an Admin may use more widely than a User), `operatorGate`, `accessLevel`, `accessHook` and `authRoutes`.
+  Its parts sit in `plugins/authGate/`: `sessionData` (`getSessionData`, what handlers read), `gates` (the session gates and `isActingAdmin`, for a route an Admin may use more widely than a User), `operatorGate`, `accessLevel`, `accessHook` and `authRoutes`.
 - `errors/` — the global error handler. `config/` — CORS allowlist, pagination. Security headers (helmet) and the mutation Origin check are root plugins in `plugins/`. `utils/` — small shared helpers,
   including `pagination.ts` and `query/*` (the limit, cursor, order, boolean, search, time and id schemas, the page response, keyset cursors and page slicing every list builds from), `utcDays.ts` and `stats.ts` (the UTC-day ranges, day lists, SQL day bound and `sum`/`ratio` that Overview and Usage share),
   and `perUserLimit.hook.ts` (a route's per-User hourly cap).
@@ -73,15 +73,14 @@ registered by `plugins/redis.plugin.ts`, which closes the job queue and then the
 
 ## Module Pattern
 
-Every feature module follows this strict 6-layer convention. Add files in this order when creating a new module:
+Every feature module follows this strict 5-layer convention. Add files in this order when creating a new module:
 
 ```text
 1. <module>.types.ts        — TypeScript types / DTOs (no logic)
 2. <module>.validation.ts   — Zod schemas for request body/params/query/response
 3. <module>.repository.ts   — Raw Drizzle queries; no business logic (omit if no DB access)
 4. <module>.service.ts      — Business logic; calls repository; never touches req/res
-5. <module>.controller.ts   — Calls service; builds HTTP response; minimal logic
-6. <module>.routes.ts       — FastifyPluginCallbackZodOpenApi default export; schema blocks + hook chain
+5. <module>.routes.ts       — FastifyPluginCallbackZodOpenApi default export; schema blocks, hook chain and the handlers, which only call the service and send
 ```
 
 A module that serves several independent surfaces splits into feature folders (`modules/admin/<feature>/<feature>.<layer>.ts`), each with its own layers, so a change to one feature touches only its folder. The layer rules in `.dependency-cruiser.cjs` cover both depths. A module reads another module's data through that module's service, never its repository (same file).

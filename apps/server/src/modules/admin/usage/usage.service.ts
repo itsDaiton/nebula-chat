@@ -75,12 +75,11 @@ export const usageService = {
       seriesRows('prompts', days, audience, [model]),
     ]);
     const trend = valuesOf(rows, days).get(model) ?? days.map(() => 0);
-    const index = days.indexOf(day);
 
     return {
       model,
       day,
-      prompts: index === -1 ? 0 : trend[index],
+      prompts: trend[days.indexOf(day)] ?? 0,
       ...stats,
       trend,
     };

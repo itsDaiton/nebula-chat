@@ -29,7 +29,7 @@ const stepBaseShape = {
   finishedAt: isoDateTimeSchema.nullable(),
 };
 
-const stepSchema = z
+export const stepSchema = z
   .discriminatedUnion('phase', [
     z.object({ ...stepBaseShape, phase: z.literal('intake'), ...stepPayloadSchemas.intake }),
     z.object({

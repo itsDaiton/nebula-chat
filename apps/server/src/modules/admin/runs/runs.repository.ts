@@ -37,7 +37,8 @@ const runRows = (name: string, sortBy: RunFilters['sortBy']) => {
       status: sql<RunStatus>`${runs.status}`.as('status'),
       userId: sql<string>`${runs.userId}`.as('user_id'),
       startedAt: sql<Date>`${startedAt}`.mapWith(runs.createdAt).as('started_at'),
-      finishedAt: sql<Date | null>`${runs.finishedAt}`.mapWith(runs.finishedAt).as('finished_at'),
+      // Null while the Run is in flight, which `mapWith` alone would drop from the type.
+      finishedAt: sql`${runs.finishedAt}`.mapWith(runs.finishedAt).as<Date | null>('finished_at'),
       stepCount: sql<number>`coalesce(${stepCounts.stepCount}, 0)`.as('step_count'),
       tokensUsed: sql<number>`${runs.tokensUsed}`.as('tokens_used'),
       tokenBudget: sql<number | null>`${runs.tokenBudget}`.as('token_budget'),

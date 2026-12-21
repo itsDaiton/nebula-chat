@@ -4,7 +4,7 @@
 
 // Server module layers, lowest first (apps/server/AGENTS.md → Module Pattern). Types infer from the Zod
 // schemas, so types and validation are one layer.
-const LAYERS = ['types|validation', 'repository', 'service', 'controller', 'routes'];
+const LAYERS = ['types|validation', 'repository', 'service', 'routes'];
 
 const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
   name: `server-${layer.replace('|', '-')}-not-above`,
@@ -98,7 +98,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/server/src/modules/admin/([^/]+)/', pathNot: '/tests/' },
       to: {
-        path: '^apps/server/src/modules/admin/[^/]+/[^/]+\\.(repository|service|controller|routes)\\.ts$',
+        path: '^apps/server/src/modules/admin/[^/]+/[^/]+\\.(repository|service|routes)\\.ts$',
         pathNot: '^apps/server/src/modules/admin/$1/',
       },
     },

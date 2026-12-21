@@ -131,7 +131,7 @@ flowchart TD
   which -->|"/, /health, /docs"| public[Public handler]
   which -->|"/api/..."| gates["Route gates<br/>Access level gate (onRequest):<br/>user / registered / admin / operator ·<br/>rate limit (internal, admin, Session create, send)"]
   gates --> pre["Route preHandlers<br/>e.g. messageAllowanceHook,<br/>spendAllowanceHook"]
-  pre --> handler["controller → service → repository"]
+  pre --> handler["route handler → service → repository"]
   handler --> pg[(Postgres)]
   gates -->|"401 / 403 / 404 / 429"| err
   handler -->|throws| err["errorHandler<br/>shared error envelope"]

@@ -15,7 +15,7 @@ Schema lives at `libs/db/src/schema.ts` (`@nebula-chat/db`). The domain tables a
 
 **Rules:**
 
-- All Drizzle queries go in `*.repository.ts` files — never in services or controllers.
+- All Drizzle queries go in `*.repository.ts` files — never in services or routes.
 - The DB client is created in `src/db.ts` via `createDbClient` from `@nebula-chat/db`. Always import `db` from `@server/db`.
 - After changing the schema run `pnpm --filter @nebula-chat/db db:generate` in dev or `pnpm --filter @nebula-chat/db db:migrate` in prod. Never edit an applied migration; write a follow-up one, and use `db:generate`, not `db:push`, whenever production needs the change.
 - Lists are keyset-paginated on a row's `id`: select `limit + 1` rows, compare with `keysetAfter` (a row-value

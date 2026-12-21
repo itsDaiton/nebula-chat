@@ -44,7 +44,13 @@ const assertAllowed = (model: string, metered: boolean): void => {
   if (metered && getModel(model).premium) throw new ModelNotAllowedError(model);
 };
 
-/** What the transaction decided: which Run (if any) the Message belongs to and whether it answers a waiting one. */
+/** The reply a sent Message gets: a Direct reply, a new Run, or the waiting Run it answers. */
+type ReplyPlan =
+  | { kind: 'direct' }
+  | { kind: 'run'; runId: string }
+  | { kind: 'resume'; run: { id: string; messageId: string; questionMessageId: string | null } };
+
+/** What the transaction decided: the stored Message, the reply it gets and the providers that reply calls. */
 const persistMessage = (
   sessionId: string,
   userId: string,
@@ -61,22 +67,20 @@ const persistMessage = (
     if (session.archivedAt) {
       throw new ConflictError('This Session is archived. Restore it before sending a Message.');
     }
-    // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
-    if (input.model !== undefined && input.model !== session.model) {
-      assertNotRetired(input.model);
-      // A Run never calls the Session's Model, so only a Direct Session refuses a Premium one here.
-      if (session.replyMode === 'direct') assertAllowed(input.model, metered);
-      await sessionService.setModelTx(tx, sessionId, input.model);
-    }
     // The next Message answers a Run waiting on its question, whatever its mode. Claiming the Run and
     // saving the answer share this transaction, so the timeout job and the answer settle it once.
     const waiting = await runService.claimWaitingTx(tx, sessionId, userId);
-    // Only a Direct reply calls the Session's Model; a Run calls its Agents' (the throw rolls back the claim).
-    if (!waiting && session.replyMode === 'direct') {
-      const model = input.model ?? session.model;
+    const model = input.model ?? session.model;
+    const changesModel = model !== session.model;
+    const isDirect = session.replyMode === 'direct';
+    // Only a Direct reply calls the Session's Model; a Run calls its Agents' (a throw rolls back the claim).
+    const callsModel = isDirect && !waiting;
+    if (changesModel || callsModel) {
       assertNotRetired(model);
-      assertAllowed(model, metered);
+      if (isDirect) assertAllowed(model, metered);
     }
+    // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
+    if (changesModel) await sessionService.setModelTx(tx, sessionId, model);
     const message = await messageService.createTx(tx, {
       sessionId,
       role: 'user',
@@ -84,13 +88,13 @@ const persistMessage = (
       ...(waiting && { runId: waiting.id }),
     });
     const providers = replyProvidersOf(session, input.model, waiting !== null);
-    if (waiting)
-      return { messageId: message.id, runId: waiting.id, answeredRun: waiting, providers };
-    const run =
-      session.replyMode === 'run'
-        ? await runService.createTx(tx, { userId, sessionId, messageId: message.id })
-        : undefined;
-    return { messageId: message.id, runId: run?.id, answeredRun: undefined, providers };
+    const planReply = async (): Promise<ReplyPlan> => {
+      if (waiting) return { kind: 'resume', run: waiting };
+      if (isDirect) return { kind: 'direct' };
+      const run = await runService.createTx(tx, { userId, sessionId, messageId: message.id });
+      return { kind: 'run', runId: run.id };
+    };
+    return { messageId: message.id, reply: await planReply(), providers };
   });
 
 export const chatService = {
@@ -103,7 +107,7 @@ export const chatService = {
   ): Promise<SentMessage> {
     const userId = user.id;
     assertWithinTokenLimit(input.content);
-    const { messageId, runId, answeredRun, providers } = await persistMessage(
+    const { messageId, reply, providers } = await persistMessage(
       sessionId,
       userId,
       input,
@@ -121,19 +125,20 @@ export const chatService = {
     await streamService.register(streamId, sessionId, userId);
 
     const job = { userId, sessionId, messageId, streamId, ...refs };
-    if (runId === undefined) {
-      await enqueueDirectReply(job, logger);
-    } else if (answeredRun) {
-      if (answeredRun.questionMessageId) {
-        await removeClarifyingQuestionTimeout(answeredRun.questionMessageId, logger);
+    switch (reply.kind) {
+      case 'direct':
+        await enqueueDirectReply(job, logger);
+        return { messageId, streamId };
+      case 'run':
+        await enqueueRun({ ...job, runId: reply.runId }, logger);
+        return { messageId, streamId, runId: reply.runId };
+      case 'resume': {
+        const { id: runId, messageId: triggerId, questionMessageId } = reply.run;
+        if (questionMessageId) await removeClarifyingQuestionTimeout(questionMessageId, logger);
+        const resume = { answerMessageId: messageId };
+        await enqueueRun({ ...job, messageId: triggerId, runId, resume }, logger);
+        return { messageId, streamId, runId };
       }
-      await enqueueRun(
-        { ...job, messageId: answeredRun.messageId, runId, resume: { answerMessageId: messageId } },
-        logger,
-      );
-    } else {
-      await enqueueRun({ ...job, runId }, logger);
     }
-    return { messageId, streamId, ...(runId !== undefined && { runId }) };
   },
 };

@@ -15,7 +15,7 @@ export {
   sessionOutputSchema,
   stepPayloadSchemas,
 } from './runRecord';
-export type { LanguageOutput, SessionOutput } from './runRecord';
+export type { Brief, LanguageOutput, SessionOutput } from './runRecord';
 export {
   CLARIFYING_QUESTION_TIMEOUT_QUEUE,
   clarifyingQuestionTimeoutJobId,

@@ -1,7 +1,7 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { auditController } from '@server/modules/audit/audit.controller';
 import { auditPageSchema, listAuditQuerySchema } from '@server/modules/audit/audit.validation';
+import { auditService } from '@server/modules/audit/audit.service';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const auditRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -19,7 +19,7 @@ const auditRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'admin' },
-    handler: auditController.list,
+    handler: async (req) => auditService.list(req.query),
   });
   done();
 };

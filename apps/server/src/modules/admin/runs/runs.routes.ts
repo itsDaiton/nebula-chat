@@ -1,10 +1,10 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { adminRunsController } from '@server/modules/admin/runs/runs.controller';
 import {
   adminRunListPageSchema,
   listRunsQuerySchema,
 } from '@server/modules/admin/runs/runs.validation';
+import { adminRunsService } from '@server/modules/admin/runs/runs.service';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const adminRunsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -22,7 +22,7 @@ const adminRunsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) =
       },
     },
     config: { access: 'admin' },
-    handler: adminRunsController.listRuns,
+    handler: async (req) => adminRunsService.listRuns(req.query),
   });
   done();
 };

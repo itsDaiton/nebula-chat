@@ -1,6 +1,5 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { sessionController } from '@server/modules/session/session.controller';
 import {
   sessionDetailResponseSchema,
   sessionResponseSchema,
@@ -12,6 +11,8 @@ import {
   paginatedSessionsResponseSchema,
   searchSessionsQuerySchema,
 } from '@server/modules/session/session.validation';
+import { sessionService } from '@server/modules/session/session.service';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -30,7 +31,10 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       },
     },
     config: { access: 'user', rateLimit: { max: 30, timeWindow: '1 minute' } },
-    handler: sessionController.create,
+    handler: async (req, reply) =>
+      reply
+        .status(201)
+        .send(await sessionService.createSession(req.body, getSessionData(req).user)),
   });
 
   app.get('/search', {
@@ -47,7 +51,8 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       },
     },
     config: { access: 'user' },
-    handler: sessionController.search,
+    handler: async (req) =>
+      sessionService.searchSessions(getSessionData(req).user.id, req.query.q, req.query.archived),
   });
 
   app.post('/:sessionId/archive', {
@@ -65,7 +70,8 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       },
     },
     config: { access: 'user' },
-    handler: sessionController.archive,
+    handler: async (req) =>
+      sessionService.archiveSession(req.params.sessionId, getSessionData(req).user.id, req.log),
   });
 
   app.post('/:sessionId/restore', {
@@ -82,7 +88,8 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       },
     },
     config: { access: 'user' },
-    handler: sessionController.restore,
+    handler: async (req) =>
+      sessionService.restoreSession(req.params.sessionId, getSessionData(req).user.id),
   });
 
   app.patch('/:sessionId', {
@@ -101,7 +108,12 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       },
     },
     config: { access: 'user' },
-    handler: sessionController.rename,
+    handler: async (req) =>
+      sessionService.renameSession(
+        req.params.sessionId,
+        getSessionData(req).user.id,
+        req.body.title,
+      ),
   });
 
   app.get('/:sessionId', {
@@ -118,7 +130,8 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       },
     },
     config: { access: 'user' },
-    handler: sessionController.get,
+    handler: async (req) =>
+      sessionService.getSession(req.params.sessionId, getSessionData(req).user.id),
   });
 
   app.get('', {
@@ -137,7 +150,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       },
     },
     config: { access: 'user' },
-    handler: sessionController.list,
+    handler: async (req) => sessionService.listSessions(getSessionData(req).user.id, req.query),
   });
   done();
 };

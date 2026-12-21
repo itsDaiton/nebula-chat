@@ -1,7 +1,6 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { MAX_PROFILE_IMAGE_BYTES, PROFILE_IMAGE_CONTENT_TYPES } from '@nebula-chat/contracts';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { profileImageController } from '@server/modules/profileImage/profileImage.controller';
 import {
   profileImageUploadLimitHook,
   uploadsEnabledHook,
@@ -11,6 +10,8 @@ import {
   profileImageSchema,
   profileImageSettingsSchema,
 } from '@server/modules/profileImage/profileImage.validation';
+import { profileImageService } from '@server/modules/profileImage/profileImage.service';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -33,7 +34,7 @@ const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done
       },
     },
     config: { access: 'user' },
-    handler: profileImageController.settings,
+    handler: async () => profileImageService.settings(),
   });
 
   app.put('', {
@@ -57,7 +58,8 @@ const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done
     },
     config: { access: 'registered' },
     onRequest: [uploadsEnabledHook, profileImageUploadLimitHook],
-    handler: profileImageController.upload,
+    handler: async (req) =>
+      profileImageService.upload(getSessionData(req).user.id, req.body, req.log),
   });
 
   app.delete('', {
@@ -73,7 +75,10 @@ const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done
       },
     },
     config: { access: 'registered' },
-    handler: profileImageController.remove,
+    handler: async (req, reply) => {
+      await profileImageService.remove(getSessionData(req).user.id, req.log);
+      return reply.status(204).send();
+    },
   });
   done();
 };

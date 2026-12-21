@@ -1,5 +1,5 @@
 import { eq, desc, ilike, and, or, exists, isNull, isNotNull, sql } from 'drizzle-orm';
-import { messages, sessions } from '@nebula-chat/db';
+import { messages, sessions, onlyRow } from '@nebula-chat/db';
 import type { DbClient, DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { paginationConfig } from '@server/config/pagination.config';
@@ -26,11 +26,9 @@ const archivedFilter = (archived: boolean) =>
 
 export const sessionRepository = {
   async create({ title, replyMode }: CreateSessionDTO, userId: string) {
-    const [row] = await db
-      .insert(sessions)
-      .values({ title, replyMode, userId })
-      .returning(sessionColumns);
-    return row!;
+    return onlyRow(
+      await db.insert(sessions).values({ title, replyMode, userId }).returning(sessionColumns),
+    );
   },
   // Every read is owner-scoped (ADR-0010 §2): another user's session reads as absent (a 404, never a 403 that leaks it).
   async findById({ sessionId }: SessionIdParams, userId: string) {

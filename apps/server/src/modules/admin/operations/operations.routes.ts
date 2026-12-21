@@ -1,8 +1,8 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { adminOperationsController } from '@server/modules/admin/operations/operations.controller';
 import { operationsResponseSchema } from '@server/modules/admin/operations/operations.validation';
 import { REPORT_TIMEOUT_SECONDS } from '@server/modules/logLevel/logLevel.validation';
+import { adminOperationsService } from '@server/modules/admin/operations/operations.service';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const adminOperationsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -21,7 +21,7 @@ const adminOperationsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
       },
     },
     config: { access: 'admin' },
-    handler: adminOperationsController.getOperations,
+    handler: async () => adminOperationsService.getOperations(),
   });
   done();
 };

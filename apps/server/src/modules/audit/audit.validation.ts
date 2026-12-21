@@ -75,6 +75,7 @@ const unionOf = <V extends z.ZodObject>(
   );
 
 // Strict, so a key the action does not allow fails the write.
+// eslint-disable-next-line no-restricted-syntax -- the mapped variants lose which detail goes with which action
 export const auditEntryDetailSchema = unionOf((action, shape) =>
   z.object({ action: z.literal(action), detail: z.strictObject(shape) }),
 ) as unknown as z.ZodType<AuditEntryDetail>;

@@ -65,5 +65,5 @@ Throw from the service layer; the `errorHandler` exported from `errors/error.han
 - A cause chain is walked with `causeChain` from `@nebula-chat/errors` (cycle-safe, depth-capped, AggregateError members
   included), never with a hand-written loop.
 
-Never return raw error objects to the client. Never throw from controllers — let the global handler do it.
+Never return raw error objects to the client. Throw from the service, not the handler, and let the global handler answer.
 ESLint rejects `new …Error(err.message)` (a caught error's message into a client-facing error class).
