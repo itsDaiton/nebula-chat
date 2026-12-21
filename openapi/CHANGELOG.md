@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v5.2.0...nebula-chat-openapi-v5.3.0) (2026-12-21)
+
+
+### Features
+
+* **contracts:** add Claude Opus 5.6 and Sonnet 5.6 ([#1319](https://github.com/itsDaiton/nebula-chat/issues/1319)) ([6d486a7](https://github.com/itsDaiton/nebula-chat/commit/6d486a73f13186cb4240c07738bb17f1d25cb596))
+
 ## [5.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v5.1.0...nebula-chat-openapi-v5.2.0) (2026-12-20)
 
 
