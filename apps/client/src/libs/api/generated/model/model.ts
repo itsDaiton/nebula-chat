@@ -7,6 +7,7 @@
 import type { ModelId } from './modelId';
 import type { ModelPrices } from './modelPrices';
 import type { ModelProvider } from './modelProvider';
+import type { ParameterDeclaration } from './parameterDeclaration';
 
 export interface Model {
   id: ModelId;
@@ -25,8 +26,7 @@ export interface Model {
    * @exclusiveMinimum 0
    */
   maxOutput: number;
-  /** False when the Model fixes its temperature and rejects any other value */
-  supportsTemperature: boolean;
+  parameters: ParameterDeclaration;
   /** True when the Model can no longer be chosen or called; it stays listed for history */
   retired: boolean;
   /** True when the Model is closed to Metered users for Direct replies */

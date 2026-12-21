@@ -80,7 +80,7 @@ describe('ModelSelect', () => {
             provider: 'anthropic',
             contextWindow: 200_000,
             maxOutput: 8_192,
-            supportsTemperature: true,
+            parameters: { temperature: { min: 0, max: 1 } },
             retired: false,
             premium: false,
             prices: { input: 1, cachedInput: 0.5, output: 4 },

@@ -52,7 +52,40 @@ export const getGetModelCatalogResponseMock = (
       provider: faker.helpers.arrayElement(['openai', 'anthropic'] as const),
       contextWindow: faker.number.int({ min: 1, max: 9007199254740991 }),
       maxOutput: faker.number.int({ min: 1, max: 9007199254740991 }),
-      supportsTemperature: faker.datatype.boolean(),
+      parameters: {
+        effort: faker.helpers.arrayElement([
+          {
+            levels: faker.helpers.arrayElements(
+              ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const,
+              { min: 1, max: 7 },
+            ),
+            default: faker.helpers.arrayElement([
+              'none',
+              'minimal',
+              'low',
+              'medium',
+              'high',
+              'xhigh',
+              'max',
+            ] as const),
+          },
+          undefined,
+        ]),
+        temperature: faker.helpers.arrayElement([
+          {
+            min: faker.number.float({ fractionDigits: 2 }),
+            max: faker.number.float({ fractionDigits: 2 }),
+            onlyAtEffort: faker.helpers.arrayElement([
+              faker.helpers.arrayElements(
+                ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const,
+                { min: 1, max: 7 },
+              ),
+              undefined,
+            ]),
+          },
+          undefined,
+        ]),
+      },
       retired: faker.datatype.boolean(),
       premium: faker.datatype.boolean(),
       prices: {

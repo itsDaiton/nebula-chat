@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-21-9e6f7262-59cf-4e79-899e-5b3f281ebff2",
-  "hash": "b9ce4a6d2b1a2bce0576e417fd736c2be714af1b1760354dc617855867658bfb",
+  "version": "2026-12-21-be9a5a43-215b-4d9a-ac84-02d61ba27223",
+  "hash": "46c12c1f221a47930be5342e7e027e977df33b31753926c7b850a3dbe104bc8a",
   "defaultModels": {
     "openai": "gpt-6-luna",
     "anthropic": "claude-haiku-5-5"
@@ -12,7 +12,12 @@
       "provider": "openai",
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 2
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 2.5,
@@ -26,7 +31,12 @@
       "provider": "openai",
       "contextWindow": 128000,
       "maxOutput": 16384,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 2
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 0.15,
@@ -40,7 +50,12 @@
       "provider": "openai",
       "contextWindow": 128000,
       "maxOutput": 4096,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 2
+        }
+      },
       "tokenizer": "cl100k_base",
       "retired": true,
       "prices": {
@@ -55,7 +70,12 @@
       "provider": "openai",
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 2
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 2,
@@ -69,7 +89,12 @@
       "provider": "openai",
       "contextWindow": 1047576,
       "maxOutput": 32768,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 2
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 0.4,
@@ -83,7 +108,12 @@
       "provider": "openai",
       "contextWindow": 400000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["minimal", "low", "medium", "high"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "o200k_base",
       "retired": true,
       "prices": {
@@ -98,7 +128,12 @@
       "provider": "openai",
       "contextWindow": 400000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["minimal", "low", "medium", "high"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "o200k_base",
       "retired": true,
       "prices": {
@@ -113,7 +148,12 @@
       "provider": "openai",
       "contextWindow": 1050000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["none", "low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 0.2,
@@ -127,7 +167,12 @@
       "provider": "anthropic",
       "contextWindow": 200000,
       "maxOutput": 8192,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 1
+        }
+      },
       "tokenizer": "cl100k_base",
       "retired": true,
       "prices": {
@@ -142,7 +187,12 @@
       "provider": "anthropic",
       "contextWindow": 200000,
       "maxOutput": 8192,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 1
+        }
+      },
       "tokenizer": "cl100k_base",
       "retired": true,
       "prices": {
@@ -157,7 +207,12 @@
       "provider": "anthropic",
       "contextWindow": 200000,
       "maxOutput": 4096,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 1
+        }
+      },
       "tokenizer": "cl100k_base",
       "retired": true,
       "prices": {
@@ -172,7 +227,12 @@
       "provider": "openai",
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 8,
@@ -186,7 +246,12 @@
       "provider": "openai",
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 2,
@@ -200,7 +265,17 @@
       "provider": "openai",
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["none", "low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        },
+        "temperature": {
+          "min": 0,
+          "max": 2,
+          "onlyAtEffort": ["none"]
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 1,
@@ -214,7 +289,17 @@
       "provider": "openai",
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["none", "low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        },
+        "temperature": {
+          "min": 0,
+          "max": 2,
+          "onlyAtEffort": ["none"]
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 0.1,
@@ -228,7 +313,12 @@
       "provider": "openai",
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["none", "low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 5,
@@ -242,7 +332,12 @@
       "provider": "openai",
       "contextWindow": 272000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["none", "low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "o200k_base",
       "prices": {
         "input": 2,
@@ -256,7 +351,12 @@
       "provider": "anthropic",
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        }
+      },
       "tokenizer": "cl100k_base",
       "premium": true,
       "prices": {
@@ -271,7 +371,12 @@
       "provider": "anthropic",
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "cl100k_base",
       "prices": {
         "input": 4,
@@ -285,7 +390,12 @@
       "provider": "anthropic",
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "cl100k_base",
       "prices": {
         "input": 4,
@@ -299,7 +409,12 @@
       "provider": "anthropic",
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "cl100k_base",
       "prices": {
         "input": 2,
@@ -313,7 +428,12 @@
       "provider": "anthropic",
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "high"
+        }
+      },
       "tokenizer": "cl100k_base",
       "prices": {
         "input": 2,
@@ -327,7 +447,12 @@
       "provider": "anthropic",
       "contextWindow": 100000,
       "maxOutput": 64000,
-      "supportsTemperature": false,
+      "parameters": {
+        "effort": {
+          "levels": ["none", "low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
       "tokenizer": "cl100k_base",
       "prices": {
         "input": 0.1,
@@ -341,7 +466,16 @@
       "provider": "anthropic",
       "contextWindow": 1000000,
       "maxOutput": 128000,
-      "supportsTemperature": true,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "max"],
+          "default": "high"
+        },
+        "temperature": {
+          "min": 0,
+          "max": 1
+        }
+      },
       "tokenizer": "cl100k_base",
       "prices": {
         "input": 3,
@@ -355,7 +489,12 @@
       "provider": "anthropic",
       "contextWindow": 200000,
       "maxOutput": 64000,
-      "supportsTemperature": true,
+      "parameters": {
+        "temperature": {
+          "min": 0,
+          "max": 1
+        }
+      },
       "tokenizer": "cl100k_base",
       "prices": {
         "input": 1,

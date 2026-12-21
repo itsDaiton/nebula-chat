@@ -120,7 +120,7 @@ latest assistant Message, so it and a server-side answer settle once: it enqueue
 ### The Agent catalog
 
 Each Agent's definition is static JSON in `agents/<name>.json`, parsed when `runs/agentCatalog.ts` loads: an unknown Model,
-tool or prompt, a name that does not match its file, a missing or extra Agent, or an out-of-range parameter fails boot. The
+tool or prompt, a name that does not match its file, a missing or extra Agent, or a Parameter its Model does not accept fails boot. The
 set is fixed (four Agents, three delegates), which keeps `AGENTS.output` and the like literally typed; `kind` decides the
 registry. Each file carries a `version` and a `hash` over its definition and its prompt's Markdown text. Edit an Agent or a
 prompt, then run `pnpm catalog:stamp` from the root: it re-stamps only stale files, and `runs/tests/agentCatalog.test.ts`

@@ -92,11 +92,23 @@ export const getGetRunResponseMock = (
         input: {
           model: faker.string.alpha({ length: { min: 10, max: 20 } }),
           parameters: {
+            effort: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                'none',
+                'minimal',
+                'low',
+                'medium',
+                'high',
+                'xhigh',
+                'max',
+              ] as const),
+              undefined,
+            ]),
             temperature: faker.helpers.arrayElement([
               faker.number.float({ fractionDigits: 2 }),
               undefined,
             ]),
-            maxTokens: faker.helpers.arrayElement([
+            maxOutput: faker.helpers.arrayElement([
               faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
               undefined,
             ]),
@@ -143,11 +155,23 @@ export const getGetRunResponseMock = (
         input: {
           model: faker.string.alpha({ length: { min: 10, max: 20 } }),
           parameters: {
+            effort: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                'none',
+                'minimal',
+                'low',
+                'medium',
+                'high',
+                'xhigh',
+                'max',
+              ] as const),
+              undefined,
+            ]),
             temperature: faker.helpers.arrayElement([
               faker.number.float({ fractionDigits: 2 }),
               undefined,
             ]),
-            maxTokens: faker.helpers.arrayElement([
+            maxOutput: faker.helpers.arrayElement([
               faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
               undefined,
             ]),
@@ -228,11 +252,23 @@ export const getGetRunResponseMock = (
         input: {
           model: faker.string.alpha({ length: { min: 10, max: 20 } }),
           parameters: {
+            effort: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                'none',
+                'minimal',
+                'low',
+                'medium',
+                'high',
+                'xhigh',
+                'max',
+              ] as const),
+              undefined,
+            ]),
             temperature: faker.helpers.arrayElement([
               faker.number.float({ fractionDigits: 2 }),
               undefined,
             ]),
-            maxTokens: faker.helpers.arrayElement([
+            maxOutput: faker.helpers.arrayElement([
               faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
               undefined,
             ]),
@@ -308,11 +344,23 @@ export const getGetRunResponseMock = (
         input: {
           model: faker.string.alpha({ length: { min: 10, max: 20 } }),
           parameters: {
+            effort: faker.helpers.arrayElement([
+              faker.helpers.arrayElement([
+                'none',
+                'minimal',
+                'low',
+                'medium',
+                'high',
+                'xhigh',
+                'max',
+              ] as const),
+              undefined,
+            ]),
             temperature: faker.helpers.arrayElement([
               faker.number.float({ fractionDigits: 2 }),
               undefined,
             ]),
-            maxTokens: faker.helpers.arrayElement([
+            maxOutput: faker.helpers.arrayElement([
               faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
               undefined,
             ]),

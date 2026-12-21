@@ -81,6 +81,12 @@ describe('createLLM for openai', () => {
     expect(openaiModel(openai({ model: 'gpt-5-mini' })).temperature).toBeUndefined();
   });
 
+  it('sends no temperature to a Model that takes one only at another effort than its default', () => {
+    expect(
+      openaiModel(openai({ model: 'gpt-6-luna', temperature: 0.2 })).temperature,
+    ).toBeUndefined();
+  });
+
   it('defaults streaming to off', () => {
     expect(openaiModel(openai()).streaming).toBe(false);
   });

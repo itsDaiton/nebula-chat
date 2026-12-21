@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { OWN_KEY_PROVIDERS } from '../statuses';
 import catalogJson from './catalog.json';
+import { parameterDeclarationSchema, withinMeteredCap } from './parameters';
 
 // Aligned with the worker's provider factory (`createLLM`).
 export const modelProviderSchema = z.enum(OWN_KEY_PROVIDERS);
@@ -25,8 +26,8 @@ const modelSchema = z
     contextWindow: z.number().int().positive(),
     /** The output tokens a call reserves; packHistory leaves this much room below the context window. */
     maxOutput: z.number().int().positive(),
-    /** False for a reasoning Model that fixes `temperature` at its default and rejects any other value. */
-    supportsTemperature: z.boolean(),
+    /** The Parameters the Model accepts beside `maxOutput`, from its provider's docs (ADR-0041). */
+    parameters: parameterDeclarationSchema,
     /** The encoding the worker counts this Model's tokens by. */
     tokenizer: tokenizerSchema,
     /** A Retired model stays listed so history keeps its label and prices, but can no longer be chosen or called. */
@@ -40,7 +41,12 @@ const modelSchema = z
   })
   .refine((model) => model.prices.cachedInput <= model.prices.input, {
     message: 'cachedInput must not cost more than input',
-  });
+  })
+  .refine(
+    ({ premium, parameters: { effort } }) =>
+      premium || !effort || effort.levels.some(withinMeteredCap),
+    { message: 'a Model open to Metered users must accept an effort within their cap' },
+  );
 
 export type Model = z.infer<typeof modelSchema>;
 

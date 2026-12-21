@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parametersSchema } from './models/parameters';
 
 // What the worker persists for a Run and the server serves back: one definition, so a field the worker adds is read by the server.
 
@@ -39,14 +40,9 @@ export const briefSchema = z.object({
     .describe('The Intake Agents that had nothing to do; absent on Briefs saved earlier'),
 });
 
-const modelCallParametersSchema = z.object({
-  temperature: z.number().optional(),
-  maxTokens: z.number().int().optional(),
-});
-
 const modelCallInputShape = {
   model: z.string(),
-  parameters: modelCallParametersSchema,
+  parameters: parametersSchema,
   system: z.string().describe('The system prompt the Agent was sent'),
 };
 

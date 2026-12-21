@@ -3,10 +3,10 @@
 Two checked-in JSON catalogs describe what the platform may run. Both are static data, parsed and validated
 when their package loads, and both carry a `version` and a `hash` so a change that skips the stamp fails in CI.
 
-| Catalog       | Data                                                                        | Loader                                      | Read by                           |
-| ------------- | --------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------- |
-| Model catalog | `libs/contracts/src/models/catalog.json`: Models, prices, provider defaults | `libs/contracts/src/models/modelCatalog.ts` | server, worker, client (ADR-0030) |
-| Agent catalog | `apps/worker/src/agents/<name>.json`: one file per Agent (seven in all)     | `apps/worker/src/runs/agentCatalog.ts`      | worker only (ADR-0013)            |
+| Catalog       | Data                                                                                             | Loader                                      | Read by                           |
+| ------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------- | --------------------------------- |
+| Model catalog | `libs/contracts/src/models/catalog.json`: Models, their Parameters and prices, provider defaults | `libs/contracts/src/models/modelCatalog.ts` | server, worker, client (ADR-0030) |
+| Agent catalog | `apps/worker/src/agents/<name>.json`: one file per Agent (seven in all)                          | `apps/worker/src/runs/agentCatalog.ts`      | worker only (ADR-0013)            |
 
 The Agent catalog is not exposed by the server or the client, and nothing records its hash on a Run or a Model
 call: the hash only detects drift. Its Models must exist in the Model catalog, so an Agent naming an unknown
@@ -62,5 +62,16 @@ The Agent set is fixed in the schema (`AGENT_NAMES` and `DELEGATE_NAMES` in `age
 3. Add the name to the file list in `agentCatalog.test.ts`, then stamp (the script stamps every JSON in `agents/`).
 
 The loader rejects: an unknown Model, tool or prompt, a `name` that does not match its file, a missing or extra
-Agent, a delegate without a `description` (or an Agent with one), a `temperature` outside 0 to 2 and a `maxTokens`
-that is not a positive integer.
+Agent, a delegate without a `description` (or an Agent with one), and `parameters` its Model does not accept.
+
+## Parameters
+
+A Model's `parameters` declare what it accepts beside `maxOutput`: `effort` (its `levels` and `default`) and
+`temperature` (`min`, `max`, and `onlyAtEffort` when only some levels take one). Leave one out when the provider
+rejects it. The Model catalog fails to load when a default effort is not one of the levels, `onlyAtEffort` names an
+undeclared level, or a Model that is not Premium has no effort at or below the Metered cap (`medium`).
+
+An Agent's `parameters` are the values it asks for: `temperature` and `maxOutput`, each optional. `effort` is refused
+until the worker sends it (NEB-1286). Both sides
+meet in `resolveParameters` (`libs/contracts/src/models/resolveParameters.ts`), which fills defaults or names why a
+value is refused ([ADR-0041](./adr/0041-models-declare-their-parameters.md)).

@@ -1,7 +1,6 @@
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import type { z } from 'zod';
 import { getModel } from '@nebula-chat/contracts';
-import { acceptsTemperature } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { KeyResolver } from '@worker/ownKeys/keyResolver';
 import type { agentDefinitionSchema, toolNameSchema } from '@worker/runs/agentCatalog';
@@ -27,13 +26,6 @@ export type AgentDefinition = z.infer<typeof agentDefinitionSchema>;
 /** An Agent the Orchestrator may delegate to: it sees the Agent as a tool described by `description`. */
 export type DelegateDefinition = AgentDefinition & { description: string };
 
-// Agents state the temperature they would like; the catalog says whether the Model takes it.
-const sentParameters = ({ model, parameters }: AgentDefinition): Partial<typeof parameters> => {
-  const sent: Partial<typeof parameters> = { ...parameters };
-  if (!acceptsTemperature(model)) delete sent.temperature;
-  return sent;
-};
-
 /** Who serves the Agent's Model, for the model-call span and slot. */
 export const modelTargetOf = (agent: AgentDefinition) => ({
   provider: getModel(agent.model).provider,
@@ -45,18 +37,20 @@ export const llmConfigFor = async (
   keys: KeyResolver,
 ): Promise<LLMConfig> => {
   const { provider } = getModel(agent.model);
+  const { temperature, maxOutput } = agent.parameters;
   return {
     provider,
     apiKey: await keys.keyFor(provider),
     model: agent.model,
-    ...sentParameters(agent),
+    ...(temperature !== undefined && { temperature }),
+    ...(maxOutput !== undefined && { maxTokens: maxOutput }),
   };
 };
 
 // Everything the model was sent, so a Step can be inspected on its own.
 export const stepInput = (agent: AgentDefinition, system: string, human: string) => ({
   model: agent.model,
-  parameters: sentParameters(agent),
+  parameters: agent.parameters,
   system,
   human,
 });
