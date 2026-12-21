@@ -1,5 +1,17 @@
 # Changelog
 
+## [9.6.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.5.1...nebula-chat-v9.6.0) (2026-12-21)
+
+
+### Features
+
+* **contracts:** add Claude Opus 5.6 and Sonnet 5.6 ([#1319](https://github.com/itsDaiton/nebula-chat/issues/1319)) ([6d486a7](https://github.com/itsDaiton/nebula-chat/commit/6d486a73f13186cb4240c07738bb17f1d25cb596))
+
+
+### Bug Fixes
+
+* right-size checking and weigh agent findings in CLAUDE.md ([#1317](https://github.com/itsDaiton/nebula-chat/issues/1317)) ([116d45d](https://github.com/itsDaiton/nebula-chat/commit/116d45d112d09fa30e13b16e3368a31c95d3ab85))
+
 ## [9.5.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.5.0...nebula-chat-v9.5.1) (2026-12-21)
 
 
