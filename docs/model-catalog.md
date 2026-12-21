@@ -10,6 +10,9 @@ Agent's temperature is dropped for it. `Tokenizer` is the tiktoken encoding the 
 Anthropic, which publishes none). Default Model per provider: openai `gpt-6-luna`, anthropic
 `claude-haiku-5-5`. Context window is the usable one, below the provider's higher-price long-context threshold; Claude Haiku 5.5's max output is capped at 64,000 to fit its 100,000 window.
 
+Claude Opus 5.6 needs 30-day data retention, so an Own key from a zero-data-retention organization is usually
+refused with a 400; Claude Opus 5.5 stays available for those.
+
 A Model marked `retired` stays listed so old Sessions and Model calls keep its label and prices, but it can no longer be
 chosen or called: a send naming one answers 410 `ModelRetired`, and neither a provider default nor an Agent may use one.
 
@@ -36,7 +39,9 @@ one answers 403 `ModelNotAllowed`, and the picker greys it out. Runs are unaffec
 | GPT-5.6 Sol       | `gpt-5.6-sol`                | openai    | 272,000        | 128,000    | fixed       | o200k     | $5.00  | $0.50        | $30.00 |         |         |
 | GPT-5.6 Terra     | `gpt-5.6-terra`              | openai    | 272,000        | 128,000    | fixed       | o200k     | $2.00  | $0.20        | $12.00 |         |         |
 | Claude Fable 5.2  | `claude-fable-5-2`           | anthropic | 1,000,000      | 128,000    | fixed       | cl100k    | $8.00  | $0.20        | $40.00 |         | yes     |
+| Claude Opus 5.6   | `claude-opus-5-6`            | anthropic | 1,000,000      | 128,000    | fixed       | cl100k    | $4.00  | $0.20        | $20.00 |         |         |
 | Claude Opus 5.5   | `claude-opus-5-5`            | anthropic | 1,000,000      | 128,000    | fixed       | cl100k    | $4.00  | $0.20        | $20.00 |         |         |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6`          | anthropic | 1,000,000      | 128,000    | fixed       | cl100k    | $2.00  | $0.10        | $10.00 |         |         |
 | Claude Sonnet 5.5 | `claude-sonnet-5-5`          | anthropic | 1,000,000      | 128,000    | fixed       | cl100k    | $2.00  | $0.10        | $10.00 |         |         |
 | Claude Haiku 5.5  | `claude-haiku-5-5`           | anthropic | 100,000        | 64,000     | fixed       | cl100k    | $0.10  | $0.01        | $0.50  |         |         |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6`          | anthropic | 1,000,000      | 128,000    | yes         | cl100k    | $3.00  | $0.30        | $15.00 |         |         |

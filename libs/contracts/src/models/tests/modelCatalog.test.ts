@@ -53,12 +53,15 @@ describe('MODEL_CATALOG', () => {
     expect(getModel(id).supportsTemperature).toBe(false);
   });
 
-  it.each(['gpt-6-luna', 'claude-sonnet-5-5', 'claude-haiku-5-5'])(
-    'fixes the temperature of current Model %s',
-    (id) => {
-      expect(getModel(id).supportsTemperature).toBe(false);
-    },
-  );
+  it.each([
+    'gpt-6-luna',
+    'claude-opus-5-6',
+    'claude-sonnet-5-6',
+    'claude-sonnet-5-5',
+    'claude-haiku-5-5',
+  ])('fixes the temperature of current Model %s', (id) => {
+    expect(getModel(id).supportsTemperature).toBe(false);
+  });
 
   it.each([
     'gpt-4o',
