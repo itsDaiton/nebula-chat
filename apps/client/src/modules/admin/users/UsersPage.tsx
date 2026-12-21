@@ -23,16 +23,13 @@ export const UsersPage = () => {
       <AdminPageTitle>{text.title}</AdminPageTitle>
       <UserFilters search={search} onChange={change} />
       <AdminDataTable
-        label={text.title}
+        text={text}
         columns={userColumns}
         search={search}
         queryOptions={userQueryOptions}
-        getRowId={(user) => user.id}
         selectedId={search.selected}
-        onSelect={(user) => select(user.id)}
-        {...paging}
-        empty={{ title: text.empty, hint: text.emptyHint }}
-        errorMessage={text.loadFailed}
+        onSelect={select}
+        paging={paging}
       />
     </div>
   );

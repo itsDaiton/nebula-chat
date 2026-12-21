@@ -10,27 +10,29 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog';
 
+const text = resources.admin.users.actions;
+
 export const UserConfirmDialog = ({
   open,
-  onOpenChange,
+  onClose,
   title,
   description,
   confirmLabel,
   pending,
   onConfirm,
 }: UserConfirmDialogProps) => (
-  <Dialog open={open} onOpenChange={onOpenChange}>
+  <Dialog open={open} onOpenChange={onClose}>
     <DialogContent showCloseButton={false}>
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogFooter>
-        <Button variant="outline" onClick={() => onOpenChange(false)}>
-          {resources.admin.users.actions.cancel}
+        <Button variant="outline" onClick={onClose}>
+          {text.cancel}
         </Button>
         <Button loading={pending} onClick={onConfirm}>
-          {pending ? resources.admin.users.actions.working : confirmLabel}
+          {pending ? text.working : confirmLabel}
         </Button>
       </DialogFooter>
     </DialogContent>

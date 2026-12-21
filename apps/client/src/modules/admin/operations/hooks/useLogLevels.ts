@@ -14,27 +14,16 @@ const options = {
 export const useLogLevels = () => {
   const server = useGetAdminLogLevels({ service: 'server' }, options);
   const worker = useGetAdminLogLevels({ service: 'worker' }, options);
-  const queries = [server, worker];
-
+  const reads = [server, worker];
   const services: ServiceLevels[] = [
-    {
-      service: 'server',
-      reports: server.data,
-      isPending: server.isPending,
-      isError: server.isError,
-    },
-    {
-      service: 'worker',
-      reports: worker.data,
-      isPending: worker.isPending,
-      isError: worker.isError,
-    },
+    { service: 'server', read: server },
+    { service: 'worker', read: worker },
   ];
 
   return {
     services,
     updatedAt: Math.max(server.dataUpdatedAt, worker.dataUpdatedAt),
-    isFetching: queries.some((query) => query.isFetching),
-    refresh: () => Promise.all(queries.map((query) => query.refetch())),
+    isFetching: reads.some((query) => query.isFetching),
+    refresh: () => Promise.all(reads.map((query) => query.refetch())),
   };
 };

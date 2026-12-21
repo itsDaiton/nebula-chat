@@ -23,16 +23,13 @@ export const RunsPage = () => {
       <AdminPageTitle>{text.title}</AdminPageTitle>
       <RunFilters search={search} onChange={change} />
       <AdminDataTable
-        label={text.title}
+        text={text}
         columns={runColumns}
         search={search}
         queryOptions={runQueryOptions}
-        getRowId={(run) => run.id}
         selectedId={search.selected}
-        onSelect={(run) => select(run.id)}
-        {...paging}
-        empty={{ title: text.empty, hint: text.emptyHint }}
-        errorMessage={text.loadFailed}
+        onSelect={select}
+        paging={paging}
       />
     </div>
   );

@@ -5,9 +5,6 @@ const initial = { service: 'server', target: 'root', level: 'debug', ttlSeconds:
 
 export const useLogLevelFormStore = create<LogLevelFormState>((set) => ({
   ...initial,
-  chooseService: (service) => set({ service }),
-  chooseTarget: (target) => set({ target }),
-  chooseLevel: (level) => set({ level }),
-  chooseTtl: (ttlSeconds) => set({ ttlSeconds }),
+  choose: (patch) => set(patch),
   reset: () => set(initial),
 }));

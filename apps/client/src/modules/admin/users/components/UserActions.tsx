@@ -14,72 +14,80 @@ const { actions: text } = resources.admin.users;
 /** Grant or revoke Admin, ban or unban, and restore: each confirms first, and a refused one says why. */
 export const UserActions = ({ user }: UserActionsProps) => {
   const { open, show, close } = useUserActionStore();
-  const rules = useUserActionRules(user);
-  const { grant, revoke, unban, restore } = useUserActions(user);
+  const reasons = useUserActionRules(user);
+  const { setRole, unban, restore } = useUserActions(user);
   const resetOnLeave = useOnUnmount(close);
-  const isAdmin = user.role === 'admin';
-  const isBanned = user.ban !== null;
-  const who = user.email;
-  const roleMutation = isAdmin ? revoke : grant;
+  const { id, email } = user;
+  const role =
+    user.role === 'admin'
+      ? {
+          next: 'user' as const,
+          label: text.revokeAdmin,
+          icon: <ShieldOffIcon />,
+          title: text.revokeTitle(email),
+          body: text.revokeBody,
+        }
+      : {
+          next: 'admin' as const,
+          label: text.grantAdmin,
+          icon: <ShieldIcon />,
+          title: text.grantTitle(email),
+          body: text.grantBody,
+        };
 
   return (
     <section ref={resetOnLeave} aria-label={text.title} className="flex flex-col gap-2">
       <h3 className="text-[12.5px] font-medium text-muted-foreground">{text.title}</h3>
       <UserActionButton
-        label={isAdmin ? text.revokeAdmin : text.grantAdmin}
-        icon={isAdmin ? <ShieldOffIcon /> : <ShieldIcon />}
-        disabledReason={rules.role.disabledReason}
+        label={role.label}
+        icon={role.icon}
+        disabledReason={reasons.role}
         onClick={() => show('role')}
       />
-      {isBanned ? (
+      {user.ban ? (
         <UserActionButton label={text.unban} icon={<Undo2Icon />} onClick={() => show('unban')} />
       ) : (
         <UserActionButton
           label={text.ban}
           icon={<BanIcon />}
-          disabledReason={rules.ban.disabledReason}
+          disabledReason={reasons.ban}
           onClick={() => show('ban')}
         />
       )}
       <UserActionButton
         label={text.restore}
         icon={<ArchiveRestoreIcon />}
-        disabledReason={rules.restore.disabledReason}
+        disabledReason={reasons.restore}
         onClick={() => show('restore')}
       />
       <UserConfirmDialog
         open={open === 'role'}
-        onOpenChange={(next) => !next && close()}
-        title={isAdmin ? text.revokeTitle(who) : text.grantTitle(who)}
-        description={isAdmin ? text.revokeBody : text.grantBody}
-        confirmLabel={isAdmin ? text.revokeAdmin : text.grantAdmin}
-        pending={roleMutation.isPending}
-        onConfirm={() =>
-          roleMutation.mutate(
-            { id: user.id, data: { role: isAdmin ? 'user' : 'admin' } },
-            { onSuccess: close },
-          )
-        }
+        onClose={close}
+        title={role.title}
+        description={role.body}
+        confirmLabel={role.label}
+        pending={setRole.isPending}
+        onConfirm={() => setRole.mutate({ id, data: { role: role.next } }, { onSuccess: close })}
       />
       <UserConfirmDialog
         open={open === 'unban'}
-        onOpenChange={(next) => !next && close()}
-        title={text.unbanTitle(who)}
+        onClose={close}
+        title={text.unbanTitle(email)}
         description={text.unbanBody}
         confirmLabel={text.unban}
         pending={unban.isPending}
-        onConfirm={() => unban.mutate({ id: user.id }, { onSuccess: close })}
+        onConfirm={() => unban.mutate({ id }, { onSuccess: close })}
       />
       <UserConfirmDialog
         open={open === 'restore'}
-        onOpenChange={(next) => !next && close()}
-        title={text.restoreTitle(who)}
+        onClose={close}
+        title={text.restoreTitle(email)}
         description={text.restoreBody}
         confirmLabel={text.restore}
         pending={restore.isPending}
-        onConfirm={() => restore.mutate({ id: user.id }, { onSuccess: close })}
+        onConfirm={() => restore.mutate({ id }, { onSuccess: close })}
       />
-      <BanDialog user={user} open={open === 'ban'} onOpenChange={(next) => !next && close()} />
+      <BanDialog user={user} open={open === 'ban'} onClose={close} />
     </section>
   );
 };

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { UseQueryResult } from '@tanstack/react-query';
 import type { ChangeAdminLogLevelBody } from '@/libs/api/generated/model/changeAdminLogLevelBody';
 import type { GetAdminLogLevelsService } from '@/libs/api/generated/model/getAdminLogLevelsService';
 import type { LogLevelReports } from '@/libs/api/generated/model/logLevelReports';
@@ -14,21 +15,26 @@ export type LogLevelRow = { service: GetAdminLogLevelsService } & LogLevelState;
 
 export type ServiceLevels = {
   service: GetAdminLogLevelsService;
-  reports: LogLevelReports | undefined;
-  isPending: boolean;
-  isError: boolean;
+  read: Pick<UseQueryResult<LogLevelReports>, 'data' | 'isPending' | 'isError'>;
 };
 
-export type LogLevelFormState = {
+type LogLevelForm = {
   service: GetAdminLogLevelsService;
   target: LogLevelState['target'];
   level: LogLevelChoice;
   ttlSeconds: LogLevelTtl;
-  chooseService: (service: GetAdminLogLevelsService) => void;
-  chooseTarget: (target: LogLevelState['target']) => void;
-  chooseLevel: (level: LogLevelChoice) => void;
-  chooseTtl: (ttlSeconds: LogLevelTtl) => void;
+};
+
+export type LogLevelFormState = LogLevelForm & {
+  choose: (patch: Partial<LogLevelForm>) => void;
   reset: () => void;
+};
+
+export type LogLevelChoiceFieldProps<T extends string | number> = {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
 };
 
 /** The part of a log-level read its refetch interval looks at. */
@@ -41,6 +47,13 @@ export type LogLevelTableRowProps = { row: LogLevelRow; selected: boolean };
 export type LogLevelRevertButtonProps = { row: LogLevelRow };
 
 export type LogLevelPanelProps = { onClose: () => void };
+
+export type OperationsTableProps = {
+  label: string;
+  columns: { key: string; label: ReactNode; right?: boolean }[];
+  className?: string;
+  children: ReactNode;
+};
 
 export type OperationsTileProps = { label: string; children: ReactNode };
 

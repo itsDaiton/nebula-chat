@@ -590,7 +590,7 @@ describe('Runs tab', () => {
     await waitFor(() => expect(agentRequests.at(-1)?.get('agent')).toBe('writer'));
     expect(agentRequests.at(-1)?.get('day')).toBe('2026-10-03');
     expect(await screen.findByText('3,100 tokens')).toBeInTheDocument();
-    expect(screen.getByText(text.runs.detail.calls)).toBeInTheDocument();
+    expect(screen.getByText(text.runs.detail.count)).toBeInTheDocument();
     expect(screen.getByText('$0.0042')).toBeInTheDocument();
   });
 
@@ -629,7 +629,7 @@ describe('Runs tab', () => {
     );
     await renderRoute('/admin/usage?metric=runs');
 
-    expect(await screen.findByText(text.runs.detail.calls)).toBeInTheDocument();
+    expect(await screen.findByText(text.runs.detail.count)).toBeInTheDocument();
     expect(screen.queryByText(text.runs.detail.loadFailed)).not.toBeInTheDocument();
     expect(screen.getAllByText('0').length).toBeGreaterThanOrEqual(2);
   });

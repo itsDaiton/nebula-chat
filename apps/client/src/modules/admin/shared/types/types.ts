@@ -38,32 +38,31 @@ export type AdminPageTitleProps = { children: ReactNode; actions?: ReactNode };
 
 export type AdminFactsProps = { facts: [term: string, value: ReactNode][] };
 
-export type AdminDataTableProps<TRow extends RowData, TSearch, TData> = {
+export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
   columns: AdminColumns<TRow>;
   search: TSearch;
   queryOptions: (
     search: TSearch,
   ) => UseQueryOptions<TData, ErrorType<ErrorEnvelope>, AdminPage<TRow>, QueryKey>;
-  getRowId: (row: TRow) => string;
   selectedId?: string;
-  onSelect: (row: TRow) => void;
-  /** Moves to the page after this one. */
-  onNext: (cursor: string) => void;
+  onSelect: (id: string) => void;
+  paging: AdminPaging;
+  /** The tab's own copy in `resources`: its title names the table. */
+  text: { title: string; empty: string; emptyHint: string; loadFailed: string };
+};
+
+type AdminPaging = {
   /** Whether a page came before this one. */
   canPrevious: boolean;
   onPrevious: () => void;
-  label: string;
-  empty: { title: string; hint: string };
-  errorMessage: string;
+  /** Moves to the page after this one. */
+  onNext: (cursor: string) => void;
 };
 
-export type AdminTablePagerProps = {
+export type AdminTablePagerProps = AdminPaging & {
   /** Rows on this page; undefined until the first page loads. */
   shown: number | undefined;
   nextCursor: string | null | undefined;
-  canPrevious: boolean;
-  onPrevious: () => void;
-  onNext: (cursor: string) => void;
 };
 
 export type AdminActorCellProps = { entry: AuditEntry };

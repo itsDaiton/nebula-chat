@@ -1,9 +1,13 @@
-import { STATIC_HEAD } from '@/modules/admin/shared/utils/tableCells';
+import { OperationsTable } from '@/modules/admin/operations/components/OperationsTable';
 import type { QueuesTableProps } from '@/modules/admin/operations/types/types';
 import { resources } from '@/resources';
 
 const text = resources.admin.operations.queues;
 const counts = ['waiting', 'active', 'delayed', 'failed'] as const;
+const columns = [
+  { key: 'queue', label: text.columns.queue },
+  ...counts.map((count) => ({ key: count, label: text.columns[count], right: true })),
+];
 
 export const QueuesTable = ({ queues }: QueuesTableProps) => (
   <section aria-labelledby="queues-title" className="flex flex-col">
@@ -14,36 +18,17 @@ export const QueuesTable = ({ queues }: QueuesTableProps) => (
       <span className="grow" />
       <span className="text-foreground-secondary">{text.note}</span>
     </div>
-    <div className="overflow-x-auto">
-      <table
-        aria-label={text.title}
-        className="w-full border-collapse text-[13px] whitespace-nowrap"
-      >
-        <thead className="text-[12.5px] text-muted-foreground">
-          <tr>
-            <th scope="col" className={`${STATIC_HEAD} text-left`}>
-              {text.columns.queue}
-            </th>
-            {counts.map((count) => (
-              <th key={count} scope="col" className={`${STATIC_HEAD} text-right`}>
-                {text.columns[count]}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="font-mono">
-          {queues.map((queue) => (
-            <tr key={queue.name} className="border-b border-border">
-              <td className="px-4 py-3">{queue.name}</td>
-              {counts.map((count) => (
-                <td key={count} className="px-4 py-3 text-right tabular-nums">
-                  {queue[count]}
-                </td>
-              ))}
-            </tr>
+    <OperationsTable label={text.title} columns={columns} className="whitespace-nowrap">
+      {queues.map((queue) => (
+        <tr key={queue.name} className="border-b border-border font-mono">
+          <td className="px-4 py-3">{queue.name}</td>
+          {counts.map((count) => (
+            <td key={count} className="px-4 py-3 text-right tabular-nums">
+              {queue[count]}
+            </td>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      ))}
+    </OperationsTable>
   </section>
 );
