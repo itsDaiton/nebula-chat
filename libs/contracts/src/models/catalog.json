@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-21-5e5af392-1702-4527-a640-cf848b14f3de",
-  "hash": "e5ed50cb4675b24928310639dfdd529e298711965133d3beb2d209c9e5f0cb67",
+  "version": "2026-12-21-be9a5a43-215b-4d9a-ac84-02d61ba27223",
+  "hash": "46c12c1f221a47930be5342e7e027e977df33b31753926c7b850a3dbe104bc8a",
   "defaultModels": {
     "openai": "gpt-6-luna",
     "anthropic": "claude-haiku-5-5"
@@ -366,6 +366,25 @@
       }
     },
     {
+      "id": "claude-opus-5-6",
+      "label": "Claude Opus 5.6",
+      "provider": "anthropic",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
+      "tokenizer": "cl100k_base",
+      "prices": {
+        "input": 4,
+        "cachedInput": 0.2,
+        "output": 20
+      }
+    },
+    {
       "id": "claude-opus-5-5",
       "label": "Claude Opus 5.5",
       "provider": "anthropic",
@@ -382,6 +401,25 @@
         "input": 4,
         "cachedInput": 0.2,
         "output": 20
+      }
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "label": "Claude Sonnet 5.6",
+      "provider": "anthropic",
+      "contextWindow": 1000000,
+      "maxOutput": 128000,
+      "parameters": {
+        "effort": {
+          "levels": ["low", "medium", "high", "xhigh", "max"],
+          "default": "medium"
+        }
+      },
+      "tokenizer": "cl100k_base",
+      "prices": {
+        "input": 2,
+        "cachedInput": 0.1,
+        "output": 10
       }
     },
     {

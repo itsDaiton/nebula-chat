@@ -108,6 +108,23 @@ describe('streamChat', () => {
     expect(tokens).toEqual(['Hi']);
   });
 
+  it.each([
+    ['length', 1],
+    ['stop', 0],
+  ])('on finish reason %s, says %i times that the reply was cut off', async (reason, times) => {
+    stubModel(async function* () {
+      yield new AIMessageChunk({
+        content: 'half a',
+        response_metadata: { normalized_finish_reason: reason },
+      });
+    });
+    const onCutOff = vi.fn();
+
+    await streamChat(baseConfig(), { onToken: vi.fn(), onUsage: vi.fn(), onCutOff });
+
+    expect(onCutOff).toHaveBeenCalledTimes(times);
+  });
+
   it('reports usage once, after the stream completes', async () => {
     stubChain(['a', 'b']);
 

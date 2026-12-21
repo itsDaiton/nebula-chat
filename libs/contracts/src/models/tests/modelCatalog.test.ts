@@ -57,6 +57,8 @@ describe('MODEL_CATALOG', () => {
     'gpt-5-mini',
     'gpt-5.6-luna',
     'gpt-6.3-astra',
+    'claude-opus-5-6',
+    'claude-sonnet-5-6',
     'claude-sonnet-5-5',
     'claude-haiku-5-5',
   ])('fixes the temperature of %s', (id) => {

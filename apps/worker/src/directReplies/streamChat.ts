@@ -29,6 +29,8 @@ export type ChatStreamCallbacks = {
   onUsage: (usage: ReplyUsage) => void;
   /** What the call used, for the ledger: once it ends, stopped or failed too, unless it never streamed. */
   onCallUsage?: (usage: CallUsage) => void;
+  /** The provider ended the reply at a token limit, so its text is incomplete. */
+  onCutOff?: () => void;
   /** How many history Messages `packHistory` kept for the call. */
   onContext?: (contextMessages: number) => void;
 };
@@ -71,7 +73,7 @@ export const streamChat = async (
   const input = [systemPrompt, userMessage, ...trimmedHistory.map((m) => m.text)];
 
   let callUsage: CallUsage | undefined;
-  await streamModel(llm, messages, {
+  const { cutOff } = await streamModel(llm, messages, {
     ...(signal && { config: { signal } }),
     onToken: callbacks.onToken,
     onEnd: ({ chunks: streamed, reported }) => {
@@ -79,6 +81,8 @@ export const streamChat = async (
       if (callUsage) callbacks.onCallUsage?.(callUsage);
     },
   });
+
+  if (cutOff) callbacks.onCutOff?.();
 
   // One figure for the stream event, the Message and the ledger: the provider's, else our estimate.
   // A call that produced nothing has no usage to bill, so the event carries the prompt alone.

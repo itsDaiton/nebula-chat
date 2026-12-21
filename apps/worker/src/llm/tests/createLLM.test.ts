@@ -1,6 +1,6 @@
 import { ChatAnthropic } from '@langchain/anthropic';
 import { ChatOpenAI } from '@langchain/openai';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MODEL_CATALOG } from '@nebula-chat/contracts';
 import { acceptsTemperature, createLLM } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
@@ -34,6 +34,21 @@ describe('createLLM', () => {
     for (const { id, provider } of MODEL_CATALOG) {
       expect(() => createLLM({ provider, apiKey: 'k', model: id }), id).not.toThrow();
     }
+  });
+});
+
+// LangChain falls back to the provider's variable when it gets no key, which would bill the Operator for an Own key's call.
+describe('createLLM with an Own key while the Operator key is in the environment', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('calls openai on the key it was given', () => {
+    vi.stubEnv('OPENAI_API_KEY', 'sk-operator');
+    expect(openaiModel(openai({ apiKey: 'sk-own' })).apiKey).toBe('sk-own');
+  });
+
+  it('calls anthropic on the key it was given', () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'sk-ant-operator');
+    expect(anthropicModel(anthropic({ apiKey: 'sk-ant-own' })).anthropicApiKey).toBe('sk-ant-own');
   });
 });
 
