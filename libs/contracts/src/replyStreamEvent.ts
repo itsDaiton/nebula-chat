@@ -77,8 +77,6 @@ export const replyStreamEventSchema = z.discriminatedUnion('type', [
 
 export type ReplyStreamEvent = z.infer<typeof replyStreamEventSchema>;
 
-export type ReplyStreamEventType = ReplyStreamEvent['type'];
-
 /** The string stored in a stream entry. */
 export const serializeReplyStreamEvent = (event: ReplyStreamEvent): string =>
   JSON.stringify(replyStreamEventSchema.parse(event));

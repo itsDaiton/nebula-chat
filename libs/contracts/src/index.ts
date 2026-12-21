@@ -35,7 +35,7 @@ export {
   parseReplyStreamEvent,
 } from './replyStreamEvent';
 export { replyUsageSchema } from './replyStreamEvent';
-export type { ReplyStreamEvent, ReplyStreamEventType, ReplyUsage } from './replyStreamEvent';
+export type { ReplyStreamEvent, ReplyUsage } from './replyStreamEvent';
 
 // The model catalog: the Models a Session may be bound to, with their limits and prices (ADR-0030)
 export {
