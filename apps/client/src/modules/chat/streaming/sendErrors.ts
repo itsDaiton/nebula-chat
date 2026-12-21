@@ -33,7 +33,7 @@ const REFUSALS: Partial<Record<ErrorCode, (queryClient: QueryClient, send: SendO
   };
 
 const refusalOf = (code: ErrorCode, mode: CreateSessionBodyReplyMode, message: string) =>
-  mode === 'run' && code === ErrorCode.Forbidden ? () => void toast.error(message) : REFUSALS[code];
+  mode === 'run' && code === ErrorCode.Forbidden ? () => toast.error(message) : REFUSALS[code];
 
 /** Handles a send the server refused, which persisted nothing; false when the reply failed instead. */
 export const handleRefusal = (err: unknown, queryClient: QueryClient, send: SendOptions) => {
