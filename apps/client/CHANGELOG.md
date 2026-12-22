@@ -1,5 +1,26 @@
 # Changelog
 
+## [5.4.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.4.3...nebula-chat-client-v5.4.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* **client:** keep a new chat on screen when Stop fails ([#1330](https://github.com/itsDaiton/nebula-chat/issues/1330)) ([193ab37](https://github.com/itsDaiton/nebula-chat/commit/193ab37503bc333025033ef3fe42d0c5ef11b31f))
+
+## [5.4.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.4.2...nebula-chat-client-v5.4.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **client:** show admin audit target ids as inline code ([#1326](https://github.com/itsDaiton/nebula-chat/issues/1326)) ([f434b9b](https://github.com/itsDaiton/nebula-chat/commit/f434b9b5388b1316ff42d1bb129f7139b92fd44b))
+
+## [5.4.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.4.1...nebula-chat-client-v5.4.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **client:** count the whole context in the context window ring ([#1327](https://github.com/itsDaiton/nebula-chat/issues/1327)) ([7779651](https://github.com/itsDaiton/nebula-chat/commit/7779651c0be356f418dd7d87c96d47415e0d6f7f))
+
 ## [5.4.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.4.0...nebula-chat-client-v5.4.1) (2026-12-21)
 
 

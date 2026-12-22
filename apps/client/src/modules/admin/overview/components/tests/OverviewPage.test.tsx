@@ -175,6 +175,8 @@ describe('Overview page', () => {
       'href',
       '/admin/audit',
     );
+    expect(screen.getByRole('cell', { name: 'service worker' })).toBeInTheDocument();
+    expect(screen.getByRole('code')).toHaveTextContent(/^worker$/);
     expect(
       screen.queryByRole('complementary', { name: resources.shell.inspector }),
     ).not.toBeInTheDocument();

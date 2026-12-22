@@ -67,6 +67,8 @@ export type AdminTablePagerProps = AdminPaging & {
 
 export type AdminActorCellProps = { entry: AuditEntry };
 
+export type AdminTargetCellProps = { entry: AuditEntry };
+
 type AdminDateChange = (patch: { from?: string; to?: string }) => void;
 
 export type AdminFilterChipProps = {

@@ -2,20 +2,25 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
-import type { ReplyEnd, ResumeStreamOptions, SendOptions } from '@/modules/chat/types/types';
+import type {
+  FollowReplyOptions,
+  ReplyEnd,
+  ResumeStreamOptions,
+  SendOptions,
+} from '@/modules/chat/types/types';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { followReply } from '@/modules/chat/streaming/followReply';
 import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';
 import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
-import { beginReply, cancelReply } from '@/modules/chat/streaming/replyControls';
+import { beginReply, cancelReply, isLatestReader } from '@/modules/chat/streaming/replyControls';
 import {
   failReply,
   startRun,
   withEmptyReply,
   withPrompt,
 } from '@/modules/chat/streaming/replyHistory';
-import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { handleRefusal, replyErrorMessage } from '@/modules/chat/streaming/sendErrors';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 
@@ -40,6 +45,21 @@ export const useChatStream = () => {
     const error = replyErrorMessage(err);
     chat().setHistory((prev) => failReply(prev, error));
     settle({ status: 'failed', error }, newSessionId);
+  };
+
+  const follow = async (options: FollowReplyOptions, newSessionId?: string) => {
+    const { signal } = options;
+    try {
+      const end = await followReply(queryClient, options);
+      if (end) {
+        settle(end, newSessionId);
+        return;
+      }
+    } catch (err) {
+      if (!signal.aborted) settleFailure(err, newSessionId);
+    }
+    // A Stop the server never heard still settles: a new chat left on `/` would be cleared once idle.
+    if (signal.aborted && isLatestReader(signal)) settle(IDLE_REPLY, newSessionId);
   };
 
   // A new chat gets its Session first; the send names the reply's stream, then the reply is followed.
@@ -70,8 +90,7 @@ export const useChatStream = () => {
       }
       // Stop was pressed before the send named the stream.
       if (sent.status === 'sending' && sent.stopRequested) void cancelReply(streamId);
-      const end = await followReply(queryClient, { streamId, sessionId, signal });
-      if (end) settle(end, newSessionId);
+      await follow({ streamId, sessionId, signal }, newSessionId);
     } catch (err) {
       if (handleRefusal(err, queryClient, { model, mode })) {
         // Nothing was persisted or deleted: the thread is as it was, and a refused message returns to the composer.
@@ -92,12 +111,7 @@ export const useChatStream = () => {
     const signal = beginReply();
     // A reload just after the worker persisted the reply already lists it; the replay replaces it.
     beginResume(sessionId, streamId, withEmptyReply(history.filter(({ id }) => id !== streamId)));
-    try {
-      const end = await followReply(queryClient, { streamId, sessionId, signal });
-      if (end) settle(end);
-    } catch (err) {
-      if (!signal.aborted) settleFailure(err);
-    }
+    await follow({ streamId, sessionId, signal });
   };
 
   return { send, resume };

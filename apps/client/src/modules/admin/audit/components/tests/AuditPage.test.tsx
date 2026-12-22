@@ -130,8 +130,10 @@ describe('Audit log page', () => {
 
     const table = await screen.findByRole('table', { name: text.title });
     expect(await within(table).findByText('Grace')).toBeInTheDocument();
-    expect(within(table).getByText('ada@example.com')).toBeInTheDocument();
-    expect(within(table).getAllByText('spam-bot-42')).toHaveLength(1);
+    // An email says it is a User; a bare id needs its type and reads as code.
+    expect(within(table).getByRole('cell', { name: 'ada@example.com' })).toBeInTheDocument();
+    expect(within(table).getByRole('cell', { name: 'user spam-bot-42' })).toBeInTheDocument();
+    expect(within(table).getByRole('code')).toHaveTextContent(/^spam-bot-42$/);
     expect(within(table).getByText('aaaa1111')).toBeInTheDocument();
     expect(screen.getByText(text.count(12408))).toBeInTheDocument();
   });
@@ -303,7 +305,8 @@ describe('Audit log page', () => {
 
     const panel = screen.getByRole('complementary', { name: resources.shell.inspector });
     expect(within(panel).getByRole('heading', { name: 'user.banned' })).toBeInTheDocument();
-    expect(within(panel).getByText('user spam-bot-42')).toBeInTheDocument();
+    expect(within(panel).getByRole('code')).toHaveTextContent(/^spam-bot-42$/);
+    expect(within(panel).getByText('user')).toBeInTheDocument();
     expect(within(panel).getByText(anEntry().id)).toBeInTheDocument();
     expect(within(panel).getByRole('region', { name: text.detail.detail }).textContent).toContain(
       JSON.stringify({ reason: 'Automated prompts', expiresAt: null }, null, 2),

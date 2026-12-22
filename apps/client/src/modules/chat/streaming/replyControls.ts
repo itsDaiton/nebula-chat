@@ -1,6 +1,5 @@
 import { cancelReplyStream } from '@/libs/api/generated/streams/streams';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 
 // One reply is read at a time, so a new one ends the last; a new chat's outlives the page that sent it.
 let controller = new AbortController();
@@ -11,13 +10,15 @@ export const beginReply = (): AbortSignal => {
   return controller.signal;
 };
 
+/** False once a newer reply took over from the reader holding `signal`. */
+export const isLatestReader = (signal: AbortSignal): boolean => signal === controller.signal;
+
 export const cancelReply = async (streamId: string) => {
   try {
     await cancelReplyStream(streamId);
   } catch {
-    // The server never heard it, so no `end` is coming for it: stop reading instead.
+    // The server never heard it, so no `end` is coming for it: its reader stops instead, and settles the reply.
     controller.abort();
-    useChatStreamStore.getState().setReply(IDLE_REPLY);
   }
 };
 

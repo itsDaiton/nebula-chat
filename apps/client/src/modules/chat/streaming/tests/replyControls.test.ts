@@ -1,7 +1,7 @@
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { beginReply, stopReply } from '@/modules/chat/streaming/replyControls';
+import { beginReply, isLatestReader, stopReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import type { ReplyState } from '@/modules/chat/types/types';
 import { API_ROUTE, mockApiError } from '@/test/api';
@@ -30,7 +30,9 @@ describe('beginReply', () => {
     const newer = beginReply();
 
     expect(older.aborted).toBe(true);
+    expect(isLatestReader(older)).toBe(false);
     expect(newer.aborted).toBe(false);
+    expect(isLatestReader(newer)).toBe(true);
   });
 });
 
@@ -51,14 +53,14 @@ describe('stopReply', () => {
     expect(cancelled).not.toHaveBeenCalled();
   });
 
-  it('stops reading when the cancel never reaches the server', async () => {
+  it('stops the reader, still the latest, when the cancel never reaches the server', async () => {
     server.use(mockApiError('post', CANCEL_ROUTE, 503));
     const signal = beginReply();
 
     await stopReply();
 
     expect(signal.aborted).toBe(true);
-    expect(reply()).toEqual(IDLE_REPLY);
+    expect(isLatestReader(signal)).toBe(true);
   });
 
   it.each<[string, ReplyState]>([

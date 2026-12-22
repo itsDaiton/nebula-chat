@@ -368,6 +368,26 @@ describe('useChatStream — stopping a reply', () => {
     expect(reply()).toEqual({ status: 'stopped' });
   });
 
+  it('rests the reply, keeping what had streamed, when the cancel never reaches the server', async () => {
+    useChatStreamStore.setState({ sessionId: EXISTING_ID });
+    stoppableStream();
+    server.use(mockApiError('post', `${API_ROUTE.replyStream}/cancel`, 503));
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+
+    let sent: Promise<void> | undefined;
+    act(() => {
+      sent = result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
+    });
+    await waitFor(() => expect(assistantContent()).toBe('Two'));
+    await act(async () => {
+      await stopReply();
+      await sent;
+    });
+
+    expect(assistantContent()).toBe('Two');
+    expect(reply()).toEqual({ status: 'idle' });
+  });
+
   it('cancels a reply stopped while its message was still being sent', async () => {
     useChatStreamStore.setState({ sessionId: EXISTING_ID });
     const { cancelledStream } = stoppableStream();
