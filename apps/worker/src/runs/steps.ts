@@ -139,6 +139,7 @@ export const executeModelStep = async <T>(
           provider,
           ownKey: ctx.keys.isOwn(provider),
           model: agent.model,
+          parameters: agent.parameters,
         },
         (reportUsage) =>
           ctx.keys.guard(provider, () =>

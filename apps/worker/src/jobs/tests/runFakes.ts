@@ -267,6 +267,7 @@ export const scriptedModels = (
       inputTokens: 40,
       cachedInputTokens: 0,
       outputTokens: 10,
+      reasoningTokens: 0,
       estimated: false,
     },
   }: {

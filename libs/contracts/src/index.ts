@@ -56,8 +56,9 @@ export {
   parameterDeclarationSchema,
   parametersSchema,
 } from './models/parameters';
+export type { ModelParameters } from './models/parameters';
 export { resolveParameters } from './models/resolveParameters';
-export type { ParameterRefusal } from './models/resolveParameters';
+export type { ParameterRefusal, ResolvedParameters } from './models/resolveParameters';
 export { estimateCost } from './models/estimateCost';
 // Vocabularies every process agrees on: roles, statuses, limits and the auth error codes
 export { ADMIN_ROLE, DEFAULT_USER_ROLE, MESSAGE_ROLES, USER_ROLES } from './roles';

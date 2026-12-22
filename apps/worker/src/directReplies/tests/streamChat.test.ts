@@ -40,6 +40,7 @@ const baseConfig = (overrides: Partial<ChatStreamConfig> = {}): ChatStreamConfig
   provider: 'openai',
   model: 'gpt-4o-mini',
   apiKey: 'sk-test',
+  parameters: { maxOutput: 16_384 },
   systemPrompt: '',
   history: [],
   userMessage: 'hello',
@@ -173,7 +174,13 @@ describe('streamChat', () => {
       const { usages } = await callUsages();
 
       expect(usages).toEqual([
-        { inputTokens: 60, cachedInputTokens: 40, outputTokens: 20, estimated: false },
+        {
+          inputTokens: 60,
+          cachedInputTokens: 40,
+          outputTokens: 20,
+          reasoningTokens: 0,
+          estimated: false,
+        },
       ]);
     });
 
@@ -186,7 +193,13 @@ describe('streamChat', () => {
       const { usages } = await callUsages();
 
       expect(usages).toEqual([
-        { inputTokens: 70, cachedInputTokens: 0, outputTokens: 20, estimated: false },
+        {
+          inputTokens: 70,
+          cachedInputTokens: 0,
+          outputTokens: 20,
+          reasoningTokens: 0,
+          estimated: false,
+        },
       ]);
     });
 
@@ -202,6 +215,7 @@ describe('streamChat', () => {
           inputTokens: counted.usage.promptTokens,
           cachedInputTokens: 0,
           outputTokens: counted.usage.completionTokens,
+          reasoningTokens: 0,
           estimated: true,
         },
       ]);
@@ -232,7 +246,13 @@ describe('streamChat', () => {
 
       expect(outcome).toBe('rejected');
       expect(usages).toEqual([
-        { inputTokens: 70, cachedInputTokens: 0, outputTokens: 1, estimated: false },
+        {
+          inputTokens: 70,
+          cachedInputTokens: 0,
+          outputTokens: 1,
+          reasoningTokens: 0,
+          estimated: false,
+        },
       ]);
     });
 
@@ -302,15 +322,15 @@ describe('streamChat', () => {
     expect(historyOf(sent).map((m) => m.content)).toEqual(['recent']);
   });
 
-  it('reserves the larger of the model default and an explicit maxTokens', async () => {
+  it('reserves the max output the call is made with', async () => {
     const sent = stubChain([]);
 
     await collect(
       baseConfig({
         model: 'gpt-4o',
         // Reserving the whole 128k window for output leaves no input budget,
-        // where the model's own 4,096 default would have left plenty.
-        maxTokens: 128_000,
+        // where the model's own 16,384 would have left plenty.
+        parameters: { maxOutput: 128_000 },
         history: [{ role: 'user', content: 'an earlier turn' }],
       }),
     );

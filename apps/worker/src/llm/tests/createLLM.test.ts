@@ -2,18 +2,20 @@ import { ChatAnthropic } from '@langchain/anthropic';
 import { ChatOpenAI } from '@langchain/openai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MODEL_CATALOG } from '@nebula-chat/contracts';
-import { acceptsTemperature, createLLM } from '@worker/llm/createLLM';
+import { createLLM } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
 
 const openai = (overrides: Partial<LLMConfig> = {}): LLMConfig => ({
   provider: 'openai',
   apiKey: 'sk-test',
+  parameters: { maxOutput: 1024 },
   ...overrides,
 });
 
 const anthropic = (overrides: Partial<LLMConfig> = {}): LLMConfig => ({
   provider: 'anthropic',
   apiKey: 'sk-ant-test',
+  parameters: { maxOutput: 1024 },
   ...overrides,
 });
 
@@ -32,7 +34,10 @@ describe('createLLM', () => {
 
   it('has a provider to build for every Model in the catalog', () => {
     for (const { id, provider } of MODEL_CATALOG) {
-      expect(() => createLLM({ provider, apiKey: 'k', model: id }), id).not.toThrow();
+      expect(
+        () => createLLM({ provider, apiKey: 'k', model: id, parameters: { maxOutput: 1 } }),
+        id,
+      ).not.toThrow();
     }
   });
 });
@@ -63,28 +68,43 @@ describe('createLLM for openai', () => {
     expect(openaiModel(openai({ model: 'gpt-4o' })).model).toBe('gpt-4o');
   });
 
-  it('defaults temperature to 0.7', () => {
-    expect(openaiModel(openai({ model: 'gpt-4o' })).temperature).toBe(0.7);
+  it('asks the Responses API for the effort, with no temperature unless one is set', () => {
+    const model = openaiModel(
+      openai({ model: 'gpt-6-luna', parameters: { effort: 'high', maxOutput: 2048 } }),
+    );
+
+    expect(model.useResponsesApi).toBe(true);
+    const request = model.invocationParams({});
+    expect(request).toMatchObject({ reasoning: { effort: 'high' }, max_output_tokens: 2048 });
+    expect(request.temperature).toBeUndefined();
   });
 
-  it('preserves an explicit temperature of 0 rather than treating it as unset', () => {
-    expect(openaiModel(openai({ model: 'gpt-4o', temperature: 0 })).temperature).toBe(0);
-  });
+  it('sends effort none as none, beside the temperature it allows', () => {
+    const parameters = { effort: 'none', temperature: 0, maxOutput: 2048 } as const;
 
-  it('sends no temperature to a Model that fixes it, whatever was asked', () => {
     expect(
-      openaiModel(openai({ model: 'gpt-5-mini', temperature: 0.2 })).temperature,
-    ).toBeUndefined();
+      openaiModel(openai({ model: 'gpt-6-luna', parameters })).invocationParams({}),
+    ).toMatchObject({ reasoning: { effort: 'none' }, temperature: 0 });
   });
 
-  it('sends no default temperature to a Model that fixes it', () => {
-    expect(openaiModel(openai({ model: 'gpt-5-mini' })).temperature).toBeUndefined();
+  it('sends a Model without reasoning no reasoning field, over the Responses API too', () => {
+    const model = openaiModel(
+      openai({ model: 'gpt-4o', parameters: { temperature: 0.7, maxOutput: 16_384 } }),
+    );
+
+    expect(model.useResponsesApi).toBe(true);
+    const request = model.invocationParams({});
+    expect(request).toMatchObject({ temperature: 0.7, max_output_tokens: 16_384 });
+    expect(request).not.toHaveProperty('reasoning');
+    expect(request).toMatchObject({ include: undefined });
   });
 
-  it('sends no temperature to a Model that takes one only at another effort than its default', () => {
+  it('keeps replies out of OpenAI’s storage, so reasoning comes back encrypted for the next tool turn', () => {
+    const parameters = { effort: 'low', maxOutput: 2048 } as const;
+
     expect(
-      openaiModel(openai({ model: 'gpt-6-luna', temperature: 0.2 })).temperature,
-    ).toBeUndefined();
+      openaiModel(openai({ model: 'gpt-6-luna', parameters })).invocationParams({}),
+    ).toMatchObject({ store: false, include: ['reasoning.encrypted_content'] });
   });
 
   it('defaults streaming to off', () => {
@@ -93,10 +113,6 @@ describe('createLLM for openai', () => {
 
   it('enables streaming when asked', () => {
     expect(openaiModel(openai({ streaming: true })).streaming).toBe(true);
-  });
-
-  it('passes maxTokens through when set', () => {
-    expect(openaiModel(openai({ maxTokens: 256 })).maxTokens).toBe(256);
   });
 });
 
@@ -111,29 +127,38 @@ describe('createLLM for anthropic', () => {
     );
   });
 
-  it('defaults temperature to 0.7', () => {
-    expect(anthropicModel(anthropic({ model: 'claude-haiku-4-5' })).temperature).toBe(0.7);
+  it('sends the effort in the output config and leaves thinking to the Model', () => {
+    const parameters = { effort: 'xhigh', maxOutput: 64_000 } as const;
+    const request = anthropicModel(
+      anthropic({ model: 'claude-haiku-5-5', parameters }),
+    ).invocationParams({});
+
+    expect(request).toMatchObject({ output_config: { effort: 'xhigh' }, max_tokens: 64_000 });
+    expect(request.thinking).toBeUndefined();
+    expect(request.temperature).toBeUndefined();
   });
 
-  it('preserves an explicit temperature of 0', () => {
-    expect(
-      anthropicModel(anthropic({ model: 'claude-haiku-4-5', temperature: 0 })).temperature,
-    ).toBe(0);
+  it('turns thinking off for effort none, which is no level of its own', () => {
+    const parameters = { effort: 'none', maxOutput: 64_000 } as const;
+    const request = anthropicModel(
+      anthropic({ model: 'claude-haiku-5-5', parameters }),
+    ).invocationParams({});
+
+    expect(request).toMatchObject({ thinking: { type: 'disabled' }, max_tokens: 64_000 });
+    expect(request.output_config).toBeUndefined();
   });
 
-  it('defaults streaming to off and enables it when asked', () => {
-    expect(anthropicModel(anthropic()).streaming).toBe(false);
-    expect(anthropicModel(anthropic({ streaming: true })).streaming).toBe(true);
-  });
-});
+  it('sends a temperature, 0 included, to a Model without effort', () => {
+    const request = anthropicModel(
+      anthropic({ model: 'claude-haiku-4-5', parameters: { temperature: 0, maxOutput: 64_000 } }),
+    ).invocationParams({});
 
-describe('acceptsTemperature', () => {
-  it('is true for a Model that takes a temperature and for one the catalog does not know', () => {
-    expect(acceptsTemperature('gpt-4o')).toBe(true);
-    expect(acceptsTemperature('not-in-the-catalog')).toBe(true);
+    expect(request.temperature).toBe(0);
+    expect(request.output_config).toBeUndefined();
+    expect(request.thinking).toBeUndefined();
   });
 
-  it('is false for a Model that fixes it', () => {
-    expect(acceptsTemperature('gpt-5-mini')).toBe(false);
+  it('always streams: the SDK refuses an unstreamed call at a Model’s full max output', () => {
+    expect(anthropicModel(anthropic()).streaming).toBe(true);
   });
 });

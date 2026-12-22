@@ -1,5 +1,10 @@
-import { findModel } from '@nebula-chat/contracts';
-import type { DirectReplyJob, ModelProvider, ReplyUsage } from '@nebula-chat/contracts';
+import { findModel, getModel, resolveParameters } from '@nebula-chat/contracts';
+import type {
+  DirectReplyJob,
+  ModelProvider,
+  ReplyUsage,
+  ResolvedParameters,
+} from '@nebula-chat/contracts';
 import { BadRequestError, ModelRetiredError, NotFoundError } from '@nebula-chat/errors';
 import { componentLogger } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
@@ -30,6 +35,20 @@ export type DirectReplyDeps = {
   logger: Logger;
   /** How often the model call checks for a cancel request. Default 250 ms. */
   cancelPollMs?: number;
+};
+
+const DEFAULT_TEMPERATURE = 0.7;
+
+// Until a Session has Parameters (NEB-1288): the Model's defaults, and our temperature where it takes one at those.
+const directReplyParameters = (id: string): ResolvedParameters => {
+  const model = findModel(id);
+  if (!model) throw new BadRequestError(`Unsupported model: ${id}`);
+  const metered = { metered: false };
+  const tempered = resolveParameters(model, { temperature: DEFAULT_TEMPERATURE }, metered);
+  const resolution = tempered.ok ? tempered : resolveParameters(model, {}, metered);
+  // A Model refuses its own defaults only when it was Retired after the job was queued.
+  if (!resolution.ok) throw new ModelRetiredError(id);
+  return resolution.parameters;
 };
 
 /** Streams one Direct reply, from the cache or its Model, and persists it under the stream's id. */
@@ -73,14 +92,13 @@ export const executeDirectReply = async (
       if (!session) throw new NotFoundError('Session', sessionId);
       model = session.model;
       const { userMessage, history } = await loadConversation(store, sessionId, job.messageId);
-      const catalogModel = findModel(session.model);
-      if (!catalogModel) throw new BadRequestError(`Unsupported model: ${session.model}`);
-      // A job queued before its Model was Retired; the cache is skipped too, as a Retired model takes no replies.
-      if (catalogModel.retired) throw new ModelRetiredError(session.model);
-      provider = catalogModel.provider;
-      const target = { provider: catalogModel.provider, model: session.model };
+      // Before the cache, as a Retired model takes no replies, replayed ones included.
+      const parameters = directReplyParameters(session.model);
+      provider = getModel(session.model).provider;
+      const target = { provider, model: session.model };
       const subject = {
         ...target,
+        parameters,
         idempotencyKey: streamId,
         userId,
         sessionId,
@@ -116,6 +134,7 @@ export const executeDirectReply = async (
       const apiKey = await keys.keyFor(target.provider);
       const config = {
         ...target,
+        parameters,
         apiKey,
         systemPrompt: deps.prompts.directReply,
         history,
