@@ -19,7 +19,7 @@ export const UsageTable = ({ series, metric, view }: UsageTableProps) => {
       columns={series.series.map((item) => ({
         key: item.key,
         label: usageSeriesLabel(item, getModelLabel),
-        cell: (i) => formatSeriesValue(metric, view, displayValue(item.values[i], totals[i], view)),
+        cell: (i) => formatSeriesValue(metric, view, displayValue(view, item.values[i], totals[i])),
       }))}
     />
   );

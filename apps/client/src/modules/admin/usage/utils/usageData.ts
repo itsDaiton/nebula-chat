@@ -32,7 +32,7 @@ export const dayTotals = (series: UsageSeries) =>
     series.series.reduce((total, item) => total + (item.values[i] ?? 0), 0),
   );
 
-export const displayValue = (value = 0, dayTotal = 0, view: UsageView) => {
+export const displayValue = (view: UsageView, value = 0, dayTotal = 0) => {
   if (view !== 'share') return value;
   return dayTotal === 0 ? 0 : (value / dayTotal) * 100;
 };
@@ -49,7 +49,7 @@ export const toChartData = (series: UsageSeries, view: UsageView): ChartDatum[] 
     series.days.map((date, i) => ({
       date,
       seriesKey: item.key,
-      value: displayValue(item.values[i], totals[i], view),
+      value: displayValue(view, item.values[i], totals[i]),
     })),
   );
 };
@@ -68,7 +68,7 @@ export const rankRows = (
     label,
     kind,
     provider: kind === 'model' ? providerOf(key) : null,
-    value: displayValue(value, total, view),
+    value: displayValue(view, value, total),
     share: total === 0 ? 0 : value / total,
     members: [] as UsageRankRow[],
   });
