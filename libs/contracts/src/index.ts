@@ -49,7 +49,7 @@ export {
   modelIdSchema,
   modelProviderSchema,
 } from './models/modelCatalog';
-export type { ModelProvider } from './models/modelCatalog';
+export type { Model, ModelProvider } from './models/modelCatalog';
 export {
   /** @public No app reads the scale until effort can be chosen (NEB-1288). */
   EFFORT_LEVELS,

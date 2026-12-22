@@ -1,6 +1,7 @@
 import { ChatAnthropic } from '@langchain/anthropic';
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import { ChatOpenAI } from '@langchain/openai';
+import { getModel } from '@nebula-chat/contracts';
 import type { ModelProvider, ResolvedParameters } from '@nebula-chat/contracts';
 
 /** What every provider's client takes; each entry translates `parameters` into its provider's own fields. */
@@ -21,14 +22,22 @@ type ProviderEntry = {
 
 type AnthropicEffort = Exclude<NonNullable<ResolvedParameters['effort']>, 'none' | 'minimal'>;
 
+type AnthropicReasoning = {
+  thinking?: { type: 'disabled' | 'adaptive' };
+  outputConfig?: { effort: AnthropicEffort };
+};
+
 // `none` is not a level Anthropic has but thinking turned off; the catalog lists it only where a Model allows that.
-const anthropicEffort = (
+const anthropicReasoning = (
+  model: string,
   effort: ResolvedParameters['effort'],
-): { thinking?: { type: 'disabled' }; outputConfig?: { effort: AnthropicEffort } } => {
+): AnthropicReasoning => {
   if (effort === undefined) return {};
   if (effort === 'none') return { thinking: { type: 'disabled' } };
   if (effort === 'minimal') throw new Error('Anthropic has no effort level minimal');
-  return { outputConfig: { effort } };
+  // A Model that fixes its temperature thinks by default; unsaid, LangChain takes thinking as off and refuses Opus's top levels.
+  const thinks = !getModel(model).parameters.temperature;
+  return { outputConfig: { effort }, ...(thinks && { thinking: { type: 'adaptive' } }) };
 };
 
 // Everything the worker knows about one provider lives here: a new provider is a type error until it has an entry.
@@ -66,7 +75,7 @@ export const PROVIDERS: Record<ModelProvider, ProviderEntry> = {
         // Always: the SDK refuses an unstreamed call whose max output could take it past ten minutes.
         streaming: true,
         ...(temperature !== undefined && { temperature }),
-        ...anthropicEffort(effort),
+        ...anthropicReasoning(model, effort),
       }),
     keyCheckRequest: (apiKey) => [
       'https://api.anthropic.com/v1/models',

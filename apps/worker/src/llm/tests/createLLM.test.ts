@@ -32,6 +32,22 @@ describe('createLLM', () => {
     expect(createLLM(anthropic())).toBeInstanceOf(ChatAnthropic);
   });
 
+  it.each(
+    MODEL_CATALOG.filter(({ retired }) => !retired).flatMap(
+      ({ id, provider, maxOutput, parameters: { effort } }) =>
+        (effort?.levels ?? []).map((level) => ({ id, provider, maxOutput, level })),
+    ),
+  )('builds a request for $id at effort $level', ({ id, provider, maxOutput, level }) => {
+    const model = createLLM({
+      provider,
+      apiKey: 'k',
+      model: id,
+      parameters: { effort: level, maxOutput },
+    });
+
+    expect(() => model.invocationParams({})).not.toThrow();
+  });
+
   it('has a provider to build for every Model in the catalog', () => {
     for (const { id, provider } of MODEL_CATALOG) {
       expect(
@@ -127,15 +143,28 @@ describe('createLLM for anthropic', () => {
     );
   });
 
-  it('sends the effort in the output config and leaves thinking to the Model', () => {
+  it('sends the effort in the output config, with the adaptive thinking of a Model that thinks by default', () => {
     const parameters = { effort: 'xhigh', maxOutput: 64_000 } as const;
     const request = anthropicModel(
       anthropic({ model: 'claude-haiku-5-5', parameters }),
     ).invocationParams({});
 
-    expect(request).toMatchObject({ output_config: { effort: 'xhigh' }, max_tokens: 64_000 });
-    expect(request.thinking).toBeUndefined();
+    expect(request).toMatchObject({
+      output_config: { effort: 'xhigh' },
+      thinking: { type: 'adaptive' },
+      max_tokens: 64_000,
+    });
     expect(request.temperature).toBeUndefined();
+  });
+
+  it('does not turn thinking on for a Model that takes a temperature beside its effort', () => {
+    const parameters = { effort: 'high', temperature: 0.7, maxOutput: 128_000 } as const;
+    const request = anthropicModel(
+      anthropic({ model: 'claude-sonnet-4-6', parameters }),
+    ).invocationParams({});
+
+    expect(request).toMatchObject({ output_config: { effort: 'high' }, temperature: 0.7 });
+    expect(request.thinking).toBeUndefined();
   });
 
   it('turns thinking off for effort none, which is no level of its own', () => {

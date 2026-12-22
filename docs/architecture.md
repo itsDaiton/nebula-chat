@@ -244,6 +244,8 @@ erDiagram
     integer input_tokens
     integer cached_input_tokens
     integer output_tokens
+    integer reasoning_tokens "part of output_tokens"
+    jsonb parameters "effort, temperature, maxOutput as sent"
     numeric cost_usd
     text outcome "completed, failed or cancelled"
     boolean cached
@@ -370,7 +372,8 @@ sequenceDiagram
 - **Model call ledger.** Every model call the worker makes is recorded once in `model_calls`
   (ADR-0030), keyed by the reply's `streamId` so a rerun of the same job adds nothing: the
   provider-reported input, cached-input and output tokens (our own count, flagged, when it reports
-  none), the cost at the catalog price, the duration and the outcome. A failed or stopped reply is
+  none), the reasoning tokens within the output, the Parameters it was sent with, the cost at the
+  catalog price, the duration and the outcome. A failed or stopped reply is
   recorded with the tokens used so far, and a Cache entry replay as a zero-cost `cached` call.
 
 ## Run

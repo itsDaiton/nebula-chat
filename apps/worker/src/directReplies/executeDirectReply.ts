@@ -1,6 +1,7 @@
-import { findModel, getModel, resolveParameters } from '@nebula-chat/contracts';
+import { findModel, resolveParameters } from '@nebula-chat/contracts';
 import type {
   DirectReplyJob,
+  Model,
   ModelProvider,
   ReplyUsage,
   ResolvedParameters,
@@ -40,14 +41,12 @@ export type DirectReplyDeps = {
 const DEFAULT_TEMPERATURE = 0.7;
 
 // Until a Session has Parameters (NEB-1288): the Model's defaults, and our temperature where it takes one at those.
-const directReplyParameters = (id: string): ResolvedParameters => {
-  const model = findModel(id);
-  if (!model) throw new BadRequestError(`Unsupported model: ${id}`);
-  const metered = { metered: false };
-  const tempered = resolveParameters(model, { temperature: DEFAULT_TEMPERATURE }, metered);
-  const resolution = tempered.ok ? tempered : resolveParameters(model, {}, metered);
+const directReplyParameters = (model: Model): ResolvedParameters => {
+  const user = { metered: false };
+  const tempered = resolveParameters(model, { temperature: DEFAULT_TEMPERATURE }, user);
+  const resolution = tempered.ok ? tempered : resolveParameters(model, {}, user);
   // A Model refuses its own defaults only when it was Retired after the job was queued.
-  if (!resolution.ok) throw new ModelRetiredError(id);
+  if (!resolution.ok) throw new ModelRetiredError(model.id);
   return resolution.parameters;
 };
 
@@ -92,9 +91,11 @@ export const executeDirectReply = async (
       if (!session) throw new NotFoundError('Session', sessionId);
       model = session.model;
       const { userMessage, history } = await loadConversation(store, sessionId, job.messageId);
+      const catalogModel = findModel(session.model);
+      if (!catalogModel) throw new BadRequestError(`Unsupported model: ${session.model}`);
       // Before the cache, as a Retired model takes no replies, replayed ones included.
-      const parameters = directReplyParameters(session.model);
-      provider = getModel(session.model).provider;
+      const parameters = directReplyParameters(catalogModel);
+      provider = catalogModel.provider;
       const target = { provider, model: session.model };
       const subject = {
         ...target,
