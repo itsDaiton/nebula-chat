@@ -1,6 +1,7 @@
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
+import { leaveReply } from '@/modules/chat/streaming/replyControls';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import type { ChatMessage } from '@/modules/chat/types/types';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
@@ -14,7 +15,8 @@ const clearChat = () => {
 };
 
 const openChat = (sessionId: string, history: ChatMessage[]) => {
-  // A reply still in flight keeps its state; only a finished one's stopped or failed note goes.
+  // The store holds one thread, so the reply of the one before would stream into this one.
+  leaveReply();
   useChatStreamStore.getState().openSession(sessionId, history);
   // The Run view opens on the Session's newest Run, never one picked in another Session.
   const newestRun = history.findLast((message) => message.role === 'assistant' && message.runId);

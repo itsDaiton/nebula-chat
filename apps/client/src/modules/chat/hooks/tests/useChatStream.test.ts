@@ -1,7 +1,12 @@
 import { act, waitFor } from '@testing-library/react';
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getListSessionsInfiniteQueryKey } from '@/libs/api/generated/sessions/sessions';
+import { toast as sonner } from 'sonner';
+import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages';
+import {
+  getGetSessionQueryKey,
+  getListSessionsInfiniteQueryKey,
+} from '@/libs/api/generated/sessions/sessions';
 import { getCreateSessionMockHandler } from '@/libs/api/generated/sessions/sessions.msw';
 import { getGetMessageAllowanceQueryKey } from '@/libs/api/generated/chat/chat';
 import {
@@ -14,6 +19,7 @@ import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { stopReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import { syncRoutedChat } from '@/modules/chat/utils/syncRoutedChat';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { mockReplyStream, sseFrame as frame } from '@/test/chat';
 import { server } from '@/test/msw';
@@ -493,6 +499,226 @@ describe('useChatStream — re-attaching', () => {
     });
 
     expect(opened).toBe(0);
+  });
+});
+
+describe('useChatStream — another Session opened mid-reply', () => {
+  const OTHER_ID = '66666666-6666-4666-8666-666666666666';
+  const otherThread = [
+    { id: 'b1', role: 'user' as const, content: 'question in B' },
+    { id: 'b2', role: 'assistant' as const, content: 'Saved answer in B.' },
+  ];
+
+  const openOther = async () => {
+    await act(async () => {
+      syncRoutedChat(OTHER_ID, otherThread);
+      await Promise.resolve();
+    });
+    expect(useChatStreamStore.getState().sessionId).toBe(OTHER_ID);
+  };
+
+  const expectOtherUntouched = () =>
+    expect(useChatStreamStore.getState()).toMatchObject({
+      history: otherThread,
+      sessionId: OTHER_ID,
+      reply: IDLE_REPLY,
+    });
+
+  /** A reply stream the test feeds chunk by chunk. */
+  const heldStream = () => {
+    const encoder = new TextEncoder();
+    let push: ((chunk: string) => void) | undefined;
+    server.use(
+      http.get(
+        API_ROUTE.replyStream,
+        () =>
+          new HttpResponse(
+            new ReadableStream<Uint8Array>({
+              start: (controller) => {
+                push = (chunk) => controller.enqueue(encoder.encode(chunk));
+              },
+            }),
+            { headers: { 'Content-Type': 'text/event-stream' } },
+          ),
+      ),
+    );
+    return { push: (chunk: string) => push?.(chunk), isOpen: () => push !== undefined };
+  };
+
+  /** Holds the send at the server until `answer` lets it finish. */
+  const heldSend = (respond: () => Response) => {
+    let release: (() => void) | undefined;
+    server.use(
+      http.post(API_ROUTE.sendMessage, async () => {
+        await new Promise<void>((resolve) => (release = resolve));
+        return respond();
+      }),
+    );
+    return { arrived: () => release !== undefined, answer: () => release?.() };
+  };
+
+  const startSend = (result: { current: ReturnType<typeof useChatStream> }) => {
+    let sent: Promise<void> = Promise.resolve();
+    act(() => {
+      sent = result.current.send('question in A', { model: 'gpt-4o-mini', mode: 'direct' });
+    });
+    return { finish: () => act(() => sent) };
+  };
+
+  it("keeps the rest of the reply out of the other Session's thread", async () => {
+    useChatStreamStore.setState({ sessionId: EXISTING_ID });
+    const stream = heldStream();
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+    const { finish } = startSend(result);
+    await waitFor(() => expect(stream.isOpen()).toBe(true));
+    stream.push(frame('token', { token: 'A-one' }, '1-0'));
+    await waitFor(() => expect(assistantContent()).toBe('A-one'));
+
+    await openOther();
+    await finish();
+
+    expectOtherUntouched();
+  });
+
+  it('marks the Session left behind stale, so going back reads its prompt and its reply', async () => {
+    useChatStreamStore.setState({ sessionId: EXISTING_ID });
+    const stream = heldStream();
+    const queryClient = createTestQueryClient();
+    const { result } = renderHookWithQueryClient(() => useChatStream(), { queryClient });
+    const { finish } = startSend(result);
+    await waitFor(() => expect(stream.isOpen()).toBe(true));
+    const keys = [
+      getListMessagesQueryKey({ sessionId: EXISTING_ID }),
+      getGetSessionQueryKey(EXISTING_ID),
+    ];
+    keys.forEach((key) => queryClient.setQueryData(key, []));
+
+    await openOther();
+    await finish();
+
+    expect(keys.map((key) => queryClient.getQueryState(key)?.isInvalidated)).toEqual([true, true]);
+  });
+
+  it('follows the same reply again from its start on going back', async () => {
+    useChatStreamStore.setState({ sessionId: EXISTING_ID });
+    const stream = heldStream();
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+    const { finish } = startSend(result);
+    await waitFor(() => expect(stream.isOpen()).toBe(true));
+    await openOther();
+    await finish();
+
+    streamFrames(frame('token', { token: 'whole reply' }, '1-0'), frame('end', {}, '1-1'));
+    await act(async () => {
+      syncRoutedChat(EXISTING_ID, [{ id: 'a1', role: 'user', content: 'question in A' }]);
+      await Promise.resolve();
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID });
+    });
+
+    expect(history().map(({ content }) => content)).toEqual(['question in A', 'whole reply']);
+  });
+
+  it('does not pull the User back to a new chat they left before its reply ended', async () => {
+    const stream = heldStream();
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+    const { finish } = startSend(result);
+    await waitFor(() => expect(stream.isOpen()).toBe(true));
+
+    await openOther();
+    await finish();
+
+    expect(navigate).not.toHaveBeenCalled();
+    expectOtherUntouched();
+  });
+
+  it('still sends a message left while its new Session was being created', async () => {
+    let releaseSession: (() => void) | undefined;
+    let sentTo: unknown;
+    server.use(
+      http.post(API_ROUTE.sessions, async () => {
+        await new Promise<void>((resolve) => (releaseSession = resolve));
+        return HttpResponse.json({ id: NEW_SESSION_ID }, { status: 201 });
+      }),
+      getSendMessageMockHandler(({ params }) => {
+        sentTo = params['sessionId'];
+        return { messageId: MESSAGE_ID, streamId: STREAM_ID };
+      }),
+    );
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+    const { finish } = startSend(result);
+    await waitFor(() => expect(releaseSession).toBeDefined());
+
+    await openOther();
+    releaseSession?.();
+    await finish();
+
+    expect(sentTo).toBe(NEW_SESSION_ID);
+    expect(navigate).not.toHaveBeenCalled();
+    expectOtherUntouched();
+  });
+
+  it('attaches nothing to the other Session when the send is accepted after leaving', async () => {
+    useChatStreamStore.setState({ sessionId: EXISTING_ID });
+    useInspectorStore.setState({ selectedRunId: null });
+    const send = heldSend(() =>
+      HttpResponse.json({ messageId: MESSAGE_ID, streamId: STREAM_ID, runId: 'run-of-a' }),
+    );
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+    const { finish } = startSend(result);
+    await waitFor(() => expect(send.arrived()).toBe(true));
+
+    await openOther();
+    send.answer();
+    await finish();
+
+    expectOtherUntouched();
+    expect(useInspectorStore.getState().selectedRunId).toBeNull();
+  });
+
+  it.each([
+    ['an empty composer takes the text back', '', 'question in A'],
+    ['a draft typed meanwhile stays', 'draft in B', 'draft in B'],
+  ])('toasts a send that fails after leaving: %s', async (_case, draft, expected) => {
+    useChatStreamStore.setState({ sessionId: EXISTING_ID });
+    const toast = vi.spyOn(sonner, 'error');
+    const send = heldSend(() =>
+      HttpResponse.json(
+        { success: false, error: 'Internal', message: 'Send failed' },
+        { status: 500 },
+      ),
+    );
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+    const { finish } = startSend(result);
+    await waitFor(() => expect(send.arrived()).toBe(true));
+
+    await openOther();
+    useMessageStore.setState({ message: draft });
+    send.answer();
+    await finish();
+
+    expect(toast).toHaveBeenCalledWith('Send failed');
+    expect(useMessageStore.getState().message).toBe(expected);
+    expectOtherUntouched();
+  });
+
+  it('leaves the other thread alone when the send is refused after leaving', async () => {
+    useChatStreamStore.setState({ sessionId: EXISTING_ID });
+    const send = heldSend(() =>
+      HttpResponse.json(
+        { success: false, error: 'MessageAllowanceReached', message: 'Spent' },
+        { status: 403 },
+      ),
+    );
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+    const { finish } = startSend(result);
+    await waitFor(() => expect(send.arrived()).toBe(true));
+
+    await openOther();
+    send.answer();
+    await finish();
+
+    expect(useChatStreamStore.getState().allowanceReached).toBe('message');
+    expectOtherUntouched();
   });
 });
 

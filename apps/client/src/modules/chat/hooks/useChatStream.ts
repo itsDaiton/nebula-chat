@@ -11,7 +11,7 @@ import type {
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { followReply } from '@/modules/chat/streaming/followReply';
-import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';
+import { invalidateLeftReply, invalidateSessionList } from '@/modules/chat/streaming/invalidations';
 import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
 import { beginReply, cancelReply, isLatestReader } from '@/modules/chat/streaming/replyControls';
 import {
@@ -21,7 +21,11 @@ import {
   withPrompt,
 } from '@/modules/chat/streaming/replyHistory';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
-import { handleRefusal, replyErrorMessage } from '@/modules/chat/streaming/sendErrors';
+import {
+  handleRefusal,
+  replyErrorMessage,
+  returnLeftSend,
+} from '@/modules/chat/streaming/sendErrors';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 
 const chat = useChatStreamStore.getState;
@@ -51,15 +55,17 @@ export const useChatStream = () => {
     const { signal } = options;
     try {
       const end = await followReply(queryClient, options);
-      if (end) {
+      if (end && !signal.aborted) {
         settle(end, newSessionId);
         return;
       }
     } catch (err) {
       if (!signal.aborted) settleFailure(err, newSessionId);
     }
+    if (!signal.aborted) return;
     // A Stop the server never heard still settles: a new chat left on `/` would be cleared once idle.
-    if (signal.aborted && isLatestReader(signal)) settle(IDLE_REPLY, newSessionId);
+    if (isLatestReader(signal)) settle(IDLE_REPLY, newSessionId);
+    else invalidateLeftReply(queryClient, options.sessionId);
   };
 
   const acceptSend = (streamId: string, runId: string | null | undefined) => {
@@ -84,7 +90,8 @@ export const useChatStream = () => {
       if (!sessionId) {
         newSessionId = await createChatSession(queryClient, content, mode);
         sessionId = newSessionId;
-        chat().setSessionId(sessionId);
+        // Left meanwhile, the message is still sent, but the Session now on screen stays.
+        if (!signal.aborted) chat().setSessionId(sessionId);
         // The sidebar can show it now, before its first reply.
         invalidateSessionList(queryClient);
       }
@@ -93,14 +100,17 @@ export const useChatStream = () => {
         ...(mode !== CreateSessionBodyReplyMode.run && { model: model as SendMessageBodyModel }),
         ...(regenerate && { regenerate }),
       });
-      acceptSend(streamId, runId);
+      if (!signal.aborted) acceptSend(streamId, runId);
       await follow({ streamId, sessionId, signal }, newSessionId);
     } catch (err) {
-      if (handleRefusal(err, queryClient, { model, mode })) {
+      const isRefused = handleRefusal(err, queryClient, { model, mode });
+      if (signal.aborted) {
+        returnLeftSend(err, content, { isRefused, regenerate });
+      } else if (isRefused) {
         // Nothing was persisted or deleted: the thread is as it was, and a refused message returns to the composer.
         chat().rejectSend(history);
         if (!regenerate) useMessageStore.getState().setMessage(content);
-      } else if (!signal.aborted) {
+      } else {
         settleFailure(err, newSessionId);
       }
     }

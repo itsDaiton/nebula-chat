@@ -9,6 +9,7 @@ import {
 } from '@/modules/chat/streaming/invalidations';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksStore';
+import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import type { SendOptions } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 
@@ -41,4 +42,16 @@ export const handleRefusal = (err: unknown, queryClient: QueryClient, send: Send
   if (!refuse) return false;
   refuse(queryClient, send);
   return true;
+};
+
+/** A send that failed with another Session on screen: that thread stays, so a toast says why, and an empty composer takes the text back. */
+export const returnLeftSend = (
+  err: unknown,
+  content: string,
+  { isRefused, regenerate }: { isRefused: boolean; regenerate: boolean | undefined },
+) => {
+  // A refusal has already shown why.
+  if (!isRefused) toast.error(replyErrorMessage(err));
+  const { message, setMessage } = useMessageStore.getState();
+  if (!regenerate && !message) setMessage(content);
 };

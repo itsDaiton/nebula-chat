@@ -10,8 +10,14 @@ const fetchSavedMessages = async (queryClient: QueryClient, sessionId: string) =
   );
 
 // An expired stream leaves only the persisted reply, so the chat shows the Session's saved Messages.
-export const showSavedReply = async (queryClient: QueryClient, sessionId: string) =>
-  useChatStreamStore.getState().setHistory(await fetchSavedMessages(queryClient, sessionId));
+export const showSavedReply = async (
+  queryClient: QueryClient,
+  sessionId: string,
+  signal: AbortSignal,
+) => {
+  const saved = await fetchSavedMessages(queryClient, sessionId);
+  if (!signal.aborted) useChatStreamStore.getState().setHistory(saved);
+};
 
 // The stream carries only the token count; the saved reply knows its Model and cost, so the meta row
 // takes them now rather than after a reload, unless another Session is on screen by then.

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { onIdentityChange } from '@/modules/auth/utils/identityReset';
 import type { ChatStreamState } from '@/modules/chat/types/types';
 import { cancelRun } from '@/modules/chat/streaming/replyHistory';
-import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 
 export const useChatStreamStore = create<ChatStreamState>((set) => ({
   history: [],
@@ -34,11 +34,7 @@ export const useChatStreamStore = create<ChatStreamState>((set) => ({
   markAllowanceReached: (allowanceReached) => set({ allowanceReached }),
   clearSession: () => set({ history: [], sessionId: undefined, reply: IDLE_REPLY }),
   openSession: (sessionId, history) =>
-    set(({ reply }) => ({
-      history,
-      sessionId,
-      reply: isReplyInFlight(reply) ? reply : IDLE_REPLY,
-    })),
+    set({ history, sessionId, streamId: null, reply: IDLE_REPLY }),
   markRunCancelled: (runId) =>
     set((state) => ({ cancelledRunId: runId, history: cancelRun(state.history, runId) })),
 }));

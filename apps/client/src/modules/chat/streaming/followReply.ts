@@ -32,8 +32,9 @@ export const followReply = async (
   const end = await followStream({
     streamId,
     signal,
-    onEvent: (frame) => applyFrame(queryClient, frame),
-    onExpired: () => showSavedReply(queryClient, sessionId),
+    // Frames already received when the reader ends are dropped: another thread may be on screen.
+    onEvent: (frame) => (signal.aborted ? null : applyFrame(queryClient, frame)),
+    onExpired: () => showSavedReply(queryClient, sessionId, signal),
   });
   if (end && end.status !== 'failed') {
     invalidateCompletedStream(queryClient, sessionId);

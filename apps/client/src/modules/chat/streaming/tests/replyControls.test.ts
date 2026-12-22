@@ -63,6 +63,21 @@ describe('stopReply', () => {
     expect(isLatestReader(signal)).toBe(true);
   });
 
+  it('leaves a reply begun since alone when the cancel never reaches the server', async () => {
+    let newer: AbortSignal | undefined;
+    server.use(
+      http.post(CANCEL_ROUTE, () => {
+        newer = beginReply();
+        return HttpResponse.error();
+      }),
+    );
+    beginReply();
+
+    await stopReply();
+
+    expect(newer?.aborted).toBe(false);
+  });
+
   it.each<[string, ReplyState]>([
     ['over', IDLE_REPLY],
     ['over but its new chat is still navigating', { status: 'navigating', end: IDLE_REPLY }],

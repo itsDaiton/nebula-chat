@@ -21,7 +21,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   the thread from the store, so a caller passes only the text, the Model and the Reply mode. The work is React-free in
   `modules/chat/streaming/`, one small helper per file, each writing the chat store itself: `postMessage.ts` creates the
   Session (after the allowance check) and posts the Message with the generated request functions, `replyControls.ts` owns
-  the one abort controller (`beginReply` ends the reader before it) and `stopReply` (one the server never hears aborts the reader, and `useChatStream` settles it), `sendErrors.ts` holds one table from
+  the one abort controller (`beginReply` ends the reader before it, and `leaveReply` ends it when `syncRoutedChat` opens another Session: the store holds one thread, the worker still saves the reply, and going back resumes it) and `stopReply` (one the server never hears aborts the reader, and `useChatStream` settles it), `sendErrors.ts` holds one table from
   error code to what a refused send does (`handleRefusal`), `followReply.ts` follows a reply and runs its completion,
   `followStream.ts` opens and reads the stream
   (`parseSseStream.ts`) and reconnects by recursion rather than a loop, `applyStreamEvent.ts` folds each event

@@ -68,15 +68,22 @@ describe('useChatStreamStore transitions', () => {
     expect(store().reply).toEqual({ status: 'streaming' });
   });
 
-  it('opens a Session keeping a reply in flight, and drops a finished one', () => {
-    store().setReply({ status: 'streaming' });
-    store().openSession('s1', thread);
-    expect(store()).toMatchObject({ sessionId: 's1', reply: { status: 'streaming' } });
+  it.each([{ status: 'streaming' as const }, { status: 'failed' as const, error: 'x' }])(
+    'opens a Session without the $status reply of the one before it',
+    (reply) => {
+      store().markStreaming('st1');
+      store().setReply(reply);
 
-    store().setReply({ status: 'failed', error: 'x' });
-    store().openSession('s2', thread);
-    expect(store().reply).toEqual(IDLE_REPLY);
-  });
+      store().openSession('s1', thread);
+
+      expect(store()).toMatchObject({
+        sessionId: 's1',
+        history: thread,
+        reply: IDLE_REPLY,
+        streamId: null,
+      });
+    },
+  );
 
   it('clears the routed Session', () => {
     store().openSession('s1', thread);

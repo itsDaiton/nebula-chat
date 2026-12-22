@@ -45,12 +45,8 @@ const RUN_ID = '22222222-2222-4222-8222-222222222222';
 
 let queryClient: QueryClient;
 
-const follow = () =>
-  followReply(queryClient, {
-    streamId: 'st1',
-    sessionId: SESSION_ID,
-    signal: new AbortController().signal,
-  });
+const follow = (signal = new AbortController().signal) =>
+  followReply(queryClient, { streamId: 'st1', sessionId: SESSION_ID, signal });
 
 beforeEach(() => {
   queryClient = createTestQueryClient();
@@ -174,5 +170,36 @@ describe('followReply', () => {
     await expect(follow()).resolves.toEqual({ status: 'idle' });
 
     expect(history().map(({ id }) => id)).toEqual(['m1', 'm2']);
+  });
+
+  it('leaves the chat alone when its reader ends while the saved Messages load', async () => {
+    const reader = new AbortController();
+    server.use(
+      http.get(API_ROUTE.replyStream, () => new HttpResponse(null, { status: 404 })),
+      getListMessagesMockHandler(() => {
+        reader.abort();
+        return [saved('m1', 'user', 'what is 2+2?')];
+      }),
+    );
+    const before = history();
+
+    await follow(reader.signal);
+
+    expect(history()).toBe(before);
+  });
+
+  it('applies no frame already received once its reader ends', async () => {
+    const reader = new AbortController();
+    server.use(
+      mockReplyStream(
+        sseFrame('token', { token: 'one' }, '1-0') + sseFrame('token', { token: ' two' }, '1-1'),
+      ),
+    );
+    const stop = useChatStreamStore.subscribe(() => reader.abort());
+
+    await follow(reader.signal);
+    stop();
+
+    expect(history().at(-1)?.content).toBe('one');
   });
 });

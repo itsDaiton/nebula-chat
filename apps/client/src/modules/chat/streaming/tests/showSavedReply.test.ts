@@ -45,7 +45,7 @@ describe('showSavedReply', () => {
       getListMessagesMockHandler([saved('m1', 'user', 'hi'), saved('m2', 'assistant', 'hello')]),
     );
 
-    await showSavedReply(createTestQueryClient(), SESSION_ID);
+    await showSavedReply(createTestQueryClient(), SESSION_ID, new AbortController().signal);
 
     expect(history().map(({ id, content }) => ({ id, content }))).toEqual([
       { id: 'm1', content: 'hi' },
