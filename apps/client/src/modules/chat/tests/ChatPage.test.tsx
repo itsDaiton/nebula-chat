@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getCreateSessionMockHandler,
   getGetSessionMockHandler,
@@ -101,6 +101,11 @@ beforeEach(() => {
     cancelledRunId: null,
   });
 });
+
+// A reply left streaming outlives its test and reconnects into the next one's stream.
+afterEach(() =>
+  waitFor(() => expect(isReplyInFlight(useChatStreamStore.getState().reply)).toBe(false)),
+);
 
 describe('ChatPage', () => {
   it('renders the messages of an open session', async () => {
@@ -355,14 +360,6 @@ describe('ChatPage', () => {
       return screen.getByRole('region', { name: text.progress });
     };
 
-    // A reply still streaming would leak into the next test.
-    const untilReplyEnds = () =>
-      waitFor(() =>
-        expect(
-          screen.queryByRole('button', { name: resources.chat.stopReply }),
-        ).not.toBeInTheDocument(),
-      );
-
     // A new chat's first send creates a Run Session; reading it back names that mode.
     const serveRunSession = () => {
       runSession = true;
@@ -423,7 +420,6 @@ describe('ChatPage', () => {
 
       await waitFor(() => expect(sent).toHaveLength(2));
       expect(sent).toMatchObject([{ content: 'keep BullMQ?' }, { content: 'and now?' }]);
-      await untilReplyEnds();
     });
 
     it('lets a Registered user who has not verified their email start a Run', async () => {
