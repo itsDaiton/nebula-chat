@@ -24,11 +24,27 @@ export const useReplyControls = () => {
     if (abortController.current === controller) abortController.current = null;
   }, []);
 
+  // A new chat's reply stays in flight until ChatContainer's `clearPostStream()` runs once the route has a
+  // sessionId, so the navigation renders first; requestAnimationFrame could fire early and flash the empty state.
+  const settle = useCallback(
+    (end: ReplyEnd, newSessionId?: string) => {
+      const { setReply } = useChatStreamStore.getState();
+      if (!newSessionId) {
+        setReply(end);
+        return;
+      }
+      setReply({ status: 'navigating', end });
+      void navigate({ to: '/s/$id', params: { id: newSessionId }, replace: true });
+    },
+    [navigate],
+  );
+
+  // Settled at its Session: a new chat still on `/` would otherwise be cleared once its reply is idle.
   const abort = useCallback(() => {
     abortController.current?.abort();
     abortController.current = null;
-    useChatStreamStore.getState().setReply(IDLE_REPLY);
-  }, []);
+    settle(IDLE_REPLY, useChatStreamStore.getState().sessionId);
+  }, [settle]);
 
   const requestCancel = useCallback(
     async (streamId: string) => {
@@ -52,21 +68,6 @@ export const useReplyControls = () => {
     }
     if (reply.status === 'streaming' && streamId) await requestCancel(streamId);
   }, [requestCancel]);
-
-  // A new chat's reply stays in flight until ChatContainer's `clearPostStream()` runs once the route has a
-  // sessionId, so the navigation renders first; requestAnimationFrame could fire early and flash the empty state.
-  const settle = useCallback(
-    (end: ReplyEnd, newSessionId?: string) => {
-      const { setReply } = useChatStreamStore.getState();
-      if (!newSessionId) {
-        setReply(end);
-        return;
-      }
-      setReply({ status: 'navigating', end });
-      void navigate({ to: '/s/$id', params: { id: newSessionId }, replace: true });
-    },
-    [navigate],
-  );
 
   // The error replaces the reply; a new chat that got its Session moves to it, so the failure stays on screen.
   const settleFailure = useCallback(

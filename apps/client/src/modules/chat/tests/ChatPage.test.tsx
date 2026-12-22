@@ -763,6 +763,42 @@ describe('ChatPage', () => {
     });
   });
 
+  it('keeps a new chat on screen, at its Session, when stopping its first reply fails', async () => {
+    server.use(
+      getCreateSessionMockHandler(aChatSession(SESSION_ID, 'hello')),
+      getSendMessageMockHandler({
+        messageId: '22222222-2222-4222-8222-222222222222',
+        streamId: '33333333-3333-4333-8333-333333333333',
+      }),
+      http.get(
+        API_ROUTE.replyStream,
+        () =>
+          new HttpResponse(
+            new ReadableStream({
+              start: (controller) =>
+                controller.enqueue(
+                  new TextEncoder().encode(sseFrame('token', { token: 'half an answer' })),
+                ),
+            }),
+            { headers: { 'Content-Type': 'text/event-stream' } },
+          ),
+      ),
+      mockApiError('post', `${API_ROUTE.replyStream}/cancel`, 503),
+    );
+    const { router } = await renderPage();
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: resources.chat.composer.label }),
+      'hello{Enter}',
+    );
+    await screen.findByText('half an answer');
+
+    await userEvent.click(screen.getByRole('button', { name: resources.chat.stopReply }));
+
+    await waitFor(() => expect(isReplyInFlight(useChatStreamStore.getState().reply)).toBe(false));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/s/${SESSION_ID}`));
+    expect(screen.getByText('half an answer')).toBeInTheDocument();
+  });
+
   describe('when the first reply of a new chat fails', () => {
     const PROVIDER_ERROR = 'The model provider rejected the request';
 
