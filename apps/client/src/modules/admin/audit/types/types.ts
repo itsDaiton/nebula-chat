@@ -6,6 +6,8 @@ export type AuditDetailPanelProps = { onClose: () => void };
 
 export type AuditDetailProps = { entry: AuditEntry };
 
+export type AuditTargetProps = { entry: AuditEntry };
+
 /** What the Audit log's URL holds: its filters and the page cursor. */
 export type AuditSearch = z.infer<typeof auditSearchSchema>;
 
