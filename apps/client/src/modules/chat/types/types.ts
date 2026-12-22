@@ -18,6 +18,8 @@ import type { RunStep, StepGroup } from '@/modules/runs/types/types';
 
 export type ChatMessage = {
   id: string;
+  /** The server's id for a prompt sent from this thread; `id` stays, since it keys the row on screen. */
+  savedId?: string;
   role: 'user' | 'assistant';
   content: string;
   tokenCount?: number | null;

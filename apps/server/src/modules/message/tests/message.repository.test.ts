@@ -20,6 +20,23 @@ describe('messageRepository', () => {
     expect(query).not.toContain('"direct_call"."cost_usd", "cost_usd")');
   });
 
+  it("counts the User's prompts plus each time one was answered again", async () => {
+    const query = await sqlOf(() => messageRepository.countPromptsByOwner(USER_ID));
+
+    expect(query).toContain('count(*) + coalesce(sum("messages"."regenerations"), 0)');
+    expect(query).toContain('("sessions"."user_id" = $1 and "messages"."role" = $2)');
+  });
+
+  it('adds one regeneration to the prompt alone', async () => {
+    const query = await sqlOf(() =>
+      messageRepository.countRegenerationTx(fromPartial(db), SESSION_ID),
+    );
+
+    expect(query).toContain(
+      'set "regenerations" = "messages"."regenerations" + 1 where "messages"."id" = $1',
+    );
+  });
+
   it("deletes only the Session's replies after the prompt, never a user Message", async () => {
     const query = await sqlOf(() =>
       messageRepository.deleteRepliesSinceTx(fromPartial(db), SESSION_ID, new Date()),

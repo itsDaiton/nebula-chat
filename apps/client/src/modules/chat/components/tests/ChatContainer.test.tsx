@@ -86,7 +86,7 @@ describe('ChatContainer regenerate', () => {
       );
 
       await waitFor(() =>
-        expect(sent).toMatchObject([{ content: 'keep BullMQ?', regenerate: true }]),
+        expect(sent).toMatchObject([{ content: 'keep BullMQ?', regenerateMessageId: 'm1' }]),
       );
       expect(await screen.findByText('Again.')).toBeInTheDocument();
       expect(screen.getAllByText('keep BullMQ?')).toHaveLength(1);

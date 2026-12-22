@@ -54,13 +54,18 @@ type ReplyPlan =
 const storePromptTx = async (
   tx: DbTransaction,
   sessionId: string,
-  { content, regenerate }: SendMessageDTO,
+  { content, regenerateMessageId }: SendMessageDTO,
   waiting: { id: string } | null,
 ): Promise<{ id: string }> => {
   const message = { sessionId, role: 'user' as const, content };
   if (waiting) return messageService.createTx(tx, { ...message, runId: waiting.id });
-  // Only the stored prompt itself is answered again; any other text is a new Message, which the allowance counts.
-  const reopened = regenerate ? await messageService.reopenPromptTx(tx, sessionId, content) : null;
+  // Matched by id: a prompt that never arrived must not reopen an earlier one with the same text.
+  const reopened = regenerateMessageId
+    ? await messageService.reopenPromptTx(tx, sessionId, {
+        messageId: regenerateMessageId,
+        content,
+      })
+    : null;
   return reopened ?? messageService.createTx(tx, message);
 };
 
@@ -136,7 +141,10 @@ export const chatService = {
     const job = { userId, sessionId, messageId, streamId, ...refs };
     switch (reply.kind) {
       case 'direct':
-        await enqueueDirectReply({ ...job, ...(input.regenerate && { regenerate: true }) }, logger);
+        await enqueueDirectReply(
+          { ...job, ...(input.regenerateMessageId && { regenerate: true }) },
+          logger,
+        );
         return { messageId, streamId };
       case 'run':
         await enqueueRun({ ...job, runId: reply.runId }, logger);

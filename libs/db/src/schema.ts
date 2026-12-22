@@ -176,6 +176,8 @@ export const messages = pgTable(
     cached: boolean('cached').default(false).notNull(),
     // The Run that produced an assistant Message; null for a Direct reply and every user Message.
     runId: uuid('run_id').references((): AnyPgColumn => runs.id, { onDelete: 'set null' }),
+    // How often a user Message was answered again; a regeneration stores no Message for the allowance to count.
+    regenerations: integer('regenerations').default(0).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (t) => [

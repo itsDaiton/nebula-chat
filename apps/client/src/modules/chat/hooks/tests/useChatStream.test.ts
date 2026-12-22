@@ -722,6 +722,56 @@ describe('useChatStream — another Session opened mid-reply', () => {
   });
 });
 
+describe('useChatStream — regenerating', () => {
+  const askTwice = async (firstSend: Parameters<typeof server.use>[0]) => {
+    useChatStreamStore.setState({
+      sessionId: EXISTING_ID,
+      history: [
+        { id: 'saved-prompt', role: 'user', content: 'what is 2+2?' },
+        { id: 'saved-reply', role: 'assistant', content: '4' },
+      ],
+    });
+    server.use(firstSend);
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+    await sendMessage(result);
+
+    let received: { regenerateMessageId?: string } = {};
+    server.use(
+      getSendMessageMockHandler(async ({ request }) => {
+        received = (await request.json()) as typeof received;
+        return { messageId: MESSAGE_ID, streamId: STREAM_ID };
+      }),
+    );
+    streamFrames(frame('end', {}));
+    await act(async () => {
+      await result.current.send('what is 2+2?', {
+        model: 'gpt-4o-mini',
+        mode: 'direct',
+        regenerate: true,
+      });
+    });
+    return received.regenerateMessageId;
+  };
+
+  it('names the prompt as the server stored it, not by its text', async () => {
+    streamFrames(frame('end', {}));
+
+    const named = await askTwice(
+      getSendMessageMockHandler({ messageId: MESSAGE_ID, streamId: STREAM_ID }),
+    );
+
+    expect(named).toBe(MESSAGE_ID);
+  });
+
+  it('never names an earlier prompt with the same text when the newest one was not sent', async () => {
+    const named = await askTwice(http.post(API_ROUTE.sendMessage, () => HttpResponse.error()));
+
+    expect(named).toEqual(expect.any(String));
+    expect(named).not.toBe('saved-prompt');
+    expect(history().map(({ id }) => id)).toContain('saved-reply');
+  });
+});
+
 describe('useChatStream — message allowance', () => {
   const allowanceEnvelope = {
     success: false,

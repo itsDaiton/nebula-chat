@@ -1,4 +1,4 @@
-import { eq, gt, asc, desc, and, count, isNotNull, sql, getTableColumns } from 'drizzle-orm';
+import { eq, gt, asc, desc, and, isNotNull, sql, getTableColumns } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { messages, modelCalls, sessions, onlyRow } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
@@ -50,11 +50,12 @@ export const messageRepository: {
     sessionId?: string,
   ) => Promise<MessageWithMetaRow[]>;
   createTx: (tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) => Promise<MessageRow>;
-  countUserMessagesByOwner: (userId: string) => Promise<number>;
+  countPromptsByOwner: (userId: string) => Promise<number>;
   findLatestPromptTx: (
     tx: DbTransaction,
     sessionId: string,
   ) => Promise<Pick<MessageRow, 'id' | 'content' | 'createdAt'> | null>;
+  countRegenerationTx: (tx: DbTransaction, messageId: string) => Promise<void>;
   deleteRepliesSinceTx: (tx: DbTransaction, sessionId: string, since: Date) => Promise<void>;
 } = {
   // Reads are owner-scoped through the message's session (ADR-0010 §2): another user's message reads as absent.
@@ -95,10 +96,12 @@ export const messageRepository: {
         .returning(),
     );
   },
-  async countUserMessagesByOwner(userId: string) {
-    // Guest message allowance (ADR-0010 §4): the owner's live count of `user` messages, joined through their sessions.
+  async countPromptsByOwner(userId: string) {
+    // Message allowance (ADR-0010 §4): the owner's live `user` Messages and their regenerations, joined through their Sessions.
     const [row] = await db
-      .select({ value: count() })
+      .select({
+        value: sql`count(*) + coalesce(sum(${messages.regenerations}), 0)`.mapWith(Number),
+      })
       .from(messages)
       .innerJoin(sessions, eq(messages.sessionId, sessions.id))
       .where(and(eq(sessions.userId, userId), eq(messages.role, 'user')));
@@ -112,6 +115,12 @@ export const messageRepository: {
       .orderBy(desc(messages.createdAt))
       .limit(1);
     return row ?? null;
+  },
+  async countRegenerationTx(tx, messageId) {
+    await tx
+      .update(messages)
+      .set({ regenerations: sql`${messages.regenerations} + 1` })
+      .where(eq(messages.id, messageId));
   },
   async deleteRepliesSinceTx(tx, sessionId, since) {
     await tx

@@ -26,6 +26,18 @@ export const withPrompt = (
     ? history.slice(0, history.findLastIndex(({ role }) => role === 'user') + 1)
     : [...history, { id: crypto.randomUUID(), role: 'user', content }];
 
+// The prompt with the id the server stored it by, which a regeneration names.
+export const withSavedPrompt = (history: ChatMessage[], savedId: string): ChatMessage[] => {
+  const prompt = history.findLastIndex(({ role }) => role === 'user');
+  return history.map((message, index) => (index === prompt ? { ...message, savedId } : message));
+};
+
+// The server's id for the prompt a thread ends in; its own id until the server has stored it.
+export const savedPromptId = (thread: ChatMessage[]): string | undefined => {
+  const prompt = thread.at(-1);
+  return prompt?.savedId ?? prompt?.id;
+};
+
 // The Run exists from the send on, so its progress shows before the first Step.
 export const startRun = (history: ChatMessage[], runId: string): ChatMessage[] =>
   withReply(history, (last) => ({ ...last, runId, run: EMPTY_RUN }));

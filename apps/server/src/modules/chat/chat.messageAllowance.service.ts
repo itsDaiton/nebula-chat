@@ -22,7 +22,7 @@ export const messageAllowanceService = {
     }
 
     const limit = env.GUEST_MESSAGE_ALLOWANCE;
-    const used = await messageService.countUserMessagesByOwner(user.id);
+    const used = await messageService.countPromptsByOwner(user.id);
     return { metered: true, limit, used, remaining: Math.max(0, limit - used) };
   },
 };

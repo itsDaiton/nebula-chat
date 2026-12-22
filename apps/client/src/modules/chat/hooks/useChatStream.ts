@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
+import type { SentMessage } from '@/libs/api/generated/model/sentMessage';
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
 import type {
   FollowReplyOptions,
@@ -16,9 +17,11 @@ import { createChatSession, postMessage } from '@/modules/chat/streaming/postMes
 import { beginReply, cancelReply, isLatestReader } from '@/modules/chat/streaming/replyControls';
 import {
   failReply,
+  savedPromptId,
   startRun,
   withEmptyReply,
   withPrompt,
+  withSavedPrompt,
 } from '@/modules/chat/streaming/replyHistory';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import {
@@ -68,9 +71,10 @@ export const useChatStream = () => {
     else invalidateLeftReply(queryClient, options.sessionId);
   };
 
-  const acceptSend = (streamId: string, runId: string | null | undefined) => {
+  const acceptSend = ({ messageId, streamId, runId }: SentMessage) => {
     const { reply: sent, markStreaming, setHistory } = chat();
     markStreaming(streamId);
+    setHistory((prev) => withSavedPrompt(prev, messageId));
     if (runId) {
       setHistory((prev) => startRun(prev, runId));
       useInspectorStore.getState().showRun(runId);
@@ -83,7 +87,8 @@ export const useChatStream = () => {
   const send = async (content: string, { model, mode, regenerate }: SendOptions) => {
     const signal = beginReply();
     const { history, sessionId: openSessionId, beginSend } = chat();
-    beginSend(withEmptyReply(withPrompt(history, content, regenerate)));
+    const thread = withPrompt(history, content, regenerate);
+    beginSend(withEmptyReply(thread));
     let sessionId = openSessionId;
     let newSessionId: string | undefined;
     try {
@@ -95,13 +100,13 @@ export const useChatStream = () => {
         // The sidebar can show it now, before its first reply.
         invalidateSessionList(queryClient);
       }
-      const { streamId, runId } = await postMessage(queryClient, sessionId, {
+      const sent = await postMessage(queryClient, sessionId, {
         content,
         ...(mode !== CreateSessionBodyReplyMode.run && { model: model as SendMessageBodyModel }),
-        ...(regenerate && { regenerate }),
+        ...(regenerate && { regenerateMessageId: savedPromptId(thread) }),
       });
-      if (!signal.aborted) acceptSend(streamId, runId);
-      await follow({ streamId, sessionId, signal }, newSessionId);
+      if (!signal.aborted) acceptSend(sent);
+      await follow({ streamId: sent.streamId, sessionId, signal }, newSessionId);
     } catch (err) {
       const isRefused = handleRefusal(err, queryClient, { model, mode });
       if (signal.aborted) {

@@ -510,8 +510,8 @@ handler, so a capped Guest is rejected before the Message is stored or a reply i
 
 - Verified Registered users are uncapped — the check is skipped. A Registered user whose
   email is still unverified is metered exactly like a Guest until they verify.
-- Otherwise the user's live `role='user'` message count (a Postgres `count` joined to
-  their sessions) is compared against `GUEST_MESSAGE_ALLOWANCE`. At or above the
+- Otherwise the user's live `role='user'` message count plus those Messages' `regenerations`
+  (one Postgres query joined to their sessions) is compared against `GUEST_MESSAGE_ALLOWANCE`. At or above the
   cap, the send is rejected.
 
 No Redis counter is involved; at a cap of ~10 the live count is exact and stateless.
@@ -523,7 +523,7 @@ flowchart TD
   auth --> hook["messageAllowanceHook<br/>getMessageAllowance"]
   hook --> verified{verified<br/>Registered user?}
   verified -->|yes| ok[send goes through]
-  verified -->|"no: Guest or unverified"| count["count role = 'user' Messages<br/>across the User's Sessions"]
+  verified -->|"no: Guest or unverified"| count["count role = 'user' Messages<br/>and their regenerations<br/>across the User's Sessions"]
   count --> left{"remaining > 0?<br/>GUEST_MESSAGE_ALLOWANCE − used"}
   left -->|yes| ok
   left -->|no| e403["403 MessageAllowanceReached"]

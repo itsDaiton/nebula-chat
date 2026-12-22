@@ -49,7 +49,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * Send a user Message to one of the caller’s own Sessions. The Message is persisted and its reply is queued; nothing waits on the model. Read the reply as server-sent events from `GET /api/streams/{streamId}`. When the Session has a Run waiting on a Clarifying question, the Message is its answer whatever its `mode`: it resumes the Run on a new stream and the response carries that Run’s `runId`. With `regenerate`, the latest user Message is answered again in place of its old reply and does not count against the Message allowance.
+ * Send a user Message to one of the caller’s own Sessions. The Message is persisted and its reply is queued; nothing waits on the model. Read the reply as server-sent events from `GET /api/streams/{streamId}`. When the Session has a Run waiting on a Clarifying question, the Message is its answer whatever its `mode`: it resumes the Run on a new stream and the response carries that Run’s `runId`. With `regenerateMessageId`, the latest user Message is answered again in place of its old reply, which counts against the Message allowance like a send.
  *
  * Access: user
  * @summary Send message
@@ -116,7 +116,7 @@ export type SendMessageMutationError = ErrorType<ErrorEnvelope>;
 export type SendMessageMutationVariables = { sessionId: string; data: BodyType<SendMessageBody> };
 
 /**
- * Send a user Message to one of the caller’s own Sessions. The Message is persisted and its reply is queued; nothing waits on the model. Read the reply as server-sent events from `GET /api/streams/{streamId}`. When the Session has a Run waiting on a Clarifying question, the Message is its answer whatever its `mode`: it resumes the Run on a new stream and the response carries that Run’s `runId`. With `regenerate`, the latest user Message is answered again in place of its old reply and does not count against the Message allowance.
+ * Send a user Message to one of the caller’s own Sessions. The Message is persisted and its reply is queued; nothing waits on the model. Read the reply as server-sent events from `GET /api/streams/{streamId}`. When the Session has a Run waiting on a Clarifying question, the Message is its answer whatever its `mode`: it resumes the Run on a new stream and the response carries that Run’s `runId`. With `regenerateMessageId`, the latest user Message is answered again in place of its old reply, which counts against the Message allowance like a send.
  *
  * Access: user
  * @summary Send message
