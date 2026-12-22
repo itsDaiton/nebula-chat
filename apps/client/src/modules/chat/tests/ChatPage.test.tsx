@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse, delay, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getCreateSessionMockHandler,
@@ -15,6 +15,7 @@ import {
 } from '@/libs/api/generated/chat/chat.msw';
 import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
+import { createQueryClient } from '@/libs/api/queryClient';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
@@ -282,6 +283,122 @@ describe('ChatPage', () => {
     expect(await screen.findByText('hello')).toBeInTheDocument();
 
     expect(box).toBeInTheDocument();
+  });
+
+  it('keeps the thread and composer on screen while the Session of a new chat loads', async () => {
+    let loadMessages = () => {};
+    const held = new Promise<void>((resolve) => {
+      loadMessages = resolve;
+    });
+    server.use(
+      getCreateSessionMockHandler(aChatSession(SESSION_ID, 'hello')),
+      getSendMessageMockHandler({
+        messageId: '22222222-2222-4222-8222-222222222222',
+        streamId: '33333333-3333-4333-8333-333333333333',
+      }),
+      mockReplyStream(sseFrame('token', { token: 'hi there' }), sseFrame('end', {})),
+      getListMessagesMockHandler(async () => {
+        await held;
+        return [aMessage('m1', 'user', 'hello'), aMessage('m2', 'assistant', 'hi there')];
+      }),
+    );
+    const { router } = await renderPage();
+    const box = await screen.findByRole('textbox', { name: resources.chat.composer.label });
+    await userEvent.type(box, 'hello{Enter}');
+    const reply = await screen.findByText('hi there');
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/s/${SESSION_ID}`));
+
+    // Longer than the router waits before it shows a route as pending.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(screen.queryByText(resources.routing.loading)).not.toBeInTheDocument();
+    expect(reply).toBeVisible();
+
+    loadMessages();
+    await waitFor(() => expect(router.state.status).toBe('idle'));
+    expect(reply).toBeInTheDocument();
+    expect(box).toHaveFocus();
+  });
+
+  it('retries a Session that fails to load once after it is picked in the sidebar', async () => {
+    let failures = 1;
+    serveSessions(aChatSession(SESSION_ID, 'Picked chat'));
+    server.use(
+      http.get(API_ROUTE.session, async () => {
+        // Past the router's 150 ms wait, so the page is up while this attempt is still out.
+        await delay(300);
+        if (failures-- > 0) return HttpResponse.json({ error: 'Unavailable' }, { status: 503 });
+        return HttpResponse.json({
+          ...aChatSession(SESSION_ID, 'Picked chat'),
+          activeStreamId: null,
+          waitingRun: null,
+        });
+      }),
+      getListMessagesMockHandler([aMessage('m1', 'user', 'a question')]),
+    );
+    await renderRoute('/', { queryClient: createQueryClient() });
+
+    await userEvent.click(await screen.findByRole('link', { name: /Picked chat/ }));
+
+    expect(await screen.findByText('a question', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(screen.queryByText(resources.sessions.single.error)).not.toBeInTheDocument();
+  });
+
+  it('keeps a message typed while a Session loads, and sends it only once that Session is open', async () => {
+    const sentTo: unknown[] = [];
+    let loadMessages = () => {};
+    const held = new Promise<void>((resolve) => {
+      loadMessages = resolve;
+    });
+    serveSessions(aChatSession(SESSION_ID, 'Picked chat'));
+    server.use(
+      getCreateSessionMockHandler(() => {
+        sentTo.push('a new Session');
+        return aChatSession(SESSION_ID, 'hello');
+      }),
+      getSendMessageMockHandler(({ params }) => {
+        sentTo.push(params.sessionId);
+        return {
+          messageId: '22222222-2222-4222-8222-222222222222',
+          streamId: '33333333-3333-4333-8333-333333333333',
+        };
+      }),
+      mockReplyStream(sseFrame('token', { token: 'hi' }), sseFrame('end', {})),
+      getListMessagesMockHandler(async () => {
+        await held;
+        return [aMessage('m1', 'user', 'a question')];
+      }),
+    );
+    const { router } = await renderPage();
+    const box = await screen.findByRole('textbox', { name: resources.chat.composer.label });
+    await userEvent.click(await screen.findByRole('link', { name: /Picked chat/ }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/s/${SESSION_ID}`));
+
+    await userEvent.type(box, 'hello{Enter}');
+    // As while a reply streams, Enter is a newline when the message cannot be sent.
+    expect(box).toHaveValue('hello\n');
+
+    loadMessages();
+    await screen.findByText('a question');
+    expect(box).toHaveValue('hello\n');
+    expect(sentTo).toEqual([]);
+
+    await userEvent.type(box, '{Enter}');
+    await waitFor(() => expect(sentTo).toEqual([SESSION_ID]));
+  });
+
+  it('focuses the composer when a new chat is started from an open Session', async () => {
+    server.use(getListMessagesMockHandler([aMessage('m1', 'user', 'a question')]));
+    await renderPage(`/s/${SESSION_ID}`);
+    await screen.findByText('a question', {}, { timeout: 3000 });
+
+    await userEvent.click(
+      within(screen.getByRole('navigation')).getByRole('button', { name: /New chat/ }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: resources.chat.composer.label })).toHaveFocus(),
+    );
+    expect(screen.queryByText('a question')).not.toBeInTheDocument();
   });
 
   describe('Runs', () => {
