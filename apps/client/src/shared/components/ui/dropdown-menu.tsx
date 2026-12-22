@@ -67,7 +67,7 @@ const DropdownMenuItem = ({
   inset,
   variant = 'default',
   loading = false,
-  disabled,
+  disabled = false,
   children,
   ...props
 }: MenuPrimitive.Item.Props & {

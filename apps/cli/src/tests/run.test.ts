@@ -11,7 +11,7 @@ describe('nebula', () => {
     expect(code).toBe(0);
     expect(cli.stdout()).toContain('Usage: nebula');
     expect(cli.stdout()).toMatch(/profile\s/);
-    expect(cli.stdout()).toMatch(/log-level\s/);
+    expect(cli.stdout()).toMatch(/admins\s/);
     expect(cli.stdout()).toContain('Examples:');
     expect(cli.stdout()).toContain('nebula profile add local --url http://localhost:3000');
   });

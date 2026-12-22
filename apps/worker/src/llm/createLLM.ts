@@ -24,10 +24,8 @@ export const acceptsTemperature = (model: string): boolean => {
 };
 
 export const createLLM = (config: LLMConfig): BaseChatModel => {
-  const provider = PROVIDERS[config.provider];
-  if (!provider) throw new Error(`Unsupported provider: ${String(config.provider)}`);
   const model = config.model ?? DEFAULT_MODELS[config.provider];
-  return provider.createClient({
+  return PROVIDERS[config.provider].createClient({
     apiKey: config.apiKey,
     model,
     sampling: {

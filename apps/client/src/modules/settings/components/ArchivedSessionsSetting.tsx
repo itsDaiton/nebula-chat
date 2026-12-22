@@ -9,7 +9,7 @@ import { useSessionRestore } from '@/modules/sessions/hooks/useSessionRestore';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { FieldError } from '@/shared/components/ui/field';
-import { Skeleton } from '@/shared/components/ui/skeleton';
+import { SkeletonList } from '@/shared/components/SkeletonList';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 import { useNow } from '@/shared/hooks/useNow';
 
@@ -36,9 +36,7 @@ export const ArchivedSessionsSetting = () => {
       {error && <FieldError>{archived.error}</FieldError>}
       {isLoading && (
         <output aria-label={archived.loading} className="flex flex-col gap-2">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-[4.25rem] rounded-xl" />
-          ))}
+          <SkeletonList count={3} className="h-[4.25rem] rounded-xl" />
         </output>
       )}
       {!isLoading && !error && sessions.length === 0 && (
@@ -67,8 +65,8 @@ export const ArchivedSessionsSetting = () => {
                 <Button
                   variant="outline"
                   aria-label={`${archived.restore} ${session.title}`}
-                  disabled={isPending && variables?.sessionId !== session.id}
-                  loading={isPending && variables?.sessionId === session.id}
+                  disabled={isPending && variables.sessionId !== session.id}
+                  loading={isPending && variables.sessionId === session.id}
                   onClick={() =>
                     restore(
                       { sessionId: session.id },
@@ -77,7 +75,7 @@ export const ArchivedSessionsSetting = () => {
                   }
                 >
                   <ArchiveRestoreIcon />
-                  {isPending && variables?.sessionId === session.id
+                  {isPending && variables.sessionId === session.id
                     ? archived.restoring
                     : archived.restore}
                 </Button>

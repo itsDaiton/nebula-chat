@@ -49,12 +49,11 @@ const baseConfig = (overrides: Partial<ChatStreamConfig> = {}): ChatStreamConfig
 
 const collect = async (config: ChatStreamConfig) => {
   const tokens: string[] = [];
-  const usages: { promptTokens: number; completionTokens: number; totalTokens: number }[] = [];
-  await streamChat(config, {
+  const { usage } = await streamChat(config, {
     onToken: (t) => tokens.push(t),
-    onUsage: (u) => usages.push(u),
+    onCallUsage: () => undefined,
   });
-  return { tokens, usages };
+  return { tokens, usage };
 };
 
 /** Wires the mocked model to yield `tokens` one at a time, stopping as LangChain does once its `signal` aborts. */
@@ -71,23 +70,21 @@ describe('streamChat', () => {
     vi.clearAllMocks();
   });
 
-  it('stops streaming once its signal aborts, rejecting without reporting usage', async () => {
+  it('stops streaming once its signal aborts, rejecting with no result', async () => {
     stubAbortableChain(['one', 'two', 'three']);
     const controller = new AbortController();
     const tokens: string[] = [];
-    const onUsage = vi.fn();
 
     const streaming = streamChat(baseConfig({ signal: controller.signal }), {
       onToken: (token) => {
         tokens.push(token);
         controller.abort();
       },
-      onUsage,
+      onCallUsage: () => undefined,
     });
 
     await expect(streaming).rejects.toThrow();
     expect(tokens).toEqual(['one']);
-    expect(onUsage).not.toHaveBeenCalled();
   });
 
   it('keeps its signal out of the model config', async () => {
@@ -109,30 +106,28 @@ describe('streamChat', () => {
   });
 
   it.each([
-    ['length', 1],
-    ['stop', 0],
-  ])('on finish reason %s, says %i times that the reply was cut off', async (reason, times) => {
+    ['length', true],
+    ['stop', false],
+  ])('on finish reason %s, says whether the reply was cut off: %s', async (reason, expected) => {
     stubModel(async function* () {
       yield new AIMessageChunk({
         content: 'half a',
         response_metadata: { normalized_finish_reason: reason },
       });
     });
-    const onCutOff = vi.fn();
 
-    await streamChat(baseConfig(), { onToken: vi.fn(), onUsage: vi.fn(), onCutOff });
+    const { cutOff } = await streamChat(baseConfig(), { onToken: vi.fn(), onCallUsage: vi.fn() });
 
-    expect(onCutOff).toHaveBeenCalledTimes(times);
+    expect(cutOff).toBe(expected);
   });
 
-  it('reports usage once, after the stream completes', async () => {
+  it('returns usage whose total is its prompt and completion tokens', async () => {
     stubChain(['a', 'b']);
 
-    const { usages } = await collect(baseConfig());
+    const { usage } = await collect(baseConfig());
 
-    const [usage] = usages;
-    expect(usages).toHaveLength(1);
-    expect(usage?.totalTokens).toBe((usage?.promptTokens ?? 0) + (usage?.completionTokens ?? 0));
+    expect(usage.completionTokens).toBeGreaterThan(0);
+    expect(usage.totalTokens).toBe(usage.promptTokens + usage.completionTokens);
   });
 
   it('reports the provider’s figure on the stream, the same one it hands the ledger', async () => {
@@ -146,9 +141,9 @@ describe('streamChat', () => {
       });
     });
 
-    const { usages } = await collect(baseConfig());
+    const { usage } = await collect(baseConfig());
 
-    expect(usages).toEqual([{ promptTokens: 100, completionTokens: 20, totalTokens: 120 }]);
+    expect(usage).toEqual({ promptTokens: 100, completionTokens: 20, totalTokens: 120 });
   });
 
   describe('the usage it reports for the ledger', () => {
@@ -156,7 +151,6 @@ describe('streamChat', () => {
       const usages: CallUsage[] = [];
       const outcome = await streamChat(config, {
         onToken: () => undefined,
-        onUsage: () => undefined,
         onCallUsage: (usage) => usages.push(usage),
       }).then(
         () => 'completed',
@@ -205,9 +199,9 @@ describe('streamChat', () => {
 
       expect(usages).toEqual([
         {
-          inputTokens: counted.usages[0]?.promptTokens,
+          inputTokens: counted.usage.promptTokens,
           cachedInputTokens: 0,
-          outputTokens: counted.usages[0]?.completionTokens,
+          outputTokens: counted.usage.completionTokens,
           estimated: true,
         },
       ]);
@@ -221,7 +215,6 @@ describe('streamChat', () => {
       await expect(
         streamChat(baseConfig({ signal: controller.signal }), {
           onToken: () => controller.abort(),
-          onUsage: () => undefined,
           onCallUsage: (usage) => usages.push(usage),
         }),
       ).rejects.toThrow();
@@ -261,18 +254,16 @@ describe('streamChat', () => {
     const withoutSystem = await collect(baseConfig());
     const withSystem = await collect(baseConfig({ systemPrompt: 'You are terse.' }));
 
-    expect(withSystem.usages[0]?.promptTokens).toBeGreaterThan(
-      withoutSystem.usages[0]?.promptTokens ?? Infinity,
-    );
+    expect(withSystem.usage.promptTokens).toBeGreaterThan(withoutSystem.usage.promptTokens);
   });
 
   it('reports zero completion tokens when the model yields nothing', async () => {
     stubChain([]);
 
-    const { tokens, usages } = await collect(baseConfig());
+    const { tokens, usage } = await collect(baseConfig());
 
     expect(tokens).toEqual([]);
-    expect(usages[0]?.completionTokens).toBe(0);
+    expect(usage.completionTokens).toBe(0);
   });
 
   it('sends the system prompt first, then the history, then the user message', async () => {

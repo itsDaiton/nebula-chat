@@ -471,7 +471,7 @@ sequenceDiagram
 
 The Operator grants the first Admin with `POST /api/internal/admins {email}`, revokes with
 `DELETE /api/internal/admins/{email}` and lists with `GET /api/internal/admins`, all behind the
-operator token like the log-level route. A grant needs a verified, unbanned Registered user. Each
+operator token. A grant needs a verified, unbanned Registered user. Each
 change writes one Audit log entry with the Operator as actor. The role is written the way
 `auth.api.setRole` writes it (`internalAdapter.updateUser`), so the user cached in their auth
 sessions changes too; the endpoint itself needs an Admin's session, which the Operator lacks.
@@ -510,8 +510,8 @@ handler, so a capped Guest is rejected before the Message is stored or a reply i
 
 - Verified Registered users are uncapped — the check is skipped. A Registered user whose
   email is still unverified is metered exactly like a Guest until they verify.
-- Otherwise the user's live `role='user'` message count (a Postgres `count` joined to
-  their sessions) is compared against `GUEST_MESSAGE_ALLOWANCE`. At or above the
+- Otherwise the user's live `role='user'` message count plus those Messages' `regenerations`
+  (one Postgres query joined to their sessions) is compared against `GUEST_MESSAGE_ALLOWANCE`. At or above the
   cap, the send is rejected.
 
 No Redis counter is involved; at a cap of ~10 the live count is exact and stateless.
@@ -523,7 +523,7 @@ flowchart TD
   auth --> hook["messageAllowanceHook<br/>getMessageAllowance"]
   hook --> verified{verified<br/>Registered user?}
   verified -->|yes| ok[send goes through]
-  verified -->|"no: Guest or unverified"| count["count role = 'user' Messages<br/>across the User's Sessions"]
+  verified -->|"no: Guest or unverified"| count["count role = 'user' Messages<br/>and their regenerations<br/>across the User's Sessions"]
   count --> left{"remaining > 0?<br/>GUEST_MESSAGE_ALLOWANCE − used"}
   left -->|yes| ok
   left -->|no| e403["403 MessageAllowanceReached"]
@@ -593,7 +593,7 @@ a capped Guest never leaves an empty Session behind.
 
 A Metered user (a Guest, or an unverified Registered user) sees the allowance before the
 wall: `MessageAllowanceCounter`, directly above the chat input, reads "N of M messages
-left" from `useMessageAllowance`, which wraps `useGetMessageAllowance`. The query runs only
+left" from `useAllowance`, which reads `useGetMessageAllowance`. The query runs only
 for a Metered user, so a verified Registered user makes no request and sees nothing. While it
 loads, or if it fails, the counter renders nothing and is not toasted (`meta.inlineError`):
 the `403` stays the authority, so a failed read never blocks a send. At or below 30% of

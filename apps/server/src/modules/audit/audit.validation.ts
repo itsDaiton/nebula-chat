@@ -1,11 +1,6 @@
 import { z } from 'zod';
 import { AUDIT_ACTIONS, AUDIT_ACTOR_TYPES } from '@nebula-chat/db';
 import type { AuditAction } from '@nebula-chat/db';
-import { LOG_LEVELS } from '@nebula-chat/otel';
-import {
-  logLevelServiceSchema,
-  logTargetSchema,
-} from '@server/modules/logLevel/logLevel.validation';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 import { pageSchema } from '@server/utils/pagination';
 import { cursorQuery, limitQuery } from '@server/utils/query/limit';
@@ -46,10 +41,11 @@ const detailShapes = {
   'session.read': { userId: z.string() },
   'run.read': { userId: z.string(), sessionId: z.string() },
   'users.purged': { pendingUsers: z.int(), guests: z.int(), failed: z.int() },
+  // Nothing writes this one any more (ADR-0044); older entries still carry it.
   'log_level.changed': {
-    service: logLevelServiceSchema,
-    target: logTargetSchema,
-    level: z.enum(LOG_LEVELS),
+    service: z.string(),
+    target: z.string(),
+    level: z.string(),
     ttlSeconds: z.int(),
   },
 } satisfies Record<AuditAction, z.ZodRawShape>;
@@ -75,6 +71,7 @@ const unionOf = <V extends z.ZodObject>(
   );
 
 // Strict, so a key the action does not allow fails the write.
+// eslint-disable-next-line no-restricted-syntax -- the mapped variants lose which detail goes with which action
 export const auditEntryDetailSchema = unionOf((action, shape) =>
   z.object({ action: z.literal(action), detail: z.strictObject(shape) }),
 ) as unknown as z.ZodType<AuditEntryDetail>;

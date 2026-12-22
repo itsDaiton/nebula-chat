@@ -22,22 +22,19 @@ export const SessionsPage = () => {
       <AdminPageTitle>{text.title}</AdminPageTitle>
       <SessionFilters search={search} onChange={change} />
       <AdminDataTable
-        label={text.title}
+        text={text}
         columns={sessionColumns}
         search={search}
         queryOptions={sessionQueryOptions}
-        getRowId={(session) => session.id}
         // The transcript carries the table's search, so going back lands on the same page of the same filters.
-        onSelect={(session) =>
+        onSelect={(sessionId) =>
           void navigate({
             to: '/admin/sessions/$sessionId',
-            params: { sessionId: session.id },
+            params: { sessionId },
             search: (previous) => previous,
           })
         }
-        {...paging}
-        empty={{ title: text.empty, hint: text.emptyHint }}
-        errorMessage={text.loadFailed}
+        paging={paging}
       />
     </div>
   );

@@ -18,21 +18,20 @@ const resolveSession = async (
   { fresh = false } = {},
 ): Promise<SessionData> => {
   const headers = fromNodeHeaders(req.headers);
-  const sessionData = await auth.api.getSession(
+  const sessionData: SessionData | null = await auth.api.getSession(
     fresh ? { headers, query: { disableCookieCache: true } } : { headers },
   );
   if (!sessionData) {
     throw new UnauthorizedError();
   }
-  const typed = sessionData as unknown as SessionData;
-  attachSessionData(req, typed);
+  attachSessionData(req, sessionData);
   const log = bindAttributes(req.log, {
-    'user.id': typed.user.id,
-    'nebula.user.kind': typed.user.isAnonymous ? 'guest' : 'registered',
+    'user.id': sessionData.user.id,
+    'nebula.user.kind': sessionData.user.isAnonymous ? 'guest' : 'registered',
   });
   req.log = log;
   reply.log = log;
-  return typed;
+  return sessionData;
 };
 
 /** onRequest: requires any authenticated session (Guest or Registered) and attaches it for `getSessionData`. */
@@ -96,5 +95,5 @@ export const isActingAdmin = async (req: FastifyRequest): Promise<boolean> => {
     headers: fromNodeHeaders(req.headers),
     query: { disableCookieCache: true },
   });
-  return sessionData !== null && adminRefusal(sessionData as unknown as SessionData) === null;
+  return sessionData !== null && adminRefusal(sessionData) === null;
 };

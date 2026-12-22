@@ -23,22 +23,27 @@ export type ChatStreamConfig = Omit<LLMConfig, 'model'> & {
   signal?: AbortSignal;
 };
 
-export type ChatStreamCallbacks = {
+type ChatStreamCallbacks = {
   onToken: (token: string) => void;
-  /** The reply stream's usage: the provider's figure, else our estimate. */
-  onUsage: (usage: ReplyUsage) => void;
   /** What the call used, for the ledger: once it ends, stopped or failed too, unless it never streamed. */
-  onCallUsage?: (usage: CallUsage) => void;
-  /** The provider ended the reply at a token limit, so its text is incomplete. */
-  onCutOff?: () => void;
-  /** How many history Messages `packHistory` kept for the call. */
-  onContext?: (contextMessages: number) => void;
+  onCallUsage: (usage: CallUsage) => void;
 };
 
-export const streamChat = async (
+type StreamedChat = {
+  /** The provider's figure, else our estimate. */
+  usage: ReplyUsage;
+  /** The provider ended the reply at a token limit, so its text is incomplete. */
+  cutOff: boolean;
+  /** How many history Messages `packHistory` kept for the call. */
+  contextMessages: number;
+};
+
+export type StreamChat = (
   config: ChatStreamConfig,
   callbacks: ChatStreamCallbacks,
-): Promise<void> => {
+) => Promise<StreamedChat>;
+
+export const streamChat: StreamChat = async (config, { onToken, onCallUsage }) => {
   const { history, userMessage, systemPrompt, logger, model, signal, ...llmConfig } = config;
   const startMs = Date.now();
 
@@ -61,8 +66,6 @@ export const streamChat = async (
     userMessage,
   });
 
-  callbacks.onContext?.(trimmedHistory.length);
-
   const llm = createLLM({ ...llmConfig, model, streaming: true });
   const messages = [
     new SystemMessage(systemPrompt),
@@ -73,16 +76,14 @@ export const streamChat = async (
   const input = [systemPrompt, userMessage, ...trimmedHistory.map((m) => m.text)];
 
   let callUsage: CallUsage | undefined;
-  const { cutOff } = await streamModel(llm, messages, {
+  const { end } = await streamModel(llm, messages, {
     ...(signal && { config: { signal } }),
-    onToken: callbacks.onToken,
+    onToken,
     onEnd: ({ chunks: streamed, reported }) => {
       callUsage = estimateUsage(reported, { model, input, output: streamed });
-      if (callUsage) callbacks.onCallUsage?.(callUsage);
+      if (callUsage) onCallUsage(callUsage);
     },
   });
-
-  if (cutOff) callbacks.onCutOff?.();
 
   // One figure for the stream event, the Message and the ledger: the provider's, else our estimate.
   // A call that produced nothing has no usage to bill, so the event carries the prompt alone.
@@ -91,7 +92,6 @@ export const streamChat = async (
     : input.reduce((sum, part) => sum + countTokens(part, model), 0);
   const completionTokens = callUsage?.outputTokens ?? 0;
   const totalTokens = billedTokens(callUsage) ?? promptTokens;
-  callbacks.onUsage({ promptTokens, completionTokens, totalTokens });
 
   logEvent(
     logger,
@@ -105,4 +105,9 @@ export const streamChat = async (
     },
     `LLM stream finished · ${model} · ${totalTokens} tokens`,
   );
+  return {
+    usage: { promptTokens, completionTokens, totalTokens },
+    cutOff: end === 'cutOff',
+    contextMessages: trimmedHistory.length,
+  };
 };

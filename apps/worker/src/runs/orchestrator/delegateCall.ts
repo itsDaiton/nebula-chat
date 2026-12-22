@@ -13,6 +13,10 @@ import { executeModelStep } from '@worker/runs/steps';
 import { errorToolMessage } from '@worker/runs/toolResults';
 import { turnsIn } from '@worker/runs/turns';
 
+// The call's arguments come from the model, so `task` may be anything.
+const taskOf = ({ args }: ToolCall): string =>
+  typeof args['task'] === 'string' ? args['task'] : '';
+
 /** Runs one delegate Agent as a Step; its own failure goes back to the Orchestrator as a result, the Run's never does. */
 export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome) => {
   // Bounds the delegates in flight at once, whatever one turn asks for.
@@ -33,7 +37,6 @@ export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome)
     const toolCallId = toolCall.id ?? '';
     const turn = turnsIn(request.state.messages);
     const own = trackOwnFailure();
-    const task = typeof toolCall.args['task'] === 'string' ? toolCall.args['task'] : '';
     try {
       const { output } = await slots(() =>
         executeModelStep(
@@ -49,7 +52,7 @@ export const createDelegateCall = (deps: OrchestratorDeps, outcome: LoopOutcome)
               model: delegate.model,
               parameters: delegate.parameters,
               system: deps.prompts[delegate.prompt],
-              task,
+              task: taskOf(toolCall),
             },
             persist: (result: ToolMessage) => ({ result: result.text }),
           },

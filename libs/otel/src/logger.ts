@@ -1,7 +1,7 @@
 import pino from 'pino';
 import type { DestinationStream, LoggerOptions } from 'pino';
-import { attachLevelControl } from './levelControl';
-import type { LevelOverrides } from './levelControl';
+import { attachLevelOverrides } from './levelOverrides';
+import type { LevelOverrides } from './levelOverrides';
 import { logExportStream } from './logExport';
 import { REDACT_CENSOR, REDACT_PATHS } from './redaction';
 import { serializeErr } from './serializeErr';
@@ -86,6 +86,6 @@ export const createLogger = (options: CreateLoggerOptions): Logger => {
   };
 
   const logger = buildPino(config, options);
-  attachLevelControl(logger, options.levelOverrides ?? {});
+  attachLevelOverrides(logger, options.levelOverrides ?? {});
   return logger;
 };

@@ -13,6 +13,7 @@ export const useHoveredDay = (days: string[] | undefined) => {
     hoverIndex,
     dayIndex,
     day: days?.[dayIndex] ?? null,
-    setHoverIndex: (index: number | null) => setDay(index === null || !days ? null : days[index]),
+    setHoverIndex: (index: number | null) =>
+      setDay(index === null ? null : (days?.[index] ?? null)),
   };
 };

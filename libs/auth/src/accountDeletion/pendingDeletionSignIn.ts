@@ -25,7 +25,7 @@ export const pendingDeletionSignInPlugin = (db: DbClient): BetterAuthPlugin => (
           if (!(await findPendingUserByEmail(db, email))?.twoFactorEnabled) return;
           const kept = cookie
             .split(';')
-            .filter((pair) => pair.split('=')[0]!.trim() !== trustName)
+            .filter((pair) => pair.split('=')[0]?.trim() !== trustName)
             .join(';');
           return { context: { headers: new Headers({ cookie: kept }) } };
         }),

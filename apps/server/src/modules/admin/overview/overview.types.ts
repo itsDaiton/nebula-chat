@@ -3,8 +3,6 @@ import type { overviewQuerySchema } from '@server/modules/admin/overview/overvie
 
 export type OverviewRange = z.infer<typeof overviewQuerySchema>['range'];
 
-export type OverviewQuery = z.infer<typeof overviewQuerySchema>;
-
 export type DayCount = { day: string; count: number };
 
 export type OverviewCounts = {

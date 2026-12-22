@@ -34,16 +34,13 @@ export const AuditPage = () => {
       </AdminPageTitle>
       <AuditFilters search={search} onChange={change} />
       <AdminDataTable
-        label={text.title}
+        text={text}
         columns={auditColumns}
         search={search}
         queryOptions={auditQueryOptions}
-        getRowId={(entry) => entry.id}
         selectedId={search.selected}
-        onSelect={(entry) => select(entry.id)}
-        {...paging}
-        empty={{ title: text.empty, hint: text.emptyHint }}
-        errorMessage={text.loadFailed}
+        onSelect={select}
+        paging={paging}
       />
     </div>
   );

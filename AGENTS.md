@@ -20,7 +20,7 @@ Local setup and env files: [README.md](./README.md).
 
 ```bash
 pnpm install
-pnpm run lint:fix && pnpm run format           # after every code change; zero warnings tolerated
+pnpm run lint:fix && pnpm run format           # after every code change; builds the libs first (type-aware rules); zero warnings
 pnpm turbo run typecheck --filter=<pkg>        # builds workspace libs (dist/*.d.ts) first
 pnpm turbo run test                            # every package (or `pnpm backend|frontend|worker test`)
 pnpm turbo run test --output-logs=errors-only  # same, printing only failing tasks' logs
@@ -78,6 +78,9 @@ records the rest.
 - No barrel `index.ts` in apps. The only exceptions are generated files and the single `src/index.ts`
   public surface of each `libs/*` package.
 - No relative imports: `@/*` in the client, `@server/*` in the server, `@worker/*` in the worker.
+- All app and lib code is held to strict lint rules ([ADR-0043](./docs/adr/0043-lint-rules-against-agent-mistakes.md)): no branch the
+  types rule out, no `!`, no double cast, every union case handled, complexity at most 10. Fix the type at its source; a double cast that
+  cannot be avoided carries an `eslint-disable-next-line` with its reason. States that exclude each other are a discriminated union.
 - Comments are one line, two at most, and say only what the code can't: the reason, constraint or gotcha.
   No JSDoc blocks restating a name or type, no `@param`/`@returns`. History goes in the commit, cross-file
   rationale in an ADR. The edit hook flags blocks of three or more lines.

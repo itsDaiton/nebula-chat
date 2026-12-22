@@ -1,12 +1,7 @@
 import { useCallback, useRef } from 'react';
 import type { UseInfiniteScrollOptions } from '@/modules/sessions/types/types';
 
-export const useInfiniteScroll = ({
-  hasMore,
-  isLoading,
-  onLoadMore,
-  threshold = 0.5,
-}: UseInfiniteScrollOptions) => {
+export const useInfiniteScroll = ({ hasMore, isLoading, onLoadMore }: UseInfiniteScrollOptions) => {
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   const observerTarget = useCallback(
@@ -17,18 +12,17 @@ export const useInfiniteScroll = ({
       if (!node) return;
 
       const observer = new IntersectionObserver(
-        (entries) => {
-          const [target] = entries;
-          if (target.isIntersecting && hasMore && !isLoading) {
+        ([target]) => {
+          if (target?.isIntersecting && hasMore && !isLoading) {
             void onLoadMore();
           }
         },
-        { threshold },
+        { threshold: 0.5 },
       );
       observerRef.current = observer;
       observer.observe(node);
     },
-    [hasMore, isLoading, onLoadMore, threshold],
+    [hasMore, isLoading, onLoadMore],
   );
 
   return observerTarget;

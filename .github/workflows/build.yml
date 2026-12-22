@@ -131,10 +131,6 @@ jobs:
             turbo-${{ matrix.name }}-
       - name: Install dependencies
         run: pnpm install --ignore-scripts
-      - name: Lint
-        env:
-          MATRIX_LINT: ${{ matrix.lint }}
-        run: pnpm exec eslint --report-unused-disable-directives --max-warnings=0 "$MATRIX_LINT"
       - name: Format check
         env:
           MATRIX_LINT: ${{ matrix.lint }}
@@ -143,6 +139,11 @@ jobs:
         env:
           MATRIX_FILTER: ${{ matrix.filter }}
         run: pnpm turbo run typecheck --filter="$MATRIX_FILTER"
+      # After the type check, which builds the workspace libraries: the type-aware rules read their dist types.
+      - name: Lint
+        env:
+          MATRIX_LINT: ${{ matrix.lint }}
+        run: pnpm exec eslint --report-unused-disable-directives --max-warnings=0 "$MATRIX_LINT"
       - name: Build
         env:
           MATRIX_FILTER: ${{ matrix.filter }}

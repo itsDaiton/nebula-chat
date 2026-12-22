@@ -2,7 +2,6 @@ import { Outlet, useMatch, useRouterState } from '@tanstack/react-router';
 import type { ComponentType } from 'react';
 import { AdminNav } from '@/modules/admin/shared/components/AdminNav';
 import { AuditDetailPanel } from '@/modules/admin/audit/components/AuditDetailPanel';
-import { LogLevelPanel } from '@/modules/admin/operations/components/LogLevelPanel';
 import { RunDetailPanel } from '@/modules/admin/runs/components/RunDetailPanel';
 import { SessionMetaPanel } from '@/modules/admin/sessions/components/SessionMetaPanel';
 import { UsageDetailPanel } from '@/modules/admin/usage/components/UsageDetailPanel';
@@ -13,7 +12,6 @@ import type { AdminPanelProps } from '@/modules/admin/shared/types/types';
 // A page with a right panel is listed here; the others hide it.
 const panels: Record<string, ComponentType<AdminPanelProps>> = {
   '/admin/audit': AuditDetailPanel,
-  '/admin/operations': LogLevelPanel,
   '/admin/runs': RunDetailPanel,
   '/admin/usage': UsageDetailPanel,
   '/admin/users': UserDetailPanel,

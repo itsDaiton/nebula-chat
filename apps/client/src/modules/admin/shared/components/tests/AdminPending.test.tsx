@@ -9,8 +9,8 @@ import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 
-vi.mock('@/shared/hooks/useResponsiveLayout', () => ({
-  useResponsiveLayout: () => ({ isMobile: false, showSidePanels: true, showRightPanel: true }),
+vi.mock('@/shared/hooks/useIsDesktop', () => ({
+  useIsDesktop: () => true,
 }));
 
 beforeEach(() => {

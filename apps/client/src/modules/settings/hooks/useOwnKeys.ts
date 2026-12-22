@@ -5,10 +5,9 @@ import { getListOwnKeysQueryKey, useListOwnKeys } from '@/libs/api/generated/own
 const CHECK_INTERVAL_MS = 3_000;
 
 /** The stored Own keys; refetched while one is still being checked by the worker. */
-export const useOwnKeys = ({ enabled }: { enabled: boolean }) =>
+export const useOwnKeys = () =>
   useListOwnKeys({
     query: {
-      enabled,
       refetchInterval: ({ state }) =>
         state.data?.keys.some((key) => key.status === OwnKeyStatus.pending)
           ? CHECK_INTERVAL_MS

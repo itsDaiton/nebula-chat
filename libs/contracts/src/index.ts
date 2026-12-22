@@ -15,7 +15,7 @@ export {
   sessionOutputSchema,
   stepPayloadSchemas,
 } from './runRecord';
-export type { LanguageOutput, SessionOutput } from './runRecord';
+export type { Brief, LanguageOutput, SessionOutput } from './runRecord';
 export {
   CLARIFYING_QUESTION_TIMEOUT_QUEUE,
   clarifyingQuestionTimeoutJobId,
@@ -35,7 +35,7 @@ export {
   parseReplyStreamEvent,
 } from './replyStreamEvent';
 export { replyUsageSchema } from './replyStreamEvent';
-export type { ReplyStreamEvent, ReplyStreamEventType, ReplyUsage } from './replyStreamEvent';
+export type { ReplyStreamEvent, ReplyUsage } from './replyStreamEvent';
 
 // The model catalog: the Models a Session may be bound to, with their limits and prices (ADR-0030)
 export {
@@ -94,4 +94,5 @@ export {
 } from './limits';
 export type { SocialProvider } from './limits';
 export { AUTH_ERROR_CODES } from './authCodes';
+export { WORKER_PRESENCE_CHANNEL } from './workerPresence';
 export { formatBanNotice, parseBanNotice } from './banNotice';

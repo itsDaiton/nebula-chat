@@ -1314,6 +1314,9 @@ describe('a Clarifying question', () => {
     expect(types()).not.toContain('run-finished');
     expect(scheduledTimeouts).toEqual([{ runId: RUN_ID, questionMessageId: questionId() }]);
     expect(await checkpointsOf(RUN_ID)).not.toHaveLength(0);
+    expect(eventLines(log.lines, 'chat.run.waiting')).toMatchObject([
+      { 'nebula.duration_ms': expect.any(Number) },
+    ]);
   });
 
   it('resumes with the answer without repeating earlier Steps or the asking turn, and ends completed', async () => {

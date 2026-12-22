@@ -11,8 +11,11 @@ import { queue } from '@server/queue/queues';
 // The Run job schema's `runId` also matches a Clarifying question timeout job, which is about a Run too.
 const runIdOf = runJobSchema.pick({ runId: true });
 
+// BullMQ types `failedReason` as always set, yet drops an empty one.
+type FailedJob = Omit<Job, 'failedReason'> & { failedReason?: string };
+
 // An allowlist: nothing else from the payload ever leaves the server.
-const toFailedJob = (queueName: ProducedQueue, job: Job) => ({
+const toFailedJob = (queueName: ProducedQueue, job: FailedJob) => ({
   id: String(job.id),
   queue: queueName,
   failedAt: new Date(job.finishedOn ?? job.timestamp),

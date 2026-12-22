@@ -17,67 +17,58 @@ beforeEach(() => {
 
 describe('useKeyboardHandler', () => {
   const setup = (overrides: Partial<Parameters<typeof useKeyboardHandler>[0]> = {}) => {
-    const handleMessageSend = vi.fn();
+    const send = vi.fn();
     const hook = renderHook(() =>
       useKeyboardHandler({
-        message: 'hello',
-        isLoading: false,
-        handleMessageSend,
+        canSend: true,
+        send,
         ...overrides,
       }),
     );
-    return { handleMessageSend, ...hook };
+    return { send, ...hook };
   };
 
-  it('sends on Enter when there is a message', () => {
-    const { handleMessageSend } = setup();
+  it('sends on Enter when a send is possible', () => {
+    const { send } = setup();
 
     pressKey('Enter');
 
-    expect(handleMessageSend).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
   it('adds a newline on Shift+Enter instead of sending', () => {
-    const { handleMessageSend } = setup();
+    const { send } = setup();
 
     pressKey('Enter', { shiftKey: true });
 
-    expect(handleMessageSend).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('leaves Enter on a focused button to that button', () => {
-    const { handleMessageSend } = setup();
+    const { send } = setup();
     const button = document.createElement('button');
     document.body.appendChild(button);
 
     pressKey('Enter', {}, button);
 
-    expect(handleMessageSend).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
     button.remove();
   });
 
   it('does not send while an IME composition is confirming', () => {
-    const { handleMessageSend } = setup();
+    const { send } = setup();
 
     pressKey('Enter', { isComposing: true });
 
-    expect(handleMessageSend).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
-  it('does not send an empty message', () => {
-    const { handleMessageSend } = setup({ message: '   ' });
+  it('leaves Enter alone while nothing can be sent', () => {
+    const { send } = setup({ canSend: false });
 
     pressKey('Enter');
 
-    expect(handleMessageSend).not.toHaveBeenCalled();
-  });
-
-  it('does not send while a reply is loading', () => {
-    const { handleMessageSend } = setup({ isLoading: true });
-
-    pressKey('Enter');
-
-    expect(handleMessageSend).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 
   it('focuses the input when the user starts typing anywhere on the page', () => {

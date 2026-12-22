@@ -1,17 +1,18 @@
 import { ArchiveIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useParams } from '@tanstack/react-router';
-import { ArchivedSessionBar } from '@/modules/chat/components/ArchivedSessionBar';
+import { ChatComposer } from '@/modules/chat/components/ChatComposer';
 import { ChatEmptyState } from '@/modules/chat/components/ChatEmptyState';
-import { ChatInputBar } from '@/modules/chat/components/ChatInputBar';
 import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
 import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
 import { ChatStarters } from '@/modules/chat/components/ChatStarters';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
-import { useHandleSendMessage } from '@/modules/chat/hooks/useHandleSendMessage';
 import { useModel } from '@/modules/chat/hooks/useModel';
+import { useReplyResume } from '@/modules/chat/hooks/useReplyResume';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
+import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { ChatScroller } from '@/modules/chat/components/chat-scroller';
 import { scrollToBottom } from '@/modules/chat/utils/scrollUtils';
@@ -21,65 +22,45 @@ const BOX = 'relative flex h-full w-full flex-col overflow-hidden';
 
 export const ChatContainer = () => {
   const { id: sessionId } = useParams({ strict: false });
-  const {
-    error: sessionError,
-    isLoading: isSessionLoading,
-    activeStreamId,
-    isArchived,
-  } = useChatSession(sessionId);
-  const {
-    history,
-    isStreaming,
-    isPostStreamNavigation,
-    isReplyStopped,
-    streamMessage,
-    resumeStream,
-    stop,
-    clearPostStream,
-    sessionId: chatSessionId,
-  } = useChatStream();
+  const session = useChatSession(sessionId);
+  const { history, reply, sessionId: openSessionId, restReply } = useChatStreamStore();
+  const { send, resume } = useChatStream();
+  useReplyResume({ sessionId, streamId: session.activeStreamId, resume });
   const { selectedModel } = useModel();
   const { replyMode } = useRunMode();
-
-  const { handleSendMessage } = useHandleSendMessage({ history, streamMessage });
-
-  // Guarded render-time sync (no effect): a Session opened mid-reply re-attaches to it once its
-  // history is in; `resumeStream` ignores a stream it is already following.
-  if (sessionId && activeStreamId && chatSessionId === sessionId) {
-    // Deferred: it writes the chat store, which this component subscribes to.
-    queueMicrotask(() => void resumeStream({ sessionId, streamId: activeStreamId }));
-  }
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Once the navigation has rendered (sessionId from URL params is set),
-  // it's safe to clear the streaming state without causing an empty-state flicker.
+  const isStreaming = isReplyInFlight(reply);
+  const isOpen = openSessionId === sessionId;
+  const { isArchived } = session;
+  const sendMessage = (content: string) =>
+    void send(content, { model: selectedModel, mode: replyMode });
+  const regenerate = (prompt: string) =>
+    void send(prompt, { model: selectedModel, mode: replyMode, regenerate: true });
+
+  // Resting a new chat's reply before its route has rendered would flash the empty state.
   useEffect(() => {
-    if (isPostStreamNavigation && sessionId) {
-      clearPostStream();
-    }
-  }, [sessionId, isPostStreamNavigation, clearPostStream]);
+    if (sessionId) restReply();
+  }, [sessionId, reply.status, restReply]);
 
   useEffect(() => {
     scrollToBottom(scrollRef);
   }, [history.length, isStreaming]);
 
-  const composer =
-    isArchived && sessionId ? (
-      <ArchivedSessionBar sessionId={sessionId} />
-    ) : (
-      <ChatInputBar
-        onSend={(msg) => void handleSendMessage(msg, selectedModel, replyMode)}
-        isLoading={isStreaming}
-        onStop={() => void stop()}
-      />
-    );
+  const composer = (
+    <ChatComposer
+      archivedSessionId={isArchived ? sessionId : undefined}
+      onSend={sendMessage}
+      isLoading={isStreaming}
+    />
+  );
 
-  if (sessionId && isSessionLoading && chatSessionId !== sessionId) {
+  if (session.isLoading && !isOpen) {
     return (
       <div className={BOX}>
         <ChatScroller anchorRef={scrollRef}>
           <TranscriptColumn className="pt-7 pb-2">
-            <ChatMessageSkeletons count={5} />
+            <ChatMessageSkeletons />
           </TranscriptColumn>
         </ChatScroller>
         {composer}
@@ -87,13 +68,13 @@ export const ChatContainer = () => {
     );
   }
 
-  if (sessionId && sessionError) {
+  if (session.error) {
     return (
       <div className={BOX}>
         <div className="flex h-full items-center justify-center">
           <div className="flex max-w-[400px] flex-col items-center gap-2 text-center">
             <p className="font-medium text-destructive">{resources.sessions.single.error}</p>
-            <p className="text-sm text-muted-foreground">{sessionError.message}</p>
+            <p className="text-sm text-muted-foreground">{session.error.message}</p>
           </div>
         </div>
       </div>
@@ -125,12 +106,8 @@ export const ChatContainer = () => {
             <ChatMessageList
               history={history}
               isStreaming={isStreaming}
-              isReplyStopped={isReplyStopped}
-              onRegenerate={
-                isArchived
-                  ? undefined
-                  : (prompt) => void handleSendMessage(prompt, selectedModel, replyMode)
-              }
+              isReplyStopped={reply.status === 'stopped'}
+              onRegenerate={isArchived ? undefined : regenerate}
             />
           </TranscriptColumn>
         </ChatScroller>

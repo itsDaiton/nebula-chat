@@ -24,7 +24,7 @@ const switchIdentity = async (options: Parameters<typeof renderInRouter>[1] = {}
 };
 
 beforeEach(() => {
-  useChatStreamStore.setState({ isMessageAllowanceReached: false });
+  useChatStreamStore.setState({ allowanceReached: null });
   useSettingsDialogStore.setState({ isOpen: false });
 });
 
@@ -54,11 +54,11 @@ describe('useIdentityChange', () => {
   });
 
   it('forgets that the previous Guest reached their message allowance', async () => {
-    useChatStreamStore.setState({ isMessageAllowanceReached: true });
+    useChatStreamStore.setState({ allowanceReached: 'message' });
 
     await switchIdentity();
 
-    expect(useChatStreamStore.getState().isMessageAllowanceReached).toBe(false);
+    expect(useChatStreamStore.getState().allowanceReached).toBeNull();
   });
 
   it("closes the previous user's Settings dialog", async () => {

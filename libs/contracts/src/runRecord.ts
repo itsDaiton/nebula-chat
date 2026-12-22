@@ -40,6 +40,8 @@ export const briefSchema = z.object({
     .describe('The Intake Agents that had nothing to do; absent on Briefs saved earlier'),
 });
 
+export type Brief = z.infer<typeof briefSchema>;
+
 const modelCallInputShape = {
   model: z.string(),
   parameters: parametersSchema,

@@ -104,8 +104,8 @@ export const createAuth = ({
   socialProviders = {},
   onUserDeleted,
 }: CreateAuthConfig): Auth =>
-  // better-auth 1.7 made `Auth` generic and invariant, so the inferred instance no longer widens to the base `Auth` we expose;
-  // cast back, which is safe since only the options generic differs.
+  // Safe since only the options generic differs from the base `Auth` we expose.
+  // eslint-disable-next-line no-restricted-syntax -- better-auth 1.7 made `Auth` invariant, so it cannot widen
   betterAuth({
     secret,
     baseURL,
@@ -217,7 +217,7 @@ export const createAuth = ({
         roles: ADMIN_ROLES,
         // The sign-in's `BANNED_USER` error carries this message, so the client can show the reason and end.
         bannedUserMessage: ({ banReason, banExpires }) =>
-          formatBanNotice(banReason, banExpires ? new Date(banExpires as Date) : null),
+          formatBanNotice(banReason, banExpires ? new Date(banExpires) : null),
       }),
       restoreAccountPlugin(db),
       // TOTP and backup codes only; a trusted device lasts better-auth's default 30 days.

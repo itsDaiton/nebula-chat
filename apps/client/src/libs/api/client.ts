@@ -27,7 +27,7 @@ export const axiosClient = async <T>(
     ...config,
     ...options,
     headers: { ...config.headers, ...options?.headers },
-    params: { ...config.params, ...options?.params },
+    params: { ...(config.params as object), ...(options?.params as object) },
   });
   return response.data;
 };

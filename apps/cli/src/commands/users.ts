@@ -8,7 +8,7 @@ import { ListUsersStatusItem } from '@cli/api/generated/model/listUsersStatusIte
 import type { Context } from '@cli/context';
 import { CliError } from '@cli/errors';
 
-// The server owns the upper bound, as it does the log-level TTL's.
+// The server owns the upper bound.
 const parseLimit = (value: string): number => {
   const limit = Number(value);
   if (!Number.isInteger(limit) || limit < 1) {

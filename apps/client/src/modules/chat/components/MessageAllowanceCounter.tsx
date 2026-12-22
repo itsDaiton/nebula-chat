@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useShownAllowance } from '@/modules/chat/hooks/useShownAllowance';
+import { useAllowance } from '@/modules/chat/hooks/useAllowance';
 import { allowanceLinkClass } from '@/modules/chat/utils/allowanceLinkClass';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
@@ -12,33 +12,29 @@ const { messageAllowance, spendAllowance } = resources.chat;
 /** A Metered user's messages left, or a verified user's spend left, under the composer; at zero the wall prompt takes its place. */
 export const MessageAllowanceCounter = () => {
   const { isGuest } = useAuth();
-  const shown = useShownAllowance();
+  const allowance = useAllowance();
 
-  if (!shown) return null;
+  if (allowance?.status !== 'left') return null;
+  const { isLow, read } = allowance;
 
   return (
     <output className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1.5 pt-2.5 text-[11.5px]">
       <span
         className={cn(
           'flex items-center gap-1.5 font-mono',
-          shown.isLow ? 'text-warning' : 'text-muted-foreground',
+          isLow ? 'text-warning' : 'text-muted-foreground',
         )}
       >
-        {shown.isLow && <span aria-hidden className="size-1.5 rounded-full bg-warning" />}
-        {shown.kind === 'spend'
-          ? spendAllowance.remaining(
-              formatUsd(shown.allowance.remaining),
-              formatUsd(shown.allowance.limit),
-            )
-          : messageAllowance.remaining(shown.allowance.remaining, shown.allowance.limit)}
+        {isLow && <span aria-hidden className="size-1.5 rounded-full bg-warning" />}
+        {read.kind === 'spend'
+          ? spendAllowance.remaining(formatUsd(read.remaining), formatUsd(read.limit))
+          : messageAllowance.remaining(read.remaining, read.limit)}
       </span>
-      {shown.kind === 'spend' && (
-        <span className="text-faint">
-          {spendAllowance.resets(formatUtcDay(shown.allowance.resetsAt))}
-        </span>
+      {read.kind === 'spend' && (
+        <span className="text-faint">{spendAllowance.resets(formatUtcDay(read.resetsAt))}</span>
       )}
       {/* An unverified user's resend action is already in the verify-email reminder above. */}
-      {shown.kind === 'message' && isGuest && (
+      {isGuest && (
         <span className="text-faint">
           <Link to="/auth" className={allowanceLinkClass}>
             {messageAllowance.counterAction}

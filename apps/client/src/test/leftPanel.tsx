@@ -34,9 +34,9 @@ const aListedSession = (id: string, title: string, msAgo: number) => ({
 export const sessions = [
   aListedSession(FIRST, 'Run events in the SSE parser', 2 * 60_000),
   aListedSession(SECOND, 'BullMQ vs Redis Streams', 3 * HOUR),
-];
+] satisfies [unknown, unknown];
 
-let listed = sessions;
+let listed: (typeof sessions)[number][] = sessions;
 
 const serveSessions = () =>
   server.use(

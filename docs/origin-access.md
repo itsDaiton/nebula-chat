@@ -27,8 +27,8 @@ Run this after a move to another host or edge, or if Render changes its edge. Us
 token this one answers `404` from the server:
 
 ```bash
-curl -si https://api.nebula-chat.cz/api/internal/log-level | head -1
-curl -si -H 'CF-Connecting-IP: 203.0.113.1' https://api.nebula-chat.cz/api/internal/log-level
+curl -si https://api.nebula-chat.cz/api/internal/admins | head -1
+curl -si -H 'CF-Connecting-IP: 203.0.113.1' https://api.nebula-chat.cz/api/internal/admins
 ```
 
 The first request should return the server's `404`, a JSON body with its security headers. The second should be the

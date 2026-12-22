@@ -28,13 +28,8 @@ export type UserBanNoticeProps = { ban: NonNullable<AdminUserDetail['ban']> };
 
 export type UserSessionsListProps = { userId: string };
 
-type UserActionRule = { disabledReason?: string };
-
-export type UserActionRules = {
-  role: UserActionRule;
-  ban: UserActionRule;
-  restore: UserActionRule;
-};
+/** The reason an action is off, or undefined while it is allowed. */
+export type UserActionRules = Record<'role' | 'ban' | 'restore', string | undefined>;
 
 export type UserActionContext = { lastAdmin: boolean; self: boolean };
 
@@ -49,7 +44,7 @@ export type UserActionButtonProps = {
 
 export type UserConfirmDialogProps = {
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
   title: string;
   description: string;
   confirmLabel: string;
@@ -60,7 +55,7 @@ export type UserConfirmDialogProps = {
 export type BanDialogProps = {
   user: AdminUserDetail;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  onClose: () => void;
 };
 
 export type BanValues = z.infer<typeof banSchema>;

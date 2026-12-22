@@ -1,6 +1,5 @@
 import type { OwnKeyStatus, RunEndStatus } from '@nebula-chat/contracts';
 import type { LogEventName } from './events';
-import type { LogLevel } from './logLevels';
 
 /**
  * The attribute catalogue: every key a log line may carry. Keys are flat dotted strings (Pino doesn't deep-merge), following OTel semantic conventions or `nebula.*`.
@@ -9,14 +8,9 @@ import type { LogLevel } from './logLevels';
 
 /**
  * The subsystems a line can come from, bound as `nebula.component` by
- * `componentLogger`. Also the names `levelOverrides` and `changeLogLevel` key on.
+ * `componentLogger`. Also the names `levelOverrides` keys on.
  */
-export const LOG_COMPONENTS = ['auth', 'chat', 'http', 'llm', 'otel', 'redis'] as const;
-
-export type LogComponent = (typeof LOG_COMPONENTS)[number];
-
-/** What a runtime level change applies to: the root level, or one component's. */
-export type LogLevelTarget = 'root' | LogComponent;
+export type LogComponent = 'auth' | 'chat' | 'http' | 'llm' | 'otel' | 'redis';
 
 type LogAttributeValues = {
   'event.name': LogEventName;
@@ -62,14 +56,6 @@ type LogAttributeValues = {
   'nebula.profile_image.key': string;
   // Subsystem
   'nebula.component': LogComponent;
-  // Log control
-  'nebula.log.target': LogLevelTarget;
-  'nebula.log.level.from': LogLevel | 'silent';
-  'nebula.log.level.to': LogLevel | 'silent';
-  /** When a runtime level change reverts, as an ISO 8601 timestamp. */
-  'nebula.log.level.expires_at': string;
-  /** Who asked for an operational change, as they named themselves. */
-  'nebula.operator': string;
   // Purge
   'nebula.purge.pending_users': number;
   'nebula.purge.guests': number;

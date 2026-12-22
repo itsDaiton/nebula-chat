@@ -1,11 +1,13 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { adminModerationController } from '@server/modules/admin/moderation/moderation.controller';
 import {
   banUserSchema,
   setRoleSchema,
 } from '@server/modules/admin/moderation/moderation.validation';
 import { userIdParamsSchema } from '@server/modules/admin/users/users.validation';
+import { fromNodeHeaders } from 'better-auth/node';
+import { adminModerationService } from '@server/modules/admin/moderation/moderation.service';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 // Under `/api/admin/users`, beside the reads in `users/`.
@@ -25,7 +27,10 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
       },
     },
     config: { access: 'admin' },
-    handler: adminModerationController.restoreUser,
+    handler: async (req, reply) => {
+      await adminModerationService.restoreUser(req.params.id, getSessionData(req).user.id);
+      return reply.status(204).send();
+    },
   });
 
   const cacheNote =
@@ -50,7 +55,16 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
       },
     },
     config: { access: 'admin' },
-    handler: adminModerationController.setRole,
+    handler: async (req, reply) => {
+      const { id } = getSessionData(req).user;
+      await adminModerationService.setRole(
+        req.params.id,
+        req.body,
+        id,
+        fromNodeHeaders(req.headers),
+      );
+      return reply.status(204).send();
+    },
   });
 
   app.post('/:id/ban', {
@@ -75,7 +89,12 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
       },
     },
     config: { access: 'admin' },
-    handler: adminModerationController.banUser,
+    handler: async (req, reply) => {
+      const { id } = getSessionData(req).user;
+      const headers = fromNodeHeaders(req.headers);
+      await adminModerationService.banUser(req.params.id, req.body, id, headers, req.log);
+      return reply.status(204).send();
+    },
   });
 
   app.post('/:id/unban', {
@@ -93,7 +112,11 @@ const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, d
       },
     },
     config: { access: 'admin' },
-    handler: adminModerationController.unbanUser,
+    handler: async (req, reply) => {
+      const { id } = getSessionData(req).user;
+      await adminModerationService.unbanUser(req.params.id, id, fromNodeHeaders(req.headers));
+      return reply.status(204).send();
+    },
   });
   done();
 };

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '@server/test/app';
+import { adminSession } from '@server/test/session';
 
 // ADR-0008: the repositories are the boundary (Postgres, and better-auth for the role write); the rest is real.
 vi.mock('@server/modules/admin/admins/admins.repository', () => ({
@@ -17,6 +18,7 @@ vi.mock('@server/auth', () => ({
   auth: { api: { getSession: vi.fn() }, handler: vi.fn() },
 }));
 
+import { auth } from '@server/auth';
 import { env } from '@server/env';
 import { adminsRepository } from '@server/modules/admin/admins/admins.repository';
 import { auditRepository } from '@server/modules/audit/audit.repository';
@@ -171,18 +173,26 @@ describe('POST /api/internal/admins', () => {
     expect(repo.findUserByEmail).not.toHaveBeenCalled();
   });
 
-  it('answers 404 to a wrong operator token, before reading the body', async () => {
-    const res = await grant({ email: 'not-an-email' }, { authorization: 'Bearer not-the-token' });
+  it.each([
+    ['a wrong operator token', { authorization: 'Bearer not-the-token' }],
+    ['the token in another scheme', { authorization: `Basic ${env.OPERATOR_TOKEN}` }],
+    ['a signed-in User', { cookie: 'better-auth.session_token=abc' }],
+  ])('answers 404 to %s, before reading the body', async (_who, headers) => {
+    vi.mocked(auth.api.getSession).mockResolvedValue(adminSession() as never);
+
+    const res = await grant({ email: 'not-an-email' }, headers);
 
     expect(res.statusCode).toBe(404);
     expect(res.json()).toMatchObject({ statusCode: 404 });
   });
 
-  it('answers Not Found while no operator token is configured', async () => {
+  it('answers exactly as a route that does not exist while no operator token is configured', async () => {
+    const missing = await app.inject({ method: 'POST', url: '/api/internal/nothing-here' });
     await withoutOperatorToken(async () => {
       const res = await grant({ email: 'ada@example.com' });
 
       expect(res.statusCode).toBe(404);
+      expect(res.body).toBe(missing.body.replace('/api/internal/nothing-here', ROUTE));
       expect(repo.findUserByEmail).not.toHaveBeenCalled();
     });
   });

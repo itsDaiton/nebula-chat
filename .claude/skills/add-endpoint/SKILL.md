@@ -7,8 +7,8 @@ description: Use when adding or changing a server API route, or the request or r
 
 An API change crosses four packages: the server module, `openapi/openapi.yaml`, and the two Orval clients (`apps/client`, `apps/cli`). Each has its own path-scoped rule, which loads only when you open a matching file, so this skill is the one list of the whole chain. Work the steps in order.
 
-1. **Module.** Build or extend the module per `apps/server/AGENTS.md` → Module Pattern, layer by layer (types, validation, repository, service, controller, routes). Mount a new module in `buildApp()` in `apps/server/src/app.ts`. Done when every layer the route needs exists and `pnpm deps:check` passes, since it enforces the layer order.
-2. **Schema.** Write the route's `schema:` block per `.claude/rules/server-openapi.md`: Zod `body`/`params`/`querystring`, a `jsonResponse` per status code, and `summary`, `tags` and `operationId`. Done when every status the controller can send has a response entry.
+1. **Module.** Build or extend the module per `apps/server/AGENTS.md` → Module Pattern, layer by layer (types, validation, repository, service, routes). Mount a new module in `buildApp()` in `apps/server/src/app.ts`. Done when every layer the route needs exists and `pnpm deps:check` passes, since it enforces the layer order.
+2. **Schema.** Write the route's `schema:` block per `.claude/rules/server-openapi.md`: Zod `body`/`params`/`querystring`, a `jsonResponse` per status code, and `summary`, `tags` and `operationId`. Done when every status the handler can send has a response entry.
 3. **Access level.** Declare `config: { access: '…' }` on the route per `.claude/rules/server-access.md`: `public`, `user`, `registered`, `admin` or `operator`. Done when the route names one, and every `:id` route has a test that another User's record answers 404.
 4. **Tests.** Test at the route seam with `app.inject()` and the repository mocked, per `.claude/rules/server-testing.md`. Done when the happy path and each error status have a test.
 5. **Spec and clients.** Regenerate in this order, never editing the generated files:

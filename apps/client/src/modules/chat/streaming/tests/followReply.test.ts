@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SetStateAction } from 'react';
 import type { QueryClient } from '@tanstack/react-query';
 import { HttpResponse, http } from 'msw';
+import { toast as sonner } from 'sonner';
 import type { Message } from '@/libs/api/generated/model/message';
 import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { getGetRunQueryKey } from '@/libs/api/generated/runs/runs';
-import type { ChatMessage, ReplySink } from '@/modules/chat/types/types';
+import type { ChatMessage } from '@/modules/chat/types/types';
+import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { followReply } from '@/modules/chat/streaming/followReply';
 import { API_ROUTE } from '@/test/api';
 import { mockReplyStream, sseFrame } from '@/test/chat';
@@ -38,36 +39,18 @@ const saved = (
   ...patch,
 });
 
-/** A sink over plain values, recording every history write. */
-const sinkOf = (initial: ChatMessage[], isCurrent = true) => {
-  const state = { history: initial, writes: 0 };
-  const sink: ReplySink = {
-    getHistory: () => state.history,
-    setHistory: (next: SetStateAction<ChatMessage[]>) => {
-      state.writes += 1;
-      state.history = typeof next === 'function' ? next(state.history) : next;
-    },
-    isCurrent: () => isCurrent,
-  };
-  return { state, sink };
-};
+const history = () => useChatStreamStore.getState().history;
 
 const RUN_ID = '22222222-2222-4222-8222-222222222222';
-const onInvalidOwnKey = vi.fn();
 
 let queryClient: QueryClient;
 
-const follow = (sink: ReplySink, signal = new AbortController().signal) =>
-  followReply(queryClient, {
-    streamId: 'st1',
-    sessionId: SESSION_ID,
-    signal,
-    onInvalidOwnKey,
-    sink,
-  });
+const follow = (signal = new AbortController().signal) =>
+  followReply(queryClient, { streamId: 'st1', sessionId: SESSION_ID, signal });
 
 beforeEach(() => {
   queryClient = createTestQueryClient();
+  useChatStreamStore.setState({ history: [user, reply], sessionId: SESSION_ID });
   server.use(
     getListMessagesMockHandler([
       saved('m1', 'user', 'what is 2+2?'),
@@ -85,12 +68,10 @@ describe('followReply', () => {
         sseFrame('end', {}, '1-2'),
       ),
     );
-    const { state, sink } = sinkOf([user, reply]);
-
-    await expect(follow(sink)).resolves.toEqual({ status: 'idle' });
+    await expect(follow()).resolves.toEqual({ status: 'idle' });
 
     await expect
-      .poll(() => state.history.at(-1))
+      .poll(() => history().at(-1))
       .toMatchObject({
         content: '4',
         tokenCount: 12,
@@ -103,7 +84,7 @@ describe('followReply', () => {
     server.use(mockReplyStream(sseFrame('end', {}, '1-0')));
     queryClient.setQueryData(getListMessagesQueryKey({ sessionId: SESSION_ID }), []);
 
-    await follow(sinkOf([user, reply]).sink);
+    await follow();
 
     expect(
       queryClient.getQueryState(getListMessagesQueryKey({ sessionId: SESSION_ID }))?.isInvalidated,
@@ -114,12 +95,12 @@ describe('followReply', () => {
     server.use(
       mockReplyStream(sseFrame('token', { token: '4' }, '1-0'), sseFrame('end', {}, '1-1')),
     );
-    const { state, sink } = sinkOf([user, reply], false);
+    useChatStreamStore.setState({ sessionId: 'another' });
 
-    await follow(sink);
+    await follow();
     await new Promise((resolve) => setTimeout(resolve, 20));
 
-    expect(state.history.at(-1)).toEqual({ ...reply, content: '4' });
+    expect(history().at(-1)).toEqual({ ...reply, content: '4' });
   });
 
   it('refreshes nothing after a failed reply', async () => {
@@ -129,11 +110,9 @@ describe('followReply', () => {
       ),
     );
     queryClient.setQueryData(getListMessagesQueryKey({ sessionId: SESSION_ID }), []);
-    const { state, sink } = sinkOf([user, reply]);
+    await expect(follow()).resolves.toEqual({ status: 'failed', error: 'Down' });
 
-    await expect(follow(sink)).resolves.toEqual({ status: 'failed', error: 'Down' });
-
-    expect(state.history.at(-1)?.content).toBe('Down');
+    expect(history().at(-1)?.content).toBe('Down');
     expect(
       queryClient.getQueryState(getListMessagesQueryKey({ sessionId: SESSION_ID }))?.isInvalidated,
     ).toBe(false);
@@ -146,14 +125,17 @@ describe('followReply', () => {
         sseFrame('end', {}, '1-1'),
       ),
     );
+    useChatStreamStore.setState({
+      history: [user, { ...reply, run: { steps: [], status: null } }],
+    });
     queryClient.setQueryData(getGetRunQueryKey(RUN_ID), { finishedAt: '2026-11-17T00:00:00.000Z' });
 
-    await follow(sinkOf([user, { ...reply, run: { steps: [], status: null } }]).sink);
+    await follow();
 
     expect(queryClient.getQueryState(getGetRunQueryKey(RUN_ID))?.isInvalidated).toBe(true);
   });
 
-  it('hands an invalid Own key on to the caller, out of the pipeline', async () => {
+  it("offers Settings when the reply failed on the User's own key", async () => {
     server.use(
       mockReplyStream(
         sseFrame(
@@ -165,26 +147,59 @@ describe('followReply', () => {
       ),
     );
 
-    await follow(sinkOf([user, reply]).sink);
+    const toast = vi.spyOn(sonner, 'error');
 
-    expect(onInvalidOwnKey).toHaveBeenCalledWith('Key rejected');
+    await follow();
+
+    expect(toast).toHaveBeenCalledWith('Key rejected', expect.anything());
   });
 
   it('writes nothing for a frame that changes nothing', async () => {
     server.use(mockReplyStream(sseFrame('token', {}, '1-0'), sseFrame('end', {}, '1-1')));
-    const { state, sink } = sinkOf([user, reply], false);
+    const before = history();
+    // With another Session on screen, the saved meta writes nothing either.
+    useChatStreamStore.setState({ sessionId: 'another' });
 
-    await follow(sink);
+    await follow();
 
-    expect(state.writes).toBe(0);
+    expect(history()).toBe(before);
   });
 
   it('shows the saved Messages for an expired stream', async () => {
     server.use(http.get(API_ROUTE.replyStream, () => new HttpResponse(null, { status: 404 })));
-    const { state, sink } = sinkOf([user, reply]);
+    await expect(follow()).resolves.toEqual({ status: 'idle' });
 
-    await expect(follow(sink)).resolves.toEqual({ status: 'idle' });
+    expect(history().map(({ id }) => id)).toEqual(['m1', 'm2']);
+  });
 
-    expect(state.history.map(({ id }) => id)).toEqual(['m1', 'm2']);
+  it('leaves the chat alone when its reader ends while the saved Messages load', async () => {
+    const reader = new AbortController();
+    server.use(
+      http.get(API_ROUTE.replyStream, () => new HttpResponse(null, { status: 404 })),
+      getListMessagesMockHandler(() => {
+        reader.abort();
+        return [saved('m1', 'user', 'what is 2+2?')];
+      }),
+    );
+    const before = history();
+
+    await follow(reader.signal);
+
+    expect(history()).toBe(before);
+  });
+
+  it('applies no frame already received once its reader ends', async () => {
+    const reader = new AbortController();
+    server.use(
+      mockReplyStream(
+        sseFrame('token', { token: 'one' }, '1-0') + sseFrame('token', { token: ' two' }, '1-1'),
+      ),
+    );
+    const stop = useChatStreamStore.subscribe(() => reader.abort());
+
+    await follow(reader.signal);
+    stop();
+
+    expect(history().at(-1)?.content).toBe('one');
   });
 });

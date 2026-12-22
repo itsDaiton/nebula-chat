@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
-import type { FollowReplyOptions, ReplyEnd, ReplySink, SseFrame } from '@/modules/chat/types/types';
+import type { FollowReplyOptions, ReplyEnd, SseFrame } from '@/modules/chat/types/types';
+import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { applyStreamEvent } from '@/modules/chat/streaming/applyStreamEvent';
 import { followStream } from '@/modules/chat/streaming/followStream';
 import {
@@ -7,19 +8,15 @@ import {
   invalidateRun,
   invalidateRunThrottled,
 } from '@/modules/chat/streaming/invalidations';
+import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/offerSettingsForInvalidKey';
 import { showSavedReply, showSavedReplyMeta } from '@/modules/chat/streaming/showSavedReply';
 
-const applyFrame = (
-  queryClient: QueryClient,
-  sink: ReplySink,
-  onInvalidOwnKey: (message: string) => void,
-  frame: SseFrame,
-): ReplyEnd | null => {
-  const current = sink.getHistory();
-  const result = applyStreamEvent(current, frame);
+const applyFrame = (queryClient: QueryClient, frame: SseFrame): ReplyEnd | null => {
+  const { history, setHistory } = useChatStreamStore.getState();
+  const result = applyStreamEvent(history, frame);
   // A frame that changes nothing writes nothing, so the store's subscribers stay quiet.
-  if (result.history !== current) sink.setHistory(result.history);
-  if (result.invalidOwnKey) onInvalidOwnKey(result.invalidOwnKey);
+  if (result.history !== history) setHistory(result.history);
+  if (result.invalidOwnKey) offerSettingsForInvalidKey(result.invalidOwnKey);
   if (result.staleRunId) {
     const refresh = frame.event === 'run-finished' ? invalidateRun : invalidateRunThrottled;
     refresh(queryClient, result.staleRunId);
@@ -27,25 +24,22 @@ const applyFrame = (
   return result.end ?? null;
 };
 
-const completeReply = (queryClient: QueryClient, sessionId: string, sink: ReplySink) => {
-  invalidateCompletedStream(queryClient, sessionId);
-  // A failed read leaves the meta row as the stream left it; the invalidation above reports the failure.
-  void showSavedReplyMeta(queryClient, sessionId, sink.setHistory, () =>
-    sink.isCurrent(sessionId),
-  ).catch(() => undefined);
-};
-
 // Follows a reply into the trailing assistant Message; null once aborted, and throws once retries run out.
 export const followReply = async (
   queryClient: QueryClient,
-  { streamId, sessionId, signal, onInvalidOwnKey, sink }: FollowReplyOptions,
+  { streamId, sessionId, signal }: FollowReplyOptions,
 ): Promise<ReplyEnd | null> => {
   const end = await followStream({
     streamId,
     signal,
-    onEvent: (frame) => applyFrame(queryClient, sink, onInvalidOwnKey, frame),
-    onExpired: () => showSavedReply(queryClient, sessionId, sink.setHistory),
+    // Frames already received when the reader ends are dropped: another thread may be on screen.
+    onEvent: (frame) => (signal.aborted ? null : applyFrame(queryClient, frame)),
+    onExpired: () => showSavedReply(queryClient, sessionId, signal),
   });
-  if (end && end.status !== 'failed') completeReply(queryClient, sessionId, sink);
+  if (end && end.status !== 'failed') {
+    invalidateCompletedStream(queryClient, sessionId);
+    // A failed read leaves the meta row as the stream left it; the invalidation above reports the failure.
+    void showSavedReplyMeta(queryClient, sessionId).catch(() => undefined);
+  }
   return end;
 };

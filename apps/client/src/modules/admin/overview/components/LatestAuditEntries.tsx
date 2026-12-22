@@ -36,7 +36,7 @@ export const LatestAuditEntries = () => {
         </output>
       )}
       {isError && <p className="px-5 text-sm text-muted-foreground">{text.latestFailed}</p>}
-      {data && data.entries.length === 0 && (
+      {data?.entries.length === 0 && (
         <p className="px-5 text-sm text-muted-foreground">{text.latestEmpty}</p>
       )}
       {data && data.entries.length > 0 && (

@@ -147,7 +147,7 @@ export const executeModelStep = async <T>(
               reportUsage(reported);
             }),
           ),
-        config.signal,
+        config.signal && { signal: config.signal },
       ),
   );
 };

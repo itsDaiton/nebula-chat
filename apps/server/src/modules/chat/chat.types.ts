@@ -11,7 +11,7 @@ type SendMessageParams = z.infer<typeof sendMessageParamsSchema>;
 
 export type SendMessageDTO = z.infer<typeof sendMessageSchema>;
 
-/** The route generics of the send, for a controller or hook that reads its params and body. */
+/** The route generics of the send, for a hook that reads its params and body. */
 export type SendMessageRoute = { Params: SendMessageParams; Body: SendMessageDTO };
 
 export type SentMessage = z.infer<typeof sentMessageSchema>;

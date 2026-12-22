@@ -38,6 +38,66 @@ const NO_AD_HOC_FORMATTING = [
   },
 ];
 
+const ERROR_HANDLING = [
+  {
+    selector:
+      'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.name="error"]',
+    message:
+      'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
+  },
+  {
+    selector:
+      'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.value="error"]',
+    message:
+      'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
+  },
+  {
+    selector:
+      "NewExpression[callee.name=/^(?!Error$).+Error$/] > MemberExpression[property.name='message'][object.name=/^(err|error|e|cause)$/]",
+    message:
+      "A caught error's message can name schema paths or framework internals: answer with ERROR_MESSAGE[code] and keep the original as `cause` (server-error-handling rule).",
+  },
+];
+
+const NO_DOUBLE_CAST = {
+  selector: 'TSAsExpression > TSAsExpression',
+  message:
+    'A double cast switches type checking off: narrow or parse the value, or disable this line with the reason (ADR-0043).',
+};
+
+// The mistakes agents make most: a branch the types rule out, a cast over an error, a union case left out (ADR-0043).
+const AGENT_MISTAKES = {
+  '@typescript-eslint/switch-exhaustiveness-check': [
+    'error',
+    { allowDefaultCaseForExhaustiveSwitch: false, considerDefaultExhaustiveForUnions: false },
+  ],
+  '@typescript-eslint/no-unnecessary-condition': 'error',
+  '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+  '@typescript-eslint/no-unnecessary-type-conversion': 'error',
+  '@typescript-eslint/no-unnecessary-type-arguments': 'error',
+  '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
+  '@typescript-eslint/no-non-null-assertion': 'error',
+  '@typescript-eslint/no-unsafe-argument': 'error',
+  '@typescript-eslint/no-unsafe-assignment': 'error',
+  '@typescript-eslint/no-unsafe-call': 'error',
+  '@typescript-eslint/no-unsafe-member-access': 'error',
+  '@typescript-eslint/no-unsafe-return': 'error',
+  '@typescript-eslint/only-throw-error': 'error',
+  '@typescript-eslint/prefer-optional-chain': 'error',
+  // An empty string counts as unset where `||` is used on one.
+  '@typescript-eslint/prefer-nullish-coalescing': ['error', { ignorePrimitives: { string: true } }],
+  '@typescript-eslint/restrict-template-expressions': ['error', { allowNullish: false }],
+  '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
+  complexity: ['error', 10],
+  'max-depth': ['error', 4],
+  'no-else-return': 'error',
+  'no-empty': 'error',
+  'no-lonely-if': 'error',
+  'no-nested-ternary': 'error',
+  'no-useless-catch': 'error',
+  'preserve-caught-error': 'error',
+} as const;
+
 export default [
   ...tseslint.configs['flat/recommended'],
   {
@@ -135,7 +195,7 @@ export default [
         },
       ],
       // Selectors, not `paths`: `import * as React` in the shadcn files would trip an importNames ban.
-      'no-restricted-syntax': ['error', NO_USE_STATE, ...NO_AD_HOC_FORMATTING],
+      'no-restricted-syntax': ['error', NO_USE_STATE, NO_DOUBLE_CAST, ...NO_AD_HOC_FORMATTING],
       'react/jsx-uses-react': 'off',
       'react/react-in-jsx-scope': 'off',
       'react/self-closing-comp': 'error',
@@ -161,7 +221,13 @@ export default [
       'apps/client/src/**/utils/*Schemas.ts',
     ],
     rules: {
-      'no-restricted-syntax': ['error', NO_USE_STATE, NO_TYPE_ALIAS, ...NO_AD_HOC_FORMATTING],
+      'no-restricted-syntax': [
+        'error',
+        NO_USE_STATE,
+        NO_DOUBLE_CAST,
+        NO_TYPE_ALIAS,
+        ...NO_AD_HOC_FORMATTING,
+      ],
     },
   },
   {
@@ -174,9 +240,30 @@ export default [
       'no-restricted-syntax': [
         'error',
         NO_USE_STATE,
+        NO_DOUBLE_CAST,
         NO_TYPE_ALIAS,
         NO_ZOD_VALUES,
         ...NO_AD_HOC_FORMATTING,
+      ],
+    },
+  },
+  {
+    files: ['apps/client/src/**/*.{ts,tsx}'],
+    ignores: ['**/tests/**', 'apps/client/src/test/**'],
+    rules: {
+      ...AGENT_MISTAKES,
+      // TanStack Router navigates on a thrown `redirect()` or `notFound()`, neither of them an Error.
+      '@typescript-eslint/only-throw-error': [
+        'error',
+        {
+          allow: [
+            {
+              from: 'package',
+              package: '@tanstack/router-core',
+              name: ['Redirect', 'NotFoundError'],
+            },
+          ],
+        },
       ],
     },
   },
@@ -277,27 +364,15 @@ export default [
       'libs/{auth,contracts,db,errors,otel,redis}/**/*.{ts,tsx,js}',
     ],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.name="error"]',
-          message:
-            'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
-        },
-        {
-          selector:
-            'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.value="error"]',
-          message:
-            'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
-        },
-        {
-          selector:
-            "NewExpression[callee.name=/^(?!Error$).+Error$/] > MemberExpression[property.name='message'][object.name=/^(err|error|e|cause)$/]",
-          message:
-            "A caught error's message can name schema paths or framework internals: answer with ERROR_MESSAGE[code] and keep the original as `cause` (server-error-handling rule).",
-        },
-      ],
+      'no-restricted-syntax': ['error', ...ERROR_HANDLING],
+    },
+  },
+  {
+    files: ['apps/{server,worker,cli}/src/**/*.ts', 'libs/*/src/**/*.ts'],
+    ignores: ['**/tests/**', '**/src/test/**', '**/generated/**'],
+    rules: {
+      ...AGENT_MISTAKES,
+      'no-restricted-syntax': ['error', ...ERROR_HANDLING, NO_DOUBLE_CAST],
     },
   },
   {

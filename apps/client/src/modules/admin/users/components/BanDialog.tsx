@@ -25,7 +25,7 @@ import { isAfterUtcToday } from '@/shared/utils/dayKey';
 const text = resources.admin.users.ban;
 
 /** Ban with a reason, permanent or until a future day (ends at the end of that UTC day). */
-export const BanDialog = ({ user, open, onOpenChange }: BanDialogProps) => {
+export const BanDialog = ({ user, open, onClose }: BanDialogProps) => {
   const { ban } = useUserActions(user);
   const {
     register,
@@ -39,13 +39,12 @@ export const BanDialog = ({ user, open, onOpenChange }: BanDialogProps) => {
     mode: 'onTouched',
     defaultValues: { reason: '', note: '', duration: 'permanent', until: '' },
   });
-  const duration = watch('duration');
-  const untilDay = watch('until');
+  const [duration, untilDay] = watch(['duration', 'until']);
   const selected = untilDay ? parse(untilDay, 'yyyy-MM-dd', new Date()) : undefined;
 
-  const close = (next: boolean) => {
-    if (!next) reset();
-    onOpenChange(next);
+  const close = () => {
+    reset();
+    onClose();
   };
 
   const onSubmit = ({ reason, note, duration: kind, until }: BanValues) =>
@@ -53,12 +52,12 @@ export const BanDialog = ({ user, open, onOpenChange }: BanDialogProps) => {
       {
         id: user.id,
         data: {
-          reason: reason.trim(),
-          ...(note.trim() && { note: note.trim() }),
+          reason,
+          ...(note && { note }),
           ...(kind === 'until' && { expiresAt: `${until}T23:59:59.000Z` }),
         },
       },
-      { onSuccess: () => close(false) },
+      { onSuccess: close },
     );
 
   return (
@@ -73,33 +72,24 @@ export const BanDialog = ({ user, open, onOpenChange }: BanDialogProps) => {
             <DialogTitle>{text.title(user.email)}</DialogTitle>
             <DialogDescription>{text.description}</DialogDescription>
           </DialogHeader>
-          <Field data-invalid={Boolean(errors.reason)}>
-            <FieldLabel htmlFor="ban-reason">
-              {text.reason}{' '}
-              <span className="font-normal text-muted-foreground">{text.reasonHint}</span>
-            </FieldLabel>
-            <Textarea
-              id="ban-reason"
-              aria-invalid={Boolean(errors.reason)}
-              aria-errormessage={errors.reason ? 'ban-reason-error' : undefined}
-              {...register('reason')}
-            />
-            {errors.reason && (
-              <FieldError id="ban-reason-error">{errors.reason.message}</FieldError>
-            )}
-          </Field>
-          <Field data-invalid={Boolean(errors.note)}>
-            <FieldLabel htmlFor="ban-note">
-              {text.note} <span className="font-normal text-muted-foreground">{text.noteHint}</span>
-            </FieldLabel>
-            <Textarea
-              id="ban-note"
-              aria-invalid={Boolean(errors.note)}
-              aria-errormessage={errors.note ? 'ban-note-error' : undefined}
-              {...register('note')}
-            />
-            {errors.note && <FieldError id="ban-note-error">{errors.note.message}</FieldError>}
-          </Field>
+          {(['reason', 'note'] as const).map((name) => {
+            const error = errors[name];
+            return (
+              <Field key={name} data-invalid={Boolean(error)}>
+                <FieldLabel htmlFor={`ban-${name}`}>
+                  {text[name]}{' '}
+                  <span className="font-normal text-muted-foreground">{text[`${name}Hint`]}</span>
+                </FieldLabel>
+                <Textarea
+                  id={`ban-${name}`}
+                  aria-invalid={Boolean(error)}
+                  aria-errormessage={error && `ban-${name}-error`}
+                  {...register(name)}
+                />
+                {error && <FieldError id={`ban-${name}-error`}>{error.message}</FieldError>}
+              </Field>
+            );
+          })}
           <FieldSet>
             <FieldLegend variant="label">{text.duration}</FieldLegend>
             <div>
@@ -121,7 +111,7 @@ export const BanDialog = ({ user, open, onOpenChange }: BanDialogProps) => {
                     <PopoverTrigger
                       aria-label={text.date}
                       aria-invalid={Boolean(errors.until)}
-                      aria-errormessage={errors.until ? 'ban-until-error' : undefined}
+                      aria-errormessage={errors.until && 'ban-until-error'}
                       className="flex h-9 w-48 items-center gap-2 rounded-lg border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
                     >
                       <CalendarIcon className="size-4 text-muted-foreground" />
@@ -148,7 +138,7 @@ export const BanDialog = ({ user, open, onOpenChange }: BanDialogProps) => {
             )}
           </FieldSet>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => close(false)}>
+            <Button type="button" variant="outline" onClick={close}>
               {resources.admin.users.actions.cancel}
             </Button>
             <Button type="submit" variant="destructive" loading={ban.isPending}>

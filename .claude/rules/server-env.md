@@ -47,7 +47,7 @@ be wrapped the same way. See [ADR-0019](../../docs/adr/0019-dotenvx-loads-env-fi
 | `OTEL_LOGS_EXPORTER`               | `otlp` also exports every log line over OTLP (to Loki), given an endpoint. Unset/`none` = stdout only (ADR-0023)                                                       |
 | `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` | Logs-only OTLP URL, used as is (`…/v1/logs`); unset = logs go to `OTEL_EXPORTER_OTLP_ENDPOINT` + `/v1/logs`                                                            |
 | `OTEL_LOG_LEVEL`                   | Verbosity of the OTel SDK's own diagnostics (default `error`; `none`/`warn`/`info`/`debug`/`verbose`/`all`)                                                            |
-| `OPERATOR_TOKEN`                   | Shared operator secret (32+ chars) for `/api/internal/*`, e.g. changing log levels at runtime. Unset = those routes 404                                                |
+| `OPERATOR_TOKEN`                   | Shared operator secret (32+ chars) for `/api/internal/*`, e.g. granting the first Admin. Unset = those routes 404                                                      |
 | `SUPABASE_URL`                     | Supabase project URL for Profile image storage (ADR-0022). Set all three storage vars or none; none = uploads off                                                      |
 | `SUPABASE_SECRET_KEY`              | Supabase secret key; server-only, writes the Profile image bucket                                                                                                      |
 | `PROFILE_IMAGE_BUCKET`             | Public bucket for Profile images: `profile-images-dev` locally, `profile-images` in production                                                                         |

@@ -1,16 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-import { OwnKeyStatus } from '@/libs/api/generated/model/ownKeyStatus';
 import { useRemoveOwnKey, useSaveOwnKey } from '@/libs/api/generated/own-keys/own-keys';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
+import { StoredKeyFacts } from '@/modules/settings/components/StoredKeyFacts';
 import { useOwnKeyMutationOptions } from '@/modules/settings/hooks/useOwnKeys';
 import type { OwnKeySettingProps, OwnKeyValues } from '@/modules/settings/types/types';
 import { useOwnKeyEditStore } from '@/modules/settings/stores/useOwnKeyEditStore';
 import { ownKeySchema } from '@/modules/settings/utils/settingsSchemas';
 import { ownKeyErrorMessage } from '@/modules/settings/utils/ownKeys';
 import { resources } from '@/resources';
-import { Badge } from '@/shared/components/ui/badge';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { cn } from '@/shared/utils/cn';
@@ -61,15 +60,7 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
     removal.mutate({ provider }, { onSuccess: () => toast.success(text.removed) });
   };
 
-  const description = stored ? (
-    <span className="flex flex-wrap items-center gap-2">
-      <span className="font-mono">{text.stored(stored.lastFour)}</span>
-      <Badge variant="outline">{text.status[stored.status]}</Badge>
-      {stored.status === OwnKeyStatus.invalid && <span>{text.invalidHint}</span>}
-    </span>
-  ) : (
-    text.none
-  );
+  const description = stored ? <StoredKeyFacts stored={stored} /> : text.none;
 
   return (
     <SettingsRow label={text.label(name)} description={description} stacked={showInput}>

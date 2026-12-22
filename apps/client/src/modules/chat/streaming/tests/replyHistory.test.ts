@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { ChatMessage } from '@/modules/chat/types/types';
 import {
   failReply,
+  savedPromptId,
   startRun,
   withEmptyReply,
+  withPrompt,
+  withSavedPrompt,
   withReply,
 } from '@/modules/chat/streaming/replyHistory';
 
@@ -31,6 +34,40 @@ describe('withEmptyReply', () => {
 
     expect(added).toMatchObject({ role: 'assistant', content: '' });
     expect(added?.id).toEqual(expect.any(String));
+  });
+});
+
+describe('withPrompt', () => {
+  it('adds a new prompt after the thread', () => {
+    expect(withPrompt([user, reply], 'and 3+3?')).toMatchObject([
+      user,
+      reply,
+      { role: 'user', content: 'and 3+3?' },
+    ]);
+  });
+
+  it('ends a regenerated thread at its last prompt', () => {
+    expect(withPrompt([user, reply, user, reply], user.content, true)).toEqual([user, reply, user]);
+    expect(withPrompt([user], user.content, true)).toEqual([user]);
+  });
+});
+
+describe('withSavedPrompt', () => {
+  it("puts the server's id on the last prompt, keeping the one that keys its row", () => {
+    expect(withSavedPrompt([user, reply, user, reply], 'saved')).toEqual([
+      user,
+      reply,
+      { ...user, savedId: 'saved' },
+      reply,
+    ]);
+  });
+});
+
+describe('savedPromptId', () => {
+  it("names the prompt by the server's id, or by its own when it came from there or never arrived", () => {
+    expect(savedPromptId([user, { ...user, savedId: 'saved' }])).toBe('saved');
+    expect(savedPromptId([user])).toBe('u1');
+    expect(savedPromptId([])).toBeUndefined();
   });
 });
 

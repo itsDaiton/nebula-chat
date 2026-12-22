@@ -1,5 +1,5 @@
 import type { TelemetryEnv } from './env';
-import { isLogExportEnabled } from './logExport';
+import { logExportEndpoint } from './logExport';
 
 // Where an endpoint points, without the userinfo or path a URL can carry. A bare
 // `localhost:4318` parses with the scheme `localhost:` and the origin "null".
@@ -10,12 +10,10 @@ const destination = (endpoint: string): string => {
 
 /** What `initTelemetry` set up, in words; `undefined` when nothing is exported. */
 export const exportSummary = (env: TelemetryEnv): string | undefined => {
-  const traces =
-    env.OTEL_EXPORTER_OTLP_ENDPOINT &&
-    destination(env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT);
-  const logs =
-    isLogExportEnabled(env) &&
-    destination(env.OTEL_EXPORTER_OTLP_LOGS_ENDPOINT || env.OTEL_EXPORTER_OTLP_ENDPOINT || '');
+  const shared = env.OTEL_EXPORTER_OTLP_ENDPOINT;
+  const traces = shared && destination(env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ?? shared);
+  const logsEndpoint = logExportEndpoint(env);
+  const logs = logsEndpoint && destination(logsEndpoint);
   if (traces && logs) {
     return traces === logs
       ? `Exporting traces and logs over OTLP to ${traces}`

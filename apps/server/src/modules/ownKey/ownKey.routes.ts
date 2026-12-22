@@ -1,6 +1,5 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { ownKeyController } from '@server/modules/ownKey/ownKey.controller';
 import { ownKeyStorageEnabledHook, ownKeyWriteLimitHook } from '@server/modules/ownKey/ownKey.hook';
 import {
   ownKeyBodySchema,
@@ -8,6 +7,8 @@ import {
   ownKeyParamsSchema,
   ownKeySchema,
 } from '@server/modules/ownKey/ownKey.validation';
+import { ownKeyService } from '@server/modules/ownKey/ownKey.service';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -27,7 +28,7 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'verified' },
-    handler: ownKeyController.list,
+    handler: async (req) => ownKeyService.list(getSessionData(req).user.id),
   });
 
   app.put('/:provider', {
@@ -52,7 +53,8 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
     },
     config: { access: 'verified' },
     onRequest: [ownKeyStorageEnabledHook, ownKeyWriteLimitHook],
-    handler: ownKeyController.save,
+    handler: async (req) =>
+      ownKeyService.save(getSessionData(req).user.id, req.params.provider, req.body.key, req.log),
   });
 
   app.delete('/:provider', {
@@ -73,7 +75,10 @@ const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'verified' },
-    handler: ownKeyController.remove,
+    handler: async (req, reply) => {
+      await ownKeyService.remove(getSessionData(req).user.id, req.params.provider);
+      return reply.status(204).send();
+    },
   });
   done();
 };

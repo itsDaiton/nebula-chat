@@ -26,7 +26,7 @@ describe('useChatStreamStore transitions', () => {
   const thread = [{ id: 'm1', role: 'user' as const, content: 'hi' }];
 
   it('begins a send with a fresh reply, no stream and no remembered refusal', () => {
-    useChatStreamStore.setState({ streamId: 'old', isMessageAllowanceReached: true });
+    useChatStreamStore.setState({ streamId: 'old', allowanceReached: 'message' });
 
     store().beginSend(thread);
 
@@ -34,8 +34,7 @@ describe('useChatStreamStore transitions', () => {
       history: thread,
       streamId: null,
       reply: { status: 'sending', stopRequested: false },
-      isMessageAllowanceReached: false,
-      isSpendAllowanceReached: false,
+      allowanceReached: null,
     });
   });
 
@@ -59,34 +58,49 @@ describe('useChatStreamStore transitions', () => {
     });
   });
 
-  it('hands a refused send back, with the allowance it hit', () => {
-    store().beginSend(thread);
+  it('rests a navigating reply at the end it reached, and leaves any other alone', () => {
+    store().setReply({ status: 'navigating', end: { status: 'stopped' } });
+    store().restReply();
+    expect(store().reply).toEqual({ status: 'stopped' });
 
-    store().rejectSend([], { isSpendAllowanceReached: true });
-
-    expect(store()).toMatchObject({
-      history: [],
-      reply: IDLE_REPLY,
-      isSpendAllowanceReached: true,
-    });
-  });
-
-  it('opens a Session keeping a reply in flight, and drops a finished one', () => {
     store().setReply({ status: 'streaming' });
-    store().openSession('s1', thread);
-    expect(store()).toMatchObject({ sessionId: 's1', reply: { status: 'streaming' } });
-
-    store().setReply({ status: 'failed', error: 'x' });
-    store().openSession('s2', thread);
-    expect(store().reply).toEqual(IDLE_REPLY);
+    store().restReply();
+    expect(store().reply).toEqual({ status: 'streaming' });
   });
 
-  it('clears the routed Session, and notes a cancelled Run', () => {
+  it.each([{ status: 'streaming' as const }, { status: 'failed' as const, error: 'x' }])(
+    'opens a Session without the $status reply of the one before it',
+    (reply) => {
+      store().markStreaming('st1');
+      store().setReply(reply);
+
+      store().openSession('s1', thread);
+
+      expect(store()).toMatchObject({
+        sessionId: 's1',
+        history: thread,
+        reply: IDLE_REPLY,
+        streamId: null,
+      });
+    },
+  );
+
+  it('clears the routed Session', () => {
     store().openSession('s1', thread);
     store().clearSession();
     expect(store()).toMatchObject({ history: [], sessionId: undefined, reply: IDLE_REPLY });
+  });
+
+  it('marks a cancelled Run ended in the thread, so its card says so before a reload', () => {
+    const question = { id: 'm2', role: 'assistant' as const, content: 'Which city?' };
+    store().openSession('s1', [
+      { ...question, id: 'm0', runId: 'r0', run: { status: 'completed', steps: [] } },
+      { ...question, runId: 'r1', run: { status: null, steps: [] } },
+    ]);
 
     store().markRunCancelled('r1');
+
     expect(store().cancelledRunId).toBe('r1');
+    expect(store().history.map(({ run }) => run?.status)).toEqual(['completed', 'cancelled']);
   });
 });

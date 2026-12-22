@@ -53,7 +53,7 @@ const Button = ({
   variant = 'default',
   size = 'default',
   loading = false,
-  disabled,
+  disabled = false,
   children,
   ...props
 }: ButtonProps) => (

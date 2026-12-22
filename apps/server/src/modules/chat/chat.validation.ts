@@ -10,6 +10,12 @@ export const sendMessageSchema = z.object({
   model: modelIdSchema
     .optional()
     .describe("Binds the Session to this Model before replying; omitted keeps the Session's Model"),
+  regenerateMessageId: z
+    .uuid()
+    .optional()
+    .describe(
+      "The Session's latest user Message, to answer again: its old reply is deleted, no Message is stored and the response cache is skipped. When the id or the `content` is not that Message's, a new Message is stored instead",
+    ),
 });
 
 export const sentMessageSchema = z
@@ -45,7 +51,11 @@ const meteredMessageAllowanceSchema = z
   .object({
     metered: z.literal(true),
     limit: z.number().int().nonnegative().describe('The configured message allowance'),
-    used: z.number().int().nonnegative().describe("The caller's live user-message count"),
+    used: z
+      .number()
+      .int()
+      .nonnegative()
+      .describe("The caller's user Messages, plus each time one was answered again"),
     remaining: z
       .number()
       .int()

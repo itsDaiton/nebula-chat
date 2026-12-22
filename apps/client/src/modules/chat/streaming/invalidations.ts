@@ -36,6 +36,12 @@ export const invalidateAfterSend = (queryClient: QueryClient, sessionId: string)
   void queryClient.invalidateQueries({ queryKey: getGetSessionQueryKey(sessionId) });
 };
 
+// A reply left behind still lands in its Session, so what the cache holds of that Session is stale.
+export const invalidateLeftReply = (queryClient: QueryClient, sessionId: string) => {
+  invalidateSession(queryClient, sessionId);
+  void queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey({ sessionId }) });
+};
+
 const RUN_REFRESH_MS = 500;
 
 // Module-level, not React state: a burst of finished Steps spans renders and components.

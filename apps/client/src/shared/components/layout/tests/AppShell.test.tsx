@@ -19,8 +19,8 @@ vi.mock('@/shared/hooks/useThemeMode', () => ({
   useThemeMode: () => ({ themeMode: 'dark', toggleThemeMode }),
 }));
 
-const layout = vi.hoisted(() => ({ isMobile: false, showSidePanels: true, showRightPanel: true }));
-vi.mock('@/shared/hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => layout }));
+const layout = vi.hoisted(() => ({ isDesktop: true }));
+vi.mock('@/shared/hooks/useIsDesktop', () => ({ useIsDesktop: () => layout.isDesktop }));
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 const session = {
@@ -34,8 +34,7 @@ const session = {
 };
 
 const setDesktop = (isDesktop: boolean) => {
-  layout.isMobile = !isDesktop;
-  layout.showSidePanels = isDesktop;
+  layout.isDesktop = isDesktop;
 };
 
 const sessionsPanel = () => screen.queryByText(resources.sessions.empty);

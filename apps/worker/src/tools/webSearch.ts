@@ -1,4 +1,5 @@
 import { tool } from '@langchain/core/tools';
+import type { ToolRunnableConfig } from '@langchain/core/tools';
 import { z } from 'zod';
 import { requireTavily, searchTavily } from '@worker/web/tavily';
 import { withDeadline } from '@worker/web/webToolError';
@@ -15,7 +16,7 @@ export type WebSearchDeps = {
 
 export const webSearchTool = ({ apiKey, keyless, timeoutMs, ...deps }: WebSearchDeps) =>
   tool(
-    async ({ query }, config): Promise<string> => {
+    async ({ query }, config: ToolRunnableConfig): Promise<string> => {
       requireTavily({ apiKey, keyless }, 'Web search');
       const results = await withDeadline(timeoutMs, config.signal, (signal) =>
         searchTavily(query, { ...deps, apiKey }, signal),

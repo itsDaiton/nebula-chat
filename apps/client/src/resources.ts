@@ -150,7 +150,6 @@ export const resources = {
     },
   },
   sessions: {
-    title: 'Sessions',
     loading: 'Loading sessions...',
     loadingMore: 'Loading more...',
     loadFailed: "Your Sessions couldn't be loaded.",
@@ -165,7 +164,6 @@ export const resources = {
     },
     archived: (title?: string) => (title ? `“${title}” archived` : 'Session archived'),
     single: {
-      loading: 'Loading session...',
       error: 'Error loading session',
     },
   },
@@ -443,7 +441,6 @@ export const resources = {
         empty: 'No Runs in this range.',
         loadFailed: 'Run usage could not be loaded.',
         loading: 'Loading Run usage',
-        agentsHeading: 'Agents by cost',
         outcomes: {
           completed: 'Completed',
           partial: 'Partial',
@@ -456,9 +453,8 @@ export const resources = {
           loading: 'Loading this Agent’s detail',
           close: 'Unpin Agent',
           trendLabel: 'Model calls per day for this Agent',
-          calls: 'Model calls',
+          count: 'Model calls',
         },
-        unpin: (label: string) => `Unpin ${label}`,
       },
       chartTitle: (metric: string) => `${metric} per day`,
       chartLabel: (metric: string) => `${metric} per day by Model, stacked`,
@@ -487,7 +483,7 @@ export const resources = {
         loadFailed: 'This Model’s detail could not be loaded.',
         loading: 'Loading this Model’s detail',
         close: 'Unpin Model',
-        prompts: 'Prompts',
+        count: 'Prompts',
         input: 'Input / call',
         output: 'Output / call',
         cost: 'Cost / call',
@@ -503,7 +499,6 @@ export const resources = {
       title: 'Operations',
       updated: (time: string) => `Updated ${time}`,
       refresh: 'Refresh',
-      services: { server: 'Server', worker: 'Worker' },
       unavailable: 'Worker health and queues are unavailable: Redis did not answer.',
       loading: 'Loading worker health and queues',
       tiles: { worker: 'Worker', waiting: 'Waiting jobs', failed: 'Failed jobs' },
@@ -536,45 +531,6 @@ export const resources = {
           error: 'Error',
           run: 'Run',
         },
-      },
-      logLevels: {
-        title: 'Log levels',
-        note: 'Changes revert on their own and are recorded in the Audit log',
-        loading: 'Loading log levels',
-        loadFailed: 'Could not load the log levels.',
-        columns: {
-          service: 'Service',
-          target: 'Target',
-          level: 'Level',
-          reverts: 'Reverts',
-          setBy: 'Set by',
-        },
-        bootLevel: 'boot level',
-        revertsIn: (wait: string) => `in ${wait}`,
-        revert: 'Revert',
-        reverting: 'Reverting…',
-        reverted: (service: string, target: string) =>
-          `${service} ${target} is back at its boot level`,
-        noInstance: 'No instance answered',
-        instances: (service: string, answered: number, receivers: number) => {
-          if (answered !== receivers)
-            return `${service}: ${answered} of ${receivers} instances answered`;
-          return `${service}: ${answered} ${plural(answered, 'instance', 'instances')}`;
-        },
-      },
-      panel: {
-        title: 'Change log level',
-        close: 'Close',
-        service: 'Service',
-        target: 'Target',
-        level: 'Level',
-        ttl: 'Reverts after',
-        notice: (service: string, ttl: string) =>
-          `Applies to every running ${service} instance and is logged under your name. It reverts to the boot level after ${ttl}.`,
-        apply: (service: string) => `Apply to ${service}`,
-        applying: 'Applying…',
-        sent: (receivers: number) =>
-          `Sent to ${receivers} ${plural(receivers, 'instance', 'instances')}`,
       },
     },
     audit: {
@@ -860,7 +816,6 @@ export const resources = {
         label: 'Two-factor authentication',
         description: 'Ask for a code from your authenticator app when you sign in.',
         on: 'On',
-        off: 'Off',
         turnOn: 'Turn on',
         turnOff: 'Turn off',
         cancel: 'Cancel',
@@ -886,12 +841,10 @@ export const resources = {
         downloadCodes: 'Download codes',
         downloadName: 'nebula-backup-codes.txt',
         done: 'Done',
-        enabled: 'Two-factor authentication is on.',
         disabled: 'Two-factor authentication is off.',
         disablePrompt: 'Enter your password to turn off two-factor authentication.',
         regenerate: 'New backup codes',
         regeneratePrompt: 'Enter your password. Your old backup codes stop working.',
-        regenerated: 'New backup codes ready.',
       },
     },
     archived: {
@@ -972,7 +925,6 @@ export const resources = {
       },
       accountId: {
         label: 'Account ID',
-        description: 'Quote this if you contact support.',
         copyLabel: 'Copy account ID',
       },
     },

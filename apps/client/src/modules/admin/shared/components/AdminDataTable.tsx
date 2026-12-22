@@ -1,45 +1,34 @@
 import { useQuery } from '@tanstack/react-query';
-import { FlexRender, type RowData } from '@tanstack/react-table';
+import { FlexRender } from '@tanstack/react-table';
 import { useVirtualRows } from '@/modules/admin/shared/hooks/useVirtualRows';
 import { AdminTablePager } from '@/modules/admin/shared/components/AdminTablePager';
+import { AdminTableStatus } from '@/modules/admin/shared/components/AdminTableStatus';
 import type { AdminDataTableProps } from '@/modules/admin/shared/types/types';
-import { resources } from '@/resources';
-import { Button } from '@/shared/components/ui/button';
-import { SkeletonList } from '@/shared/components/SkeletonList';
 import { cn } from '@/shared/utils/cn';
 
 const NO_ROWS: never[] = [];
 
 /** A server-paged table: the rows come from the query the page hands in, virtualized, selectable, and paged by cursor. */
-export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
+export const AdminDataTable = <TRow extends { id: string }, TSearch, TData>({
   columns,
   search,
   queryOptions,
-  getRowId,
   selectedId,
   onSelect,
-  onNext,
-  canPrevious,
-  onPrevious,
-  label,
-  empty,
-  errorMessage,
+  paging,
+  text,
 }: AdminDataTableProps<TRow, TSearch, TData>) => {
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery(queryOptions(search));
-  const rows = data?.rows ?? NO_ROWS;
-  const { scrollRef, table, tableRows, items, paddingTop, paddingBottom } = useVirtualRows(
+  const { scrollRef, table, visibleRows, paddingTop, paddingBottom } = useVirtualRows(
     columns,
-    rows,
-    getRowId,
+    data?.rows ?? NO_ROWS,
   );
-  const columnCount = columns.length;
-  const cell = 'h-10 px-3 whitespace-nowrap border-b border-border';
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto">
         <table
-          aria-label={label}
+          aria-label={text.title}
           aria-busy={isPlaceholderData}
           className={cn(
             // Separate borders: under border-collapse a sticky header's borders leak and rows show through.
@@ -56,7 +45,7 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
                     scope="col"
                     className="h-[34px] border-y border-border bg-raised px-3 text-left text-[11.5px] font-medium whitespace-nowrap text-muted-foreground first:pl-5"
                   >
-                    {header.isPlaceholder ? null : <FlexRender header={header} />}
+                    <FlexRender header={header} />
                   </th>
                 ))}
               </tr>
@@ -65,11 +54,10 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
           <tbody>
             {paddingTop > 0 && (
               <tr>
-                <td colSpan={columnCount} style={{ height: paddingTop }} />
+                <td colSpan={columns.length} style={{ height: paddingTop }} />
               </tr>
             )}
-            {items.map((item) => {
-              const row = tableRows[item.index];
+            {visibleRows.map((row) => {
               const selected = row.id === selectedId;
               return (
                 <tr
@@ -80,16 +68,19 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
                     'cursor-pointer text-foreground-secondary hover:bg-hover focus-visible:bg-hover focus-visible:outline-none',
                     selected && 'bg-hover text-foreground shadow-[inset_2px_0_0_var(--foreground)]',
                   )}
-                  onClick={() => onSelect(row.original)}
+                  onClick={() => onSelect(row.id)}
                   onKeyDown={(event) => {
                     if (event.key !== 'Enter' && event.key !== ' ') return;
                     event.preventDefault();
-                    onSelect(row.original);
+                    onSelect(row.id);
                   }}
                 >
-                  {row.getAllCells().map((tableCell) => (
-                    <td key={tableCell.id} className={cn(cell, 'first:pl-5')}>
-                      <FlexRender cell={tableCell} />
+                  {row.getAllCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      className="h-10 border-b border-border px-3 whitespace-nowrap first:pl-5"
+                    >
+                      <FlexRender cell={cell} />
                     </td>
                   ))}
                 </tr>
@@ -97,38 +88,20 @@ export const AdminDataTable = <TRow extends RowData, TSearch, TData>({
             })}
             {paddingBottom > 0 && (
               <tr>
-                <td colSpan={columnCount} style={{ height: paddingBottom }} />
+                <td colSpan={columns.length} style={{ height: paddingBottom }} />
               </tr>
             )}
           </tbody>
         </table>
-        {isPending && (
-          <output aria-label={resources.admin.table.loading} className="flex flex-col">
-            <SkeletonList count={8} className="mx-5 my-2 h-6" />
-          </output>
-        )}
-        {isError && (
-          <div role="alert" className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-            <p className="text-sm text-destructive">{errorMessage}</p>
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              {resources.admin.table.retry}
-            </Button>
-          </div>
-        )}
-        {data && rows.length === 0 && (
-          <div className="px-6 py-12 text-center">
-            <p className="text-sm">{empty.title}</p>
-            <p className="mt-2 text-xs text-muted-foreground">{empty.hint}</p>
-          </div>
-        )}
+        <AdminTableStatus
+          isPending={isPending}
+          isError={isError}
+          isEmpty={data?.rows.length === 0}
+          onRetry={() => void refetch()}
+          text={text}
+        />
       </div>
-      <AdminTablePager
-        shown={data ? rows.length : undefined}
-        nextCursor={data?.nextCursor}
-        canPrevious={canPrevious}
-        onPrevious={onPrevious}
-        onNext={onNext}
-      />
+      <AdminTablePager shown={data?.rows.length} nextCursor={data?.nextCursor} {...paging} />
     </div>
   );
 };

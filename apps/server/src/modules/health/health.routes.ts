@@ -1,5 +1,4 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
-import { healthController } from '@server/modules/health/health.controller';
 import { apiRootSchema, healthSchema } from '@server/modules/health/health.validation';
 import { neverShed } from '@server/plugins/underPressure.plugin';
 import { jsonResponse } from '@server/utils/jsonResponse';
@@ -17,7 +16,7 @@ const healthRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         200: jsonResponse('API is reachable', apiRootSchema),
       },
     },
-    handler: healthController.root,
+    handler: () => ({ message: 'Welcome to the Nebula Chat API' }),
   });
 
   app.get('/health', {
@@ -31,7 +30,7 @@ const healthRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
         200: jsonResponse('Server is healthy', healthSchema),
       },
     },
-    handler: healthController.check,
+    handler: () => ({ status: 'ok' as const, timestamp: new Date().toISOString() }),
   });
   done();
 };

@@ -2,22 +2,20 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type FieldValues, type Path } from 'react-hook-form';
 import { FormAlert } from '@/shared/components/form/FormAlert';
 import { AuthFormField } from '@/modules/auth/components/AuthFormField';
+import { AuthFormSubmit } from '@/modules/auth/components/AuthFormSubmit';
 import { CardHeading } from '@/shared/components/form/CardHeading';
 import { CardStatus } from '@/shared/components/form/CardStatus';
 import { useAuthMutation } from '@/modules/auth/hooks/useAuthMutation';
 import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import type { AuthFormProps } from '@/modules/auth/types/types';
 import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
-import { resources } from '@/resources';
-import { Button } from '@/shared/components/ui/button';
-import { cn } from '@/shared/utils/cn';
 import { setServerError } from '@/shared/utils/setServerError';
 
 /** One auth form — sign-in, sign-up, forgot, reset or change password — as its config describes it. */
 export const AuthForm = <Values extends FieldValues>({
   config,
   header = 'full',
-  compact = false,
+  compact,
   onSuccess,
   onError,
   labelActions,
@@ -96,15 +94,12 @@ export const AuthForm = <Values extends FieldValues>({
             labelAction={labelActions?.[field.name]}
           />
         ))}
-        <Button
-          type="submit"
-          size={compact ? 'default' : 'lg'}
-          variant={destructive ? 'destructive' : 'default'}
-          loading={isPending}
-          className={cn('mt-2', compact ? 'self-start' : 'w-full')}
-        >
-          {isPending ? resources.auth.actions.working : submitLabel}
-        </Button>
+        <AuthFormSubmit
+          label={submitLabel}
+          compact={compact}
+          destructive={destructive}
+          isPending={isPending}
+        />
       </div>
     </form>
   );

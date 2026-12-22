@@ -16,34 +16,35 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   `src/libs/api/generated/**`; the cache owns loading, errors, dedup and refetching.
 - **Client state** is what the browser owns (drawer open, selected model, input text). It lives in
   [Zustand](https://zustand.docs.pmnd.rs/) stores.
-- **Chat streaming** is send, then subscribe (ADR-0014). `useChatStream` creates the Session for a new chat
-  (`useCreateSession`), sends the Message with the generated `useSendMessage` mutation (202
-  `{ messageId, streamId }`), then opens the reply stream through the generated `readReplyStream` (a fetch
-  mutator, `libs/api/streamClient.ts`, that returns the raw `Response`). The hook only orchestrates send and
-  resume; `useReplyControls` owns abort, stop, settle and the abort controller. The work is React-free in
-  `modules/chat/streaming/`, one small helper per file: `sendReply.ts` creates the Session (after the allowance
-  check) and posts the Message, `sendErrors.ts` names how a refused send ends, `followReply.ts` follows a reply
-  through a `ReplySink` and runs its completion, `followStream.ts` opens and reads the stream
+- **Chat streaming** is send, then subscribe (ADR-0014). `useChatStream` has two calls: `send` creates the Session for a
+  new chat, sends the Message (202 `{ messageId, streamId }`) and follows its stream; `resume` re-attaches to one. It reads
+  the thread from the store, so a caller passes only the text, the Model and the Reply mode. The work is React-free in
+  `modules/chat/streaming/`, one small helper per file, each writing the chat store itself: `postMessage.ts` creates the
+  Session (after the allowance check) and posts the Message with the generated request functions, `replyControls.ts` owns
+  the one abort controller (`beginReply` ends the reader before it, and `leaveReply` ends it when `syncRoutedChat` opens another Session: the store holds one thread, the worker still saves the reply, and going back resumes it) and `stopReply` (one the server never hears aborts the reader, and `useChatStream` settles it), `sendErrors.ts` holds one table from
+  error code to what a refused send does (`handleRefusal`), `followReply.ts` follows a reply and runs its completion,
+  `followStream.ts` opens and reads the stream
   (`parseSseStream.ts`) and reconnects by recursion rather than a loop, `applyStreamEvent.ts` folds each event
   into the history and returns the `ReplyEnd` when one ends the reply, `replyHistory.ts` edits the trailing
-  reply, `invalidations.ts` names every cache invalidation, and `savedReply.ts` reads the saved Messages.
+  reply, `invalidations.ts` names every cache invalidation, and `showSavedReply.ts` reads the saved Messages.
   `readReplyStream` is only called from `followStream.ts`; its generated react-query hook (`useReadReplyStream`) must never be used, because it
   would go through axios and buffer the body. A dropped stream reconnects with backoff, passing the last
   event id as `lastEventId` and skipping any entry at or before it; a 404 (expired) shows the saved
-  Messages instead. `resumeStream` re-attaches to a Session's `activeStreamId` (called render-time from
-  `ChatContainer`), and `stop` posts `cancelReplyStream`, deferred until the send names the stream.
+  Messages instead. `resume` re-attaches to a Session's `activeStreamId` (called render-time from
+  `useReplyResume`), and `stopReply` posts `cancelReplyStream`, deferred until the send names the stream.
   The newest reply's lifecycle is the one `reply: ReplyState` union in the store (`sending` → `streaming` →
   `idle` | `stopped` | `failed`, with `navigating` holding that end while a new chat moves to its route).
-  Move it through the store's named transitions (`beginSend`, `markStreaming`, `setReply`, `rejectSend`, …), never a
+  Move it through the store's named transitions (`beginSend`, `markStreaming`, `setReply`, `restReply`, `rejectSend`, …), never a
   raw `setState` from a hook; read "busy" with `isReplyInFlight`, and never add a parallel flag for it.
   Every frame is checked once by `streaming/parseFrame.ts` against the contract's `replyStreamEventSchema`, so
-  `applyStreamEvent` switches on one typed event; an invalid Own key comes back as `invalidOwnKey` and the hook's
-  `onInvalidOwnKey` offers Settings, so no toast lives in the pipeline.
+  `applyStreamEvent` switches on one typed event; an invalid Own key comes back as `invalidOwnKey`, which
+  `offerSettingsForInvalidKey` turns into the toast.
 - **Runs** ride the same stream. A Session's Reply mode (`replyMode`, ADR-0035) is fixed with its first Message:
-  on a new chat the composer's Run toggle (`isRunMode` in `useRunModeStore`) chooses it and `streamMessage` passes
+  on a new chat the composer's Run toggle (`isRunMode` in `useRunModeStore`) chooses it and `send` passes
   it to `createSession`; once a Session exists `useRunMode` reads `replyMode` from it (off for a Guest whatever
   the store holds), the toggle shows it read-only and `ModelSelect` is disabled in a Run Session. The toggle
-  resets when a new chat starts, not per send, and regenerate passes the Session's mode to `streamMessage`. A `run` send answers with a `runId`: the hook puts it and an empty
+  resets when a new chat starts, not per send, and Regenerate (and Retry) passes the Session's mode and `regenerate: true` to `send`, which replaces the last reply under its prompt
+  and names that prompt by its server id (`savedPromptId`), never by its text. `useRunMode` also returns the one `block` (`guest`, `answering` or `locked`) that disables the toggle. A `run` send answers with a `runId`: the hook puts it and an empty
   `run: RunProgress` on the trailing assistant Message and calls `useInspectorStore.showRun` (`modules/runs/stores`). The stream's
   `step-started`, `step-finished` and `run-finished` frames are checked by `parseFrame`, folded into that Message (`applyRunEvent`: a flat list of `RunStep`s in first-seen order, each
   keeping its `turn` and `parentStepId`; a higher `attempt` resets the Step in place and, for the Output Step,
@@ -52,14 +53,16 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   through `invalidateRunThrottled`, and `run-finished` refetches at once). The turn grouping is derived from that flat list when rendering
   (`groupSteps` in `modules/runs/utils`, the same one the Inspector uses), never stored. Stop cancels a Run like a Direct reply: `run-finished` sets
   `cancelled`, and the reply keeps its Steps even when no answer had streamed. A `403 Forbidden` to a Run send returns the text to the composer and toasts the error.
-  A Run send names no `model`. While the picked Model is Retired (in the catalog, or learned from a 410 `ModelRetired` in
-  `useRetiredModelStore`, since the browser may keep the catalog an hour), `RetiredModelNotice` sits above a Direct
-  composer and `ChooseModelButton` replaces send. A Premium model does the same for a Metered user (`useModelLock`: Guest "Sign up to use",
-  unverified "Verify your email to use"; a 403 `ModelNotAllowed` is learned in `usePremiumModelStore`), and its picker row is locked, not picked.
+  A Run send names no `model`. `useModelBlock` names why a Model takes no sends as one `ModelBlock`: `retired`, or for a Premium model
+  `sign-up` (a Guest) or `verify` (an unverified user). It reads the catalog and what a 410 `ModelRetired` or 403 `ModelNotAllowed`
+  taught this tab (`useLearnedBlocksStore`, since the browser may keep the catalog an hour). While the picked Model is blocked,
+  `RetiredModelNotice` sits above a Direct composer and `ChooseModelButton` replaces send; its picker row is greyed out, not picked.
+  `useAllowance` is the one read of either allowance (`left` or `spent`, messages for a Metered user, spend for a verified one); a send refused
+  at one sets `allowanceReached`, so the wall shows on a stale read.
   `useChatSession` selects the newest Run of the Session on screen (or none) when it changes.
   A `run-waiting` frame puts the Clarifying question on the trailing assistant Message, under the saved
   question Message's id. Whether a Run is waiting is server state: `useWaitingRun` reads the Session's
-  `waitingRun`, hides it while a reply is in flight, and cancels it on its question stream (`cancelledRunId`
+  `waitingRun` and hides it while a reply is in flight; `AnswerHintRow` cancels it on its question stream (`cancelledRunId`
   hides it until the worker has settled the Run). An accepted send invalidates the Session, since it may have
   been the answer.
 

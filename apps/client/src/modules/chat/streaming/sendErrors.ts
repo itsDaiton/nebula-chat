@@ -1,51 +1,57 @@
 import { isAppError } from '@nebula-chat/errors';
+import type { QueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
-import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import {
   invalidateMessageAllowance,
   invalidateSpendAllowance,
 } from '@/modules/chat/streaming/invalidations';
-import { usePremiumModelStore } from '@/modules/chat/stores/usePremiumModelStore';
-import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
-import type { SendRefusal, SendFailure } from '@/modules/chat/types/types';
+import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksStore';
+import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import type { SendOptions } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 
 export const replyErrorMessage = (err: unknown): string =>
   err instanceof Error && err.message ? err.message : resources.chat.streamError;
 
-// Nothing is persisted for a send refused at the allowance or a forbidden Run, so both hand the message back.
-export const sendFailureOf = (err: unknown, mode: CreateSessionBodyReplyMode): SendFailure => {
-  if (!isAppError(err)) return 'failed';
-  if (err.code === ErrorCode.MessageAllowanceReached) return 'allowance-reached';
-  if (err.code === ErrorCode.SpendAllowanceReached) return 'spend-allowance-reached';
-  if (err.code === ErrorCode.ModelRetired) return 'model-retired';
-  if (err.code === ErrorCode.ModelNotAllowed) return 'model-not-allowed';
-  return mode === CreateSessionBodyReplyMode.run && err.code === ErrorCode.Forbidden
-    ? 'run-forbidden'
-    : 'failed';
+// Each refusal shows why, and resyncs what it proved stale: an allowance read, or this tab's cached catalog.
+const REFUSALS: Partial<Record<ErrorCode, (queryClient: QueryClient, send: SendOptions) => void>> =
+  {
+    [ErrorCode.MessageAllowanceReached]: (queryClient) => {
+      useChatStreamStore.getState().markAllowanceReached('message');
+      invalidateMessageAllowance(queryClient);
+    },
+    [ErrorCode.SpendAllowanceReached]: (queryClient) => {
+      useChatStreamStore.getState().markAllowanceReached('spend');
+      invalidateSpendAllowance(queryClient);
+    },
+    [ErrorCode.ModelRetired]: (_queryClient, { model }) =>
+      useLearnedBlocksStore.getState().learnBlock(model, 'retired'),
+    [ErrorCode.ModelNotAllowed]: (_queryClient, { model }) =>
+      useLearnedBlocksStore.getState().learnBlock(model, 'premium'),
+  };
+
+const refusalOf = (code: ErrorCode, mode: CreateSessionBodyReplyMode, message: string) =>
+  mode === 'run' && code === ErrorCode.Forbidden ? () => toast.error(message) : REFUSALS[code];
+
+/** Handles a send the server refused, which persisted nothing; false when the reply failed instead. */
+export const handleRefusal = (err: unknown, queryClient: QueryClient, send: SendOptions) => {
+  const refuse = isAppError(err) && refusalOf(err.code, send.mode, err.message);
+  if (!refuse) return false;
+  refuse(queryClient, send);
+  return true;
 };
 
-// A refused send goes back to the composer and resyncs what the refusal showed to be stale.
-const SEND_REFUSALS: Partial<Record<SendFailure, SendRefusal>> = {
-  'allowance-reached': {
-    state: { isMessageAllowanceReached: true },
-    onRefused: invalidateMessageAllowance,
-  },
-  'spend-allowance-reached': {
-    state: { isSpendAllowanceReached: true },
-    onRefused: invalidateSpendAllowance,
-  },
-  // A Model retired since this tab cached the catalog: the composer asks for another, as it does for one the catalog marks.
-  'model-retired': {
-    state: {},
-    onRefused: (_queryClient, model) => useRetiredModelStore.getState().markRetired(model),
-  },
-  // A Premium model this tab's catalog did not flag: the picker locks it like one it did.
-  'model-not-allowed': {
-    state: {},
-    onRefused: (_queryClient, model) => usePremiumModelStore.getState().markPremium(model),
-  },
+/** A send that failed with another Session on screen: that thread stays, so a toast says why, and an empty composer takes the text back. */
+export const returnLeftSend = (
+  err: unknown,
+  content: string,
+  { isRefused, regenerate }: { isRefused: boolean; regenerate: boolean | undefined },
+) => {
+  // A refusal has already shown why.
+  if (!isRefused) toast.error(replyErrorMessage(err));
+  const { message, setMessage } = useMessageStore.getState();
+  if (!regenerate && !message) setMessage(content);
 };
-
-export const sendRefusalOf = (failure: SendFailure): SendRefusal | undefined =>
-  SEND_REFUSALS[failure];

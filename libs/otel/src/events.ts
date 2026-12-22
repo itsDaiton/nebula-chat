@@ -52,17 +52,12 @@ export type LogEventName =
   | 'worker.started'
   | 'worker.start.failed'
   | 'worker.shutdown.failed'
+  | 'worker.presence.failed'
   | 'redis.connect.failed'
   | 'otel.started'
   | 'otel.start.failed'
   | 'otel.log_export.failed'
   | 'otel.log_export.restored'
-  // Log control
-  | 'log.level.changed'
-  | 'log.level.reverted'
-  | 'log.level.message.rejected'
-  | 'log.level.listen.failed'
-  | 'log.level.report.failed'
   // Auth
   | 'auth.user_deleted_callback.failed'
   // Adapters

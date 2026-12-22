@@ -1,56 +1,71 @@
-import { QueryClient } from '@tanstack/react-query';
-import { describe, expect, it } from 'vitest';
 import { AppError } from '@nebula-chat/errors';
-import { ErrorCode } from '@/libs/api/generated/model/errorCode';
-import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
+import type { QueryClient } from '@tanstack/react-query';
+import { toast as sonner } from 'sonner';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  sendRefusalOf,
-  replyErrorMessage,
-  sendFailureOf,
-} from '@/modules/chat/streaming/sendErrors';
-import { usePremiumModelStore } from '@/modules/chat/stores/usePremiumModelStore';
-import { useRetiredModelStore } from '@/modules/chat/stores/useRetiredModelStore';
+  getGetMessageAllowanceQueryKey,
+  getGetSpendAllowanceQueryKey,
+} from '@/libs/api/generated/chat/chat';
+import { ErrorCode } from '@/libs/api/generated/model/errorCode';
+import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksStore';
+import { handleRefusal, replyErrorMessage } from '@/modules/chat/streaming/sendErrors';
 import { resources } from '@/resources';
+import { createTestQueryClient } from '@/test/render';
 
-describe('sendFailureOf', () => {
-  it('names a send refused at the message allowance, in either mode', () => {
-    const refused = new AppError(ErrorCode.MessageAllowanceReached, 'Out of messages');
+let queryClient: QueryClient;
 
-    expect(sendFailureOf(refused, CreateSessionBodyReplyMode.direct)).toBe('allowance-reached');
-    expect(sendFailureOf(refused, CreateSessionBodyReplyMode.run)).toBe('allowance-reached');
+const refuse = (code: ErrorCode, mode: 'direct' | 'run' = 'direct') =>
+  handleRefusal(new AppError(code, 'Refused'), queryClient, { model: 'gpt-4o', mode });
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+  queryClient = createTestQueryClient();
+  useChatStreamStore.setState({ allowanceReached: null });
+  useLearnedBlocksStore.setState({ learned: {} });
+});
+
+describe('handleRefusal', () => {
+  it.each([
+    [ErrorCode.MessageAllowanceReached, 'message', getGetMessageAllowanceQueryKey()],
+    [ErrorCode.SpendAllowanceReached, 'spend', getGetSpendAllowanceQueryKey()],
+  ] as const)('raises the wall and resyncs the read on %s, in either mode', (code, kind, key) => {
+    queryClient.setQueryData(key, {});
+
+    expect(refuse(code)).toBe(true);
+    expect(refuse(code, 'run')).toBe(true);
+
+    expect(useChatStreamStore.getState().allowanceReached).toBe(kind);
+    expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
   });
 
-  it('names a send refused at the spend allowance, in either mode', () => {
-    const refused = new AppError(ErrorCode.SpendAllowanceReached, 'Resets on 2026-12-01');
+  it.each([
+    [ErrorCode.ModelRetired, 'retired'],
+    [ErrorCode.ModelNotAllowed, 'premium'],
+  ] as const)(
+    'teaches the tab about the Model on %s, before its catalog says so',
+    (code, reason) => {
+      expect(refuse(code)).toBe(true);
 
-    expect(sendFailureOf(refused, CreateSessionBodyReplyMode.direct)).toBe(
-      'spend-allowance-reached',
-    );
-    expect(sendFailureOf(refused, CreateSessionBodyReplyMode.run)).toBe('spend-allowance-reached');
+      expect(useLearnedBlocksStore.getState().learned).toEqual({ 'gpt-4o': reason });
+    },
+  );
+
+  it('says why a Run is forbidden, but leaves a forbidden Direct send a failed reply', () => {
+    const toast = vi.spyOn(sonner, 'error');
+
+    expect(refuse(ErrorCode.Forbidden)).toBe(false);
+    expect(toast).not.toHaveBeenCalled();
+
+    expect(refuse(ErrorCode.Forbidden, 'run')).toBe(true);
+    expect(toast).toHaveBeenCalledWith('Refused');
   });
 
-  it('names a Run send that is forbidden, but not a Direct one', () => {
-    const forbidden = new AppError(ErrorCode.Forbidden, 'Runs are for Registered users');
-
-    expect(sendFailureOf(forbidden, CreateSessionBodyReplyMode.run)).toBe('run-forbidden');
-    expect(sendFailureOf(forbidden, CreateSessionBodyReplyMode.direct)).toBe('failed');
-  });
-
-  it('names a send refused because its Model is Retired, in either mode', () => {
-    const retired = new AppError(ErrorCode.ModelRetired, 'The Model gpt-5 is retired.');
-
-    expect(sendFailureOf(retired, CreateSessionBodyReplyMode.direct)).toBe('model-retired');
-    expect(sendFailureOf(retired, CreateSessionBodyReplyMode.run)).toBe('model-retired');
-  });
-
-  it('names a send refused because its Model is Premium and the caller Metered', () => {
-    const refused = new AppError(ErrorCode.ModelNotAllowed, 'The Model is not available.');
-
-    expect(sendFailureOf(refused, CreateSessionBodyReplyMode.direct)).toBe('model-not-allowed');
-  });
-
-  it('calls anything else a failed reply', () => {
-    expect(sendFailureOf(new Error('Network down'), CreateSessionBodyReplyMode.run)).toBe('failed');
+  it('leaves anything else a failed reply', () => {
+    expect(refuse(ErrorCode.Internal, 'run')).toBe(false);
+    expect(
+      handleRefusal(new Error('Network down'), queryClient, { model: 'gpt-4o', mode: 'run' }),
+    ).toBe(false);
   });
 });
 
@@ -62,35 +77,5 @@ describe('replyErrorMessage', () => {
   it('falls back to the generic message for an empty or unknown error', () => {
     expect(replyErrorMessage(new Error(''))).toBe(resources.chat.streamError);
     expect(replyErrorMessage('boom')).toBe(resources.chat.streamError);
-  });
-});
-
-describe('sendRefusalOf', () => {
-  it.each([
-    ['allowance-reached', { isMessageAllowanceReached: true }],
-    ['spend-allowance-reached', { isSpendAllowanceReached: true }],
-  ] as const)('flags %s in the store so the wall shows', (failure, state) => {
-    expect(sendRefusalOf(failure)?.state).toEqual(state);
-  });
-
-  it('teaches the tab that a refused Model is Retired, even before its catalog says so', () => {
-    useRetiredModelStore.setState({ learned: [] });
-    sendRefusalOf('model-retired')?.onRefused(new QueryClient(), 'gpt-4o');
-
-    expect(useRetiredModelStore.getState().learned).toEqual(['gpt-4o']);
-    useRetiredModelStore.setState({ learned: [] });
-  });
-
-  it('teaches the tab that a refused Model is Premium, even before its catalog says so', () => {
-    usePremiumModelStore.setState({ learned: [] });
-    sendRefusalOf('model-not-allowed')?.onRefused(new QueryClient(), 'claude-fable-5-2');
-
-    expect(usePremiumModelStore.getState().learned).toEqual(['claude-fable-5-2']);
-    usePremiumModelStore.setState({ learned: [] });
-  });
-
-  it('leaves other failures to the generic handling', () => {
-    expect(sendRefusalOf('failed')).toBeUndefined();
-    expect(sendRefusalOf('run-forbidden')).toBeUndefined();
   });
 });

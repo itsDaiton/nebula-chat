@@ -1,6 +1,6 @@
-import { eq, asc, desc, and, count, isNotNull, sql, getTableColumns } from 'drizzle-orm';
+import { eq, gt, asc, desc, and, isNotNull, sql, getTableColumns } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { messages, modelCalls, sessions } from '@nebula-chat/db';
+import { messages, modelCalls, sessions, onlyRow } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { whenDefined } from '@server/utils/query/whenDefined';
@@ -50,7 +50,13 @@ export const messageRepository: {
     sessionId?: string,
   ) => Promise<MessageWithMetaRow[]>;
   createTx: (tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) => Promise<MessageRow>;
-  countUserMessagesByOwner: (userId: string) => Promise<number>;
+  countPromptsByOwner: (userId: string) => Promise<number>;
+  findLatestPromptTx: (
+    tx: DbTransaction,
+    sessionId: string,
+  ) => Promise<Pick<MessageRow, 'id' | 'content' | 'createdAt'> | null>;
+  countRegenerationTx: (tx: DbTransaction, messageId: string) => Promise<void>;
+  deleteRepliesSinceTx: (tx: DbTransaction, sessionId: string, since: Date) => Promise<void>;
 } = {
   // Reads are owner-scoped through the message's session (ADR-0010 §2): another user's message reads as absent.
   async findById({ messageId }: MessageIdParams, userId: string) {
@@ -83,19 +89,48 @@ export const messageRepository: {
   },
   async createTx(tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) {
     const { sessionId, content, role, tokenCount, runId } = data;
-    const [row] = await tx
-      .insert(messages)
-      .values({ sessionId, content, role, tokenCount: tokenCount ?? null, runId: runId ?? null })
-      .returning();
-    return row!;
+    return onlyRow(
+      await tx
+        .insert(messages)
+        .values({ sessionId, content, role, tokenCount: tokenCount ?? null, runId: runId ?? null })
+        .returning(),
+    );
   },
-  async countUserMessagesByOwner(userId: string) {
-    // Guest message allowance (ADR-0010 §4): the owner's live count of `user` messages, joined through their sessions.
+  async countPromptsByOwner(userId: string) {
+    // Message allowance (ADR-0010 §4): the owner's live `user` Messages and their regenerations, joined through their Sessions.
     const [row] = await db
-      .select({ value: count() })
+      .select({
+        value: sql`count(*) + coalesce(sum(${messages.regenerations}), 0)`.mapWith(Number),
+      })
       .from(messages)
       .innerJoin(sessions, eq(messages.sessionId, sessions.id))
       .where(and(eq(sessions.userId, userId), eq(messages.role, 'user')));
     return row?.value ?? 0;
+  },
+  async findLatestPromptTx(tx, sessionId) {
+    const [row] = await tx
+      .select({ id: messages.id, content: messages.content, createdAt: messages.createdAt })
+      .from(messages)
+      .where(and(eq(messages.sessionId, sessionId), eq(messages.role, 'user')))
+      .orderBy(desc(messages.createdAt))
+      .limit(1);
+    return row ?? null;
+  },
+  async countRegenerationTx(tx, messageId) {
+    await tx
+      .update(messages)
+      .set({ regenerations: sql`${messages.regenerations} + 1` })
+      .where(eq(messages.id, messageId));
+  },
+  async deleteRepliesSinceTx(tx, sessionId, since) {
+    await tx
+      .delete(messages)
+      .where(
+        and(
+          eq(messages.sessionId, sessionId),
+          eq(messages.role, 'assistant'),
+          gt(messages.createdAt, since),
+        ),
+      );
   },
 };

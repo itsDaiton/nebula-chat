@@ -1,13 +1,16 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { streamController } from '@server/modules/stream/stream.controller';
+import { runService } from '@server/modules/run/run.service';
+import { streamService } from '@server/modules/stream/stream.service';
 import {
   replyStreamHeadersSchema,
   replyStreamQuerySchema,
   replyStreamSchema,
   streamParamsSchema,
 } from '@server/modules/stream/stream.validation';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
+import { setSseHeaders } from '@server/utils/sse';
 
 const streamRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('/:streamId', {
@@ -33,7 +36,23 @@ const streamRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'user' },
-    handler: streamController.relay,
+    handler: async (req, reply) => {
+      const { streamId } = req.params;
+      // An EventSource resends the last id it saw as a header; a hand-rolled reconnect uses the query.
+      const afterId = req.headers['last-event-id'] ?? req.query.lastEventId ?? '0';
+      // Before hijacking, so a 404 still goes through the error handler as the JSON envelope.
+      await streamService.assertReadable(streamId, getSessionData(req).user.id);
+
+      reply.hijack();
+      setSseHeaders(reply);
+      const { raw } = reply;
+      raw.flushHeaders();
+      const disconnected = new AbortController();
+      raw.on('close', () => disconnected.abort());
+      const write = (chunk: string) => raw.write(chunk);
+      await streamService.relay(streamId, afterId, write, disconnected.signal, req.log);
+      raw.end();
+    },
   });
   app.post('/:streamId/cancel', {
     schema: {
@@ -50,7 +69,15 @@ const streamRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'user' },
-    handler: streamController.cancel,
+    handler: async (req, reply) => {
+      const { streamId } = req.params;
+      const { id } = getSessionData(req).user;
+      if ((await streamService.cancel(streamId, id, req.log)) === 'ended') {
+        // A stream that ended on a Clarifying question leaves a waiting Run that this stop cancels.
+        await runService.cancelWaitingRunOfStream(streamId, id, req.log);
+      }
+      return reply.status(204).send();
+    },
   });
   done();
 };

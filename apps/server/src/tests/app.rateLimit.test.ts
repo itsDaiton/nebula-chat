@@ -53,9 +53,9 @@ describe('rate limits keyed on cf-connecting-ip', () => {
   it('answers 429 with the error envelope and Retry-After past 10 operator requests a minute, whatever the token', async () => {
     const headers = { 'cf-connecting-ip': '198.51.100.1', authorization: 'Bearer wrong' };
     const all = await statuses(10, () =>
-      app.inject({ method: 'GET', url: '/api/internal/log-level', headers }),
+      app.inject({ method: 'GET', url: '/api/internal/admins', headers }),
     );
-    const res = await app.inject({ method: 'GET', url: '/api/internal/log-level', headers });
+    const res = await app.inject({ method: 'GET', url: '/api/internal/admins', headers });
 
     expect(all.every((status) => status === 404)).toBe(true);
     expect(res.statusCode).toBe(429);
@@ -65,9 +65,7 @@ describe('rate limits keyed on cf-connecting-ip', () => {
 
   it('shares one bucket across the /api/internal routes', async () => {
     const headers = { 'cf-connecting-ip': '198.51.100.2' };
-    await statuses(10, () =>
-      app.inject({ method: 'GET', url: '/api/internal/log-level', headers }),
-    );
+    await statuses(10, () => app.inject({ method: 'POST', url: '/api/internal/admins', headers }));
 
     const res = await app.inject({ method: 'GET', url: '/api/internal/admins', headers });
 
@@ -78,7 +76,7 @@ describe('rate limits keyed on cf-connecting-ip', () => {
     const results = await statuses(11, (i) =>
       app.inject({
         method: 'GET',
-        url: '/api/internal/log-level',
+        url: '/api/internal/admins',
         remoteAddress: `10.9.0.${i + 1}`,
         headers: { 'cf-connecting-ip': '198.51.100.3', 'x-forwarded-for': `203.0.113.${i + 1}` },
       }),
@@ -90,7 +88,7 @@ describe('rate limits keyed on cf-connecting-ip', () => {
   it('keeps a different client IP in its own bucket', async () => {
     const res = await app.inject({
       method: 'GET',
-      url: '/api/internal/log-level',
+      url: '/api/internal/admins',
       headers: { 'cf-connecting-ip': '198.51.100.4' },
     });
 
@@ -99,7 +97,7 @@ describe('rate limits keyed on cf-connecting-ip', () => {
 
   it('falls back to the connection address without cf-connecting-ip', async () => {
     const results = await statuses(11, () =>
-      app.inject({ method: 'GET', url: '/api/internal/log-level', remoteAddress: '10.8.0.1' }),
+      app.inject({ method: 'GET', url: '/api/internal/admins', remoteAddress: '10.8.0.1' }),
     );
 
     expect(results[10]).toBe(429);

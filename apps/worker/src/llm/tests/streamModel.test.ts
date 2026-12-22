@@ -68,7 +68,7 @@ describe('streamModel', () => {
 
       expect(await streamModel(model, [])).toMatchObject({
         chunks: ['half a', ''],
-        cutOff: true,
+        end: 'cutOff',
       });
     },
   );
@@ -78,7 +78,7 @@ describe('streamModel', () => {
       yield lastChunk('done', 'stop');
     });
 
-    expect((await streamModel(model, [])).cutOff).toBe(false);
+    expect((await streamModel(model, [])).end).toBe('complete');
   });
 
   it.each(['refusal', 'content_filter'])(

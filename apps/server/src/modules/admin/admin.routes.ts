@@ -1,5 +1,4 @@
 import type { FastifyPluginAsync } from 'fastify';
-import adminLogLevelsRoutes from '@server/modules/admin/logLevels/logLevels.routes';
 import adminModerationRoutes from '@server/modules/admin/moderation/moderation.routes';
 import adminOperationsRoutes from '@server/modules/admin/operations/operations.routes';
 import adminOverviewRoutes from '@server/modules/admin/overview/overview.routes';
@@ -18,7 +17,6 @@ const adminRoutes: FastifyPluginAsync = async (app) => {
   await app.register(adminRunsRoutes, { prefix: '/runs' });
   await app.register(adminSessionsRoutes, { prefix: '/sessions' });
   await app.register(auditRoutes, { prefix: '/audit' });
-  await app.register(adminLogLevelsRoutes, { prefix: '/log-levels' });
   await app.register(adminOperationsRoutes, { prefix: '/operations' });
 };
 

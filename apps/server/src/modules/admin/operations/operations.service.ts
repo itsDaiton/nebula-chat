@@ -1,5 +1,6 @@
+import { WORKER_PRESENCE_CHANNEL } from '@nebula-chat/contracts';
 import { ServiceUnavailableError } from '@nebula-chat/errors';
-import { logLevelService } from '@server/modules/logLevel/logLevel.service';
+import { redis } from '@server/redis';
 import { withDeadline } from '@server/utils/withDeadline';
 import { adminOperationsRepository } from '@server/modules/admin/operations/operations.repository';
 
@@ -7,15 +8,17 @@ import { adminOperationsRepository } from '@server/modules/admin/operations/oper
 const OPERATIONS_DEADLINE_MS = 5_000;
 
 export const adminOperationsService = {
-  // Liveness comes from the log-level read, which only running instances answer, so a sleeping worker stays asleep.
+  // A publish resolves to how many workers are subscribed, so counting them wakes none.
   async getOperations() {
     try {
-      const [queues, { reports }] = await withDeadline(
-        Promise.all([adminOperationsRepository.inspectQueues(), logLevelService.read('worker')]),
+      const [queues, instances] = await withDeadline(
+        Promise.all([
+          adminOperationsRepository.inspectQueues(),
+          redis.pubsub.publish(WORKER_PRESENCE_CHANNEL, ''),
+        ]),
         OPERATIONS_DEADLINE_MS,
         'Redis did not answer in time',
       );
-      const instances = reports.length;
       return {
         worker: { status: instances > 0 ? 'answering' : 'not_answering', instances },
         ...queues,

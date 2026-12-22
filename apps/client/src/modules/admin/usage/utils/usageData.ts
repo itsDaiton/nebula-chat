@@ -28,10 +28,14 @@ export const highlightedKey = (series: UsageSeries, pinned: string | undefined) 
 
 // Share rescales each day to 100; a day with nothing stays at zero.
 export const dayTotals = (series: UsageSeries) =>
-  series.days.map((_, i) => series.series.reduce((total, item) => total + item.values[i], 0));
+  series.days.map((_, i) =>
+    series.series.reduce((total, item) => total + (item.values[i] ?? 0), 0),
+  );
 
-export const displayValue = (value: number, dayTotal: number, view: UsageView) =>
-  view === 'share' ? (dayTotal === 0 ? 0 : (value / dayTotal) * 100) : value;
+export const displayValue = (view: UsageView, value = 0, dayTotal = 0) => {
+  if (view !== 'share') return value;
+  return dayTotal === 0 ? 0 : (value / dayTotal) * 100;
+};
 
 export const toChartSeries = (
   series: UsageSeries,
@@ -45,7 +49,7 @@ export const toChartData = (series: UsageSeries, view: UsageView): ChartDatum[] 
     series.days.map((date, i) => ({
       date,
       seriesKey: item.key,
-      value: displayValue(item.values[i], totals[i], view),
+      value: displayValue(view, item.values[i], totals[i]),
     })),
   );
 };
@@ -64,7 +68,7 @@ export const rankRows = (
     label,
     kind,
     provider: kind === 'model' ? providerOf(key) : null,
-    value: displayValue(value, total, view),
+    value: displayValue(view, value, total),
     share: total === 0 ? 0 : value / total,
     members: [] as UsageRankRow[],
   });

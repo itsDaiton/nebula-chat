@@ -13,7 +13,7 @@ export const useAppearanceStore = create<AppearanceState>()(
       transcriptSize: 'medium',
       transcriptWidth: 'narrow',
       motion: 'system',
-      setAppearance: (values) => set(values),
+      setAppearance: (setting, value) => set((state) => ({ ...state, [setting]: value })),
     }),
     { name: APPEARANCE_STORAGE_KEY, storage: createJSONStorage(() => safeStorage) },
   ),
@@ -27,12 +27,13 @@ const applyAppearance = ({
   transcriptWidth,
   motion,
 }: AppearanceState) => {
-  const { dataset } = document.documentElement;
-  dataset.font = font;
-  dataset.responseFont = responseFont;
-  dataset.transcriptSize = transcriptSize;
-  dataset.transcriptWidth = transcriptWidth;
-  dataset.motion = motion;
+  Object.assign(document.documentElement.dataset, {
+    font,
+    responseFont,
+    transcriptSize,
+    transcriptWidth,
+    motion,
+  });
 };
 applyAppearance(useAppearanceStore.getState());
 useAppearanceStore.subscribe(applyAppearance);

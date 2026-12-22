@@ -11,26 +11,21 @@ import { resources } from '@/resources';
 
 const { device } = resources;
 
+const DECIDED = {
+  approve: { title: device.approvedTitle, status: 'success', message: device.approved },
+  deny: { title: device.deniedTitle, status: 'error', message: device.denied },
+} as const;
+
 /** Loads the device code for an Admin who may approve it, then shows the request or its outcome. */
 export const DeviceReview = ({ userCode }: DeviceReviewProps) => {
   const request = useDeviceRequest(userCode);
   const decision = useDeviceDecision(userCode);
   const secondsLeft = useSecondsLeft(request.data?.expires_at);
 
-  if (decision.isSuccess) {
-    const approved = decision.variables === 'approve';
-    return (
-      <CardStatus
-        title={approved ? device.approvedTitle : device.deniedTitle}
-        status={approved ? 'success' : 'error'}
-        message={approved ? device.approved : device.denied}
-      />
-    );
-  }
+  if (decision.isSuccess) return <CardStatus {...DECIDED[decision.variables]} />;
   if (request.isPending) return <CardSkeleton label={device.loading} />;
-  if (request.isError || !request.data) {
-    const refusal = serverRefusal(request.error);
-    return <DeviceUnavailable message={refusal ? device[refusal] : device.invalid} />;
+  if (!request.data) {
+    return <DeviceUnavailable message={device[serverRefusal(request.error) ?? 'invalid']} />;
   }
   if (request.data.status !== 'pending') return <DeviceUnavailable message={device.handled} />;
   // No client: another Admin claimed the code first. No time left: it expired on screen.
@@ -42,8 +37,7 @@ export const DeviceReview = ({ userCode }: DeviceReviewProps) => {
     <DeviceRequestCard
       request={request.data}
       secondsLeft={secondsLeft}
-      isDeciding={decision.isPending}
-      deciding={decision.variables}
+      deciding={decision.isPending ? decision.variables : null}
       hasFailed={decision.isError}
       onDecide={decision.mutate}
     />

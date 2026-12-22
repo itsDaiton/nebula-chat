@@ -6,7 +6,7 @@
  */
 
 /**
- * `not_answering` when no instance answered: asleep or down
+ * `not_answering` when no instance is connected: asleep or down
  */
 export type OperationsWorkerStatus =
   (typeof OperationsWorkerStatus)[keyof typeof OperationsWorkerStatus];

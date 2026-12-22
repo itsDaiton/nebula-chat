@@ -1,7 +1,11 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
-import { modelController } from '@server/modules/model/model.controller';
 import { modelCatalogResponseSchema } from '@server/modules/model/model.validation';
+import { modelService } from '@server/modules/model/model.service';
 import { jsonResponse } from '@server/utils/jsonResponse';
+
+// The catalog only changes with a deploy, so an hour of staleness is harmless.
+// Private: a shared cache would answer a caller with no session.
+const CATALOG_CACHE_CONTROL = 'private, max-age=3600';
 
 const modelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {
@@ -16,7 +20,8 @@ const modelRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'user' },
-    handler: modelController.list,
+    handler: async (_req, reply) =>
+      reply.header('Cache-Control', CATALOG_CACHE_CONTROL).send(modelService.getCatalog()),
   });
   done();
 };

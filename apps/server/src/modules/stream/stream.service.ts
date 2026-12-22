@@ -78,17 +78,13 @@ export const streamService = {
     try {
       while (!signal.aborted) {
         const entries = await reader.read(lastId, RELAY_BLOCK_MS);
-        if (entries.length === 0) {
-          write(SSE_KEEP_ALIVE);
-          continue;
-        }
+        if (entries.length === 0) write(SSE_KEEP_ALIVE);
         for (const entry of entries) {
           lastId = entry.id;
           // An event this server cannot read (say, a newer worker's) is skipped, so the contract can grow.
           const event = parseReplyStreamEvent(entry.payload);
-          if (!event) continue;
-          write(sseEvent(event, entry.id));
-          if (event.type === 'end') return;
+          if (event) write(sseEvent(event, entry.id));
+          if (event?.type === 'end') return;
         }
       }
     } catch (err) {

@@ -93,7 +93,7 @@ A User currently subject to the Message allowance: a Guest, or a Registered user
 _Avoid_: Capped user (that is a Metered user who has spent the allowance), limited user.
 
 **Message allowance**:
-The maximum number of `user`-authored messages a Metered user may send before they must register (Guest) or verify their email (unverified Registered user). Counted per User across all their Sessions; assistant messages and regenerations do not count against it. A Metered user can see how much is left; at zero they cannot send until they register or verify. Lifted once verified.
+The maximum number of `user`-authored messages a Metered user may send before they must register (Guest) or verify their email (unverified Registered user). Counted per User across all their Sessions. Each regeneration counts like a message; assistant messages do not count. A Metered user can see how much is left; at zero they cannot send until they register or verify. Lifted once verified.
 _Avoid_: Quota, rate limit (rate limiting is auth-endpoint abuse throttling — a separate concern).
 
 **Spend allowance**:
@@ -149,7 +149,7 @@ The permanent, append-only record of every Admin action (changing a role, bannin
 _Avoid_: Activity log, history.
 
 **Operator**:
-Someone running a deployment rather than using it: holds the operator token and can change operational settings, such as log levels at runtime (an Admin can change log levels too, from the dashboard). Not a User — an Operator owns no Sessions, and no Guest or Registered user can act as one.
+Someone running a deployment rather than using it: holds the operator token and can grant and revoke Admins. Not a User — an Operator owns no Sessions, and no Guest or Registered user can act as one.
 _Avoid_: Admin (an Admin is a User with elevated rights; operating is not a kind of User).
 
 **Access level**:

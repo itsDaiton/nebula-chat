@@ -32,7 +32,7 @@ describe('ChatStarters', () => {
 
   it('fills the composer with the prompt picked, without sending it', async () => {
     renderWithProviders(<ChatStarters />);
-    const [first] = await screen.findAllByRole('button');
+    const first = (await screen.findAllByRole('button'))[0]!;
     const prompt = first.textContent ?? '';
 
     await userEvent.click(first);

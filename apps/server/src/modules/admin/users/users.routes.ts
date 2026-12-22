@@ -1,7 +1,6 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { adminSessionPageSchema } from '@server/modules/admin/sessions/sessions.validation';
-import { adminUsersController } from '@server/modules/admin/users/users.controller';
 import {
   listUserSessionsQuerySchema,
   listUsersQuerySchema,
@@ -9,6 +8,7 @@ import {
   userIdParamsSchema,
   userPageSchema,
 } from '@server/modules/admin/users/users.validation';
+import { adminUsersService } from '@server/modules/admin/users/users.service';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const adminUsersRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -26,7 +26,7 @@ const adminUsersRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) 
       },
     },
     config: { access: 'admin' },
-    handler: adminUsersController.listUsers,
+    handler: async (req) => adminUsersService.listUsers(req.query),
   });
 
   app.get('/:id', {
@@ -44,7 +44,7 @@ const adminUsersRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) 
       },
     },
     config: { access: 'admin' },
-    handler: adminUsersController.getUser,
+    handler: async (req) => adminUsersService.getUser(req.params.id),
   });
 
   app.get('/:id/sessions', {
@@ -63,7 +63,7 @@ const adminUsersRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) 
       },
     },
     config: { access: 'admin' },
-    handler: adminUsersController.listUserSessions,
+    handler: async (req) => adminUsersService.listUserSessions(req.params.id, req.query),
   });
   done();
 };

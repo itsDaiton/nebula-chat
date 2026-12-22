@@ -30,8 +30,8 @@ vi.mock('@/shared/hooks/useThemeMode', () => ({
 }));
 
 // The desktop layout, whose side panel lists the sessions (jsdom has no breakpoints to measure).
-vi.mock('@/shared/hooks/useResponsiveLayout', () => ({
-  useResponsiveLayout: () => ({ isMobile: false, showSidePanels: true, showRightPanel: false }),
+vi.mock('@/shared/hooks/useIsDesktop', () => ({
+  useIsDesktop: () => true,
 }));
 
 const GUEST_SESSIONS = [

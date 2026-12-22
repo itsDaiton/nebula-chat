@@ -57,7 +57,7 @@ flowchart LR
   It takes jobs off Redis, not HTTP. Its `/health` route exists because Render's free plan runs
   it as a web service that sleeps. The browser's ping on page load and before a send wakes it; the
   server's ping on every enqueue is a backup, since Render's edge can answer it with a bot challenge.
-- **Redis** carries auth state, the job queue, per-reply streams and log-level pub/sub; see
+- **Redis** carries auth state, the job queue, per-reply streams and worker presence; see
   [Redis keyspace](#redis-keyspace).
 - **Telemetry** goes straight from each process to Grafana Cloud over OTLP, with no collector
   ([logging.md](./logging.md#exporting-logs)).
@@ -131,7 +131,7 @@ flowchart TD
   which -->|"/, /health, /docs"| public[Public handler]
   which -->|"/api/..."| gates["Route gates<br/>Access level gate (onRequest):<br/>user / registered / admin / operator ·<br/>rate limit (internal, admin, Session create, send)"]
   gates --> pre["Route preHandlers<br/>e.g. messageAllowanceHook,<br/>spendAllowanceHook"]
-  pre --> handler["controller → service → repository"]
+  pre --> handler["route handler → service → repository"]
   handler --> pg[(Postgres)]
   gates -->|"401 / 403 / 404 / 429"| err
   handler -->|throws| err["errorHandler<br/>shared error envelope"]
@@ -214,6 +214,7 @@ erDiagram
     text content
     integer token_count
     uuid run_id FK "nullable: the Run that produced it"
+    integer regenerations "times a user Message was answered again"
   }
   runs {
     uuid id PK
@@ -272,22 +273,19 @@ erDiagram
 
 ## Redis keyspace
 
-| Key or channel                                                 | Written by  | Read by        | Lifetime                    | Purpose                                                                           |
-| -------------------------------------------------------------- | ----------- | -------------- | --------------------------- | --------------------------------------------------------------------------------- |
-| `auth:*`                                                       | better-auth | better-auth    | set by better-auth          | Sign-in sessions, verification tokens, auth rate-limit counters                   |
-| `auth:profile-image-uploads:<userId>`                          | server      | server         | 1 hour window               | Profile image upload limit                                                        |
-| BullMQ queue `direct-replies`                                  | server      | worker         | last 1000 kept              | Direct reply jobs, IDs only (`@nebula-chat/contracts`)                            |
-| BullMQ queue `clarifying-question-timeout`                     | worker      | worker         | removed when it completes   | One delayed job per Clarifying question (Run, question IDs); fires on no answer   |
-| BullMQ queue `runs`                                            | server      | worker         | last 1000 kept              | Run jobs, IDs only (`@nebula-chat/contracts`)                                     |
-| `stream:<streamId>` (Redis Stream)                             | worker      | server         | 1 hour after the reply ends | One reply's events: tokens, usage, a Run's Step events and status, `error`, `end` |
-| `stream-owner:<streamId>`                                      | server      | server         | 24 hours                    | Who may read a reply stream; the assistant Message does not exist yet             |
-| `session-stream:<sessionId>`                                   | server      | server         | 24 hours                    | The Session's latest reply stream, for a reloaded page to re-attach to            |
-| `stream-ended:<streamId>`                                      | worker      | server         | 24 hours                    | The stream has its terminal event: tells an expired stream from a queued one      |
-| `stream-cancel:<streamId>`                                     | server      | worker         | `STREAM_CANCEL_TTL_SECONDS` | The User asked to stop the reply                                                  |
-| `log-level:<service>` (pub/sub)                                | server      | every instance | message                     | Runtime log level change ([logging.md](./logging.md#changing-levels-at-runtime))  |
-| `log-level-report:<service>`, `log-level-reply:<service>:<id>` | server      | every instance | message                     | Reading every instance's levels back                                              |
-
-`<service>` is `nebula-chat-server` or `nebula-chat-worker`.
+| Key or channel                             | Written by  | Read by      | Lifetime                    | Purpose                                                                           |
+| ------------------------------------------ | ----------- | ------------ | --------------------------- | --------------------------------------------------------------------------------- |
+| `auth:*`                                   | better-auth | better-auth  | set by better-auth          | Sign-in sessions, verification tokens, auth rate-limit counters                   |
+| `auth:profile-image-uploads:<userId>`      | server      | server       | 1 hour window               | Profile image upload limit                                                        |
+| BullMQ queue `direct-replies`              | server      | worker       | last 1000 kept              | Direct reply jobs, IDs only (`@nebula-chat/contracts`)                            |
+| BullMQ queue `clarifying-question-timeout` | worker      | worker       | removed when it completes   | One delayed job per Clarifying question (Run, question IDs); fires on no answer   |
+| BullMQ queue `runs`                        | server      | worker       | last 1000 kept              | Run jobs, IDs only (`@nebula-chat/contracts`)                                     |
+| `stream:<streamId>` (Redis Stream)         | worker      | server       | 1 hour after the reply ends | One reply's events: tokens, usage, a Run's Step events and status, `error`, `end` |
+| `stream-owner:<streamId>`                  | server      | server       | 24 hours                    | Who may read a reply stream; the assistant Message does not exist yet             |
+| `session-stream:<sessionId>`               | server      | server       | 24 hours                    | The Session's latest reply stream, for a reloaded page to re-attach to            |
+| `stream-ended:<streamId>`                  | worker      | server       | 24 hours                    | The stream has its terminal event: tells an expired stream from a queued one      |
+| `stream-cancel:<streamId>`                 | server      | worker       | `STREAM_CANCEL_TTL_SECONDS` | The User asked to stop the reply                                                  |
+| `worker-presence` (pub/sub)                | server      | every worker | message                     | Its subscriber count is how many workers are awake, for the Operations page       |
 
 Production Redis bills per command, and an idle BullMQ worker keeps polling. Every worker therefore
 waits 60 s per idle fetch and checks for stalled jobs every 5 minutes ([ADR-0009](./adr/0009-nebula-chat-redis-lib.md)).
@@ -353,7 +351,8 @@ sequenceDiagram
   entry, and the client skips any entry at or before it, so no token is lost or doubled. Once the
   stream has expired the relay answers 404 and the client shows the persisted Message instead.
 - **Re-attach.** `GET /api/sessions/:sessionId` names the Session's reply still in flight as
-  `activeStreamId`; a page reloaded mid-reply follows it from its start.
+  `activeStreamId`; a page reloaded mid-reply, or a Session opened again after leaving it mid-reply,
+  follows it from its start.
 - **Cancel.** `POST /api/streams/:streamId/cancel` (owner-checked; a no-op once the reply has
   ended) raises `stream-cancel:{streamId}`. The worker polls it while streaming, aborts the
   model call through an `AbortSignal`, persists what it had produced, and ends the stream with
@@ -364,6 +363,10 @@ sequenceDiagram
   stream, persists the Message as `cached` and never calls the model; a completed reply is captured
   after it ends. Cancelled and failed replies are never captured, `regenerate` in the job payload
   skips the lookup and overwrites the entry, and a failing Redis is a miss.
+- **Regenerate.** The same send with `regenerateMessageId` answers the Session's latest user Message again: in the send's
+  transaction the server deletes that Message's old reply, stores no new Message and adds one to its `regenerations`,
+  which the Message allowance counts. A Direct reply's job carries `regenerate`. An id or text other than that Message's
+  is stored as a new Message, so a prompt that never arrived cannot delete an earlier reply.
 - **Model call ledger.** Every model call the worker makes is recorded once in `model_calls`
   (ADR-0030), keyed by the reply's `streamId` so a rerun of the same job adds nothing: the
   provider-reported input, cached-input and output tokens (our own count, flagged, when it reports
@@ -475,7 +478,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  pr[Pull request] --> build["build.yml<br/>per changed package: lint, format,<br/>typecheck, build, test + coverage, Sonar"]
+  pr[Pull request] --> build["build.yml<br/>per changed package: format, typecheck,<br/>lint, build, test + coverage, Sonar"]
   pr --> mega[mega-linter.yml]
   build --> result{build-result}
   result -->|green| main[Merge to main]

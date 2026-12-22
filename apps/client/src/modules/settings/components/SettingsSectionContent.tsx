@@ -6,8 +6,7 @@ import { ArchivedSessionsSetting } from '@/modules/settings/components/ArchivedS
 import { DeleteAccountSetting } from '@/modules/settings/components/DeleteAccountSetting';
 import { OwnKeysSetting } from '@/modules/settings/components/OwnKeysSetting';
 import { PasswordSetting } from '@/modules/settings/components/PasswordSetting';
-import { ProfileImageSetting } from '@/modules/settings/components/ProfileImageSetting';
-import { ProfileNameForm } from '@/modules/settings/components/ProfileNameForm';
+import { ProfileSettings } from '@/modules/settings/components/ProfileSettings';
 import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
 import { SignOutEverywhereSetting } from '@/modules/settings/components/SignOutEverywhereSetting';
 import { TwoFactorSetting } from '@/modules/settings/components/TwoFactorSetting';
@@ -19,12 +18,7 @@ export const SettingsSectionContent = ({ section }: { section: SettingsSectionId
 
   switch (section) {
     case 'profile':
-      return (
-        <SettingsGroup>
-          <ProfileImageSetting name={user?.name ?? ''} image={user?.image ?? null} />
-          <ProfileNameForm name={user?.name ?? ''} />
-        </SettingsGroup>
-      );
+      return <ProfileSettings />;
     case 'security':
       return (
         <div className="flex flex-col gap-4">
@@ -44,12 +38,10 @@ export const SettingsSectionContent = ({ section }: { section: SettingsSectionId
       return <AppearanceSetting />;
     case 'account':
       return (
-        <div className="flex flex-col gap-4">
-          <SettingsGroup>
-            <AccountIdSetting id={user?.id ?? ''} />
-            <DeleteAccountSetting />
-          </SettingsGroup>
-        </div>
+        <SettingsGroup>
+          <AccountIdSetting id={user?.id ?? ''} />
+          <DeleteAccountSetting />
+        </SettingsGroup>
       );
   }
 };

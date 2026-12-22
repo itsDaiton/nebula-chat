@@ -5,5 +5,5 @@ export const pickWaitingPhrase = (
   random = Math.random,
 ): string => {
   const options = phrases.filter((phrase) => phrase !== previous);
-  return options[Math.floor(random() * options.length)];
+  return options[Math.floor(random() * options.length)] ?? '';
 };

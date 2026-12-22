@@ -1,12 +1,6 @@
-import {
-  createShutdown,
-  initTelemetry,
-  listenForLogLevelChanges,
-  logEvent,
-  shutdownTelemetry,
-} from '@nebula-chat/otel';
+import { createShutdown, initTelemetry, logEvent, shutdownTelemetry } from '@nebula-chat/otel';
 import { env } from '@server/env';
-import { INSTANCE_ID, logger, SERVICE_NAME } from '@server/logger';
+import { logger, SERVICE_NAME } from '@server/logger';
 
 initTelemetry(SERVICE_NAME, { logger, telemetryEnv: env });
 
@@ -49,14 +43,6 @@ const start = async (): Promise<void> => {
     // Uptime, not time since this line's module loaded: boot is mostly the import graph.
     `Server listening at ${address} (ready in ${process.uptime().toFixed(1)}s)`,
   );
-
-  // Not awaited: it never rejects, and a Redis that is down must not hold up boot.
-  void listenForLogLevelChanges({
-    logger,
-    pubsub: redis.pubsub,
-    serviceName: SERVICE_NAME,
-    instanceId: INSTANCE_ID,
-  });
 
   const shutdown = createShutdown({
     logger,

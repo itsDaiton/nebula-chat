@@ -158,7 +158,7 @@ describe('OpenAPI document', () => {
 
   // Tagged so orval.config.ts can leave it out of the browser client.
   it.each(['get', 'post'])('documents the operator route (%s) under its own tag', (method) => {
-    const operation = document.paths['/api/internal/log-level']?.[method];
+    const operation = document.paths['/api/internal/admins']?.[method];
 
     expect(operation?.tags).toEqual(['Operator']);
   });
@@ -168,7 +168,7 @@ describe('OpenAPI document', () => {
     ['/api/sessions', 'get', 'user', [{ cookieAuth: [] }]],
     ['/api/profile-image', 'delete', 'registered', [{ cookieAuth: [] }]],
     ['/api/admin/overview', 'get', 'admin', [{ cookieAuth: [] }]],
-    ['/api/internal/log-level', 'get', 'operator', [{ operatorToken: [] }]],
+    ['/api/internal/admins', 'get', 'operator', [{ operatorToken: [] }]],
   ])('documents %s (%s) at the %s Access level', (path, method, level, security) => {
     const operation = document.paths[path]?.[method];
 

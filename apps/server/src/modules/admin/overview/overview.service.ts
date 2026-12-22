@@ -40,8 +40,8 @@ export const adminOverviewService = {
           series: daily.series,
         },
         weeklyActiveUsers: {
-          total: weekly.series.at(-1),
-          previousTotal: weekly.previous.at(-1),
+          total: weekly.series.at(-1) ?? 0,
+          previousTotal: weekly.previous.at(-1) ?? 0,
           series: weekly.series,
         },
         newRegistrations: summed(counts.registrations),

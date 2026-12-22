@@ -253,7 +253,7 @@ describe('ModelSelect', () => {
 
       const groups = await screen.findAllByRole('group');
       expect(groups[0]).toHaveAccessibleName(favoritesHeading);
-      expect(within(groups[0]).getByRole('option', { name: /Claude 3.5 Haiku/ })).toBeVisible();
+      expect(within(groups[0]!).getByRole('option', { name: /Claude 3.5 Haiku/ })).toBeVisible();
       expect(
         within(screen.getByRole('group', { name: 'Anthropic' })).getByRole('option', {
           name: /Claude 3.5 Haiku/,

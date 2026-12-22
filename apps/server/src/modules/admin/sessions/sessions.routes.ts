@@ -1,12 +1,13 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { adminSessionsController } from '@server/modules/admin/sessions/sessions.controller';
 import {
   adminSessionDetailSchema,
   adminSessionListPageSchema,
   listSessionsQuerySchema,
   sessionIdParamsSchema,
 } from '@server/modules/admin/sessions/sessions.validation';
+import { adminSessionsService } from '@server/modules/admin/sessions/sessions.service';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const adminSessionsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -24,7 +25,7 @@ const adminSessionsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, don
       },
     },
     config: { access: 'admin' },
-    handler: adminSessionsController.listSessions,
+    handler: async (req) => adminSessionsService.listSessions(req.query),
   });
 
   app.get('/:id', {
@@ -42,7 +43,8 @@ const adminSessionsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, don
       },
     },
     config: { access: 'admin' },
-    handler: adminSessionsController.readSession,
+    handler: async (req) =>
+      adminSessionsService.readSession(req.params.id, getSessionData(req).user.id),
   });
   done();
 };

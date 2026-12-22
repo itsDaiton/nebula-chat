@@ -1,12 +1,12 @@
 import type { RunJob } from '@nebula-chat/contracts';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
-import type { LogAttributes, Logger } from '@nebula-chat/otel';
+import type { Logger } from '@nebula-chat/otel';
 import { endStream } from '@worker/replies/replyStream';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 import type { ClarifyingQuestion } from '@worker/runs/askUserTool';
 import type { RunStore } from '@worker/runs/runStore';
 
-export type PauseDeps = {
+type PauseDeps = {
   runs: RunStore;
   stream: ReplyStreamWriter;
   logger: Logger;
@@ -24,7 +24,7 @@ export const pauseForAnswer = async (
   { questionMessageId, question }: ClarifyingQuestion,
   tokensUsed: number,
   { runs, stream, logger, scheduleQuestionTimeout }: PauseDeps,
-  attributes: LogAttributes,
+  startMs: number,
 ): Promise<void> => {
   // Scheduled either way: the job id names the question, and a job that finds the Run settled does nothing.
   await runs.markWaiting(job.runId, tokensUsed);
@@ -40,7 +40,7 @@ export const pauseForAnswer = async (
     componentLogger(logger, 'chat'),
     'info',
     'chat.run.waiting',
-    attributes,
+    { 'nebula.run.id': job.runId, 'nebula.duration_ms': Date.now() - startMs },
     `Run waiting for an answer · ${tokensUsed} tokens`,
   );
 };

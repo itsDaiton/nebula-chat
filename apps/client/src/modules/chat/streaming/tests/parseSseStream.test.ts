@@ -17,7 +17,7 @@ const collect = async (...chunks: string[]) => {
 };
 
 describe('parseSseStream', () => {
-  it('yields each known event with its data, in order', async () => {
+  it('yields each event with its data, in order', async () => {
     await expect(
       collect('event: token\ndata: {"token":"a"}\n\n', 'event: end\ndata: {}\n\n'),
     ).resolves.toEqual([
@@ -32,13 +32,9 @@ describe('parseSseStream', () => {
     ]);
   });
 
-  it('ignores comments and events it does not know', async () => {
+  it('ignores comments', async () => {
     await expect(
-      collect(
-        ': keep-alive\n\n',
-        'event: heartbeat\ndata: {}\n\n',
-        'event: usage\ndata: {"totalTokens":3}\n\n',
-      ),
+      collect(': keep-alive\n\n', 'event: usage\ndata: {"totalTokens":3}\n\n'),
     ).resolves.toEqual([{ event: 'usage', data: '{"totalTokens":3}' }]);
   });
 

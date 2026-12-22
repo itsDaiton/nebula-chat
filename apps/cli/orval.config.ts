@@ -7,15 +7,7 @@ export default defineConfig({
       filters: {
         mode: 'include',
         // Only the operations the commands call (ADR-0029); the rest of the Admin tag belongs to apps/client.
-        operationIds: [
-          'getLogLevels',
-          'changeLogLevel',
-          'listAdmins',
-          'grantAdmin',
-          'revokeAdmin',
-          'listUsers',
-          'getUser',
-        ],
+        operationIds: ['listAdmins', 'grantAdmin', 'revokeAdmin', 'listUsers', 'getUser'],
       },
     },
     output: {

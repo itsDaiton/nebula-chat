@@ -12,8 +12,8 @@ vi.mock('@/shared/hooks/useThemeMode', () => ({
 
 // The menu button is mobile-only, and jsdom's stubbed matchMedia always reports
 // the desktop breakpoint, so the layout is forced here instead.
-const layout = vi.hoisted(() => ({ isMobile: true, showSidePanels: false, showRightPanel: false }));
-vi.mock('@/shared/hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => layout }));
+const layout = vi.hoisted(() => ({ isDesktop: false }));
+vi.mock('@/shared/hooks/useIsDesktop', () => ({ useIsDesktop: () => layout.isDesktop }));
 
 const UNKNOWN_URL = '/no-such-page';
 

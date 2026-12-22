@@ -7,6 +7,7 @@ import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages'
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
+import { beginReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
@@ -236,14 +237,16 @@ describe('useChatSession', () => {
     expect(chat().reply).toEqual(IDLE_REPLY);
   });
 
-  it('keeps a reply in flight when another Session opens', async () => {
+  it('stops following a reply in flight when another Session opens, whose composer is free', async () => {
+    const reader = beginReply();
     useChatStreamStore.setState({ reply: { status: 'streaming' }, sessionId: 'other' });
     serveSession([aMessage('m1', SESSION_ID, 'assistant', 'saved')]);
 
     renderHookWithQueryClient(() => useChatSession(SESSION_ID));
 
     await waitFor(() => expect(chat().sessionId).toBe(SESSION_ID));
-    expect(chat().reply).toEqual({ status: 'streaming' });
+    expect(reader.aborted).toBe(true);
+    expect(chat().reply).toEqual(IDLE_REPLY);
   });
 
   describe('the composer Model', () => {

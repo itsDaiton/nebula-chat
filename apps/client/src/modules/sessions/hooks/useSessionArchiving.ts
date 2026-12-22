@@ -48,16 +48,17 @@ export const useSessionArchiving = () => {
         context?.snapshot.forEach(([key, data]) => queryClient.setQueryData(key, data));
       },
       onSuccess: (_session, { sessionId }, context) => {
+        // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- TanStack types a match by path as false
         if (router.matchRoute({ to: '/s/$id', params: { id: sessionId } })) {
           void router.navigate({ to: '/' });
         }
-        toast(resources.sessions.archived(context?.title), {
+        toast(resources.sessions.archived(context.title), {
           action: {
             label: resources.sessions.undo,
             onClick: () =>
               restore(
                 { sessionId },
-                { onSuccess: () => toast(resources.settings.archived.restored(context?.title)) },
+                { onSuccess: () => toast(resources.settings.archived.restored(context.title)) },
               ),
           },
         });

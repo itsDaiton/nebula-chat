@@ -12,7 +12,7 @@ import { createReplyStreams } from './replyStreams';
 import type { ReplyStreams } from './replyStreams';
 import type { RedisConfig } from './types';
 
-/** The namespaced toolkit `createRedis` returns: `authStore` (better-auth), `pubsub` (runtime log levels, ADR-0020) and `replyStreams` (ADR-0014). */
+/** The namespaced toolkit `createRedis` returns: `authStore` (better-auth), `pubsub` (worker presence, ADR-0044) and `replyStreams` (ADR-0014). */
 export type RedisToolkit = {
   cache: RedisCache;
   /**
@@ -20,7 +20,7 @@ export type RedisToolkit = {
    * and rate-limit counters. NOT fail-open: Redis errors propagate (ADR-0010 §3).
    */
   authStore: AuthStore;
-  /** Fire-and-forget broadcast to every subscribed process (ADR-0020). */
+  /** Fire-and-forget broadcast to every subscribed process (ADR-0044). */
   pubsub: RedisPubSub;
   /** The reply-stream protocol, worker and server halves (ADR-0014). */
   replyStreams: ReplyStreams;

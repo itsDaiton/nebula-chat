@@ -14,7 +14,7 @@ export interface MeteredMessageAllowance {
    */
   limit: number;
   /**
-   * The caller's live user-message count
+   * The caller's user Messages, plus each time one was answered again
    * @minimum 0
    * @maximum 9007199254740991
    */

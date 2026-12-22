@@ -1,35 +1,19 @@
 import { CheckIcon } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { AppearanceRow } from '@/modules/settings/components/AppearanceRow';
 import { SettingsGroup } from '@/modules/settings/components/SettingsGroup';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
-import { SegmentedControl } from '@/modules/settings/components/SegmentedControl';
 import { ThemePreview } from '@/modules/settings/components/ThemePreview';
-import {
-  FONT_OPTIONS,
-  MOTION_OPTIONS,
-  RESPONSE_FONT_OPTIONS,
-  TEXT_SIZE_OPTIONS,
-  THEMES,
-  WIDTH_OPTIONS,
-} from '@/modules/settings/utils/appearanceOptions';
 import { resources } from '@/resources';
-import { useAppearanceStore } from '@/shared/stores/useAppearanceStore';
 import { cn } from '@/shared/utils/cn';
 
-const {
-  theme,
-  font: fontCopy,
-  responseFont,
-  textSize,
-  width,
-  motion,
-} = resources.settings.appearance;
+const text = resources.settings.appearance;
+const { theme } = text;
+const THEMES = ['system', 'light', 'dark'] as const;
 
-/** Theme and interface font, both applied at once and remembered. */
+/** The theme, fonts, transcript size and motion, all applied at once and remembered. */
 export const AppearanceSetting = () => {
-  const { theme: current = 'system', setTheme } = useTheme();
-  const appearance = useAppearanceStore();
-  const { font, setAppearance } = appearance;
+  const { theme: current, setTheme } = useTheme();
   const active = THEMES.find((mode) => mode === current) ?? 'system';
 
   return (
@@ -57,46 +41,19 @@ export const AppearanceSetting = () => {
           ))}
         </div>
       </SettingsRow>
-      <SettingsRow label={fontCopy.label} description={fontCopy.description}>
-        <SegmentedControl
-          label={fontCopy.label}
-          value={font}
-          onChange={(value) => setAppearance({ font: value })}
-          options={FONT_OPTIONS}
-        />
-      </SettingsRow>
-      <SettingsRow label={responseFont.label} description={responseFont.description}>
-        <SegmentedControl
-          label={responseFont.label}
-          value={appearance.responseFont}
-          onChange={(value) => setAppearance({ responseFont: value })}
-          options={RESPONSE_FONT_OPTIONS}
-        />
-      </SettingsRow>
-      <SettingsRow label={textSize.label} description={textSize.description}>
-        <SegmentedControl
-          label={textSize.label}
-          value={appearance.transcriptSize}
-          onChange={(value) => setAppearance({ transcriptSize: value })}
-          options={TEXT_SIZE_OPTIONS}
-        />
-      </SettingsRow>
-      <SettingsRow label={width.label} description={width.description}>
-        <SegmentedControl
-          label={width.label}
-          value={appearance.transcriptWidth}
-          onChange={(value) => setAppearance({ transcriptWidth: value })}
-          options={WIDTH_OPTIONS}
-        />
-      </SettingsRow>
-      <SettingsRow label={motion.label} description={motion.description}>
-        <SegmentedControl
-          label={motion.label}
-          value={appearance.motion}
-          onChange={(value) => setAppearance({ motion: value })}
-          options={MOTION_OPTIONS}
-        />
-      </SettingsRow>
+      <AppearanceRow setting="font" copy={text.font} values={['geist', 'system']} />
+      <AppearanceRow
+        setting="responseFont"
+        copy={text.responseFont}
+        values={['match', 'geist', 'system']}
+      />
+      <AppearanceRow
+        setting="transcriptSize"
+        copy={text.textSize}
+        values={['small', 'medium', 'large']}
+      />
+      <AppearanceRow setting="transcriptWidth" copy={text.width} values={['narrow', 'wide']} />
+      <AppearanceRow setting="motion" copy={text.motion} values={['system', 'reduced', 'full']} />
     </SettingsGroup>
   );
 };

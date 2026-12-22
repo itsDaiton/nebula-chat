@@ -76,12 +76,4 @@ describe('useInfiniteScroll', () => {
 
     expect(observer.disconnect).toHaveBeenCalled();
   });
-
-  it('honours a custom threshold', () => {
-    const { result } = setup({ threshold: 0.9 });
-
-    const observer = attach(result.current);
-
-    expect(observer.options?.threshold).toBe(0.9);
-  });
 });

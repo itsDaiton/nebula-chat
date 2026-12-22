@@ -4,13 +4,13 @@ import { env } from '@server/env';
 // message.repository is the boundary the allowance reaches Postgres through (the
 // live `role='user'` count); everything else here is the real decision.
 vi.mock('@server/modules/message/message.repository', () => ({
-  messageRepository: { countUserMessagesByOwner: vi.fn() },
+  messageRepository: { countPromptsByOwner: vi.fn() },
 }));
 
 import { messageAllowanceService } from '@server/modules/chat/chat.messageAllowance.service';
 import { messageRepository } from '@server/modules/message/message.repository';
 
-const mockedCount = vi.mocked(messageRepository.countUserMessagesByOwner);
+const mockedCount = vi.mocked(messageRepository.countPromptsByOwner);
 const LIMIT = env.GUEST_MESSAGE_ALLOWANCE;
 const USER_ID = '77777777-7777-4777-8777-777777777777';
 

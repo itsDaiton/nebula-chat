@@ -29,8 +29,8 @@ describe('Runs tab data', () => {
     const chart = toRunChartSeries(runSeries());
 
     expect(chart.map(({ key }) => key)).toEqual(['completed', 'partial', 'failed', 'cancelled']);
-    expect(chart[1].paint).toBe('var(--warning)');
-    expect(chart[2].paint).toBe('var(--destructive)');
+    expect(chart[1]?.paint).toBe('var(--warning)');
+    expect(chart[2]?.paint).toBe('var(--destructive)');
     expect(toRunChartData(runSeries())).toHaveLength(8);
     expect(
       toRunChartData(runSeries()).find((d) => d.seriesKey === 'failed' && d.date === '2026-10-02'),

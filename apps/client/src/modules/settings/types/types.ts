@@ -1,4 +1,4 @@
-import type { AppearanceState } from '@/shared/types/types';
+import type { AppearanceValues } from '@/shared/types/types';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode, RefObject } from 'react';
 import type { Control } from 'react-hook-form';
@@ -186,9 +186,16 @@ export type DeleteAccountValues = z.infer<typeof deleteAccountSchema>;
 
 export type ConfirmDeleteAccountValues = z.infer<typeof confirmDeleteAccountSchema>;
 
-export type AppearanceOptions<Key extends keyof AppearanceState> = {
-  value: AppearanceState[Key];
-  label: string;
-}[];
+export type AppearanceRowProps<Key extends keyof AppearanceValues> = {
+  setting: Key;
+  /** The row's copy, with a label for every value the store allows. */
+  copy: { label: string; description: string } & Record<AppearanceValues[Key], string>;
+  values: readonly AppearanceValues[Key][];
+};
 
-/** The current password and its replacement, as the Password change form holds them. */
+export type StoredKeyFactsProps = { stored: OwnKey };
+
+export type TwoFactorIdleStepProps = {
+  /** Undefined until the user's accounts load. */
+  hasPassword: boolean | undefined;
+};

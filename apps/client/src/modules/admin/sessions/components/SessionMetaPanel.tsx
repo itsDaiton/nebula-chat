@@ -1,11 +1,9 @@
-import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
 import { Link, useParams } from '@tanstack/react-router';
 import { ChevronRightIcon, XIcon } from 'lucide-react';
 import { useAdminUser } from '@/modules/admin/shared/hooks/useAdminUser';
+import { SessionFacts } from '@/modules/admin/sessions/components/SessionFacts';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
 import type { SessionMetaPanelProps } from '@/modules/admin/sessions/types/types';
-import { formatDateTime } from '@/shared/utils/format/date';
-import { AdminLastActive } from '@/modules/admin/shared/components/AdminLastActive';
 import { resources } from '@/resources';
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -22,20 +20,6 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
   const { data: owner, isError: userFailed } = useAdminUser(session?.userId);
   // Without the Session there is no owner id to fetch, so its failure is the owner's too.
   const isError = userFailed || sessionFailed;
-
-  const facts: [string, React.ReactNode][] = session
-    ? [
-        [text.title, session.title],
-        [text.model, session.model],
-        [text.messages, session.messageCount],
-        [text.created, formatDateTime(session.createdAt)],
-        [text.lastActivity, <AdminLastActive key="last" at={session.updatedAt} long />],
-        [
-          text.archived,
-          session.archived ? resources.admin.sessions.yes : resources.admin.sessions.no,
-        ],
-      ]
-    : [];
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5">
@@ -77,12 +61,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
           {text.ownerFailed}
         </p>
       )}
-      {session && (
-        <section aria-label={text.session}>
-          <h3 className="mb-2 text-[11.5px] font-medium text-muted-foreground">{text.session}</h3>
-          <AdminFacts facts={facts} />
-        </section>
-      )}
+      {session && <SessionFacts session={session} />}
     </div>
   );
 };

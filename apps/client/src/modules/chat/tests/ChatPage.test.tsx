@@ -36,12 +36,8 @@ vi.mock('@/shared/hooks/useThemeMode', () => ({
   useThemeMode: () => ({ themeMode: 'light', toggleThemeMode: vi.fn() }),
 }));
 
-const layout = vi.hoisted(() => ({
-  isMobile: false,
-  showSidePanels: true,
-  showRightPanel: false,
-}));
-vi.mock('@/shared/hooks/useResponsiveLayout', () => ({ useResponsiveLayout: () => layout }));
+const layout = vi.hoisted(() => ({ isDesktop: true }));
+vi.mock('@/shared/hooks/useIsDesktop', () => ({ useIsDesktop: () => layout.isDesktop }));
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 
@@ -102,7 +98,7 @@ beforeEach(() => {
   });
 });
 
-// A reply left streaming outlives its test and reconnects into the next one's stream.
+// A reply still in flight would land in the next test's store and block its composer.
 afterEach(() =>
   waitFor(() => expect(isReplyInFlight(useChatStreamStore.getState().reply)).toBe(false)),
 );
@@ -831,7 +827,7 @@ describe('ChatPage', () => {
 
       expect(await screen.findByText(PROVIDER_ERROR)).toBeInTheDocument();
       expect(screen.getByText('hello', { selector: 'p, div, span' })).toBeInTheDocument();
-      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: /^Good / })).not.toBeInTheDocument();
     });
 
     it('keeps the error once the Session it created has loaded', async () => {

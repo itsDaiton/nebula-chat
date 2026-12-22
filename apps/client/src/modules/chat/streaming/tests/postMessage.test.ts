@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { isAppError } from '@nebula-chat/errors';
 import type { QueryClient } from '@tanstack/react-query';
-import { createSession, getGetSessionQueryKey } from '@/libs/api/generated/sessions/sessions';
+import { getGetSessionQueryKey } from '@/libs/api/generated/sessions/sessions';
 import { getCreateSessionMockHandler } from '@/libs/api/generated/sessions/sessions.msw';
-import { getGetMessageAllowanceQueryKey, sendMessage } from '@/libs/api/generated/chat/chat';
+import { getGetMessageAllowanceQueryKey } from '@/libs/api/generated/chat/chat';
 import {
   getGetMessageAllowanceMockHandler,
   getSendMessageMockHandler,
@@ -12,7 +12,6 @@ import { ErrorCode } from '@/libs/api/generated/model/errorCode';
 import { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
 import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
-import type { CreateSessionMutation, SendMessageMutation } from '@/modules/chat/types/types';
 import { wakeWorker } from '@/shared/utils/wakeWorker';
 import { aMeteredAllowance } from '@/test/allowance';
 import { server } from '@/test/msw';
@@ -21,10 +20,6 @@ import { createTestQueryClient } from '@/test/render';
 vi.mock('@/shared/utils/wakeWorker', () => ({ wakeWorker: vi.fn() }));
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
-
-// The generated request functions, shaped like the mutations the hook passes in.
-const create: CreateSessionMutation = ({ data }) => createSession(data);
-const send: SendMessageMutation = ({ sessionId, data }) => sendMessage(sessionId, data);
 
 let queryClient: QueryClient;
 let createdTitle: string | undefined;
@@ -59,7 +54,6 @@ describe('createChatSession', () => {
 
     const id = await createChatSession(
       queryClient,
-      create,
       'x'.repeat(60),
       CreateSessionBodyReplyMode.direct,
     );
@@ -71,7 +65,7 @@ describe('createChatSession', () => {
   it("fixes the Session's Reply mode with the mode of its first message", async () => {
     server.use(getGetMessageAllowanceMockHandler({ metered: false }));
 
-    await createChatSession(queryClient, create, 'plan it', CreateSessionBodyReplyMode.run);
+    await createChatSession(queryClient, 'plan it', CreateSessionBodyReplyMode.run);
 
     expect(createdReplyMode).toBe('run');
   });
@@ -81,7 +75,6 @@ describe('createChatSession', () => {
 
     const error = await createChatSession(
       queryClient,
-      create,
       'hi',
       CreateSessionBodyReplyMode.direct,
     ).catch((err: unknown) => err);
@@ -94,7 +87,7 @@ describe('createChatSession', () => {
     server.use(getGetMessageAllowanceMockHandler(aMeteredAllowance(1)));
 
     await expect(
-      createChatSession(queryClient, create, 'hi', CreateSessionBodyReplyMode.direct),
+      createChatSession(queryClient, 'hi', CreateSessionBodyReplyMode.direct),
     ).resolves.toBe(SESSION_ID);
   });
 });
@@ -105,8 +98,7 @@ describe('postMessage', () => {
     queryClient.setQueryData(getGetMessageAllowanceQueryKey(), {});
     queryClient.setQueryData(getGetSessionQueryKey(SESSION_ID), {});
 
-    const sent = await postMessage(queryClient, send, {
-      sessionId: SESSION_ID,
+    const sent = await postMessage(queryClient, SESSION_ID, {
       content: 'hi',
       model: 'gpt-4o-mini' as SendMessageBodyModel,
     });

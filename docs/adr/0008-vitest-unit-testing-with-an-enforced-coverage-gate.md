@@ -28,7 +28,7 @@ library. The server's own pure logic is a short list: `errors/error.handler.ts`,
 ## Decision
 
 Adopt **Vitest as the single test runner for every package**, with one test file per source module in a
-`tests/` folder beside it (`src/shared/hooks/tests/useResponsiveLayout.test.ts`), and gate merges on
+`tests/` folder beside it (`src/shared/hooks/tests/useIsDesktop.test.ts`), and gate merges on
 **80% coverage per Sonar project**.
 
 ### Unit tests only — no testcontainers, no live database

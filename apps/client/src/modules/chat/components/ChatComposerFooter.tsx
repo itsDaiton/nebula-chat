@@ -1,12 +1,12 @@
 import { MessageAllowanceCounter } from '@/modules/chat/components/MessageAllowanceCounter';
-import { useShownAllowance } from '@/modules/chat/hooks/useShownAllowance';
+import { useAllowance } from '@/modules/chat/hooks/useAllowance';
 import { resources } from '@/resources';
 
-/** The line under the composer: an allowance, otherwise the usual disclaimer. */
+/** The line under the composer: what is left of an allowance, otherwise the usual disclaimer. */
 export const ChatComposerFooter = () => {
-  const showsCounter = useShownAllowance() !== null;
+  const allowance = useAllowance();
 
-  return showsCounter ? (
+  return allowance?.status === 'left' ? (
     <MessageAllowanceCounter />
   ) : (
     <p className="px-1.5 pt-2 text-center text-[11.5px] text-faint">

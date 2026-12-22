@@ -41,7 +41,7 @@ describe('usageTiles', () => {
     ]);
     expect(tiles[0]).toMatchObject({ value: '110', delta: { direction: 'up', text: '10.0%' } });
     expect(tiles[1]).toMatchObject({ value: '2.5M', delta: { direction: 'down', text: '50.0%' } });
-    expect(tiles[2].delta?.direction).toBe('flat');
+    expect(tiles[2]?.delta?.direction).toBe('flat');
   });
 
   it('shows the cache hit rate as a percent with a change in points', () => {

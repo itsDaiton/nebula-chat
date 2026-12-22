@@ -23,6 +23,7 @@ import {
   STEP_PHASES,
   STEP_STATUSES,
 } from '@nebula-chat/contracts';
+import type { Brief } from '@nebula-chat/contracts';
 import { oneOf } from './oneOf';
 
 // better-auth owns this table's shape (modelName `users`): fields match its core user model and its plugins' fields.
@@ -175,6 +176,8 @@ export const messages = pgTable(
     cached: boolean('cached').default(false).notNull(),
     // The Run that produced an assistant Message; null for a Direct reply and every user Message.
     runId: uuid('run_id').references((): AnyPgColumn => runs.id, { onDelete: 'set null' }),
+    // How often a user Message was answered again; a regeneration stores no Message for the allowance to count.
+    regenerations: integer('regenerations').default(0).notNull(),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (t) => [
@@ -204,7 +207,7 @@ export const runs = pgTable(
       .notNull()
       .references((): AnyPgColumn => messages.id, { onDelete: 'cascade' }),
     status: text('status', { enum: RUN_STATUSES }).notNull().default('queued'),
-    brief: jsonb('brief'),
+    brief: jsonb('brief').$type<Brief>(),
     tokensUsed: integer('tokens_used').notNull().default(0),
     // Null until the Run budget ticket sets one.
     tokenBudget: integer('token_budget'),
@@ -354,7 +357,7 @@ export const auditEntries = pgTable(
     action: text('action', { enum: AUDIT_ACTIONS }).notNull(),
     targetType: text('target_type').notNull(),
     targetId: text('target_id').notNull(),
-    detail: jsonb('detail').notNull().default({}),
+    detail: jsonb('detail').$type<Record<string, unknown>>().notNull().default({}),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (t) => [

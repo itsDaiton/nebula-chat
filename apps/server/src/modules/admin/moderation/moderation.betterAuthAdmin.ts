@@ -14,4 +14,5 @@ type AdminPluginApi = {
 };
 
 // `AuthInstance` is the base `Auth` (TS2883), so the admin plugin's endpoints are typed here.
+// eslint-disable-next-line no-restricted-syntax -- better-auth's base type hides plugin endpoints
 export const adminApi = () => auth.api as unknown as AdminPluginApi;

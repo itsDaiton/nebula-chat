@@ -11,7 +11,7 @@ paths:
 | Pattern                            | Wrong                            | Right                                                                             |
 | ---------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- |
 | Derived / computed state           | `useEffect` → `setState`         | Compute inline during render or `useMemo`                                         |
-| Syncing state on prop/route change | `useEffect` → Zustand `set`      | Guarded render-time write (see `useChatSession.ts`)                               |
+| Syncing state on prop/route change | `useEffect` → Zustand `set`      | Guarded render-time write (see `syncRoutedChat.ts`)                               |
 | Fetching data on mount             | `useEffect(() => fetch(), [])`   | Generated react-query hook, which fetches on mount (see `useSessionList.ts`)      |
 | Refreshing data after a write      | `useEffect` → refetch            | `queryClient.invalidateQueries` where the write happens (see `useChatStream.ts`)  |
 | Reading a browser API value        | `useEffect` + `useState`         | `useSyncExternalStore` (see `useViewportHeight.ts`)                               |

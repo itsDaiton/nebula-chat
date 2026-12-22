@@ -7,15 +7,6 @@ export type HistoryMessage = {
 };
 
 export const toLangchainHistory = (history: HistoryMessage[]): BaseMessage[] =>
-  history.map((message) => {
-    switch (message.role) {
-      case 'user':
-        return new HumanMessage(message.content);
-      case 'assistant':
-        return new AIMessage(message.content);
-      default: {
-        const unreachable: never = message.role;
-        throw new Error(`Unsupported history role: ${String(unreachable)}`);
-      }
-    }
-  });
+  history.map(({ role, content }) =>
+    role === 'user' ? new HumanMessage(content) : new AIMessage(content),
+  );

@@ -105,16 +105,14 @@ export type UsageRankedRowProps = {
   onPin: (key: string) => void;
 };
 
+/** Null until the series is read; `chart` is the chart and its ranked list, `table` the same data in rows. */
+export type UsageViewContent =
+  null | 'empty' | { note: string; chart: ReactNode; table: ReactNode };
+
 export type UsageViewShellProps = {
-  label: string;
-  loadingLabel: string;
-  errorText: string;
-  emptyText: string;
-  isPending: boolean;
-  isError: boolean;
-  isStale: boolean;
-  isEmpty: boolean;
-  children: ReactNode;
+  text: { dataLabel: string; loading: string; loadFailed: string; empty: string };
+  query: { isPending: boolean; isError: boolean; isPlaceholderData: boolean };
+  content: UsageViewContent;
 };
 
 export type UsageChartFrameProps = { title: string; children: ReactNode };
@@ -174,7 +172,18 @@ export type UsageTableState = { asTable: boolean; toggle: () => void };
 
 export type UsageDetailPanelProps = { onClose: () => void };
 
-export type UsageDetailSkeletonProps = { label: string };
+export type UsageDetailShellProps = {
+  text: Record<'close' | 'empty' | 'loading' | 'loadFailed' | 'count' | 'trendLabel', string>;
+  icon?: ReactNode;
+  /** Empty while there is no Model or Agent to show. */
+  title: string;
+  subtitle: string;
+  day: string | null;
+  isLoading: boolean;
+  isError: boolean;
+  detail: (UsageDetailBodyProps['detail'] & { count: number }) | undefined;
+  onClose: () => void;
+};
 
 export type UsageModelDetailPanelProps = { params: UsageModelParams; onClose: () => void };
 

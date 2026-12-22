@@ -22,7 +22,7 @@ Registering routes awaits nothing, so the plugin is a callback that ends with `d
 // session.routes.ts
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { sessionController } from '@server/modules/session/session.controller';
+import { sessionService } from '@server/modules/session/session.service';
 import {
   sessionResponseSchema,
   createSessionSchema,
@@ -43,7 +43,11 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         500: jsonResponse('Internal server error', errorEnvelopeSchema),
       },
     },
-    handler: sessionController.create,
+    handler: async (req, reply) => {
+      // `req.body` is typed by `createSessionSchema`, and the sent value is checked against the 201 schema.
+      const session = await sessionService.createSession(req.body, getSessionData(req).user);
+      return reply.status(201).send(session);
+    },
   });
   done();
 };

@@ -22,7 +22,7 @@ export const sessionService = {
       throw new ForbiddenError('A Run requires a registered account.');
     }
     // sessions.userId is NOT NULL (ADR-0010 §2): the owner is the auth
-    // session's user, resolved in the controller — never trusted from the request body.
+    // session's user, resolved in the route handler — never trusted from the request body.
     return sessionRepository.create(data, user.id);
   },
   async getSession(sessionId: string, userId: string) {

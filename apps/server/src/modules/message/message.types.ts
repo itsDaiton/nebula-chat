@@ -1,10 +1,7 @@
 import type { z } from 'zod';
 import type { MessageRole } from '@nebula-chat/contracts';
 import type { messages } from '@nebula-chat/db';
-import type {
-  messageIdParamsSchema,
-  listMessagesQuerySchema,
-} from '@server/modules/message/message.validation';
+import type { messageIdParamsSchema } from '@server/modules/message/message.validation';
 
 export type CreateMessageDTO = {
   sessionId: string;
@@ -14,8 +11,6 @@ export type CreateMessageDTO = {
 };
 
 export type MessageIdParams = z.infer<typeof messageIdParamsSchema>;
-
-export type ListMessagesQuery = z.infer<typeof listMessagesQuerySchema>;
 
 export type MessageRow = typeof messages.$inferSelect;
 

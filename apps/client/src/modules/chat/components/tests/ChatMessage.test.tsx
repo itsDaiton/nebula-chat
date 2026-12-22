@@ -31,7 +31,7 @@ describe('ChatMessage', () => {
     );
 
     expect(screen.getByText('typescript')).toBeInTheDocument();
-    await user.click(screen.getAllByRole('button', { name: 'Copy' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'Copy' })[0]!);
 
     expect(await navigator.clipboard.readText()).toBe('const x = 1;');
   });

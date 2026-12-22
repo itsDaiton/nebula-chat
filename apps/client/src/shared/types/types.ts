@@ -5,12 +5,6 @@ import type { ComponentProps, ReactNode } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
 
-export type UseThemeModeReturn = {
-  themeMode: ThemeMode;
-  setThemeMode: (themeMode: ThemeMode) => void;
-  toggleThemeMode: () => void;
-};
-
 export type ToggleState = {
   isOpen: boolean;
   open: () => void;
@@ -36,6 +30,14 @@ export type AppShellProps = {
   /** The right panel's body; the Inspector when unset. */
   renderRightPanel?: (onClose: () => void) => ReactNode;
   hideRightPanel?: boolean;
+};
+
+/** The overlays of the small layout, with the bodies `AppShell` resolved for each side. */
+export type ShellSheetsProps = Required<
+  Pick<AppShellProps, 'renderLeftPanel' | 'renderRightPanel'>
+> & {
+  leftOpen: boolean;
+  rightOpen: boolean;
 };
 
 export type ProviderLogoProps = {
@@ -80,45 +82,36 @@ export type ChartDatum = { date: string; seriesKey: string; value: number };
 
 export type ChartSeries = { key: string; label: string; paint?: string };
 
-type ChartTooltipRow = { key: string; label: string; value: number; active: boolean };
-
-type ChartTooltipContext = { index: number; date: string; rows: ChartTooltipRow[] };
-
 export type StackedAreaChartProps = {
   data: readonly ChartDatum[];
   series: readonly ChartSeries[];
   /** Omit both for a chart whose series are not selectable. */
   activeSeries?: string | null;
-  onActiveSeriesChange?: (key: string | null) => void;
+  onActiveSeriesChange?: (key: string) => void;
   hoverIndex: number | null;
   onHoverIndexChange: (index: number | null) => void;
-  height?: number;
   ariaLabel: string;
-  formatValue?: (value: number) => string;
-  formatDate?: (date: string) => string;
-  renderTooltip?: (context: ChartTooltipContext) => ReactNode;
+  formatValue: (value: number) => string;
+  formatDate: (date: string) => string;
 };
 
 export type SparklineProps = { values: readonly number[]; label: string };
 
 export type ShareBarProps = { share: number; active?: boolean };
 
-type AppearanceFont = 'geist' | 'system';
-type ResponseFont = 'match' | 'geist' | 'system';
-type TranscriptSize = 'small' | 'medium' | 'large';
-type TranscriptWidth = 'narrow' | 'wide';
-type MotionPreference = 'system' | 'reduced' | 'full';
-
-type AppearanceValues = {
-  font: AppearanceFont;
-  responseFont: ResponseFont;
-  transcriptSize: TranscriptSize;
-  transcriptWidth: TranscriptWidth;
-  motion: MotionPreference;
+export type AppearanceValues = {
+  font: 'geist' | 'system';
+  responseFont: 'match' | 'geist' | 'system';
+  transcriptSize: 'small' | 'medium' | 'large';
+  transcriptWidth: 'narrow' | 'wide';
+  motion: 'system' | 'reduced' | 'full';
 };
 
 export type AppearanceState = AppearanceValues & {
-  setAppearance: (values: Partial<AppearanceValues>) => void;
+  setAppearance: <Key extends keyof AppearanceValues>(
+    setting: Key,
+    value: AppearanceValues[Key],
+  ) => void;
 };
 
 /** A Ctrl/⌘ shortcut: the key, with Shift when `shift` is set. */

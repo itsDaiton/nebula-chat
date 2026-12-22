@@ -45,7 +45,7 @@ const renderCounter = async (session: Parameters<typeof holdSession>[0]) => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  useChatStreamStore.setState({ isMessageAllowanceReached: false });
+  useChatStreamStore.setState({ allowanceReached: null });
 });
 
 describe('MessageAllowanceCounter', () => {
@@ -146,7 +146,7 @@ describe('MessageAllowanceCounter', () => {
 
   it('gives way to the wall after a refused send', async () => {
     const reads = serveAllowance(aMeteredAllowance(5));
-    useChatStreamStore.setState({ isMessageAllowanceReached: true });
+    useChatStreamStore.setState({ allowanceReached: 'message' });
     await renderCounter(GUEST);
 
     await waitFor(() => expect(reads.count).toBe(1));
@@ -202,7 +202,7 @@ describe('MessageAllowanceCounter', () => {
       mockGetSession(() => aSession(isSignedUp ? UNVERIFIED : GUEST)),
       getGetMessageAllowanceMockHandler(() => aMeteredAllowance(isSignedUp ? 10 : 0)),
     );
-    useChatStreamStore.setState({ isMessageAllowanceReached: true });
+    useChatStreamStore.setState({ allowanceReached: 'message' });
     // The sign-up form's own identity change, as the auth page runs it after the session refetch.
     const SignUpFlow = () => {
       const onIdentityChange = useIdentityChange();

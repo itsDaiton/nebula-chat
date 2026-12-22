@@ -169,6 +169,13 @@
       "when": 1797423479136,
       "tag": "0023_drop-session-system-prompt",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797960901441,
+      "tag": "0024_message-regenerations",
+      "breakpoints": true
     }
   ]
 }

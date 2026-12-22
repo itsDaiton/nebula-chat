@@ -1,6 +1,8 @@
+import type { ReplyStreamEvent } from '@nebula-chat/contracts';
 import type {
   ChatMessage,
   ReplyEnd,
+  RunEvent,
   SseFrame,
   StreamEventResult,
 } from '@/modules/chat/types/types';
@@ -21,6 +23,25 @@ const endReply = (history: ChatMessage[], reason?: 'cancelled'): StreamEventResu
   return { history: isEmpty ? history.slice(0, -1) : history, end: stopped };
 };
 
+const progressRun = (history: ChatMessage[], event: RunEvent): StreamEventResult => {
+  const next = withReply(history, (last) => applyRunEvent(last, event));
+  const runId = next.at(-1)?.runId;
+  // A started Step shows in the thread card alone; the saved Run only changes once one finishes.
+  return { history: next, ...(runId && event.type !== 'step-started' && { staleRunId: runId }) };
+};
+
+const showError = (
+  history: ChatMessage[],
+  { error, message }: Extract<ReplyStreamEvent, { type: 'error' }>,
+): StreamEventResult => {
+  const next = failReply(history, message);
+  const invalidOwnKey = error === 'InvalidOwnKey' ? { invalidOwnKey: message } : {};
+  // A failed Run still reports its `run-finished`, which the Inspector's Run waits on, so it reads on to `end`.
+  return next.at(-1)?.run
+    ? { history: next, ...invalidOwnKey }
+    : { history: next, end: { status: 'failed', error: message }, ...invalidOwnKey };
+};
+
 /** The chat after one reply stream event, folded into its trailing assistant Message. */
 export const applyStreamEvent = (history: ChatMessage[], frame: SseFrame): StreamEventResult => {
   const parsed = parseFrame(frame);
@@ -37,15 +58,8 @@ export const applyStreamEvent = (history: ChatMessage[], frame: SseFrame): Strea
       };
     case 'step-started':
     case 'step-finished':
-    case 'run-finished': {
-      const next = withReply(history, (last) => applyRunEvent(last, parsed));
-      const runId = next.at(-1)?.runId;
-      // A started Step shows in the thread card alone; the saved Run only changes once one finishes.
-      return {
-        history: next,
-        ...(runId && parsed.type !== 'step-started' && { staleRunId: runId }),
-      };
-    }
+    case 'run-finished':
+      return progressRun(history, parsed);
     case 'run-waiting':
       // The question is saved as its own Message, so the reply takes its id and text.
       return {
@@ -56,15 +70,8 @@ export const applyStreamEvent = (history: ChatMessage[], frame: SseFrame): Strea
           runId: parsed.runId,
         })),
       };
-    case 'error': {
-      const next = failReply(history, parsed.message);
-      const invalidOwnKey =
-        parsed.error === 'InvalidOwnKey' ? { invalidOwnKey: parsed.message } : {};
-      // A failed Run still reports its `run-finished`, which the Inspector's Run waits on, so it reads on to `end`.
-      return next.at(-1)?.run
-        ? { history: next, ...invalidOwnKey }
-        : { history: next, end: { status: 'failed', error: parsed.message }, ...invalidOwnKey };
-    }
+    case 'error':
+      return showError(history, parsed);
     case 'end':
       return endReply(history, parsed.reason);
   }

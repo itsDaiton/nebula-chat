@@ -1,12 +1,12 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { adminsController } from '@server/modules/admin/admins/admins.controller';
 import {
   adminEmailParamsSchema,
   adminSchema,
   adminsSchema,
   grantAdminSchema,
 } from '@server/modules/admin/admins/admins.validation';
+import { adminsService } from '@server/modules/admin/admins/admins.service';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 // Built per route: the spec generator emits an empty schema for a response object it has already seen.
@@ -28,7 +28,7 @@ const adminsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'operator' },
-    handler: adminsController.list,
+    handler: async () => adminsService.list(),
   });
 
   app.post('', {
@@ -50,7 +50,8 @@ const adminsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'operator' },
-    handler: adminsController.grant,
+    handler: async (req, reply) =>
+      reply.status(201).send(await adminsService.grant(req.body.email)),
   });
 
   app.delete('/:email', {
@@ -69,7 +70,10 @@ const adminsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       },
     },
     config: { access: 'operator' },
-    handler: adminsController.revoke,
+    handler: async (req, reply) => {
+      await adminsService.revoke(req.params.email);
+      return reply.status(204).send();
+    },
   });
   done();
 };

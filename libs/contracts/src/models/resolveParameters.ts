@@ -29,6 +29,31 @@ const defaultEffort = (
   ).at(-1);
 };
 
+type ParameterReason = Extract<ParameterRefusal, { parameter: unknown }>['reason'];
+
+const effortRefusal = (
+  declared: ParameterizedModel['parameters']['effort'],
+  effort: Effort | undefined,
+  metered: boolean,
+): ParameterReason | undefined => {
+  if (effort === undefined) return undefined;
+  if (!declared) return 'undeclared';
+  if (!declared.levels.includes(effort)) return 'outOfRange';
+  return metered && !withinMeteredCap(effort) ? 'aboveMeteredCap' : undefined;
+};
+
+const temperatureRefusal = (
+  declared: ParameterizedModel['parameters']['temperature'],
+  temperature: number | undefined,
+  effort: Effort | undefined,
+): ParameterReason | undefined => {
+  if (temperature === undefined) return undefined;
+  if (!declared) return 'undeclared';
+  const { min, max, onlyAtEffort } = declared;
+  if (temperature < min || temperature > max) return 'outOfRange';
+  return onlyAtEffort?.some((level) => level === effort) === false ? 'needsOtherEffort' : undefined;
+};
+
 const refusalOf = (
   { maxOutput, parameters: declared, premium, retired }: ParameterizedModel,
   requested: ModelParameters,
@@ -38,29 +63,13 @@ const refusalOf = (
   if (retired) return { reason: 'retired' };
   if (premium && metered) return { reason: 'premium' };
 
-  if (requested.effort !== undefined) {
-    if (!declared.effort) return { reason: 'undeclared', parameter: 'effort' };
-    if (!declared.effort.levels.includes(requested.effort))
-      return { reason: 'outOfRange', parameter: 'effort' };
-    if (metered && !withinMeteredCap(requested.effort))
-      return { reason: 'aboveMeteredCap', parameter: 'effort' };
-  }
-
-  if (requested.temperature !== undefined) {
-    if (!declared.temperature) return { reason: 'undeclared', parameter: 'temperature' };
-    const { min, max, onlyAtEffort } = declared.temperature;
-    if (requested.temperature < min || requested.temperature > max)
-      return { reason: 'outOfRange', parameter: 'temperature' };
-    if (onlyAtEffort && !(effort && onlyAtEffort.includes(effort)))
-      return { reason: 'needsOtherEffort', parameter: 'temperature' };
-  }
-
-  if (
-    requested.maxOutput !== undefined &&
-    (requested.maxOutput < 1 || requested.maxOutput > maxOutput)
-  )
-    return { reason: 'outOfRange', parameter: 'maxOutput' };
-
+  const { temperature, maxOutput: output = maxOutput } = requested;
+  const reasons = [
+    ['effort', effortRefusal(declared.effort, requested.effort, metered)],
+    ['temperature', temperatureRefusal(declared.temperature, temperature, effort)],
+    ['maxOutput', output < 1 || output > maxOutput ? 'outOfRange' : undefined],
+  ] as const;
+  for (const [parameter, reason] of reasons) if (reason) return { reason, parameter };
   return undefined;
 };
 

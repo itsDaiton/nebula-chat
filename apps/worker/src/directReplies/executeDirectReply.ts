@@ -1,40 +1,30 @@
 import { findModel } from '@nebula-chat/contracts';
 import type { DirectReplyJob, ModelProvider, ReplyUsage } from '@nebula-chat/contracts';
 import { BadRequestError, ModelRetiredError, NotFoundError } from '@nebula-chat/errors';
-import { componentLogger, logEvent } from '@nebula-chat/otel';
-import type { LogAttributes, Logger } from '@nebula-chat/otel';
+import { componentLogger } from '@nebula-chat/otel';
+import type { Logger } from '@nebula-chat/otel';
 import { replyCacheKey } from '@nebula-chat/redis';
 import { readCachedReply } from '@worker/directReplies/replyCache';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
-import { callModel } from '@worker/llm/callModel';
-import type { ChatStreamCallbacks, ChatStreamConfig } from '@worker/directReplies/streamChat';
-import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
-import { scrubError } from '@worker/modelCalls/scrubError';
-import type { Prompts } from '@worker/llm/prompts';
-import type { ModelCallLedger, ModelCallSubject } from '@worker/modelCalls/modelCallLedger';
-import { recordCachedModelCall, executeModelCall } from '@worker/modelCalls/recordModelCall';
-import { loadConversation } from '@worker/messages/loadConversation';
 import type { DirectReplyStore } from '@worker/directReplies/directReplyStore';
+import type { StreamChat } from '@worker/directReplies/streamChat';
+import { callModel } from '@worker/llm/callModel';
+import type { Prompts } from '@worker/llm/prompts';
+import { loadConversation } from '@worker/messages/loadConversation';
+import type { ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
+import { recordCachedModelCall, recordModelCall } from '@worker/modelCalls/recordModelCall';
+import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
+import { executeReply } from '@worker/replies/executeReply';
 import { EMPTY_REPLY_MESSAGE } from '@worker/replies/replyCopy';
-import { cancelReply, durationOf, failReply } from '@worker/replies/replyOutcome';
-import type { ReplyEnd } from '@worker/replies/replyOutcome';
-import { endStream, watchForCancel, createEventQueue } from '@worker/replies/replyStream';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
-
-export type StreamChat = (
-  config: ChatStreamConfig,
-  callbacks: ChatStreamCallbacks,
-) => Promise<void>;
 
 export type DirectReplyDeps = {
   store: DirectReplyStore;
   stream: ReplyStreamWriter;
   cache: ReplyCache;
-  /** Where each model call, and each replay, is recorded. */
   ledger: ModelCallLedger;
   /** The model call: `directReplies/streamChat` in production. */
   streamChat: StreamChat;
-  /** The system prompts, loaded once at boot. */
   prompts: Prompts;
   keys: KeyResolverFactory;
   logger: Logger;
@@ -42,200 +32,122 @@ export type DirectReplyDeps = {
   cancelPollMs?: number;
 };
 
-/**
- * Streams one Direct reply, persists it under the stream's id, then ends the stream (after an
- * `error` on failure). A reply its User stops ends as `cancelled`, keeping what it had produced.
- */
+/** Streams one Direct reply, from the cache or its Model, and persists it under the stream's id. */
 export const executeDirectReply = async (
   job: DirectReplyJob,
   deps: DirectReplyDeps,
 ): Promise<void> => {
-  const { store, stream, logger } = deps;
-  const keys = deps.keys({ userId: job.userId, keyRefs: job.keyRefs });
+  const { store, cache, ledger, logger } = deps;
+  const { streamId, sessionId, userId } = job;
+  const keys = deps.keys({ userId, keyRefs: job.keyRefs });
   const startMs = Date.now();
+  const tokens: string[] = [];
   let model: string | undefined;
   let provider: ModelProvider | undefined;
   let usage: ReplyUsage | undefined;
-  let contextMessages = 0;
-  let cutOff = false;
-  // What the model has produced so far: the whole reply, or what a cancelled one keeps.
-  let reply = '';
-  const tokens: string[] = [];
-  const cancel = new AbortController();
-  let stopWatching = (): void => undefined;
-  // A stop that lands after the model returned is too late: the reply finishes, or fails, as is.
-  let modelReturned = false;
 
-  const summary = (): LogAttributes => ({
-    'gen_ai.provider.name': provider,
-    'gen_ai.request.model': model,
-    'gen_ai.usage.input_tokens': usage?.promptTokens,
-    'gen_ai.usage.output_tokens': usage?.completionTokens,
-    'nebula.duration_ms': durationOf(startMs).ms,
-  });
+  const save = (extra: { tokenCount: number | null; cached?: true }): Promise<void> =>
+    store.createAssistantMessage({ id: streamId, sessionId, content: tokens.join(''), ...extra });
 
-  const replyEnd: ReplyEnd = {
-    stream,
-    logger,
-    streamId: job.streamId,
-    label: 'Direct reply',
-    event: 'chat.reply.completed',
-    attributes: summary,
-  };
-  // Keeps what a stopped reply had produced; usage only arrives once a model call completes, so it has no token count.
-  const keepPartialReply = async (): Promise<void> => {
-    if (!reply.trim()) return;
-    await store.createAssistantMessage({
-      id: job.streamId,
-      sessionId: job.sessionId,
-      content: reply,
-      tokenCount: null,
-    });
-  };
+  await executeReply(
+    {
+      ...deps,
+      streamId,
+      keys,
+      label: 'Direct reply',
+      event: 'chat.reply.completed',
+      attributes: () => ({
+        'gen_ai.provider.name': provider,
+        'gen_ai.request.model': model,
+        'gen_ai.usage.input_tokens': usage?.promptTokens,
+        'gen_ai.usage.output_tokens': usage?.completionTokens,
+      }),
+      detail: () => [model, `${usage?.totalTokens ?? 0} tokens`].join(' · '),
+      // Usage only arrives once a model call completes, so a stopped reply has no token count.
+      keepPartial: async () => {
+        if (tokens.join('').trim()) await save({ tokenCount: null });
+      },
+    },
+    async ({ events, signal, checkCancelled, cancellable, complete }) => {
+      const session = await store.findSession(sessionId, userId);
+      if (!session) throw new NotFoundError('Session', sessionId);
+      model = session.model;
+      const { userMessage, history } = await loadConversation(store, sessionId, job.messageId);
+      const catalogModel = findModel(session.model);
+      if (!catalogModel) throw new BadRequestError(`Unsupported model: ${session.model}`);
+      // A job queued before its Model was Retired; the cache is skipped too, as a Retired model takes no replies.
+      if (catalogModel.retired) throw new ModelRetiredError(session.model);
+      provider = catalogModel.provider;
+      const target = { provider: catalogModel.provider, model: session.model };
+      const subject = {
+        ...target,
+        idempotencyKey: streamId,
+        userId,
+        sessionId,
+        ownKey: keys.isOwn(target.provider),
+      };
+      // A reply stopped while its job waited in the queue never reaches the model.
+      await checkCancelled();
 
-  // Tokens arrive through a synchronous callback; chaining the appends keeps them in order.
-  const events = createEventQueue(stream, job.streamId);
+      const onToken = (token: string): void => {
+        tokens.push(token);
+        events.push({ type: 'token', token });
+      };
+      const onUsage = (reported: ReplyUsage): void => {
+        usage = reported;
+        events.push({ type: 'usage', ...reported });
+      };
 
-  try {
-    const session = await store.findSession(job.sessionId, job.userId);
-    if (!session) throw new NotFoundError('Session', job.sessionId);
-    model = session.model;
+      const cacheKey = replyCacheKey(sessionId, session.model, userMessage.content);
+      // Regenerate skips the lookup; its capture below then overwrites the entry (ADR-0009).
+      const hit = job.regenerate ? null : await readCachedReply(cache, cacheKey);
+      if (hit) {
+        hit.tokens.forEach(onToken);
+        if (hit.usage) onUsage(hit.usage);
+        await events.flushed();
+        await save({ tokenCount: hit.usage?.totalTokens ?? null, cached: true });
+        const link = { messageId: streamId, contextMessages: history.length };
+        await recordCachedModelCall(ledger, logger, subject, startMs, link);
+        await complete('completed', 'replayed from the cache', { 'nebula.cache.key': cacheKey });
+        return;
+      }
 
-    const { userMessage, history } = await loadConversation(store, job.sessionId, job.messageId);
-
-    const catalogModel = findModel(model);
-    if (!catalogModel) throw new BadRequestError(`Unsupported model: ${model}`);
-    // A job queued before its Model was Retired; the cache is skipped too, as a Retired model takes no replies.
-    if (catalogModel.retired) throw new ModelRetiredError(model);
-    provider = catalogModel.provider;
-    const subject: ModelCallSubject = {
-      idempotencyKey: job.streamId,
-      userId: job.userId,
-      sessionId: job.sessionId,
-      provider,
-      model,
-      ownKey: keys.isOwn(provider),
-    };
-    // A reply stopped while its job waited in the queue never reaches the model.
-    if (await stream.isCancelled(job.streamId)) {
-      cancel.abort();
-      await cancelReply(replyEnd, { finish: keepPartialReply });
-      return;
-    }
-
-    const cacheKey = replyCacheKey(job.sessionId, model, userMessage.content);
-    // Regenerate skips the lookup; its capture below then overwrites the entry (ADR-0009).
-    const hit = job.regenerate ? null : await readCachedReply(deps.cache, cacheKey);
-    if (hit) {
-      for (const token of hit.tokens) events.push({ type: 'token', token });
-      if (hit.usage) events.push({ type: 'usage', ...hit.usage });
-      await events.flushed();
-      await store.createAssistantMessage({
-        id: job.streamId,
-        sessionId: job.sessionId,
-        content: hit.tokens.join(''),
-        tokenCount: hit.usage?.totalTokens ?? null,
-        cached: true,
-      });
-      await recordCachedModelCall(deps.ledger, logger, subject, startMs, {
-        messageId: job.streamId,
-        contextMessages: history.length,
-      });
-      await endStream(job.streamId, { type: 'end' }, stream);
-      usage = hit.usage;
-      logEvent(
-        componentLogger(logger, 'chat'),
-        'info',
-        'chat.reply.completed',
-        { ...summary(), 'nebula.outcome': 'completed', 'nebula.cache.key': cacheKey },
-        `Direct reply replayed from the cache · ${model} · ${hit.usage?.totalTokens ?? 0} tokens`,
-      );
-      return;
-    }
-
-    // A replay makes no model call, so only a live reply needs the provider's key.
-    const apiKey = await keys.keyFor(provider);
-
-    stopWatching = watchForCancel(job.streamId, deps, cancel);
-    const { record } = await executeModelCall(
-      deps.ledger,
-      logger,
-      subject,
-      (onCallUsage) =>
-        keys.guard(catalogModel.provider, () =>
-          callModel({ provider: catalogModel.provider, model: session.model }, () =>
-            deps.streamChat(
-              {
-                provider: catalogModel.provider,
-                apiKey,
-                model: session.model,
-                systemPrompt: deps.prompts.directReply,
-                history,
-                userMessage: userMessage.content,
-                logger: componentLogger(logger, 'llm'),
-                signal: cancel.signal,
-              },
-              {
-                onToken: (token) => {
-                  reply += token;
-                  tokens.push(token);
-                  events.push({ type: 'token', token });
-                },
-                onUsage: (u) => {
-                  usage = u;
-                  events.push({ type: 'usage', ...u });
-                },
-                onCallUsage,
-                onCutOff: () => {
-                  cutOff = true;
-                },
-                onContext: (count) => {
-                  contextMessages = count;
-                },
-              },
+      // A replay makes no model call, so only a live reply needs the provider's key.
+      const apiKey = await keys.keyFor(target.provider);
+      const config = {
+        ...target,
+        apiKey,
+        systemPrompt: deps.prompts.directReply,
+        history,
+        userMessage: userMessage.content,
+        logger: componentLogger(logger, 'llm'),
+        signal,
+      };
+      const reply = await recordModelCall(
+        ledger,
+        logger,
+        subject,
+        (onCallUsage) =>
+          cancellable(() =>
+            keys.guard(target.provider, () =>
+              callModel(target, () => deps.streamChat(config, { onToken, onCallUsage })),
             ),
           ),
-        ),
-      cancel.signal,
-    );
-    modelReturned = true;
-    stopWatching();
-    // The Message is saved before the ledger row that links it; a failure still records the call, unlinked.
-    try {
-      await events.flushed();
-      if (!reply.trim()) throw new Error(EMPTY_REPLY_MESSAGE);
-      await store.createAssistantMessage({
-        id: job.streamId,
-        sessionId: job.sessionId,
-        content: reply,
-        tokenCount: usage?.totalTokens ?? null,
-      });
-    } catch (error) {
-      await record();
-      throw error;
-    }
-    await record({ messageId: job.streamId, contextMessages });
-    await endStream(job.streamId, { type: 'end' }, stream);
-    // Replaying a cut-off reply would keep answering a repeat with the same broken-off text.
-    if (!cutOff) await deps.cache.set(cacheKey, { tokens, ...(usage && { usage }) });
-
-    logEvent(
-      componentLogger(logger, 'chat'),
-      'info',
-      'chat.reply.completed',
-      { ...summary(), 'nebula.outcome': 'completed' },
-      `Direct reply completed${cutOff ? ', cut off at a token limit' : ''} · ${model} · ${usage?.totalTokens ?? 0} tokens · ${durationOf(startMs).text}`,
-    );
-  } catch (error) {
-    stopWatching();
-    // Provider text can echo a key; clean it before it is logged.
-    scrubError(error, keys);
-    // Tokens still queued go out first, or `end` would overtake them and the relay would drop them.
-    await events.settled();
-    if (cancel.signal.aborted && !modelReturned) {
-      await cancelReply(replyEnd, { finish: keepPartialReply });
-      return;
-    }
-    await failReply(replyEnd, error);
-  }
+        {
+          signal,
+          save: async (streamed) => {
+            onUsage(streamed.usage);
+            await events.flushed();
+            if (!tokens.join('').trim()) throw new Error(EMPTY_REPLY_MESSAGE);
+            await save({ tokenCount: streamed.usage.totalTokens });
+            return { messageId: streamId, contextMessages: streamed.contextMessages };
+          },
+        },
+      );
+      if (reply.cutOff) return complete('completed', 'completed, cut off at a token limit');
+      await complete('completed', 'completed');
+      // Never a cut-off reply: a repeat would replay the same broken-off text.
+      await cache.set(cacheKey, { tokens, usage: reply.usage });
+    },
+  );
 };

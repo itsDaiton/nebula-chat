@@ -18,8 +18,8 @@ vi.mock('@/shared/hooks/useThemeMode', () => ({
 }));
 
 // The Guest's sign-in link lives in the left panel's footer, which only a desktop layout shows.
-vi.mock('@/shared/hooks/useResponsiveLayout', () => ({
-  useResponsiveLayout: () => ({ isMobile: false, showSidePanels: true, showRightPanel: true }),
+vi.mock('@/shared/hooks/useIsDesktop', () => ({
+  useIsDesktop: () => true,
 }));
 
 beforeEach(async () => {

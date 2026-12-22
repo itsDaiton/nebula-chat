@@ -1,5 +1,4 @@
 import type { Run } from '@/libs/api/generated/model/run';
-import type { QueryClient } from '@tanstack/react-query';
 import type {
   AnchorHTMLAttributes,
   ComponentProps,
@@ -10,16 +9,17 @@ import type {
   SetStateAction,
 } from 'react';
 import type { ExtraProps } from 'react-markdown';
-import type { ReplyStreamEvent, ReplyStreamEventType, RunEndStatus } from '@nebula-chat/contracts';
-import type { useSendMessage } from '@/libs/api/generated/chat/chat';
+import type { ReplyStreamEvent, RunEndStatus } from '@nebula-chat/contracts';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
-import type { SendMessageBodyModel } from '@/libs/api/generated/model/sendMessageBodyModel';
-import type { useCreateSession } from '@/libs/api/generated/sessions/sessions';
+import type { CappedSpendAllowance } from '@/libs/api/generated/model/cappedSpendAllowance';
+import type { MeteredMessageAllowance } from '@/libs/api/generated/model/meteredMessageAllowance';
 import type { Model } from '@/libs/api/generated/model/model';
 import type { RunStep, StepGroup } from '@/modules/runs/types/types';
 
 export type ChatMessage = {
   id: string;
+  /** The server's id for a prompt sent from this thread; `id` stays, since it keys the row on screen. */
+  savedId?: string;
   role: 'user' | 'assistant';
   content: string;
   tokenCount?: number | null;
@@ -34,7 +34,7 @@ export type ChatMessage = {
 };
 
 export type RunProgressGroupProps = {
-  group: StepGroup<RunStep>;
+  group: StepGroup;
   isStreaming: boolean;
 };
 
@@ -82,18 +82,15 @@ export type ChatMessageProps = {
 };
 
 export type ChatInputProps = {
-  onSendMessage: (message: string) => void;
+  onSend: (message: string) => void;
   isLoading: boolean;
-  /** Stops the streaming reply; while one streams, it replaces the send button. */
-  onStop?: () => void;
 };
 
-export type ChatHistoryStreamOptions = {
+export type SendOptions = {
   model: string;
-  /** How the reply is produced; a Direct reply when omitted. */
-  mode?: CreateSessionBodyReplyMode;
-  messages: ChatMessage[];
-  sessionId?: string;
+  mode: CreateSessionBodyReplyMode;
+  /** Answers the thread's last prompt again, in place of its old reply. */
+  regenerate?: boolean;
 };
 
 /** A reply still in flight to re-attach to; it lands after the Session's loaded history. */
@@ -132,69 +129,16 @@ export type FollowStreamOptions = {
   onExpired: () => Promise<void>;
 };
 
-/** Where a followed reply lands; `isCurrent` turns false once another Session is on screen. */
-export type ReplySink = {
-  getHistory: () => ChatMessage[];
-  setHistory: Dispatch<SetStateAction<ChatMessage[]>>;
-  isCurrent: (sessionId: string) => boolean;
-};
-
 export type FollowReplyOptions = {
-  onInvalidOwnKey: (message: string) => void;
   streamId: string;
   sessionId: string;
   signal: AbortSignal;
-  sink: ReplySink;
 };
-
-export type CreateSessionMutation = ReturnType<typeof useCreateSession>['mutateAsync'];
-
-export type SendMessageMutation = ReturnType<typeof useSendMessage>['mutateAsync'];
-
-export type PostMessageOptions = {
-  sessionId: string;
-  content: string;
-  /** Omitted on a Run send, which calls only its Agents' Models. */
-  model?: SendMessageBodyModel;
-};
-
-/** How a send that never streamed ends: back to the composer, or a failed reply. */
-export type SendFailure =
-  | 'allowance-reached'
-  | 'spend-allowance-reached'
-  | 'model-retired'
-  | 'model-not-allowed'
-  | 'run-forbidden'
-  | 'failed';
 
 /** Where a followed reply stream got to: the last event applied, and reconnects since then. */
 export type StreamCursor = {
   lastEventId: string | undefined;
   retries: number;
-};
-
-export type StopButtonProps = {
-  onStop: () => void;
-};
-
-export type UseMessageHandlerProps = {
-  onSendMessage: (message: string) => void;
-  isLoading: boolean;
-};
-
-export type UseHandleSendMessageProps = {
-  history: ChatMessage[];
-  streamMessage: (params: ChatHistoryStreamOptions) => Promise<void>;
-};
-
-export type ChatMessageSkeletonProps = {
-  isUser?: boolean;
-};
-
-export type ChatInputBarProps = {
-  onSend: (message: string) => void;
-  isLoading: boolean;
-  onStop?: () => void;
 };
 
 export type ChatEmptyStateProps = {
@@ -237,13 +181,13 @@ export type FavoriteModelsState = {
   toggleFavorite: (modelId: string) => void;
 };
 
-/** What a Metered user must do to use a Premium model. */
-export type ModelLock = 'sign-up' | 'verify';
+/** Why a Model takes no sends: it is Retired, or Premium and closed to a Guest or an unverified user. */
+export type ModelBlock = 'retired' | 'sign-up' | 'verify';
 
-/** Models a send was refused on as not allowed, which this tab's cached auth state may not show yet. */
-export type PremiumModelState = {
-  learned: string[];
-  markPremium: (modelId: string) => void;
+/** What a refused send taught this tab about a Model, which its cached catalog may not show yet. */
+export type LearnedBlocksState = {
+  learned: Record<string, 'retired' | 'premium'>;
+  learnBlock: (modelId: string, reason: 'retired' | 'premium') => void;
 };
 
 export type ModelOptionRowProps = {
@@ -252,10 +196,8 @@ export type ModelOptionRowProps = {
   valuePrefix: string;
   isSelected: boolean;
   isFavorite: boolean;
-  /** Listed for history only: shown unavailable and never picked. */
-  isRetired: boolean;
-  /** Premium and closed to this Metered user: shown greyed out with what unlocks it, never picked. */
-  lock: ModelLock | null;
+  /** A blocked Model is shown greyed out with why, and never picked. */
+  block: ModelBlock | null;
   onSelect: (modelId: string) => void;
   onToggleFavorite: (modelId: string) => void;
 };
@@ -276,12 +218,6 @@ export type ChatMessageListProps = {
   readOnly?: boolean;
 };
 
-/** Models a send was refused on as Retired, which this tab's cached catalog may not show yet. */
-export type RetiredModelState = {
-  learned: string[];
-  markRetired: (modelId: string) => void;
-};
-
 export type ModelState = {
   selectedModel: string;
   setSelectedModel: (model: string) => void;
@@ -294,15 +230,12 @@ export type ChatStreamState = {
   sessionId?: string;
   /** The reply stream being followed (or last followed): what the stop button cancels. */
   streamId: string | null;
-  /** A Guest's send was refused because their message allowance is spent. */
-  isMessageAllowanceReached: boolean;
-  /** A verified user's send was refused because this month's spend allowance is used up. */
-  isSpendAllowanceReached: boolean;
+  /** The allowance the last send was refused at. */
+  allowanceReached: AllowanceKind | null;
   /** The waiting Run the User just cancelled: the worker settles it after the cancel is accepted. */
   cancelledRunId: string | null;
   setHistory: Dispatch<SetStateAction<ChatMessage[]>>;
   setSessionId: (id: string | undefined) => void;
-  clearAllowanceReached: () => void;
   /** A send starts: the thread shows its empty reply and the last refusal is forgotten. */
   beginSend: (history: ChatMessage[]) => void;
   /** Stop was pressed before the send named the stream. */
@@ -312,8 +245,11 @@ export type ChatStreamState = {
   /** Re-attaches to a reply in flight in an open Session. */
   beginResume: (sessionId: string, streamId: string, history: ChatMessage[]) => void;
   setReply: (reply: ReplyState) => void;
-  /** A refused send goes back to the composer, with the allowance it hit if any. */
-  rejectSend: (history: ChatMessage[], allowance?: AllowanceReached) => void;
+  /** The new Session's route has rendered, so the reply rests at the end it reached. */
+  restReply: () => void;
+  /** A refused send leaves the thread as it was before it. */
+  rejectSend: (history: ChatMessage[]) => void;
+  markAllowanceReached: (kind: AllowanceKind) => void;
   /** The routed Session is gone (a new chat): its thread and reply clear. */
   clearSession: () => void;
   /** A Session's saved Messages replace the thread; a reply still in flight keeps its state. */
@@ -321,14 +257,24 @@ export type ChatStreamState = {
   markRunCancelled: (runId: string) => void;
 };
 
-export type AllowanceReached = Partial<
-  Pick<ChatStreamState, 'isMessageAllowanceReached' | 'isSpendAllowanceReached'>
->;
+/** Messages for a Metered user, this month's spend for a verified one. */
+export type AllowanceKind = 'message' | 'spend';
+
+export type AllowanceRead =
+  ({ kind: 'message' } & MeteredMessageAllowance) | ({ kind: 'spend' } & CappedSpendAllowance);
+
+/** `resetsAt` is absent when the read has not said, or for messages, which never reset. */
+export type Allowance =
+  | { status: 'left'; isLow: boolean; read: AllowanceRead }
+  | { status: 'spent'; kind: AllowanceKind; resetsAt?: string };
 
 export type MessageState = {
   message: string;
   setMessage: (message: string) => void;
 };
+
+/** Why the Reply mode cannot change: a Guest, a Run waiting on its answer, or a Session that has its mode. */
+export type RunModeBlock = 'guest' | 'answering' | 'locked';
 
 export type RunModeState = {
   /** A new chat's draft is to start a Run Session; a Session's own Reply mode wins once it exists. */
@@ -337,19 +283,11 @@ export type RunModeState = {
   resetRunMode: () => void;
 };
 
-/** The events a reply stream carries (`GET /api/streams/{streamId}`). */
-export type SseEvent = ReplyStreamEventType;
-
 /** One SSE event off a reply stream: its name, its raw `data` line and its stream entry id. */
 export type SseFrame = {
-  event: SseEvent;
+  event: string;
   data: string;
   id?: string;
-};
-
-export type AllowanceNoticeProps = {
-  title: string;
-  children: ReactNode;
 };
 
 export type MarkdownContentProps = {
@@ -362,9 +300,8 @@ export type ScrollPositionState = {
 };
 
 export type UseKeyboardHandlerProps = {
-  message: string;
-  isLoading: boolean;
-  handleMessageSend: () => void;
+  canSend: boolean;
+  send: () => void;
 };
 
 export type ChatScrollerProps = ComponentProps<'div'> & {
@@ -379,12 +316,6 @@ export type CodeBlockProps = {
 
 export type RunThrottle = { timer: ReturnType<typeof setTimeout>; queued: boolean };
 
-export type SendRefusal = {
-  state: AllowanceReached;
-  /** Resyncs what the refusal showed to be stale: an allowance read, or the Model's Retired mark. */
-  onRefused: (queryClient: QueryClient, model: string) => void;
-};
-
 export type RunCardInput = { live?: RunProgress; saved?: Run; isStreaming: boolean };
 
 export type PreProps = HTMLAttributes<HTMLPreElement> & ExtraProps;
@@ -392,3 +323,30 @@ export type PreProps = HTMLAttributes<HTMLPreElement> & ExtraProps;
 export type AnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & ExtraProps;
 
 export type CodeElementProps = { className?: string; children?: ReactNode };
+
+export type RunCardStepsProps = {
+  steps: RunStep[];
+  groups: StepGroup[];
+  hasTurns: boolean;
+  isStreaming: boolean;
+};
+
+export type FavoriteModelButtonProps = {
+  model: Model;
+  isFavorite: boolean;
+  onToggleFavorite: (modelId: string) => void;
+};
+
+export type SelectedModelLabelProps = { modelId: string };
+
+export type ChatComposerProps = ChatInputProps & {
+  /** Set on an archived Session, which reads but takes no sends. */
+  archivedSessionId: string | undefined;
+};
+
+export type UseReplyResumeOptions = {
+  sessionId: string | undefined;
+  /** The Session's reply in flight, null when there is none. */
+  streamId: string | null;
+  resume: (options: ResumeStreamOptions) => Promise<void>;
+};

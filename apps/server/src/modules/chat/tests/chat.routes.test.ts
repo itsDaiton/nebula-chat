@@ -31,7 +31,13 @@ vi.mock('@server/modules/session/session.repository', () => ({
 }));
 
 vi.mock('@server/modules/message/message.repository', () => ({
-  messageRepository: { createTx: vi.fn(), countUserMessagesByOwner: vi.fn() },
+  messageRepository: {
+    createTx: vi.fn(),
+    countPromptsByOwner: vi.fn(),
+    findLatestPromptTx: vi.fn(),
+    countRegenerationTx: vi.fn(),
+    deleteRepliesSinceTx: vi.fn(),
+  },
 }));
 
 vi.mock('@server/modules/run/run.repository', () => ({
@@ -142,7 +148,7 @@ beforeEach(() => {
   enqueuedRuns.length = 0;
   // Default: an authenticated Registered user (uncapped) sending to a Session they own.
   mockedGetSession.mockResolvedValue(registeredSession() as never);
-  messageRepo.countUserMessagesByOwner.mockResolvedValue(0);
+  messageRepo.countPromptsByOwner.mockResolvedValue(0);
   sessionRepo.findOwned.mockResolvedValue(
     fromPartial({
       id: SESSION_ID,
@@ -152,6 +158,7 @@ beforeEach(() => {
     }),
   );
   messageRepo.createTx.mockResolvedValue(fromPartial({ id: MESSAGE_ID }));
+  messageRepo.findLatestPromptTx.mockResolvedValue(null);
   runRepo.createTx.mockResolvedValue({ id: RUN_ID });
   runRepo.claimWaitingTx.mockResolvedValue(null);
   runRepo.findWaiting.mockResolvedValue([]);
@@ -493,6 +500,112 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
   });
 
+  describe('regenerating a reply', () => {
+    const PROMPT = {
+      id: '66666666-6666-4666-8666-666666666666',
+      content: validBody.content,
+      createdAt: new Date('2026-12-01T10:00:00.000Z'),
+    };
+    const regenerate = (id = PROMPT.id) => send({ ...validBody, regenerateMessageId: id });
+
+    beforeEach(() => {
+      messageRepo.findLatestPromptTx.mockResolvedValue(PROMPT);
+    });
+
+    it('answers the stored prompt again past the cache, deleting its old reply and storing no Message', async () => {
+      const res = await regenerate();
+
+      expect(res.json()).toMatchObject({ messageId: PROMPT.id });
+      expect(messageRepo.deleteRepliesSinceTx).toHaveBeenCalledExactlyOnceWith(
+        fakeTx,
+        SESSION_ID,
+        PROMPT.createdAt,
+      );
+      expect(messageRepo.createTx).not.toHaveBeenCalled();
+      expect(enqueued).toMatchObject([{ messageId: PROMPT.id, regenerate: true }]);
+    });
+
+    it('counts it against the Message allowance on the prompt it answers', async () => {
+      await regenerate();
+
+      expect(messageRepo.countRegenerationTx).toHaveBeenCalledExactlyOnceWith(fakeTx, PROMPT.id);
+    });
+
+    it('keeps an earlier reply to the same text when the prompt to answer never arrived', async () => {
+      const res = await regenerate('77777777-7777-4777-8777-777777777777');
+
+      expect(res.json()).toMatchObject({ messageId: MESSAGE_ID });
+      expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
+      expect(messageRepo.countRegenerationTx).not.toHaveBeenCalled();
+      expect(messageRepo.createTx).toHaveBeenCalledOnce();
+    });
+
+    it('starts a new Run for the stored prompt in a Run Session', async () => {
+      sessionRepo.findOwned.mockResolvedValue(
+        fromPartial({ id: SESSION_ID, model: 'gpt-4o-mini', replyMode: 'run' }),
+      );
+
+      await regenerate();
+
+      expect(runRepo.createTx).toHaveBeenCalledWith(
+        fakeTx,
+        expect.objectContaining({ messageId: PROMPT.id }),
+      );
+      expect(messageRepo.createTx).not.toHaveBeenCalled();
+      expect(enqueuedRuns).toMatchObject([{ messageId: PROMPT.id, runId: RUN_ID }]);
+    });
+
+    it('stores any other text as a new Message, so it cannot slip past the Message allowance', async () => {
+      const res = await send({ content: 'something new', regenerateMessageId: PROMPT.id });
+
+      expect(res.json()).toMatchObject({ messageId: MESSAGE_ID });
+      expect(messageRepo.createTx).toHaveBeenCalledOnce();
+      expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
+    });
+
+    it('stores the Message when the first send never arrived', async () => {
+      messageRepo.findLatestPromptTx.mockResolvedValue(null);
+
+      await regenerate();
+
+      expect(messageRepo.createTx).toHaveBeenCalledOnce();
+    });
+
+    it('refuses a Guest at the cap, keeping the old reply', async () => {
+      mockedGetSession.mockResolvedValue(guestSession() as never);
+      messageRepo.countPromptsByOwner.mockResolvedValue(env.GUEST_MESSAGE_ALLOWANCE);
+
+      const res = await regenerate();
+
+      expect(res.statusCode).toBe(403);
+      expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
+    });
+
+    it('still answers a waiting Run, deleting nothing', async () => {
+      runRepo.claimWaitingTx.mockResolvedValue({
+        id: RUN_ID,
+        messageId: MESSAGE_ID,
+        questionMessageId: null,
+      });
+
+      await regenerate();
+
+      expect(messageRepo.createTx).toHaveBeenCalledOnce();
+      expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
+    });
+  });
+
+  it('stores the same text again on an ordinary send', async () => {
+    messageRepo.findLatestPromptTx.mockResolvedValue(
+      fromPartial({ id: MESSAGE_ID, content: validBody.content }),
+    );
+
+    await send(validBody);
+
+    expect(messageRepo.createTx).toHaveBeenCalledOnce();
+    expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
+  });
+
   describe('Spend allowance', () => {
     const BUDGET = env.SPEND_ALLOWANCE_USD;
 
@@ -544,7 +657,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('leaves a Metered user alone, never summing their calls', async () => {
       mockedGetSession.mockResolvedValue(unverifiedSession() as never);
-      messageRepo.countUserMessagesByOwner.mockResolvedValue(0);
+      messageRepo.countPromptsByOwner.mockResolvedValue(0);
       modelCallRepo.sumCostUsd.mockResolvedValue(BUDGET + 5);
 
       const res = await send(validBody);
@@ -679,7 +792,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('lets a Guest under the cap send', async () => {
       mockedGetSession.mockResolvedValue(guestSession() as never);
-      messageRepo.countUserMessagesByOwner.mockResolvedValue(CAP - 1);
+      messageRepo.countPromptsByOwner.mockResolvedValue(CAP - 1);
 
       const res = await send(validBody);
 
@@ -689,7 +802,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('rejects a Guest at the cap with the typed 403 MessageAllowanceReached, persisting nothing', async () => {
       mockedGetSession.mockResolvedValue(guestSession() as never);
-      messageRepo.countUserMessagesByOwner.mockResolvedValue(CAP);
+      messageRepo.countPromptsByOwner.mockResolvedValue(CAP);
 
       const res = await send(validBody);
 
@@ -705,7 +818,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('caps a Registered user whose email is unverified like a Guest', async () => {
       mockedGetSession.mockResolvedValue(unverifiedSession() as never);
-      messageRepo.countUserMessagesByOwner.mockResolvedValue(CAP);
+      messageRepo.countPromptsByOwner.mockResolvedValue(CAP);
 
       const res = await send(validBody);
 
@@ -714,12 +827,12 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('leaves a verified Registered user uncapped, never counting their messages', async () => {
-      messageRepo.countUserMessagesByOwner.mockResolvedValue(CAP + 100);
+      messageRepo.countPromptsByOwner.mockResolvedValue(CAP + 100);
 
       const res = await send(validBody);
 
       expect(res.statusCode).toBe(202);
-      expect(messageRepo.countUserMessagesByOwner).not.toHaveBeenCalled();
+      expect(messageRepo.countPromptsByOwner).not.toHaveBeenCalled();
     });
 
     it('rejects a request with no authenticated session', async () => {
@@ -752,7 +865,7 @@ describe('GET /api/chat/message-allowance', () => {
 
   it("reports a Guest's limit, live count and what is left", async () => {
     mockedGetSession.mockResolvedValue(guestSession() as never);
-    messageRepo.countUserMessagesByOwner.mockResolvedValue(3);
+    messageRepo.countPromptsByOwner.mockResolvedValue(3);
 
     const res = await getAllowance();
 
@@ -765,12 +878,12 @@ describe('GET /api/chat/message-allowance', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ metered: false });
-    expect(messageRepo.countUserMessagesByOwner).not.toHaveBeenCalled();
+    expect(messageRepo.countPromptsByOwner).not.toHaveBeenCalled();
   });
 
   it('agrees with the send path: 0 remaining here is a 403 there', async () => {
     mockedGetSession.mockResolvedValue(guestSession() as never);
-    messageRepo.countUserMessagesByOwner.mockResolvedValue(CAP);
+    messageRepo.countPromptsByOwner.mockResolvedValue(CAP);
 
     const read = await getAllowance();
     const sent = await send(validBody);
@@ -864,7 +977,7 @@ describe('answering a Clarifying question', () => {
 
   it('counts against the Message allowance, which is checked before the answer is persisted', async () => {
     mockedGetSession.mockResolvedValue(unverifiedSession() as never);
-    messageRepo.countUserMessagesByOwner.mockResolvedValue(Number.MAX_SAFE_INTEGER);
+    messageRepo.countPromptsByOwner.mockResolvedValue(Number.MAX_SAFE_INTEGER);
     waiting();
 
     const res = await send(validBody);

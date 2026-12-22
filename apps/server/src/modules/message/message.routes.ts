@@ -1,12 +1,13 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { messageController } from '@server/modules/message/message.controller';
 import {
   messageIdParamsSchema,
   listMessagesQuerySchema,
   messageResponseSchema,
   messagesArraySchema,
 } from '@server/modules/message/message.validation';
+import { messageService } from '@server/modules/message/message.service';
+import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/jsonResponse';
 
 const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
@@ -24,7 +25,8 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       },
     },
     config: { access: 'user' },
-    handler: messageController.get,
+    handler: async (req) =>
+      messageService.getMessage(req.params.messageId, getSessionData(req).user.id),
   });
 
   app.get('', {
@@ -43,7 +45,8 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
     },
     // and a `sessionId` filter narrows within them (ADR-0010 §2).
     config: { access: 'user' },
-    handler: messageController.list,
+    handler: async (req) =>
+      messageService.listMessages(getSessionData(req).user.id, req.query.sessionId),
   });
   done();
 };
