@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Nebula Chat API
-  version: 5.3.1
+  version: 6.0.0
   description: REST API for Nebula Chat
   contact:
     name: Nebula Chat
@@ -121,8 +121,7 @@ components:
           type: integer
           minimum: 0
           maximum: 9007199254740991
-          description: >-
-            The caller's user Messages, plus each time one was answered again
+          description: The caller's user Messages, plus each time one was answered again
         remaining:
           type: integer
           minimum: 0
@@ -6606,10 +6605,9 @@ paths:
         Report whether the worker is answering, each job queue's counts and the
         latest failed jobs, as Redis holds them now. Worker liveness counts the
         instances subscribed to the presence channel, so reading never wakes a
-        sleeping worker, and nothing is enqueued. A failed job
-        carries only its id, queue, time, attempts, error and Run id, never its
-        payload. Requires an Admin whose auth session passed two-factor
-        authentication.
+        sleeping worker, and nothing is enqueued. A failed job carries only its
+        id, queue, time, attempts, error and Run id, never its payload. Requires
+        an Admin whose auth session passed two-factor authentication.
 
 
         Access: admin

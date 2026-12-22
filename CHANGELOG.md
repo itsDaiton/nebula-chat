@@ -1,5 +1,16 @@
 # Changelog
 
+## [10.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.6.4...nebula-chat-v10.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **app:** drop needless abstractions and runtime log levels ([#1325](https://github.com/itsDaiton/nebula-chat/issues/1325))
+
+### Bug Fixes
+
+* **app:** drop needless abstractions and runtime log levels ([#1325](https://github.com/itsDaiton/nebula-chat/issues/1325)) ([38fce40](https://github.com/itsDaiton/nebula-chat/commit/38fce40648fb7efa3b1f09d1406e56e46b328a6f))
+
 ## [9.6.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.6.3...nebula-chat-v9.6.4) (2026-12-22)
 
 
