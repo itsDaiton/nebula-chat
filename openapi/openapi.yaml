@@ -3562,7 +3562,9 @@ paths:
         reply as server-sent events from `GET /api/streams/{streamId}`. When the
         Session has a Run waiting on a Clarifying question, the Message is its
         answer whatever its `mode`: it resumes the Run on a new stream and the
-        response carries that Run’s `runId`.
+        response carries that Run’s `runId`. With `regenerate`, the latest user
+        Message is answered again in place of its old reply and does not count
+        against the Message allowance.
 
 
         Access: user
@@ -3607,6 +3609,13 @@ paths:
                     - claude-haiku-5-5
                     - claude-sonnet-4-6
                     - claude-haiku-4-5
+                regenerate:
+                  description: >-
+                    Answers the Session's latest user Message again: its old
+                    reply is deleted, nothing is stored and the response cache
+                    is skipped. A `content` other than that Message's is stored
+                    as a new Message
+                  type: boolean
               required:
                 - content
       parameters:

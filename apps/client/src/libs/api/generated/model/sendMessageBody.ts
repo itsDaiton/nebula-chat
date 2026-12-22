@@ -11,4 +11,6 @@ export type SendMessageBody = {
   content: string;
   /** Binds the Session to this Model before replying; omitted keeps the Session's Model */
   model?: SendMessageBodyModel;
+  /** Answers the Session's latest user Message again: its old reply is deleted, nothing is stored and the response cache is skipped. A `content` other than that Message's is stored as a new Message */
+  regenerate?: boolean;
 };

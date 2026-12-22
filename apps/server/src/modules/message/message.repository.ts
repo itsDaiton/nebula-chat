@@ -1,4 +1,4 @@
-import { eq, asc, desc, and, count, isNotNull, sql, getTableColumns } from 'drizzle-orm';
+import { eq, gt, asc, desc, and, count, isNotNull, sql, getTableColumns } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { messages, modelCalls, sessions, onlyRow } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
@@ -51,6 +51,11 @@ export const messageRepository: {
   ) => Promise<MessageWithMetaRow[]>;
   createTx: (tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) => Promise<MessageRow>;
   countUserMessagesByOwner: (userId: string) => Promise<number>;
+  findLatestPromptTx: (
+    tx: DbTransaction,
+    sessionId: string,
+  ) => Promise<Pick<MessageRow, 'id' | 'content' | 'createdAt'> | null>;
+  deleteRepliesSinceTx: (tx: DbTransaction, sessionId: string, since: Date) => Promise<void>;
 } = {
   // Reads are owner-scoped through the message's session (ADR-0010 §2): another user's message reads as absent.
   async findById({ messageId }: MessageIdParams, userId: string) {
@@ -98,5 +103,25 @@ export const messageRepository: {
       .innerJoin(sessions, eq(messages.sessionId, sessions.id))
       .where(and(eq(sessions.userId, userId), eq(messages.role, 'user')));
     return row?.value ?? 0;
+  },
+  async findLatestPromptTx(tx, sessionId) {
+    const [row] = await tx
+      .select({ id: messages.id, content: messages.content, createdAt: messages.createdAt })
+      .from(messages)
+      .where(and(eq(messages.sessionId, sessionId), eq(messages.role, 'user')))
+      .orderBy(desc(messages.createdAt))
+      .limit(1);
+    return row ?? null;
+  },
+  async deleteRepliesSinceTx(tx, sessionId, since) {
+    await tx
+      .delete(messages)
+      .where(
+        and(
+          eq(messages.sessionId, sessionId),
+          eq(messages.role, 'assistant'),
+          gt(messages.createdAt, since),
+        ),
+      );
   },
 };

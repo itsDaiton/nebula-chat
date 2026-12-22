@@ -43,7 +43,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   on a new chat the composer's Run toggle (`isRunMode` in `useRunModeStore`) chooses it and `send` passes
   it to `createSession`; once a Session exists `useRunMode` reads `replyMode` from it (off for a Guest whatever
   the store holds), the toggle shows it read-only and `ModelSelect` is disabled in a Run Session. The toggle
-  resets when a new chat starts, not per send, and regenerate passes the Session's mode to `send`. `useRunMode` also returns the one `block` (`guest`, `answering` or `locked`) that disables the toggle. A `run` send answers with a `runId`: the hook puts it and an empty
+  resets when a new chat starts, not per send, and Regenerate (and Retry) passes the Session's mode and `regenerate: true` to `send`, which replaces the last reply under its prompt. `useRunMode` also returns the one `block` (`guest`, `answering` or `locked`) that disables the toggle. A `run` send answers with a `runId`: the hook puts it and an empty
   `run: RunProgress` on the trailing assistant Message and calls `useInspectorStore.showRun` (`modules/runs/stores`). The stream's
   `step-started`, `step-finished` and `run-finished` frames are checked by `parseFrame`, folded into that Message (`applyRunEvent`: a flat list of `RunStep`s in first-seen order, each
   keeping its `turn` and `parentStepId`; a higher `attempt` resets the Step in place and, for the Output Step,

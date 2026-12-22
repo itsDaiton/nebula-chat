@@ -31,7 +31,12 @@ vi.mock('@server/modules/session/session.repository', () => ({
 }));
 
 vi.mock('@server/modules/message/message.repository', () => ({
-  messageRepository: { createTx: vi.fn(), countUserMessagesByOwner: vi.fn() },
+  messageRepository: {
+    createTx: vi.fn(),
+    countUserMessagesByOwner: vi.fn(),
+    findLatestPromptTx: vi.fn(),
+    deleteRepliesSinceTx: vi.fn(),
+  },
 }));
 
 vi.mock('@server/modules/run/run.repository', () => ({
@@ -152,6 +157,7 @@ beforeEach(() => {
     }),
   );
   messageRepo.createTx.mockResolvedValue(fromPartial({ id: MESSAGE_ID }));
+  messageRepo.findLatestPromptTx.mockResolvedValue(null);
   runRepo.createTx.mockResolvedValue({ id: RUN_ID });
   runRepo.claimWaitingTx.mockResolvedValue(null);
   runRepo.findWaiting.mockResolvedValue([]);
@@ -491,6 +497,97 @@ describe('POST /api/sessions/:sessionId/messages', () => {
       expect(runRepo.createTx).not.toHaveBeenCalled();
       expect(enqueuedRuns).toEqual([]);
     });
+  });
+
+  describe('regenerating a reply', () => {
+    const PROMPT = {
+      id: '66666666-6666-4666-8666-666666666666',
+      content: validBody.content,
+      createdAt: new Date('2026-12-01T10:00:00.000Z'),
+    };
+    const regenerate = () => send({ ...validBody, regenerate: true });
+
+    beforeEach(() => {
+      messageRepo.findLatestPromptTx.mockResolvedValue(PROMPT);
+    });
+
+    it('answers the stored prompt again past the cache, deleting its old reply and storing no Message', async () => {
+      const res = await regenerate();
+
+      expect(res.json()).toMatchObject({ messageId: PROMPT.id });
+      expect(messageRepo.deleteRepliesSinceTx).toHaveBeenCalledExactlyOnceWith(
+        fakeTx,
+        SESSION_ID,
+        PROMPT.createdAt,
+      );
+      expect(messageRepo.createTx).not.toHaveBeenCalled();
+      expect(enqueued).toMatchObject([{ messageId: PROMPT.id, regenerate: true }]);
+    });
+
+    it('starts a new Run for the stored prompt in a Run Session', async () => {
+      sessionRepo.findOwned.mockResolvedValue(
+        fromPartial({ id: SESSION_ID, model: 'gpt-4o-mini', replyMode: 'run' }),
+      );
+
+      await regenerate();
+
+      expect(runRepo.createTx).toHaveBeenCalledWith(
+        fakeTx,
+        expect.objectContaining({ messageId: PROMPT.id }),
+      );
+      expect(messageRepo.createTx).not.toHaveBeenCalled();
+      expect(enqueuedRuns).toMatchObject([{ messageId: PROMPT.id, runId: RUN_ID }]);
+    });
+
+    it('stores any other text as a new Message, so it cannot slip past the Message allowance', async () => {
+      const res = await send({ content: 'something new', regenerate: true });
+
+      expect(res.json()).toMatchObject({ messageId: MESSAGE_ID });
+      expect(messageRepo.createTx).toHaveBeenCalledOnce();
+      expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
+    });
+
+    it('stores the Message when the first send never arrived', async () => {
+      messageRepo.findLatestPromptTx.mockResolvedValue(null);
+
+      await regenerate();
+
+      expect(messageRepo.createTx).toHaveBeenCalledOnce();
+    });
+
+    it('refuses a Guest at the cap, keeping the old reply', async () => {
+      mockedGetSession.mockResolvedValue(guestSession() as never);
+      messageRepo.countUserMessagesByOwner.mockResolvedValue(env.GUEST_MESSAGE_ALLOWANCE);
+
+      const res = await regenerate();
+
+      expect(res.statusCode).toBe(403);
+      expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
+    });
+
+    it('still answers a waiting Run, deleting nothing', async () => {
+      runRepo.claimWaitingTx.mockResolvedValue({
+        id: RUN_ID,
+        messageId: MESSAGE_ID,
+        questionMessageId: null,
+      });
+
+      await regenerate();
+
+      expect(messageRepo.createTx).toHaveBeenCalledOnce();
+      expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
+    });
+  });
+
+  it('stores the same text again on an ordinary send', async () => {
+    messageRepo.findLatestPromptTx.mockResolvedValue(
+      fromPartial({ id: MESSAGE_ID, content: validBody.content }),
+    );
+
+    await send(validBody);
+
+    expect(messageRepo.createTx).toHaveBeenCalledOnce();
+    expect(messageRepo.deleteRepliesSinceTx).not.toHaveBeenCalled();
   });
 
   describe('Spend allowance', () => {

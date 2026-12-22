@@ -497,6 +497,27 @@ describe('useChatStream — message allowance', () => {
     });
   });
 
+  it('leaves the thread and the composer alone when a regeneration is refused', async () => {
+    const thread = [
+      { id: 'u1', role: 'user' as const, content: 'what is 2+2?' },
+      { id: 'a1', role: 'assistant' as const, content: '4' },
+    ];
+    useChatStreamStore.setState({ history: thread, sessionId: EXISTING_ID });
+    server.use(mockApiError('post', API_ROUTE.sendMessage, 403, allowanceEnvelope));
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+
+    await act(async () => {
+      await result.current.send('what is 2+2?', {
+        model: 'gpt-4o-mini',
+        mode: 'direct',
+        regenerate: true,
+      });
+    });
+
+    expect(history()).toEqual(thread);
+    expect(useMessageStore.getState().message).toBe('');
+  });
+
   it('refreshes the message allowance after a send refused at it', async () => {
     server.use(mockApiError('post', API_ROUTE.sendMessage, 403, allowanceEnvelope));
     const queryClient = createTestQueryClient();

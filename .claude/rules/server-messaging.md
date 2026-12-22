@@ -17,6 +17,8 @@ reply for the worker, and relays the reply stream (ADR-0014). The full sequence 
 - `sendMessage` holds the Message to **2 000** prompt tokens (413), persists it in a transaction, records the
   stream owner in Redis, enqueues IDs only (checked against `@nebula-chat/contracts`), and pings the worker's
   `/health` unawaited. Limits and prices are in the model catalog in `@nebula-chat/contracts` (ADR-0030).
+- `regenerate: true` reopens the latest user Message (`messageService.reopenPromptTx`): its old reply is deleted and no Message is
+  stored. Both allowance hooks still run, and text other than that Message's, or an answer to a waiting Run, is stored as usual.
 - At enqueue `sendMessage` adds `keyRefs` (a stored Own key's id per provider) for each provider the reply calls where the
   User has a `valid` key (`ownKey.selection`); a Direct reply's provider is its Model's, a Run's is `RUN_PROVIDERS`.
   The Spend allowance hook asks the same function, so a reply is exempt exactly when every provider it calls has a `valid` key.

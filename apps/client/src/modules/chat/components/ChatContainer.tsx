@@ -34,6 +34,8 @@ export const ChatContainer = () => {
   const { activeStreamId, isArchived } = session;
   const sendMessage = (content: string) =>
     void send(content, { model: selectedModel, mode: replyMode });
+  const regenerate = (prompt: string) =>
+    void send(prompt, { model: selectedModel, mode: replyMode, regenerate: true });
 
   // Guarded render-time sync (no effect): a Session opened mid-reply re-attaches to it once its
   // history is in; `resume` ignores a stream it is already following.
@@ -110,7 +112,7 @@ export const ChatContainer = () => {
               history={history}
               isStreaming={isStreaming}
               isReplyStopped={reply.status === 'stopped'}
-              onRegenerate={isArchived ? undefined : sendMessage}
+              onRegenerate={isArchived ? undefined : regenerate}
             />
           </TranscriptColumn>
         </ChatScroller>

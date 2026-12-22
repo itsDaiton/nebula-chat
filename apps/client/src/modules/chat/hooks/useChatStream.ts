@@ -9,7 +9,12 @@ import { followReply } from '@/modules/chat/streaming/followReply';
 import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';
 import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
 import { beginReply, cancelReply } from '@/modules/chat/streaming/replyControls';
-import { failReply, startRun, withEmptyReply } from '@/modules/chat/streaming/replyHistory';
+import {
+  failReply,
+  startRun,
+  withEmptyReply,
+  withoutLastReply,
+} from '@/modules/chat/streaming/replyHistory';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { handleRefusal, replyErrorMessage } from '@/modules/chat/streaming/sendErrors';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
@@ -38,10 +43,13 @@ export const useChatStream = () => {
   };
 
   // A new chat gets its Session first; the send names the reply's stream, then the reply is followed.
-  const send = async (content: string, { model, mode }: SendOptions) => {
+  const send = async (content: string, { model, mode, regenerate }: SendOptions) => {
     const signal = beginReply();
     const { history, sessionId: openSessionId, beginSend } = chat();
-    beginSend(withEmptyReply([...history, { id: crypto.randomUUID(), role: 'user', content }]));
+    const asked = regenerate
+      ? withoutLastReply(history)
+      : [...history, { id: crypto.randomUUID(), role: 'user' as const, content }];
+    beginSend(withEmptyReply(asked));
     let sessionId = openSessionId;
     try {
       if (!sessionId) {
@@ -53,6 +61,7 @@ export const useChatStream = () => {
       const { streamId, runId } = await postMessage(queryClient, sessionId, {
         content,
         ...(mode !== CreateSessionBodyReplyMode.run && { model: model as SendMessageBodyModel }),
+        ...(regenerate && { regenerate }),
       });
       const { reply: sent, markStreaming, setHistory } = chat();
       markStreaming(streamId);
@@ -66,9 +75,9 @@ export const useChatStream = () => {
       if (end) settle(end, openSessionId ? undefined : sessionId);
     } catch (err) {
       if (handleRefusal(err, queryClient, { model, mode })) {
-        // Nothing was persisted, so the refused message goes back to the composer to resend.
+        // Nothing was persisted or deleted: the thread is as it was, and a refused message returns to the composer.
         chat().rejectSend(history);
-        useMessageStore.getState().setMessage(content);
+        if (!regenerate) useMessageStore.getState().setMessage(content);
       } else if (!signal.aborted) {
         settleFailure(err, openSessionId ? undefined : sessionId);
       }

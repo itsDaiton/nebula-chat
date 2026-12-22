@@ -1,9 +1,11 @@
+import { fromPartial } from '@total-typescript/shoehorn';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { describe, expect, it, vi } from 'vitest';
 
 // The query is built on a driverless Drizzle; see `sqlOf`.
 vi.mock('@server/db', () => ({ db: drizzle.mock() }));
 
+import { db } from '@server/db';
 import { messageRepository } from '@server/modules/message/message.repository';
 import { sqlOf } from '@server/test/sqlOf';
 
@@ -16,5 +18,15 @@ describe('messageRepository', () => {
 
     expect(query).toContain('coalesce("direct_call"."cost_usd", "run_cost"."cost_usd")');
     expect(query).not.toContain('"direct_call"."cost_usd", "cost_usd")');
+  });
+
+  it("deletes only the Session's replies after the prompt, never a user Message", async () => {
+    const query = await sqlOf(() =>
+      messageRepository.deleteRepliesSinceTx(fromPartial(db), SESSION_ID, new Date()),
+    );
+
+    expect(query).toContain(
+      '("messages"."session_id" = $1 and "messages"."role" = $2 and "messages"."created_at" > $3)',
+    );
   });
 });

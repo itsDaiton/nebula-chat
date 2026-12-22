@@ -8,6 +8,13 @@ import { orNotFound } from '@server/utils/orNotFound';
 export const messageService = {
   createTx: (tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) =>
     messageRepository.createTx(tx, data),
+  /** The Session's latest prompt with its reply deleted, to be answered again; null when `content` is not that prompt. */
+  async reopenPromptTx(tx: DbTransaction, sessionId: string, content: string) {
+    const prompt = await messageRepository.findLatestPromptTx(tx, sessionId);
+    if (prompt?.content !== content) return null;
+    await messageRepository.deleteRepliesSinceTx(tx, sessionId, prompt.createdAt);
+    return { id: prompt.id };
+  },
   /** A Session's Messages, oldest first, for a caller that has already checked the Session. */
   findSessionMessages: (userId: string, sessionId: string) =>
     messageRepository.findAll(userId, 'asc', sessionId),

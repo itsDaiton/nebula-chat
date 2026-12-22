@@ -50,7 +50,7 @@ describe('ChatContainer regenerate', () => {
   });
 
   it.each(['run', 'direct'] as const)(
-    'in a %s Session regenerates the last reply',
+    'in a %s Session replaces the last reply, showing its prompt once',
     async (replyMode) => {
       await holdSession({ isAnonymous: false, emailVerified: true });
       const sent: unknown[] = [];
@@ -85,8 +85,12 @@ describe('ChatContainer regenerate', () => {
         await screen.findByRole('button', { name: resources.chat.meta.regenerate }),
       );
 
-      await waitFor(() => expect(sent).toMatchObject([{ content: 'keep BullMQ?' }]));
+      await waitFor(() =>
+        expect(sent).toMatchObject([{ content: 'keep BullMQ?', regenerate: true }]),
+      );
       expect(await screen.findByText('Again.')).toBeInTheDocument();
+      expect(screen.getAllByText('keep BullMQ?')).toHaveLength(1);
+      expect(screen.queryByText('Keep BullMQ.')).not.toBeInTheDocument();
     },
   );
 });

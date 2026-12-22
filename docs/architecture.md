@@ -361,6 +361,9 @@ sequenceDiagram
   stream, persists the Message as `cached` and never calls the model; a completed reply is captured
   after it ends. Cancelled and failed replies are never captured, `regenerate` in the job payload
   skips the lookup and overwrites the entry, and a failing Redis is a miss.
+- **Regenerate.** The same send with `regenerate: true` answers the Session's latest user Message again: in the send's
+  transaction the server deletes that Message's old reply and stores nothing, so it does not count against the Message
+  allowance, and a Direct reply's job carries `regenerate`. Text other than that Message's is stored as a new Message.
 - **Model call ledger.** Every model call the worker makes is recorded once in `model_calls`
   (ADR-0030), keyed by the reply's `streamId` so a rerun of the same job adds nothing: the
   provider-reported input, cached-input and output tokens (our own count, flagged, when it reports

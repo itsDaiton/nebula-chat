@@ -50,6 +50,20 @@ type ReplyPlan =
   | { kind: 'run'; runId: string }
   | { kind: 'resume'; run: { id: string; messageId: string; questionMessageId: string | null } };
 
+/** The Message to reply to: the waiting Run's answer, the stored prompt a regeneration reopens, or a new Message. */
+const storePromptTx = async (
+  tx: DbTransaction,
+  sessionId: string,
+  { content, regenerate }: SendMessageDTO,
+  waiting: { id: string } | null,
+): Promise<{ id: string }> => {
+  const message = { sessionId, role: 'user' as const, content };
+  if (waiting) return messageService.createTx(tx, { ...message, runId: waiting.id });
+  // Only the stored prompt itself is answered again; any other text is a new Message, which the allowance counts.
+  const reopened = regenerate ? await messageService.reopenPromptTx(tx, sessionId, content) : null;
+  return reopened ?? messageService.createTx(tx, message);
+};
+
 /** What the transaction decided: the stored Message, the reply it gets and the providers that reply calls. */
 const persistMessage = (
   sessionId: string,
@@ -81,12 +95,7 @@ const persistMessage = (
     }
     // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
     if (changesModel) await sessionService.setModelTx(tx, sessionId, model);
-    const message = await messageService.createTx(tx, {
-      sessionId,
-      role: 'user',
-      content: input.content,
-      ...(waiting && { runId: waiting.id }),
-    });
+    const message = await storePromptTx(tx, sessionId, input, waiting);
     const providers = replyProvidersOf(session, input.model, waiting !== null);
     const planReply = async (): Promise<ReplyPlan> => {
       if (waiting) return { kind: 'resume', run: waiting };
@@ -98,7 +107,7 @@ const persistMessage = (
   });
 
 export const chatService = {
-  /** Persists a user Message, records who may read the reply stream and enqueues the job; the worker does the LLM work (ADR-0013, ADR-0014). */
+  /** Persists a user Message (or reopens the one a regeneration answers), records who may read the reply stream and enqueues the job; the worker does the LLM work (ADR-0013, ADR-0014). */
   async sendMessage(
     sessionId: string,
     input: SendMessageDTO,
@@ -127,7 +136,7 @@ export const chatService = {
     const job = { userId, sessionId, messageId, streamId, ...refs };
     switch (reply.kind) {
       case 'direct':
-        await enqueueDirectReply(job, logger);
+        await enqueueDirectReply({ ...job, ...(input.regenerate && { regenerate: true }) }, logger);
         return { messageId, streamId };
       case 'run':
         await enqueueRun({ ...job, runId: reply.runId }, logger);

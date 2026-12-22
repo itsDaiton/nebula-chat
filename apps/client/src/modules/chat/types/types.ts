@@ -87,6 +87,8 @@ export type ChatInputProps = {
 export type SendOptions = {
   model: string;
   mode: CreateSessionBodyReplyMode;
+  /** Answers the thread's last prompt again, in place of its old reply. */
+  regenerate?: boolean;
 };
 
 /** A reply still in flight to re-attach to; it lands after the Session's loaded history. */
