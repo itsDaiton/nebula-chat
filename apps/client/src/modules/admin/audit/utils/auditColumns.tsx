@@ -2,6 +2,7 @@ import { getRouteApi } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell';
+import { AdminTargetCell } from '@/modules/admin/shared/components/AdminTargetCell';
 import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
 import { DEFAULT_AUDIT_ORDER } from '@/modules/admin/audit/utils/auditQueryOptions';
 import { MONO_CELL } from '@/modules/admin/shared/utils/tableCells';
@@ -39,11 +40,6 @@ export const auditColumns = column.columns([
   column.display({
     id: 'target',
     header: text.target,
-    cell: ({ row }) => (
-      <span>
-        <span className="text-muted-foreground">{row.original.targetType} </span>
-        <span className={MONO_CELL}>{row.original.targetLabel ?? row.original.targetId}</span>
-      </span>
-    ),
+    cell: ({ row }) => <AdminTargetCell entry={row.original} />,
   }),
 ]);

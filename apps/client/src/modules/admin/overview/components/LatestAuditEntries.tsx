@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronRightIcon } from 'lucide-react';
 import { getListAuditEntriesQueryOptions } from '@/libs/api/generated/admin/admin';
 import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell';
+import { AdminTargetCell } from '@/modules/admin/shared/components/AdminTargetCell';
 import { resources } from '@/resources';
 import { SkeletonList } from '@/shared/components/SkeletonList';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
@@ -50,8 +51,8 @@ export const LatestAuditEntries = () => {
                   <AdminActorCell entry={entry} />
                 </td>
                 <td className="px-2 py-3 font-mono text-[11.5px]">{entry.action}</td>
-                <td className="max-w-80 truncate px-2 py-3">
-                  {entry.targetLabel ?? entry.targetId}
+                <td className="max-w-96 truncate px-2 py-3">
+                  <AdminTargetCell entry={entry} />
                 </td>
               </tr>
             ))}
