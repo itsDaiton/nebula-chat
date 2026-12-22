@@ -14,7 +14,9 @@ export const beginReply = (): AbortSignal => {
 export const isLatestReader = (signal: AbortSignal): boolean => signal === controller.signal;
 
 /** Another Session opens, so the reply is read no more; the worker still finishes and saves it. */
-export const leaveReply = () => void beginReply();
+export const leaveReply = () => {
+  beginReply();
+};
 
 export const cancelReply = async (streamId: string) => {
   // The cancel may fail after another reply took over, which keeps its reader.
