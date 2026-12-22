@@ -13,7 +13,7 @@ import {
   failReply,
   startRun,
   withEmptyReply,
-  withoutLastReply,
+  withPrompt,
 } from '@/modules/chat/streaming/replyHistory';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { handleRefusal, replyErrorMessage } from '@/modules/chat/streaming/sendErrors';
@@ -46,14 +46,13 @@ export const useChatStream = () => {
   const send = async (content: string, { model, mode, regenerate }: SendOptions) => {
     const signal = beginReply();
     const { history, sessionId: openSessionId, beginSend } = chat();
-    const asked = regenerate
-      ? withoutLastReply(history)
-      : [...history, { id: crypto.randomUUID(), role: 'user' as const, content }];
-    beginSend(withEmptyReply(asked));
+    beginSend(withEmptyReply(withPrompt(history, content, regenerate)));
     let sessionId = openSessionId;
+    let newSessionId: string | undefined;
     try {
       if (!sessionId) {
-        sessionId = await createChatSession(queryClient, content, mode);
+        newSessionId = await createChatSession(queryClient, content, mode);
+        sessionId = newSessionId;
         chat().setSessionId(sessionId);
         // The sidebar can show it now, before its first reply.
         invalidateSessionList(queryClient);
@@ -72,14 +71,14 @@ export const useChatStream = () => {
       // Stop was pressed before the send named the stream.
       if (sent.status === 'sending' && sent.stopRequested) void cancelReply(streamId);
       const end = await followReply(queryClient, { streamId, sessionId, signal });
-      if (end) settle(end, openSessionId ? undefined : sessionId);
+      if (end) settle(end, newSessionId);
     } catch (err) {
       if (handleRefusal(err, queryClient, { model, mode })) {
         // Nothing was persisted or deleted: the thread is as it was, and a refused message returns to the composer.
         chat().rejectSend(history);
         if (!regenerate) useMessageStore.getState().setMessage(content);
       } else if (!signal.aborted) {
-        settleFailure(err, openSessionId ? undefined : sessionId);
+        settleFailure(err, newSessionId);
       }
     }
   };

@@ -4,7 +4,7 @@ import {
   failReply,
   startRun,
   withEmptyReply,
-  withoutLastReply,
+  withPrompt,
   withReply,
 } from '@/modules/chat/streaming/replyHistory';
 
@@ -35,10 +35,18 @@ describe('withEmptyReply', () => {
   });
 });
 
-describe('withoutLastReply', () => {
-  it('ends the thread at its last prompt', () => {
-    expect(withoutLastReply([user, reply, user, reply])).toEqual([user, reply, user]);
-    expect(withoutLastReply([user])).toEqual([user]);
+describe('withPrompt', () => {
+  it('adds a new prompt after the thread', () => {
+    expect(withPrompt([user, reply], 'and 3+3?')).toMatchObject([
+      user,
+      reply,
+      { role: 'user', content: 'and 3+3?' },
+    ]);
+  });
+
+  it('ends a regenerated thread at its last prompt', () => {
+    expect(withPrompt([user, reply, user, reply], user.content, true)).toEqual([user, reply, user]);
+    expect(withPrompt([user], user.content, true)).toEqual([user]);
   });
 });
 

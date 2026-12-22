@@ -16,9 +16,15 @@ export const withEmptyReply = (messages: ChatMessage[]): ChatMessage[] => [
   { id: crypto.randomUUID(), role: 'assistant', content: '' },
 ];
 
-// The thread up to its last prompt, for a regeneration to answer again.
-export const withoutLastReply = (history: ChatMessage[]): ChatMessage[] =>
-  history.slice(0, history.findLastIndex(({ role }) => role === 'user') + 1);
+// The thread ending in the prompt to answer: a new one, or for a regeneration its last one, without the old reply.
+export const withPrompt = (
+  history: ChatMessage[],
+  content: string,
+  regenerate = false,
+): ChatMessage[] =>
+  regenerate
+    ? history.slice(0, history.findLastIndex(({ role }) => role === 'user') + 1)
+    : [...history, { id: crypto.randomUUID(), role: 'user', content }];
 
 // The Run exists from the send on, so its progress shows before the first Step.
 export const startRun = (history: ChatMessage[], runId: string): ChatMessage[] =>
