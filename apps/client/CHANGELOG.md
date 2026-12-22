@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.4.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.4.1...nebula-chat-client-v5.4.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **client:** count the whole context in the context window ring ([#1327](https://github.com/itsDaiton/nebula-chat/issues/1327)) ([7779651](https://github.com/itsDaiton/nebula-chat/commit/7779651c0be356f418dd7d87c96d47415e0d6f7f))
+
 ## [5.4.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.4.0...nebula-chat-client-v5.4.1) (2026-12-21)
 
 
