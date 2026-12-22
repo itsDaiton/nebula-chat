@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.6.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.6.3...nebula-chat-v9.6.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* **client:** keep a new chat on screen when Stop fails ([#1330](https://github.com/itsDaiton/nebula-chat/issues/1330)) ([193ab37](https://github.com/itsDaiton/nebula-chat/commit/193ab37503bc333025033ef3fe42d0c5ef11b31f))
+
 ## [9.6.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.6.2...nebula-chat-v9.6.3) (2026-12-22)
 
 
