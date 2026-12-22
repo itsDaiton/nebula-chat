@@ -93,7 +93,7 @@ A User currently subject to the Message allowance: a Guest, or a Registered user
 _Avoid_: Capped user (that is a Metered user who has spent the allowance), limited user.
 
 **Message allowance**:
-The maximum number of `user`-authored messages a Metered user may send before they must register (Guest) or verify their email (unverified Registered user). Counted per User across all their Sessions. Each regeneration counts like a message, since it calls a Model again; assistant messages do not count. A Metered user can see how much is left; at zero they cannot send until they register or verify. Lifted once verified.
+The maximum number of `user`-authored messages a Metered user may send before they must register (Guest) or verify their email (unverified Registered user). Counted per User across all their Sessions. Each regeneration counts like a message; assistant messages do not count. A Metered user can see how much is left; at zero they cannot send until they register or verify. Lifted once verified.
 _Avoid_: Quota, rate limit (rate limiting is auth-endpoint abuse throttling — a separate concern).
 
 **Spend allowance**:
