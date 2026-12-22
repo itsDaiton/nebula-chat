@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.0.0...nebula-chat-v10.0.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* bump pnpm to 12.10.0 ([#1334](https://github.com/itsDaiton/nebula-chat/issues/1334)) ([602d3cc](https://github.com/itsDaiton/nebula-chat/commit/602d3ccf19153449eaa9290ab6a524bd0fa6ebd7))
+
 ## [10.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.6.4...nebula-chat-v10.0.0) (2026-12-22)
 
 
