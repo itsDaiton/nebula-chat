@@ -1,7 +1,7 @@
-import type { AuditTargetProps } from '@/modules/admin/audit/types/types';
+import type { AdminTargetCellProps } from '@/modules/admin/shared/types/types';
 
 /** What an entry acted on: a User by email, anything else by its type and its id as inline code. */
-export const AuditTarget = ({ entry }: AuditTargetProps) => {
+export const AdminTargetCell = ({ entry }: AdminTargetCellProps) => {
   if (entry.targetLabel) return <span title={entry.targetId}>{entry.targetLabel}</span>;
 
   return (

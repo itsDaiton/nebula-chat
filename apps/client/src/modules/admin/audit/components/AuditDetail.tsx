@@ -1,6 +1,6 @@
 import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
 import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell';
-import { AuditTarget } from '@/modules/admin/audit/components/AuditTarget';
+import { AdminTargetCell } from '@/modules/admin/shared/components/AdminTargetCell';
 import type { AuditDetailProps } from '@/modules/admin/audit/types/types';
 import { formatTimestampFull } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
@@ -12,7 +12,7 @@ export const AuditDetail = ({ entry }: AuditDetailProps) => {
   const facts: [string, React.ReactNode][] = [
     [text.when, formatTimestampFull(entry.createdAt)],
     [text.actor, <AdminActorCell key="actor" entry={entry} />],
-    [text.target, <AuditTarget key="target" entry={entry} />],
+    [text.target, <AdminTargetCell key="target" entry={entry} />],
     [text.entry, entry.id],
   ];
 
