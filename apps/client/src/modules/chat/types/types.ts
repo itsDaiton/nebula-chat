@@ -213,6 +213,7 @@ export type ContextRingProps = {
 export type ContextUsage = {
   /** The Model the numbers came from, which may differ from the composer's current pick. */
   model: Model;
+  /** Tokens of the latest reply's prompt and of the reply itself. */
   used: number;
   /** The Model's context window minus the output it reserves for the reply. */
   budget: number;
