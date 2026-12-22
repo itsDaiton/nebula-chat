@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v2.15.11...nebula-chat-otel-v3.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **app:** drop needless abstractions and runtime log levels ([#1325](https://github.com/itsDaiton/nebula-chat/issues/1325))
+
+### Bug Fixes
+
+* **app:** drop needless abstractions and runtime log levels ([#1325](https://github.com/itsDaiton/nebula-chat/issues/1325)) ([38fce40](https://github.com/itsDaiton/nebula-chat/commit/38fce40648fb7efa3b1f09d1406e56e46b328a6f))
+
 ## [2.15.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v2.15.10...nebula-chat-otel-v2.15.11) (2026-12-16)
 
 
