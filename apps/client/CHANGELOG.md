@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.4.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.4.2...nebula-chat-client-v5.4.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **client:** show admin audit target ids as inline code ([#1326](https://github.com/itsDaiton/nebula-chat/issues/1326)) ([f434b9b](https://github.com/itsDaiton/nebula-chat/commit/f434b9b5388b1316ff42d1bb129f7139b92fd44b))
+
 ## [5.4.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v5.4.1...nebula-chat-client-v5.4.2) (2026-12-22)
 
 
