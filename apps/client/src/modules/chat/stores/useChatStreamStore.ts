@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { onIdentityChange } from '@/modules/auth/utils/identityReset';
 import type { ChatStreamState } from '@/modules/chat/types/types';
+import { cancelRun } from '@/modules/chat/streaming/replyHistory';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 
 export const useChatStreamStore = create<ChatStreamState>((set) => ({
@@ -38,7 +39,8 @@ export const useChatStreamStore = create<ChatStreamState>((set) => ({
       sessionId,
       reply: isReplyInFlight(reply) ? reply : IDLE_REPLY,
     })),
-  markRunCancelled: (runId) => set({ cancelledRunId: runId }),
+  markRunCancelled: (runId) =>
+    set((state) => ({ cancelledRunId: runId, history: cancelRun(state.history, runId) })),
 }));
 
 // A spent allowance belonged to the previous Guest; a new identity starts afresh.

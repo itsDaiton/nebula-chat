@@ -27,3 +27,11 @@ export const failReply = (history: ChatMessage[], message: string): ChatMessage[
     const run = last.run && { ...last.run, status: 'failed' as const };
     return { ...last, content: message, ...(run && { run }) };
   });
+
+// The stream closed on the Run's question, so no `run-finished` will tell the live Run that it was cancelled.
+export const cancelRun = (history: ChatMessage[], runId: string): ChatMessage[] =>
+  history.map((message) =>
+    message.runId === runId && message.run
+      ? { ...message, run: { ...message.run, status: 'cancelled' as const } }
+      : message,
+  );

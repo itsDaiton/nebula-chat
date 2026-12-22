@@ -78,12 +78,22 @@ describe('useChatStreamStore transitions', () => {
     expect(store().reply).toEqual(IDLE_REPLY);
   });
 
-  it('clears the routed Session, and notes a cancelled Run', () => {
+  it('clears the routed Session', () => {
     store().openSession('s1', thread);
     store().clearSession();
     expect(store()).toMatchObject({ history: [], sessionId: undefined, reply: IDLE_REPLY });
+  });
+
+  it('marks a cancelled Run ended in the thread, so its card says so before a reload', () => {
+    const question = { id: 'm2', role: 'assistant' as const, content: 'Which city?' };
+    store().openSession('s1', [
+      { ...question, id: 'm0', runId: 'r0', run: { status: 'completed', steps: [] } },
+      { ...question, runId: 'r1', run: { status: null, steps: [] } },
+    ]);
 
     store().markRunCancelled('r1');
+
     expect(store().cancelledRunId).toBe('r1');
+    expect(store().history.map(({ run }) => run?.status)).toEqual(['completed', 'cancelled']);
   });
 });
