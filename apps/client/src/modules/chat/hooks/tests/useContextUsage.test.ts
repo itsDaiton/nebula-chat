@@ -35,12 +35,16 @@ const usageOf = async (messages: Message[], sessionId: string | undefined = SESS
 };
 
 describe('useContextUsage', () => {
-  it('measures the latest Direct reply against the Model input budget', async () => {
+  it('measures the context up to and including the latest Direct reply against the Model input budget', async () => {
     const result = await usageOf([
       aMessage('m1', { role: 'user' }),
-      aMessage('m2', { contextTokens: 1_000, contextMessages: 1 }),
+      aMessage('m2', { contextTokens: 1_000, contextMessages: 0 }),
       aMessage('m3', { role: 'user' }),
-      aMessage('m4', { contextTokens: BUDGET / 2, contextMessages: 3 }),
+      aMessage('m4', {
+        contextTokens: BUDGET / 2 - 100,
+        tokenCount: BUDGET / 2,
+        contextMessages: 2,
+      }),
     ]);
 
     await waitFor(() => expect(result.current).not.toBeNull());
@@ -50,9 +54,31 @@ describe('useContextUsage', () => {
       budget: BUDGET,
       percent: 50,
       level: 'normal',
-      messagesIncluded: 3,
+      messagesIncluded: 4,
       messagesTotal: 4,
     });
+  });
+
+  it('counts only the Messages the reply saw, leaving out older dropped ones and a newer prompt', async () => {
+    const result = await usageOf([
+      aMessage('m1', { role: 'user', model: null }),
+      aMessage('m2'),
+      aMessage('m3', { role: 'user', model: null }),
+      aMessage('m4', { contextTokens: 900, tokenCount: 1_000, contextMessages: 1 }),
+      aMessage('m5', { role: 'user', model: null }),
+    ]);
+
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(result.current).toMatchObject({ messagesIncluded: 3, messagesTotal: 4 });
+  });
+
+  it('keeps the tokens of a reply replayed from the cache, whose call sent none', async () => {
+    const result = await usageOf([
+      aMessage('m1', { role: 'user', model: null }),
+      aMessage('m2', { cached: true, contextTokens: 0, tokenCount: 1_000, contextMessages: 0 }),
+    ]);
+
+    await waitFor(() => expect(result.current?.used).toBe(1_000));
   });
 
   it.each([

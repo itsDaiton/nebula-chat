@@ -56,7 +56,7 @@ beforeEach(() => {
 // 142,300 of the 191,808 tokens Claude 3.5 Haiku accepts (200,000 window, 8,192 reserved).
 const usedMessages = () => [
   aMessage('m1', { role: 'user', model: null }),
-  aMessage('m2', { contextTokens: 142_300, contextMessages: 20 }),
+  aMessage('m2', { contextTokens: 142_000, tokenCount: 142_300, contextMessages: 0 }),
 ];
 
 describe('Context window ring', () => {
@@ -81,8 +81,8 @@ describe('Context window ring', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Context window' });
     expect(dialog).toHaveTextContent('Claude 3.5 Haiku');
-    expect(dialog).toHaveTextContent('142,300 / 191,808');
-    expect(dialog).toHaveTextContent('Messages includedlast 20 of 2');
+    expect(dialog).toHaveTextContent('Tokens in context142,300 / 191,808');
+    expect(dialog).toHaveTextContent('Messages includedlast 2 of 2');
     expect(dialog).toHaveTextContent('Reserved for the reply8,192 tokens');
     expect(screen.queryByRole('button', { name: 'New chat' })).not.toBeInTheDocument();
     expect(dialog).not.toHaveTextContent('tok ');

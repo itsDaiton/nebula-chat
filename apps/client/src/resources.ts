@@ -91,7 +91,7 @@ export const resources = {
       tooltip: (percent: number, used: string, budget: string) =>
         `${percent}% of context used · ${used} / ${budget} tokens`,
       title: 'Context window',
-      sent: 'Sent with the last reply',
+      sent: 'Tokens in context',
       sentValue: (used: string, budget: string) => `${used} / ${budget}`,
       included: 'Messages included',
       includedValue: (included: number, total: number) => `last ${included} of ${total}`,
