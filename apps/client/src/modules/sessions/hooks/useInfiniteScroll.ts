@@ -12,9 +12,8 @@ export const useInfiniteScroll = ({ hasMore, isLoading, onLoadMore }: UseInfinit
       if (!node) return;
 
       const observer = new IntersectionObserver(
-        (entries) => {
-          const [target] = entries;
-          if (target.isIntersecting && hasMore && !isLoading) {
+        ([target]) => {
+          if (target?.isIntersecting && hasMore && !isLoading) {
             void onLoadMore();
           }
         },

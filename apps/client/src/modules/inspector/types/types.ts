@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
+import type { Message } from '@/libs/api/generated/model/message';
 import type { Run } from '@/libs/api/generated/model/run';
+import type { Session } from '@/libs/api/generated/model/session';
 import type { Step } from '@/libs/api/generated/model/step';
 import type { StepGroup } from '@/modules/runs/types/types';
 
@@ -64,4 +66,14 @@ export type StepProps = {
 export type StepIoProps = {
   label: string;
   value: unknown;
+};
+
+export type StepModelNameProps = {
+  model: string;
+};
+
+export type SessionActivityProps = {
+  session: Pick<Session, 'createdAt'>;
+  /** Absent until they load. */
+  messages: Message[] | undefined;
 };

@@ -1,7 +1,7 @@
-import { ChevronDownIcon, StarIcon } from 'lucide-react';
+import { StarIcon } from 'lucide-react';
 import type { Model } from '@/libs/api/generated/model/model';
 import { ModelOptionRow } from '@/modules/chat/components/ModelOptionRow';
-import { RetiredBadge } from '@/modules/chat/components/RetiredBadge';
+import { SelectedModelLabel } from '@/modules/chat/components/SelectedModelLabel';
 import { useModelBlock } from '@/modules/chat/hooks/useModelBlock';
 import { useFavoriteModelsStore } from '@/modules/chat/stores/useFavoriteModelsStore';
 import { groupByProvider } from '@/modules/chat/utils/groupByProvider';
@@ -34,7 +34,6 @@ const { modelPicker: text } = resources.chat;
 export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSelectProps) => {
   const { isOpen, search, setOpen, setSearch } = useModelPickerStore();
   const { models, isPending, isError, refetch } = useModelCatalog();
-  const current = findModel(models, selectedModel);
   const { favorites, toggleFavorite } = useFavoriteModelsStore();
   const blockOf = useModelBlock();
   // A stored id the catalog no longer serves is skipped, not pruned: it returns with the Model.
@@ -58,14 +57,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
 
   const triggerClass =
     'group h-7 gap-1.5 rounded-full px-2.5 text-[12.5px] text-foreground-secondary aria-expanded:bg-hover aria-expanded:text-foreground';
-  const triggerContent = (
-    <>
-      {current && <ProviderLogo provider={current.provider} className="size-3.5" />}
-      {current?.label ?? selectedModel}
-      {blockOf(selectedModel) === 'retired' && <RetiredBadge />}
-      <ChevronDownIcon className="size-3.5 transition-transform group-aria-expanded:rotate-180" />
-    </>
-  );
+  const triggerContent = <SelectedModelLabel modelId={selectedModel} />;
 
   if (disabled) {
     return (

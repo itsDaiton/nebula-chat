@@ -2,16 +2,14 @@ import { InfoIcon } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { InspectorSection } from '@/modules/inspector/components/InspectorSection';
-import { formatDateTime } from '@/shared/utils/format/date';
+import { SessionActivity } from '@/modules/inspector/components/SessionActivity';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { Notice } from '@/shared/components/Notice';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
-import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 import { formatTokens } from '@/shared/utils/format/tokens';
-import { useNow } from '@/shared/hooks/useNow';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
 
@@ -19,12 +17,10 @@ const { session: text } = resources.inspector;
 
 export const SessionView = () => {
   const { id } = useParams({ strict: false });
-  const now = useNow();
   const { selectedModel } = useModel();
   const { models } = useModelCatalog();
   const { data: session } = useSessionDetail(id);
   const { data: messages } = useSessionMessages(id);
-  const lastMessage = messages?.at(-1);
   // The Session shows the Model it actually used; the composer's pick only stands in when none is recorded.
   const usedModel = (messages && findLastModel(messages)) ?? selectedModel;
   const model = findModel(models, usedModel);
@@ -55,18 +51,7 @@ export const SessionView = () => {
           </dl>
         </InspectorSection>
       )}
-      {session && (
-        <InspectorSection label={text.session}>
-          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 text-[12.5px]">
-            <InspectorRow label={text.messages} value={String(messages?.length ?? 0)} />
-            <InspectorRow label={text.created} value={formatDateTime(session.createdAt)} />
-            <InspectorRow
-              label={text.lastActivity}
-              value={formatRelativeTime(lastMessage?.createdAt ?? session.createdAt, now)}
-            />
-          </dl>
-        </InspectorSection>
-      )}
+      {session && <SessionActivity session={session} messages={messages} />}
     </div>
   );
 };

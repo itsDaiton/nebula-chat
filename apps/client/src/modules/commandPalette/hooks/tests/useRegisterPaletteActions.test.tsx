@@ -52,7 +52,7 @@ describe('useRegisterPaletteActions', () => {
     );
 
     rerender({ perform: second });
-    useCommandPaletteStore.getState().actions[0].perform();
+    useCommandPaletteStore.getState().actions[0]!.perform();
 
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledOnce();

@@ -10,7 +10,6 @@ export const useEventListener = <T extends Event>(
 
   useSyncExternalStore(
     useCallback(() => {
-      if (!element?.addEventListener) return () => {};
       const wrappedHandler = (event: Event) => handlerRef.current(event as T);
       element.addEventListener(eventName, wrappedHandler);
       return () => element.removeEventListener(eventName, wrappedHandler);

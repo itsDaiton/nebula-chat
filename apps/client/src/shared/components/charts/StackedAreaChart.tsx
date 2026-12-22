@@ -60,7 +60,7 @@ export const StackedAreaChart = ({
         y: {
           scale: scaleLinear,
           grid: true,
-          axis: { ticks: { format: (value) => formatValue(Number(value)) } },
+          axis: { ticks: { format: (value) => formatValue(value) } },
         },
       },
       color: { domain: keys, range: seriesPaints(series, activeSeries) },
@@ -77,7 +77,7 @@ export const StackedAreaChart = ({
         height={HEIGHT}
         ariaLabel={ariaLabel}
         onFocusGroupChange={([first]) =>
-          onHoverIndexChange(first ? dateIndexOf(dates, first.xValue as Date) : null)
+          onHoverIndexChange(first ? dateIndexOf(dates, first.xValue) : null)
         }
         onSelect={(point) => point && onActiveSeriesChange?.(String(point.group))}
       />

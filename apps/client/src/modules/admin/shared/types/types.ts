@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { QueryKey, UseQueryOptions } from '@tanstack/react-query';
+import type { UseQueryOptions } from '@tanstack/react-query';
 import type { ColumnDef, RowData } from '@tanstack/react-table';
 import type { adminTableFeatures } from '@/modules/admin/shared/utils/adminTableFeatures';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
@@ -9,7 +9,7 @@ import type { ErrorType } from '@/libs/api/client';
 
 export type AdminTableFeatures = typeof adminTableFeatures;
 
-export type AdminColumns<TRow extends RowData> = ColumnDef<AdminTableFeatures, TRow, unknown>[];
+export type AdminColumns<TRow extends RowData> = ColumnDef<AdminTableFeatures, TRow>[];
 
 /** One server page of an admin table: its rows and where the next one starts. */
 export type AdminPage<TRow> = { rows: TRow[]; nextCursor: string | null; total?: number };
@@ -43,12 +43,22 @@ export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
   search: TSearch;
   queryOptions: (
     search: TSearch,
-  ) => UseQueryOptions<TData, ErrorType<ErrorEnvelope>, AdminPage<TRow>, QueryKey>;
+  ) => UseQueryOptions<TData, ErrorType<ErrorEnvelope>, AdminPage<TRow>>;
   selectedId?: string;
   onSelect: (id: string) => void;
   paging: AdminPaging;
-  /** The tab's own copy in `resources`: its title names the table. */
-  text: { title: string; empty: string; emptyHint: string; loadFailed: string };
+  text: AdminTableText;
+};
+
+/** The tab's own copy in `resources`: its title names the table. */
+type AdminTableText = { title: string; empty: string; emptyHint: string; loadFailed: string };
+
+export type AdminTableStatusProps = {
+  isPending: boolean;
+  isError: boolean;
+  isEmpty: boolean;
+  onRetry: () => void;
+  text: AdminTableText;
 };
 
 type AdminPaging = {

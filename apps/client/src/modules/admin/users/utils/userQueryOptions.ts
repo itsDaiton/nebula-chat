@@ -1,6 +1,5 @@
 import { getListUsersQueryOptions } from '@/libs/api/generated/admin/admin';
 import type { AdminUserPage } from '@/libs/api/generated/model/adminUserPage';
-import type { AdminUserSummary } from '@/libs/api/generated/model/adminUserSummary';
 import { pagedQuery } from '@/modules/admin/shared/utils/pagedQuery';
 import type { UsersSearch } from '@/modules/admin/users/types/types';
 import { paginationConfig } from '@/shared/config/paginationConfig';
@@ -20,5 +19,5 @@ export const userQueryOptions = ({ q, status, sort, dir, cursor }: UsersSearch) 
       order: dir ?? DEFAULT_USER_ORDER,
       cursor,
     }),
-    ({ users, nextCursor }: AdminUserPage) => ({ rows: users as AdminUserSummary[], nextCursor }),
+    ({ users, nextCursor }: AdminUserPage) => ({ rows: users, nextCursor }),
   );

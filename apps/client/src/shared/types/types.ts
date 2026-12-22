@@ -32,6 +32,14 @@ export type AppShellProps = {
   hideRightPanel?: boolean;
 };
 
+/** The overlays of the small layout, with the bodies `AppShell` resolved for each side. */
+export type ShellSheetsProps = Required<
+  Pick<AppShellProps, 'renderLeftPanel' | 'renderRightPanel'>
+> & {
+  leftOpen: boolean;
+  rightOpen: boolean;
+};
+
 export type ProviderLogoProps = {
   provider: ModelProvider;
   className?: string;

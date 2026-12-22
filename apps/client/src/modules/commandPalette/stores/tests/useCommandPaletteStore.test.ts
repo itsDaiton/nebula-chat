@@ -37,7 +37,7 @@ describe('useCommandPaletteStore', () => {
     register([{ ...anAction('a'), label: 'renamed' }]);
 
     expect(useCommandPaletteStore.getState().actions).toHaveLength(1);
-    expect(useCommandPaletteStore.getState().actions[0].label).toBe('renamed');
+    expect(useCommandPaletteStore.getState().actions[0]?.label).toBe('renamed');
   });
 
   it('debounces the query and clears it', () => {

@@ -32,8 +32,7 @@ export const useVirtualRows = <TRow extends { id: string }>(
   return {
     scrollRef,
     table,
-    tableRows,
-    items,
+    visibleRows: items.flatMap(({ index }) => tableRows[index] ?? []),
     paddingTop: items[0]?.start ?? 0,
     paddingBottom: last ? virtualizer.getTotalSize() - last.end : 0,
   };

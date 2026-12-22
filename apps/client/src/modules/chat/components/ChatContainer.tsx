@@ -1,14 +1,14 @@
 import { ArchiveIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useParams } from '@tanstack/react-router';
-import { ArchivedSessionBar } from '@/modules/chat/components/ArchivedSessionBar';
+import { ChatComposer } from '@/modules/chat/components/ChatComposer';
 import { ChatEmptyState } from '@/modules/chat/components/ChatEmptyState';
-import { ChatInputBar } from '@/modules/chat/components/ChatInputBar';
 import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
 import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
 import { ChatStarters } from '@/modules/chat/components/ChatStarters';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useModel } from '@/modules/chat/hooks/useModel';
+import { useReplyResume } from '@/modules/chat/hooks/useReplyResume';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
@@ -25,24 +25,18 @@ export const ChatContainer = () => {
   const session = useChatSession(sessionId);
   const { history, reply, sessionId: openSessionId, restReply } = useChatStreamStore();
   const { send, resume } = useChatStream();
+  useReplyResume({ sessionId, streamId: session.activeStreamId, resume });
   const { selectedModel } = useModel();
   const { replyMode } = useRunMode();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const isStreaming = isReplyInFlight(reply);
   const isOpen = openSessionId === sessionId;
-  const { activeStreamId, isArchived } = session;
+  const { isArchived } = session;
   const sendMessage = (content: string) =>
     void send(content, { model: selectedModel, mode: replyMode });
   const regenerate = (prompt: string) =>
     void send(prompt, { model: selectedModel, mode: replyMode, regenerate: true });
-
-  // Guarded render-time sync (no effect): a Session opened mid-reply re-attaches to it once its
-  // history is in; `resume` ignores a stream it is already following.
-  if (sessionId && activeStreamId && isOpen) {
-    // Deferred: it writes the chat store, which this component subscribes to.
-    queueMicrotask(() => void resume({ sessionId, streamId: activeStreamId }));
-  }
 
   // Resting a new chat's reply before its route has rendered would flash the empty state.
   useEffect(() => {
@@ -53,12 +47,13 @@ export const ChatContainer = () => {
     scrollToBottom(scrollRef);
   }, [history.length, isStreaming]);
 
-  const composer =
-    isArchived && sessionId ? (
-      <ArchivedSessionBar sessionId={sessionId} />
-    ) : (
-      <ChatInputBar onSend={sendMessage} isLoading={isStreaming} />
-    );
+  const composer = (
+    <ChatComposer
+      archivedSessionId={isArchived ? sessionId : undefined}
+      onSend={sendMessage}
+      isLoading={isStreaming}
+    />
+  );
 
   if (session.isLoading && !isOpen) {
     return (
@@ -73,7 +68,7 @@ export const ChatContainer = () => {
     );
   }
 
-  if (sessionId && session.error) {
+  if (session.error) {
     return (
       <div className={BOX}>
         <div className="flex h-full items-center justify-center">

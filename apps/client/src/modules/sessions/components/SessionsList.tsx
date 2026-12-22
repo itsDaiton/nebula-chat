@@ -76,35 +76,35 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
             <SessionSkeletons />
           </output>
         )}
-        {isSettled && sessions.length === 0 && (
-          <div className="flex flex-col items-center px-4 py-10 text-center text-muted-foreground">
-            <p className="text-sm">{text.empty}</p>
-            <p className="mt-2 text-xs">{text.emptyHint}</p>
-          </div>
-        )}
-        {isSettled && sessions.length > 0 && (
-          <ul className="flex flex-col gap-px">
-            {sessions.map((session) => (
-              <SessionListItem
-                key={session.id}
-                session={session}
-                now={now}
-                onNavigate={onNavigate}
-                onArchive={archive}
-              />
-            ))}
-            <li aria-hidden className="h-0">
-              <div ref={observerTarget} />
-            </li>
-            {isLoadingMore && (
-              <li>
-                <output aria-label={text.loadingMore}>
-                  <SessionSkeletons count={2} />
-                </output>
+        {isSettled &&
+          (sessions.length === 0 ? (
+            <div className="flex flex-col items-center px-4 py-10 text-center text-muted-foreground">
+              <p className="text-sm">{text.empty}</p>
+              <p className="mt-2 text-xs">{text.emptyHint}</p>
+            </div>
+          ) : (
+            <ul className="flex flex-col gap-px">
+              {sessions.map((session) => (
+                <SessionListItem
+                  key={session.id}
+                  session={session}
+                  now={now}
+                  onNavigate={onNavigate}
+                  onArchive={archive}
+                />
+              ))}
+              <li aria-hidden className="h-0">
+                <div ref={observerTarget} />
               </li>
-            )}
-          </ul>
-        )}
+              {isLoadingMore && (
+                <li>
+                  <output aria-label={text.loadingMore}>
+                    <SessionSkeletons count={2} />
+                  </output>
+                </li>
+              )}
+            </ul>
+          ))}
       </div>
     </div>
   );

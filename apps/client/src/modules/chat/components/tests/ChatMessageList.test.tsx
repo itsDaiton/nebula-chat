@@ -119,7 +119,7 @@ describe('ChatMessageList regenerate', () => {
 
     const buttons = screen.getAllByRole('button', { name: 'Regenerate' });
     expect(buttons).toHaveLength(1);
-    await userEvent.click(buttons[0]);
+    await userEvent.click(buttons[0]!);
 
     expect(onRegenerate).toHaveBeenCalledWith('second question');
   });

@@ -1,3 +1,4 @@
+import type { AdminSessionDetail } from '@/libs/api/generated/model/adminSessionDetail';
 import type { sessionsSearchSchema } from '@/modules/admin/sessions/utils/sessionsSearch';
 import type { z } from 'zod';
 
@@ -11,3 +12,5 @@ export type SessionFiltersProps = {
 };
 
 export type SessionMetaPanelProps = { onClose: () => void };
+
+export type SessionFactsProps = { session: AdminSessionDetail };

@@ -20,21 +20,23 @@ const partialReason = ({ brief, steps }: RunSummary) => {
   return reasons.length > 0 ? reasons.join(' ') : end.partialFallback;
 };
 
+const failedReason = ({ steps }: RunSummary) =>
+  steps.findLast(({ status }) => status === 'failed')?.error?.message ?? end.failedFallback;
+
 /** Why a Run ended short of `completed`; null for one that completed or is still going. */
 export const explainRunEnd = (run: RunSummary): RunEndExplanation | null => {
   switch (run.status) {
     case 'partial':
       return { title: end.partialTitle, reason: partialReason(run) };
     case 'failed':
-      return {
-        title: end.failedTitle,
-        reason:
-          run.steps.findLast(({ status }) => status === 'failed')?.error?.message ??
-          end.failedFallback,
-      };
+      return { title: end.failedTitle, reason: failedReason(run) };
     case 'cancelled':
       return { title: end.cancelledTitle, reason: end.cancelledReason };
-    default:
+    case 'completed':
+    case 'queued':
+    case 'running':
+    case 'waiting':
+    case null:
       return null;
   }
 };

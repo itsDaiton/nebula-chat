@@ -2,14 +2,13 @@ import type { ChartDatum, ChartSeries } from '@/shared/types/types';
 import { toDateKey } from '@/shared/utils/dayKey';
 
 // Muted steps are a share of the foreground over the panel, so one list serves light and dark.
-const MUTED_STEPS = [58, 44, 33, 24, 17, 12, 8];
+const MUTED_STEPS = [58, 44, 33, 24, 17, 12];
+const FAINTEST_STEP = 8;
 
 export const ACTIVE_PAINT = 'var(--foreground)';
 
-const mutedPaint = (step: number): string => {
-  const share = MUTED_STEPS[Math.min(step, MUTED_STEPS.length - 1)];
-  return `color-mix(in oklab, var(--foreground) ${share}%, var(--panel))`;
-};
+const mutedPaint = (step: number): string =>
+  `color-mix(in oklab, var(--foreground) ${MUTED_STEPS[step] ?? FAINTEST_STEP}%, var(--panel))`;
 
 // One paint per series in stack order; the active one takes the foreground, the rest distinct greys.
 export const seriesPaints = (

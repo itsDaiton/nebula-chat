@@ -62,6 +62,17 @@ export const useChatStream = () => {
     if (signal.aborted && isLatestReader(signal)) settle(IDLE_REPLY, newSessionId);
   };
 
+  const acceptSend = (streamId: string, runId: string | null | undefined) => {
+    const { reply: sent, markStreaming, setHistory } = chat();
+    markStreaming(streamId);
+    if (runId) {
+      setHistory((prev) => startRun(prev, runId));
+      useInspectorStore.getState().showRun(runId);
+    }
+    // Stop was pressed before the send named the stream.
+    if (sent.status === 'sending' && sent.stopRequested) void cancelReply(streamId);
+  };
+
   // A new chat gets its Session first; the send names the reply's stream, then the reply is followed.
   const send = async (content: string, { model, mode, regenerate }: SendOptions) => {
     const signal = beginReply();
@@ -82,14 +93,7 @@ export const useChatStream = () => {
         ...(mode !== CreateSessionBodyReplyMode.run && { model: model as SendMessageBodyModel }),
         ...(regenerate && { regenerate }),
       });
-      const { reply: sent, markStreaming, setHistory } = chat();
-      markStreaming(streamId);
-      if (runId) {
-        setHistory((prev) => startRun(prev, runId));
-        useInspectorStore.getState().showRun(runId);
-      }
-      // Stop was pressed before the send named the stream.
-      if (sent.status === 'sending' && sent.stopRequested) void cancelReply(streamId);
+      acceptSend(streamId, runId);
       await follow({ streamId, sessionId, signal }, newSessionId);
     } catch (err) {
       if (handleRefusal(err, queryClient, { model, mode })) {

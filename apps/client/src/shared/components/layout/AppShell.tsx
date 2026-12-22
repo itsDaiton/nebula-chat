@@ -1,6 +1,4 @@
-import { useRef } from 'react';
 import { cn } from '@/shared/utils/cn';
-import { useRouterState } from '@tanstack/react-router';
 import { AccountFooter } from '@/shared/components/layout/AccountFooter';
 import { Inspector } from '@/modules/inspector/components/Inspector';
 import { SessionsList } from '@/modules/sessions/components/SessionsList';
@@ -13,15 +11,13 @@ import { SettingsDialog } from '@/modules/settings/components/SettingsDialog';
 import { useSettingsPaletteActions } from '@/modules/settings/hooks/useSettingsPaletteActions';
 import { resources } from '@/resources';
 import { AppHeader } from '@/shared/components/layout/AppHeader';
-import { Sheet, SheetContent, SheetTitle } from '@/shared/components/ui/sheet';
-import { useDrawerStore } from '@/shared/stores/useDrawerStore';
+import { ShellSheets } from '@/shared/components/layout/ShellSheets';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
+import { useShellPanels } from '@/shared/hooks/useShellPanels';
 import { useShortcut } from '@/shared/hooks/useShortcut';
-import { useIsDesktop } from '@/shared/hooks/useIsDesktop';
 import { useViewportHeight } from '@/shared/hooks/useViewportHeight';
 import type { AppShellProps } from '@/shared/types/types';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
 
 const panel = 'flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-panel';
 
@@ -32,31 +28,15 @@ export const AppShell = ({
   children,
   renderLeftPanel = sessionsPanel,
   renderRightPanel = inspectorPanel,
-  hideRightPanel = false,
+  hideRightPanel,
 }: AppShellProps) => {
-  const isDesktop = useIsDesktop();
-  const { leftOpen, rightOpen, sheetOpen, toggleLeft, toggleRight, closeSheet, toggleSheet } =
-    usePanelStore();
-  const { isOpen: isDrawerOpen, close: closeDrawer, toggle: toggleDrawer } = useDrawerStore();
+  const { isDesktop, leftOpen, rightOpen, toggleLeft, toggleRight } =
+    useShellPanels(hideRightPanel);
   const openSearch = useSearchStore((state) => state.open);
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const viewportHeight = useViewportHeight();
 
-  // The overlays belong to the small layout and to the page they opened over (guarded render-time write, no effect).
-  const frame = useRef({ pathname, isDesktop });
-  if (frame.current.pathname !== pathname || frame.current.isDesktop !== isDesktop) {
-    frame.current = { pathname, isDesktop };
-    // Deferred: a store write during render warns about updating subscribers mid-render.
-    queueMicrotask(() => {
-      closeDrawer();
-      closeSheet();
-    });
-  }
-
-  const onToggleLeft = isDesktop ? toggleLeft : toggleDrawer;
-  const onToggleRight = isDesktop ? toggleRight : toggleSheet;
-  useShortcut(SHORTCUTS.toggleLeftPanel, onToggleLeft);
-  useShortcut(SHORTCUTS.toggleRightPanel, onToggleRight);
+  useShortcut(SHORTCUTS.toggleLeftPanel, toggleLeft);
+  useShortcut(SHORTCUTS.toggleRightPanel, toggleRight);
   useShortcut(SHORTCUTS.search, openSearch);
   useSessionPaletteActions();
   useChatPaletteActions();
@@ -74,10 +54,10 @@ export const AppShell = ({
     >
       <AppHeader
         isDesktop={isDesktop}
-        leftOpen={isDesktop ? leftOpen : isDrawerOpen}
-        rightOpen={isDesktop ? rightOpen : sheetOpen}
-        onToggleLeft={onToggleLeft}
-        onToggleRight={onToggleRight}
+        leftOpen={leftOpen}
+        rightOpen={rightOpen}
+        onToggleLeft={toggleLeft}
+        onToggleRight={toggleRight}
         onOpenSearch={openSearch}
         hideRightToggle={hideRightPanel}
       />
@@ -95,7 +75,7 @@ export const AppShell = ({
         >
           {children}
         </main>
-        {isDesktop && rightOpen && !hideRightPanel && (
+        {isDesktop && rightOpen && (
           <aside
             aria-label={resources.shell.inspector}
             className={`${panel} w-[300px] shrink-0 2xl:w-[360px]`}
@@ -105,28 +85,12 @@ export const AppShell = ({
         )}
       </div>
       {!isDesktop && (
-        <>
-          <Sheet open={isDrawerOpen} onOpenChange={(open) => !open && closeDrawer()}>
-            <SheetContent side="left" showCloseButton={false} className="gap-0">
-              <SheetTitle className="sr-only">{resources.shell.menu}</SheetTitle>
-              {renderLeftPanel(closeDrawer)}
-              <AccountFooter />
-            </SheetContent>
-          </Sheet>
-          <Sheet open={sheetOpen && !hideRightPanel} onOpenChange={(open) => !open && closeSheet()}>
-            <SheetContent
-              side="bottom"
-              showCloseButton={false}
-              // Focus on the close button would open its tooltip, which eats the first Escape.
-              initialFocus={false}
-              className="max-h-[70dvh] gap-0 rounded-t-2xl"
-            >
-              <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border-strong" />
-              <SheetTitle className="sr-only">{resources.shell.inspector}</SheetTitle>
-              {renderRightPanel(closeSheet)}
-            </SheetContent>
-          </Sheet>
-        </>
+        <ShellSheets
+          leftOpen={leftOpen}
+          rightOpen={rightOpen}
+          renderLeftPanel={renderLeftPanel}
+          renderRightPanel={renderRightPanel}
+        />
       )}
     </div>
   );

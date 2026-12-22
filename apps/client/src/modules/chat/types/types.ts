@@ -32,7 +32,7 @@ export type ChatMessage = {
 };
 
 export type RunProgressGroupProps = {
-  group: StepGroup<RunStep>;
+  group: StepGroup;
   isStreaming: boolean;
 };
 
@@ -321,3 +321,30 @@ export type PreProps = HTMLAttributes<HTMLPreElement> & ExtraProps;
 export type AnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & ExtraProps;
 
 export type CodeElementProps = { className?: string; children?: ReactNode };
+
+export type RunCardStepsProps = {
+  steps: RunStep[];
+  groups: StepGroup[];
+  hasTurns: boolean;
+  isStreaming: boolean;
+};
+
+export type FavoriteModelButtonProps = {
+  model: Model;
+  isFavorite: boolean;
+  onToggleFavorite: (modelId: string) => void;
+};
+
+export type SelectedModelLabelProps = { modelId: string };
+
+export type ChatComposerProps = ChatInputProps & {
+  /** Set on an archived Session, which reads but takes no sends. */
+  archivedSessionId: string | undefined;
+};
+
+export type UseReplyResumeOptions = {
+  sessionId: string | undefined;
+  /** The Session's reply in flight, null when there is none. */
+  streamId: string | null;
+  resume: (options: ResumeStreamOptions) => Promise<void>;
+};

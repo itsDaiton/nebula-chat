@@ -28,15 +28,17 @@ const toRows = <T extends RunStep>(steps: T[]): StepRow<T>[] => {
 
 /** A Run's Steps as every view lists them: Intake, each Orchestrator turn, then the answer, children under their parent. */
 export const groupSteps = <T extends RunStep>(steps: T[]): StepGroup<T>[] => {
-  const byKey = new Map<string, T[]>();
+  const byKey = new Map<string, [T, ...T[]]>();
   for (const step of steps) {
     const kind = kindOf(step);
     const key = kind === 'turn' ? `turn-${step.turn}` : kind;
-    byKey.set(key, [...(byKey.get(key) ?? []), step]);
+    const members = byKey.get(key);
+    if (members) members.push(step);
+    else byKey.set(key, [step]);
   }
   return [...byKey.entries()]
     .map(([key, members]) => {
-      const first = members[0]!;
+      const [first] = members;
       const parallel = members.filter(runsInParallel).length;
       return {
         key,

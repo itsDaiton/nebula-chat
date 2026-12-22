@@ -29,14 +29,17 @@ export const VerifyEmailPage = () => {
   // Trust the session, not the bare URL: success means the email reads as verified.
   const isVerified = !error && user?.emailVerified === true;
   const failure = error === 'TOKEN_EXPIRED' ? verifyEmail.linkExpired : verifyEmail.linkInvalid;
+  const outcome = isVerified
+    ? ({
+        title: verifyEmail.verifiedTitle,
+        status: 'success',
+        message: verifyEmail.verified,
+      } as const)
+    : ({ title: verifyEmail.failedTitle, status: 'error', message: failure } as const);
 
   return (
     <AuthLayout>
-      <CardStatus
-        title={isVerified ? verifyEmail.verifiedTitle : verifyEmail.failedTitle}
-        status={isVerified ? 'success' : 'error'}
-        message={isVerified ? verifyEmail.verified : failure}
-      >
+      <CardStatus {...outcome}>
         {needsEmailVerification && <ResendVerificationButton />}
         <Link
           to="/"

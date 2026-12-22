@@ -1,16 +1,13 @@
-import { LockIcon, StarIcon } from 'lucide-react';
+import { LockIcon } from 'lucide-react';
 import { formatCompactTokens } from '@/shared/utils/format/tokens';
+import { FavoriteModelButton } from '@/modules/chat/components/FavoriteModelButton';
 import type { ModelOptionRowProps } from '@/modules/chat/types/types';
 import { MODEL_BLOCK_TEXT } from '@/modules/chat/utils/modelBlockText';
-import { resources } from '@/resources';
 import { RetiredBadge } from '@/modules/chat/components/RetiredBadge';
 import { ProviderLogo, providerNames } from '@/shared/components/ProviderLogo';
 import { CommandItem } from '@/shared/components/ui/command';
-import { IconButton } from '@/shared/components/ui/icon-button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
 import { cn } from '@/shared/utils/cn';
-
-const { modelPicker: text } = resources.chat;
 
 export const ModelOptionRow = ({
   model,
@@ -36,24 +33,11 @@ export const ModelOptionRow = ({
       {isLocked && <LockIcon aria-hidden="true" className="size-3.5 text-faint" />}
       {!block && (
         <>
-          <IconButton
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            // Mouse only: a focused star would hand Enter to cmdk, which picks the Model instead.
-            tabIndex={-1}
-            label={isFavorite ? text.removeFavorite(model.label) : text.addFavorite(model.label)}
-            onClick={(event) => {
-              event.stopPropagation();
-              onToggleFavorite(model.id);
-            }}
-            className={cn(
-              'text-muted-foreground opacity-0 group-hover/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100 pointer-coarse:opacity-100',
-              isFavorite && 'text-warning opacity-100 hover:text-warning',
-            )}
-          >
-            <StarIcon className={cn('size-3', isFavorite && 'fill-current')} />
-          </IconButton>
+          <FavoriteModelButton
+            model={model}
+            isFavorite={isFavorite}
+            onToggleFavorite={onToggleFavorite}
+          />
           <span className="font-mono text-[11px] text-muted-foreground">
             {formatCompactTokens(model.contextWindow)}
           </span>

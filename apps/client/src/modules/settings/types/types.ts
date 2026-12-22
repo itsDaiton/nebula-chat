@@ -193,4 +193,9 @@ export type AppearanceRowProps<Key extends keyof AppearanceValues> = {
   values: readonly AppearanceValues[Key][];
 };
 
-/** The current password and its replacement, as the Password change form holds them. */
+export type StoredKeyFactsProps = { stored: OwnKey };
+
+export type TwoFactorIdleStepProps = {
+  /** Undefined until the user's accounts load. */
+  hasPassword: boolean | undefined;
+};

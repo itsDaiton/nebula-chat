@@ -28,10 +28,14 @@ export const highlightedKey = (series: UsageSeries, pinned: string | undefined) 
 
 // Share rescales each day to 100; a day with nothing stays at zero.
 export const dayTotals = (series: UsageSeries) =>
-  series.days.map((_, i) => series.series.reduce((total, item) => total + item.values[i], 0));
+  series.days.map((_, i) =>
+    series.series.reduce((total, item) => total + (item.values[i] ?? 0), 0),
+  );
 
-export const displayValue = (value: number, dayTotal: number, view: UsageView) =>
-  view === 'share' ? (dayTotal === 0 ? 0 : (value / dayTotal) * 100) : value;
+export const displayValue = (value = 0, dayTotal = 0, view: UsageView) => {
+  if (view !== 'share') return value;
+  return dayTotal === 0 ? 0 : (value / dayTotal) * 100;
+};
 
 export const toChartSeries = (
   series: UsageSeries,

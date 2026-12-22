@@ -16,7 +16,7 @@ const text = resources.admin.usage;
 export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
   const query = useUsageRunSeries(params);
   const series = query.data;
-  const { hoverIndex, dayIndex, setHoverIndex } = useHoveredDay(series?.days);
+  const { hoverIndex, dayIndex, day, setHoverIndex } = useHoveredDay(series?.days);
 
   const contentOf = (): UsageViewContent => {
     if (!series) return null;
@@ -33,7 +33,7 @@ export const UsageRunsView = ({ params, onPin }: UsageRunsViewProps) => {
           />
           <UsageRankedList
             rows={rankAgentRows(series, dayIndex)}
-            dayLabel={formatUtcDay(series.days[dayIndex])}
+            dayLabel={day ? formatUtcDay(day) : ''}
             highlighted={highlightedAgent(series, params.pinned)}
             pinned={params.pinned}
             formatValue={formatUsd}

@@ -141,7 +141,7 @@ describe('Sessions page', () => {
     expect(
       within(within(table).getByRole('row', { name: /Old chat/ })).getByText(text.yes),
     ).toBeInTheDocument();
-    expect(Object.fromEntries(queries[0])).toEqual({ limit: '50', order: 'desc' });
+    expect(Object.fromEntries(queries[0]!)).toEqual({ limit: '50', order: 'desc' });
   });
 
   it('sends the URL search and filters to the API and shows them in the toolbar', async () => {
@@ -153,7 +153,7 @@ describe('Sessions page', () => {
     );
 
     expect(await screen.findByText(text.empty)).toBeInTheDocument();
-    expect(Object.fromEntries(queries[0])).toEqual({
+    expect(Object.fromEntries(queries[0]!)).toEqual({
       limit: '50',
       search: 'trip',
       userId: ANNA_ID,

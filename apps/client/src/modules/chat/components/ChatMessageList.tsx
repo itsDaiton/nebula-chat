@@ -1,6 +1,7 @@
 import { ChatMessage } from '@/modules/chat/components/ChatMessage';
 import { StoppedReplyNote } from '@/modules/chat/components/StoppedReplyNote';
 import { ChatWaitingIndicator } from '@/modules/chat/components/ChatWaitingIndicator';
+import { answeredPrompt } from '@/modules/chat/utils/answeredPrompt';
 import { isEmptyReply } from '@/modules/chat/utils/isEmptyReply';
 import type { ChatMessageListProps } from '@/modules/chat/types/types';
 
@@ -12,10 +13,10 @@ export const ChatMessageList = ({
   readOnly = false,
 }: ChatMessageListProps) => {
   const last = history.at(-1);
-  const prompt = history.at(-2);
-  const retryPrompt = history.findLast((message) => message.role === 'user')?.content;
-  const canRegenerate =
-    !isStreaming && last?.role === 'assistant' && prompt?.role === 'user' && onRegenerate;
+  const answered = answeredPrompt(history);
+  const lastPrompt = history.findLast((message) => message.role === 'user')?.content;
+  const askAgain = (prompt: string | undefined) =>
+    prompt && onRegenerate ? () => onRegenerate(prompt) : undefined;
 
   return (
     <>
@@ -28,18 +29,12 @@ export const ChatMessageList = ({
             message={message}
             readOnly={readOnly}
             isStreaming={isStreaming && isNewestReply}
-            onRegenerate={
-              canRegenerate && isNewestReply ? () => onRegenerate(prompt.content) : undefined
-            }
+            onRegenerate={isNewestReply && !isStreaming ? askAgain(answered) : undefined}
           />
         );
       })}
       {isStreaming && isEmptyReply(last) && <ChatWaitingIndicator />}
-      {isReplyStopped && !isStreaming && (
-        <StoppedReplyNote
-          onRetry={retryPrompt && onRegenerate ? () => onRegenerate(retryPrompt) : undefined}
-        />
-      )}
+      {isReplyStopped && !isStreaming && <StoppedReplyNote onRetry={askAgain(lastPrompt)} />}
     </>
   );
 };

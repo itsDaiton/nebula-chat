@@ -2,10 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { FlexRender } from '@tanstack/react-table';
 import { useVirtualRows } from '@/modules/admin/shared/hooks/useVirtualRows';
 import { AdminTablePager } from '@/modules/admin/shared/components/AdminTablePager';
+import { AdminTableStatus } from '@/modules/admin/shared/components/AdminTableStatus';
 import type { AdminDataTableProps } from '@/modules/admin/shared/types/types';
-import { resources } from '@/resources';
-import { Button } from '@/shared/components/ui/button';
-import { SkeletonList } from '@/shared/components/SkeletonList';
 import { cn } from '@/shared/utils/cn';
 
 const NO_ROWS: never[] = [];
@@ -21,7 +19,7 @@ export const AdminDataTable = <TRow extends { id: string }, TSearch, TData>({
   text,
 }: AdminDataTableProps<TRow, TSearch, TData>) => {
   const { data, isPending, isError, isPlaceholderData, refetch } = useQuery(queryOptions(search));
-  const { scrollRef, table, tableRows, items, paddingTop, paddingBottom } = useVirtualRows(
+  const { scrollRef, table, visibleRows, paddingTop, paddingBottom } = useVirtualRows(
     columns,
     data?.rows ?? NO_ROWS,
   );
@@ -59,8 +57,7 @@ export const AdminDataTable = <TRow extends { id: string }, TSearch, TData>({
                 <td colSpan={columns.length} style={{ height: paddingTop }} />
               </tr>
             )}
-            {items.map(({ index }) => {
-              const row = tableRows[index];
+            {visibleRows.map((row) => {
               const selected = row.id === selectedId;
               return (
                 <tr
@@ -96,25 +93,13 @@ export const AdminDataTable = <TRow extends { id: string }, TSearch, TData>({
             )}
           </tbody>
         </table>
-        {isPending && (
-          <output aria-label={resources.admin.table.loading} className="flex flex-col">
-            <SkeletonList count={8} className="mx-5 my-2 h-6" />
-          </output>
-        )}
-        {isError && (
-          <div role="alert" className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-            <p className="text-sm text-destructive">{text.loadFailed}</p>
-            <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              {resources.admin.table.retry}
-            </Button>
-          </div>
-        )}
-        {data?.rows.length === 0 && (
-          <div className="px-6 py-12 text-center">
-            <p className="text-sm">{text.empty}</p>
-            <p className="mt-2 text-xs text-muted-foreground">{text.emptyHint}</p>
-          </div>
-        )}
+        <AdminTableStatus
+          isPending={isPending}
+          isError={isError}
+          isEmpty={data?.rows.length === 0}
+          onRetry={() => void refetch()}
+          text={text}
+        />
       </div>
       <AdminTablePager shown={data?.rows.length} nextCursor={data?.nextCursor} {...paging} />
     </div>

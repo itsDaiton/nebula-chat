@@ -34,7 +34,6 @@ const wait = (ms: number, signal: AbortSignal): Promise<void> =>
     );
   });
 
-// The stream mutator resolves with the raw Response, though the generated type says string.
 // A network failure resolves to null, for the caller to reconnect.
 const openReplyStream = async (
   streamId: string,
@@ -42,6 +41,7 @@ const openReplyStream = async (
   signal: AbortSignal,
 ): Promise<Response | null> => {
   try {
+    // eslint-disable-next-line no-restricted-syntax -- Orval types the body, the mutator returns the Response
     return (await readReplyStream(
       streamId,
       lastEventId === undefined ? undefined : { lastEventId },
@@ -106,7 +106,7 @@ const followFrom = async (
   options: FollowStreamOptions,
   cursor: StreamCursor,
 ): Promise<ReplyEnd | null> => {
-  if (options.signal.aborted) return null;
+  // Once aborted, this neither fetches nor reads, so it ends below with null.
   const end = await readConnection(options, cursor);
   if (end || options.signal.aborted) return end;
 

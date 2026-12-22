@@ -109,7 +109,7 @@ describe('Runs page', () => {
     const inFlight = within(within(table).getByRole('row', { name: /Index strategy/ }));
     expect(inFlight.getByText(status.running)).toBeInTheDocument();
     expect(inFlight.getAllByText('—')).toHaveLength(2);
-    expect(Object.fromEntries(queries[0])).toEqual({
+    expect(Object.fromEntries(queries[0]!)).toEqual({
       limit: '50',
       sortBy: 'startedAt',
       order: 'desc',

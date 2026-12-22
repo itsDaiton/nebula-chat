@@ -110,7 +110,7 @@ describe('Users page', () => {
     expect(within(row).getByText(text.statuses.banned)).toBeInTheDocument();
     expect(within(row).getByText('3')).toBeInTheDocument();
     expect(within(row).getByText('980')).toBeInTheDocument();
-    expect(Object.fromEntries(queries[0])).toEqual({
+    expect(Object.fromEntries(queries[0]!)).toEqual({
       limit: '50',
       sortBy: 'lastActiveAt',
       order: 'desc',
@@ -125,10 +125,10 @@ describe('Users page', () => {
     );
 
     expect(await screen.findByText(text.empty)).toBeInTheDocument();
-    expect(queries[0].getAll('status')).toEqual(['registered', 'guest']);
-    expect(queries[0].get('search')).toBe('anna');
-    expect(queries[0].get('sortBy')).toBe('messagesSent');
-    expect(queries[0].get('order')).toBe('asc');
+    expect(queries[0]?.getAll('status')).toEqual(['registered', 'guest']);
+    expect(queries[0]?.get('search')).toBe('anna');
+    expect(queries[0]?.get('sortBy')).toBe('messagesSent');
+    expect(queries[0]?.get('order')).toBe('asc');
     expect(screen.getByRole('searchbox', { name: text.search })).toHaveValue('anna');
     expect(screen.getByRole('button', { name: text.statuses.registered })).toHaveAttribute(
       'aria-pressed',

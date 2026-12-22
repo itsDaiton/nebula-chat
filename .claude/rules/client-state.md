@@ -31,7 +31,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   would go through axios and buffer the body. A dropped stream reconnects with backoff, passing the last
   event id as `lastEventId` and skipping any entry at or before it; a 404 (expired) shows the saved
   Messages instead. `resume` re-attaches to a Session's `activeStreamId` (called render-time from
-  `ChatContainer`), and `stopReply` posts `cancelReplyStream`, deferred until the send names the stream.
+  `useReplyResume`), and `stopReply` posts `cancelReplyStream`, deferred until the send names the stream.
   The newest reply's lifecycle is the one `reply: ReplyState` union in the store (`sending` → `streaming` →
   `idle` | `stopped` | `failed`, with `navigating` holding that end while a new chat moves to its route).
   Move it through the store's named transitions (`beginSend`, `markStreaming`, `setReply`, `restReply`, `rejectSend`, …), never a

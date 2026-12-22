@@ -96,6 +96,13 @@ export type AuthFormProps<Values extends FieldValues> = {
   labelActions?: Partial<Record<Path<Values>, ReactNode>>;
 };
 
+export type AuthFormSubmitProps = {
+  label: string;
+  compact: boolean | undefined;
+  destructive: boolean | undefined;
+  isPending: boolean;
+};
+
 export type AuthFormFieldProps = {
   label: string;
   type: AuthFieldConfig<FieldValues>['type'];

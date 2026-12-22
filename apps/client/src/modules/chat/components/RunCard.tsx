@@ -1,7 +1,6 @@
 import { ChevronDownIcon, ChevronRightIcon, WorkflowIcon } from 'lucide-react';
 import { RunCardShell } from '@/modules/chat/components/RunCardShell';
-import { RunProgressGroup } from '@/modules/chat/components/RunProgressGroup';
-import { RunProgressStep } from '@/modules/chat/components/RunProgressStep';
+import { RunCardSteps } from '@/modules/chat/components/RunCardSteps';
 import { useRunCardStore } from '@/modules/chat/stores/useRunCardStore';
 import type { RunCardProps } from '@/modules/chat/types/types';
 import { runCardView } from '@/modules/chat/utils/runCardView';
@@ -63,21 +62,12 @@ export const RunCard = ({ runId, live, isStreaming = false }: RunCardProps) => {
       </div>
       {isExpanded && run && (
         <>
-          {run.steps.length > 0 && (
-            <div className="mt-2 border-t border-border pt-1.5">
-              {hasTurns ? (
-                groups.map((group) => (
-                  <RunProgressGroup key={group.key} group={group} isStreaming={isStreaming} />
-                ))
-              ) : (
-                <ul>
-                  {run.steps.map((step) => (
-                    <RunProgressStep key={step.id} step={step} isStreaming={isStreaming} />
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
+          <RunCardSteps
+            steps={run.steps}
+            groups={groups}
+            hasTurns={hasTurns}
+            isStreaming={isStreaming}
+          />
           <RunEndNotice run={run} className="mt-2" />
         </>
       )}

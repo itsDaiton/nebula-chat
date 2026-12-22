@@ -19,7 +19,7 @@ export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewPr
   const { models, getModelLabel } = useModelCatalog();
   const query = useUsageSeries(params);
   const series = query.data;
-  const { hoverIndex, dayIndex, setHoverIndex } = useHoveredDay(series?.days);
+  const { hoverIndex, dayIndex, day, setHoverIndex } = useHoveredDay(series?.days);
 
   const pin = (key: string) => {
     if (isPinnableKey(series, key)) onPin(key);
@@ -46,7 +46,7 @@ export const UsageModelsView = ({ params, onPin, onOpenRuns }: UsageModelsViewPr
           />
           <UsageRankedList
             rows={rankRows(series, dayIndex, params.view, models, getModelLabel)}
-            dayLabel={formatUtcDay(series.days[dayIndex])}
+            dayLabel={day ? formatUtcDay(day) : ''}
             highlighted={highlighted}
             pinned={params.pinned}
             formatValue={(value) => formatSeriesValue(metric, params.view, value)}

@@ -5,7 +5,7 @@ const series = [
   { key: 'a', label: 'A' },
   { key: 'b', label: 'B' },
   { key: 'c', label: 'C' },
-];
+] satisfies [unknown, unknown, unknown];
 
 describe('seriesPaints', () => {
   it('paints the active series in the foreground and the rest in distinct greys', () => {

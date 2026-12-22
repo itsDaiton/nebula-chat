@@ -33,7 +33,7 @@ describe('TotpInput', () => {
 
     const groups = container.querySelectorAll('[data-slot="input-otp-group"]');
     expect(groups).toHaveLength(2);
-    expect(groups[0].querySelectorAll('[data-slot="input-otp-slot"]')).toHaveLength(3);
+    expect(groups[0]?.querySelectorAll('[data-slot="input-otp-slot"]')).toHaveLength(3);
   });
 
   it('shows one group of six when compact', () => {
@@ -41,6 +41,6 @@ describe('TotpInput', () => {
 
     const groups = container.querySelectorAll('[data-slot="input-otp-group"]');
     expect(groups).toHaveLength(1);
-    expect(groups[0].querySelectorAll('[data-slot="input-otp-slot"]')).toHaveLength(6);
+    expect(groups[0]?.querySelectorAll('[data-slot="input-otp-slot"]')).toHaveLength(6);
   });
 });

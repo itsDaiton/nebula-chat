@@ -28,7 +28,7 @@ describe('highlightedKey', () => {
     expect(highlightedKey(series, 'gpt-4o')).toBe('gpt-4o');
     expect(highlightedKey(series, 'gone')).toBe('gpt-4o');
     expect(highlightedKey(series, 'gpt-5')).toBe('gpt-5');
-    expect(highlightedKey({ ...series, series: [series.series[0]] }, undefined)).toBeNull();
+    expect(highlightedKey({ ...series, series: [series.series[0]!] }, undefined)).toBeNull();
   });
 });
 
@@ -50,7 +50,7 @@ describe('toChartData', () => {
     expect(sum('2026-10-02')).toBeCloseTo(100);
 
     const empty = toChartData(
-      { ...series, series: [{ ...series.series[1], values: [0, 0] }] },
+      { ...series, series: [{ ...series.series[1]!, values: [0, 0] }] },
       'share',
     );
     expect(empty.every((d) => d.value === 0)).toBe(true);

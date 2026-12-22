@@ -25,7 +25,7 @@ export const parseSseStream = async function* (
   const decoder = new TextDecoder('utf-8');
   let buffer = '';
   try {
-    while (true) {
+    for (;;) {
       const { done, value } = await reader.read();
       if (done) return;
       buffer += decoder.decode(value, { stream: true });
