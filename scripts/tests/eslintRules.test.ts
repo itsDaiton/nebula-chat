@@ -137,6 +137,8 @@ const CASES: Case[] = [
   },
 ];
 
+// With CI set, typescript-eslint assumes one run over the files on disk and misreads the snippets linted here.
+process.env.TSESTREE_SINGLE_RUN = 'false';
 const eslint = new ESLint();
 
 const messages = async (code: string, file: string): Promise<string> => {
