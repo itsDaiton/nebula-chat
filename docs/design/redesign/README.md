@@ -183,7 +183,7 @@ Every file has a `-light` version. A size in the name is the window it was drawn
 
 ## Retiring the gate
 
-The `require-redesign-shots` hook stays until no open ticket names a `shots/` file: the tickets of epic
-#1343, and #1288 and #1289. The PR that closes the last such ticket removes the hook script, its
+The `require-redesign-shots` hook stays until no open ticket names a `shots/` file: #1288, #1289
+and the tickets of epic #1343. The PR that closes the last such ticket removes the hook script, its
 two entries in `.claude/settings.json`, and its mentions in `CLAUDE.md`, `apps/client/AGENTS.md` and
 this README.
