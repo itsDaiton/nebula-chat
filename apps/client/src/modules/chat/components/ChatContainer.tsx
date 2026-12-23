@@ -1,4 +1,5 @@
 import { ArchiveIcon } from 'lucide-react';
+// eslint-disable-next-line no-restricted-syntax -- resting before the new route has rendered would flash the empty state
 import { useEffect, useRef } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { ChatComposer } from '@/modules/chat/components/ChatComposer';

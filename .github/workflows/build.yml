@@ -227,8 +227,8 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
 
   # `scripts/` is in no workspace package, so the build matrix cannot reach it.
-  # It has no build and no tests by design — it is executed on every build leg by
-  # the Sonar comment step — but it is still TypeScript that CI must check.
+  # It has no build, but it is TypeScript that CI must check, and it holds the
+  # repo's own lint rules with their tests.
   scripts:
     name: scripts
     needs: changes
@@ -256,6 +256,8 @@ jobs:
         run: pnpm exec prettier --check scripts/
       - name: TypeScript check
         run: pnpm exec tsc -p tsconfig.scripts.json
+      - name: Test the lint rules
+        run: pnpm test:scripts
 
   # Single always-run gate that reflects whether every triggered leg passed —
   # the build matrix and the scripts job alike. Make THIS the required status

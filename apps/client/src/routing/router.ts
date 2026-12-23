@@ -18,8 +18,7 @@ export const createAppRouter = ({ queryClient, history }: AppRouterOptions) =>
 export type AppRouter = ReturnType<typeof createAppRouter>;
 
 declare module '@tanstack/react-router' {
-  // Declaration merging is how TanStack Router learns the app's routes; a `type` cannot merge.
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- TanStack Router learns the routes by declaration merging
   interface Register {
     router: AppRouter;
   }

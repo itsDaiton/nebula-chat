@@ -17,8 +17,7 @@ import {
 import { requireOperator } from '@server/plugins/authGate/operatorGate';
 
 declare module 'fastify' {
-  // Module augmentation can only merge into an interface, which the repo otherwise forbids.
-  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation merges only into an interface
   interface FastifyContextConfig {
     access?: AccessLevel;
   }

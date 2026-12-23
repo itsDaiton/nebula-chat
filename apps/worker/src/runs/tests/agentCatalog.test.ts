@@ -9,8 +9,7 @@ import { agentHash } from '@worker/runs/agentHash';
 
 const AGENT_DIR = resolve(__dirname, '../../agents');
 const FILES = ['language', 'session', 'orchestrator', 'output', 'analyst', 'critic', 'researcher'];
-// Fixtures the tests corrupt on purpose (unknown keys, deletes), so no schema type fits.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the tests corrupt these fixtures on purpose, so no schema type fits
 type ShippedFiles = Record<string, any>;
 
 const prompts = loadPrompts();

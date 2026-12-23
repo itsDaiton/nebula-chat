@@ -23,8 +23,7 @@ export const useRegisterPaletteActions = (actions: PaletteAction[]) => {
           perform: () => latest.current.find((current) => current.id === action.id)?.perform(),
         })),
       ),
-    // Re-registers when the set of visible actions changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-registers when the set of visible actions changes
     [register, visibleIds],
   );
 

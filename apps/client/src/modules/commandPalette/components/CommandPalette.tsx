@@ -61,7 +61,7 @@ export const CommandPalette = () => {
           value={query}
           onValueChange={setQuery}
           placeholder={resources.commandPalette.placeholder}
-          adornment={<Kbd className={KEY_HINT_CLASS}>esc</Kbd>}
+          adornment={<Kbd className={KEY_HINT_CLASS}>{resources.commandPalette.escapeKey}</Kbd>}
         />
         <CommandList className="h-[30rem] max-h-[55dvh] p-1.5">
           <CommandEmpty className="text-faint">{resources.commandPalette.empty}</CommandEmpty>

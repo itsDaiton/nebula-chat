@@ -7,8 +7,6 @@ which the server relays to the client over SSE
 ([ADR-0014](../../docs/adr/0014-redis-streams-delivery-and-split-send-stream-api.md)). See the
 [root AGENTS.md](../../AGENTS.md) for monorepo-wide commands, git workflow and cross-cutting rules (no
 barrels, `type` not `interface`, arrow functions), which apply here too.
-The whole Direct reply, from send to relay, is drawn in
-[docs/architecture.md → Direct reply](../../docs/architecture.md#direct-reply).
 
 ---
 
@@ -151,7 +149,7 @@ loads it again. Rotation: [docs/own-key-rotation.md](../../docs/own-key-rotation
 
 ## Logging
 
-Same conventions as the server ([docs/logging.md](../../docs/logging.md)). A job logs through a child
+Same conventions as the server ([server-logging](../../.claude/rules/server-logging.md)). A job logs through a child
 bound to every ID in its payload (`user.id`, `nebula.session.id`, `nebula.message.id`,
 `nebula.reply.message.id`, `nebula.job.id`) and writes exactly one `info` line when it ends
 (`chat.reply.completed` for a Direct reply). A failure is logged once, by the runner that turns it into

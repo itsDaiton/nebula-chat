@@ -1,5 +1,7 @@
 # Architecture
 
+> For people. It explains how things fit together; the code is the authority on details.
+
 How Nebula Chat fits together today: the running pieces, the packages they are built from, the data
 they keep, and the flows that cross more than one app. Each diagram draws what the code does now;
 a design that is only proposed lives in its ADR. Feature-level flows sit next to their prose:

@@ -1,5 +1,7 @@
 # Authentication
 
+> For people. It explains how things fit together; the code is the authority on details.
+
 Nebula Chat delegates authentication to [better-auth](https://better-auth.com),
 configured once in the first-party library [`@nebula-chat/auth`](../libs/auth) and
 mounted by the server. This document describes how the running system behaves. For
@@ -59,281 +61,6 @@ sequenceDiagram
   A-->>C: Set-Cookie session_token + session_data
   Note over C: the app renders only now
 ```
-
-## Components
-
-| Piece                 | Location                                                                                          | Responsibility                                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@nebula-chat/auth`   | [`libs/auth`](../libs/auth)                                                                       | Builds the configured better-auth instance. Takes all dependencies as injected config; never reads `process.env`.                                 |
-| Server auth singleton | [`src/auth.ts`](../apps/server/src/auth.ts)                                                       | Constructs the one instance, injecting the resolved env, the `@nebula-chat/db` client, `redis.authStore`, the Pino logger, and the Resend sender. |
-| `authGate` plugin     | [`src/plugins/authGate.plugin.ts`](../apps/server/src/plugins/authGate.plugin.ts) and `authGate/` | Mounts the `/api/auth/*` handler and exposes the route gates.                                                                                     |
-
-`createAuth()` receives its dependencies rather than importing them, matching the
-convention `@nebula-chat/otel` and `@nebula-chat/redis` follow:
-
-```ts
-export const auth = createAuth({
-  db, // @nebula-chat/db client (Drizzle adapter)
-  authStore, // @nebula-chat/redis SecondaryStorage
-  logger, // @nebula-chat/otel Pino logger — better-auth's log sink
-  secret, // BETTER_AUTH_SECRET
-  baseURL, // BETTER_AUTH_URL
-  trustedOrigins, // origins allowed to call the auth endpoints
-  sendEmail, // createResendEmailSender({ apiKey: RESEND_API_KEY, from: EMAIL_FROM })
-  errorURL, // `${CLIENT_URL}/auth` — where a failed social sign-in lands
-  socialProviders, // socialProvidersFromEnv(env) — Google / GitHub OAuth apps that are configured
-  onUserDeleted, // deleteProfileImageOfDeletedUser(profileImageStore, logger) — deletes the uploaded file on Account deletion
-});
-```
-
-Consumers import the singleton (`import { auth } from '@server/auth'`) rather than
-constructing their own, mirroring `src/db.ts` and `src/redis.ts`.
-
-## Configuration
-
-The instance is configured with:
-
-| Setting                  | Value                                                                                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Database adapter         | Drizzle over `@nebula-chat/db` (`provider: 'pg'`). `advanced.database.generateId: 'uuid'` so Postgres generates ids, keeping `sessions.userId` a plain uuid FK.                                                                                                                                                                                                                                          |
-| Email / password         | Enabled. Password hashing is better-auth's built-in default (scrypt). Password reset enabled; a reset revokes the user's other auth sessions.                                                                                                                                                                                                                                                            |
-| Email verification       | Sent on sign-up (`sendOnSignUp`), **not required** to sign in; following the link verifies and signs the user in. See [Email](#email).                                                                                                                                                                                                                                                                   |
-| Social providers         | Google and GitHub, each enabled only when the server is given its OAuth client id + secret. See [Social sign-in](#social-sign-in).                                                                                                                                                                                                                                                                       |
-| Anonymous plugin         | `POST /sign-in/anonymous` mints a Guest. Its `onLinkAccount` hook runs the claim.                                                                                                                                                                                                                                                                                                                        |
-| Have I Been Pwned plugin | Rejects sign-up with a known-breached password (`400 PASSWORD_COMPROMISED`); a reset is checked by the reset guard instead.                                                                                                                                                                                                                                                                              |
-| openAPI plugin           | Serves the auth API reference — see [API reference](#interactive-reference).                                                                                                                                                                                                                                                                                                                             |
-| Admin plugin             | Adds `role` and ban fields; impersonation is off (no role holds the permission). Its `/api/auth/admin/*` endpoints are answered `404 NotFound` by the `authGate` plugin, dot-segment spellings included, and a before hook refuses any HTTP request that still reaches them; only the server's `auth.api.*` calls get through ([ADR-0027](./adr/0027-admin-role-two-factor-full-read-and-audit-log.md)). |
-| Two-factor plugin        | TOTP and backup codes (issuer "Nebula Chat"); a trusted device lasts 30 days, except for an Admin and a User in Pending deletion. Enabling asks for the password, so a social-only user cannot enrol until they set one.                                                                                                                                                                                 |
-| `secondaryStorage`       | The `@nebula-chat/redis` `authStore` — auth sessions, verification records, and rate-limit counters.                                                                                                                                                                                                                                                                                                     |
-| `session.cookieCache`    | Enabled — a short-lived signed cookie lets most requests validate without a store round-trip.                                                                                                                                                                                                                                                                                                            |
-| `rateLimit`              | Enabled, `storage: 'secondary-storage'` (Redis). Keyed per client by `advanced.ipAddress.ipAddressHeaders: ['cf-connecting-ip']` — see below.                                                                                                                                                                                                                                                            |
-
-Rate limits are per client IP, read only from `CF-Connecting-IP`: Render fronts the API with
-Cloudflare, which sets that header itself, whereas `X-Forwarded-For` keeps whatever the client
-sent and would let anyone pick their own bucket. Without a resolvable IP better-auth falls back to
-one shared bucket per path (the `auth.library.log` WARN), so one burst of sign-ins would lock out
-everyone. Outside Render the header is absent, so run behind a proxy that sets it.
-
-Custom rules (`AUTH_RATE_LIMIT_RULES` in `libs/auth/src/auth.ts`) tighten the routes an attacker would hammer:
-Guest creation, second-factor verification and the CLI device code. Every limit is in [rate-limits.md](./rate-limits.md).
-
-Redis is a hard dependency for authentication. Unlike the chat cache (fail-open,
-ADR-0009), the `authStore` lets Redis errors propagate: durable identity survives in
-Postgres, but live sessions depend on Redis, buffered only by the cookie-cache window.
-
-## Endpoints
-
-The server registers a single catch-all route,
-`GET|POST /api/auth/*`, which hands the raw Node request/response to better-auth's
-`toNodeHandler(auth)`. better-auth reads the raw request body itself, so the JSON
-body parser is disabled **for this route only** via an encapsulated child scope; the
-rest of the API keeps normal JSON parsing. The route is `{ schema: { hide: true } }`
-and does not appear in the OpenAPI spec. The reply is hijacked, so a throw from the
-handler (a Redis error from the `authStore`, say) never reaches `errorHandler`: the route
-logs it as `http.request.failed` and answers `500` `Internal` itself, or drops the
-connection if the headers were already sent.
-
-All authentication happens by calling better-auth's endpoints under `/api/auth`.
-This instance exposes the following, given its configuration (email/password with
-verification and reset + social + anonymous). The examples use a cookie jar (`jar.txt`) because auth is cookie-based —
-`-c` writes the session cookies, `-b` sends them on the next call — and assume the
-server is at `http://localhost:3000` (`BETTER_AUTH_URL`).
-
-### `POST /api/auth/sign-in/anonymous` — become a Guest
-
-Creates a Guest user and session. Errors if the caller is already anonymous.
-
-```bash
-curl -i -c jar.txt -X POST http://localhost:3000/api/auth/sign-in/anonymous
-```
-
-### `POST /api/auth/sign-up/email` — register
-
-Registers with email + password. If a Guest session is present, the claim moves that
-Guest's sessions to the new account. A breached password is rejected with
-`400 PASSWORD_COMPROMISED`.
-
-```bash
-curl -i -b jar.txt -c jar.txt -X POST http://localhost:3000/api/auth/sign-up/email \
-  -H 'content-type: application/json' \
-  -d '{"email":"you@example.com","password":"a-long-unique-passphrase","name":"You"}'
-```
-
-### `POST /api/auth/sign-in/email` — sign in
-
-Signs in with email + password. If a Guest session is present, the claim runs as above.
-
-```bash
-curl -i -c jar.txt -X POST http://localhost:3000/api/auth/sign-in/email \
-  -H 'content-type: application/json' \
-  -d '{"email":"you@example.com","password":"a-long-unique-passphrase"}'
-```
-
-### `POST /api/auth/sign-in/social` — sign in with Google or GitHub
-
-Starts the OAuth flow and answers `{ url, redirect: true }`; the client sends the browser to
-`url`, the provider's consent screen. `callbackURL` and `errorCallbackURL` must be trusted
-origins (`CLIENT_URL`). A provider the server has no credentials for answers
-`404 PROVIDER_NOT_FOUND`. See [Social sign-in](#social-sign-in) for the rest of the round trip.
-
-```bash
-curl -i -b jar.txt -c jar.txt -X POST http://localhost:3000/api/auth/sign-in/social \
-  -H 'content-type: application/json' \
-  -d '{"provider":"github","callbackURL":"http://localhost:5173/","errorCallbackURL":"http://localhost:5173/auth"}'
-```
-
-### `GET /api/auth/callback/:provider` — the provider's redirect back
-
-Where Google or GitHub returns the browser. Exchanges the code, signs the user in (creating
-the account on first use), runs the claim if a Guest started the flow, and redirects to
-`callbackURL`; on failure it redirects to `errorCallbackURL?error=<code>`.
-
-### `GET /api/auth/get-session` — current session
-
-Returns `{ session, user }`, or `null` when there is no session. This is how the
-client learns its auth state.
-
-```bash
-curl -s -b jar.txt http://localhost:3000/api/auth/get-session
-```
-
-### `POST /api/auth/sign-out` — sign out
-
-Invalidates the current session and clears the session cookies.
-
-```bash
-curl -i -b jar.txt -X POST http://localhost:3000/api/auth/sign-out
-```
-
-### `POST /api/auth/send-verification-email` — resend the verification email
-
-Emails a fresh verification link. With a session, `email` must be the session user's,
-and an already-verified email is rejected (`400 EMAIL_ALREADY_VERIFIED`). `callbackURL`
-is where the link lands afterwards — the client passes its `/auth/verify-email` page.
-
-```bash
-curl -i -b jar.txt -X POST http://localhost:3000/api/auth/send-verification-email \
-  -H 'content-type: application/json' \
-  -d '{"email":"you@example.com","callbackURL":"http://localhost:5173/auth/verify-email"}'
-```
-
-### `GET /api/auth/verify-email` — follow the verification link
-
-The emailed link. Verifies the email, refreshes the session cookie (or creates a session),
-and redirects to `callbackURL`; on a bad token it redirects there with
-`?error=TOKEN_EXPIRED` or `?error=INVALID_TOKEN`.
-
-### `POST /api/auth/request-password-reset` — forgot password
-
-Emails a reset link when an account exists, and answers the same `200` either way.
-`redirectTo` is the client's `/auth/reset-password` page.
-
-```bash
-curl -i -X POST http://localhost:3000/api/auth/request-password-reset \
-  -H 'content-type: application/json' \
-  -d '{"email":"you@example.com","redirectTo":"http://localhost:5173/auth/reset-password"}'
-```
-
-The emailed link (`GET /api/auth/reset-password/:token`) redirects to `redirectTo?token=…`,
-or `redirectTo?error=INVALID_TOKEN` when the token is unknown or expired.
-
-### `POST /api/auth/reset-password` — set the new password
-
-Consumes the token and sets the password, then revokes the user's sessions and marks the
-email verified (the emailed link proves ownership). A reset token works **once**, for **one
-hour**; an unknown, expired, already-used or edited token is rejected with
-`400 INVALID_TOKEN`. Requesting another link does not cancel earlier ones, which stay
-usable until they expire.
-
-A `before` hook in `@nebula-chat/auth` vets the new password while the token is still
-unspent, because better-auth consumes the token before it hashes the password. It answers
-`400 PASSWORD_COMPROMISED` (Have I Been Pwned) or `400 PASSWORD_REUSED` (the current
-password), and the same link can be retried with a different password. The guard is
-[`libs/auth/src/passwords/passwordRejection.ts`](../libs/auth/src/passwords/passwordRejection.ts).
-
-```bash
-curl -i -X POST http://localhost:3000/api/auth/reset-password \
-  -H 'content-type: application/json' \
-  -d '{"token":"<token from the link>","newPassword":"another-long-passphrase"}'
-```
-
-### `POST /api/auth/change-password` — Password change (signed in)
-
-A Registered user replaces their password by proving the current one. Body
-`{ currentPassword, newPassword, revokeOtherSessions? }`; the client always sends
-`revokeOtherSessions: true`, so every other auth session is deleted and the current device
-gets a fresh session cookie (devices holding a still-valid cookie cache stay signed in until
-it expires). better-auth answers `400 INVALID_PASSWORD` for a wrong current password,
-`PASSWORD_TOO_SHORT` / `PASSWORD_TOO_LONG`, and `PASSWORD_COMPROMISED` (Have I Been Pwned).
-The `before` hook in `@nebula-chat/auth` adds `400 PASSWORD_REUSED` when the new password
-equals the current one (`findChangePasswordRejection` in
-[`libs/auth/src/passwords/passwordRejection.ts`](../libs/auth/src/passwords/passwordRejection.ts)). No email is sent.
-
-```bash
-curl -i -X POST http://localhost:3000/api/auth/change-password \
-  -H 'content-type: application/json' -b cookies.txt \
-  -d '{"currentPassword":"old-passphrase","newPassword":"another-long-passphrase","revokeOtherSessions":true}'
-```
-
-### `POST /api/auth/revoke-sessions` — sign out everywhere
-
-Deletes every auth session of the signed-in user, the current one included, but leaves this
-device's cookie in place, so Settings follows it with `sign-out`. Devices holding a still-valid
-cookie cache stay signed in until it expires (up to 5 minutes).
-
-### `POST /api/auth/delete-user` — Account deletion
-
-Enabled by `user.deleteUser.enabled` in `@nebula-chat/auth`. Body `{ password? }`: a user with
-a credential password must send it — the `before` hook answers `400 PASSWORD_REQUIRED` when they
-don't (better-auth alone would accept a sign-in under a day old), and better-auth `400
-INVALID_PASSWORD` when it's wrong. A user without one (Google/GitHub only) sends nothing and
-needs an auth session younger than a day (`400 SESSION_EXPIRED` otherwise). The guard is
-[`libs/auth/src/accountDeletion/deleteAccountRejection.ts`](../libs/auth/src/accountDeletion/deleteAccountRejection.ts). The `before` hook then ends the request itself
-(ADR-0028): it repeats better-auth's password or freshness check, sets `users.pending_deletion_at`, revokes every auth
-session, clears the cookie and answers `{ success: true, message: "User deleted" }`, the shape the client always got.
-Nothing is deleted: the User, their Sessions and Messages stay for the 30 days before the Purge. A `token` in the body is
-refused, since better-auth would honour one with a hard delete.
-
-`user.deleteUser`'s `beforeDelete`/`afterDelete` hooks ([`userDeletion.ts`](../libs/auth/src/accountDeletion/userDeletion.ts)) and the
-server's `onUserDeleted` callback (the Profile image file) are not reached by this endpoint any more; they stay for the Purge.
-
-### Pending deletion: sign-in, restore and sign-up
-
-- **Sign-in.** A `databaseHooks.session.create.before` hook sees every sign-in method (password, social, two-factor,
-  email verification). For a pending User it issues no session and stores a one-time restore token in the `verification`
-  table (`restore-account:<token>`, 10 minutes). Password sign-in answers `403 ACCOUNT_PENDING_DELETION` with `purgeDate`
-  and `restoreToken` in the body; a social sign-in redirects to `<errorURL>?pending=<purgeDate>&restoreToken=<token>`.
-  Sign-in checks the password first, so the outcome never confirms an account to a stranger.
-  A User with two-factor enabled gets the token only after a verified code (`/two-factor/*`) or a social sign-in, which
-  never asks for one. Their password sign-in gets the usual `twoFactorRedirect` challenge: the hook lets that session
-  through for the two-factor plugin to delete, and the `pending-deletion-sign-in` plugin drops a trusted-device cookie so
-  the code is still asked, then refuses (no token) any session that survives anyway.
-  An email-verification link redirects like a social sign-in.
-- **Restore.** `POST /api/auth/restore-account` with `{ token }` (the `restore-account` plugin in `@nebula-chat/auth`)
-  consumes the token, clears `pending_deletion_at` and signs the User in. Declining needs no call: the token expires and the
-  User stays pending. A bad or used token is `400 INVALID_RESTORE_TOKEN`.
-- **Sign-up.** `POST /api/auth/sign-up/email` with a pending email answers `409 EMAIL_PENDING_DELETION`, pointing to sign-in.
-- **Guest claim.** No session is issued for a pending User, so the anonymous plugin never links a Guest's Sessions to one.
-- **Admin.** `POST /api/admin/users/:id/restore` clears the mark, audited as `user.restored`; a User who is not pending is `409`.
-
-### `POST /api/auth/delete-anonymous-user` — delete the Guest
-
-Deletes the current anonymous user (anonymous plugin). Only reachable while signed in
-anonymously.
-
-```bash
-curl -i -b jar.txt -X POST http://localhost:3000/api/auth/delete-anonymous-user
-```
-
-### Interactive reference
-
-The Fastify catch-all is `hide: true`, so these endpoints are absent from the
-application's own `openapi.yaml`. better-auth's `openAPI` plugin serves an interactive
-[Scalar](https://scalar.com/) reference at `/api/auth/reference`, backed by the
-OpenAPI 3.1 schema at `/api/auth/open-api/generate-schema` (the reference UI fetches
-that schema). The reference lists better-auth's full core catalogue — including
-endpoints for features this instance does not enable, such as email change — so
-the hand-written list above is the authoritative set of active endpoints.
 
 ## Sessions and cookies
 
@@ -768,39 +495,56 @@ better-auth's anonymous plugin fires
 the anonymous row is deleted, so authenticating upgrades a Guest's history in place
 instead of discarding it.
 
-## Schema
+## Account deletion
 
-better-auth owns the `user`, `session`, `account`, and `verification` models. In
-[`libs/db/src/schema.ts`](../libs/db/src/schema.ts) the `users` table keeps its name
-(`modelName: 'users'`) and carries better-auth's shape (`name`, `email`,
-`emailVerified`, `image`, `isAnonymous`), plus `profileImageKey`, a server-only extra field
-(`input: false`, `returned: false`) holding an uploaded Profile image's storage path; `session`, `account`, and `verification` are
-new, and `device_code` holds the device authorization plugin's pending `nebula login` codes. `sessions.userId` is `NOT NULL` — every session has an owner. Migration
-`0002` relocates existing password hashes into `account` and backfills `name`/`image`.
-Schema changes go through the normal `pnpm --filter @nebula-chat/db db:generate` /
-`db:migrate` flow; better-auth has no separate migrate step for the Drizzle adapter.
+Enabled by `user.deleteUser.enabled` in `@nebula-chat/auth`. Body `{ password? }`: a user with
+a credential password must send it — the `before` hook answers `400 PASSWORD_REQUIRED` when they
+don't (better-auth alone would accept a sign-in under a day old), and better-auth `400
+INVALID_PASSWORD` when it's wrong. A user without one (Google/GitHub only) sends nothing and
+needs an auth session younger than a day (`400 SESSION_EXPIRED` otherwise). The guard is
+[`libs/auth/src/accountDeletion/deleteAccountRejection.ts`](../libs/auth/src/accountDeletion/deleteAccountRejection.ts). The `before` hook then ends the request itself
+(ADR-0028): it repeats better-auth's password or freshness check, sets `users.pending_deletion_at`, revokes every auth
+session, clears the cookie and answers `{ success: true, message: "User deleted" }`, the shape the client always got.
+Nothing is deleted: the User, their Sessions and Messages stay for the 30 days before the Purge. A `token` in the body is
+refused, since better-auth would honour one with a hard delete.
 
-## Environment variables
+`user.deleteUser`'s `beforeDelete`/`afterDelete` hooks ([`userDeletion.ts`](../libs/auth/src/accountDeletion/userDeletion.ts)) and the
+server's `onUserDeleted` callback (the Profile image file) are not reached by this endpoint any more; they stay for the Purge.
 
-Declared and validated in
-[`apps/server/src/env.ts`](../apps/server/src/env.ts):
+### Pending deletion: sign-in, restore and sign-up
 
-| Variable                  | Purpose                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------ |
-| `BETTER_AUTH_SECRET`      | Signs sessions and the session cookie cache (required)                         |
-| `BETTER_AUTH_URL`         | App base URL for better-auth cookies/redirects (required)                      |
-| `RESEND_API_KEY`          | Resend API key for the verification and reset emails (required)                |
-| `EMAIL_FROM`              | Their sender, `address` or `Name <address>` on a verified domain (required)    |
-| `GUEST_MESSAGE_ALLOWANCE` | Guest `user`-message cap before registration is required (default `10`)        |
-| `GOOGLE_CLIENT_ID`        | Google OAuth client id; with its secret, enables Google sign-in (optional)     |
-| `GOOGLE_CLIENT_SECRET`    | Google OAuth client secret (optional; set both Google vars, or neither)        |
-| `GITHUB_CLIENT_ID`        | GitHub OAuth app client id; with its secret, enables GitHub sign-in (optional) |
-| `GITHUB_CLIENT_SECRET`    | GitHub OAuth app client secret (optional; set both GitHub vars, or neither)    |
+- **Sign-in.** A `databaseHooks.session.create.before` hook sees every sign-in method (password, social, two-factor,
+  email verification). For a pending User it issues no session and stores a one-time restore token in the `verification`
+  table (`restore-account:<token>`, 10 minutes). Password sign-in answers `403 ACCOUNT_PENDING_DELETION` with `purgeDate`
+  and `restoreToken` in the body; a social sign-in redirects to `<errorURL>?pending=<purgeDate>&restoreToken=<token>`.
+  Sign-in checks the password first, so the outcome never confirms an account to a stranger.
+  A User with two-factor enabled gets the token only after a verified code (`/two-factor/*`) or a social sign-in, which
+  never asks for one. Their password sign-in gets the usual `twoFactorRedirect` challenge: the hook lets that session
+  through for the two-factor plugin to delete, and the `pending-deletion-sign-in` plugin drops a trusted-device cookie so
+  the code is still asked, then refuses (no token) any session that survives anyway.
+  An email-verification link redirects like a social sign-in.
+- **Restore.** `POST /api/auth/restore-account` with `{ token }` (the `restore-account` plugin in `@nebula-chat/auth`)
+  consumes the token, clears `pending_deletion_at` and signs the User in. Declining needs no call: the token expires and the
+  User stays pending. A bad or used token is `400 INVALID_RESTORE_TOKEN`.
+- **Sign-up.** `POST /api/auth/sign-up/email` with a pending email answers `409 EMAIL_PENDING_DELETION`, pointing to sign-in.
+- **Guest claim.** No session is issued for a pending User, so the anonymous plugin never links a Guest's Sessions to one.
+- **Admin.** `POST /api/admin/users/:id/restore` clears the mark, audited as `user.restored`; a User who is not pending is `409`.
+
+## Endpoints
+
+`/api/auth/reference` on a running server lists every better-auth endpoint, including ones this instance does not enable. Two behaviours
+it does not show:
+
+- **A new password is vetted before the reset token is spent,** because better-auth consumes the token first and hashes later. The
+  same link can then be retried.
+- The `/api/auth/*` route hijacks its reply, so a throw there never reaches `errorHandler`; the route logs and answers itself.
+
+## Rate limits and the client's address
+
+The key is `CF-Connecting-IP` alone: Cloudflare sets it in front of Render, while `X-Forwarded-For` keeps whatever the client sent
+and would let anyone pick their own bucket. Without a resolvable address better-auth uses one bucket per path, so one burst
+of sign-ins locks out everyone. Outside Render, run behind a proxy that sets the header. Limits: [rate-limits.md](./rate-limits.md).
 
 ## Not implemented
 
-The following are configured on the same instance when added, and are deliberately
-outside the current scope:
-
-- Captcha on the anonymous / sign-up path.
-- `@fastify/helmet` / CSRF hardening beyond better-auth's defaults.
+Captcha on the anonymous and sign-up paths; `@fastify/helmet` or CSRF hardening beyond better-auth's defaults.

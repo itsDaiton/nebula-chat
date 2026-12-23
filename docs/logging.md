@@ -1,5 +1,7 @@
 # Logging and tracing
 
+> For people. It explains how things fit together; the code is the authority on details.
+
 How logs and traces work in Nebula Chat, and the conventions every line follows.
 For the decisions behind them, see
 [ADR-0017](./adr/0017-structured-logging-conventions.md) (the conventions) and
@@ -100,43 +102,20 @@ The libs never create a logger: `@nebula-chat/redis`, `@nebula-chat/db` and
 `@nebula-chat/auth` log only through the one they are given. The worker follows
 the same rules: `@worker/logger` outside a job, the job's bound child inside one.
 
-## Writing a line
+## What to log
 
-```ts
-import { componentLogger, logEvent } from '@nebula-chat/otel';
-
-logEvent(
-  componentLogger(req.log, 'redis'),
-  'warn',
-  'cache.read.failed',
-  { err: error },
-  'Cache read failed; calling the model instead',
-);
-```
-
-- **`logEvent`** writes `event.name` plus the attributes. The event name comes
-  from [`libs/otel/src/events.ts`](../libs/otel/src/events.ts) and the keys
-  from [`libs/otel/src/attributes.ts`](../libs/otel/src/attributes.ts). A name
-  or key missing from either is a compile error — even in a variable, not just
-  in an object literal. Add new ones there; never repurpose an existing name,
-  since someone may be querying it.
-- **An attribute whose value is `undefined` is dropped**, so "when it exists"
-  needs no conditional spread.
-- **`bindAttributes(logger, attributes)`** is the type-checked
-  `logger.child(...)`: context that applies to many lines (the User, the
-  Session) is bound once on a child rather than repeated per call.
-- **`componentLogger(logger, name)`** binds `nebula.component` and applies that
-  component's level override. Derive it from a logger that has no component
-  yet: a second binding would emit the key twice.
-
-A few lines come from code we don't own. **Stamped adapters** give them the same
-shape by binding `event.name` on a child logger instead of calling `logEvent`:
-
-- better-auth's lines become `auth.library.log`, and the OTel SDK's diagnostics
-  `otel.diag.log`. Both keep the library's own text as `msg` and gather any
-  extra arguments under `args`.
-- Fastify's remaining framework-fault lines become `fastify.log`, with our own
-  `msg` and the error as `err` (see [Request logging](#request-logging)).
+- **Once, where it is handled.** Code that throws does not log. A 4xx writes nothing: the caller was told.
+- **One `info` summary per unit of work** (a request, a reply, a Run, a job); progress inside it is `debug`. `error` means a human
+  should look; `warn` means degraded but handled, such as a cache that failed open.
+- **Filter and alert on `event.name`, never `msg`.** Someone may query an event, so add a new one rather than repurpose it.
+- **Bind shared context once** with `bindAttributes`; derive `componentLogger` from a logger that has no component yet, or the
+  key is written twice.
+- **The Session is `nebula.session.id`.** OTel's `session.id` means a browsing session.
+- **Never:** Message content, prompts, completions, tokens, emails, names, cookies, `Authorization` headers, API keys. Redaction is a
+  second line of defence and cannot see inside a value: a route with a token in its path adds a pattern to
+  [`requestPath.ts`](../apps/server/src/utils/requestPath.ts), and free text from a provider goes through `scrubSecrets`.
+- **Never add `pino-http` or a Fastify logger plugin:** it logs every request twice under two request ids.
+- The `libs/db` migration scripts, `generate-openapi.ts` and the browser stay outside Pino on purpose.
 
 ## Levels
 
@@ -148,169 +127,6 @@ shape by binding `event.name` on a child logger instead of calling `logEvent`:
 | `info`  | One summary per unit of work, plus lifecycle         | `http.request.completed`, `chat.reply.completed`, `server.started`            |
 | `debug` | Progress inside a unit                               | `http.request.received`, `llm.stream.started`/`finished`, `cache.read.failed` |
 | `trace` | Per-chunk detail                                     | — (nothing logs per Streaming token today)                                    |
-
-## Log once, where it is handled
-
-Code that throws does not also log. The handler that catches the error logs it,
-once, and nobody else does:
-
-- **HTTP.** `errors/error.handler.ts` classifies first. A 5xx writes one `error`
-  line, `http.request.failed`, with the thrown error as `err` and its code as
-  `error.type` (`Internal` for anything unclassified). A 4xx writes **nothing**:
-  the caller was told, and it is not a fault. The exception is a 4xx whose message the handler replaced
-  (a Zod or framework message; a mapped Postgres error keeps its own safe message and writes nothing): one `warn` line,
-  `http.request.rejected`, keeps the original as `err`, so the detail the client no longer sees is not lost. Either way the code is recorded,
-  so the request's `http.request.completed` line names it as `error.type`
-  (`NotFound`, `Validation`, …). A Postgres constraint violation mapped to
-  `Conflict` or `Validation` keeps the driver error as its `cause`.
-- **Auth.** The `/api/auth/*` catch-all hijacks its reply, so a throw from
-  better-auth's handler skips the error handler. The route writes the same
-  `http.request.failed` line (`error.type: Internal`) and records the code.
-- **Direct replies** (the worker, `service.name: nebula-chat-worker`). The
-  runner in `apps/worker/src/directReplies/executeDirectReply.ts` is the reply's one
-  handler. The model call (`directReplies/streamChat.ts`) logs only `debug`
-  lines and rethrows a failure without logging it, and
-  the runner writes exactly one `chat.reply.completed` per Direct reply:
-
-  | `nebula.outcome` | Level                                                     | Carries             |
-  | ---------------- | --------------------------------------------------------- | ------------------- |
-  | `completed`      | `info`                                                    | tokens              |
-  | `cancelled`      | `info`: the User stopped it; what it had is persisted     |                     |
-  | `failed`         | `error`, or `warn` when the caller caused it (a 4xx code) | `err`, `error.type` |
-
-  Every line is written through the job's logger, bound to `user.id`,
-  `nebula.session.id`, the user Message as `nebula.message.id`, the reply's
-  stream (and assistant Message) as `nebula.reply.message.id`, and
-  `nebula.job.id`; it also carries `gen_ai.*` and `nebula.duration_ms`. A job
-  whose payload breaks the contract writes `job.payload.rejected` instead.
-
-- **Purge** (the worker). `purge/executePurge.ts` writes one `account.purge.completed` per run with the
-  `nebula.purge.*` counts (never ids), and a `warn` `account.purge.user.failed` for each User it could not
-  erase; the job then throws so BullMQ retries.
-
-- **Own keys** (the worker). `own_key.validated` (`nebula.own_key.id`, `nebula.own_key.status`) per validation job;
-  `own_key.rewrap.completed` with the `nebula.own_key.rewrapped` and `nebula.own_key.failed` counts per re-wrap, and a `warn`
-  `own_key.rewrap.failed` for each key it could not move. Ids and outcomes only: a key, its ciphertext and provider text that
-  echoes one never reach a line.
-
-- **Runs** (the worker). The runner in `apps/worker/src/runs/executeRun.ts`
-  writes exactly one `chat.run.completed` per Run, bound like a Direct reply's
-  lines plus `nebula.run.id`:
-
-  | `nebula.outcome` | Level                                                     | Carries             |
-  | ---------------- | --------------------------------------------------------- | ------------------- |
-  | `completed`      | `info`                                                    | tokens              |
-  | `partial`        | `info`: an Intake Agent failed, the Run still answered    | tokens              |
-  | `failed`         | `error`, or `warn` when the caller caused it (a 4xx code) | `err`, `error.type` |
-
-  Each Intake Agent that fails also writes a `warn` `chat.run.step.failed` with
-  `err` and `nebula.agent.name`. A failure with job retries left writes a `warn`
-  `chat.run.retrying` (`err`, `error.type`) instead of `chat.run.completed`; the retry resumes the Run.
-  A Run that pauses on a Clarifying question writes `info` `chat.run.waiting` instead; the timeout job writes
-  `chat.run.wait.timed_out` (`info`) or `chat.run.wait.settled` (`debug`, when an answer got there first).
-
-- **Model calls.** The ledger write is fail-open, like the cache: a Postgres failure while
-  recording a call is one `warn`, `model_call.record.failed`, with `err`, the Model and the call's
-  `nebula.outcome`, and the reply carries on.
-- **Reply streams** (the server). The relay hijacks its reply; a Redis failure
-  mid-relay writes one `chat.stream.relay.failed` `error` line, a cancel request
-  writes `chat.reply.cancel.requested` at `info`, and a failed
-  wake-up ping of the worker on enqueue writes `worker.ping.failed` at `warn`.
-
-- **Cache.** Every cache operation is fail-open, so a Redis failure is a `warn`
-  (`cache.read.failed`, `cache.write.failed`) with `err` and the key.
-- **Profile image storage.** A replaced or removed Profile image's file is
-  deleted after the user is saved, so a failed delete never fails the request:
-  it is a `warn`, `profile_image.delete.failed` with `err` and
-  `nebula.profile_image.key`. Removing an uploaded image while no storage is
-  configured leaves its file behind, logged as `profile_image.orphaned`. Account
-  deletion deletes the uploaded file the same way, its failure line also carrying
-  `user.id`; an `onUserDeleted` callback that throws past that is caught by
-  `@nebula-chat/auth` as `auth.user_deleted_callback.failed`.
-- **Redis connection.** `@nebula-chat/redis` listens for ioredis's `error`
-  event, which fires on every failed (re)connect, so nothing reaches
-  `console.error`. The first failure of an outage is one `error` line,
-  `redis.connection.failed` with `err`. Every retry after it logs the same event
-  at `debug` (`LOG_LEVEL_OVERRIDES=redis=debug` shows them). Reconnecting logs
-  `redis.connection.restored` at `info`, with the outage length as
-  `nebula.duration_ms`.
-- **Postgres pool.** When Postgres drops an idle pooled connection (a restart,
-  a failover, `pg_terminate_backend`), `pg` emits `error` on the pool; with no
-  listener that would exit the process. `@nebula-chat/db` listens and logs one
-  `error` line per dropped connection, `db.connection.failed` with `err`. The
-  pool has already discarded that client and opens a new one on the next query.
-  A query made while Postgres is down fails on its own, so its request answers
-  5xx; the process stays up and recovers once Postgres is back.
-
-Log an error under **`err`**, never `error`. Pino's error serializer runs only for
-`err`; `{ error: err.message }` throws away the stack and the cause. ESLint
-rejects an `error` key in a log call's object across the backend packages.
-
-## The attribute catalogue
-
-| Concern   | Keys                                                                                                                                                                       |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Service   | `service.name`, `service.version`, `deployment.environment.name`, `pid` (base fields); no `hostname`                                                                       |
-| Request   | `http.request.method`, `url.path` (no query string, path tokens redacted), `http.route`, `http.response.status_code`, `http.request.id`, `server.address`, `server.port`   |
-| Error     | `err` (object; `err.type` is the class name), `error.type` (the classification: the `AppError` code, `Internal` when unclassified)                                         |
-| LLM       | `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`                                                                  |
-| User      | `user.id`, `nebula.user.kind` (`guest` \| `registered`)                                                                                                                    |
-| Domain    | `nebula.session.id`, `nebula.message.id`, `nebula.reply.message.id`, `nebula.run.id`, `nebula.agent.name`, `nebula.job.id`, `nebula.cache.key`, `nebula.profile_image.key` |
-| Subsystem | `nebula.component` (`auth`, `chat`, `http`, `llm`, `otel`, `redis`)                                                                                                        |
-| Outcome   | `nebula.duration_ms`, `nebula.outcome`                                                                                                                                     |
-| Trace     | `trace_id`, `span_id`                                                                                                                                                      |
-| Adapters  | `args` (a third-party logger's extra arguments)                                                                                                                            |
-
-Keys follow [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/)
-where one exists, and `nebula.*` for domain concepts.
-
-The Session is **`nebula.session.id`**, never bare `session.id`, though the
-code variable is `sessionId`. OTel's `session.id` means a client
-browsing session, and the codebase already has a separate _auth session_.
-
-## Context: who, which Session, which trace
-
-- **The request.** Fastify generates the request id and binds it on `req.log` as
-  `http.request.id` (its `logController` sets the label).
-- **The User.** Once an Access level's gate resolves the
-  auth session, it rebinds the request's loggers with `user.id` and
-  `nebula.user.kind`. It rebinds **both** `req.log` and `reply.log`: Fastify
-  copies `request.log` onto `reply.log` when the reply is created, and the error
-  handler and the completion line write through the reply.
-- **The Session.** `chat.service` binds `nebula.session.id` once the
-  session id is known (a new one only gets its id mid-request), and hands
-  the LLM call a child bound to it, so `llm.stream.*` lines carry it too.
-- **The trace.** See [Tracing](#tracing).
-
-## Request logging
-
-Fastify's own `incoming request`/`request completed` lines are off. Instead,
-[`plugins/requestLogging.plugin.ts`](../apps/server/src/plugins/requestLogging.plugin.ts)
-adds two root-level hooks, so every route is covered:
-
-- `onRequest` writes `http.request.received` at `debug`.
-- `onResponse` writes **the one `info` line per request**,
-  `http.request.completed`, with the method, path, route, status,
-  `nebula.duration_ms` and, for a failed request, `error.type`.
-
-`onResponse` fires on the raw response's `finish`, so it runs for hijacked
-replies too. The SSE chat route gets an `http.request.completed` line (status
-`200`, since the stream started) **and** its `chat.reply.completed`, which is
-where the reply's real outcome lives. The same goes for the better-auth
-catch-all.
-
-Request logging is switched off through Fastify's `logController` option (in
-[`utils/logController.ts`](../apps/server/src/utils/logController.ts)),
-not the deprecated top-level `disableRequestLogging`. Switching it off would also
-silence Fastify's framework-fault lines (a failing serializer, a stream error
-after the headers), so the controller rewrites those as `fastify.log` instead.
-
-**Never add `pino-http` or a Fastify logger plugin.** It logs every request twice
-under two independent request-id schemes.
-
-`app.listen()` writes its own "Server listening at …" line through `app.log`
-with no option to turn it off. `server.ts` points `app.log` at a silent child for
-the duration of the call, and writes `server.started` instead.
 
 ## Per-component levels
 
@@ -333,33 +149,6 @@ independent of both.
 
 All three are read once at boot, so changing one means a restart
 ([ADR-0044](./adr/0044-log-levels-change-by-restart.md)).
-
-## Never logged
-
-Message content, prompts, completions, Streaming tokens, emails, names,
-cookies, `Authorization` headers and API keys. Opaque ids are fine.
-
-The catalogue already keeps these out of `logEvent`. As a second line of
-defence, `createLogger` censors (`[Redacted]`) credential and content-bearing
-keys at any of the first three nesting depths (`req.headers.cookie`,
-`config.apiKey`, `args[0].email`) plus their flat dotted forms
-(`"http.request.header.authorization"`, `"user.email"`). Pino redact paths use
-dots for _nesting_, so a flat dotted key needs bracket notation
-(`["user.email"]`) to match at all. The list lives in
-[`libs/otel/src/redaction.ts`](../libs/otel/src/redaction.ts).
-
-Key-based redaction cannot reach a token inside a value, so `url.path` is
-cleaned before it is logged
-([`requestPath.ts`](../apps/server/src/utils/requestPath.ts)): the
-query string is dropped, and a token carried as a path segment is replaced with
-`[Redacted]`, e.g. `/api/auth/reset-password/[Redacted]`. A new route with a
-token in its path adds one pattern there.
-
-Free text is the same gap: a provider error can echo part of an API key in its
-message. `scrubSecrets(text, knownValues)` from `@nebula-chat/otel` replaces
-key-shaped strings (`sk-`, `sk-proj-`, `sk-ant-`) and every exact known key
-value with `[Redacted]`; the worker applies it to a model error where it is
-caught, so logs, Step records, checkpoints and stream events see the clean text.
 
 ## Development format
 

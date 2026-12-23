@@ -10,4 +10,4 @@ pnpm generate:api       # regenerates the Orval clients in apps/client and apps/
 Release Please versions this package on its own (tag `openapi-v*`), so a breaking change to the contract
 is a major release here. The `/api/auth/*` routes are better-auth's and are not in this spec.
 How the spec feeds the generated clients is drawn in
-[docs/architecture.md → API contract](../docs/architecture.md#api-contract).
+[docs/architecture.md → API contract](../docs/architecture.md#system-context).
