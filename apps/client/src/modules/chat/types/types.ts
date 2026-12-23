@@ -82,7 +82,8 @@ export type ChatMessageProps = {
 };
 
 export type ChatInputProps = {
-  onSend: (message: string) => void;
+  /** Null while the routed Session loads: a send, or a stop, would reach the Session open before it. */
+  onSend: ((message: string) => void) | null;
   isLoading: boolean;
 };
 
@@ -216,6 +217,14 @@ export type ChatMessageListProps = {
   isReplyStopped?: boolean;
   onRegenerate?: (prompt: string) => void;
   readOnly?: boolean;
+};
+
+export type ChatThreadProps = Pick<ChatMessageListProps, 'isStreaming' | 'onRegenerate'> & {
+  sessionId: string | undefined;
+  isEmpty: boolean;
+  /** The routed Session is still loading, so the store holds the one before it. */
+  isOpening: boolean;
+  anchorRef: React.RefObject<HTMLDivElement | null>;
 };
 
 export type ModelState = {

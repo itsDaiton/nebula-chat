@@ -1,5 +1,19 @@
 # Changelog
 
+## [10.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.0.1...nebula-chat-v10.0.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **client:** keep the chat on screen when a new chat's reply ends ([#1335](https://github.com/itsDaiton/nebula-chat/issues/1335)) ([23be382](https://github.com/itsDaiton/nebula-chat/commit/23be3825d1bb074e34b1b8fe1c5dc39e7d859b67))
+
+## [10.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.0.0...nebula-chat-v10.0.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* bump pnpm to 12.10.0 ([#1334](https://github.com/itsDaiton/nebula-chat/issues/1334)) ([602d3cc](https://github.com/itsDaiton/nebula-chat/commit/602d3ccf19153449eaa9290ab6a524bd0fa6ebd7))
+
 ## [10.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v9.6.4...nebula-chat-v10.0.0) (2026-12-22)
 
 

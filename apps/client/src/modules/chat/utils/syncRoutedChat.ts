@@ -5,6 +5,7 @@ import { leaveReply } from '@/modules/chat/streaming/replyControls';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import type { ChatMessage } from '@/modules/chat/types/types';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
+import { focusComposer } from '@/modules/chat/utils/focusComposer';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 
 const clearChat = () => {
@@ -12,6 +13,8 @@ const clearChat = () => {
   useInspectorStore.getState().restoreRun(null);
   // The Run toggle chose the last new chat's Reply mode; a new chat starts Direct.
   useRunModeStore.getState().resetRunMode();
+  // The page stays mounted, so its `autoFocus` does not run again.
+  focusComposer();
 };
 
 const openChat = (sessionId: string, history: ChatMessage[]) => {

@@ -5,7 +5,7 @@ Run Nebula Chat locally: toolchain, environment files, infrastructure, and the d
 ## Prerequisites
 
 - Node.js `26.12.1` (see `.nvmrc`)
-- pnpm `>=12` (pinned to `12.4.1` via `packageManager`)
+- pnpm `>=12` (pinned to `12.10.0` via `packageManager`)
 - Podman (recommended for local PostgreSQL + Redis)
 - OpenAI API key
 
@@ -28,7 +28,7 @@ Node 26 no longer bundles Corepack, so install pnpm once per Node version with
 the npm that ships with the runtime:
 
 ```bash
-npm install -g pnpm@12.4.1
+npm install -g pnpm@12.10.0
 ```
 
 After that the `packageManager` pin keeps everyone on the same pnpm: a mismatched

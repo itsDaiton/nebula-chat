@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { focusComposer } from '@/modules/chat/utils/focusComposer';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 
 /** Fills the composer with a starter and focuses it; the starter goes when the chat leaves the screen, unless edited. */
@@ -14,7 +15,7 @@ export const useStarterFill = () => {
   const fill = (prompt: string) => {
     filled.current = prompt;
     setMessage(prompt);
-    document.querySelector<HTMLTextAreaElement>('[data-slot="prompt-input-textarea"]')?.focus();
+    focusComposer();
   };
 
   return { fill, clearOnLeave };
