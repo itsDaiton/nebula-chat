@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.0.2...nebula-chat-v10.1.0) (2026-12-23)
+
+
+### Features
+
+* **worker:** NEB-1286 send effort via Responses API, record Parameters ([#1333](https://github.com/itsDaiton/nebula-chat/issues/1333)) ([2ebfd7b](https://github.com/itsDaiton/nebula-chat/commit/2ebfd7bd5ad16256efaabbc2ef62a05fdea07fb3))
+
 ## [10.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.0.1...nebula-chat-v10.0.2) (2026-12-23)
 
 
