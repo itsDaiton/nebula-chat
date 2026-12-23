@@ -47,6 +47,11 @@ while IFS= read -r push; do
   fi
 done < <(printf '%s\n' "$cmd" | grep -oE 'git push[^;&|]*')
 
+if [[ "$cmd" =~ (^|[;\&|][[:space:]]*)git[[:space:]]+commit ]] && [[ ! "$cmd" =~ git[[:space:]]+(checkout|switch) ]] &&
+  [ "$(git branch --show-current 2>/dev/null)" = main ]; then
+  block "commit on main (branch first: git checkout -b fix/<slug>)"
+fi
+
 case "$cmd" in
 *"git reset --hard"*) block "git reset --hard (destructive)" ;;
 *"git clean -fdx"*) block "git clean -fd (destructive)" ;;

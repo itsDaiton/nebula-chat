@@ -24,7 +24,9 @@
     "test:coverage": "turbo run test -- --coverage",
     "skills:check": "node --no-warnings scripts/check-skills.ts",
     "comments:check": "node --no-warnings scripts/restating-comments.ts",
-    "rules:check": "node --no-warnings scripts/check-rules.ts",
+    "repo:check": "node --no-warnings scripts/check-repo.ts",
+    "test:scripts": "node --no-warnings --test 'scripts/tests/*.test.ts'",
+    "generate:api": "turbo run build --filter=./libs/* --output-logs=errors-only && pnpm backend run generate:openapi && prettier --write openapi/openapi.yaml && pnpm frontend run generate:api && pnpm --filter @nebula-chat/cli run generate:api",
     "deps:check": "depcruise apps/server/src apps/client/src apps/worker/src apps/cli/src libs/*/src scripts --config .dependency-cruiser.cjs --ignore-known --output-type err",
     "deps:baseline": "depcruise-baseline apps/server/src apps/client/src apps/worker/src apps/cli/src libs/*/src scripts --config .dependency-cruiser.cjs",
     "deps:graph": "depcruise --config .dependency-cruiser.cjs --output-type mermaid"

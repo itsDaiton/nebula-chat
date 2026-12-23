@@ -1,5 +1,6 @@
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
+// eslint-disable-next-line no-restricted-imports -- tests the mutator behind it
 import { readReplyStream } from '@/libs/api/generated/streams/streams';
 import { streamClient } from '@/libs/api/streamClient';
 import { API_ROUTE } from '@/test/api';

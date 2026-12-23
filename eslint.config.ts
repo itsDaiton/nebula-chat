@@ -7,6 +7,7 @@ import importPlugin from 'eslint-plugin-import';
 import nPlugin from 'eslint-plugin-n';
 import promisePlugin from 'eslint-plugin-promise';
 import prettierConfig from 'eslint-config-prettier';
+import { nebulaPlugin } from './scripts/eslintPlugin.ts';
 
 const NO_USE_STATE = {
   selector:
@@ -59,11 +60,104 @@ const ERROR_HANDLING = [
   },
 ];
 
+const NO_EFFECT = {
+  selector:
+    "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name=/^(useEffect|useLayoutEffect|createContext)$/], CallExpression[callee.object.name='React'][callee.property.name=/^(useEffect|useLayoutEffect|createContext)$/]",
+  message:
+    'No effect or context: derive in render, read a browser value with useSyncExternalStore, measure in a ref callback, invalidate where the write happens, share state through a store.',
+};
+
+const NO_USE_CLIENT = {
+  selector: "ExpressionStatement[directive='use client']",
+  message: 'This is a Vite SPA: drop the directive a shadcn file ships with.',
+};
+
+const NO_INLINE_TEXT = [
+  {
+    selector: 'JSXText[value=/[A-Za-z]{2,}/]',
+    message: 'UI text lives in resources.ts.',
+  },
+  {
+    selector:
+      'JSXAttribute[name.name=/^(aria-label|placeholder|title|alt|label|description)$/] > Literal[value=/[A-Za-z]{2,}/]',
+    message: 'UI text lives in resources.ts.',
+  },
+];
+
+const NO_NATIVE_CONTROL = {
+  selector:
+    'JSXOpeningElement[name.name=/^(select|dialog)$/], JSXOpeningElement[name.name="input"] > JSXAttribute[name.name="type"][value.value=/^(date|time|datetime-local|checkbox|radio)$/]',
+  message:
+    'shadcn covers this control: `pnpm dlx shadcn@latest add <name>` into shared/components/ui/, then adapt it.',
+};
+
+const NO_RAW_STORE_WRITE = {
+  selector:
+    'CallExpression[callee.property.name="setState"][callee.object.name=/^use[A-Z].*Store$/]',
+  message: 'Move a store through its own named actions, never a raw setState from outside.',
+};
+
+const NO_FOCUSED_TESTS = {
+  selector:
+    'MemberExpression[object.name=/^(it|test|describe)$/][property.name=/^(only|skip|todo)$/]',
+  message: 'Never skip, focus or park a test: fix it or delete it with the behavior it guards.',
+};
+
+const NO_MOCKED_SERVICE = {
+  selector:
+    'CallExpression[callee.object.name="vi"][callee.property.name=/^(mock|doMock)$/] > Literal[value=/\\.service$/]',
+  message:
+    'Mock the repository or the queue, the nearest boundary to an external system; a mocked service tests nothing.',
+};
+
+const NO_RAW_LIKE = {
+  selector: 'TemplateLiteral > TemplateElement:first-child[value.raw=/^%$/]',
+  message:
+    'Build a search pattern with containsPattern (utils/query/search), which escapes %, _ and \\.',
+};
+
+const NO_PROCESS_ENV = {
+  selector: 'MemberExpression[object.name="process"][property.name="env"]',
+  message:
+    'Declare the variable in env.ts and import `env`: it is parsed once and fails boot loudly.',
+};
+
+const NO_PREPROCESS = {
+  selector: 'CallExpression[callee.object.name="z"][callee.property.name="preprocess"]',
+  message: 'An optional setting that ships blank is blankAsUnset(schema) (env/blankAsUnset.ts).',
+};
+
+const BANNED_CLIENT_IMPORTS = [
+  {
+    name: '@/libs/api/generated/streams/streams',
+    importNames: ['useReadReplyStream', 'readReplyStream'],
+    message:
+      'Only streaming/followStream.ts opens a reply stream; the generated hook goes through axios and buffers the body.',
+  },
+];
+
 const NO_DOUBLE_CAST = {
   selector: 'TSAsExpression > TSAsExpression',
   message:
     'A double cast switches type checking off: narrow or parse the value, or disable this line with the reason (ADR-0043).',
 };
+
+const BACKEND_SYNTAX = [
+  ...ERROR_HANDLING,
+  NO_DOUBLE_CAST,
+  NO_PROCESS_ENV,
+  NO_PREPROCESS,
+  NO_RAW_LIKE,
+];
+
+const CLIENT_SYNTAX = [
+  NO_USE_STATE,
+  NO_EFFECT,
+  NO_USE_CLIENT,
+  NO_DOUBLE_CAST,
+  NO_FOCUSED_TESTS,
+  ...NO_AD_HOC_FORMATTING,
+];
 
 // The mistakes agents make most: a branch the types rule out, a cast over an error, a union case left out (ADR-0043).
 const AGENT_MISTAKES = {
@@ -135,8 +229,10 @@ export default [
       '@typescript-eslint': tseslint,
       import: importPlugin,
       promise: promisePlugin,
+      nebula: nebulaPlugin,
     },
     rules: {
+      'nebula/reasoned-disable': 'error',
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': ['error'],
       'no-undef': 'off',
@@ -192,10 +288,11 @@ export default [
               message: 'Use @/ absolute path imports instead of relative paths.',
             },
           ],
+          paths: BANNED_CLIENT_IMPORTS,
         },
       ],
       // Selectors, not `paths`: `import * as React` in the shadcn files would trip an importNames ban.
-      'no-restricted-syntax': ['error', NO_USE_STATE, NO_DOUBLE_CAST, ...NO_AD_HOC_FORMATTING],
+      'no-restricted-syntax': ['error', ...CLIENT_SYNTAX],
       'react/jsx-uses-react': 'off',
       'react/react-in-jsx-scope': 'off',
       'react/self-closing-comp': 'error',
@@ -221,13 +318,7 @@ export default [
       'apps/client/src/**/utils/*Schemas.ts',
     ],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        NO_USE_STATE,
-        NO_DOUBLE_CAST,
-        NO_TYPE_ALIAS,
-        ...NO_AD_HOC_FORMATTING,
-      ],
+      'no-restricted-syntax': ['error', ...CLIENT_SYNTAX, ...NO_INLINE_TEXT, NO_TYPE_ALIAS],
     },
   },
   {
@@ -239,12 +330,14 @@ export default [
     rules: {
       'no-restricted-syntax': [
         'error',
-        NO_USE_STATE,
-        NO_DOUBLE_CAST,
+        ...CLIENT_SYNTAX,
+        ...NO_INLINE_TEXT,
         NO_TYPE_ALIAS,
         NO_ZOD_VALUES,
-        ...NO_AD_HOC_FORMATTING,
+        NO_NATIVE_CONTROL,
+        NO_RAW_STORE_WRITE,
       ],
+      'nebula/one-component-per-file': 'error',
     },
   },
   {
@@ -269,7 +362,7 @@ export default [
   },
   {
     files: ['apps/client/src/shared/utils/format/**', 'apps/client/**/tests/**'],
-    rules: { 'no-restricted-syntax': ['error', NO_USE_STATE] },
+    rules: { 'no-restricted-syntax': ['error', NO_USE_STATE, NO_FOCUSED_TESTS] },
   },
   {
     files: ['apps/{server,worker,cli}/**/*.{ts,js}', 'libs/*/**/*.{ts,tsx,js}'],
@@ -364,7 +457,7 @@ export default [
       'libs/{auth,contracts,db,errors,otel,redis}/**/*.{ts,tsx,js}',
     ],
     rules: {
-      'no-restricted-syntax': ['error', ...ERROR_HANDLING],
+      'no-restricted-syntax': ['error', ...ERROR_HANDLING, NO_FOCUSED_TESTS, NO_MOCKED_SERVICE],
     },
   },
   {
@@ -372,8 +465,32 @@ export default [
     ignores: ['**/tests/**', '**/src/test/**', '**/generated/**'],
     rules: {
       ...AGENT_MISTAKES,
-      'no-restricted-syntax': ['error', ...ERROR_HANDLING, NO_DOUBLE_CAST],
+      'no-restricted-syntax': ['error', ...BACKEND_SYNTAX],
     },
+  },
+  {
+    // shadcn-style families, one per file like those in `ui/`.
+    files: ['apps/client/src/modules/chat/components/{markdown-content,prompt-input}.tsx'],
+    rules: { 'nebula/one-component-per-file': 'off' },
+  },
+  {
+    // Where the environment enters: everything else is handed a parsed value.
+    files: [
+      'apps/*/src/{env,bin}.ts',
+      'apps/server/src/env/**',
+      'apps/server/src/utils/query/repeated.ts',
+      'libs/db/src/migrationConfig.ts',
+    ],
+    ignores: ['**/tests/**'],
+    rules: {
+      'no-restricted-syntax': ['error', ...ERROR_HANDLING, NO_DOUBLE_CAST, NO_RAW_LIKE],
+    },
+  },
+  {
+    files: ['apps/**/*.{ts,tsx}', 'libs/**/*.{ts,tsx}', 'scripts/**/*.ts'],
+    ignores: ['**/tests/**', '**/test/**', '**/*.config.*'],
+    plugins: { nebula: nebulaPlugin },
+    rules: { 'nebula/comment-budget': 'error' },
   },
   {
     files: ['scripts/**/*.ts'],

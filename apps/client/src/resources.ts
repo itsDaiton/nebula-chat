@@ -968,6 +968,7 @@ export const resources = {
   },
   routing: { loading: 'Loading page' },
   commandPalette: {
+    escapeKey: 'esc',
     placeholder: 'Search Sessions or run a command…',
     sessions: 'Sessions',
     actions: 'Actions',

@@ -300,7 +300,7 @@ where the reply's real outcome lives. The same goes for the better-auth
 catch-all.
 
 Request logging is switched off through Fastify's `logController` option (in
-[`utils/logController.ts`](../apps/server/src/utils/logController.ts)),
+[`plugins/logController.ts`](../apps/server/src/plugins/logController.ts)),
 not the deprecated top-level `disableRequestLogging`. Switching it off would also
 silence Fastify's framework-fault lines (a failing serializer, a stream error
 after the headers), so the controller rewrites those as `fastify.log` instead.

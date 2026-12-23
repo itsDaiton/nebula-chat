@@ -3,7 +3,7 @@
 The Models the platform may run today, from `libs/contracts/src/models/catalog.json` ([how the catalogs
 work](./catalogs.md)). The Agents that use them are in the [Agent catalog](./agent-catalog.md).
 
-Kept by hand: adding, changing or removing a Model updates this page in the same PR.
+`pnpm catalog:stamp` writes the table; the text above it is by hand.
 
 Prices are USD per million tokens. `Tokenizer` is the tiktoken encoding the worker counts a Model's tokens by (cl100k is an approximation for
 Anthropic, which publishes none). Default Model per provider: openai `gpt-6-luna`, anthropic
@@ -28,6 +28,8 @@ chosen or called: a send naming one answers 410 `ModelRetired`, and neither a pr
 
 A Model marked `premium` is closed to Metered users (a Guest or an unverified Registered user) for Direct replies: a send on
 one answers 403 `ModelNotAllowed`, and the picker greys it out. Runs are unaffected, and no provider default may be Premium.
+
+<!-- catalog:start -->
 
 | Model             | Id                           | Provider  | Context window | Max output | Effort                                  | Temperature   | Tokenizer | Input  | Cached input | Output | Retired | Premium |
 | ----------------- | ---------------------------- | --------- | -------------- | ---------- | --------------------------------------- | ------------- | --------- | ------ | ------------ | ------ | ------- | ------- |
@@ -56,3 +58,5 @@ one answers 403 `ModelNotAllowed`, and the picker greys it out. Runs are unaffec
 | Claude Haiku 5.5  | `claude-haiku-5-5`           | anthropic | 100,000        | 64,000     | none, low, **medium**, high, xhigh, max | fixed         | cl100k    | $0.10  | $0.01        | $0.50  |         |         |
 | Claude Sonnet 4.6 | `claude-sonnet-4-6`          | anthropic | 1,000,000      | 128,000    | low, medium, **high**, max              | 0–1           | cl100k    | $3.00  | $0.30        | $15.00 |         |         |
 | Claude Haiku 4.5  | `claude-haiku-4-5`           | anthropic | 200,000        | 64,000     | –                                       | 0–1           | cl100k    | $1.00  | $0.10        | $5.00  |         |         |
+
+<!-- catalog:end -->

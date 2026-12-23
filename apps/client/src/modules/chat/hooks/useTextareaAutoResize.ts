@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-syntax -- the height is measured from the DOM after each value change
 import { useLayoutEffect } from 'react';
 
 const MAX_TEXTAREA_HEIGHT = 200;

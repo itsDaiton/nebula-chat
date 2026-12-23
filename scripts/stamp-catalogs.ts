@@ -2,15 +2,16 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { agentHash } from '../apps/worker/src/runs/agentHash';
+import { agentTable, modelTable, writePage } from './catalogPages';
 
 type Catalog = {
   version: string;
   hash: string;
   defaultModels: Record<string, string>;
-  models: unknown[];
+  models: Parameters<typeof modelTable>[0];
 };
 
-type StampedFile = { version: string; hash: string; prompt: string };
+type StampedFile = { version: string; hash: string } & Parameters<typeof agentTable>[0][number];
 
 const CATALOG_PATH = resolve(process.cwd(), 'libs/contracts/src/models/catalog.json');
 const AGENT_DIR = resolve(process.cwd(), 'apps/worker/src/agents');
@@ -56,6 +57,17 @@ const main = (): void => {
     const prompt = readFileSync(resolve(PROMPT_DIR, `${file.prompt}.md`), 'utf8');
     stamp(`Agent ${name}`, path, file, agentHash(file, prompt));
   }
+
+  const agents = agentNames().map(
+    (name) => JSON.parse(readFileSync(resolve(AGENT_DIR, `${name}.json`), 'utf8')) as StampedFile,
+  );
+  const stale = [
+    writePage('docs/model-catalog.md', modelTable(catalog.models)),
+    writePage('docs/agent-catalog.md', agentTable(agents)),
+  ].some(Boolean);
+  process.stdout.write(
+    stale ? 'Catalog pages rewritten: run prettier\n' : 'Catalog pages current\n',
+  );
 };
 
 main();

@@ -135,11 +135,80 @@ module.exports = {
         pathNot: '^apps/server/src/modules/(?:admin/)?$1/',
       },
     },
+    {
+      name: 'server-queries-in-repositories',
+      comment:
+        'A query lives in a *.repository.ts. Only the chat send opens a transaction, and it hands `tx` to the services.',
+      severity: 'error',
+      from: {
+        path: '^apps/server/src/modules/.+\\.(types|validation|service|routes|hook)\\.ts$',
+        pathNot: '^apps/server/src/modules/chat/chat\\.service\\.ts$',
+      },
+      to: { path: ['^apps/server/src/db\\.ts$', 'node_modules/drizzle-orm/'] },
+    },
+    {
+      name: 'server-gates-private',
+      comment:
+        'A route names its Access level in `config.access`; the authGate plugin attaches the gate. Read the session through sessionData.',
+      severity: 'error',
+      from: {
+        path: '^apps/server/src/',
+        pathNot: ['^apps/server/src/plugins/authGate', '/tests/'],
+      },
+      to: { path: '^apps/server/src/plugins/authGate/(operatorGate|accessHook|authRoutes)\\.ts$' },
+    },
+    {
+      name: 'server-queue-owns-bullmq',
+      comment: 'A producer is a file in queue/; only Operations reads the queues, through them.',
+      severity: 'error',
+      from: { path: '^apps/server/src/', pathNot: ['^apps/server/src/queue/', '/tests/'] },
+      to: { path: 'node_modules/bullmq/', dependencyTypesNot: ['type-only'] },
+    },
+    {
+      name: 'worker-queries-in-repositories',
+      comment: 'A Drizzle query lives in the *Repository.ts that implements its port.',
+      severity: 'error',
+      from: { path: '^apps/worker/src/', pathNot: ['Repository\\.ts$', '/tests/'] },
+      to: { path: 'node_modules/drizzle-orm/' },
+    },
+    {
+      name: 'worker-provider-table',
+      comment: 'What the worker knows about one provider is its entry in llm/providers.ts.',
+      severity: 'error',
+      from: {
+        path: '^apps/worker/src/',
+        pathNot: ['^apps/worker/src/llm/providers\\.ts$', '/tests/'],
+      },
+      to: { path: 'node_modules/@langchain/(openai|anthropic)/' },
+    },
+    {
+      name: 'worker-one-model-call-wrapper',
+      comment:
+        'Every model call goes through callModel, which takes the process-wide slot and opens the span.',
+      severity: 'error',
+      from: {
+        path: '^apps/worker/src/',
+        pathNot: [
+          '^apps/worker/src/llm/callModel\\.ts$',
+          '^apps/worker/src/worker\\.ts$',
+          '/tests/',
+        ],
+      },
+      to: { path: '^apps/worker/src/llm/concurrencyLimiter\\.ts$' },
+    },
+    {
+      name: 'client-auth-imports-no-module',
+      comment:
+        'A per-user store registers its reset with onIdentityChange instead of auth importing it.',
+      severity: 'error',
+      from: { path: '^apps/client/src/modules/auth/', pathNot: '/tests/' },
+      to: { path: '^apps/client/src/modules/(?!auth/)' },
+    },
     ...layerRules,
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    exclude: { path: ['\\.gen\\.ts$', '/generated/', '/dist/'] },
+    exclude: { path: ['\\.gen\\.ts$', '/generated/', '^(apps|libs)/.*/dist/'] },
     tsPreCompilationDeps: true,
     // Holds every app's `paths` alias, so one run covers all of them.
     tsConfig: { fileName: 'tsconfig.depcruise.json' },
