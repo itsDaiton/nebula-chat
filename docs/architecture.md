@@ -451,9 +451,7 @@ flowchart LR
 flowchart TD
   root["RootLayout"] --> router["TanStack Router<br/>file-based routes"]
   router --> guard["_app beforeLoad guard<br/>ensureSession: get-session,<br/>else sign-in/anonymous"]
-  guard --> loader["Route loaders<br/>ensureQueryData"]
   guard --> pages[Pages and modules]
-  loader --> pages
   pages --> query["TanStack Query<br/>Orval hooks"]
   pages --> stores["Zustand stores<br/>UI state only"]
   pages --> authc["better-auth client<br/>/api/auth/*"]
@@ -472,7 +470,7 @@ flowchart TD
 - **The reply stream** is the one request that bypasses axios: it needs the raw `Response` body.
 - **Routing** is file-based TanStack Router
   ([ADR-0025](./adr/0025-tanstack-router-replaces-react-router.md)); a `beforeLoad` guard on the
-  pathless `_app` route resolves the session before any page or loader runs.
+  pathless `_app` route resolves the session before any page renders.
 
 ## Build, release and deploy
 

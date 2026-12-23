@@ -30,7 +30,7 @@ Test commands are in [client-testing](../../.claude/rules/client-testing.md); mo
 committed, never hand-edited), `resources.ts` (UI strings) and:
 
 - `routes/` — TanStack Router file-based routes (`__root`, the `_app` guard layout holding `auth/*`, `device` (where an Admin approves a `nebula login`) and `settings` (a redirect to `/` that opens the Settings dialog),
-  the pathless `_app/_chat` layout rendering `AppShell` around `index` and `s/$id`, and `_app/admin/*`, the admin dashboard behind its 2FA guard). `routing/` — router setup, `RootLayout`, search-param helpers.
+  the pathless `_app/_chat` layout rendering `AppShell` and the one chat page of `index` and `s/$id`, which only name their path, and `_app/admin/*`, the admin dashboard behind its 2FA guard). `routing/` — router setup, `RootLayout`, search-param helpers.
 - `libs/api/` — the axios instance and SSE fetch mutator (`client.ts`, `streamClient.ts`), the query client,
   and `generated/` (Orval output). `libs/auth/` — the better-auth client, the one auth entry point.
 - `modules/<feature>/` — `admin`, `auth`, `chat`, `commandPalette`, `device`, `inspector`, `runs` (Run presentation shared by chat, Inspector and admin), `sessions`, `settings`. Each splits into `components/`, `hooks/`,
@@ -72,10 +72,8 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   The Runs page (`/admin/runs`) keeps its filters, sort, cursor and open Run in the URL (`status`, `user`, `from`, `to`, `sort`, `dir`, `cursor`, `selected`); its right panel is `RunDetailPanel`, which renders `RunView` with `audited`, so each opening is a fresh read and writes a `run.read` entry.
   The Operations page (`/admin/operations`) shows worker liveness and waiting and failed totals in tiles, then the Queues and Latest failed jobs (each linking to its Run); it reloads only on Refresh.
   The Sessions page (`/admin/sessions`) opens a transcript at `/admin/sessions/$sessionId` (`sessions_.$sessionId.tsx`, outside the table's route; not `$id`, which the shell header reads as a chat Session) that carries the table's search back; its right panel is `SessionMetaPanel`, and the one audited read goes through `useSessionRead`.
-- **Loaders.** A loader prefetches through the existing query client:
-  `context.queryClient.ensureQueryData(getGetSessionQueryOptions(id))`. Components keep using the generated
-  hooks. A prefetch whose failure the page shows itself sets `meta: { inlineError: true }`
-  (see `routes/_app/_chat/s/$id.tsx`) so it isn't toasted twice.
+- **Loaders.** No route has one: a page's generated hooks fetch, retry and report their own data, and the page
+  shows its own loading state. A loader would hold the navigation and own the first, unretried attempt.
 - **Search params** are declared per route with a Zod schema as `validateSearch`, built from
   the `routing/searchParams.ts` builders so a malformed value never throws: `optionalSearchText` and `optionalSearchUuid`
   and `optionalSearchDay` fall back to absent, `optionalSearchError` to an unrecognised code (still an error),

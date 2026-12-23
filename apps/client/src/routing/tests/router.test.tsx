@@ -1,13 +1,9 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { delay } from 'msw';
+import { delay, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { resources } from '@/resources';
-import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
-import {
-  getGetSessionMockHandler,
-  getGetSessionResponseMock,
-} from '@/libs/api/generated/sessions/sessions.msw';
+import { API_ROUTE } from '@/test/api';
 import { server } from '@/test/msw';
 import { holdSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
@@ -51,20 +47,11 @@ describe('router', () => {
     },
   );
 
-  it('shows the default pending page while a route loader waits', async () => {
+  it('shows the default pending page while a route guard waits', async () => {
     const { router } = await renderRoute('/');
-    server.use(
-      getGetSessionMockHandler(async () => {
-        await delay('infinite');
-        return getGetSessionResponseMock();
-      }),
-      getListMessagesMockHandler(async () => {
-        await delay('infinite');
-        return [];
-      }),
-    );
+    server.use(http.get(API_ROUTE.authSession, () => delay('infinite')));
 
-    void router.navigate({ to: '/s/$id', params: { id: 'slow' } });
+    void router.navigate({ to: '/device' });
 
     expect(
       await screen.findByRole('status', { name: resources.routing.loading }),

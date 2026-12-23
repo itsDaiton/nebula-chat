@@ -24,7 +24,7 @@ export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
   const { replyMode } = useRunMode();
   const { selectedModel, setSelectedModel } = useModel();
   const isBlocked = useComposerBlock() !== null;
-  const canSend = message.trim() !== '' && !isLoading && !isBlocked;
+  const canSend = onSend !== null && message.trim() !== '' && !isLoading && !isBlocked;
 
   const send = () => {
     if (!canSend) return;
@@ -62,7 +62,7 @@ export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
           onModelChange={setSelectedModel}
           disabled={replyMode === 'run'}
         />
-        {isLoading ? <StopButton /> : sendControl}
+        {isLoading && onSend ? <StopButton /> : sendControl}
       </PromptInputActions>
     </PromptInput>
   );

@@ -1,11 +1,13 @@
-import { Outlet, createFileRoute } from '@tanstack/react-router';
+import { createFileRoute } from '@tanstack/react-router';
+import { ChatPage } from '@/modules/chat/ChatPage';
 import { AppShell } from '@/shared/components/layout/AppShell';
 
-// The chat layout: the shell frames `/` and `/s/$id`. Pathless, so it adds no segment to any URL.
+// The chat of `/` and `/s/$id`. The layout renders it, not the two routes: a new chat moves from one to the other
+// as its first reply ends, and a page per route would rebuild the thread on screen.
 export const Route = createFileRoute('/_app/_chat')({
   component: () => (
     <AppShell>
-      <Outlet />
+      <ChatPage />
     </AppShell>
   ),
 });

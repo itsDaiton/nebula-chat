@@ -2,10 +2,8 @@ import { ArchiveIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { ChatComposer } from '@/modules/chat/components/ChatComposer';
-import { ChatEmptyState } from '@/modules/chat/components/ChatEmptyState';
-import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
-import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
 import { ChatStarters } from '@/modules/chat/components/ChatStarters';
+import { ChatThread } from '@/modules/chat/components/ChatThread';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { useReplyResume } from '@/modules/chat/hooks/useReplyResume';
@@ -14,7 +12,6 @@ import { useChatSession } from '@/modules/chat/hooks/useChatSession';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
-import { ChatScroller } from '@/modules/chat/components/chat-scroller';
 import { scrollToBottom } from '@/modules/chat/utils/scrollUtils';
 import { resources } from '@/resources';
 
@@ -31,7 +28,7 @@ export const ChatContainer = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const isStreaming = isReplyInFlight(reply);
-  const isOpen = openSessionId === sessionId;
+  const isOpening = session.isLoading && openSessionId !== sessionId;
   const { isArchived } = session;
   const sendMessage = (content: string) =>
     void send(content, { model: selectedModel, mode: replyMode });
@@ -45,28 +42,7 @@ export const ChatContainer = () => {
 
   useEffect(() => {
     scrollToBottom(scrollRef);
-  }, [history.length, isStreaming]);
-
-  const composer = (
-    <ChatComposer
-      archivedSessionId={isArchived ? sessionId : undefined}
-      onSend={sendMessage}
-      isLoading={isStreaming}
-    />
-  );
-
-  if (session.isLoading && !isOpen) {
-    return (
-      <div className={BOX}>
-        <ChatScroller anchorRef={scrollRef}>
-          <TranscriptColumn className="pt-7 pb-2">
-            <ChatMessageSkeletons />
-          </TranscriptColumn>
-        </ChatScroller>
-        {composer}
-      </div>
-    );
-  }
+  }, [openSessionId, history.length, isStreaming]);
 
   if (session.error) {
     return (
@@ -81,9 +57,9 @@ export const ChatContainer = () => {
     );
   }
 
-  const isEmpty = history.length === 0;
+  const isEmpty = history.length === 0 && !isOpening;
 
-  // One composer slot in both layouts: remounting it mid-send unsubscribes the allowance footer
+  // One composer slot in every layout: remounting it mid-send unsubscribes the allowance footer
   // and cancels the check the send awaits.
   return (
     <div className={BOX}>
@@ -96,23 +72,19 @@ export const ChatContainer = () => {
           {resources.settings.archived.notice}
         </p>
       )}
-      {isEmpty ? (
-        <div className="flex flex-1 items-end justify-center overflow-y-auto pb-9">
-          <ChatEmptyState sessionId={sessionId} />
-        </div>
-      ) : (
-        <ChatScroller anchorRef={scrollRef}>
-          <TranscriptColumn className="pt-7 pb-2">
-            <ChatMessageList
-              history={history}
-              isStreaming={isStreaming}
-              isReplyStopped={reply.status === 'stopped'}
-              onRegenerate={isArchived ? undefined : regenerate}
-            />
-          </TranscriptColumn>
-        </ChatScroller>
-      )}
-      {composer}
+      <ChatThread
+        sessionId={sessionId}
+        isEmpty={isEmpty}
+        isOpening={isOpening}
+        isStreaming={isStreaming}
+        anchorRef={scrollRef}
+        onRegenerate={isArchived ? undefined : regenerate}
+      />
+      <ChatComposer
+        archivedSessionId={isArchived ? sessionId : undefined}
+        onSend={isOpening ? null : sendMessage}
+        isLoading={isStreaming}
+      />
       {isEmpty && (
         <div className="min-h-0 flex-1 overflow-y-auto">
           {!sessionId && (
