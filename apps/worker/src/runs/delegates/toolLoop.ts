@@ -3,7 +3,7 @@ import type { BaseMessage, ToolMessage } from '@langchain/core/messages';
 import type { ToolRuntime } from '@langchain/core/tools';
 import { createAgent, createMiddleware } from 'langchain';
 import { callModel } from '@worker/llm/callModel';
-import { estimateUsage, sumUsage } from '@worker/llm/callUsage';
+import { estimateUsage, sumUsage, usageOf } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
 import { llmConfigFor, modelTargetOf, toolLabel } from '@worker/runs/agentDefinition';
 import type { DelegateDefinition } from '@worker/runs/agentDefinition';
@@ -50,7 +50,7 @@ export const executeToolLoop = async (
       // At the cap it is offered no tools, so its next reply is its answer from what it has.
       const capped = used >= deps.toolCallCap ? { ...request, tools: [] } : request;
       const reply = await callModel(modelTargetOf(agent), async () => handler(capped));
-      const called = estimateUsage(reply.usage_metadata, {
+      const called = estimateUsage(usageOf(reply), {
         model: agent.model,
         input: [[system, ...request.messages.map((m) => m.text)].join('\n')],
         output: [reply.text + JSON.stringify(reply.tool_calls ?? [])],

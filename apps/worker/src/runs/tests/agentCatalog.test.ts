@@ -92,17 +92,29 @@ describe('loading the Agent catalog', () => {
     );
   });
 
-  it('fails to load with an effort, which no call sends yet', async () => {
-    await expect(
-      loadWithAnalyst({ model: 'gpt-6-luna', parameters: { effort: 'none', temperature: 0.3 } }),
-    ).rejects.toThrow(/analyst\.json[\s\S]*effort/);
+  const analystOf = async (edit: Record<string, unknown>) =>
+    (await loadWithAnalyst(edit)).DELEGATES.find(({ name }) => name === 'analyst');
+
+  it('loads an effort its Model takes, with the temperature that effort allows', async () => {
+    const parameters = { effort: 'none', temperature: 0.3 };
+
+    expect((await analystOf({ model: 'gpt-6-luna', parameters }))?.parameters).toEqual({
+      effort: 'none',
+      temperature: 0.3,
+      maxOutput: 128_000,
+    });
   });
 
-  it('keeps the Parameters as written, without filling the Model’s defaults', async () => {
-    const { DELEGATES: delegates } = await loadWithAnalyst({ parameters: { maxOutput: 512 } });
+  it('fails to load with an effort its Model does not take', async () => {
+    await expect(
+      loadWithAnalyst({ model: 'gpt-6.2-sol', parameters: { effort: 'none' } }),
+    ).rejects.toThrow(/analyst\.json[\s\S]*gpt-6\.2-sol refuses effort: outOfRange/);
+  });
 
-    expect(delegates.find(({ name }) => name === 'analyst')?.parameters).toEqual({
-      maxOutput: 512,
+  it('fills what the Agent leaves unset with the Model’s defaults', async () => {
+    expect((await analystOf({ model: 'gpt-6-luna', parameters: {} }))?.parameters).toEqual({
+      effort: 'medium',
+      maxOutput: 128_000,
     });
   });
 });

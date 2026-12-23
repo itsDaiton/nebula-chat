@@ -1,4 +1,4 @@
-import type { ModelProvider } from '@nebula-chat/contracts';
+import type { ModelParameters, ModelProvider } from '@nebula-chat/contracts';
 import type { ModelCallOutcome } from '@nebula-chat/db';
 
 /** Who and what a call was for; a Step later passes its own `runId`, `stepId` and `agent`. */
@@ -12,6 +12,8 @@ export type ModelCallSubject = {
   agent?: string;
   provider: ModelProvider;
   model: string;
+  /** What the call was sent with; empty for a replay, which sent nothing. */
+  parameters: ModelParameters;
   /** The call ran on the User's Own key; absent means the Operator key. */
   ownKey?: boolean;
 };
@@ -24,6 +26,7 @@ export type ModelCall = ModelCallSubject &
     inputTokens: number;
     cachedInputTokens: number;
     outputTokens: number;
+    reasoningTokens: number;
     tokensEstimated: boolean;
     costUsd: number;
     durationMs: number;

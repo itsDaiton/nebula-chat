@@ -56,8 +56,7 @@ export const streamChat: StreamChat = async (config, { onToken, onCallUsage }) =
   logEvent(logger, 'debug', 'llm.stream.started', genAi, `LLM stream started · ${model}`);
 
   const catalogModel = getModel(model);
-  const reservedOutputTokens = Math.max(catalogModel.maxOutput, llmConfig.maxTokens ?? 0);
-  const maxInputTokens = catalogModel.contextWindow - reservedOutputTokens;
+  const maxInputTokens = catalogModel.contextWindow - llmConfig.parameters.maxOutput;
 
   const trimmedHistory = packHistory(toLangchainHistory(history), {
     maxInputTokens,

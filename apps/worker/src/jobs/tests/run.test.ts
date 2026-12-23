@@ -313,7 +313,7 @@ describe('the Run job', () => {
       status: 'completed',
       input: {
         model: 'gpt-4o-mini',
-        parameters: { temperature: 0 },
+        parameters: { temperature: 0, maxOutput: 16_384 },
         system: 'Language detection prompt',
         human: 'Kolik je dva plus dva?',
       },
@@ -445,6 +445,8 @@ describe('the Run job', () => {
           runId: RUN_ID,
           stepId: step.id,
           agent: step.name,
+          // A Step's input and its Model call record the same Parameters: those sent.
+          parameters: (step.input as { parameters: unknown }).parameters,
           userId: USER_ID,
           sessionId: SESSION_ID,
           outcome: 'completed',

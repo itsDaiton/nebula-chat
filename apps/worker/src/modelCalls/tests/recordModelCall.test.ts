@@ -8,6 +8,7 @@ const subject: ModelCallSubject = {
   userId: 'u',
   sessionId: 's',
   provider: 'openai',
+  parameters: { maxOutput: 16_384 },
   model: 'gpt-4o-mini',
 };
 
@@ -27,7 +28,13 @@ describe('recordModelCall', () => {
       logger,
       subject,
       async (report) => {
-        report({ inputTokens: 10, cachedInputTokens: 0, outputTokens: 5, estimated: false });
+        report({
+          inputTokens: 10,
+          cachedInputTokens: 0,
+          outputTokens: 5,
+          reasoningTokens: 0,
+          estimated: false,
+        });
         return 'answer';
       },
       {

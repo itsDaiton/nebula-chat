@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { billedTokens, estimateUsage, reportedUsage, sumUsage } from '@worker/llm/callUsage';
+import {
+  billedTokens,
+  estimateUsage,
+  reportedUsage,
+  sumUsage,
+  usageOf,
+} from '@worker/llm/callUsage';
 
 const REPORTED = {
   input_tokens: 100,
@@ -14,12 +20,40 @@ describe('reportedUsage', () => {
       inputTokens: 60,
       cachedInputTokens: 40,
       outputTokens: 20,
+      reasoningTokens: 0,
       estimated: false,
+    });
+  });
+
+  it('counts the reasoning tokens apart, still part of the output', () => {
+    expect(reportedUsage({ ...REPORTED, output_token_details: { reasoning: 15 } })).toMatchObject({
+      outputTokens: 20,
+      reasoningTokens: 15,
     });
   });
 
   it('is nothing when the provider reported nothing', () => {
     expect(reportedUsage(undefined)).toBeUndefined();
+  });
+});
+
+describe('usageOf', () => {
+  it('finds the thinking tokens Anthropic reports only in its raw usage', () => {
+    const message = {
+      usage_metadata: REPORTED,
+      response_metadata: { usage: { output_tokens_details: { thinking_tokens: 7 } } },
+    };
+
+    expect(reportedUsage(usageOf(message))).toMatchObject({ outputTokens: 20, reasoningTokens: 7 });
+  });
+
+  it('leaves usage as it is when the raw one says nothing of thinking', () => {
+    const message = {
+      usage_metadata: REPORTED,
+      response_metadata: { usage: { output_tokens_details: null } },
+    };
+
+    expect(usageOf(message)).toEqual(REPORTED);
   });
 });
 
@@ -35,6 +69,7 @@ describe('estimateUsage', () => {
       inputTokens: 2,
       cachedInputTokens: 0,
       outputTokens: 2,
+      reasoningTokens: 0,
       estimated: true,
     });
   });
@@ -45,14 +80,27 @@ describe('estimateUsage', () => {
 });
 
 describe('sumUsage and billedTokens', () => {
-  const a = { inputTokens: 1, cachedInputTokens: 2, outputTokens: 3, estimated: false };
-  const b = { inputTokens: 10, cachedInputTokens: 20, outputTokens: 30, estimated: true };
+  const a = {
+    inputTokens: 1,
+    cachedInputTokens: 2,
+    outputTokens: 3,
+    reasoningTokens: 1,
+    estimated: false,
+  };
+  const b = {
+    inputTokens: 10,
+    cachedInputTokens: 20,
+    outputTokens: 30,
+    reasoningTokens: 4,
+    estimated: true,
+  };
 
   it('adds two calls and keeps the estimate flag', () => {
     expect(sumUsage(a, b)).toEqual({
       inputTokens: 11,
       cachedInputTokens: 22,
       outputTokens: 33,
+      reasoningTokens: 5,
       estimated: true,
     });
     expect(sumUsage(undefined, b)).toBe(b);

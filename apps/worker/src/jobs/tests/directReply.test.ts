@@ -583,6 +583,7 @@ describe('the Direct reply job', () => {
       inputTokens: 1_000,
       cachedInputTokens: 200,
       outputTokens: 500,
+      reasoningTokens: 300,
       estimated: false,
     };
     const cost = estimateCost('gpt-4o-mini', billed);
@@ -600,6 +601,8 @@ describe('the Direct reply job', () => {
           inputTokens: 1_000,
           cachedInputTokens: 200,
           outputTokens: 500,
+          reasoningTokens: 300,
+          parameters: { temperature: 0.7, maxOutput: 16_384 },
           tokensEstimated: false,
           costUsd: cost,
           durationMs: expect.any(Number),
@@ -629,6 +632,20 @@ describe('the Direct reply job', () => {
           costUsd: estimateCost('claude-haiku-4-5', billed),
         },
       ]);
+    });
+
+    it.each([
+      ['claude-haiku-4-5', { temperature: 0.7, maxOutput: 64_000 }],
+      ['gpt-6-luna', { effort: 'medium', maxOutput: 128_000 }],
+      ['claude-sonnet-5-5', { effort: 'high', maxOutput: 128_000 }],
+    ])('calls %s with its default Parameters and records the same ones', async (id, parameters) => {
+      db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: id });
+      const model = scriptedModel(['4'], undefined, billed);
+
+      await run(model.streamChat);
+
+      expect(model.calls.map((call) => call.parameters)).toEqual([parameters]);
+      expect(ledger.calls.map((call) => call.parameters)).toEqual([parameters]);
     });
 
     it('times the call from its start to its end', async () => {
@@ -663,6 +680,8 @@ describe('the Direct reply job', () => {
         inputTokens: 0,
         cachedInputTokens: 0,
         outputTokens: 0,
+        reasoningTokens: 0,
+        parameters: {},
         tokensEstimated: false,
         costUsd: 0,
         durationMs: expect.any(Number),

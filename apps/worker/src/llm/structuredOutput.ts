@@ -1,10 +1,10 @@
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
-import type { AIMessage, BaseMessage } from '@langchain/core/messages';
+import type { BaseMessage } from '@langchain/core/messages';
 import type { RunnableConfig } from '@langchain/core/runnables';
 import { DEFAULT_MODELS } from '@nebula-chat/contracts';
 import type { z } from 'zod';
 import { callModel } from '@worker/llm/callModel';
-import { reportedUsage } from '@worker/llm/callUsage';
+import { reportedUsage, usageOf } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
 import { createLLM } from '@worker/llm/createLLM';
 import type { LLMConfig } from '@worker/llm/createLLM';
@@ -38,5 +38,5 @@ export const invokeStructured = async <T extends Record<string, unknown>>(
   // A reply the provider's parser could not read arrives as `parsed: null`.
   const output = schema.parse(parsed);
   // Billed tokens come only from the provider here: a structured reply is not streamed, so there is nothing to count.
-  return { output, usage: reportedUsage((raw as AIMessage).usage_metadata) };
+  return { output, usage: reportedUsage(usageOf(raw)) };
 };

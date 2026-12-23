@@ -6,7 +6,7 @@ import type { Effort, ModelParameters } from './parameters';
 export type ParameterizedModel = Pick<Model, 'maxOutput' | 'parameters' | 'premium' | 'retired'>;
 
 /** `maxOutput` is always known; a Model may take no effort, and an unset temperature is the provider's default. */
-type ResolvedParameters = ModelParameters & { maxOutput: number };
+export type ResolvedParameters = ModelParameters & { maxOutput: number };
 
 export type ParameterRefusal =
   | { reason: 'retired' | 'premium' }

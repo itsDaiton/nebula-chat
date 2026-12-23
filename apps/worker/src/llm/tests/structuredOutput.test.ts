@@ -28,6 +28,7 @@ const request = {
   provider: 'openai' as const,
   apiKey: 'sk-test',
   model: 'gpt-4o-mini',
+  parameters: { temperature: 0, maxOutput: 512 },
   name: 'language',
   schema,
   messages: [new HumanMessage('Ahoj')],
@@ -41,6 +42,7 @@ describe('invokeStructured', () => {
         output_tokens: 5,
         total_tokens: 35,
         input_token_details: { cache_read: 10 },
+        output_token_details: { reasoning: 3 },
       },
     });
     const { createModel, configs } = answering({ language: 'Czech' }, raw);
@@ -49,9 +51,22 @@ describe('invokeStructured', () => {
 
     expect(result).toEqual({
       output: { language: 'Czech' },
-      usage: { inputTokens: 20, cachedInputTokens: 10, outputTokens: 5, estimated: false },
+      usage: {
+        inputTokens: 20,
+        cachedInputTokens: 10,
+        outputTokens: 5,
+        reasoningTokens: 3,
+        estimated: false,
+      },
     });
-    expect(configs).toEqual([{ provider: 'openai', apiKey: 'sk-test', model: 'gpt-4o-mini' }]);
+    expect(configs).toEqual([
+      {
+        provider: 'openai',
+        apiKey: 'sk-test',
+        model: 'gpt-4o-mini',
+        parameters: { temperature: 0, maxOutput: 512 },
+      },
+    ]);
   });
 
   it('reports no usage when the provider reported none', async () => {

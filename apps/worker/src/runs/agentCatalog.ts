@@ -40,8 +40,7 @@ export const agentDefinitionSchema = z.object({
   model: modelIdSchema,
   prompt: z.enum(PROMPT_NAMES),
   tools: z.array(toolNameSchema),
-  // No call sends an effort until NEB-1286, so an Agent asking for one is refused, not ignored.
-  parameters: parametersSchema.omit({ effort: true }),
+  parameters: parametersSchema,
 });
 
 // Premium is refused to Metered users only, so a refusal of no single Parameter is a Retired model.
@@ -66,11 +65,13 @@ const agentFileSchema = z
       })
       .strict(),
   ])
-  // Checked only: an Agent keeps its Parameters as written, so its calls send what they always did.
-  .superRefine(({ model, parameters }, context) => {
+  // Resolved once here, so an Agent's calls, Steps and Model calls all carry the same Parameters.
+  .transform((agent, context) => {
+    const { model, parameters } = agent;
     const resolution = resolveParameters(getModel(model), parameters, { metered: false });
-    if (!resolution.ok)
-      context.addIssue({ code: 'custom', message: refusalMessage(model, resolution.refusal) });
+    if (resolution.ok) return { ...agent, parameters: resolution.parameters };
+    context.addIssue({ code: 'custom', message: refusalMessage(model, resolution.refusal) });
+    return z.NEVER;
   });
 
 type AgentFile = z.infer<typeof agentFileSchema>;

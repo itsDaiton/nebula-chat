@@ -6,15 +6,15 @@ be in the [Model catalog](./model-catalog.md).
 
 Kept by hand: adding, changing or removing an Agent (its JSON or its prompt) updates this page in the same PR.
 
-| Agent          | Kind     | Label                   | Model          | Prompt            | Tools                     | Temperature | Max output |
-| -------------- | -------- | ----------------------- | -------------- | ----------------- | ------------------------- | ----------- | ---------- |
-| `language`     | agent    | Detecting the language  | `gpt-4o-mini`  | `language.md`     | none                      | 0           | default    |
-| `session`      | agent    | Summarising the Session | `gpt-4o-mini`  | `session.md`      | none                      | 0           | default    |
-| `orchestrator` | agent    | Planning the work       | `gpt-4.1`      | `orchestrator.md` | none                      | 0.2         | default    |
-| `output`       | agent    | Writing the answer      | `gpt-4.1`      | `output.md`       | none                      | 0.7         | default    |
-| `analyst`      | delegate | Analysing               | `gpt-4.1-mini` | `analyst.md`      | none                      | 0.3         | default    |
-| `critic`       | delegate | Reviewing               | `gpt-4.1-mini` | `critic.md`       | none                      | 0.2         | default    |
-| `researcher`   | delegate | Researching             | `gpt-4.1-mini` | `researcher.md`   | `web_search`, `web_fetch` | 0.2         | default    |
+| Agent          | Kind     | Label                   | Model          | Prompt            | Tools                     | Effort | Temperature | Max output |
+| -------------- | -------- | ----------------------- | -------------- | ----------------- | ------------------------- | ------ | ----------- | ---------- |
+| `language`     | agent    | Detecting the language  | `gpt-4o-mini`  | `language.md`     | none                      | –      | 0           | default    |
+| `session`      | agent    | Summarising the Session | `gpt-4o-mini`  | `session.md`      | none                      | –      | 0           | default    |
+| `orchestrator` | agent    | Planning the work       | `gpt-4.1`      | `orchestrator.md` | none                      | –      | 0.2         | default    |
+| `output`       | agent    | Writing the answer      | `gpt-4.1`      | `output.md`       | none                      | –      | 0.7         | default    |
+| `analyst`      | delegate | Analysing               | `gpt-4.1-mini` | `analyst.md`      | none                      | –      | 0.3         | default    |
+| `critic`       | delegate | Reviewing               | `gpt-4.1-mini` | `critic.md`       | none                      | –      | 0.2         | default    |
+| `researcher`   | delegate | Researching             | `gpt-4.1-mini` | `researcher.md`   | `web_search`, `web_fetch` | –      | 0.2         | default    |
 
 The Orchestrator also has `askUser`: one Clarifying question per call and per turn, asked again only after reading the answer.
 
