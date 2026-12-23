@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.1.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.2...nebula-chat-v10.1.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* set the Quiet depth design rules for client tickets ([#1350](https://github.com/itsDaiton/nebula-chat/issues/1350)) ([025c8c0](https://github.com/itsDaiton/nebula-chat/commit/025c8c0e8ba924dcab7698b74b16806b9591e6de))
+
 ## [10.1.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.1...nebula-chat-v10.1.2) (2026-12-23)
 
 
