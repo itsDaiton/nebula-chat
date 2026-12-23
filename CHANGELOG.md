@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.1.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.1...nebula-chat-v10.1.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* move agent rules into checks and prune the prose ([#1337](https://github.com/itsDaiton/nebula-chat/issues/1337)) ([ed53d88](https://github.com/itsDaiton/nebula-chat/commit/ed53d881067b70b21fe2ea11acf89ff01df733b0))
+
 ## [10.1.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.0...nebula-chat-v10.1.1) (2026-12-23)
 
 
