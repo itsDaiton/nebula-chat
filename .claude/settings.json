@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/lint-changed-files.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-changed-files.sh"
           }
         ]
       },
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/require-redesign-shots.sh record"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/require-redesign-shots.sh record"
           }
         ]
       }
@@ -41,7 +41,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/block-dangerous-bash.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-dangerous-bash.sh"
           }
         ]
       },
@@ -50,7 +50,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/check-pr-title.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-pr-title.sh"
           }
         ]
       },
@@ -59,7 +59,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/require-redesign-shots.sh gate"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/require-redesign-shots.sh gate"
           }
         ]
       }
@@ -69,7 +69,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/typecheck-on-stop.sh",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/typecheck-on-stop.sh",
             "timeout": 300
           }
         ]
@@ -81,7 +81,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/session-start.sh",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh",
             "timeout": 10
           }
         ]
