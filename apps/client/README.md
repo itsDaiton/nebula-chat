@@ -12,7 +12,7 @@ It provides:
 ## Prerequisites
 
 - Node.js `26.12.1` (repo `.nvmrc`)
-- pnpm `>=12` (pinned to `12.4.1` via `packageManager`)
+- pnpm `>=12` (pinned to `12.10.0` via `packageManager`)
 
 ## Local setup
 
