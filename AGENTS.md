@@ -13,7 +13,8 @@ path-scoped rules under [`.claude/rules/`](./.claude/rules/), one `<app>-<topic>
 when it reads a matching file; each package's `AGENTS.md` links every rule for other agents. The shared libs have `libs-<topic>.md` rules
 the same way ([libs-contracts](./.claude/rules/libs-contracts.md): every value two processes agree on has one owner; [libs-auth](./.claude/rules/libs-auth.md): auth.ts is config only).
 
-How the pieces fit: [docs/architecture.md](./docs/architecture.md). Domain vocabulary: [GLOSSARY.md](./GLOSSARY.md).
+Domain vocabulary: [GLOSSARY.md](./GLOSSARY.md). `docs/architecture.md`, `docs/auth.md` and `docs/logging.md` are written for people: for context
+read the code instead, and open one only to correct what your change made wrong.
 Local setup and env files: [README.md](./README.md).
 
 ## Commands

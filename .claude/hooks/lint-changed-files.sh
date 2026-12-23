@@ -8,8 +8,8 @@ payload="$(cat 2>/dev/null || true)"
 edited="$(printf '%s' "$payload" | jq -r '.tool_input.file_path // empty' 2>/dev/null)"
 
 case "$edited" in
-  *.ts|*.tsx|*.js|*.jsx) ;;
-  *) exit 0 ;;
+*.ts | *.tsx | *.js | *.jsx) ;;
+*) exit 0 ;;
 esac
 
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0

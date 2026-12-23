@@ -7,7 +7,7 @@ description: Use when changing the database schema in libs/db, or writing or rev
 
 The schema lives in `libs/db/src/schema.ts` and migrations in `libs/db/migrations/`. Rules: `.claude/rules/server-database.md`. Commands: `apps/server/AGENTS.md` → `@nebula-chat/db` migrations.
 
-**The gotcha that shapes every migration:** Render runs `db:migrate` in the server's build, so the new schema is live while the old server and the old worker are still serving (`docs/architecture.md` → deploys).
+**The gotcha that shapes every migration:** Render runs `db:migrate` in the server's build, so the new schema is live while the old server and the old worker are still serving.
 Additive statements (new tables, nullable columns, indexes) are safe against that old code. A **destructive** statement (a drop, a rename, a new `NOT NULL` without a default) breaks it until the deploy finishes.
 
 1. **Schema.** Edit `libs/db/src/schema.ts`. A new domain table or column name follows `GLOSSARY.md`; add the term there if it is new.

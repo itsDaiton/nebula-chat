@@ -44,13 +44,13 @@ const ERROR_HANDLING = [
     selector:
       'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.name="error"]',
     message:
-      'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
+      'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause.',
   },
   {
     selector:
       'CallExpression[callee.property.name=/^(trace|debug|info|warn|error|fatal)$/] > ObjectExpression:first-child > Property[key.value="error"]',
     message:
-      'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause (docs/logging.md).',
+      'Log an error under `err`, not `error`: Pino serializes only `err`, with its stack and cause.',
   },
   {
     selector:

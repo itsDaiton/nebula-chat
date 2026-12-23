@@ -8,8 +8,7 @@ paths:
 # Sending a Message and streaming its reply
 
 The server does no LLM work and holds no LLM keys (ADR-0013): it persists the user's Message, enqueues the
-reply for the worker, and relays the reply stream (ADR-0014). The full sequence is in
-[docs/architecture.md](../../docs/architecture.md#direct-reply). Specifics worth knowing:
+reply for the worker, and relays the reply stream (ADR-0014). Specifics worth knowing:
 
 - `POST /api/sessions/:sessionId/messages` answers `202 { messageId, streamId }`. Its chain is rate limit
   (10/60 s per IP) → the `user` gate (onRequest, before the body) → body validation → `chat.messageAllowance.hook`
@@ -30,8 +29,7 @@ reply for the worker, and relays the reply stream (ADR-0014). The full sequence 
   with 403 `ModelNotAllowed` to a Metered user (`isMetered`, shared with the Message allowance) on the same two paths.
 - `GET /api/streams/:streamId` checks the owner (another User's stream is a 404), hijacks the reply and
   relays the stream as SSE with `id` = the entry id, a `: keep-alive` comment per idle 15 s, ending after `end`.
-- `GET /api/chat/message-allowance` is a plain read that shares `getMessageAllowance` with the hook
-  ([docs/auth.md](../../docs/auth.md)).
+- `GET /api/chat/message-allowance` is a plain read that shares `getMessageAllowance` with the hook.
 - A Message sent to a Session with a `waiting` Run is that Run's answer, whatever its `mode`: `claimWaitingTx` moves
   the Run to `queued` in the same transaction that saves the Message (linked by `runId`), so it and the worker's
   timeout job settle it once. The timeout job of the Run's current question (its latest assistant Message) is removed

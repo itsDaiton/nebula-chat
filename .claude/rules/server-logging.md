@@ -11,7 +11,7 @@ paths:
 
 # Logging
 
-The full conventions are in [docs/logging.md](../../docs/logging.md). The rules that bite:
+The rules that bite:
 
 - **Every line goes through `logEvent(logger, level, event, attributes, msg)`** from `@nebula-chat/otel`,
   or through a stamped adapter. An event name or attribute key missing from the catalogue

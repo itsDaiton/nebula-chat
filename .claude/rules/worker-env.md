@@ -41,7 +41,7 @@ paths:
 | `STREAM_TTL_SECONDS`                                                                                      | How long a reply stream outlives its end (default `3600`)                                                                                                               |
 | `LOG_LEVEL`                                                                                               | Log verbosity (default `info`)                                                                                                                                          |
 | `LOG_LEVEL_OVERRIDES`                                                                                     | Per-component levels, comma-separated `component=level`                                                                                                                 |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, `OTEL_LOG_LEVEL` | As in the server ([docs/logging.md](../../docs/logging.md))                                                                                                             |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_LOGS_EXPORTER`, `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`, `OTEL_LOG_LEVEL` | As in the server                                                                                                                                                        |
 
 > **`env.ts` rule:** every variable is Zod-validated in `src/env.ts` and fails boot loudly. Never read `process.env.*`
 > anywhere else in the worker; import from `@worker/env`. As in the server, `@nebula-chat/otel` is handed

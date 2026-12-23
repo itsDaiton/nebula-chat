@@ -16,6 +16,7 @@ GitHub Issues, through `gh`. "Publish to the issue tracker" means create an issu
   ```
 
 - **`closes`, `fixes` or `resolves` before `#NN` closes the issue even inside "do not close #NN".** Write "issue 323" instead.
+- **Comment first, then close.** On an issue that is already closed, `gh issue close --comment` drops the comment and still exits 0.
 - **PRs as a request surface: no.** `/triage` reads this flag.
 
 ## Ticket anatomy
@@ -26,6 +27,6 @@ what it costs, the files and patterns involved, the seams to test. Present tense
 ## Wayfinding
 
 The map is an issue labelled `wayfinder:map` with Notes, Decisions so far and Fog; its tickets are sub-issues labelled
-`wayfinder:research`, `prototype`, `grilling` or `task`. The frontier is the map's open sub-issues with no open blocker and no assignee, in
+`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling` or `wayfinder:task`. The frontier is the map's open sub-issues with no open blocker and no assignee, in
 map order. Claim one by assigning it to yourself first; resolve it with the answer as a comment, close it, and add a line with a link to
 the map's Decisions so far.
