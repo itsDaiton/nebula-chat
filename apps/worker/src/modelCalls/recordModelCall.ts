@@ -13,6 +13,7 @@ const NO_USAGE: CallUsage = {
   inputTokens: 0,
   cachedInputTokens: 0,
   outputTokens: 0,
+  reasoningTokens: 0,
   estimated: false,
 };
 
@@ -38,6 +39,7 @@ const append = async (
       inputTokens: usage.inputTokens,
       cachedInputTokens: usage.cachedInputTokens,
       outputTokens: usage.outputTokens,
+      reasoningTokens: usage.reasoningTokens,
       tokensEstimated: usage.estimated,
       costUsd: estimateCost(subject.model, usage),
       ...rest,
@@ -87,11 +89,11 @@ export const recordCachedModelCall = (
   startMs: number,
   link: ModelCallLink,
 ): Promise<void> =>
-  // A replay made no call, so it ran on no key.
+  // A replay made no call, so it ran on no key and sent no Parameters.
   append(
     ledger,
     logger,
-    { ...subject, ownKey: false },
+    { ...subject, ownKey: false, parameters: {} },
     {
       usage: NO_USAGE,
       durationMs: Date.now() - startMs,

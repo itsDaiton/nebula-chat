@@ -1,37 +1,22 @@
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
-import { DEFAULT_MODELS, findModel } from '@nebula-chat/contracts';
-import type { ModelProvider } from '@nebula-chat/contracts';
+import { DEFAULT_MODELS } from '@nebula-chat/contracts';
+import type { ModelProvider, ResolvedParameters } from '@nebula-chat/contracts';
 import { PROVIDERS } from '@worker/llm/providers';
 
 export type LLMConfig = {
   provider: ModelProvider;
   apiKey: string;
   model?: string;
-  temperature?: number;
-  maxTokens?: number;
+  /** Already checked against the Model by `resolveParameters`; sent as they are. */
+  parameters: ResolvedParameters;
   streaming?: boolean;
 };
 
-const DEFAULT_TEMPERATURE = 0.7;
-
-/** No effort is sent, so a Model runs at its default one: a temperature goes only where that effort takes it. */
-export const acceptsTemperature = (model: string): boolean => {
-  const declared = findModel(model)?.parameters;
-  if (!declared) return true;
-  const { effort, temperature } = declared;
-  if (!temperature?.onlyAtEffort) return temperature !== undefined;
-  return effort !== undefined && temperature.onlyAtEffort.includes(effort.default);
-};
-
-export const createLLM = (config: LLMConfig): BaseChatModel => {
-  const model = config.model ?? DEFAULT_MODELS[config.provider];
-  return PROVIDERS[config.provider].createClient({
-    apiKey: config.apiKey,
-    model,
-    sampling: {
-      ...(acceptsTemperature(model) && { temperature: config.temperature ?? DEFAULT_TEMPERATURE }),
-      ...(config.maxTokens !== undefined && { maxTokens: config.maxTokens }),
-    },
-    streaming: config.streaming ?? false,
-  });
-};
+export const createLLM = ({
+  provider,
+  apiKey,
+  model = DEFAULT_MODELS[provider],
+  parameters,
+  streaming = false,
+}: LLMConfig): BaseChatModel =>
+  PROVIDERS[provider].createClient({ apiKey, model, parameters, streaming });

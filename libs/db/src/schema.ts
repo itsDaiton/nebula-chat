@@ -23,7 +23,7 @@ import {
   STEP_PHASES,
   STEP_STATUSES,
 } from '@nebula-chat/contracts';
-import type { Brief } from '@nebula-chat/contracts';
+import type { Brief, ModelParameters } from '@nebula-chat/contracts';
 import { oneOf } from './oneOf';
 
 // better-auth owns this table's shape (modelName `users`): fields match its core user model and its plugins' fields.
@@ -279,6 +279,10 @@ export const modelCalls = pgTable(
     inputTokens: integer('input_tokens').notNull().default(0),
     cachedInputTokens: integer('cached_input_tokens').notNull().default(0),
     outputTokens: integer('output_tokens').notNull().default(0),
+    // Part of the output tokens, never added to them.
+    reasoningTokens: integer('reasoning_tokens').notNull().default(0),
+    // What the call was made with; empty on calls recorded before Parameters were.
+    parameters: jsonb('parameters').$type<ModelParameters>().notNull().default({}),
     // Counts come from our own tokenizer because the provider reported none.
     tokensEstimated: boolean('tokens_estimated').notNull().default(false),
     // USD at the catalog price when the call was recorded; a later price change leaves it alone.

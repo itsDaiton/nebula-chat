@@ -24,7 +24,7 @@ type Agent = {
   model: string;
   prompt: string;
   tools: string[];
-  parameters: { temperature?: number; maxOutput?: number };
+  parameters: { effort?: string; temperature?: number; maxOutput?: number };
 };
 
 const count = (value: number): string => value.toLocaleString('en-US');
@@ -89,6 +89,7 @@ const AGENT_HEADER = [
   'Model',
   'Prompt',
   'Tools',
+  'Effort',
   'Temperature',
   'Max output',
 ];
@@ -101,6 +102,7 @@ export const agentTable = (agents: Agent[]): string => {
     `\`${model}\``,
     `\`${prompt}.md\``,
     tools.map((tool) => `\`${tool}\``).join(', ') || 'none',
+    parameters.effort ?? '–',
     String(parameters.temperature ?? 'default'),
     parameters.maxOutput === undefined ? 'default' : count(parameters.maxOutput),
   ]);

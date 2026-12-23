@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { callModel } from '@worker/llm/callModel';
 import { agentReturnedNothing } from '@worker/replies/replyCopy';
 import { withTimeoutSignal } from '@worker/web/deadline';
-import { estimateUsage } from '@worker/llm/callUsage';
+import { estimateUsage, usageOf } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
 import { llmConfigFor, modelTargetOf } from '@worker/runs/agentDefinition';
 import type { DelegateDefinition } from '@worker/runs/agentDefinition';
@@ -42,7 +42,7 @@ export const delegateTool = (agent: DelegateDefinition, deps: DelegateToolDeps) 
           .chat(await llmConfigFor(agent, deps.keys))
           .invoke([new SystemMessage(system), new HumanMessage(task)], { signal });
       });
-      const usage = estimateUsage(reply.usage_metadata, {
+      const usage = estimateUsage(usageOf(reply), {
         model: agent.model,
         input: [system, task],
         output: [reply.text],

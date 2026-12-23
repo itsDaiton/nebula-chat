@@ -1,7 +1,7 @@
 import { AIMessage, ToolMessage } from '@langchain/core/messages';
 import type { BaseMessage } from '@langchain/core/messages';
 import { callModel } from '@worker/llm/callModel';
-import { estimateUsage } from '@worker/llm/callUsage';
+import { estimateUsage, usageOf } from '@worker/llm/callUsage';
 import { modelTargetOf } from '@worker/runs/agentDefinition';
 import { AGENTS } from '@worker/runs/agentCatalog';
 import type { LoopOutcome, OrchestratorDeps } from '@worker/runs/orchestrator/deps';
@@ -59,7 +59,7 @@ export const executeTurn = async (
     request.runtime,
     async (reportUsage) => {
       const reply = await callModel(modelTargetOf(agent), handler);
-      const usage = estimateUsage(reply.usage_metadata, {
+      const usage = estimateUsage(usageOf(reply), {
         model: agent.model,
         input: [[system, ...request.messages.map((m) => m.text)].join('\n')],
         output: [reply.text + JSON.stringify(reply.tool_calls ?? [])],

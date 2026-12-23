@@ -18,21 +18,15 @@ const keys = operatorKeyResolver({ openai: 'sk-test', anthropic: 'sk-ant-test' }
 });
 
 describe('llmConfigFor', () => {
-  it("sends the Agent's temperature and max output", async () => {
-    expect(await llmConfigFor(anAgent(), keys)).toMatchObject({ temperature: 0.3, maxTokens: 512 });
-  });
+  it("sends the Agent's Parameters, effort included", async () => {
+    const parameters = { effort: 'none', temperature: 0, maxOutput: 512 } as const;
 
-  it('keeps an explicit temperature of 0', async () => {
-    const agent = anAgent({ parameters: { temperature: 0 } });
-
-    expect(await llmConfigFor(agent, keys)).toHaveProperty('temperature', 0);
-  });
-
-  it('leaves out a Parameter the Agent does not set', async () => {
-    const config = await llmConfigFor(anAgent({ parameters: {} }), keys);
-
-    expect(config).not.toHaveProperty('temperature');
-    expect(config).not.toHaveProperty('maxTokens');
+    expect(await llmConfigFor(anAgent({ model: 'gpt-6-luna', parameters }), keys)).toEqual({
+      provider: 'openai',
+      apiKey: 'sk-test',
+      model: 'gpt-6-luna',
+      parameters,
+    });
   });
 });
 

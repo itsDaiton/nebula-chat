@@ -176,6 +176,13 @@
       "when": 1797960901441,
       "tag": "0024_message-regenerations",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797981932777,
+      "tag": "0025_model-call-parameters",
+      "breakpoints": true
     }
   ]
 }

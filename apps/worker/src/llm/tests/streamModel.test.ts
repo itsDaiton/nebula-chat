@@ -97,4 +97,55 @@ describe('streamModel', () => {
       expect(ended).toMatchObject([{ reported: { input_tokens: 70, output_tokens: 5 } }]);
     },
   );
+
+  // As `@langchain/openai` yields a Responses API stream: content blocks, the finish and usage on the last chunk.
+  const responsesChunk = (
+    content: { type: string; text?: string; reasoning?: string }[],
+    metadata: Record<string, unknown> = {},
+  ) =>
+    new AIMessageChunk({ content, response_metadata: { model_provider: 'openai', ...metadata } });
+
+  it('emits only the text of a Responses API stream, never its reasoning, and keeps the reasoning count', async () => {
+    const model = modelOf(async function* () {
+      yield responsesChunk([]);
+      yield responsesChunk([{ type: 'reasoning', reasoning: 'let me think' }]);
+      yield responsesChunk([{ type: 'text', text: 'Hel' }]);
+      yield responsesChunk([{ type: 'text', text: 'lo' }]);
+      yield Object.assign(responsesChunk([], { normalized_finish_reason: 'stop' }), {
+        usage_metadata: {
+          input_tokens: 10,
+          output_tokens: 9,
+          total_tokens: 19,
+          output_token_details: { reasoning: 7 },
+        },
+      });
+    });
+    const tokens: string[] = [];
+
+    const result = await streamModel(model, [], { onToken: (t) => tokens.push(t) });
+
+    expect(tokens).toEqual(['Hel', 'lo']);
+    expect(result.chunks.join('')).toBe('Hello');
+    expect(result.reported?.output_token_details).toEqual({ reasoning: 7 });
+  });
+
+  it('rejects a provider stream that broke off with no finish reason, as a failed response does', async () => {
+    const model = modelOf(async function* () {
+      yield responsesChunk([{ type: 'text', text: 'half a' }]);
+    });
+
+    await expect(streamModel(model, [])).rejects.toThrow(/before the reply was finished/);
+  });
+
+  it('reports a stopped stream as stopped, not as broken off', async () => {
+    const controller = new AbortController();
+    const model = modelOf(async function* () {
+      yield responsesChunk([{ type: 'text', text: 'half a' }]);
+      controller.abort();
+    });
+
+    await expect(
+      streamModel(model, [], { config: { signal: controller.signal } }),
+    ).rejects.toMatchObject({ name: 'AbortError' });
+  });
 });

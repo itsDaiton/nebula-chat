@@ -1,6 +1,7 @@
 import type { StructuredToolInterface } from '@langchain/core/tools';
 import type { z } from 'zod';
 import { getModel } from '@nebula-chat/contracts';
+import type { ResolvedParameters } from '@nebula-chat/contracts';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { KeyResolver } from '@worker/ownKeys/keyResolver';
 import type { agentDefinitionSchema, toolNameSchema } from '@worker/runs/agentCatalog';
@@ -21,7 +22,9 @@ export const toolLabel = (name: string): string =>
   Object.hasOwn(TOOL_LABELS, name) ? TOOL_LABELS[name as ToolName] : name;
 
 /** A named, predefined role (GLOSSARY.md): checked into the Agent catalog, never invented at run time. */
-export type AgentDefinition = z.infer<typeof agentDefinitionSchema>;
+export type AgentDefinition = Omit<z.infer<typeof agentDefinitionSchema>, 'parameters'> & {
+  parameters: ResolvedParameters;
+};
 
 /** An Agent the Orchestrator may delegate to: it sees the Agent as a tool described by `description`. */
 export type DelegateDefinition = AgentDefinition & { description: string };
@@ -37,13 +40,11 @@ export const llmConfigFor = async (
   keys: KeyResolver,
 ): Promise<LLMConfig> => {
   const { provider } = getModel(agent.model);
-  const { temperature, maxOutput } = agent.parameters;
   return {
     provider,
     apiKey: await keys.keyFor(provider),
     model: agent.model,
-    ...(temperature !== undefined && { temperature }),
-    ...(maxOutput !== undefined && { maxTokens: maxOutput }),
+    parameters: agent.parameters,
   };
 };
 
