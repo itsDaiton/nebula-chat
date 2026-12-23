@@ -1,7 +1,7 @@
 # Origin access
 
 Every per-IP rate limit, Fastify's and better-auth's, keys on `CF-Connecting-IP`
-([rate-limits.md](./rate-limits.md#client-key)). That is safe only if a caller can't choose the header's value.
+([rate-limits.md](./rate-limits.md)). That is safe only if a caller can't choose the header's value.
 This page records why they can't, and how to check that it still holds.
 
 ## Why the header can't be forged

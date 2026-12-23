@@ -31,7 +31,7 @@ reply for the worker, and relays the reply stream (ADR-0014). The full sequence 
 - `GET /api/streams/:streamId` checks the owner (another User's stream is a 404), hijacks the reply and
   relays the stream as SSE with `id` = the entry id, a `: keep-alive` comment per idle 15 s, ending after `end`.
 - `GET /api/chat/message-allowance` is a plain read that shares `getMessageAllowance` with the hook
-  ([docs/auth.md](../../docs/auth.md#reading-the-allowance)).
+  ([docs/auth.md](../../docs/auth.md)).
 - A Message sent to a Session with a `waiting` Run is that Run's answer, whatever its `mode`: `claimWaitingTx` moves
   the Run to `queued` in the same transaction that saves the Message (linked by `runId`), so it and the worker's
   timeout job settle it once. The timeout job of the Run's current question (its latest assistant Message) is removed

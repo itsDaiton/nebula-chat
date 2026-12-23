@@ -21,7 +21,7 @@ pnpm nebula --json profile list | jq .
 ```
 
 - **CLI profiles** (server URLs, and which is the default) live in `$XDG_CONFIG_HOME/nebula-chat/config.json`, else `~/.config/nebula-chat/config.json`. `--profile <name>` overrides the default per command.
-- **`nebula login`** signs in as an Admin with the OAuth device flow ([docs/auth.md](../../docs/auth.md#cli-login-device-authorization)):
+- **`nebula login`** signs in as an Admin with the OAuth device flow ([docs/auth.md](../../docs/auth.md)):
   it prints a one-time code and the approval link on stderr, opens the browser (`--no-browser` skips that) and polls
   until an Admin signed in with 2FA approves. Denial and expiry exit `3`.
   - The auth session token goes to the OS keychain (`@napi-rs/keyring`, service `nebula-chat`), else to

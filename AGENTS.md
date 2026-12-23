@@ -27,7 +27,7 @@ pnpm turbo run test --output-logs=errors-only  # same, printing only failing tas
 pnpm knip                                      # on demand: after deleting/moving files or changing exports
 pnpm deps:check                                # import boundaries across apps, libs and scripts (.dependency-cruiser.cjs); CI fails on new ones
 pnpm deps:baseline                             # after fixing a known violation, shrink the baseline
-pnpm rules:check                               # every .claude/rules `paths:` glob matches a file and every rule is listed
+pnpm repo:check                                # barrels, test placement, env examples, doc links, rule globs, append-only migrations
 pnpm deps:graph apps/server/src/modules        # an area's import graph as Mermaid
 pnpm catalog:stamp                             # after editing a catalog, an Agent's JSON or its prompt (docs/catalogs.md)
 podman compose up -d                           # PostgreSQL :5332, Redis :6380
