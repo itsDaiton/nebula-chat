@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.1.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.0...nebula-chat-v10.1.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** patch domutils and semver advisories ([#1340](https://github.com/itsDaiton/nebula-chat/issues/1340)) ([480e7b2](https://github.com/itsDaiton/nebula-chat/commit/480e7b22e033056244a6be3ac6d06fd25efff611))
+
 ## [10.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.0.2...nebula-chat-v10.1.0) (2026-12-23)
 
 
