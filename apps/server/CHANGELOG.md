@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.0.2...nebula-chat-server-v6.0.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **worker:** NEB-1287 move Agents off Models shut down on 2027-01-14 ([#1356](https://github.com/itsDaiton/nebula-chat/issues/1356)) ([339f406](https://github.com/itsDaiton/nebula-chat/commit/339f40613b1b016ddd8ce3d7518d17ca6c72ad54))
+
 ## [6.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.0.1...nebula-chat-server-v6.0.2) (2026-12-23)
 
 
