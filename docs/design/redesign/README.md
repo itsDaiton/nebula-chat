@@ -28,7 +28,10 @@ Do these before the first UI edit. They are not optional, and the `require-redes
 5. **Prove it in the PR.** The PR body lists the `shots/` files you matched and carries a screenshot
    of your result for each, at the same viewport.
 
-**If step 1 or 2 fails** (no Artifact tool in this session, the list has no such artifact, a read
+In a session without the Artifact tool, the `claude-artifacts` MCP server does the same: `list_artifacts`, then
+`read_file` with the artifact's `slug` and `paths`. The hook counts either.
+
+**If step 1 or 2 fails** (neither tool in this session, the list has no such artifact, a read
 errors), stop and tell the user what failed. Don't build the UI from the ticket text alone and don't
 work around the hook. A change with no visual surface (a hook, a store, types) may pass the hook by
 the opt-out it prints, after saying so to the user.
