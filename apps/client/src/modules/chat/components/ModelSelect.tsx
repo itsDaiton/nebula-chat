@@ -6,6 +6,7 @@ import { useModelBlock } from '@/modules/chat/hooks/useModelBlock';
 import { useFavoriteModelsStore } from '@/modules/chat/stores/useFavoriteModelsStore';
 import { groupByProvider } from '@/modules/chat/utils/groupByProvider';
 import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
+import { retiredLast } from '@/modules/chat/utils/retiredLast';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { ModelSelectProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
@@ -37,7 +38,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
   const { favorites, toggleFavorite } = useFavoriteModelsStore();
   const blockOf = useModelBlock();
   // A stored id the catalog no longer serves is skipped, not pruned: it returns with the Model.
-  const favoriteOptions = favorites.flatMap((id) => findModel(models, id) ?? []);
+  const favoriteOptions = retiredLast(favorites.flatMap((id) => findModel(models, id) ?? []));
 
   const renderRow = (model: Model, valuePrefix = '') => (
     <ModelOptionRow
