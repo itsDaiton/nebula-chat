@@ -499,9 +499,13 @@ export const resources = {
       loading: 'Loading worker health and queues',
       tiles: { worker: 'Worker', waiting: 'Waiting jobs', failed: 'Failed jobs' },
       worker: {
-        answering: 'answering',
-        notAnswering: 'not answering',
+        answering: 'Answering',
+        notAnswering: 'Not answering',
         instances: (count: number) => `${count} ${plural(count, 'instance', 'instances')}`,
+      },
+      breakdown: {
+        queue: (count: string, queue: string) => `${count} ${queue}`,
+        none: 'None in any queue',
       },
       queues: {
         title: 'Queues',

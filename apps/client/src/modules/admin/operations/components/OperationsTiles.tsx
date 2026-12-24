@@ -1,47 +1,43 @@
 import { OperationsTile } from '@/modules/admin/operations/components/OperationsTile';
 import type { OperationsTilesProps } from '@/modules/admin/operations/types/types';
-import { ADMIN_BADGE } from '@/modules/admin/shared/utils/adminBadge';
+import { queueBreakdown } from '@/modules/admin/operations/utils/queueBreakdown';
 import { resources } from '@/resources';
-import { Badge } from '@/shared/components/ui/badge';
-import { BADGE_TONE } from '@/shared/utils/badgeTone';
 import { cn } from '@/shared/utils/cn';
+import { formatCount } from '@/shared/utils/format/number';
 
 const text = resources.admin.operations;
-
-const figure = 'font-mono text-3xl font-medium tracking-[-0.03em] tabular-nums';
-
-const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
 
 /** Worker liveness and the waiting and failed totals across the queues. */
 export const OperationsTiles = ({ operations }: OperationsTilesProps) => {
   const { worker, queues } = operations;
   const answering = worker.status === 'answering';
-  const failed = total(queues.map((queue) => queue.failed));
+  const waiting = queueBreakdown(queues, 'waiting');
+  const failed = queueBreakdown(queues, 'failed');
 
   return (
-    <div className="grid gap-3 px-5 pt-2 sm:grid-cols-3">
-      <OperationsTile label={text.tiles.worker}>
-        <div className="flex h-[39px] items-center gap-2 font-mono text-sm">
+    <div className="@container px-5 pt-2 pb-2.5 sm:px-6">
+      <div className="grid grid-cols-2 gap-2.5 @4xl:grid-cols-3">
+        <OperationsTile
+          label={text.tiles.worker}
+          note={text.worker.instances(worker.instances)}
+          className="col-span-2 @4xl:col-span-1"
+        >
           {/* Not answering is a state (asleep or down), not an error: neutral, never red. */}
-          <Badge
-            variant="outline"
-            className={cn(ADMIN_BADGE, 'gap-1', answering && BADGE_TONE.success)}
-          >
-            <span
-              aria-hidden
-              className={cn('size-1.5 rounded-full', answering ? 'bg-success' : 'bg-faint')}
-            />
-            {answering ? text.worker.answering : text.worker.notAnswering}
-          </Badge>
-          <span className="text-muted-foreground">{text.worker.instances(worker.instances)}</span>
-        </div>
-      </OperationsTile>
-      <OperationsTile label={text.tiles.waiting}>
-        <div className={figure}>{total(queues.map((queue) => queue.waiting))}</div>
-      </OperationsTile>
-      <OperationsTile label={text.tiles.failed}>
-        <div className={cn(figure, failed > 0 && 'text-destructive')}>{failed}</div>
-      </OperationsTile>
+          <span
+            aria-hidden
+            className={cn('size-2.5 shrink-0 rounded-full', answering ? 'bg-success' : 'bg-faint')}
+          />
+          {answering ? text.worker.answering : text.worker.notAnswering}
+        </OperationsTile>
+        <OperationsTile label={text.tiles.waiting} note={waiting.note}>
+          {formatCount(waiting.total)}
+        </OperationsTile>
+        <OperationsTile label={text.tiles.failed} note={failed.note}>
+          <span className={cn(failed.total > 0 && 'text-destructive')}>
+            {formatCount(failed.total)}
+          </span>
+        </OperationsTile>
+      </div>
     </div>
   );
 };

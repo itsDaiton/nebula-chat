@@ -1,4 +1,4 @@
-import { RefreshCwIcon } from 'lucide-react';
+import { RefreshCwIcon, TriangleAlertIcon } from 'lucide-react';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { FailedJobsTable } from '@/modules/admin/operations/components/FailedJobsTable';
 import { OperationsTiles } from '@/modules/admin/operations/components/OperationsTiles';
@@ -8,6 +8,7 @@ import { formatClockTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { SkeletonList } from '@/shared/components/SkeletonList';
+import { StateMessage } from '@/shared/components/StateMessage';
 
 const text = resources.admin.operations;
 
@@ -20,7 +21,7 @@ export const OperationsPage = () => {
         actions={
           <>
             {dataUpdatedAt > 0 && (
-              <span className="font-mono text-xs text-faint">
+              <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
                 {text.updated(formatClockTime(dataUpdatedAt))}
               </span>
             )}
@@ -34,11 +35,11 @@ export const OperationsPage = () => {
         {text.title}
       </AdminPageTitle>
       {isPending && (
-        <output aria-label={text.loading} className="grid gap-3 px-5 pt-2 sm:grid-cols-3">
-          <SkeletonList count={3} className="h-[88px] rounded-lg" />
+        <output aria-label={text.loading} className="grid gap-2.5 px-5 pt-2 sm:grid-cols-3 sm:px-6">
+          <SkeletonList count={3} className="h-[140px] rounded-xl" />
         </output>
       )}
-      {isError && <p className="px-5 pt-2 text-base text-muted-foreground">{text.unavailable}</p>}
+      {isError && <StateMessage role="alert" icon={TriangleAlertIcon} title={text.unavailable} />}
       {/* A failed Refresh hides the last readout rather than showing stale counts under the error. */}
       {data && !isError && (
         <>

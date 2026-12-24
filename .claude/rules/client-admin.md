@@ -38,3 +38,7 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
 - **Usage charts and their tables share a frame:** `UsageChartFrame` around a chart, `UsageDayTable` for the table view (each tab maps its series to columns).
   `UsageViewShell` draws a tab's read states and switches chart and table; `UsageDetailShell` is the right panel of a Model or an Agent.
 - **A short, unpaged table** on Operations is `OperationsTable` (columns in, rows as children).
+  Its large figures are `OperationsTile`, each with a breakdown from `queueBreakdown`; a worker that is not answering stays neutral, never red.
+- **An Audit entry's detail is generic**: every key is a label and `auditDetailText` prints its value (a time formatted, a nested value as JSON), so a new
+  action needs no code here.
+- **The Runs panel states what the table may hide**: `RunFacts` (owner, Session, cost, Step count) sits above the shared `RunView`, which has the duration.

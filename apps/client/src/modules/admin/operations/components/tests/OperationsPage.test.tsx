@@ -77,6 +77,21 @@ describe('Operations page', () => {
     expect(within(await tile(text.tiles.failed)).getByText('7')).toBeInTheDocument();
   });
 
+  it('breaks the waiting and failed jobs down per queue, leaving out the empty ones', async () => {
+    serveOperations({
+      ...operations,
+      queues: operations.queues.map((queue) => ({ ...queue, waiting: 0 })),
+    });
+    await renderRoute('/admin/operations');
+
+    expect(
+      within(await tile(text.tiles.failed)).getByText('3 direct-replies, 4 runs'),
+    ).toBeInTheDocument();
+    expect(
+      within(await tile(text.tiles.waiting)).getByText(text.breakdown.none),
+    ).toBeInTheDocument();
+  });
+
   it('lists each queue’s counts, with the note that they are what Redis holds now', async () => {
     serveOperations();
     await renderRoute('/admin/operations');

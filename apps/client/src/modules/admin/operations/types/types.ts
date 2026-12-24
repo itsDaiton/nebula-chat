@@ -4,11 +4,16 @@ import type { Operations } from '@/libs/api/generated/model/operations';
 export type OperationsTableProps = {
   label: string;
   columns: { key: string; label: string; right?: boolean }[];
-  className?: string;
   children: ReactNode;
 };
 
-export type OperationsTileProps = { label: string; children: ReactNode };
+export type OperationsTileProps = {
+  label: string;
+  /** One line under the figure: what it is made of. */
+  note: string;
+  className?: string;
+  children: ReactNode;
+};
 
 export type OperationsTilesProps = { operations: Operations };
 
