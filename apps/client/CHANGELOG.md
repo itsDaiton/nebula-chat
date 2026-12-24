@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.2.0...nebula-chat-client-v6.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **client:** list Retired Models last in the model picker ([#1360](https://github.com/itsDaiton/nebula-chat/issues/1360)) ([fa0348a](https://github.com/itsDaiton/nebula-chat/commit/fa0348abe920275b7d1e892d4b754e1d73620522))
+
 ## [6.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.1.1...nebula-chat-client-v6.2.0) (2026-12-24)
 
 
