@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.4.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.3.1...nebula-chat-v10.4.0) (2026-12-24)
+
+
+### Features
+
+* **client:** NEB-1346 new chat galaxy, conversation and composer ([#1362](https://github.com/itsDaiton/nebula-chat/issues/1362)) ([fc487c1](https://github.com/itsDaiton/nebula-chat/commit/fc487c13958dce5374202bfd2c3ad2b403f7aa19))
+
 ## [10.3.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.3.0...nebula-chat-v10.3.1) (2026-12-24)
 
 
