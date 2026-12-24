@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.4...nebula-chat-v10.2.0) (2026-12-24)
+
+
+### Features
+
+* **client:** NEB-1344 base styles and shared data states ([#1353](https://github.com/itsDaiton/nebula-chat/issues/1353)) ([4d3e411](https://github.com/itsDaiton/nebula-chat/commit/4d3e411e761c7a341d305f3a9690ccd7634902da))
+
 ## [10.1.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.3...nebula-chat-v10.1.4) (2026-12-24)
 
 
