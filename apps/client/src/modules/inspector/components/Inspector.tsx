@@ -9,6 +9,7 @@ import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import type { InspectorProps } from '@/modules/inspector/types/types';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 
 const { views } = resources.inspector;
@@ -18,7 +19,7 @@ export const Inspector = ({ onClose }: InspectorProps) => {
   const { id } = useParams({ strict: false });
   const selectedRunId = useInspectorStore((state) => state.selectedRunId);
   const { replyMode } = useRunMode();
-  const { data: session } = useSessionDetail(id);
+  const { data: session, isLoading } = useSessionDetail(id);
   // A Session on screen decides by its own mode; a new chat follows the toggle.
   const isRun = (id ? session?.replyMode : replyMode) === 'run';
 
@@ -37,6 +38,14 @@ export const Inspector = ({ onClose }: InspectorProps) => {
         </IconButton>
       </div>
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {isLoading && (
+          <div className="flex flex-col gap-3.5 p-3.5">
+            <Skeleton className="h-8 w-[70%]" />
+            <Skeleton className="h-3" />
+            <Skeleton className="h-3" />
+            <Skeleton className="h-3 w-4/5" />
+          </div>
+        )}
         {isRun ? (
           <>
             {id && <RunSessionHeader />}

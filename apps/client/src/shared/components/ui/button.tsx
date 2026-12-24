@@ -14,7 +14,7 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         outline: NEUTRAL,
         secondary: NEUTRAL,
-        ghost: 'hover:bg-border-strong hover:text-foreground aria-expanded:bg-border-strong',
+        ghost: 'hover:bg-border-strong aria-expanded:bg-border-strong',
         destructive: 'bg-destructive/10 text-destructive hover:bg-destructive/20',
         link: 'text-foreground underline-offset-4 hover:underline max-sm:min-h-0',
       },
@@ -56,7 +56,7 @@ const Button = ({
     data-slot="button"
     className={cn(
       buttonVariants({ variant, size, className }),
-      loading && '[&>[data-slot=spinner]+svg]:hidden',
+      loading && 'disabled:opacity-100 [&>[data-slot=spinner]+svg]:hidden',
     )}
     disabled={disabled || loading}
     aria-busy={loading || undefined}

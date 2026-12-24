@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router';
+import { UsersIcon } from 'lucide-react';
 import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { UserFilters } from '@/modules/admin/users/components/UserFilters';
@@ -23,6 +24,7 @@ export const UsersPage = () => {
       <AdminPageTitle>{text.title}</AdminPageTitle>
       <UserFilters search={search} onChange={change} />
       <AdminDataTable
+        icon={UsersIcon}
         text={text}
         columns={userColumns}
         search={search}

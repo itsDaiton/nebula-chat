@@ -15,7 +15,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps['theme']}
       className="toaster group"
-      toastOptions={{ classNames: { toast: 'surface-hint' } }}
+      toastOptions={{ classNames: { toast: 'surface-hint focus-visible:focus-outline!' } }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,

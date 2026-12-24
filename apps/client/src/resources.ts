@@ -369,7 +369,6 @@ export const resources = {
       previous: 'Previous',
       next: 'Next',
       showing: (count: number) => `Showing ${count} ${plural(count, 'entry', 'entries')}`,
-      retry: 'Try again',
     },
     detail: { close: 'Close details', empty: 'Select an entry to see its detail.' },
     sort: (column: string, direction?: 'asc' | 'desc') => {
@@ -941,6 +940,7 @@ export const resources = {
   common: {
     copy: 'Copy',
     copied: 'Copied',
+    retry: 'Try again',
     copyFailed: "Couldn't copy to the clipboard.",
   },
   ui: {

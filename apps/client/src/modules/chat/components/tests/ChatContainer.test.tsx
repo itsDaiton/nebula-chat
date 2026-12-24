@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -14,7 +14,7 @@ import {
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { resources } from '@/resources';
-import { API_ROUTE } from '@/test/api';
+import { API_ROUTE, mockApiError } from '@/test/api';
 import { holdSession } from '@/test/auth';
 import { mockReplyStream, sseFrame } from '@/test/chat';
 import { server } from '@/test/msw';
@@ -93,4 +93,56 @@ describe('ChatContainer regenerate', () => {
       expect(screen.queryByText('Keep BullMQ.')).not.toBeInTheDocument();
     },
   );
+});
+
+describe('ChatContainer when a Session fails to load', () => {
+  it('explains the failure and refetches it on "Try again", busy while it does', async () => {
+    await holdSession({ isAnonymous: false, emailVerified: true });
+    server.use(
+      getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }),
+      getGetMessageAllowanceMockHandler({ metered: false }),
+      mockApiError('get', API_ROUTE.session, 500, {
+        success: false,
+        error: 'InternalServerError',
+        message: 'The Session could not be read',
+      }),
+      getListMessagesMockHandler([aMessage('m1', 'user', 'keep BullMQ?')]),
+    );
+    await renderRoute(`/s/${SESSION_ID}`);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent(resources.sessions.single.error);
+    const reason = alert.textContent;
+
+    const { promise: held, resolve: release } = Promise.withResolvers<void>();
+    server.use(
+      getGetSessionMockHandler(async () => {
+        await held;
+        return {
+          id: SESSION_ID,
+          title: 'Chat',
+          createdAt: '2026-06-15T11:00:00.000Z',
+          archived: false,
+          archivedAt: null,
+          messageCount: 1,
+          replyMode: 'direct' as const,
+          activeStreamId: null,
+          waitingRun: null,
+        };
+      }),
+    );
+    await userEvent.click(within(alert).getByRole('button', { name: resources.common.retry }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: resources.common.retry })).toHaveAttribute(
+        'aria-busy',
+        'true',
+      ),
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(reason);
+
+    release();
+    expect(await screen.findByText('keep BullMQ?')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });

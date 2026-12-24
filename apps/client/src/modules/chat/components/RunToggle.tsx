@@ -28,7 +28,7 @@ export const RunToggle = () => {
             onClick={toggleRunMode}
             className={cn(
               'h-7 rounded-full px-2.5 text-sm',
-              !isRun && (block ? 'border-dashed text-faint' : 'text-muted-foreground'),
+              !isRun && ['bg-border', block ? 'text-faint' : 'text-muted-foreground'],
             )}
           />
         }

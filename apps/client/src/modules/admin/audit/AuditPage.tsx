@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
+import { ScrollTextIcon } from 'lucide-react';
 import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { AuditFilters } from '@/modules/admin/audit/components/AuditFilters';
@@ -34,6 +35,7 @@ export const AuditPage = () => {
       </AdminPageTitle>
       <AuditFilters search={search} onChange={change} />
       <AdminDataTable
+        icon={ScrollTextIcon}
         text={text}
         columns={auditColumns}
         search={search}

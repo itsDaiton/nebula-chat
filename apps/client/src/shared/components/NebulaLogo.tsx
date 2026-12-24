@@ -8,7 +8,7 @@ export const NebulaLogo = ({ className }: NebulaLogoProps) => (
   <Link
     to="/"
     aria-label={resources.chat.appName}
-    className={cn('flex items-center gap-2 pr-1.5', className)}
+    className={cn('flex items-center gap-2 rounded-sm pr-1.5', className)}
   >
     <svg
       viewBox="0 0 24 24"

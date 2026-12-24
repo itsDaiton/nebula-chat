@@ -12,6 +12,7 @@ import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import { ErrorState } from '@/shared/components/ErrorState';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { scrollToBottom } from '@/modules/chat/utils/scrollUtils';
 import { resources } from '@/resources';
@@ -48,12 +49,12 @@ export const ChatContainer = () => {
   if (session.error) {
     return (
       <div className={BOX}>
-        <div className="flex h-full items-center justify-center">
-          <div className="flex max-w-[400px] flex-col items-center gap-2 text-center">
-            <p className="font-medium text-destructive">{resources.sessions.single.error}</p>
-            <p className="text-base text-muted-foreground">{session.error.message}</p>
-          </div>
-        </div>
+        <ErrorState
+          title={resources.sessions.single.error}
+          error={session.error}
+          onRetry={session.retry}
+          isRetrying={session.isRetrying}
+        />
       </div>
     );
   }

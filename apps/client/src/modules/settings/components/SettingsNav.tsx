@@ -4,7 +4,10 @@ import { cn } from '@/shared/utils/cn';
 
 /** The dialog's section list; the active one carries the ref so focus lands on it when the dialog opens. */
 export const SettingsNav = ({ sections, activeId, activeRef, onPick }: SettingsNavProps) => (
-  <nav aria-label={resources.settings.nav} className="flex gap-1 overflow-x-auto md:flex-col">
+  <nav
+    aria-label={resources.settings.nav}
+    className="-m-1 flex gap-1 overflow-x-auto p-1 md:flex-col"
+  >
     {sections.map(({ id, label, icon: Icon }) => (
       <button
         key={id}

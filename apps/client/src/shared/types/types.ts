@@ -140,6 +140,22 @@ export type NoticeProps = {
   children: ReactNode;
 };
 
+export type StateMessageProps = {
+  icon: LucideIcon;
+  title: string;
+  description?: string;
+  action?: ReactNode;
+  role?: 'alert';
+};
+
+export type ErrorStateProps = {
+  title: string;
+  error: Error;
+  onRetry: () => void;
+  /** True while the refetch runs. */
+  isRetrying?: boolean;
+};
+
 export type SkeletonListProps = { count: number; className?: string };
 
 export type CardSkeletonProps = { label: string };

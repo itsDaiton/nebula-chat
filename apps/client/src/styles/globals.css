@@ -55,7 +55,7 @@
   /* Shiki's css-variables theme, mapped onto the palette. */
   --shiki-foreground: var(--foreground-secondary);
   --shiki-background: transparent;
-  --shiki-token-constant: #a8621a;
+  --shiki-token-constant: #98560f;
   --shiki-token-string: #426e44;
   --shiki-token-comment: #6b6b6b;
   --shiki-token-keyword: #0a0a0a;
@@ -267,6 +267,13 @@ html[data-motion='reduced'] *::after {
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+    /* Keeps the outline in view when focus scrolls a list. */
+    scroll-margin: 4px;
+  }
+
+  /* A code block clips its corners, so a scrollable line draws the outline inside. */
+  .code-block pre:focus-visible {
+    outline-offset: -2px;
   }
 }
 

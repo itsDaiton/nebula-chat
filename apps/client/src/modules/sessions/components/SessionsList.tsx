@@ -62,7 +62,7 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
           </span>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto p-1">
         {error && (
           <p role="alert" className="p-4 text-center text-sm break-words text-destructive">
             {text.loadFailed}

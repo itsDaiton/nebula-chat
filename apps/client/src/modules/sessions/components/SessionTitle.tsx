@@ -37,7 +37,7 @@ export const SessionTitle = ({ sessionId, title }: SessionTitleProps) => {
             render={
               <button
                 type="button"
-                className={`${TITLE_CLASS} block max-w-full rounded-md px-1.5 py-1 text-left hover:bg-accent`}
+                className={`${TITLE_CLASS} block max-w-full max-sm:min-h-11 rounded-md px-1.5 py-1 text-left hover:bg-accent`}
                 onClick={() => {
                   settled.current = false;
                   startEditing(sessionId);

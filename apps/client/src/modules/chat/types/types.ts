@@ -1,3 +1,4 @@
+import type { UseQueryResult } from '@tanstack/react-query';
 import type { Run } from '@/libs/api/generated/model/run';
 import type {
   AnchorHTMLAttributes,
@@ -359,3 +360,9 @@ export type UseReplyResumeOptions = {
   streamId: string | null;
   resume: (options: ResumeStreamOptions) => Promise<void>;
 };
+
+/** The part of a react-query result that a retry needs. */
+export type RetryableQuery = Pick<UseQueryResult, 'error' | 'isError' | 'refetch'>;
+
+/** The Session on screen and why it couldn't load. */
+export type FailedSession = { sessionId: string | undefined; error: Error };

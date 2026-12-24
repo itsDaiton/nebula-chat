@@ -6,10 +6,9 @@ import {
   SearchIcon,
   SunIcon,
 } from 'lucide-react';
-import { useParams } from '@tanstack/react-router';
-import { SessionTitle } from '@/modules/sessions/components/SessionTitle';
 import { resources } from '@/resources';
 import { NebulaLogo } from '@/shared/components/NebulaLogo';
+import { HeaderTitle } from '@/shared/components/layout/HeaderTitle';
 import { IconAction } from '@/shared/components/layout/IconAction';
 import { Button } from '@/shared/components/ui/button';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -17,7 +16,6 @@ import { Kbd } from '@/shared/components/ui/kbd';
 import { cn } from '@/shared/utils/cn';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcutLabel } from '@/shared/hooks/useShortcutLabel';
-import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 import type { AppHeaderProps } from '@/shared/types/types';
 import { useThemeMode } from '@/shared/hooks/useThemeMode';
 
@@ -35,8 +33,6 @@ export const AppHeader = ({
   const searchShortcut = useShortcutLabel(SHORTCUTS.search);
   const themeShortcut = useShortcutLabel(SHORTCUTS.toggleTheme);
   const { themeMode, toggleThemeMode } = useThemeMode();
-  const { id } = useParams({ strict: false });
-  const { data: session } = useSessionDetail(id);
 
   return (
     <header
@@ -55,15 +51,8 @@ export const AppHeader = ({
         >
           {isDesktop ? <PanelLeftIcon /> : <MenuIcon />}
         </IconAction>
-        {!isDesktop && <NebulaLogo />}
-        {session && (
-          <>
-            <span aria-hidden className="text-faint">
-              /
-            </span>
-            <SessionTitle sessionId={session.id} title={session.title} />
-          </>
-        )}
+        {!isDesktop && <NebulaLogo className="max-sm:size-11 max-sm:justify-center max-sm:pr-0" />}
+        <HeaderTitle />
       </div>
       <Button
         variant="outline"
