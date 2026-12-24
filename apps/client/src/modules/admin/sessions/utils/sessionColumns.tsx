@@ -9,6 +9,7 @@ import { AdminLastActive } from '@/modules/admin/shared/components/AdminLastActi
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import type { SessionsSearch } from '@/modules/admin/sessions/types/types';
+import { formatCount } from '@/shared/utils/format/number';
 import { resources } from '@/resources';
 
 const { columns: text, yes, no } = resources.admin.sessions;
@@ -34,7 +35,7 @@ export const sessionColumns = column.columns([
   column.accessor('messageCount', {
     meta: { priority: 'medium' },
     header: () => <span className={RIGHT_CELL}>{text.messages}</span>,
-    cell: (info) => <span className={RIGHT_CELL}>{info.getValue()}</span>,
+    cell: (info) => <span className={RIGHT_CELL}>{formatCount(info.getValue())}</span>,
   }),
   column.accessor('updatedAt', {
     id: 'lastActivity',

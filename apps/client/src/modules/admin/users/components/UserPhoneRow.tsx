@@ -1,5 +1,6 @@
 import { AdminLastActive } from '@/modules/admin/shared/components/AdminLastActive';
 import { UserStatusBadge } from '@/modules/admin/users/components/UserStatusBadge';
+import { resources } from '@/resources';
 import type { UserPhoneRowProps } from '@/modules/admin/users/types/types';
 
 /** A User in the phone list: name over email, then the status and when they were last active. */
@@ -11,6 +12,7 @@ export const UserPhoneRow = ({ user }: UserPhoneRowProps) => (
     </span>
     <UserStatusBadge status={user.status} />
     <span className="w-8 shrink-0 text-right text-muted-foreground tabular-nums">
+      <span className="sr-only">{resources.admin.users.columns.lastActive} </span>
       <AdminLastActive at={user.updatedAt} />
     </span>
   </>

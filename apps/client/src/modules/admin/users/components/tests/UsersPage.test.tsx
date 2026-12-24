@@ -197,7 +197,7 @@ describe('Users page', () => {
 
     await user.click(
       await screen.findByRole('button', {
-        name: resources.admin.sortMenu.trigger(text.columns.lastActive),
+        name: `${resources.admin.sortMenu.trigger(text.columns.lastActive)}, ${resources.admin.sortMenu.desc}`,
       }),
     );
     await user.click(await screen.findByRole('menuitemradio', { name: text.columns.created }));

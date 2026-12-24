@@ -3,7 +3,7 @@ import { areaY, defineChart, dot, lineY } from '@tanstack/charts';
 import { scalePoint } from '@tanstack/charts/scales/point';
 import { Chart } from '@tanstack/charts/react/tooltip';
 import type { AreaChartProps } from '@/shared/types/types';
-import { dayAxis, edgeAnchor, valueScale, valueTicks } from '@/shared/utils/chartAxes';
+import { dayAxis, edgeAnchor, valueScale, valueTicks } from '@/shared/components/charts/chartAxes';
 
 const FILL = 'area-fill';
 

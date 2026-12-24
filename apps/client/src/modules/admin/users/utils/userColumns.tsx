@@ -14,6 +14,7 @@ import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { formatDay } from '@/shared/utils/format/date';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import type { UsersSearch } from '@/modules/admin/users/types/types';
+import { formatCount } from '@/shared/utils/format/number';
 import { resources } from '@/resources';
 
 const { columns: text } = resources.admin.users;
@@ -59,10 +60,10 @@ export const userColumns = column.columns([
     meta: { priority: 'low' },
     // The API has no order by Sessions, so this column is a plain label.
     header: () => <span className={RIGHT_CELL}>{text.sessions}</span>,
-    cell: (info) => <span className={RIGHT_CELL}>{info.getValue()}</span>,
+    cell: (info) => <span className={RIGHT_CELL}>{formatCount(info.getValue())}</span>,
   }),
   column.accessor('messagesSent', {
     header: () => sortHeader('messagesSent', text.messages, true),
-    cell: (info) => <span className={RIGHT_CELL}>{info.getValue()}</span>,
+    cell: (info) => <span className={RIGHT_CELL}>{formatCount(info.getValue())}</span>,
   }),
 ]);

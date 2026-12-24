@@ -60,8 +60,14 @@ export const LatestAuditEntries = () => {
           </thead>
           <tbody>
             {data.entries.map((entry) => (
-              <tr key={entry.id} className="h-[37px] border-t border-border max-sm:h-11">
-                <td className="truncate pr-3 font-medium text-foreground">{entry.action}</td>
+              <tr key={entry.id} className="h-[37px] border-t border-border max-sm:h-13">
+                <td className="truncate pr-3 font-medium text-foreground">
+                  {entry.action}
+                  {/* A phone has no room for the Actor column, and these rows open no detail. */}
+                  <span className="block truncate font-normal text-muted-foreground sm:hidden">
+                    <AdminActorCell entry={entry} />
+                  </span>
+                </td>
                 <td className="truncate pr-3 max-sm:hidden">
                   <AdminActorCell entry={entry} />
                 </td>

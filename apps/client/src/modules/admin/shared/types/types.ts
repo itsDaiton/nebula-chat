@@ -203,6 +203,8 @@ export type AdminDeltaProps = {
   versus?: string;
 };
 
+export type AdminFiguresProps = { children: ReactNode };
+
 export type AdminFigureProps = {
   label: string;
   value: string;

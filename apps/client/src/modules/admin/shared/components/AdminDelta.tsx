@@ -1,6 +1,7 @@
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react';
 import type { AdminDeltaProps } from '@/modules/admin/shared/types/types';
 import { resources } from '@/resources';
+import { DASH } from '@/shared/utils/format/dash';
 import { cn } from '@/shared/utils/cn';
 
 const { delta: directions, vsPrevious } = resources.admin.overview;
@@ -26,9 +27,9 @@ export const AdminDelta = ({ delta, versus }: AdminDeltaProps) => {
             {delta.text}
           </>
         ) : (
-          '—'
+          DASH
         )}
-      </span>
+      </span>{' '}
       <span className={versus ? 'font-normal text-muted-foreground' : 'sr-only'}>
         {versus ?? vsPrevious}
       </span>

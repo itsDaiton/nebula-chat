@@ -8,12 +8,13 @@ import { ADMIN_DEFAULT_RANGE } from '@/modules/admin/shared/utils/adminDefaults'
 import { AdminFigure } from '@/modules/admin/shared/components/AdminFigure';
 import { AdminFigures } from '@/modules/admin/shared/components/AdminFigures';
 import { OverviewHero } from '@/modules/admin/overview/components/OverviewHero';
-import { OverviewSkeleton } from '@/modules/admin/overview/components/OverviewSkeleton';
+import { AdminOverviewSkeleton } from '@/modules/admin/shared/components/AdminOverviewSkeleton';
 import type { OverviewFigureId } from '@/modules/admin/overview/types/types';
 import { overviewFigures } from '@/modules/admin/overview/utils/overviewKpis';
 import { OVERVIEW_FIGURES } from '@/modules/admin/overview/utils/overviewSearch';
 import { overviewQueryOptions } from '@/modules/admin/overview/utils/overviewQueryOptions';
 import { resources } from '@/resources';
+import { ErrorState } from '@/shared/components/ErrorState';
 import { cn } from '@/shared/utils/cn';
 
 const route = getRouteApi('/_app/admin/');
@@ -23,7 +24,9 @@ const rangeOptions = Object.values(GetAdminOverviewRange).map((value) => ({ valu
 export const OverviewPage = () => {
   const { range = ADMIN_DEFAULT_RANGE, figure = OVERVIEW_FIGURES[0] } = route.useSearch();
   const navigate = route.useNavigate();
-  const { data, isPending, isError, isPlaceholderData } = useQuery(overviewQueryOptions(range));
+  const { data, isPending, error, isPlaceholderData, refetch } = useQuery(
+    overviewQueryOptions(range),
+  );
   const figures = data ? overviewFigures(data) : [];
   const selected = figures.find(({ id }) => id === figure);
 
@@ -46,10 +49,12 @@ export const OverviewPage = () => {
       >
         {text.title}
       </AdminPageTitle>
-      {isError && <p className="px-4 text-base sm:px-6 text-muted-foreground">{text.loadFailed}</p>}
+      {error && !data && (
+        <ErrorState title={text.loadFailed} error={error} onRetry={() => void refetch()} />
+      )}
       {isPending && (
         <output aria-label={text.loading} className="px-4 pt-1.5 sm:px-6">
-          <OverviewSkeleton />
+          <AdminOverviewSkeleton />
         </output>
       )}
       {data && selected && (

@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getGetUserMockHandler,
@@ -94,5 +95,28 @@ describe('SessionMetaPanel data states', () => {
     expect(await screen.findByText(panel.ownerFailed)).toBeInTheDocument();
     expect(screen.getByText(transcript.loadFailed)).toBeInTheDocument();
     expect(screen.queryByRole('status', { name: panel.ownerLoading })).not.toBeInTheDocument();
+  });
+
+  it('keeps the transcript error on screen while a retry runs, then shows the Session', async () => {
+    server.use(mockApiError('get', API_ROUTE.adminSession, 500));
+    await renderRoute(`/admin/sessions/${SESSION_ID}`);
+    const retry = await screen.findByRole('button', { name: resources.common.retry });
+
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      getReadSessionMockHandler(async () => {
+        await held;
+        return detail;
+      }),
+    );
+    await userEvent.click(retry);
+    expect(screen.getByText(transcript.loadFailed)).toBeInTheDocument();
+
+    release();
+    expect(await screen.findByText(transcript.empty)).toBeInTheDocument();
+    expect(screen.queryByText(transcript.loadFailed)).not.toBeInTheDocument();
   });
 });

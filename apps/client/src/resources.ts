@@ -402,7 +402,7 @@ export const resources = {
         messagesSent: 'Messages sent per day',
         estimatedSpend: 'Est. spend per day',
       },
-      previousDays: (days: number) => `on the previous ${days} days`,
+      previousDays: (days: string) => `on the previous ${days} days`,
       conversionNote: 'The chart counts the Guests who registered each day.',
       day: 'Day',
       value: 'Value',

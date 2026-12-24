@@ -1,4 +1,4 @@
-import { ArrowUpDownIcon } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
 import { AdminFilterChip } from '@/modules/admin/shared/components/AdminFilterChip';
 import type { AdminSortMenuProps } from '@/modules/admin/shared/types/types';
 import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
@@ -22,12 +22,14 @@ export const AdminSortMenu = <TColumn extends string>({
   dir,
   onChange,
 }: AdminSortMenuProps<TColumn>) => (
-  <div className="@[50rem]/toolbar:hidden">
+  // The table's 50rem less the toolbar's own side padding, so both change at one width.
+  <div className="@min-[47.25rem]/toolbar:hidden">
     <AdminFilterChip active={false}>
       <DropdownMenu>
         <DropdownMenuTrigger className={FILTER_CHIP_TRIGGER}>
-          <ArrowUpDownIcon />
+          {dir === 'asc' ? <ArrowUpIcon /> : <ArrowDownIcon />}
           {text.trigger(options.find(({ value }) => value === sort)?.label ?? sort)}
+          <span className="sr-only">, {text[dir]}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="min-w-44">
           <DropdownMenuRadioGroup

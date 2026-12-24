@@ -15,6 +15,7 @@ import { formatUsd } from '@/shared/utils/format/money';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import type { RunsSearch } from '@/modules/admin/runs/types/types';
+import { formatCount } from '@/shared/utils/format/number';
 import { resources } from '@/resources';
 
 const { columns: text } = resources.admin.runs;
@@ -73,7 +74,7 @@ export const runColumns = column.columns([
   column.accessor('stepCount', {
     meta: { priority: 'low' },
     header: () => <span className={RIGHT_CELL}>{text.steps}</span>,
-    cell: (info) => <span className={RIGHT_CELL}>{info.getValue()}</span>,
+    cell: (info) => <span className={RIGHT_CELL}>{formatCount(info.getValue())}</span>,
   }),
   column.accessor('tokensUsed', {
     meta: { priority: 'medium' },

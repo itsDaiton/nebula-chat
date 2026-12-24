@@ -103,7 +103,7 @@ describe('Overview page', () => {
     expect(await screen.findByRole('heading', { name: text.title })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/admin');
     expect(await screen.findByRole('img', { name: text.charts.messagesSent })).toBeInTheDocument();
-    expect(screen.getByText(text.previousDays(4))).toBeInTheDocument();
+    expect(screen.getByText(text.previousDays('4'))).toBeInTheDocument();
     const messages = figure(text.tiles.messagesSent);
     expect(messages).toHaveAttribute('aria-pressed', 'true');
     expect(messages).toHaveTextContent('18,240');

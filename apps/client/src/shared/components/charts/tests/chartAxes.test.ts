@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayTicks, valueTicks } from '@/shared/utils/chartAxes';
+import { dayTicks, valueTicks } from '@/shared/components/charts/chartAxes';
 
 describe('valueTicks', () => {
   it.each([

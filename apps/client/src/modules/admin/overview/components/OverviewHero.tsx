@@ -5,6 +5,7 @@ import { resources } from '@/resources';
 import { AreaChart } from '@/shared/components/charts/AreaChart';
 import { useIsDesktop } from '@/shared/hooks/useIsDesktop';
 import { formatUtcDay } from '@/shared/utils/format/date';
+import { formatCount } from '@/shared/utils/format/number';
 
 const text = resources.admin.overview;
 
@@ -21,7 +22,7 @@ export const OverviewHero = ({ figure, overview }: OverviewHeroProps) => {
         <p className="text-3xl leading-[1.15] font-medium tracking-[-0.045em] tabular-nums">
           {figure.value}
         </p>
-        <AdminDelta delta={figure.delta} versus={text.previousDays(days.length)} />
+        <AdminDelta delta={figure.delta} versus={text.previousDays(formatCount(days.length))} />
         {/* The one figure whose days are not its own unit: a rate over the range, counts per day. */}
         {figure.id === 'guestConversion' && (
           <p className="text-sm text-muted-foreground">{text.conversionNote}</p>

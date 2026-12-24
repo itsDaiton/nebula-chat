@@ -2,6 +2,7 @@ import { Link, getRouteApi } from '@tanstack/react-router';
 import { ArrowLeftIcon, EyeIcon, MessageSquareIcon } from 'lucide-react';
 import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
 import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
+import { useSessionRetry } from '@/modules/chat/hooks/useSessionRetry';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
@@ -16,7 +17,9 @@ const text = resources.admin.sessions.transcript;
 /** A Session's Messages as an Admin reads them: the chat's own rendering, read-only, under a notice of the Audit entry. */
 export const SessionTranscriptPage = () => {
   const { sessionId } = route.useParams();
-  const { data: session, isPending, error, isFetching, refetch } = useSessionRead(sessionId);
+  const read = useSessionRead(sessionId);
+  const { data: session, isPending } = read;
+  const { error, isRetrying, retry } = useSessionRetry(sessionId, [read]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -42,14 +45,14 @@ export const SessionTranscriptPage = () => {
           <ErrorState
             title={text.loadFailed}
             error={error}
-            isRetrying={isFetching}
-            onRetry={() => void refetch()}
+            isRetrying={isRetrying}
+            onRetry={retry}
           />
         )}
         {session?.messages.length === 0 && (
           <StateMessage icon={MessageSquareIcon} title={text.empty} />
         )}
-        {isPending && (
+        {isPending && !isRetrying && (
           <output aria-label={text.loading}>
             <TranscriptColumn className="pt-7">
               <ChatMessageSkeletons />

@@ -4,9 +4,9 @@ import { cursorHost } from '@tanstack/charts/cursor';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { Chart } from '@tanstack/charts/react/tooltip';
 import { ChartKey } from '@/shared/components/charts/ChartKey';
-import { useChartCursor } from '@/shared/hooks/useChartCursor';
+import { useChartCursor } from '@/shared/components/charts/useChartCursor';
 import type { StackedBarChartProps } from '@/shared/types/types';
-import { dayAxis, valueScale, valueTicks } from '@/shared/utils/chartAxes';
+import { dayAxis, valueScale, valueTicks } from '@/shared/components/charts/chartAxes';
 import { stackTotals, seriesPaints, sortedDates } from '@/shared/utils/chartSeries';
 
 const HEIGHT = 272;
