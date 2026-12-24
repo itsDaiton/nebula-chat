@@ -312,8 +312,8 @@ describe('the Run job', () => {
       attempt: 1,
       status: 'completed',
       input: {
-        model: 'gpt-4o-mini',
-        parameters: { temperature: 0, maxOutput: 16_384 },
+        model: 'gpt-6-luna',
+        parameters: { effort: 'none', temperature: 0, maxOutput: 128_000 },
         system: 'Language detection prompt',
         human: 'Kolik je dva plus dva?',
       },
@@ -725,7 +725,7 @@ describe('the Run job', () => {
       expect(opening?.text).toContain('"englishRestatement": "How much is two plus two?"');
       expect(opening?.text).toContain('Kolik je dva plus dva?');
       expect(stepsIn('orchestrator')[0]?.input).toMatchObject({
-        model: 'gpt-4.1',
+        model: 'gpt-6.1-terra',
         system: 'Orchestrator prompt',
       });
     });
@@ -777,7 +777,7 @@ describe('the Run job', () => {
         expect.objectContaining({
           stepId: analyst.id,
           agent: 'analyst',
-          model: 'gpt-4.1-mini',
+          model: 'gpt-6.1-terra',
           inputTokens: 100,
           outputTokens: 20,
           outcome: 'completed',

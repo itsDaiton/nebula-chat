@@ -1,13 +1,14 @@
 {
-  "version": "2026-12-15-b846a173-f48b-45c0-88f6-79708cab292b",
-  "hash": "55a70c89726819a4c328e06ec752462e092007e37c1d01ea2f5debf39e54e44b",
+  "version": "2026-12-24-31844e64-c358-4b5f-9052-307a101625fd",
+  "hash": "5865693b48a6b8402dc11dc5b0613c2210a5159f7ef9f9d2cac91c6fdf051816",
   "name": "orchestrator",
   "kind": "agent",
   "label": "Planning the work",
-  "model": "gpt-4.1",
+  "model": "gpt-6.1-terra",
   "prompt": "orchestrator",
   "tools": [],
   "parameters": {
+    "effort": "none",
     "temperature": 0.2
   }
 }

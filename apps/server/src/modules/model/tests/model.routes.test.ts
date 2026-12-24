@@ -71,7 +71,7 @@ describe('GET /api/models', () => {
     const models = res.json<{ models: { id: string; retired: boolean }[] }>().models;
 
     expect(models.find((model) => model.id === 'gpt-5')?.retired).toBe(true);
-    expect(models.find((model) => model.id === 'gpt-4o')?.retired).toBe(false);
+    expect(models.find((model) => model.id === 'gpt-6-luna')?.retired).toBe(false);
   });
 
   it('says which Models are Premium, so the picker can grey them out for a Metered user', async () => {

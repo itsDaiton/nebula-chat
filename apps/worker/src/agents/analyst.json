@@ -1,14 +1,15 @@
 {
-  "version": "2026-11-23-7e1a5880-15fb-42df-9f89-9069aa8b062a",
-  "hash": "9a9d6f1a5fb208f2009eff241b6acd58127b0aeb10a9a85e6541181a6610898c",
+  "version": "2026-12-24-c3231abc-8064-421a-9558-958e7b197ded",
+  "hash": "37f0d447cdff3a21764f45bd230de91942805f219bc9a27ec3ca62cba584a9ab",
   "name": "analyst",
   "kind": "delegate",
   "label": "Analysing",
   "description": "Works through a question or problem step by step and reports a reasoned conclusion. Give it everything it needs in the task.",
-  "model": "gpt-4.1-mini",
+  "model": "gpt-6.1-terra",
   "prompt": "analyst",
   "tools": [],
   "parameters": {
+    "effort": "none",
     "temperature": 0.3
   }
 }

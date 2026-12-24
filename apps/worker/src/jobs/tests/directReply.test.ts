@@ -96,7 +96,7 @@ beforeEach(() => {
     operations.push('persist');
     await created(message);
   };
-  db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-4o-mini' });
+  db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-6-luna' });
   db.messages.push(
     { id: 'm-1', sessionId: SESSION_ID, role: 'user', content: 'Hi' },
     { id: 'm-2', sessionId: SESSION_ID, role: 'assistant', content: 'Hello!' },
@@ -134,7 +134,7 @@ describe('the Direct reply job', () => {
     expect(model.calls[0]).toMatchObject({
       provider: 'openai',
       apiKey: 'sk-openai',
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       systemPrompt: 'You are the Direct reply prompt.',
       userMessage: 'What is 2+2?',
       history: [
@@ -169,7 +169,7 @@ describe('the Direct reply job', () => {
       'nebula.message.id': MESSAGE_ID,
       'nebula.reply.message.id': STREAM_ID,
       'nebula.job.id': 'job-1',
-      'gen_ai.request.model': 'gpt-4o-mini',
+      'gen_ai.request.model': 'gpt-6-luna',
       'gen_ai.usage.output_tokens': 1,
     });
   });
@@ -233,7 +233,7 @@ describe('the Direct reply job', () => {
     });
 
     it('reports a Session the User does not own as not found, without calling the model', async () => {
-      db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: OTHER_USER_ID, model: 'gpt-4o-mini' });
+      db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: OTHER_USER_ID, model: 'gpt-6-luna' });
       const model = scriptedModel(['4']);
       await run(model.streamChat);
 
@@ -494,7 +494,7 @@ describe('the Direct reply job', () => {
       const otherPrompt = scriptedModel(['6']);
       await run(otherPrompt.streamChat, { ...payload, messageId: OTHER_MESSAGE_ID });
 
-      db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-4o' });
+      db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-6.1-terra' });
       const otherModel = scriptedModel(['4']);
       await run(otherModel.streamChat);
 
@@ -586,7 +586,7 @@ describe('the Direct reply job', () => {
       reasoningTokens: 300,
       estimated: false,
     };
-    const cost = estimateCost('gpt-4o-mini', billed);
+    const cost = estimateCost('gpt-6-luna', billed);
 
     it('records one Model call for a reply, with the provider-reported tokens and the cost at the catalog price', async () => {
       await run(scriptedModel(['4'], undefined, billed).streamChat);
@@ -597,12 +597,12 @@ describe('the Direct reply job', () => {
           userId: USER_ID,
           sessionId: SESSION_ID,
           provider: 'openai',
-          model: 'gpt-4o-mini',
+          model: 'gpt-6-luna',
           inputTokens: 1_000,
           cachedInputTokens: 200,
           outputTokens: 500,
           reasoningTokens: 300,
-          parameters: { temperature: 0.7, maxOutput: 16_384 },
+          parameters: { effort: 'medium', maxOutput: 128_000 },
           tokensEstimated: false,
           costUsd: cost,
           durationMs: expect.any(Number),
@@ -676,7 +676,7 @@ describe('the Direct reply job', () => {
         userId: USER_ID,
         sessionId: SESSION_ID,
         provider: 'openai',
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         inputTokens: 0,
         cachedInputTokens: 0,
         outputTokens: 0,
@@ -785,7 +785,7 @@ describe('the Direct reply job', () => {
   });
 
   it('can reply on a catalog Model other than the default', async () => {
-    db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-4.1' });
+    db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-6.1-terra' });
     await run(scriptedModel(['4']).streamChat);
 
     expect(streamed().at(-1)).toEqual({ type: 'end' });
@@ -805,7 +805,7 @@ describe('trace propagation', () => {
     expect(job!.name).toBe('direct-replies process');
     expect(job!.spanContext().traceId).toBe(TRACE_ID);
     expect(job!.parentSpanContext?.spanId).toBe(PARENT_ID);
-    expect(model!.name).toBe('chat gpt-4o-mini');
+    expect(model!.name).toBe('chat gpt-6-luna');
     expect(model!.spanContext().traceId).toBe(TRACE_ID);
     expect(model!.parentSpanContext?.spanId).toBe(job!.spanContext().spanId);
   });

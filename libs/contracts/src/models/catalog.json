@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-21-be9a5a43-215b-4d9a-ac84-02d61ba27223",
-  "hash": "46c12c1f221a47930be5342e7e027e977df33b31753926c7b850a3dbe104bc8a",
+  "version": "2026-12-24-2d86bf84-b6f1-4332-ae83-eefaf2bae08f",
+  "hash": "9117e534d7c0df1819251c976bd2b95111574039d52eea7a9d95aec310b6eff3",
   "defaultModels": {
     "openai": "gpt-6-luna",
     "anthropic": "claude-haiku-5-5"
@@ -19,6 +19,7 @@
         }
       },
       "tokenizer": "o200k_base",
+      "retired": true,
       "prices": {
         "input": 2.5,
         "cachedInput": 1.25,
@@ -38,6 +39,7 @@
         }
       },
       "tokenizer": "o200k_base",
+      "retired": true,
       "prices": {
         "input": 0.15,
         "cachedInput": 0.075,
@@ -77,6 +79,7 @@
         }
       },
       "tokenizer": "o200k_base",
+      "retired": true,
       "prices": {
         "input": 2,
         "cachedInput": 0.5,
@@ -96,6 +99,7 @@
         }
       },
       "tokenizer": "o200k_base",
+      "retired": true,
       "prices": {
         "input": 0.4,
         "cachedInput": 0.1,
