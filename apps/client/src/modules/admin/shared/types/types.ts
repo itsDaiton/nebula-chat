@@ -2,12 +2,9 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
 import type { ColumnDef, RowData } from '@tanstack/react-table';
-import type { adminTableFeatures } from '@/modules/admin/shared/utils/adminTableFeatures';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import type { ErrorEnvelope } from '@/libs/api/generated/model/errorEnvelope';
 import type { ErrorType } from '@/libs/api/client';
-
-export type AdminTableFeatures = typeof adminTableFeatures;
 
 export type AdminColumnMeta = {
   /** What leaves first as the table narrows: `low` beside an open panel or at 1024, `medium` on a phone. */
@@ -15,6 +12,8 @@ export type AdminColumnMeta = {
   /** A width class for free text, which gives way and is cut before the table outgrows its sheet. */
   share?: string;
 };
+
+export type AdminTableFeatures = { columnMeta: AdminColumnMeta };
 
 export type AdminColumns<TRow extends RowData> = ColumnDef<AdminTableFeatures, TRow>[];
 
