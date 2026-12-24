@@ -35,8 +35,8 @@ export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
               <AvatarFallback className="text-lg">{initialsOf(user.name)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-base font-semibold">{user.name}</h2>
-              <p className="truncate font-mono text-2xs text-faint">{user.email}</p>
+              <h2 className="truncate text-base font-medium">{user.name}</h2>
+              <p className="truncate text-xs text-muted-foreground">{user.email}</p>
             </div>
           </>
         )}

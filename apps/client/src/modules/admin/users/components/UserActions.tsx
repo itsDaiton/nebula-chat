@@ -36,8 +36,8 @@ export const UserActions = ({ user }: UserActionsProps) => {
         };
 
   return (
-    <section ref={resetOnLeave} aria-label={text.title} className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium text-muted-foreground">{text.title}</h3>
+    <section ref={resetOnLeave} aria-label={text.title} className="flex flex-col gap-1.5">
+      <h3 className="mb-0.5 text-xs text-muted-foreground">{text.title}</h3>
       <UserActionButton
         label={role.label}
         icon={role.icon}
