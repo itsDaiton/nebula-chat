@@ -1,10 +1,11 @@
 import { RunBrief } from '@/modules/inspector/components/RunBrief';
 import { RunEndNotice } from '@/modules/runs/components/RunEndNotice';
 import { RunHeader } from '@/modules/inspector/components/RunHeader';
-import { RunStepGroup } from '@/modules/inspector/components/RunStepGroup';
+import { RunStepDetail } from '@/modules/inspector/components/RunStepDetail';
+import { RunSteps } from '@/modules/runs/components/RunSteps';
 import { useRun } from '@/modules/runs/hooks/useRun';
 import type { RunViewProps } from '@/modules/inspector/types/types';
-import { groupSteps } from '@/modules/runs/utils/groupSteps';
+import { isRunEnded } from '@/modules/runs/utils/isRunEnded';
 import { resources } from '@/resources';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 
@@ -33,15 +34,16 @@ export const RunView = ({ runId, audited }: RunViewProps) => {
   }
 
   return (
-    <div className="flex flex-col gap-3.5 p-3.5">
+    <div className="flex flex-col gap-[22px] p-3.5">
       <RunHeader run={run} />
       <RunEndNotice run={run} />
       {run.brief && <RunBrief brief={run.brief} />}
-      <div className="flex flex-col gap-0.5">
-        {groupSteps(run.steps).map((group) => (
-          <RunStepGroup key={group.key} group={group} />
-        ))}
-      </div>
+      <RunSteps
+        steps={run.steps}
+        isLive={!isRunEnded(run.status)}
+        renderDetail={(step) => <RunStepDetail step={step} />}
+        className="-mt-3 text-sm [--step-row:28px] max-sm:[--step-row:44px]"
+      />
     </div>
   );
 };

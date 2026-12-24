@@ -5,7 +5,6 @@ import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
 import { RunCard } from '@/modules/chat/components/RunCard';
 import { useRunCardStore } from '@/modules/chat/stores/useRunCardStore';
 import type { RunCardProps, RunProgress } from '@/modules/chat/types/types';
-import type { RunStep as Step } from '@/modules/runs/types/types';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
@@ -14,7 +13,7 @@ import { server } from '@/test/msw';
 import { renderWithProviders } from '@/test/render';
 import { aRun as aSavedRun, aStep as aSavedStep, RUN_ID } from '@/test/runs';
 
-const { run: text } = resources.chat;
+const { end, stepUnfinished } = resources.runs;
 
 const aRun = (status: RunProgress['status']): RunProgress => ({
   status,
@@ -40,41 +39,8 @@ const aRun = (status: RunProgress['status']): RunProgress => ({
   ],
 });
 
-const aStep = (id: string, phase: Step['phase'], over: Partial<Step> = {}): Step => ({
-  id,
-  attempt: 1,
-  phase,
-  name: id.replace(/-\d+$/, ''),
-  status: 'completed',
-  turn: 0,
-  parentStepId: null,
-  ...over,
-});
-
-const anOrchestratedRun = (): RunProgress => ({
-  status: null,
-  steps: [
-    aStep('language', 'intake'),
-    aStep('session', 'intake'),
-    aStep('plan-1', 'orchestrator', { name: 'orchestrator', turn: 1 }),
-    aStep('analyst-1', 'delegate', { turn: 1, parentStepId: 'plan-1' }),
-    aStep('critic-1', 'delegate', { turn: 1, parentStepId: 'plan-1' }),
-    aStep('plan-2', 'orchestrator', { name: 'orchestrator', turn: 2 }),
-    aStep('analyst-2', 'delegate', {
-      turn: 2,
-      parentStepId: 'plan-2',
-      status: 'running',
-    }),
-    aStep('critic-2', 'delegate', {
-      turn: 2,
-      parentStepId: 'plan-2',
-      status: 'failed',
-    }),
-  ],
-});
-
 const rowsOf = (group: string) =>
-  within(screen.getByRole('group', { name: group }))
+  within(screen.getByRole('region', { name: group }))
     .getAllByRole('listitem')
     .map((row) => `${row.textContent}: ${within(row).getByRole('img').getAttribute('aria-label')}`);
 
@@ -109,7 +75,7 @@ describe('RunCard', () => {
     renderCard({ live: aRun('cancelled') });
     await userEvent.click(await toggle());
 
-    expect(stepStates()).toEqual(['Completed', text.stepUnfinished]);
+    expect(stepStates()).toEqual(['Completed', stepUnfinished]);
     expect(screen.getByText('cancelled')).toBeInTheDocument();
   });
 
@@ -119,58 +85,12 @@ describe('RunCard', () => {
     expect(screen.queryByText('running')).not.toBeInTheDocument();
   });
 
-  it('groups an orchestrated Run by Intake, then each turn with its delegates', () => {
-    renderCard({ live: anOrchestratedRun(), isStreaming: true });
-
-    expect(screen.getAllByRole('group').map((group) => group.getAttribute('aria-label'))).toEqual([
-      'Intake',
-      'Turn 1',
-      'Turn 2',
-    ]);
-    expect(rowsOf('Intake')).toEqual([
-      'Detecting the language: Completed',
-      'Summarising the Session: Completed',
-    ]);
-    expect(rowsOf('Turn 1')).toEqual([
-      'Planning the workorchestrator: Completed',
-      'Analysinganalyst: Completed',
-      'Reviewingcritic: Completed',
-    ]);
-  });
-
-  it('shows a failed delegate beside one still running in the same turn', () => {
-    renderCard({ live: anOrchestratedRun(), isStreaming: true });
-
-    expect(rowsOf('Turn 2')).toEqual([
-      'Planning the workorchestrator: Completed',
-      'Analysinganalyst: Running',
-      `Reviewingcritic${text.stepFailed}: Failed`,
-    ]);
-  });
-
-  it('marks Intake Steps as running in parallel', () => {
-    renderCard({ live: anOrchestratedRun(), isStreaming: true });
-
-    expect(
-      within(screen.getByRole('group', { name: 'Intake' })).getByText(text.parallel),
-    ).toBeInTheDocument();
-  });
-
-  it('lists a Run with no Orchestrator turns flat, under no group', async () => {
-    const steps = [aStep('language', 'intake'), aStep('output', 'output')];
-    renderCard({ live: { status: 'completed', steps } });
-    await userEvent.click(await toggle());
-
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
-  });
-
   it('draws a saved Run collapsed to its status, Step count and duration', async () => {
     renderCard();
 
-    const card = await screen.findByRole('button', { name: /^Run\s*partial\s*9 Steps · 41\.2s$/ });
+    const card = await screen.findByRole('button', { name: /^Run\s*partial\s*9 Steps in 41\.2s$/ });
     expect(card).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Intake' })).not.toBeInTheDocument();
   });
 
   it('expands a saved Run in place from the chevron, without selecting it', async () => {
@@ -178,18 +98,15 @@ describe('RunCard', () => {
     await userEvent.click(await toggle());
 
     expect(rowsOf('Turn 2')).toEqual([
-      'Planning the workorchestrator: Completed',
-      'Analysinganalyst: Completed',
-      `Reviewingcritic${text.stepFailed}: Failed`,
+      'Planning the workorchestrator2.9s: Completed',
+      'Analysinganalyst5.5s: Completed',
+      'ReviewingcriticFailed: Failed',
     ]);
-    expect(screen.getByRole('note')).toHaveTextContent(
-      'Partial answer. Reviewing (critic) failed in turn 2',
-    );
     expect(useInspectorStore.getState().selectedRunId).toBeNull();
 
     await userEvent.click(await toggle());
 
-    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Intake' })).not.toBeInTheDocument();
   });
 
   it('lists the Steps of a saved Run labelled and grouped, a retried one once', async () => {
@@ -207,8 +124,8 @@ describe('RunCard', () => {
     renderCard();
     await userEvent.click(await toggle());
 
-    expect(rowsOf('Intake')).toEqual(['Detecting the language: Completed']);
-    expect(rowsOf('Turn 1')).toEqual(['Planning the workorchestrator: Completed']);
+    expect(rowsOf('Intake')).toEqual(['Detecting the language1.0s: Completed']);
+    expect(rowsOf('Turn 1')).toEqual(['Planning the workorchestrator2.0s: Completed']);
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
   });
 
@@ -249,7 +166,53 @@ describe('RunCard', () => {
     await userEvent.click(await toggle());
 
     expect(screen.getByText('cancelled')).toBeInTheDocument();
-    expect(screen.getByRole('note')).toHaveTextContent(resources.runs.end.cancelledReason);
+    expect(screen.getByRole('note')).toHaveTextContent(end.cancelledReason);
+  });
+
+  it.each([
+    ['failed', `${end.failedTitle} ${end.failedFallback}`],
+    ['cancelled', `${end.cancelledTitle} ${end.cancelledReason}`],
+  ] as const)('states why a %s Run ended while still collapsed', async (status, reason) => {
+    server.use(getGetRunMockHandler(aSavedRun({ status, steps: [] })));
+    renderCard();
+
+    expect(await screen.findByRole('note')).toHaveTextContent(reason);
+    expect(await toggle()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('leaves the reason a partial Run ended early to the answer below it', async () => {
+    renderCard();
+    await userEvent.click(await toggle());
+
+    expect(rowsOf('Answer')).toHaveLength(1);
+    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+  });
+
+  it('times the Run and its finished Steps from the saved Run while it streams', async () => {
+    const startedAt = new Date(Date.now() - 26_000).toISOString();
+    const finished = aSavedStep('s1', 'intake', 'language', 0.8);
+    server.use(
+      getGetRunMockHandler(
+        aSavedRun({ status: 'running', startedAt, finishedAt: null, steps: [finished] }),
+      ),
+    );
+    renderCard({ live: aRun(null), isStreaming: true });
+
+    expect(
+      await screen.findByRole('button', { name: /^Run\s*running\s*, 0:2\d\s*Turn 1$/ }),
+    ).toBeVisible();
+    expect(rowsOf('Intake')).toEqual(['Detecting the language0.8s: Completed']);
+    expect(rowsOf('Turn 1')).toEqual(['Analysinganalyst: Running']);
+  });
+
+  it('shows a waiting Run by how many Steps it has done, and still selects it', async () => {
+    renderCard({ stepsDone: 4 });
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: /^Run\s*Waiting for you\s*4 Steps done$/ }),
+    );
+
+    expect(useInspectorStore.getState().selectedRunId).toBe(RUN_ID);
   });
 
   it('still opens the Inspector when the Run could not be loaded', async () => {

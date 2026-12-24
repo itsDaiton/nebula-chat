@@ -1,7 +1,7 @@
 import { XIcon } from 'lucide-react';
 import { useParams } from '@tanstack/react-router';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
-import { RunSessionHeader } from '@/modules/inspector/components/RunSessionHeader';
+import { RunSessionFacts } from '@/modules/inspector/components/RunSessionFacts';
 import { RunEmptyState } from '@/modules/inspector/components/RunEmptyState';
 import { RunView } from '@/modules/inspector/components/RunView';
 import { SessionView } from '@/modules/inspector/components/SessionView';
@@ -25,7 +25,7 @@ export const Inspector = ({ onClose }: InspectorProps) => {
   const view = isRun ? 'run' : 'session';
 
   return (
-    <div data-view={view} className="flex min-h-0 flex-1 flex-col">
+    <div data-view={view} className="flex min-h-0 flex-1 flex-col max-sm:px-1.5">
       <div className="flex shrink-0 items-center justify-between pt-2.5 pr-2 pl-3.5">
         <h2 className="text-base font-medium text-foreground">{views[view]}</h2>
         <IconButton
@@ -49,8 +49,8 @@ export const Inspector = ({ onClose }: InspectorProps) => {
         )}
         {isRun ? (
           <>
-            {id && <RunSessionHeader />}
             {selectedRunId === null ? <RunEmptyState /> : <RunView runId={selectedRunId} />}
+            {id && <RunSessionFacts />}
           </>
         ) : (
           (!id || session) && <SessionView />

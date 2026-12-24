@@ -26,17 +26,16 @@ export const SessionView = () => {
   const model = findModel(models, usedModel);
 
   return (
-    <div className="flex flex-col gap-4 p-3.5">
+    <div className="flex flex-col gap-[22px] p-3.5">
       {!id && <Notice icon={InfoIcon}>{text.newChatNotice}</Notice>}
-      <InspectorSection label={text.model}>
-        <div className="flex items-center gap-2.5 rounded-md bg-raised p-3">
-          {model && <ProviderLogo provider={model.provider} className="size-5" />}
-          <div className="min-w-0">
-            <p className="truncate font-medium">{model?.label ?? usedModel}</p>
-            <p className="truncate font-mono text-2xs text-faint">{usedModel}</p>
-          </div>
+      <section className="flex items-center gap-3">
+        <h2 className="sr-only">{text.model}</h2>
+        {model && <ProviderLogo provider={model.provider} className="size-[22px]" />}
+        <div className="min-w-0">
+          <p className="truncate text-lg leading-tight font-medium">{model?.label ?? usedModel}</p>
+          <p className="truncate text-xs text-muted-foreground">{usedModel}</p>
         </div>
-      </InspectorSection>
+      </section>
       {model && (
         <InspectorSection label={text.limits}>
           <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 text-sm">

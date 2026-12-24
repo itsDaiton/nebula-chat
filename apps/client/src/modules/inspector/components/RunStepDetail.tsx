@@ -5,7 +5,7 @@ import { StepModelName } from '@/modules/inspector/components/StepModelName';
 import type { StepProps } from '@/modules/inspector/types/types';
 import { runDurationMs } from '@/modules/runs/utils/runDuration';
 import { formatDuration } from '@/shared/utils/format/duration';
-import { formatJson } from '@/modules/inspector/utils/formatJson';
+import { inputPreview } from '@/modules/inspector/utils/inputPreview';
 import { stepModel } from '@/modules/inspector/utils/stepModel';
 import { resources } from '@/resources';
 import { formatTokens } from '@/shared/utils/format/tokens';
@@ -15,33 +15,30 @@ const {
   run: { step: text },
 } = resources.inspector;
 
-/** A Step's facts and a clipped look at its input; the whole input and output open in a dialog. */
+/** What a Step's own line leaves out, with a clipped look at its input; the whole input and output open in a dialog. */
 export const RunStepDetail = ({ step }: StepProps) => {
-  const { name, phase, turn, tokens, attempt, error, input } = step;
+  const { tokens, attempt, error, input } = step;
   const model = stepModel(input);
-  const duration = runDurationMs(step);
+  // A failed Step's line says so in place of its time, so the time is told here.
+  const failedAfter = error ? runDurationMs(step) : null;
 
   return (
-    <div className="mt-0.5 mb-1.5 flex flex-col gap-2 rounded-md bg-raised p-2.5">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
+    <div className="mt-1 mb-1.5 flex flex-col gap-3 rounded-lg bg-hover p-3.5">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-sm">
         {model && <InspectorRow label={text.model} value={<StepModelName model={model} />} />}
-        <InspectorRow label={phase === 'tool' ? text.tool : text.agent} value={name} />
-        <InspectorRow label={text.phase} value={phase} />
-        {turn > 0 && <InspectorRow label={text.turn} value={String(turn)} />}
         {tokens !== null && (
           <InspectorRow label={text.tokens} value={run.tokens(formatTokens(tokens))} />
         )}
-        {duration !== null && (
-          <InspectorRow label={text.duration} value={formatDuration(duration)} />
+        {failedAfter !== null && (
+          <InspectorRow label={text.duration} value={formatDuration(failedAfter)} />
         )}
         {attempt > 1 && <InspectorRow label={text.attempt} value={String(attempt)} />}
         {error && <InspectorRow label={text.error} value={error.error} tone="destructive" />}
       </dl>
-      {error && <p className="text-xs text-foreground-secondary">{error.message}</p>}
-      <p className="text-xs font-medium text-muted-foreground">{text.input}</p>
-      <ClippedPreview>
-        <pre className="break-words whitespace-pre-wrap text-foreground-secondary">
-          {formatJson(input)}
+      {error && <p className="text-sm text-foreground-secondary">{error.message}</p>}
+      <ClippedPreview className="max-h-[54px]">
+        <pre className="font-mono text-2xs leading-[1.55] break-words whitespace-pre-wrap">
+          {inputPreview(input)}
         </pre>
       </ClippedPreview>
       <RunStepDialog step={step} />

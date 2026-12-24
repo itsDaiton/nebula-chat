@@ -1,33 +1,47 @@
 import type { Run } from '@/libs/api/generated/model/run';
-import type { RunCardInput, RunProgress } from '@/modules/chat/types/types';
+import type { RunCardInput, RunCardView, RunProgress } from '@/modules/chat/types/types';
 import { mapSavedRun } from '@/modules/chat/utils/mapSavedRun';
 import { runDurationMs } from '@/modules/runs/utils/runDuration';
-import { groupSteps } from '@/modules/runs/utils/groupSteps';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { resources } from '@/resources';
 
+const { runs: text } = resources;
+
+// The stream reports neither Step times nor the Brief, so both come from the saved Run once it has them.
+const withSaved = (live: RunProgress, saved: Run): RunProgress => ({
+  ...live,
+  brief: saved.brief,
+  steps: live.steps.map((step) => {
+    const known = saved.steps.find(({ id, attempt }) => id === step.id && attempt === step.attempt);
+    return known
+      ? { ...step, startedAt: known.startedAt, finishedAt: known.finishedAt, error: known.error }
+      : step;
+  }),
+});
+
+const toRun = (live: RunProgress | undefined, saved: Run | undefined) => {
+  if (!saved) return live ?? null;
+  return live ? withSaved(live, saved) : mapSavedRun(saved);
+};
+
 // How many Steps an ended Run took, and for how long once it is saved.
 const endedSummary = (run: RunProgress | null, saved: Run | undefined) => {
+  if (!run) return '';
+  const steps = text.steps(run.steps.length);
   const duration = saved ? runDurationMs(saved) : null;
-  return [
-    run && resources.runs.steps(run.steps.length),
-    duration !== null && formatDuration(duration),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  return duration === null ? steps : text.stepsIn(steps, formatDuration(duration));
 };
 
 /** What the card draws: the live Run while the reply streams, else the saved one, with its status and summary line. */
-export const runCardView = ({ live, saved, isStreaming }: RunCardInput) => {
-  const run = live ?? (saved ? mapSavedRun(saved) : null);
-  const groups = groupSteps(run?.steps ?? []);
-
+export const runCardView = ({ live, saved, isStreaming, stepsDone }: RunCardInput): RunCardView => {
+  const run = toRun(live, saved);
+  if (stepsDone !== undefined) {
+    return { run, status: 'waiting', summary: text.stepsDone(stepsDone), turn: 0 };
+  }
   return {
     run,
-    status: run?.status ?? (isStreaming ? ('running' as const) : null),
-    groups,
-    // A Run with no Orchestrator turn keeps the flat list it had before turns existed.
-    hasTurns: groups.some(({ kind }) => kind === 'turn'),
+    status: run?.status ?? (isStreaming ? 'running' : null),
     summary: isStreaming ? '' : endedSummary(run, saved),
+    turn: isStreaming ? Math.max(0, ...(run?.steps ?? []).map((step) => step.turn)) : 0,
   };
 };

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Run } from '@/libs/api/generated/model/run';
 import type { RunStatus } from '@/libs/api/generated/model/runStatus';
 import type { Step } from '@/libs/api/generated/model/step';
@@ -13,11 +14,12 @@ export type InspectorState = {
   restoreRun: (runId: string | null) => void;
 };
 
-/** What the Run views need of a Step: a saved Step has it all, and a streamed one is exactly this. */
+/** What the Run views need of a Step: a saved Step has it all, a streamed one everything but its times and error. */
 export type RunStep = Pick<
   Step,
   'id' | 'name' | 'phase' | 'status' | 'turn' | 'parentStepId' | 'attempt'
-> & { error?: Step['error'] };
+> &
+  Partial<Pick<Step, 'error' | 'startedAt' | 'finishedAt'>>;
 
 /** A Run as the views read it: its status (null while it has not ended) and its Steps. */
 export type RunSummary = {
@@ -27,8 +29,8 @@ export type RunSummary = {
 };
 
 export type Timed = {
-  startedAt: string | null;
-  finishedAt: string | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
 };
 
 /** A Step in its group, indented under the Step that started it. */
@@ -48,8 +50,42 @@ export type StepGroup<T extends RunStep = RunStep> = {
 
 export type RunStatusBadgeProps = {
   status: RunStatus;
-  /** The header's badge leads with a status dot; the tab's is bare. */
+  /** Leads with a dot in the status colour. */
   withDot?: boolean;
+  className?: string;
+};
+
+export type RunStatusTextProps = {
+  status: RunStatus;
+  className?: string;
+};
+
+export type RunStepRowProps = {
+  step: RunStep;
+  /** The Run is still going, so a Step without an end is running rather than cut short. */
+  isLive: boolean;
+};
+
+export type RunStepRailsProps = {
+  depth: number;
+  /** The depths whose line runs on to a Step further down. */
+  rails: number[];
+};
+
+type StepOptions<T extends RunStep> = {
+  isLive: boolean;
+  /** What a selected Step opens underneath; without it the Steps are plain lines. */
+  renderDetail?: (step: T) => ReactNode;
+};
+
+export type RunStepProps<T extends RunStep> = StepRow<T> & StepOptions<T> & { rails: number[] };
+
+export type RunStepListProps<T extends RunStep> = StepOptions<T> & { rows: StepRow<T>[] };
+
+export type RunStepGroupProps<T extends RunStep> = StepOptions<T> & { group: StepGroup<T> };
+
+export type RunStepsProps<T extends RunStep> = StepOptions<T> & {
+  steps: T[];
   className?: string;
 };
 

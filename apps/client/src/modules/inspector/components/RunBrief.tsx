@@ -10,12 +10,12 @@ export const RunBrief = ({ brief }: RunBriefProps) => {
   const parts = briefParts(brief);
   return (
     <InspectorSection label={resources.inspector.run.brief}>
-      <ClippedPreview>
-        <dl className="flex flex-col gap-2">
+      <ClippedPreview className="text-sm leading-normal">
+        <dl>
           {parts.map(({ agent, text }) => (
             <div key={agent}>
-              <dt className="text-faint">{agent}</dt>
-              <dd className="break-words whitespace-pre-wrap text-foreground-secondary">{text}</dd>
+              <dt className="sr-only">{agent}</dt>
+              <dd className="break-words whitespace-pre-wrap">{text}</dd>
             </div>
           ))}
         </dl>

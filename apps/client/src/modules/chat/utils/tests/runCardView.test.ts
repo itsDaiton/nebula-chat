@@ -10,7 +10,7 @@ describe('runCardView', () => {
       isStreaming: true,
     });
 
-    expect(view.run).toEqual({ status: null, steps: [] });
+    expect(view.run).toMatchObject({ status: null, steps: [] });
     expect(view.status).toBe('running');
     expect(view.summary).toBe('');
   });
@@ -19,16 +19,33 @@ describe('runCardView', () => {
     const view = runCardView({ saved: aRun(), isStreaming: false });
 
     expect(view.status).toBe('partial');
-    expect(view.summary).toBe('9 Steps · 41.2s');
-    expect(view.hasTurns).toBe(true);
+    expect(view.summary).toBe('9 Steps in 41.2s');
+  });
+
+  it('takes no times from a saved attempt the live Run has moved past', () => {
+    const streamed = {
+      id: 'language',
+      attempt: 2,
+      phase: 'intake' as const,
+      name: 'language',
+      status: 'running' as const,
+      turn: 0,
+      parentStepId: null,
+    };
+
+    const view = runCardView({
+      live: { status: null, steps: [streamed] },
+      saved: aRun(),
+      isStreaming: true,
+    });
+
+    expect(view.run?.steps).toEqual([streamed]);
   });
 
   it('has nothing before either Run has arrived', () => {
     expect(runCardView({ isStreaming: false })).toMatchObject({
       run: null,
       status: null,
-      groups: [],
-      hasTurns: false,
       summary: '',
     });
   });

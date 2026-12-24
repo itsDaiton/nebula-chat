@@ -23,7 +23,9 @@ describe('RunView', () => {
     renderRun();
 
     expect(await screen.findByText('partial')).toBeInTheDocument();
-    expect(screen.getByText(/^9 Steps · 41\.2s · 27 Oct, \d\d:\d\d$/)).toBeInTheDocument();
+    expect(screen.getByText('41.2s')).toBeInTheDocument();
+    expect(screen.getByText(/^27 Oct, \d\d:\d\d$/)).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(9);
     expect(screen.getByText('38,410 / 60,000 tokens')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Run budget' })).toHaveValue(38410);
   });
@@ -55,11 +57,11 @@ describe('RunView', () => {
     await user.click(await screen.findByRole('button', { name: text.briefShowFull }));
 
     const dialog = within(await screen.findByRole('dialog', { name: 'Brief' }));
-    expect(dialog.getByRole('heading', { name: 'language' })).toBeInTheDocument();
+    expect(dialog.getByRole('heading', { name: 'Detecting the language' })).toBeInTheDocument();
     expect(
       dialog.getByText(/englishRestatement: Compare BullMQ and Redis Streams\./),
     ).toBeInTheDocument();
-    expect(dialog.getByRole('heading', { name: 'session' })).toBeInTheDocument();
+    expect(dialog.getByRole('heading', { name: 'Summarising the Session' })).toBeInTheDocument();
     expect(dialog.getByText('summary: The user owns the worker app.')).toBeInTheDocument();
   });
 
@@ -77,7 +79,7 @@ describe('RunView', () => {
     expect(turn2.getByText('2 in parallel')).toBeInTheDocument();
     expect(turn2.getAllByRole('button')).toHaveLength(3);
     expect(
-      turn2.getByRole('button', { name: /^Failed\s*Reviewing\s*critic\s*3\.0s$/ }),
+      turn2.getByRole('button', { name: /^Failed\s*Reviewing\s*critic\s*Failed$/ }),
     ).toBeInTheDocument();
     expect(turn2.getAllByRole('img', { name: 'Completed' })).toHaveLength(2);
 
@@ -96,8 +98,7 @@ describe('RunView', () => {
     await user.click(turn2.getByRole('button', { name: /Reviewing\s*critic/ }));
 
     expect(await turn2.findByText('claude-3-5-haiku-20241022')).toBeInTheDocument();
-    expect(turn2.getByText('Agent').nextElementSibling).toHaveTextContent('critic');
-    expect(turn2.getByText('delegate')).toBeInTheDocument();
+    expect(turn2.getByText('Duration').nextElementSibling).toHaveTextContent('3.0s');
     expect(turn2.getByText('2,912 tokens')).toBeInTheDocument();
     expect(turn2.getByText('Internal')).toBeInTheDocument();
     expect(turn2.getByText('The model timed out')).toBeInTheDocument();
@@ -115,6 +116,19 @@ describe('RunView', () => {
     const dialog = within(await screen.findByRole('dialog', { name: /Writing the answer/ }));
     expect(dialog.getByText(/You are the output\./)).toBeInTheDocument();
     expect(dialog.getByText(/"answer": "Keep BullMQ\."/)).toBeInTheDocument();
+  });
+
+  it("tells a failed Step's Agent, phase, turn and error in its dialog", async () => {
+    const user = userEvent.setup();
+    renderRun();
+    const turn2 = within(await group('Turn 2'));
+    await user.click(turn2.getByRole('button', { name: /Reviewing/ }));
+
+    await user.click(await turn2.findByRole('button', { name: text.step.showFull }));
+
+    const dialog = within(await screen.findByRole('dialog', { name: 'Reviewing critic' }));
+    expect(dialog.getByText('Delegate, Turn 2')).toBeInTheDocument();
+    expect(dialog.getByText('Internal: The model timed out')).toBeInTheDocument();
   });
 
   it('explains why a partial Run is partial', async () => {

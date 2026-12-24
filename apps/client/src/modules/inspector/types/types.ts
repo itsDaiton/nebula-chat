@@ -3,7 +3,6 @@ import type { Message } from '@/libs/api/generated/model/message';
 import type { Run } from '@/libs/api/generated/model/run';
 import type { Session } from '@/libs/api/generated/model/session';
 import type { Step } from '@/libs/api/generated/model/step';
-import type { StepGroup } from '@/modules/runs/types/types';
 
 export type InspectorProps = {
   onClose: () => void;
@@ -29,6 +28,7 @@ export type FullContentDialogProps = {
 };
 
 export type ClippedPreviewProps = {
+  className?: string;
   children: ReactNode;
 };
 
@@ -55,10 +55,6 @@ export type RunBriefDialogProps = {
   parts: BriefPart[];
 };
 
-export type RunStepGroupProps = {
-  group: StepGroup<Step>;
-};
-
 export type StepProps = {
   step: Step;
 };
@@ -66,6 +62,9 @@ export type StepProps = {
 export type StepIoProps = {
   label: string;
   value: unknown;
+  /** Written to be read, so set as text rather than as code. */
+  isProse?: boolean;
+  isError?: boolean;
 };
 
 export type StepModelNameProps = {

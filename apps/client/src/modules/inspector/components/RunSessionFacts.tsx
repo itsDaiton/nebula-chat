@@ -1,5 +1,6 @@
 import { useParams } from '@tanstack/react-router';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
+import { InspectorSection } from '@/modules/inspector/components/InspectorSection';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
@@ -8,16 +9,20 @@ import { useSessionMessages } from '@/shared/hooks/useSessionMessages';
 const { session: text } = resources.inspector;
 
 /** What the Run view says about its Session: the Model is per Agent there, so only when and how much. */
-export const RunSessionHeader = () => {
+export const RunSessionFacts = () => {
   const { id } = useParams({ strict: false });
   const { data: session } = useSessionDetail(id);
   const { data: messages } = useSessionMessages(id);
   if (!session) return null;
 
   return (
-    <dl className="mx-3.5 mt-3.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 border-b border-border pb-3.5 text-sm">
-      <InspectorRow label={text.created} value={formatDateTime(session.createdAt)} />
-      <InspectorRow label={text.messages} value={String(messages?.length ?? 0)} />
-    </dl>
+    <div className="px-3.5 pt-2 pb-3.5">
+      <InspectorSection label={text.session}>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 text-sm">
+          <InspectorRow label={text.messages} value={String(messages?.length ?? 0)} />
+          <InspectorRow label={text.created} value={formatDateTime(session.createdAt)} />
+        </dl>
+      </InspectorSection>
+    </div>
   );
 };
