@@ -169,6 +169,13 @@ export type AdminSortHeaderProps<
   alignRight?: boolean;
 };
 
+export type AdminSortMenuProps<TColumn extends string> = {
+  options: { value: TColumn; label: string }[];
+  sort: TColumn;
+  dir: 'asc' | 'desc';
+  onChange: (order: { sort: TColumn; dir: 'asc' | 'desc' }) => void;
+};
+
 export type AdminOwnerLinkProps = { owner: { id: string; name: string }; className?: string };
 
 export type AdminToggleChipProps = {
@@ -191,7 +198,11 @@ export type AdminOwnerFilterProps = { userId: string; onClear: () => void };
 
 export type KpiDelta = { direction: 'up' | 'down' | 'flat'; text: string };
 
-export type AdminDeltaProps = { delta: KpiDelta | null };
+export type AdminDeltaProps = {
+  delta: KpiDelta | null;
+  /** The comparison written out after the change; left out, only a screen reader hears it. */
+  versus?: string;
+};
 
 export type AdminFigureProps = {
   label: string;

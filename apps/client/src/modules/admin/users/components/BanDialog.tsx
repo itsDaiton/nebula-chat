@@ -141,7 +141,7 @@ export const BanDialog = ({ user, open, onClose }: BanDialogProps) => {
             <Button type="button" variant="outline" onClick={close}>
               {resources.admin.users.actions.cancel}
             </Button>
-            <Button type="submit" variant="destructive" loading={ban.isPending}>
+            <Button type="submit" variant="destructive-solid" loading={ban.isPending}>
               {ban.isPending ? text.confirming : text.confirm}
             </Button>
           </DialogFooter>

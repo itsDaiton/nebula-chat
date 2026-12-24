@@ -371,6 +371,13 @@ export const resources = {
       if (!direction) return `Sort by ${column}`;
       return `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`;
     },
+    sortMenu: {
+      trigger: (column: string) => `Sort: ${column}`,
+      column: 'Sort by',
+      direction: 'Direction',
+      desc: 'Descending',
+      asc: 'Ascending',
+    },
     overview: {
       title: 'Overview',
       rangeLabel: 'Range',

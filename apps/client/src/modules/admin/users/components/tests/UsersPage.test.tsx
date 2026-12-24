@@ -190,6 +190,23 @@ describe('Users page', () => {
     );
   });
 
+  it('sorts from the toolbar menu, which stands in for headers a narrow table hides', async () => {
+    serveUsers([aUser()]);
+    const user = userEvent.setup();
+    const { router } = await renderRoute('/admin/users');
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: resources.admin.sortMenu.trigger(text.columns.lastActive),
+      }),
+    );
+    await user.click(await screen.findByRole('menuitemradio', { name: text.columns.created }));
+
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ sort: 'createdAt', dir: 'desc' }),
+    );
+  });
+
   it('sorts by a column, newest or largest first, and reverses on a second click', async () => {
     serveUsers([aUser()]);
     const { router } = await renderRoute('/admin/users');

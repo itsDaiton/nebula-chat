@@ -7,7 +7,7 @@ const { delta: directions, vsPrevious } = resources.admin.overview;
 const icons = { up: ArrowUpIcon, down: ArrowDownIcon, flat: MinusIcon } as const;
 
 /** A KPI's change against the previous period; a dash when there is nothing to compare. */
-export const AdminDelta = ({ delta }: AdminDeltaProps) => {
+export const AdminDelta = ({ delta, versus }: AdminDeltaProps) => {
   const Icon = delta && icons[delta.direction];
 
   return (
@@ -20,9 +20,17 @@ export const AdminDelta = ({ delta }: AdminDeltaProps) => {
     >
       {Icon && <Icon aria-hidden className="size-3" />}
       <span>
-        {delta && <span className="sr-only">{directions[delta.direction]} </span>}
-        {delta ? delta.text : '—'}
-        <span className="sr-only"> {vsPrevious}</span>
+        {delta ? (
+          <>
+            <span className="sr-only">{directions[delta.direction]} </span>
+            {delta.text}
+          </>
+        ) : (
+          '—'
+        )}
+      </span>
+      <span className={versus ? 'font-normal text-muted-foreground' : 'sr-only'}>
+        {versus ?? vsPrevious}
       </span>
     </span>
   );

@@ -10,7 +10,7 @@ with the module's usual layers (`components/`, `hooks/`, `stores/`, `utils/`, `t
 at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes every tab's right panel.
 
 - **A tab imports no other tab.** What two tabs use lives in `admin/shared/` as one wrapper, hook or util, named
-  `Admin*` (`AdminChoiceFilter`, `AdminDateFilter`, `AdminOwnerFilter`, `AdminSegmented`, `ADMIN_BADGE`), never a copy and
+  `Admin*` (`AdminChoiceFilter`, `AdminDateFilter`, `AdminOwnerFilter`, `AdminSegmented`, `AdminSortMenu`), never a copy and
   never an `Audit*` or `User*` piece the others borrow. dependency-cruiser enforces it
   (`client-admin-tabs-isolated`, `client-admin-shared-not-tabs`).
 - **Types split per tab** (`<tab>/types/types.ts`); a type two tabs read moves to `shared/types/types.ts`.
@@ -23,7 +23,7 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
   `AdminTablePager`, hidden while there is nothing to page; a toolbar chip takes its look from `chipChrome`.
 - **A table never scrolls sideways; its columns leave by priority.** A column definition says when with `meta: { priority }`: `low` goes first (beside an
   open panel, at 1024), `medium` on a phone, none stays. `columnClass` turns that into a container query on the table's own width, never the window's. A column
-  that can leave must have its value in the detail panel, and a free-text column takes a `share` width class so its text is cut before the table outgrows its sheet. Test which columns carry which priority
+  that can leave must have its value in the detail panel, and a free-text column takes a `share` width class so its text is cut before the table outgrows its sheet. A sortable one also goes in the toolbar's `AdminSortMenu`, shown only while the table is that narrow. Test which columns carry which priority
   (`columnsWithPriority`); prove the hiding with a screenshot.
 - **On a phone a table can be a list:** pass `renderPhoneRow` to `AdminDataTable` (Users does) and `AdminPhoneList` draws one button per row, at its own virtual row height.
 - **A page's right panel is one entry in the `panels` map of `AdminLayout`**, reading `selected` from the URL; the transcript's panel

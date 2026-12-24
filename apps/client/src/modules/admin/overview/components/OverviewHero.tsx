@@ -21,10 +21,7 @@ export const OverviewHero = ({ figure, overview }: OverviewHeroProps) => {
         <p className="text-3xl leading-[1.15] font-medium tracking-[-0.045em] tabular-nums">
           {figure.value}
         </p>
-        <div className="flex flex-wrap items-baseline gap-x-1">
-          <AdminDelta delta={figure.delta} />
-          <span className="text-muted-foreground">{text.previousDays(days.length)}</span>
-        </div>
+        <AdminDelta delta={figure.delta} versus={text.previousDays(days.length)} />
         {/* The one figure whose days are not its own unit: a rate over the range, counts per day. */}
         {figure.id === 'guestConversion' && (
           <p className="text-sm text-muted-foreground">{text.conversionNote}</p>
