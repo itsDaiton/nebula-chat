@@ -13,10 +13,11 @@ All apps and libs are built by a single workflow, [`build.yml`](./build.yml):
 - **`checks`** runs the static checks once for all selected packages:
   `install → format check → typecheck and build → lint`.
 - **`test`** runs beside it, once per selected package as a matrix leg:
-  `install → test with coverage → Sonar scan → quality gate → PR comment`. The
-  Sonar steps are guarded on `SONAR_TOKEN`, so dependabot/fork PRs (which do not
-  receive the secret) skip Sonar instead of failing — `checks` and the tests
-  still gate those PRs.
+  `install → test with coverage`. Vitest's 80% thresholds are the coverage gate.
+- **`sonar`** follows the tests, once per package with a Sonar project:
+  `restore coverage → Sonar scan → quality gate → PR comment`. It reports on the
+  PR but `build-result` does not wait for it. Its steps are guarded on
+  `SONAR_TOKEN`, which dependabot/fork PRs do not receive.
 - **`build-result`** is a single gate job that always runs and passes iff
   `checks` and every triggered `test` leg succeeded (or were skipped because no
   package changed).

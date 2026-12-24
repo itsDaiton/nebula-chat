@@ -481,9 +481,10 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  pr[Pull request] --> build["build.yml<br/>changed packages: format, typecheck, build, lint<br/>beside one test + coverage + Sonar leg each"]
+  pr[Pull request] --> build["build.yml<br/>changed packages: format, typecheck, build, lint<br/>beside one test + coverage leg each"]
   pr --> mega[mega-linter.yml]
   build --> result{build-result}
+  build -->|"after the tests, not gating"| sonar[SonarCloud quality gate]
   result -->|green| main[Merge to main]
   main --> rp["release-please.yml<br/>one release PR per component,<br/>auto-merged"]
   rp --> tags["Tags such as<br/>nebula-chat-server-v*"]
