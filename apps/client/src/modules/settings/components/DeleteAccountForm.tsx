@@ -28,7 +28,6 @@ export const DeleteAccountForm = ({ cancel }: DeleteAccountFormProps) => {
       >
         <Skeleton className="h-9" />
         <Skeleton className="h-9" />
-        <span className="self-end">{cancel}</span>
       </output>
     );
   }

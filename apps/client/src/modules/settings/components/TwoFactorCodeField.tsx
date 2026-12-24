@@ -20,22 +20,21 @@ export const TwoFactorCodeField = ({ control, isPending, error }: TwoFactorCodeF
         {twoFactor.code}
       </label>
       <div className="flex flex-wrap items-center gap-2.5">
-        <div className="[&_[data-slot=input-otp-group]]:gap-1.5 max-sm:[&_[data-slot=input-otp-slot]]:h-11 sm:[&_[data-slot=input-otp-slot]]:w-[34px]">
-          <TotpInput
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            id={id}
-            aria-invalid={fieldProps['aria-invalid']}
-          />
-        </div>
+        <TotpInput
+          value={field.value}
+          onChange={field.onChange}
+          onBlur={field.onBlur}
+          id={id}
+          aria-invalid={fieldProps['aria-invalid']}
+        />
         <Button
           type="submit"
           size="sm"
           className="h-10"
-          disabled={field.value.length !== TOTP_CODE_LENGTH || isPending}
+          disabled={field.value.length !== TOTP_CODE_LENGTH}
+          loading={isPending}
         >
-          {twoFactor.verify}
+          {isPending ? twoFactor.working : twoFactor.verify}
         </Button>
       </div>
       <FieldError>{error}</FieldError>

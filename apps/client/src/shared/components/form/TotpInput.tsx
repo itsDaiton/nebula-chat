@@ -11,7 +11,7 @@ import type { TotpInputProps } from '@/shared/types/types';
 // Shrinks below its 44 px on a narrow phone rather than leave the card.
 const LARGE_SLOT = 'h-[50px] w-11 min-w-0 rounded-md font-mono text-xl font-medium';
 const COMPACT_SLOT =
-  'size-10 rounded-md border font-mono text-lg first:rounded-md first:border last:rounded-md';
+  'h-10 w-10 max-sm:h-11 sm:w-[34px] rounded-md border font-mono text-lg first:rounded-md first:border last:rounded-md';
 
 const HALF = TOTP_CODE_LENGTH / 2;
 const indexes = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => from + i);

@@ -4,7 +4,7 @@ import { SegmentedControl } from '@/modules/settings/components/SegmentedControl
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
 import { ThemePreview } from '@/modules/settings/components/ThemePreview';
 import { resources } from '@/resources';
-import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
+import { useIsDesktop } from '@/shared/hooks/useIsDesktop';
 import { cn } from '@/shared/utils/cn';
 
 const { theme } = resources.settings.appearance;
@@ -14,7 +14,7 @@ const THEMES = ['system', 'light', 'dark'] as const;
 export const ThemeSetting = () => {
   const { theme: current, setTheme } = useTheme();
   const active = THEMES.find((mode) => mode === current) ?? 'system';
-  const hasRoom = useMediaQuery('(min-width: 40rem)');
+  const hasRoom = useIsDesktop();
 
   return (
     <SettingsRow label={theme.label} description={theme.description} stacked>

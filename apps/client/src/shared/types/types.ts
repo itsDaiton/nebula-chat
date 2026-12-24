@@ -209,7 +209,7 @@ export type CardHeadingProps = {
 };
 
 /** What a result card reports: `sent` is an email on its way, `warning` a dead link with a way to get a new one. */
-export type CardOutcome = AlertStatus | 'warning' | 'sent';
+type CardOutcome = AlertStatus | 'warning' | 'sent';
 
 export type CardStatusProps = {
   title: string;

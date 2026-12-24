@@ -38,6 +38,9 @@ const toneOf = (hue: number, random: () => number): StarTone => {
   return hue < 0.46 && random() > 0.35 ? 'rose' : 'plain';
 };
 
+/** The chance of a star where the clouds are this dense; never quite none. */
+const chanceAt = (density: number) => density ** 2.4 + 0.0025;
+
 /** The galaxy's stars gathered into clouds along a diagonal band, thinned out where the logo sits. */
 export const createNebulaStars = (): StarGroup[] => {
   const random = seededRandom(SEED);
@@ -51,13 +54,13 @@ export const createNebulaStars = (): StarGroup[] => {
     const band = Math.exp(-(((y - 470 + (x - 720) * 0.45) / 250) ** 2));
     const clear = Math.min(1, Math.hypot((x - 720) / 210, (y - 200) / 60) ** 3);
     // Density never exceeds the band, so most misses skip the noise, the costly part.
-    if (roll > (band ** 2.4 + 0.0025) * clear) continue;
+    if (roll > chanceAt(band) * clear) continue;
 
     const warpedX = x + (noise(x / 260, y / 260) - 0.5) * 300;
     const warpedY = y + (noise(x / 260 + 20, y / 260) - 0.5) * 300;
     const cloud = noise(warpedX / 200 + 3, warpedY / 200 + 8);
     const density = Math.min(1, Math.max(0, cloud - 0.4) * 4.2) * band;
-    if (roll > (density ** 2.4 + 0.0025) * clear) continue;
+    if (roll > chanceAt(density) * clear) continue;
 
     const isBright = random() > 0.985;
     const radius = isBright ? 1.2 + random() * 0.9 : 0.35 + random() * 0.55;

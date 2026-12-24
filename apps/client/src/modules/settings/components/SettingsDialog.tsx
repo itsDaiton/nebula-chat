@@ -46,7 +46,7 @@ export const SettingsDialog = () => {
         showCloseButton
         // Not the search box: focus lands on the current section so the keyboard opens on the nav.
         initialFocus={activeNav}
-        className="app-shell flex h-dvh max-w-none flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-none md:grid md:h-[640px] md:max-h-[calc(100dvh-2rem)] md:max-w-[min(900px,calc(100%-2rem))] md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-1 md:rounded-xl [&>[data-slot=dialog-close]]:text-muted-foreground max-sm:[&>[data-slot=dialog-close]]:top-1.5 max-sm:[&>[data-slot=dialog-close]]:right-1.5"
+        className="app-shell flex h-dvh max-w-none flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-[min(900px,calc(100%-2rem))] md:grid sm:h-[640px] sm:max-h-[calc(100dvh-2rem)] md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-1 sm:rounded-xl [&>[data-slot=dialog-close]]:text-muted-foreground max-sm:[&>[data-slot=dialog-close]]:top-1.5 max-sm:[&>[data-slot=dialog-close]]:right-1.5"
       >
         <div className="flex min-h-0 min-w-0 flex-col gap-3 px-4 pt-14 pb-3 md:bg-raised md:px-2.5 md:pt-3.5 md:dark:bg-panel">
           <DialogTitle className="px-2 pt-1 pb-0.5 text-lg font-semibold max-md:sr-only">
