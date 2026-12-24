@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.0.3...nebula-chat-client-v6.1.0) (2026-12-24)
+
+
+### Features
+
+* **client:** NEB-1344 base styles and shared data states ([#1353](https://github.com/itsDaiton/nebula-chat/issues/1353)) ([4d3e411](https://github.com/itsDaiton/nebula-chat/commit/4d3e411e761c7a341d305f3a9690ccd7634902da))
+
 ## [6.0.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.0.2...nebula-chat-client-v6.0.3) (2026-12-23)
 
 
