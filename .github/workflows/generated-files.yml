@@ -35,8 +35,6 @@ jobs:
         with:
           node-version-file: '.nvmrc'
           install: false
-          cache: true
-          save-cache: false
       - name: Install dependencies
         run: pnpm install --ignore-scripts
       - name: Build workspace libs
