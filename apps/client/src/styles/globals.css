@@ -267,6 +267,7 @@ html[data-motion='reduced'] *::after {
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+
     /* Keeps the outline in view when focus scrolls a list. */
     scroll-margin: 4px;
   }
@@ -290,7 +291,7 @@ html[data-motion='reduced'] *::after {
   box-shadow: var(--elevation-popup);
 
   /* In dark mode a popup sits lighter than the sheet, so the shades drawn on it step up too. */
-  &:is(.dark *) {
+  @variant dark {
     --raised: #2a2a2a;
     --hover: #2c2c2c;
     --border: #2c2c2c;
