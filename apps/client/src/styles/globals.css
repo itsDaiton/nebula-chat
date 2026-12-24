@@ -24,6 +24,8 @@
   --success: #157038;
   --warning: #a14a06;
   --destructive: #b51919;
+  /* White text sits on it in both themes. */
+  --destructive-solid: #d92626;
 
   /* The galaxy's coloured stars. */
   --star: #0a8f7c;
@@ -148,6 +150,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
+  --color-destructive-solid: var(--destructive-solid);
   --color-anthropic: var(--anthropic);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);

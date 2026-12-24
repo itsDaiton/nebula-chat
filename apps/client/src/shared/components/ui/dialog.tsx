@@ -25,6 +25,8 @@ const DialogClose = ({ ...props }: DialogPrimitive.Close.Props) => (
 const DialogOverlay = ({ className, ...props }: DialogPrimitive.Backdrop.Props) => (
   <DialogPrimitive.Backdrop
     data-slot="dialog-overlay"
+    // Base UI leaves out the backdrop of a dialog opened from a dialog; ours dims the one below.
+    forceRender
     className={cn(
       'fixed inset-0 isolate z-50 bg-scrim duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
       className,

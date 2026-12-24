@@ -203,3 +203,5 @@ export type TwoFactorIdleStepProps = {
 };
 
 export type OwnKeysOptions = { enabled?: boolean };
+
+export type DeleteAccountFormProps = { cancel: ReactNode };

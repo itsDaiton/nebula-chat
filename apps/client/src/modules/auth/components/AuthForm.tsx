@@ -16,6 +16,7 @@ export const AuthForm = <Values extends FieldValues>({
   config,
   header = 'full',
   compact,
+  cancel,
   onSuccess,
   onError,
   labelActions,
@@ -97,6 +98,7 @@ export const AuthForm = <Values extends FieldValues>({
         <AuthFormSubmit
           label={submitLabel}
           compact={compact}
+          cancel={cancel}
           destructive={destructive}
           isPending={isPending}
         />

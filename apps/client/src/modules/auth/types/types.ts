@@ -88,6 +88,8 @@ export type AuthFormProps<Values extends FieldValues> = {
   header?: 'full' | 'description' | 'none';
   /** The form sits among Settings controls: a button of their size and width, not a page's full-width one. */
   compact?: boolean;
+  /** A way out that sits beside the submit button, such as a dialog's Cancel. */
+  cancel?: ReactNode;
   onSuccess?: (result: AuthResult) => void;
   /** Called after the failure is shown, for a page that reacts to a specific one. */
   onError?: (error: Error) => void;
@@ -98,6 +100,7 @@ export type AuthFormProps<Values extends FieldValues> = {
 export type AuthFormSubmitProps = {
   label: string;
   compact: boolean | undefined;
+  cancel: ReactNode;
   destructive: boolean | undefined;
   isPending: boolean;
 };
