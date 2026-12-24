@@ -8,7 +8,7 @@ const arrows = { up: '▲', down: '▼', flat: '–' } as const;
 export const AdminDelta = ({ delta }: AdminDeltaProps) => (
   <div
     className={cn(
-      'font-mono text-xs',
+      'text-xs tabular-nums',
       delta?.direction === 'up' && 'text-success',
       delta?.direction === 'down' && 'text-destructive',
     )}

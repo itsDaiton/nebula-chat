@@ -18,7 +18,10 @@ const ROWS = [
 
 /** Rows of grey bars in the shape of an admin table. */
 export const AdminTableSkeleton = () => (
-  <output aria-label={resources.admin.table.loading} className="flex flex-col px-5 pt-1">
+  <output
+    aria-label={resources.admin.table.loading}
+    className="flex flex-col px-6 pt-1 max-sm:px-4"
+  >
     {ROWS.map(([name, detail]) => (
       <span
         key={`${name}-${detail}`}

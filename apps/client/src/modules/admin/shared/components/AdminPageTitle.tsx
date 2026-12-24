@@ -20,6 +20,6 @@ export const AdminPageTitle = ({ children, actions }: AdminPageTitleProps) => {
   return slot ? (
     createPortal(title, slot)
   ) : (
-    <div className="flex items-center gap-3 px-5 pt-1 pb-3">{title}</div>
+    <div className="flex items-center gap-3 px-6 pt-1 pb-3 max-sm:px-4 max-sm:pb-1">{title}</div>
   );
 };
