@@ -1,12 +1,14 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
-import { ArrowLeftIcon, EyeIcon } from 'lucide-react';
+import { ArrowLeftIcon, EyeIcon, MessageSquareIcon } from 'lucide-react';
 import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
+import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
+import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
 import { resources } from '@/resources';
+import { ErrorState } from '@/shared/components/ErrorState';
+import { StateMessage } from '@/shared/components/StateMessage';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
-import { Skeleton } from '@/shared/components/ui/skeleton';
-import { FieldError } from '@/shared/components/ui/field';
 
 const route = getRouteApi('/_app/admin/sessions_/$sessionId');
 const text = resources.admin.sessions.transcript;
@@ -14,46 +16,55 @@ const text = resources.admin.sessions.transcript;
 /** A Session's Messages as an Admin reads them: the chat's own rendering, read-only, under a notice of the Audit entry. */
 export const SessionTranscriptPage = () => {
   const { sessionId } = route.useParams();
-  const { data: session, isPending, isError } = useSessionRead(sessionId);
+  const { data: session, isPending, error, isFetching, refetch } = useSessionRead(sessionId);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-5 py-3 text-sm text-muted-foreground">
+      {session && <AdminPageTitle>{session.title}</AdminPageTitle>}
+      <div className="mx-3.5 flex shrink-0 flex-wrap items-center gap-x-2.5 rounded-lg bg-raised px-3.5 py-[9px] text-sm text-foreground-secondary">
         {session && (
           <>
-            <EyeIcon className="size-4 shrink-0" />
-            <p>{text.notice}</p>
+            <EyeIcon className="size-3.5 shrink-0" />
+            <p className="min-w-0 flex-1">{text.notice}</p>
           </>
         )}
         <Link
           to="/admin/sessions"
           search={(previous) => previous}
-          className="ml-auto inline-flex max-sm:min-h-11 items-center gap-1.5 rounded-sm whitespace-nowrap text-foreground-secondary hover:text-foreground"
+          className="ml-auto inline-flex items-center gap-1 rounded-sm whitespace-nowrap hover:text-foreground max-sm:min-h-11"
         >
           <ArrowLeftIcon className="size-3.5" />
           {text.back}
         </Link>
-      </header>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <TranscriptColumn className="pt-6">
-          {isPending && (
-            <output aria-label={text.loading} className="flex flex-col gap-4">
-              <Skeleton className="ml-auto h-10 w-2/3" />
-              <Skeleton className="h-24" />
-            </output>
-          )}
-          {isError && <FieldError>{text.loadFailed}</FieldError>}
-          {session?.messages.length === 0 && (
-            <p className="text-base text-muted-foreground">{text.empty}</p>
-          )}
-          {session && (
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {error && (
+          <ErrorState
+            title={text.loadFailed}
+            error={error}
+            isRetrying={isFetching}
+            onRetry={() => void refetch()}
+          />
+        )}
+        {session?.messages.length === 0 && (
+          <StateMessage icon={MessageSquareIcon} title={text.empty} />
+        )}
+        {isPending && (
+          <output aria-label={text.loading}>
+            <TranscriptColumn className="pt-7">
+              <ChatMessageSkeletons />
+            </TranscriptColumn>
+          </output>
+        )}
+        {session && (
+          <TranscriptColumn className="pt-7 pb-2">
             <ChatMessageList
               history={mapSessionMessages(session.messages)}
               isStreaming={false}
               readOnly
             />
-          )}
-        </TranscriptColumn>
+          </TranscriptColumn>
+        )}
       </div>
     </div>
   );
