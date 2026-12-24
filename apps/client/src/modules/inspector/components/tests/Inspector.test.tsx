@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
@@ -16,6 +17,7 @@ import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';
+import { API_ROUTE } from '@/test/api';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 import { aRun, RUN_ID } from '@/test/runs';
@@ -99,6 +101,24 @@ describe('Inspector Session view', () => {
     expect(panel.getByText('2m')).toBeInTheDocument();
     expect(panel.getByText(/^27 Oct, \d\d:\d\d$/)).toBeInTheDocument();
     expect(panel.queryByText(/system prompt/i)).not.toBeInTheDocument();
+  });
+
+  it('holds a named loading region until the Session is read', async () => {
+    const { promise: held, resolve: release } = Promise.withResolvers<void>();
+    server.use(
+      http.get(API_ROUTE.session, async () => {
+        await held;
+      }),
+    );
+    await renderRoute(`/s/${SESSION_ID}`);
+    const panel = within(await inspector());
+    const region = { name: resources.inspector.loading };
+
+    expect(await panel.findByRole('status', region)).toBeInTheDocument();
+    release();
+
+    expect(await panel.findByText('GPT-4.1 mini')).toBeInTheDocument();
+    expect(panel.queryByRole('status', region)).not.toBeInTheDocument();
   });
 
   it('shows the Model of the latest reply that has one, not the composer pick', async () => {

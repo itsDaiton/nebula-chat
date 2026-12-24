@@ -31,7 +31,7 @@ export const UsageRankedList = ({
           <div className="flex items-start">
             <CollapsibleTrigger
               aria-label={text.expandOther}
-              className="mt-2.5 grid size-5 place-items-center rounded-sm text-muted-foreground"
+              className="mt-2.5 grid size-5 max-sm:mt-0 max-sm:size-11 place-items-center rounded-sm text-muted-foreground"
             >
               <ChevronRightIcon className="size-3.5" />
             </CollapsibleTrigger>

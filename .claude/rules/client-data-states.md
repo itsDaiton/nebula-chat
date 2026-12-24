@@ -20,8 +20,8 @@ menu item that fires a mutation) are a separate concern.
 - **Not for a different entity.** A key that names another User or Session drops to its skeleton: showing
   the previous one would be misleading (`UserSessionsList`, `UserDetailPanel`).
 - **A failed page or table: `ErrorState`** (`shared/components/ErrorState.tsx`), with the surface's `loadFailed` title and
-  a "Try again" that refetches. Where a refetch clears the query's error, hold the error and pass `isRetrying`, as
-  `useSessionRetry` does. A small region inside a panel keeps its inline `loadFailed` line.
+  a "Try again" that refetches. A refetch clears the query's error: a page holds it and passes
+  `isRetrying` (`useSessionRetry`), a table drops back to its skeleton. A small region inside a panel keeps its inline `loadFailed` line.
 - **Nothing to show: `StateMessage`** (`shared/components/StateMessage.tsx`), an icon, a title and a hint. `AdminTableStatus`
   picks the skeleton, error or empty state for every admin table.
 - **Routes.** The router's defaults (`routing/router.ts`) show `RoutePending` for any loader or `beforeLoad`

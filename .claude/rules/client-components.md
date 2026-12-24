@@ -19,7 +19,7 @@ paths:
   file holds one component family with its prop types inline, the exception to one-component-per-file and
   to `types/types.ts`. Style them with Tailwind
   utilities over the tokens in `styles/globals.css` (`bg-panel`, `text-muted-foreground`, `border-border`,
-  `font-mono` for metadata and ids, `tabular-nums` for numbers), never raw colours. Tailwind's preflight is
+  `font-mono` only for code and content shown verbatim, `tabular-nums` for numbers), never raw colours. Tailwind's preflight is
   global, so a bare heading or list has no browser styling.
 - **Never hand-write a base component, and never reach for a native control that shadcn covers** (date input,
   radio, select, checkbox, switch, table, tabs). Look for it first (shadcn MCP `search_items_in_registries`,

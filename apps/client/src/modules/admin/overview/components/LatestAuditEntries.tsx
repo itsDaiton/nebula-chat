@@ -24,7 +24,7 @@ export const LatestAuditEntries = () => {
         <h2>{text.latest}</h2>
         <Link
           to="/admin/audit"
-          className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+          className="inline-flex max-sm:min-h-11 items-center gap-1 text-muted-foreground hover:text-foreground"
         >
           {text.viewAll}
           <ChevronRightIcon className="size-3" />

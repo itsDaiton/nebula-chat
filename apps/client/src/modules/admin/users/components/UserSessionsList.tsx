@@ -50,7 +50,7 @@ export const UserSessionsList = ({ userId }: UserSessionsListProps) => {
       <Link
         to="/admin/sessions"
         search={{ user: userId }}
-        className="mt-1 inline-block px-1.5 text-sm text-muted-foreground hover:text-foreground"
+        className="mt-1 inline-flex max-sm:min-h-11 items-center px-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
         {text.allSessions}
       </Link>

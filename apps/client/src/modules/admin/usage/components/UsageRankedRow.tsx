@@ -35,7 +35,7 @@ export const UsageRankedRow = ({
     </>
   );
   const className = cn(
-    'flex w-full flex-col gap-1.5 rounded-md px-2.5 py-2',
+    'flex w-full max-sm:min-h-11 flex-col gap-1.5 rounded-md px-2.5 py-2',
     highlighted && 'bg-hover',
   );
 

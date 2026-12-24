@@ -1009,6 +1009,7 @@ export const resources = {
   },
   inspector: {
     close: 'Close inspector',
+    loading: 'Loading Session details',
     views: { session: 'Session', run: 'Run' },
     session: {
       model: 'Model',
