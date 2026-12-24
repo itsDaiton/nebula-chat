@@ -19,7 +19,6 @@ export const RunFilters = ({ search, onChange }: RunFiltersProps) => {
         <AdminToggleChip
           key={status}
           active={chosen.includes(status)}
-          className="font-mono"
           onClick={() => onChange({ status: toggleChoice(chosen, status) })}
         >
           {resources.runs.status[status]}

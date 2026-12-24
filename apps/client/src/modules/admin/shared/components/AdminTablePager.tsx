@@ -22,11 +22,16 @@ export const AdminTablePager = ({
     >
       <span>{shown === undefined ? null : text.showing(shown)}</span>
       <div className="flex gap-2">
-        <Button variant="outline" size="sm" disabled={!canPrevious} onClick={onPrevious}>
+        <Button
+          variant={canPrevious ? 'outline' : 'ghost'}
+          size="sm"
+          disabled={!canPrevious}
+          onClick={onPrevious}
+        >
           {text.previous}
         </Button>
         <Button
-          variant="outline"
+          variant={nextCursor ? 'outline' : 'ghost'}
           size="sm"
           disabled={!nextCursor}
           onClick={() => nextCursor && onNext(nextCursor)}

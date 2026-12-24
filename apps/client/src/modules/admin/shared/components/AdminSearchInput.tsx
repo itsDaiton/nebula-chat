@@ -25,7 +25,7 @@ export const AdminSearchInput = ({
   }
 
   return (
-    <InputGroup ref={cancelOnUnmount} className="w-[260px]">
+    <InputGroup ref={cancelOnUnmount} className="w-[260px] max-sm:w-[220px]">
       <InputGroupAddon>
         <SearchIcon className="size-3.5" />
       </InputGroupAddon>

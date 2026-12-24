@@ -9,6 +9,13 @@ import type { ErrorType } from '@/libs/api/client';
 
 export type AdminTableFeatures = typeof adminTableFeatures;
 
+export type AdminColumnMeta = {
+  /** What leaves first as the table narrows: `low` beside an open panel or at 1024, `medium` on a phone. */
+  priority?: 'low' | 'medium';
+  /** A width class for free text, which gives way and is cut before the table outgrows its sheet. */
+  share?: string;
+};
+
 export type AdminColumns<TRow extends RowData> = ColumnDef<AdminTableFeatures, TRow>[];
 
 /** One server page of an admin table: its rows and where the next one starts. */
@@ -40,6 +47,8 @@ export type AdminFactsProps = { facts: [term: string, value: ReactNode][] };
 
 export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
   columns: AdminColumns<TRow>;
+  /** Draws a row on a phone, where the table becomes a list; without it the table stays. */
+  renderPhoneRow?: (row: TRow) => ReactNode;
   search: TSearch;
   queryOptions: (
     search: TSearch,
@@ -50,6 +59,24 @@ export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
   /** Stands above the empty message: the page's icon in the navigation. */
   icon: LucideIcon;
   text: AdminTableText;
+};
+
+type AdminRowsProps<TRow> = {
+  rows: TRow[];
+  /** Names the table or list. */
+  title: string;
+  /** The rows are the last page's while the next one loads. */
+  busy: boolean;
+  selectedId?: string;
+  onSelect: (id: string) => void;
+};
+
+export type AdminTableGridProps<TRow extends { id: string }> = AdminRowsProps<TRow> & {
+  columns: AdminColumns<TRow>;
+};
+
+export type AdminPhoneListProps<TRow> = AdminRowsProps<TRow> & {
+  renderPhoneRow: (row: TRow) => ReactNode;
 };
 
 /** The tab's own copy in `resources`: its title names the table. */

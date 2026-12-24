@@ -5,7 +5,6 @@ import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell
 import { AdminTargetCell } from '@/modules/admin/shared/components/AdminTargetCell';
 import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
 import { DEFAULT_AUDIT_ORDER } from '@/modules/admin/audit/utils/auditQueryOptions';
-import { MONO_CELL } from '@/modules/admin/shared/utils/tableCells';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { formatTimestamp } from '@/shared/utils/format/date';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
@@ -26,20 +25,30 @@ export const auditColumns = column.columns([
         label={text.time}
       />
     ),
-    cell: (info) => <span className={MONO_CELL}>{formatTimestamp(info.getValue())}</span>,
+    cell: (info) => formatTimestamp(info.getValue()),
   }),
   column.display({
     id: 'actor',
+    meta: { priority: 'medium', share: 'w-[22%]' },
     header: text.actor,
-    cell: ({ row }) => <AdminActorCell entry={row.original} />,
+    cell: ({ row }) => (
+      <span className="block">
+        <AdminActorCell entry={row.original} />
+      </span>
+    ),
   }),
   column.accessor('action', {
     header: text.action,
-    cell: (info) => <span className={MONO_CELL}>{info.getValue()}</span>,
+    cell: (info) => info.getValue(),
   }),
   column.display({
     id: 'target',
+    meta: { share: 'w-[36%]' },
     header: text.target,
-    cell: ({ row }) => <AdminTargetCell entry={row.original} />,
+    cell: ({ row }) => (
+      <span className="block truncate">
+        <AdminTargetCell entry={row.original} />
+      </span>
+    ),
   }),
 ]);

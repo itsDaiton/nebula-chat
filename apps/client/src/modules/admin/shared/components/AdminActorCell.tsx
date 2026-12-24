@@ -1,45 +1,42 @@
-import { ServerIcon, TerminalIcon, UserIcon } from 'lucide-react';
+import { ServerIcon, TerminalIcon } from 'lucide-react';
 import { resources } from '@/resources';
 import type { AdminActorCellProps } from '@/modules/admin/shared/types/types';
-import { cn } from '@/shared/utils/cn';
+import { Badge } from '@/shared/components/ui/badge';
 import { formatShortId } from '@/shared/utils/format/id';
+import { initialsOf } from '@/shared/utils/initialsOf';
 
-const pill =
-  'inline-flex items-center gap-1.5 rounded-sm border border-transparent bg-raised px-1.5 py-0.5 font-mono text-2xs';
+const NON_ADMIN_ICON = { operator: TerminalIcon, system: ServerIcon } as const;
 
-/** Who acted: an Admin by name (or short id once the account is gone), the Operator and the system as distinct outlined pills. */
+/** Who acted: an Admin by name (or short id once the account is gone), the Operator and the system as badges. */
 export const AdminActorCell = ({ entry }: AdminActorCellProps) => {
   const { actors } = resources.admin.audit;
 
-  if (entry.actorType === 'operator') {
+  if (entry.actorType !== 'admin') {
+    const Icon = NON_ADMIN_ICON[entry.actorType];
     return (
-      <span className={cn(pill, 'border-dashed border-border-strong text-muted-foreground')}>
-        <TerminalIcon className="size-3" />
-        {actors.operator}
-      </span>
+      <Badge variant="secondary">
+        <Icon />
+        {actors[entry.actorType]}
+      </Badge>
     );
   }
 
-  if (entry.actorType === 'system') {
-    return (
-      <span className={cn(pill, 'border-border-strong text-muted-foreground')}>
-        <ServerIcon className="size-3" />
-        {actors.system}
-      </span>
-    );
-  }
-
+  const name = entry.actorName ?? actors.admin;
   return (
-    <span className="inline-flex items-center gap-2">
-      <span className="grid size-5 place-items-center rounded-full bg-raised text-muted-foreground">
-        <UserIcon className="size-3" />
+    <span
+      className="inline-flex max-w-full items-center gap-2 align-middle"
+      title={entry.actorUserId ?? undefined}
+    >
+      <span
+        aria-hidden
+        className="grid size-5 shrink-0 place-items-center rounded-full bg-raised text-2xs font-medium text-foreground-secondary"
+      >
+        {initialsOf(name)}
       </span>
-      {entry.actorName ? (
-        <span title={entry.actorUserId ?? undefined}>{entry.actorName}</span>
+      {entry.actorName === null && entry.actorUserId ? (
+        <span className="font-mono text-xs">{formatShortId(entry.actorUserId)}</span>
       ) : (
-        <span className="font-mono text-xs" title={entry.actorUserId ?? undefined}>
-          {entry.actorUserId ? formatShortId(entry.actorUserId) : actors.admin}
-        </span>
+        <span className="min-w-0 truncate">{name}</span>
       )}
     </span>
   );

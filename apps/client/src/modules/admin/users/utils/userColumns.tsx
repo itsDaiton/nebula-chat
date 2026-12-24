@@ -7,7 +7,7 @@ import {
   DEFAULT_USER_ORDER,
   DEFAULT_USER_SORT,
 } from '@/modules/admin/users/utils/userQueryOptions';
-import { COUNT_CELL, MONO_CELL, RIGHT_HEADER } from '@/modules/admin/shared/utils/tableCells';
+import { RIGHT_CELL } from '@/modules/admin/shared/utils/tableCells';
 import type { ListUsersSortBy } from '@/libs/api/generated/model/listUsersSortBy';
 import { UserStatusBadge } from '@/modules/admin/users/components/UserStatusBadge';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
@@ -32,37 +32,37 @@ const route = getRouteApi('/_app/admin/users');
 
 export const userColumns = column.columns([
   column.accessor('name', {
+    meta: { share: 'w-[19%]' },
     header: text.name,
-    cell: (info) => <span className="text-foreground">{info.getValue()}</span>,
+    cell: (info) => <span className="block truncate text-foreground">{info.getValue()}</span>,
   }),
   column.accessor('email', {
+    meta: { share: 'w-[25%]' },
     header: text.email,
-    cell: (info) => <span className={MONO_CELL}>{info.getValue()}</span>,
+    cell: (info) => <span className="block truncate">{info.getValue()}</span>,
   }),
   column.accessor('status', {
     header: text.status,
     cell: (info) => <UserStatusBadge status={info.getValue()} />,
   }),
   column.accessor('createdAt', {
+    meta: { priority: 'low' },
     header: () => sortHeader('createdAt', text.created),
-    cell: (info) => <span className={MONO_CELL}>{formatDay(info.getValue())}</span>,
+    cell: (info) => formatDay(info.getValue()),
   }),
   column.accessor('updatedAt', {
     id: 'lastActive',
     header: () => sortHeader('lastActiveAt', text.lastActive),
-    cell: (info) => (
-      <span className={MONO_CELL}>
-        <AdminLastActive at={info.getValue()} />
-      </span>
-    ),
+    cell: (info) => <AdminLastActive at={info.getValue()} />,
   }),
   column.accessor('sessionsCount', {
+    meta: { priority: 'low' },
     // The API has no order by Sessions, so this column is a plain label.
-    header: () => <span className={RIGHT_HEADER}>{text.sessions}</span>,
-    cell: (info) => <span className={COUNT_CELL}>{info.getValue()}</span>,
+    header: () => <span className={RIGHT_CELL}>{text.sessions}</span>,
+    cell: (info) => <span className={RIGHT_CELL}>{info.getValue()}</span>,
   }),
   column.accessor('messagesSent', {
     header: () => sortHeader('messagesSent', text.messages, true),
-    cell: (info) => <span className={COUNT_CELL}>{info.getValue()}</span>,
+    cell: (info) => <span className={RIGHT_CELL}>{info.getValue()}</span>,
   }),
 ]);

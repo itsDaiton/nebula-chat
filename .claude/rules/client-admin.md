@@ -19,9 +19,13 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
 - **A table page is the admin kit, not a copy.** `useAdminTableSearch(adminRoute<Search>(route))` gives `search`, `change` (restarts
   at the first page) and `paging`; `useUrlSelection` opens and closes a row through `selected` in the URL; a sortable column is
   one `AdminSortHeader` (its aria-label is `resources.admin.sort`); a list query is `pagedQuery(generatedOptions, select)` with
-  `paginationConfig.adminPageSize`; cells take `MONO_CELL`, `COUNT_CELL`, `RIGHT_HEADER` and `AdminOwnerLink`. `AdminDataTable` draws
-  rows from `useVirtualRows`, takes the tab's copy as `text` (`title`, `empty`, `emptyHint`, `loadFailed`) and its nav `icon` for the empty state, and ends in
+  `paginationConfig.adminPageSize`; cells take `RIGHT_CELL`, `LINK_CELL` and `AdminOwnerLink`, in Geist (the table sets `tabular-nums`). `AdminDataTable` takes the tab's copy as `text` (`title`, `empty`, `emptyHint`, `loadFailed`) and its nav `icon` for the empty state, and ends in
   `AdminTablePager`, hidden while there is nothing to page; a toolbar chip takes its look from `chipChrome`.
+- **A table never scrolls sideways; its columns leave by priority.** A column definition says when with `meta: { priority }`: `low` goes first (beside an
+  open panel, at 1024), `medium` on a phone, none stays. `columnClass` turns that into a container query on the table's own width, never the window's. A column
+  that can leave must have its value in the detail panel, and a free-text column takes a `share` width class so its text is cut before the table outgrows its sheet. Test which columns carry which priority
+  (`columnsWithPriority`); prove the hiding with a screenshot.
+- **On a phone a table can be a list:** pass `renderPhoneRow` to `AdminDataTable` (Users does) and `AdminPhoneList` draws one button per row, at its own virtual row height.
 - **A page's right panel is one entry in the `panels` map of `AdminLayout`**, reading `selected` from the URL; the transcript's panel
   comes from a route match, not the pathname. `useAdminTableSearch(route, { keepsSelection: false })` drops `selected` on a filter or page change.
   A route that opens it for a link takes `onEnter: openPanelOnEnter('selected')`, never its own `usePanelStore` call; the Usage panels let go of a
