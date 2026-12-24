@@ -8,7 +8,7 @@ export const SegmentedControl = <Value extends string>({
   options,
   onChange,
 }: SegmentedControlProps<Value>) => (
-  <div role="radiogroup" aria-label={label} className="flex rounded-md bg-raised p-px">
+  <div role="radiogroup" aria-label={label} className="flex rounded-md bg-raised p-px sm:w-fit">
     {options.map((option) => (
       <button
         key={option.value}
