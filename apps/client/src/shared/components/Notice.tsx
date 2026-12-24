@@ -2,7 +2,7 @@ import type { NoticeProps } from '@/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 
 const tones = {
-  neutral: 'border-border bg-raised text-foreground-secondary',
+  neutral: 'border-transparent bg-raised text-foreground-secondary',
   warning: 'border-warning/25 bg-warning/8 text-warning',
   destructive: 'border-destructive/25 bg-destructive/8 text-destructive',
 };

@@ -56,7 +56,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
   );
 
   const triggerClass =
-    'group h-7 gap-1.5 rounded-full px-2.5 text-sm text-foreground-secondary aria-expanded:bg-hover aria-expanded:text-foreground';
+    'group h-7 gap-1.5 rounded-full px-2.5 text-sm text-foreground-secondary aria-expanded:bg-border-strong aria-expanded:text-foreground';
   const triggerContent = <SelectedModelLabel modelId={selectedModel} />;
 
   if (disabled) {

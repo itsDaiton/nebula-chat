@@ -30,8 +30,7 @@ const sortHeader = (sortBy: ListAllRunsSortBy, label: string, alignRight?: boole
   />
 );
 const route = getRouteApi('/_app/admin/runs');
-const link =
-  'rounded-sm hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
+const link = 'rounded-sm hover:text-foreground hover:underline';
 
 // Sub-cent costs matter on a Run, so three decimals rather than the usage page's two.
 

@@ -12,7 +12,7 @@ export const UsageTiles = ({ totals, tab }: UsageTilesProps) => (
         key={tile.id}
         role="group"
         aria-label={text.tiles[tile.id]}
-        className="rounded-lg border border-border bg-panel px-3.5 py-3"
+        className="rounded-lg bg-raised px-3.5 py-3"
       >
         <div className="text-xs text-muted-foreground">{text.tiles[tile.id]}</div>
         <div className="mt-1.5 font-mono text-xl font-medium tracking-[-0.03em] tabular-nums">

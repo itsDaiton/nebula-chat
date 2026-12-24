@@ -35,7 +35,7 @@ export const UserSessionsList = ({ userId }: UserSessionsListProps) => {
               <Link
                 to="/admin/sessions/$sessionId"
                 params={{ sessionId: session.id }}
-                className="flex h-[30px] items-center gap-2.5 rounded-sm px-1.5 text-sm text-foreground-secondary hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="flex h-[30px] max-sm:min-h-11 items-center gap-2.5 rounded-sm px-1.5 text-sm text-foreground-secondary hover:bg-hover hover:text-foreground"
               >
                 <MessageSquareIcon className="size-3.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{session.title}</span>

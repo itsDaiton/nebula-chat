@@ -65,7 +65,7 @@ export const AdminDataTable = <TRow extends { id: string }, TSearch, TData>({
                   tabIndex={0}
                   aria-current={selected || undefined}
                   className={cn(
-                    'cursor-pointer text-foreground-secondary hover:bg-hover focus-visible:bg-hover focus-visible:outline-none',
+                    'cursor-pointer text-foreground-secondary hover:bg-hover',
                     selected && 'bg-hover text-foreground shadow-[inset_2px_0_0_var(--foreground)]',
                   )}
                   onClick={() => onSelect(row.id)}

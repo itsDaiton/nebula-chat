@@ -20,7 +20,7 @@ export const OwnKeyList = () => {
       )}
       {isError && <FieldError>{loadFailed}</FieldError>}
       {data?.enabled === false && (
-        <p role="note" className="text-base">
+        <p role="note" className="text-sm">
           {off}
         </p>
       )}

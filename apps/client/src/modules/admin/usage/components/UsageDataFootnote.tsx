@@ -12,7 +12,7 @@ export const UsageDataFootnote = ({ note, asTable, onToggle }: UsageDataFootnote
       <button
         type="button"
         aria-pressed={asTable}
-        className="underline underline-offset-2 hover:text-foreground focus-visible:outline-none"
+        className="underline underline-offset-2 hover:text-foreground"
         onClick={onToggle}
       >
         {asTable ? text.viewAsChart : text.viewAsTable}

@@ -18,7 +18,7 @@ export const SessionListItem = ({ session, now, onNavigate, onArchive }: Session
         params={{ id: session.id }}
         onClick={onNavigate}
         className={cn(
-          'flex h-8 items-center gap-2 rounded-md pr-1.5 pl-2 text-sm text-foreground-secondary hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+          'flex h-8 max-sm:min-h-11 items-center gap-2 rounded-md pr-1.5 pl-2 text-sm text-foreground-secondary hover:bg-hover hover:text-foreground',
           isActive && 'bg-hover text-foreground',
         )}
       >

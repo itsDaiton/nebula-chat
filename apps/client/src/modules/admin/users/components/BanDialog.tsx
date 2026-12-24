@@ -112,7 +112,7 @@ export const BanDialog = ({ user, open, onClose }: BanDialogProps) => {
                       aria-label={text.date}
                       aria-invalid={Boolean(errors.until)}
                       aria-errormessage={errors.until && 'ban-until-error'}
-                      className="flex h-9 w-48 items-center gap-2 rounded-md border border-input bg-transparent px-3 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+                      className="flex h-[34px] max-sm:min-h-11 w-48 items-center gap-2 rounded-md border border-transparent bg-raised px-3 hover:border-border-strong text-sm aria-invalid:border-destructive"
                     >
                       <CalendarIcon className="size-4 text-muted-foreground" />
                       {selected ? format(selected, 'd MMM yyyy') : text.pickDate}

@@ -71,7 +71,7 @@ export const AccountFooter = () => {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={resources.userMenu.label}
-          className="flex w-full items-center gap-2.5 rounded-md px-1.5 py-1 text-left hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex w-full items-center gap-2.5 rounded-md px-1.5 py-1 max-sm:min-h-11 text-left hover:bg-hover"
         >
           <Avatar>
             {user.image && <AvatarImage src={user.image} alt={name} />}
@@ -80,10 +80,7 @@ export const AccountFooter = () => {
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-sm font-medium">{name}</span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Badge
-                variant="outline"
-                className="h-[19px] rounded-sm border-border-strong px-1.5 font-mono text-2xs text-muted-foreground"
-              >
+              <Badge variant="outline" className="text-muted-foreground">
                 {isAdmin ? resources.account.admin : resources.account.registered}
               </Badge>
               {isAdmin && hasTwoFactor && <span>{resources.account.twoFactor}</span>}

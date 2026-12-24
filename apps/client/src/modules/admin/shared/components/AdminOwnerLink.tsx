@@ -8,10 +8,7 @@ export const AdminOwnerLink = ({ owner, className }: AdminOwnerLinkProps) => (
     to="/admin/users"
     search={{ selected: owner.id }}
     onClick={(event) => event.stopPropagation()}
-    className={cn(
-      'rounded-sm hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
-      className,
-    )}
+    className={cn('rounded-sm hover:text-foreground hover:underline', className)}
   >
     {owner.name}
   </Link>

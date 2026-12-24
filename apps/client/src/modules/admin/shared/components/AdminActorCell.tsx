@@ -4,7 +4,8 @@ import type { AdminActorCellProps } from '@/modules/admin/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 import { formatShortId } from '@/shared/utils/format/id';
 
-const pill = 'inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 font-mono text-2xs';
+const pill =
+  'inline-flex items-center gap-1.5 rounded-sm border border-transparent bg-raised px-1.5 py-0.5 font-mono text-2xs';
 
 /** Who acted: an Admin by name (or short id once the account is gone), the Operator and the system as distinct outlined pills. */
 export const AdminActorCell = ({ entry }: AdminActorCellProps) => {

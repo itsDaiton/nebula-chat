@@ -37,7 +37,7 @@ export const SessionTitle = ({ sessionId, title }: SessionTitleProps) => {
             render={
               <button
                 type="button"
-                className={`${TITLE_CLASS} block max-w-full rounded-sm px-1.5 py-1 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring`}
+                className={`${TITLE_CLASS} block max-w-full rounded-md px-1.5 py-1 text-left hover:bg-accent`}
                 onClick={() => {
                   settled.current = false;
                   startEditing(sessionId);
@@ -59,7 +59,7 @@ export const SessionTitle = ({ sessionId, title }: SessionTitleProps) => {
       aria-label={resources.sessions.rename.label}
       defaultValue={title}
       maxLength={SESSION_TITLE_MAX_LENGTH}
-      className={`${TITLE_CLASS} w-64 max-w-full rounded-sm bg-accent px-1.5 py-1 outline-none`}
+      className={`${TITLE_CLASS} w-64 max-w-full rounded-md bg-accent px-1.5 py-1`}
       onBlur={(event) => finish(event.currentTarget.value)}
       onKeyDown={(event) => {
         if (event.key === 'Enter') finish(event.currentTarget.value);

@@ -39,7 +39,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
           to="/admin/users"
           search={{ selected: owner.id }}
           aria-label={text.openOwner(owner.name)}
-          className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-hover"
         >
           <Avatar className="size-9">
             <AvatarFallback className="text-sm">{initialsOf(owner.name)}</AvatarFallback>

@@ -20,9 +20,9 @@ const CodeBlock = ({ code, language }: CodeBlockProps) => {
   return (
     <div
       data-slot="code-block"
-      className="code-block my-1 mb-3.5 overflow-hidden rounded-md border border-border bg-canvas"
+      className="code-block my-1 mb-3.5 overflow-hidden rounded-md bg-raised"
     >
-      <div className="flex h-8 items-center justify-between border-b border-border bg-raised pr-1.5 pl-3 font-mono text-2xs text-muted-foreground">
+      <div className="flex h-8 items-center justify-between pr-1.5 pl-3 font-mono text-2xs text-muted-foreground">
         <span>{language}</span>
         <Button
           variant="ghost"

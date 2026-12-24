@@ -19,7 +19,7 @@ import { useShortcut } from '@/shared/hooks/useShortcut';
 import { useViewportHeight } from '@/shared/hooks/useViewportHeight';
 import type { AppShellProps } from '@/shared/types/types';
 
-const panel = 'flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-panel';
+const panel = 'flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-panel';
 
 const sessionsPanel = (onNavigate?: () => void) => <SessionsList onNavigate={onNavigate} />;
 const inspectorPanel = (onClose: () => void) => <Inspector onClose={onClose} />;
@@ -47,8 +47,8 @@ export const AppShell = ({
   return (
     <div
       className={cn(
-        'app-shell flex flex-col bg-canvas text-foreground',
-        isDesktop && 'px-2.5 pb-2.5',
+        'app-shell flex flex-col text-foreground',
+        isDesktop ? 'bg-canvas px-2.5 pb-2.5' : 'bg-panel',
       )}
       style={{ height: viewportHeight }}
     >
@@ -70,9 +70,7 @@ export const AppShell = ({
             <AccountFooter />
           </aside>
         )}
-        <main
-          className={cn(panel, 'min-w-0 flex-1', !isDesktop && 'rounded-none border-0 bg-canvas')}
-        >
+        <main className={cn(panel, 'min-w-0 flex-1', !isDesktop && 'rounded-none border-0')}>
           {children}
         </main>
         {isDesktop && rightOpen && (

@@ -79,9 +79,7 @@ export const AuthForm = <Values extends FieldValues>({
     <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} aria-label={label} noValidate>
       <div className="flex flex-col gap-4">
         {header === 'full' && <CardHeading title={title} description={description} />}
-        {header === 'description' && (
-          <p className="text-base text-muted-foreground">{description}</p>
-        )}
+        {header === 'description' && <p className="text-sm text-muted-foreground">{description}</p>}
         <FormAlert message={errors.root?.server?.message} />
         {fields.map((field) => (
           <AuthFormField

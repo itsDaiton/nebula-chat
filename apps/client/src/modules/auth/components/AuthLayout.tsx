@@ -9,7 +9,7 @@ export const AuthLayout = ({ children, footer, wide = false }: AuthLayoutProps) 
     <NebulaLogo className="[&>span]:inline [&>span]:text-lg [&>svg]:size-[26px]" />
     <div
       className={cn(
-        'w-full rounded-xl border border-border bg-panel p-6 sm:p-7',
+        'w-full rounded-xl bg-panel shadow-sheet p-6 sm:p-7',
         wide ? 'max-w-[420px]' : 'max-w-[380px]',
       )}
     >

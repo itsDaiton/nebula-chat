@@ -18,7 +18,7 @@ export const BackupCodes = ({ codes }: BackupCodesProps) => {
         className="grid max-w-sm grid-cols-2 gap-1.5 font-mono text-base"
       >
         {codes.map((code) => (
-          <li key={code} className="rounded-sm border border-border bg-muted/40 px-2.5 py-1">
+          <li key={code} className="rounded-sm bg-raised px-2.5 py-1">
             {code}
           </li>
         ))}

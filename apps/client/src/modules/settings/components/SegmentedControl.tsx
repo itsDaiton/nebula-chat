@@ -8,7 +8,7 @@ export const SegmentedControl = <Value extends string>({
   options,
   onChange,
 }: SegmentedControlProps<Value>) => (
-  <div role="radiogroup" aria-label={label} className="flex rounded-md border border-border p-0.5">
+  <div role="radiogroup" aria-label={label} className="flex rounded-md bg-raised p-0.5">
     {options.map((option) => (
       <button
         key={option.value}
@@ -17,8 +17,10 @@ export const SegmentedControl = <Value extends string>({
         aria-checked={value === option.value}
         onClick={() => onChange(option.value)}
         className={cn(
-          'rounded-sm px-3 py-1 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-          value === option.value ? 'bg-muted font-medium' : 'text-muted-foreground',
+          'max-sm:min-h-11 rounded-sm px-3 py-1 text-sm',
+          value === option.value
+            ? 'bg-panel dark:bg-border-strong font-medium'
+            : 'text-muted-foreground',
         )}
       >
         {option.label}

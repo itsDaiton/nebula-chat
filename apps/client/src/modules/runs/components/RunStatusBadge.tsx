@@ -15,7 +15,7 @@ const tone: Partial<Record<RunStatus, string>> = {
 export const RunStatusBadge = ({ status, withDot = false, className }: RunStatusBadgeProps) => (
   <span
     className={cn(
-      'inline-flex h-[19px] shrink-0 items-center gap-1 rounded-sm border border-border-strong px-1.5 font-mono text-2xs font-medium whitespace-nowrap text-muted-foreground',
+      'inline-flex h-5 shrink-0 items-center gap-1 rounded-sm bg-raised px-[7px] text-xs font-medium whitespace-nowrap text-muted-foreground',
       tone[status],
       className,
     )}

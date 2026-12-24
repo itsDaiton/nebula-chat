@@ -64,7 +64,7 @@ const Calendar = ({
           'flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)',
           defaultClassNames.month_caption,
         ),
-        caption_label: cn('text-base font-medium select-none', defaultClassNames.caption_label),
+        caption_label: cn('text-sm font-medium select-none', defaultClassNames.caption_label),
         month_grid: cn('w-full border-collapse', defaultClassNames.month_grid),
         weekdays: cn('flex', defaultClassNames.weekdays),
         weekday: cn(
@@ -121,7 +121,7 @@ const CalendarDayButton = ({
       data-day={localDayKey(day.date)}
       data-selected-single={modifiers.selected}
       className={cn(
-        'relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:ring-[3px] group-data-[focused=true]/day:ring-ring/50 data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground',
+        'relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground',
         className,
       )}
       {...props}

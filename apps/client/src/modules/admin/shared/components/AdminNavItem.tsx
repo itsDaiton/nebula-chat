@@ -3,7 +3,7 @@ import type { AdminNavItemProps } from '@/modules/admin/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 
 const row =
-  'flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-sm [&_svg]:size-4 [&_svg]:shrink-0';
+  'flex h-8 w-full max-sm:min-h-11 items-center gap-2.5 rounded-md px-2 text-sm [&_svg]:size-4 [&_svg]:shrink-0';
 
 /** One admin page in the navigation. */
 export const AdminNavItem = ({ page, onNavigate }: AdminNavItemProps) => {
@@ -17,7 +17,7 @@ export const AdminNavItem = ({ page, onNavigate }: AdminNavItemProps) => {
       activeOptions={{ exact: page.to === '/admin' }}
       className={cn(
         row,
-        'text-foreground-secondary hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:text-muted-foreground',
+        'text-foreground-secondary hover:bg-hover hover:text-foreground [&_svg]:text-muted-foreground',
       )}
       activeProps={{ className: 'bg-hover text-foreground' }}
     >

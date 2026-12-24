@@ -31,7 +31,7 @@ export const RunCard = ({ runId, live, isStreaming = false }: RunCardProps) => {
           title={meta.openRun}
           aria-pressed={selectedRunId === runId}
           onClick={() => selectRun(runId)}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left text-sm text-foreground-secondary outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="flex min-w-0 flex-1 max-sm:min-h-11 items-center gap-2 rounded-sm text-left text-sm text-foreground-secondary"
         >
           <WorkflowIcon className="size-3.5 shrink-0" />
           {meta.run}
@@ -49,7 +49,7 @@ export const RunCard = ({ runId, live, isStreaming = false }: RunCardProps) => {
           aria-expanded={isExpanded}
           aria-label={isExpanded ? text.collapse : text.expand}
           onClick={() => setExpanded(runId, !isExpanded)}
-          className="flex size-6 shrink-0 items-center justify-center rounded-sm text-faint outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="flex size-6 max-sm:size-11 shrink-0 items-center justify-center rounded-sm text-faint hover:bg-border-strong"
         >
           {isExpanded ? (
             <ChevronDownIcon className="size-3.5" />

@@ -64,7 +64,7 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {error && (
-          <p role="alert" className="p-4 text-center text-base break-words text-destructive">
+          <p role="alert" className="p-4 text-center text-sm break-words text-destructive">
             {text.loadFailed}
           </p>
         )}
@@ -76,7 +76,7 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
         {isSettled &&
           (sessions.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-10 text-center text-muted-foreground">
-              <p className="text-base">{text.empty}</p>
+              <p className="text-sm">{text.empty}</p>
               <p className="mt-2 text-xs">{text.emptyHint}</p>
             </div>
           ) : (

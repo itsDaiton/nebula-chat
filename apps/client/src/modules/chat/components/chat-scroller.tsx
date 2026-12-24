@@ -60,7 +60,7 @@ const ChatScroller = ({
           variant="outline"
           size="icon-sm"
           label={resources.chat.scrollToBottom}
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-panel shadow-sm"
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 surface-hint rounded-full"
           onClick={() =>
             viewportRef.current?.scrollTo({
               top: viewportRef.current.scrollHeight,

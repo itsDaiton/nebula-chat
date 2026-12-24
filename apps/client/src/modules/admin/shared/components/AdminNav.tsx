@@ -14,7 +14,7 @@ export const AdminNav = ({ onNavigate }: AdminNavProps) => (
     <Link
       to="/"
       onClick={onNavigate}
-      className="flex h-8 items-center gap-2.5 rounded-md px-2 text-sm text-foreground hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none [&_svg]:size-4 [&_svg]:text-muted-foreground"
+      className="flex h-8 items-center max-sm:min-h-11 gap-2.5 rounded-md px-2 text-sm text-foreground hover:bg-hover [&_svg]:size-4 [&_svg]:text-muted-foreground"
     >
       <ArrowLeftIcon />
       {resources.admin.nav.back}

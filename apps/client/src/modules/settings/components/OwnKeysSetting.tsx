@@ -14,7 +14,7 @@ export const OwnKeysSetting = () => {
       {user?.emailVerified ? (
         <OwnKeyList />
       ) : (
-        <p role="note" className="text-base">
+        <p role="note" className="text-sm">
           {unverified}
         </p>
       )}

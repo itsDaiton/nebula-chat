@@ -19,7 +19,7 @@ const { deleteAccount } = resources.settings.account;
 export const DeleteAccountSetting = () => (
   <SettingsRow label={deleteAccount.label} description={deleteAccount.description}>
     <Dialog>
-      <DialogTrigger render={<Button variant="destructive-outline" />}>
+      <DialogTrigger render={<Button variant="destructive" />}>
         {deleteAccount.action}
       </DialogTrigger>
       <DialogContent role="alertdialog" className="app-shell sm:max-w-md">

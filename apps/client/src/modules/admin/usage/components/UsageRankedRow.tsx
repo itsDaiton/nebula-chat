@@ -9,7 +9,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/
 import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.usage;
-const focusRing = 'focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 /** One Model in the ranked list: its value on the hovered day, its share, and a bar. Clicking pins it. */
 export const UsageRankedRow = ({
@@ -46,7 +45,7 @@ export const UsageRankedRow = ({
       aria-pressed={pinned}
       aria-label={pinned ? text.unpin(row.label) : text.pin(row.label)}
       onClick={() => onPin(row.key)}
-      className={cn(className, 'hover:bg-hover', focusRing)}
+      className={cn(className, 'hover:bg-hover')}
     >
       {content}
     </button>
@@ -58,10 +57,10 @@ export const UsageRankedRow = ({
             <button
               type="button"
               onClick={onOpenRuns}
-              className={cn(className, 'hover:bg-hover', focusRing)}
+              className={cn(className, 'hover:bg-hover')}
             />
           ) : (
-            <button type="button" aria-disabled className={cn(className, focusRing)} />
+            <button type="button" aria-disabled className={cn(className)} />
           )
         }
       >

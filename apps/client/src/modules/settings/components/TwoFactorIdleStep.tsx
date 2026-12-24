@@ -22,7 +22,7 @@ export const TwoFactorIdleStep = ({ hasPassword }: TwoFactorIdleStepProps) => {
           <Button variant="outline" onClick={() => goToStep({ name: 'regenerate' })}>
             {twoFactor.regenerate}
           </Button>
-          <Button variant="destructive-outline" onClick={() => goToStep({ name: 'disable' })}>
+          <Button variant="destructive" onClick={() => goToStep({ name: 'disable' })}>
             {twoFactor.turnOff}
           </Button>
         </div>

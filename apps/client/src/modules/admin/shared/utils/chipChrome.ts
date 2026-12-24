@@ -1,9 +1,9 @@
 import { cn } from '@/shared/utils/cn';
 
-/** The look both kinds of toolbar chip share: filled while it holds a value, a quiet dashed outline when it is an opt-in. */
+/** The look both kinds of toolbar chip share: filled while it holds a value, quieter when it is an opt-in. */
 export const chipChrome = (active: boolean, dashed = false) =>
   cn(
-    'inline-flex h-7 items-center rounded-md border border-border-strong bg-panel text-sm whitespace-nowrap text-foreground-secondary',
-    active && 'bg-hover text-foreground',
-    dashed && !active && 'border-dashed text-muted-foreground',
+    'inline-flex h-7 items-center rounded-md bg-raised text-sm transition-colors hover:bg-border-strong max-sm:min-h-11 whitespace-nowrap text-foreground-secondary',
+    active && 'bg-primary text-primary-foreground hover:bg-primary-hover [&_svg]:text-current',
+    dashed && !active && 'text-muted-foreground',
   );

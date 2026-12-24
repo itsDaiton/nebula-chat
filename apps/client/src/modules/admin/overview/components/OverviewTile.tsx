@@ -6,7 +6,7 @@ import { Sparkline } from '@/shared/components/charts/Sparkline';
 const text = resources.admin.overview;
 
 export const OverviewTile = ({ label, range, value, delta, series }: OverviewTileProps) => (
-  <div className="rounded-lg border border-border bg-panel px-3.5 pt-3.5 pb-2.5">
+  <div className="rounded-lg bg-raised px-3.5 pt-3.5 pb-2.5">
     <div className="flex justify-between text-xs text-muted-foreground">
       <span>{label}</span>
       <span className="font-mono text-2xs text-faint">{range}</span>

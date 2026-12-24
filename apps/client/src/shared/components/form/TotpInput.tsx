@@ -8,8 +8,7 @@ import {
 } from '@/shared/components/ui/input-otp';
 import type { TotpInputProps } from '@/shared/types/types';
 
-const LARGE_SLOT =
-  'h-[50px] w-10 rounded-md border border-border-strong bg-canvas font-mono text-xl font-medium first:rounded-md first:border last:rounded-md data-[active=true]:border-foreground data-[active=true]:ring-0 sm:w-11 dark:bg-raised';
+const LARGE_SLOT = 'h-[50px] w-10 rounded-md font-mono text-xl font-medium sm:w-11';
 const COMPACT_SLOT =
   'size-10 rounded-md border font-mono text-lg first:rounded-md first:border last:rounded-md';
 

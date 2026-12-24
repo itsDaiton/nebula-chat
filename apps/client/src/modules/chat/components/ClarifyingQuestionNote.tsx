@@ -7,7 +7,7 @@ const { clarify } = resources.chat;
 export const ClarifyingQuestionNote = () => (
   <p
     role="note"
-    className="mt-3 flex gap-2.5 rounded-lg border border-border bg-panel px-3.5 py-3 text-sm leading-relaxed text-muted-foreground"
+    className="mt-3 flex gap-2.5 rounded-lg bg-raised px-3.5 py-3 text-sm leading-relaxed text-muted-foreground"
   >
     <HourglassIcon className="mt-0.5 size-3.5 shrink-0" />
     <span>

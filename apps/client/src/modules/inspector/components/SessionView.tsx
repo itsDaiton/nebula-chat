@@ -29,7 +29,7 @@ export const SessionView = () => {
     <div className="flex flex-col gap-4 p-3.5">
       {!id && <Notice icon={InfoIcon}>{text.newChatNotice}</Notice>}
       <InspectorSection label={text.model}>
-        <div className="flex items-center gap-2.5 rounded-md border border-border bg-raised p-3">
+        <div className="flex items-center gap-2.5 rounded-md bg-raised p-3">
           {model && <ProviderLogo provider={model.provider} className="size-5" />}
           <div className="min-w-0">
             <p className="truncate font-medium">{model?.label ?? usedModel}</p>

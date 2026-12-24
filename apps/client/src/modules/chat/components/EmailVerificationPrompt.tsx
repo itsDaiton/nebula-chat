@@ -21,7 +21,7 @@ export const EmailVerificationPrompt = () => {
     <div
       role={isSpent ? 'alert' : 'status'}
       className={cn(
-        'mb-3 flex items-center gap-3 rounded-md border px-3 py-2.5 text-base',
+        'mb-3 flex items-center gap-3 rounded-md border px-3 py-2.5 text-sm',
         isSpent ? 'border-warning/30 bg-warning/10' : 'border-border bg-raised',
       )}
     >

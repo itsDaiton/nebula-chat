@@ -13,8 +13,8 @@ export const SettingsNav = ({ sections, activeId, activeRef, onPick }: SettingsN
         aria-current={activeId === id ? 'page' : undefined}
         onClick={() => onPick(id)}
         className={cn(
-          'flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-          activeId === id ? 'bg-muted font-medium' : 'hover:bg-hover',
+          'flex max-sm:min-h-11 shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm',
+          activeId === id ? 'bg-hover font-medium' : 'hover:bg-hover',
         )}
       >
         <Icon className="size-4" />

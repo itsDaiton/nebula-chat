@@ -28,7 +28,7 @@ export const SessionTranscriptPage = () => {
         <Link
           to="/admin/sessions"
           search={(previous) => previous}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-sm whitespace-nowrap text-foreground-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-sm whitespace-nowrap text-foreground-secondary hover:text-foreground"
         >
           <ArrowLeftIcon className="size-3.5" />
           {text.back}

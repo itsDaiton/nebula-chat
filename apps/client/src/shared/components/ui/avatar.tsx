@@ -5,7 +5,7 @@ const Avatar = ({ className, ...props }: AvatarPrimitive.Root.Props) => (
   <AvatarPrimitive.Root
     data-slot="avatar"
     className={cn(
-      'relative flex size-8 shrink-0 select-none items-center justify-center overflow-hidden rounded-full border border-border bg-raised',
+      'relative flex size-8 shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-raised',
       className,
     )}
     {...props}

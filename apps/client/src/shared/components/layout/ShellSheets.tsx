@@ -30,7 +30,7 @@ export const ShellSheets = ({
           showCloseButton={false}
           // Focus on the close button would open its tooltip, which eats the first Escape.
           initialFocus={false}
-          className="max-h-[70dvh] gap-0 rounded-t-xl"
+          className="max-h-[70dvh] gap-0"
         >
           <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border-strong" />
           <SheetTitle className="sr-only">{resources.shell.inspector}</SheetTitle>

@@ -24,7 +24,7 @@ export const DeviceRequestCard = ({
   return (
     <div className="flex flex-col">
       <div className="flex items-center gap-2.5">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-md border border-border-strong bg-raised text-foreground-secondary">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-raised text-foreground-secondary">
           <TerminalIcon className="size-[15px]" />
         </span>
         <div>
@@ -32,7 +32,7 @@ export const DeviceRequestCard = ({
           <p className="text-sm text-muted-foreground">{device.description}</p>
         </div>
       </div>
-      <p className="mt-[18px] rounded-lg border border-dashed border-border-strong bg-raised py-[18px] text-center font-mono text-3xl font-medium tracking-[0.14em]">
+      <p className="mt-[18px] rounded-lg bg-raised py-[18px] text-center font-mono text-3xl font-medium tracking-[0.14em]">
         {formatUserCode(request.user_code)}
       </p>
       <p className="mt-2 text-center text-xs text-muted-foreground">{device.checkCode}</p>

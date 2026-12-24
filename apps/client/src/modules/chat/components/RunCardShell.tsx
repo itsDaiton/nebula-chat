@@ -12,7 +12,7 @@ export const RunCardShell = ({
 }) => (
   <section
     aria-label={resources.chat.run.progress}
-    className={cn('mb-4 rounded-lg border border-border bg-panel px-3 py-2.5', className)}
+    className={cn('mb-4 rounded-xl bg-raised px-3 py-2.5', className)}
   >
     {children}
   </section>
