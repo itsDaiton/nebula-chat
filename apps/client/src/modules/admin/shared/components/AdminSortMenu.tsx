@@ -22,8 +22,8 @@ export const AdminSortMenu = <TColumn extends string>({
   dir,
   onChange,
 }: AdminSortMenuProps<TColumn>) => (
-  // The table's 50rem less the toolbar's own side padding, so both change at one width.
-  <div className="@min-[47.25rem]/toolbar:hidden">
+  // The table's 50rem less the toolbar's side padding. `relative` keeps the hidden text inside the swiping row.
+  <div className="relative @min-[47.25rem]/toolbar:hidden">
     <AdminFilterChip active={false}>
       <DropdownMenu>
         <DropdownMenuTrigger className={FILTER_CHIP_TRIGGER}>
