@@ -12,3 +12,5 @@ export type RunFiltersProps = {
 export type RunTokensProps = { used: number; budget: number | null };
 
 export type RunDetailPanelProps = { onClose: () => void };
+
+export type RunFactsProps = { runId: string };
