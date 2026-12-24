@@ -18,7 +18,11 @@ const steps: RunStep[] = [
     parentStepId: 'plan-1',
     status: 'failed',
   }),
-  aStep('output', 'output', 'output', 0, { status: 'running', finishedAt: null }),
+  aStep('output', 'output', 'output', 0, {
+    status: 'running',
+    startedAt: undefined,
+    finishedAt: null,
+  }),
 ];
 
 const renderSteps = (props: Partial<RunStepsProps<RunStep>> = {}) =>
@@ -48,6 +52,23 @@ describe('RunSteps', () => {
       'ReviewingcriticFailed: Failed',
     ]);
     expect(rowsOf('Answer')).toEqual(['Writing the answeroutput: Running']);
+  });
+
+  it('counts a running Step up beside a sibling that already failed', () => {
+    const startedAt = new Date(Date.now() - 4000).toISOString();
+    renderSteps({
+      steps: steps.map((step) =>
+        step.name === 'analyst'
+          ? { ...step, status: 'running', startedAt, finishedAt: null }
+          : step,
+      ),
+    });
+
+    expect(rowsOf('Turn 1')).toEqual([
+      'Planning the workorchestrator3.4s: Completed',
+      expect.stringMatching(/^Analysinganalyst[3-6]\.\ds: Running$/),
+      'ReviewingcriticFailed: Failed',
+    ]);
   });
 
   it('counts the Steps that ran side by side', () => {

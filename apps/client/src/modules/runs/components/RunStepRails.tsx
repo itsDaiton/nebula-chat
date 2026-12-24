@@ -1,4 +1,4 @@
-import { STEP_INDENT } from '@/modules/runs/constants/steps';
+import { STEP_INDENT } from '@/modules/runs/utils/stepIndent';
 import type { RunStepRailsProps } from '@/modules/runs/types/types';
 
 // The middle of the parent's icon, which its children's line comes down from.

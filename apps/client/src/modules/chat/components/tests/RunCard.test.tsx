@@ -198,9 +198,8 @@ describe('RunCard', () => {
     );
     renderCard({ live: aRun(null), isStreaming: true });
 
-    expect(
-      await screen.findByRole('button', { name: /^Run\s*running\s*, 0:2\d\s*Turn 1$/ }),
-    ).toBeVisible();
+    expect(await screen.findByRole('button', { name: /^Run\s*running\s*Turn 1$/ })).toBeVisible();
+    expect(await screen.findByText(/^, 0:2\d$/)).toBeInTheDocument();
     expect(rowsOf('Intake')).toEqual(['Detecting the language0.8s: Completed']);
     expect(rowsOf('Turn 1')).toEqual(['Analysinganalyst: Running']);
   });

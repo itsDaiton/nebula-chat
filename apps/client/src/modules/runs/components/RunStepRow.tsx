@@ -1,8 +1,8 @@
 import { CircleDashedIcon } from 'lucide-react';
+import { RunStepTime } from '@/modules/runs/components/RunStepTime';
 import { StepStatusIcon } from '@/modules/runs/components/StepStatusIcon';
 import type { RunStepRowProps } from '@/modules/runs/types/types';
 import { stepLabel } from '@/modules/runs/utils/stepLabel';
-import { stepTime } from '@/modules/runs/utils/stepTime';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 
@@ -10,7 +10,6 @@ import { cn } from '@/shared/utils/cn';
 export const RunStepRow = ({ step, isLive }: RunStepRowProps) => {
   const { name, phase, status } = step;
   const label = stepLabel(name);
-  const time = stepTime(step);
   const isRunning = status === 'running';
 
   return (
@@ -36,16 +35,7 @@ export const RunStepRow = ({ step, isLive }: RunStepRowProps) => {
       {phase !== 'intake' && label !== name && (
         <span className="shrink-0 text-sm text-muted-foreground">{name}</span>
       )}
-      {time && (
-        <span
-          className={cn(
-            'ml-auto shrink-0 text-sm tabular-nums',
-            status !== 'failed' && 'text-muted-foreground',
-          )}
-        >
-          {time}
-        </span>
-      )}
+      <RunStepTime step={step} isLive={isLive} />
     </span>
   );
 };

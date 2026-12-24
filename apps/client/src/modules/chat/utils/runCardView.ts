@@ -32,7 +32,7 @@ const endedSummary = (run: RunProgress | null, saved: Run | undefined) => {
   return duration === null ? steps : text.stepsIn(steps, formatDuration(duration));
 };
 
-/** What the card draws: the live Run while the reply streams, else the saved one, with its status and summary line. */
+/** What the card draws: the live Run, filled in from the saved one, else the saved one alone, with its status and summary line. */
 export const runCardView = ({ live, saved, isStreaming, stepsDone }: RunCardInput): RunCardView => {
   const run = toRun(live, saved);
   if (stepsDone !== undefined) {

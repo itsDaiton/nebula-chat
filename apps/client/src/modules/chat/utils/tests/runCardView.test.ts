@@ -10,7 +10,7 @@ describe('runCardView', () => {
       isStreaming: true,
     });
 
-    expect(view.run).toMatchObject({ status: null, steps: [] });
+    expect(view.run).toEqual({ status: null, steps: [], brief: aRun().brief });
     expect(view.status).toBe('running');
     expect(view.summary).toBe('');
   });

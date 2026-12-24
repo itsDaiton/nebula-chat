@@ -1,11 +1,9 @@
 import { RunStatusText } from '@/modules/runs/components/RunStatusText';
 import type { RunProps } from '@/modules/inspector/types/types';
-import { endStatusColor } from '@/modules/runs/utils/endStatusColor';
 import { runDurationMs } from '@/modules/runs/utils/runDuration';
 import { formatDuration } from '@/shared/utils/format/duration';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
-import { cn } from '@/shared/utils/cn';
 import { formatTokens } from '@/shared/utils/format/tokens';
 
 const { run: text } = resources.inspector;
@@ -17,10 +15,7 @@ export const RunHeader = ({ run }: RunProps) => {
   return (
     <header className="flex flex-col gap-[22px] tabular-nums">
       <div className="flex items-center gap-3 text-sm">
-        <span className={cn('flex items-center gap-1.5', endStatusColor(status))}>
-          <span className="size-1.5 rounded-full bg-current" />
-          <RunStatusText status={status} />
-        </span>
+        <RunStatusText status={status} withDot />
         {duration !== null && (
           <span className="text-xl font-medium tracking-[-0.02em]">{formatDuration(duration)}</span>
         )}

@@ -8,5 +8,6 @@ export const RunElapsed = ({ startedAt }: RunElapsedProps) => {
   const now = useNow(1000);
   const seconds = Math.max(0, Math.floor((now - Date.parse(startedAt)) / 1000));
 
-  return <span>{resources.runs.elapsed(formatClock(seconds))}</span>;
+  // Hidden, or the button around it would change its name every second.
+  return <span aria-hidden>{resources.runs.elapsed(formatClock(seconds))}</span>;
 };

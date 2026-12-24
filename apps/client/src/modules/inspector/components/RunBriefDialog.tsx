@@ -15,7 +15,7 @@ export const RunBriefDialog = ({ parts }: RunBriefDialogProps) => (
     description={text.briefDescription}
   >
     {parts.map(({ agent, text: part }) => (
-      <StepIo key={agent} label={stepLabel(agent)} value={part} isProse />
+      <StepIo key={agent} label={stepLabel(agent)} value={part} kind="prose" />
     ))}
   </FullContentDialog>
 );

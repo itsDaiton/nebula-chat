@@ -62,9 +62,8 @@ export type StepProps = {
 export type StepIoProps = {
   label: string;
   value: unknown;
-  /** Written to be read, so set as text rather than as code. */
-  isProse?: boolean;
-  isError?: boolean;
+  /** Code unless it is prose written to be read, or an error. */
+  kind?: 'code' | 'prose' | 'error';
 };
 
 export type StepModelNameProps = {

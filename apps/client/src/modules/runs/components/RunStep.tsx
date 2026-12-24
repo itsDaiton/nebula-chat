@@ -1,6 +1,6 @@
 import { RunStepRails } from '@/modules/runs/components/RunStepRails';
 import { RunStepRow } from '@/modules/runs/components/RunStepRow';
-import { STEP_INDENT } from '@/modules/runs/constants/steps';
+import { STEP_INDENT } from '@/modules/runs/utils/stepIndent';
 import type { RunStep as Step, RunStepProps } from '@/modules/runs/types/types';
 import {
   Collapsible,

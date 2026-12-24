@@ -55,10 +55,9 @@ export type RunStatusBadgeProps = {
   className?: string;
 };
 
-export type RunStatusTextProps = {
-  status: RunStatus;
-  className?: string;
-};
+export type RunStatusTextProps = Pick<RunStatusBadgeProps, 'status' | 'withDot'>;
+
+export type StepClockProps = { startedAt: string };
 
 export type RunStepRowProps = {
   step: RunStep;

@@ -109,7 +109,6 @@ export const resources = {
     },
     clarify: {
       label: 'Clarifying question',
-      waiting: 'Waiting for you',
       waitingNote:
         'If you don’t reply within 3 minutes, the Run carries on without it and the answer will be marked partial.',
       answerHint: 'Your next message answers the Run’s question',
@@ -1062,6 +1061,8 @@ export const resources = {
       cancelled: 'cancelled',
     },
     steps: (count: number) => `${count} ${plural(count, 'Step', 'Steps')}`,
+    // To the User it waits on; an Admin reads the plain status.
+    waitingForYou: 'Waiting for you',
     stepsIn: (steps: string, duration: string) => `${steps} in ${duration}`,
     stepsDone: (count: number) => `${count} ${plural(count, 'Step', 'Steps')} done`,
     elapsed: (clock: string) => `, ${clock}`,

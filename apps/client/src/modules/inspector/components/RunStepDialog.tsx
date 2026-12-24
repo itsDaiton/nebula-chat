@@ -23,7 +23,11 @@ export const RunStepDialog = ({ step }: StepProps) => {
     >
       <StepIo label={text.input} value={input} />
       {error ? (
-        <StepIo label={text.error} value={text.errorLine(error.error, error.message)} isError />
+        <StepIo
+          label={text.error}
+          value={text.errorLine(error.error, error.message)}
+          kind="error"
+        />
       ) : (
         <StepIo label={text.output} value={output ?? text.noOutput} />
       )}

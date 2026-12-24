@@ -5,7 +5,7 @@ import { RunStatusText } from '@/modules/runs/components/RunStatusText';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { resources } from '@/resources';
 
-const { meta, clarify } = resources.chat;
+const { meta } = resources.chat;
 
 /** The card's line: the Run's state in short; selecting it shows the Run in the Inspector. */
 export const RunCardHeader = ({
@@ -27,7 +27,7 @@ export const RunCardHeader = ({
       <span className="font-medium text-foreground">{meta.run}</span>
       {status && (
         <span>
-          {status === 'waiting' ? clarify.waiting : <RunStatusText status={status} />}
+          {status === 'waiting' ? resources.runs.waitingForYou : <RunStatusText status={status} />}
           {status === 'running' && startedAt && <RunElapsed startedAt={startedAt} />}
         </span>
       )}

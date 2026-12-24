@@ -1,6 +1,7 @@
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import type { RunCardToggleProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
+import { IconButton } from '@/shared/components/ui/icon-button';
 
 const { run: text } = resources.chat;
 
@@ -9,14 +10,15 @@ export const RunCardToggle = ({ isExpanded, onToggle }: RunCardToggleProps) => {
   const Chevron = isExpanded ? ChevronDownIcon : ChevronRightIcon;
 
   return (
-    <button
-      type="button"
+    <IconButton
+      variant="ghost"
+      size="icon"
+      label={isExpanded ? text.collapse : text.expand}
       aria-expanded={isExpanded}
-      aria-label={isExpanded ? text.collapse : text.expand}
       onClick={onToggle}
-      className="-my-1 -mr-1 flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-border-strong max-sm:-my-3 max-sm:-mr-3 max-sm:size-11"
+      className="-my-1 -mr-1 size-6 rounded-sm text-muted-foreground hover:bg-border-strong aria-expanded:not-hover:bg-transparent max-sm:-my-3 max-sm:-mr-3"
     >
-      <Chevron className="size-4" />
-    </button>
+      <Chevron />
+    </IconButton>
   );
 };
