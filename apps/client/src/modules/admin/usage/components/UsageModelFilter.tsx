@@ -1,4 +1,5 @@
-import { FilterIcon } from 'lucide-react';
+import { ListFilterIcon } from 'lucide-react';
+import { AdminFilterChip } from '@/modules/admin/shared/components/AdminFilterChip';
 import type { UsageModelFilterProps } from '@/modules/admin/usage/types/types';
 import { toggleChoice } from '@/modules/admin/shared/utils/toggleChoice';
 import { withRetiredChoices } from '@/modules/admin/shared/utils/withRetiredChoices';
@@ -28,10 +29,10 @@ export const UsageModelFilter = ({ selected, metric, onChange }: UsageModelFilte
   );
 
   return (
-    <span className="inline-flex h-8 max-sm:h-11 items-center rounded-md bg-raised text-sm">
+    <AdminFilterChip active={selected !== undefined}>
       <DropdownMenu>
         <DropdownMenuTrigger aria-label={text.modelFilter} className={FILTER_CHIP_TRIGGER}>
-          <FilterIcon />
+          <ListFilterIcon />
           {selected ? text.modelsSelected(selected.length) : text.allModels}
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-h-80 min-w-52 overflow-y-auto">
@@ -51,6 +52,6 @@ export const UsageModelFilter = ({ selected, metric, onChange }: UsageModelFilte
           ))}
         </DropdownMenuContent>
       </DropdownMenu>
-    </span>
+    </AdminFilterChip>
   );
 };

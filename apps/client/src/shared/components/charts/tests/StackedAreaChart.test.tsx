@@ -15,6 +15,8 @@ const data: ChartDatum[] = ['2026-10-01', '2026-10-02', '2026-10-03'].flatMap((d
 const base = {
   data,
   series,
+  activeSeries: null,
+  onActiveSeriesChange: vi.fn(),
   hoverIndex: null,
   onHoverIndexChange: vi.fn(),
   ariaLabel: 'Prompts per day',
@@ -59,5 +61,14 @@ describe('StackedAreaChart', () => {
     rerender(<StackedAreaChart {...base} activeSeries={null} />);
 
     expect(fills()).not.toContain('var(--foreground)');
+  });
+
+  it('names every series beside the chart', () => {
+    render(<StackedAreaChart {...base} />);
+
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Alpha',
+      'Beta',
+    ]);
   });
 });

@@ -4,8 +4,7 @@ import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { Chart } from '@tanstack/charts/react/tooltip';
 import type { SparklineProps } from '@/shared/types/types';
 
-const WIDTH = 110;
-const HEIGHT = 34;
+const HEIGHT = 70;
 
 export const Sparkline = ({ values, label }: SparklineProps) => {
   const definition = useMemo(() => {
@@ -16,7 +15,7 @@ export const Sparkline = ({ values, label }: SparklineProps) => {
     return defineChart({
       marks: [
         areaY(rows, { x: 'index', y: 'value', fill: 'var(--foreground)', fillOpacity: 0.08 }),
-        lineY(rows, { x: 'index', y: 'value', stroke: 'var(--foreground)', strokeWidth: 1.4 }),
+        lineY(rows, { x: 'index', y: 'value', stroke: 'var(--foreground)', strokeWidth: 1.5 }),
       ],
       // Zero stays on the baseline so a flat series reads as flat.
       scales: {
@@ -31,8 +30,8 @@ export const Sparkline = ({ values, label }: SparklineProps) => {
   }, [values]);
 
   return (
-    <div className="shrink-0 text-foreground">
-      <Chart definition={definition} width={WIDTH} height={HEIGHT} ariaLabel={label} />
+    <div className="text-foreground">
+      <Chart definition={definition} height={HEIGHT} ariaLabel={label} />
     </div>
   );
 };

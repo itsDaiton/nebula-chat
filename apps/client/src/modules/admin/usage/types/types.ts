@@ -47,6 +47,11 @@ export type UsageModelFilterProps = {
   onChange: (models: string[] | undefined) => void;
 };
 
+export type UsageAudienceFilterProps = {
+  audience: GetModelUsageSeriesAudience;
+  onChange: (audience: GetModelUsageSeriesAudience) => void;
+};
+
 export type UsageTileData = {
   id:
     | 'prompts'
@@ -98,6 +103,8 @@ export type UsageRankedListProps = {
 
 export type UsageRankedRowProps = {
   row: UsageRankRow;
+  /** The largest share in the list, which fills its bar. */
+  topShare: number;
   onOpenRuns?: () => void;
   highlighted: boolean;
   pinned: boolean;
@@ -114,8 +121,6 @@ export type UsageViewShellProps = {
   query: { isPending: boolean; isError: boolean; isPlaceholderData: boolean };
   content: UsageViewContent;
 };
-
-export type UsageChartFrameProps = { title: string; children: ReactNode };
 
 export type UsageDayTableProps = {
   caption: string;

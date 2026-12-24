@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { UsageChartFrame } from '@/modules/admin/usage/components/UsageChartFrame';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { UsageChartCardProps } from '@/modules/admin/usage/types/types';
 import { toChartData, toChartSeries } from '@/modules/admin/usage/utils/usageData';
@@ -26,21 +25,18 @@ export const UsageChartCard = ({
     () => (value: number) => formatSeriesValue(metric, view, value),
     [metric, view],
   );
-  const title = text.metrics[metric];
 
   return (
-    <UsageChartFrame title={text.chartTitle(title)}>
-      <StackedAreaChart
-        data={data}
-        series={chartSeries}
-        activeSeries={highlighted}
-        onActiveSeriesChange={(key) => key && onPin(key)}
-        hoverIndex={hoverIndex}
-        onHoverIndexChange={onHoverIndexChange}
-        ariaLabel={text.chartLabel(title)}
-        formatValue={formatValue}
-        formatDate={formatUtcDay}
-      />
-    </UsageChartFrame>
+    <StackedAreaChart
+      data={data}
+      series={chartSeries}
+      activeSeries={highlighted}
+      onActiveSeriesChange={onPin}
+      hoverIndex={hoverIndex}
+      onHoverIndexChange={onHoverIndexChange}
+      ariaLabel={text.chartLabel(text.metrics[metric])}
+      formatValue={formatValue}
+      formatDate={formatUtcDay}
+    />
   );
 };

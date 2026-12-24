@@ -23,18 +23,20 @@ export const UsageDetailShell = ({
   const unpin = useUnpin(onClose);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5">
-      <div className="flex items-center gap-2.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto p-3.5 pl-4">
+      <div className="flex items-center gap-3">
         {icon}
         <div className="min-w-0 grow">
-          <h2 className="truncate text-lg font-semibold">{title}</h2>
-          {subtitle && <p className="m-0 truncate font-mono text-xs text-faint">{subtitle}</p>}
+          <h2 className="truncate text-lg leading-[1.3] font-medium">{title}</h2>
+          {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
         </div>
         <IconButton variant="ghost" size="icon" label={text.close} onClick={unpin}>
           <XIcon />
         </IconButton>
       </div>
-      {day && <div className="text-sm text-foreground-secondary">{formatUtcDate(day)}</div>}
+      {day && (
+        <div className="-mb-3 text-xs font-medium text-muted-foreground">{formatUtcDate(day)}</div>
+      )}
       {!title && !isLoading && <p className={NOTE}>{text.empty}</p>}
       {isLoading && (
         <output aria-label={text.loading} className="flex flex-col gap-3">

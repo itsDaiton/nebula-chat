@@ -1,22 +1,18 @@
-import { InfoIcon } from 'lucide-react';
 import type { UsageDataFootnoteProps } from '@/modules/admin/usage/types/types';
 import { resources } from '@/resources';
 
 const text = resources.admin.usage;
 
 export const UsageDataFootnote = ({ note, asTable, onToggle }: UsageDataFootnoteProps) => (
-  <div className="flex items-start gap-2 px-5 py-3 text-sm text-muted-foreground">
-    <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
-    <p className="m-0">
-      {note}{' '}
-      <button
-        type="button"
-        aria-pressed={asTable}
-        className="underline underline-offset-2 hover:text-foreground"
-        onClick={onToggle}
-      >
-        {asTable ? text.viewAsChart : text.viewAsTable}
-      </button>
-    </p>
-  </div>
+  <p className="pt-3 pb-6 text-sm text-muted-foreground">
+    {note}{' '}
+    <button
+      type="button"
+      aria-pressed={asTable}
+      className="items-center underline max-sm:flex max-sm:min-h-11 max-sm:w-fit underline-offset-2 hover:text-foreground"
+      onClick={onToggle}
+    >
+      {asTable ? text.viewAsChart : text.viewAsTable}
+    </button>
+  </p>
 );

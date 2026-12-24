@@ -193,6 +193,16 @@ export type KpiDelta = { direction: 'up' | 'down' | 'flat'; text: string };
 
 export type AdminDeltaProps = { delta: KpiDelta | null };
 
+export type AdminFigureProps = {
+  label: string;
+  value: string;
+  delta: KpiDelta | null;
+  /** The figure the chart draws. */
+  active: boolean;
+  /** Makes the figure a button that puts it on the chart. */
+  onSelect?: () => void;
+};
+
 type AdminSegmentOption<T extends string | number> = { value: T; label: string };
 
 export type AdminSegmentedProps<T extends string | number> = {

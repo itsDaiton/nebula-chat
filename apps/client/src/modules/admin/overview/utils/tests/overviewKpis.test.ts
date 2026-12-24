@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminOverview } from '@/libs/api/generated/model/adminOverview';
-import { overviewTiles } from '@/modules/admin/overview/utils/overviewKpis';
+import { overviewFigures } from '@/modules/admin/overview/utils/overviewKpis';
 
 const kpi = (total: number, previousTotal: number) => ({ total, previousTotal, series: [1, 2] });
 
@@ -17,11 +17,11 @@ const overview = (guestConversion: AdminOverview['kpis']['guestConversion']): Ad
   },
 });
 
-const byId = (tiles: ReturnType<typeof overviewTiles>, id: string) =>
-  tiles.find((tile) => tile.id === id)!;
+const byId = (figures: ReturnType<typeof overviewFigures>, id: string) =>
+  figures.find((figure) => figure.id === id)!;
 
-describe('overviewTiles', () => {
-  const tiles = overviewTiles(
+describe('overviewFigures', () => {
+  const figures = overviewFigures(
     overview({
       conversions: 2,
       previousConversions: 1,
@@ -32,24 +32,24 @@ describe('overviewTiles', () => {
   );
 
   it('formats counts and compares them with the previous period', () => {
-    expect(byId(tiles, 'dailyActiveUsers')).toMatchObject({
+    expect(byId(figures, 'dailyActiveUsers')).toMatchObject({
       value: '200',
       delta: { direction: 'up', text: '100.0%' },
     });
-    expect(byId(tiles, 'weeklyActiveUsers').delta).toEqual({ direction: 'flat', text: '0.0%' });
-    expect(byId(tiles, 'messagesSent').delta).toEqual({ direction: 'down', text: '50.0%' });
-    expect(byId(tiles, 'weeklyActiveUsers').value).toBe('1,082');
+    expect(byId(figures, 'weeklyActiveUsers').delta).toEqual({ direction: 'flat', text: '0.0%' });
+    expect(byId(figures, 'messagesSent').delta).toEqual({ direction: 'down', text: '50.0%' });
+    expect(byId(figures, 'weeklyActiveUsers').value).toBe('1,082');
   });
 
   it('formats estimated spend in dollars and compares it with the previous period', () => {
-    expect(byId(tiles, 'estimatedSpend')).toMatchObject({
+    expect(byId(figures, 'estimatedSpend')).toMatchObject({
       value: '$142.80',
       delta: { direction: 'up', text: '17.2%' },
     });
   });
 
   it('shows a fractional count to one decimal instead of rounding it away', () => {
-    const quiet = overviewTiles({
+    const quiet = overviewFigures({
       ...overview({
         conversions: 0,
         previousConversions: 0,
@@ -76,7 +76,7 @@ describe('overviewTiles', () => {
   });
 
   it('shows the conversion rate with its change in percentage points', () => {
-    expect(byId(tiles, 'guestConversion')).toMatchObject({
+    expect(byId(figures, 'guestConversion')).toMatchObject({
       value: '6.8%',
       delta: { direction: 'up', text: '0.9 pt' },
       series: [0, 2],
@@ -84,7 +84,7 @@ describe('overviewTiles', () => {
   });
 
   it('shows a dash when there were no Guests to convert', () => {
-    const empty = overviewTiles(
+    const empty = overviewFigures(
       overview({
         conversions: 0,
         previousConversions: 0,

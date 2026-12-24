@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router';
+import { AdminFigures } from '@/modules/admin/shared/components/AdminFigures';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { UsageModelsView } from '@/modules/admin/usage/components/UsageModelsView';
 import { UsageRunsView } from '@/modules/admin/usage/components/UsageRunsView';
@@ -50,20 +51,19 @@ export const UsagePage = () => {
       <section
         aria-label={text.tilesLabel}
         aria-busy={totalsStale}
-        className={cn('transition-opacity', totalsStale && 'opacity-60')}
+        className={cn('px-4 pb-3.5 transition-opacity sm:px-6', totalsStale && 'opacity-60')}
       >
         {totalsFailed && (
-          <p role="alert" className="px-5 pb-4 text-base text-destructive">
+          <p role="alert" className="text-base text-destructive">
             {text.tilesFailed}
           </p>
         )}
         {!totalsFailed &&
           (totalsPending ? (
-            <output
-              aria-label={text.tilesLoading}
-              className="grid grid-cols-2 gap-2.5 px-5 pb-4 sm:grid-cols-3 xl:grid-cols-6"
-            >
-              <SkeletonList count={6} className="h-[5.5rem] rounded-lg" />
+            <output aria-label={text.tilesLoading}>
+              <AdminFigures>
+                <SkeletonList count={6} className="h-[94px] rounded-lg" />
+              </AdminFigures>
             </output>
           ) : (
             <UsageTiles totals={totals} tab={params.metric} />
