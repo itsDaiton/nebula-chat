@@ -1,3 +1,5 @@
+// First: msw reads the stream globals as it loads.
+import '@/test/webStreams';
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { cleanStores } from 'nanostores';
