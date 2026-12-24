@@ -34,7 +34,9 @@ export const ChatMessageList = ({
         );
       })}
       {isStreaming && isEmptyReply(last) && <ChatWaitingIndicator />}
-      {isReplyStopped && !isStreaming && <StoppedReplyNote onRetry={askAgain(lastPrompt)} />}
+      {isReplyStopped && !isStreaming && (
+        <StoppedReplyNote onRetry={askAgain(lastPrompt)} hasReply={last?.role === 'assistant'} />
+      )}
     </>
   );
 };

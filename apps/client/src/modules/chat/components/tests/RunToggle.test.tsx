@@ -8,7 +8,7 @@ import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { resources } from '@/resources';
 import { aSession, mockGetSession, refreshSession } from '@/test/auth';
 import { server } from '@/test/msw';
-import { renderWithProviders } from '@/test/render';
+import { renderInRouter } from '@/test/renderRoute';
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 
@@ -22,7 +22,7 @@ const toggle = () => screen.getByRole('button', { name: resources.chat.run.label
 describe('RunToggle', () => {
   it('lets a Registered user switch Run mode on and off for the next message', async () => {
     server.use(mockGetSession(aSession({ isAnonymous: false })));
-    renderWithProviders(<RunToggle />);
+    await renderInRouter(<RunToggle />);
     refreshSession();
     await waitFor(() => expect(toggle()).not.toHaveAttribute('aria-disabled', 'true'));
     expect(toggle()).toHaveAttribute('aria-pressed', 'false');
@@ -38,16 +38,27 @@ describe('RunToggle', () => {
 
   it('explains to a Guest that Runs need an account, and stays off', async () => {
     server.use(mockGetSession(aSession()));
-    renderWithProviders(<RunToggle />);
+    await renderInRouter(<RunToggle />);
     refreshSession();
     await waitFor(() => expect(toggle()).toHaveAttribute('aria-disabled', 'true'));
 
     await userEvent.tab();
     expect(toggle()).toHaveFocus();
     expect(await screen.findByText(resources.chat.run.guest)).toBeInTheDocument();
+    expect(toggle()).toHaveAccessibleDescription(resources.chat.run.guest);
 
     await userEvent.click(toggle());
     expect(toggle()).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('leads a Guest to sign-up from beside the toggle', async () => {
+    server.use(mockGetSession(aSession()));
+    const { router } = await renderInRouter(<RunToggle />);
+    refreshSession();
+
+    await userEvent.click(await screen.findByRole('link', { name: resources.account.signUp }));
+
+    expect(router.state.location.pathname).toBe('/auth');
   });
 
   it('shows a Session’s Reply mode read-only, with why it cannot change', async () => {
@@ -66,7 +77,7 @@ describe('RunToggle', () => {
         waitingRun: null,
       }),
     );
-    renderWithProviders(<RunToggle />);
+    await renderInRouter(<RunToggle />);
     refreshSession();
     await waitFor(() => expect(toggle()).toHaveAttribute('aria-pressed', 'true'));
     expect(toggle()).toHaveAttribute('aria-disabled', 'true');
@@ -96,7 +107,7 @@ describe('RunToggle', () => {
     );
     // The toggle was left on from an earlier new chat; the Session's mode wins.
     useRunModeStore.setState({ isRunMode: true });
-    renderWithProviders(<RunToggle />);
+    await renderInRouter(<RunToggle />);
     refreshSession();
     await waitFor(() => expect(toggle()).toHaveAttribute('aria-disabled', 'true'));
     await waitFor(() => expect(toggle()).toHaveAttribute('aria-pressed', 'false'));

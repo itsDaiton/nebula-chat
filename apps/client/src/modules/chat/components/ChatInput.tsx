@@ -17,6 +17,7 @@ import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { useTextareaAutoResize } from '@/modules/chat/hooks/useTextareaAutoResize';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import type { ChatInputProps } from '@/modules/chat/types/types';
+import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { resources } from '@/resources';
 
 export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
@@ -48,7 +49,8 @@ export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
         ref={inputRef}
         value={message}
         onChange={(event) => setMessage(event.target.value)}
-        autoFocus
+        // The composer can come back behind Settings, once a key added there works.
+        autoFocus={!useSettingsDialogStore.getState().isOpen}
         aria-label={resources.chat.composer.label}
         placeholder={resources.chat.composer.placeholder}
       />

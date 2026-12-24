@@ -33,16 +33,28 @@ describe('allowanceOf', () => {
   });
 
   it('is spent at zero, with the reset date of a spend allowance', () => {
-    expect(allowanceOf(messages(0, 10), null)).toEqual({ status: 'spent', kind: 'message' });
+    expect(allowanceOf(messages(0, 10), null)).toEqual({
+      status: 'spent',
+      kind: 'message',
+      isReadSpent: true,
+    });
     expect(allowanceOf(spend(0), null)).toEqual({
       status: 'spent',
       kind: 'spend',
+      isReadSpent: true,
       resetsAt: '2026-12-01T00:00:00.000Z',
     });
   });
 
   it('counts a refused send as spent even when the read is stale or missing', () => {
-    expect(allowanceOf(messages(5, 10), 'message')).toMatchObject({ status: 'spent' });
-    expect(allowanceOf(null, 'spend')).toEqual({ status: 'spent', kind: 'spend' });
+    expect(allowanceOf(messages(5, 10), 'message')).toMatchObject({
+      status: 'spent',
+      isReadSpent: false,
+    });
+    expect(allowanceOf(null, 'spend')).toEqual({
+      status: 'spent',
+      kind: 'spend',
+      isReadSpent: false,
+    });
   });
 });

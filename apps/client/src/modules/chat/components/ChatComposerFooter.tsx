@@ -9,7 +9,7 @@ export const ChatComposerFooter = () => {
   return allowance?.status === 'left' ? (
     <MessageAllowanceCounter />
   ) : (
-    <p className="px-1.5 pt-2 text-center text-xs text-faint">
+    <p className="px-1.5 pt-2.5 text-center text-xs text-faint">
       {resources.chat.composer.disclaimer}
     </p>
   );

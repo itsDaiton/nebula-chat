@@ -39,12 +39,17 @@ paths:
   `CodeBlock` (language label, copy), highlighted by `utils/highlightCode.ts` with Shiki's `css-variables` theme,
   so one render serves both modes from the `--shiki-*` variables. A Message's meta row shows only what the
   Message carries (Model, tokens, estimated cost, Run) and nothing while a field is null.
+- **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed. It is a flex item
+  that shrinks to nothing before the text does, so place it above the text in a flex column, never absolutely.
+- **The composer's place.** `ComposerBar` is the one bar for an archived Session, a spent allowance and the verify-email reminder.
+  `useComposerWall` says when a spent allowance hides the composer: once the read is at zero (a refused send alone is not enough),
+  unless the server would still take a send (a waiting Run's answer, or a valid Own key). `ChatInputBar` keeps it while a reply streams, for Stop.
 - **Run inspection (NEB-362).** An assistant Message with a `runId` shows one `RunCard` above its answer: its header
   (status, Step count, duration) calls `selectRun(runId)` and its chevron expands the Steps in place. The Inspector has no tabs: a Run Session shows `RunView` (opened on its newest Run, under a short Session header), a Direct one the Session view, and a new chat follows the Run toggle. `RunView` renders: the end
   status and why, tokens against the Run budget, the Brief, and the Steps grouped by Intake, turn and answer.
   A Step expands to its facts; its full input and output open in a dialog. Both read the Run through `useRun`.
 - **Run toggle and Step progress (NEB-652).** `RunToggle` picks a new chat's Reply mode for a Registered
-  user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest; while a Run is drafted or a
+  user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, with `RunGuestHint` beside it leading to sign-up; while a Run is drafted or a
   Run Session is open, `ModelSelect` is disabled with a tooltip. An assistant Message with a `runId` shows `RunCard` above its answer: live Steps from `message.run`
   while it streams, otherwise the saved Run through `useRun` (`utils/mapSavedRun.ts`), so a reload or route change keeps it.
   It is open while the Run streams and collapsed once it ends; `useRunCardStore` keeps only the User's choice per Run id.

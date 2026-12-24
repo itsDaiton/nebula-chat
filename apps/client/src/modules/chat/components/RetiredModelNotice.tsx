@@ -9,7 +9,7 @@ export const RetiredModelNotice = () => {
   if (!block) return null;
 
   return (
-    <Notice icon={InfoIcon} className="mb-2 rounded-lg border-border-strong px-3.5 text-sm">
+    <Notice icon={InfoIcon} className="mb-2 rounded-xl px-4">
       {MODEL_BLOCK_TEXT[block]}
     </Notice>
   );

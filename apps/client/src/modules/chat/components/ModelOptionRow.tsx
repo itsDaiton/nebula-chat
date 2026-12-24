@@ -1,5 +1,6 @@
 import { LockIcon } from 'lucide-react';
 import { formatCompactTokens } from '@/shared/utils/format/tokens';
+import { HighlightedText } from '@/shared/components/HighlightedText';
 import { FavoriteModelButton } from '@/modules/chat/components/FavoriteModelButton';
 import type { ModelOptionRowProps } from '@/modules/chat/types/types';
 import { MODEL_BLOCK_TEXT } from '@/modules/chat/utils/modelBlockText';
@@ -15,6 +16,7 @@ export const ModelOptionRow = ({
   isSelected,
   isFavorite,
   block,
+  query,
   onSelect,
   onToggleFavorite,
 }: ModelOptionRowProps) => {
@@ -26,8 +28,10 @@ export const ModelOptionRow = ({
         <ProviderLogo provider={model.provider} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-sm leading-tight">{model.label}</span>
-        <span className="truncate font-mono text-2xs text-faint">{model.id}</span>
+        <span className="truncate text-sm leading-tight">
+          <HighlightedText text={model.label} query={query} />
+        </span>
+        <span className="truncate text-2xs text-faint">{model.id}</span>
       </span>
       {isRetired && <RetiredBadge />}
       {isLocked && <LockIcon aria-hidden="true" className="size-3.5 text-faint" />}
@@ -38,7 +42,7 @@ export const ModelOptionRow = ({
             isFavorite={isFavorite}
             onToggleFavorite={onToggleFavorite}
           />
-          <span className="font-mono text-2xs text-muted-foreground">
+          <span className="text-2xs text-muted-foreground tabular-nums">
             {formatCompactTokens(model.contextWindow)}
           </span>
         </>
@@ -57,7 +61,7 @@ export const ModelOptionRow = ({
       onSelect={() => {
         if (!block) onSelect(model.id);
       }}
-      className="h-[42px] gap-2.5 rounded-md px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:text-faint"
+      className="h-[42px] gap-2.5 rounded-md px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:text-faint data-[locked=true]:data-[selected=true]:text-faint"
     >
       {isLocked ? (
         <Tooltip>

@@ -21,7 +21,7 @@ export const MessageAllowanceCounter = () => {
     <output className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1.5 pt-2.5 text-xs">
       <span
         className={cn(
-          'flex items-center gap-1.5 font-mono',
+          'flex items-center gap-1.5 tabular-nums',
           isLow ? 'text-warning' : 'text-muted-foreground',
         )}
       >
@@ -36,7 +36,7 @@ export const MessageAllowanceCounter = () => {
       {/* An unverified user's resend action is already in the verify-email reminder above. */}
       {isGuest && (
         <span className="text-faint">
-          <Link to="/auth" className={allowanceLinkClass}>
+          <Link to="/auth" className={cn(allowanceLinkClass, 'max-sm:py-3.5')}>
             {messageAllowance.counterAction}
           </Link>{' '}
           {messageAllowance.toKeepChatting}

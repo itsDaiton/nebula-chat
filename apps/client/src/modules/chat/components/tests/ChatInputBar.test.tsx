@@ -2,7 +2,14 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
+import {
+  getGetMessageAllowanceMockHandler,
+  getGetSpendAllowanceMockHandler,
+} from '@/libs/api/generated/chat/chat.msw';
+import type { OwnKey } from '@/libs/api/generated/model/ownKey';
+import type { SessionDetail } from '@/libs/api/generated/model/sessionDetail';
+import { getListOwnKeysMockHandler } from '@/libs/api/generated/own-keys/own-keys.msw';
+import { getGetSessionMockHandler } from '@/libs/api/generated/sessions/sessions.msw';
 import { ChatInputBar } from '@/modules/chat/components/ChatInputBar';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useModel } from '@/modules/chat/hooks/useModel';
@@ -11,12 +18,14 @@ import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksSto
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { resources } from '@/resources';
 import { API_ROUTE } from '@/test/api';
 import { aSession, mockGetSession, refreshSession } from '@/test/auth';
-import { aMeteredAllowance } from '@/test/allowance';
+import { aCappedSpendAllowance, aMeteredAllowance } from '@/test/allowance';
 import { mockReplyStream, sseFrame } from '@/test/chat';
 import { server } from '@/test/msw';
+import { createTestQueryClient } from '@/test/render';
 import { renderInRouter } from '@/test/renderRoute';
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
@@ -198,7 +207,7 @@ describe('ChatInputBar', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('counts a Guest down as messages are sent, then walls them off at zero with the draft kept', async () => {
+  it('counts a Guest down as messages are sent, then the wall takes the composer’s place at zero', async () => {
     let remaining = 2;
     server.use(
       getGetMessageAllowanceMockHandler(() => aMeteredAllowance(remaining)),
@@ -225,9 +234,99 @@ describe('ChatInputBar', () => {
     const wall = await screen.findByRole('alert');
     expect(wall).toHaveTextContent(resources.chat.messageAllowance.title);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
 
-    await userEvent.type(screen.getByRole('textbox'), 'draft');
-    expect(screen.getByRole('textbox')).toBeEnabled();
-    expect(screen.getByRole('textbox')).toHaveValue('draft');
+  it('keeps the composer, and its Stop, until the reply that spent the allowance ends', async () => {
+    server.use(getGetMessageAllowanceMockHandler(aMeteredAllowance(0)));
+    await renderInRouter(<ChatInputBar onSend={vi.fn()} isLoading />);
+    refreshSession();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      resources.chat.messageAllowance.title,
+    );
+    expect(screen.getByRole('button', { name: resources.chat.stopReply })).toBeInTheDocument();
+  });
+});
+
+describe('ChatInputBar at a spent Spend allowance', () => {
+  const serveSpent = (keys: OwnKey[], waitingRun: SessionDetail['waitingRun'] = null) =>
+    server.use(
+      mockGetSession(aSession({ isAnonymous: false, emailVerified: true })),
+      getGetSpendAllowanceMockHandler(aCappedSpendAllowance(0)),
+      getListOwnKeysMockHandler({ enabled: true, keys }),
+      getGetSessionMockHandler({
+        id: SESSION_ID,
+        title: 'Chat',
+        createdAt: '2026-06-15T11:00:00.000Z',
+        archived: false,
+        archivedAt: null,
+        messageCount: 2,
+        replyMode: 'run',
+        activeStreamId: null,
+        waitingRun,
+      }),
+    );
+  const aKey = (status: OwnKey['status']): OwnKey => ({
+    provider: 'openai',
+    lastFour: 'abcd',
+    status,
+    updatedAt: '2026-06-15T11:00:00.000Z',
+  });
+
+  const renderBar = async () => {
+    const queryClient = createTestQueryClient();
+    await renderInRouter(<ConnectedChatInputBar />, { queryClient });
+    refreshSession();
+    return { queryClient };
+  };
+
+  it.each([
+    ['no key of their own', []],
+    ['a key that failed its check', [aKey('invalid')]],
+  ])('puts the wall in place of the composer for a user with %s', async (_case, keys) => {
+    serveSpent(keys);
+    await renderBar();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(resources.chat.spendAllowance.title);
+    await waitFor(() => expect(screen.queryByRole('textbox')).not.toBeInTheDocument());
+  });
+
+  it('keeps the composer for a user with a valid key, whose replies the server still takes', async () => {
+    serveSpent([aKey('valid')]);
+    const { queryClient } = await renderBar();
+
+    await screen.findByRole('alert');
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(screen.getByRole('textbox')).toBeInTheDocument();
+  });
+
+  it('keeps the composer after a refused send when the read says money is left, so another can clear it', async () => {
+    serveSpent([]);
+    server.use(getGetSpendAllowanceMockHandler(aCappedSpendAllowance(1)));
+    useChatStreamStore.setState({ allowanceReached: 'spend' });
+    const { queryClient } = await renderBar();
+
+    await screen.findByRole('alert');
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(screen.getByRole('textbox')).toBeInTheDocument();
+  });
+
+  it('leaves focus in Settings when a key added there brings the composer back', async () => {
+    useSettingsDialogStore.setState({ isOpen: true });
+    serveSpent([aKey('valid')]);
+    await renderBar();
+
+    expect(await screen.findByRole('textbox')).not.toHaveFocus();
+    useSettingsDialogStore.setState({ isOpen: false });
+  });
+
+  it('keeps the composer while a Run waits for its answer', async () => {
+    serveSpent([], { id: 'run-1', streamId: null, stepsCompleted: 2 });
+    const { queryClient } = await renderBar();
+
+    await screen.findByText(resources.chat.clarify.answerHint);
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    expect(screen.getByRole('textbox')).toBeInTheDocument();
   });
 });

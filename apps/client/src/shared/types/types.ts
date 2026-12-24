@@ -241,3 +241,15 @@ export type CopiedState = {
 };
 
 export type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;
+
+export type StarTone = 'plain' | 'teal' | 'rose';
+
+/** Every star of one tone and opacity, as one SVG path. */
+export type StarGroup = { key: string; tone: StarTone; opacity: number; path: string };
+
+export type GalaxyProps = { className?: string };
+
+export type HighlightedTextProps = {
+  text: string;
+  query: string;
+};

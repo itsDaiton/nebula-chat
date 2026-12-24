@@ -29,8 +29,3 @@ export type CommandPaletteState = {
 export type PaletteSessionsGroupProps = {
   onSelect: (sessionId: string) => void;
 };
-
-export type HighlightedTextProps = {
-  text: string;
-  query: string;
-};

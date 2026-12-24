@@ -1,6 +1,6 @@
 import { CheckIcon, CopyIcon, RefreshCwIcon } from 'lucide-react';
+import { MessageSource } from '@/modules/chat/components/MessageSource';
 import { MetaSeparator } from '@/modules/chat/components/MetaSeparator';
-import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { ChatMessageProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
@@ -13,16 +13,12 @@ const { meta } = resources.chat;
 /** Copy, regenerate and how the answer was made; it shows on hover and while focus is inside. */
 export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
   const { copy, copied } = useCopyToClipboard();
-  const { getModelLabel } = useModelCatalog();
   const { runId, model, tokenCount, estimatedCostUsd } = message;
-  let source: string | null = null;
-  if (runId) source = meta.run;
-  else if (model) source = getModelLabel(model);
 
   return (
     <div
       data-slot="message-meta-row"
-      className="-ml-1.5 mt-0.5 flex h-[26px] items-center gap-0.5 text-xs text-faint opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+      className="-ml-1.5 mt-0.5 flex max-sm:-ml-2.5 h-[26px] items-center gap-0.5 text-xs whitespace-nowrap text-faint opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
     >
       <IconButton
         variant="ghost"
@@ -33,20 +29,21 @@ export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
         {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
       </IconButton>
       {onRegenerate && (
-        <IconButton variant="ghost" size="icon-xs" label={meta.regenerate} onClick={onRegenerate}>
+        <IconButton
+          variant="ghost"
+          size="icon-xs"
+          label={meta.regenerate}
+          onClick={onRegenerate}
+          className="max-sm:-ml-2.5"
+        >
           <RefreshCwIcon className="size-3.5" />
         </IconButton>
       )}
-      {source && (
-        <>
-          <MetaSeparator />
-          <span>{source}</span>
-        </>
-      )}
+      <MessageSource runId={runId} model={model} />
       {tokenCount != null && (
         <>
           <MetaSeparator />
-          <span className="font-mono text-2xs tabular-nums">
+          <span className="text-sm tabular-nums max-sm:text-xs">
             {meta.tokens(formatTokens(tokenCount))}
           </span>
         </>
@@ -54,7 +51,7 @@ export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
       {estimatedCostUsd != null && (
         <>
           <MetaSeparator />
-          <span className="font-mono text-2xs tabular-nums">
+          <span className="text-sm tabular-nums max-sm:text-xs">
             {meta.cost(formatUsd(estimatedCostUsd))}
           </span>
         </>

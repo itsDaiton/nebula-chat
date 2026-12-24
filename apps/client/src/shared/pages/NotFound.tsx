@@ -1,24 +1,21 @@
 import { useNavigate } from '@tanstack/react-router';
 import { resources } from '@/resources';
+import { Galaxy } from '@/shared/components/Galaxy';
 import { Button } from '@/shared/components/ui/button';
 
 export const NotFound = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-background px-4">
-      <div className="flex max-w-lg flex-col items-center gap-6 text-center">
-        <div>
-          <p className="font-mono text-3xl font-semibold tracking-tight text-muted-foreground">
-            {resources.notFound.status}
-          </p>
-          <h1 className="mt-4 text-xl font-medium text-foreground">{resources.notFound.title}</h1>
-        </div>
-        <p className="text-base text-muted-foreground">{resources.notFound.message}</p>
-        <Button size="lg" className="px-8" onClick={() => void navigate({ to: '/' })}>
-          {resources.notFound.action}
-        </Button>
-      </div>
+    <div className="flex h-dvh flex-col items-center justify-center-safe overflow-x-hidden overflow-y-auto bg-background px-4 pb-5 text-center">
+      <Galaxy />
+      <h1 className="shrink-0 text-2xl leading-[1.1] font-medium tracking-[-0.04em] sm:text-3xl">
+        {resources.notFound.title}
+      </h1>
+      <p className="mt-2 mb-5.5 shrink-0 text-base text-muted-foreground">
+        {resources.notFound.message}
+      </p>
+      <Button onClick={() => void navigate({ to: '/' })}>{resources.notFound.action}</Button>
     </div>
   );
 };

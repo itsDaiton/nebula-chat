@@ -191,3 +191,5 @@ export type AccessUser = UserPluginFields & {
 /** A new password and its confirmation, as every form that sets one holds them. */
 
 /** Where a rule comparing two fields reports, and what it says. */
+
+export type ResendVerificationButtonProps = { variant?: 'default' | 'outline' };

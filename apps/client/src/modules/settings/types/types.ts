@@ -199,3 +199,5 @@ export type TwoFactorIdleStepProps = {
   /** Undefined until the user's accounts load. */
   hasPassword: boolean | undefined;
 };
+
+export type OwnKeysOptions = { enabled?: boolean };

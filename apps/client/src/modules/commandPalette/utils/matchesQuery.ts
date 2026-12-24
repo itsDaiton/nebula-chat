@@ -1,5 +1,5 @@
 import type { PaletteAction } from '@/modules/commandPalette/types/types';
-import { normalizeQuery } from '@/modules/commandPalette/utils/normalizeQuery';
+import { normalizeQuery } from '@/shared/utils/normalizeQuery';
 
 export const matchesQuery = (action: PaletteAction, query: string) => {
   const needle = normalizeQuery(query);

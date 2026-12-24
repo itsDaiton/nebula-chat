@@ -1,4 +1,3 @@
-import { ArchiveIcon } from 'lucide-react';
 // eslint-disable-next-line no-restricted-syntax -- resting before the new route has rendered would flash the empty state
 import { useEffect, useRef } from 'react';
 import { useParams } from '@tanstack/react-router';
@@ -16,6 +15,7 @@ import { ErrorState } from '@/shared/components/ErrorState';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { scrollToBottom } from '@/modules/chat/utils/scrollUtils';
 import { resources } from '@/resources';
+import { cn } from '@/shared/utils/cn';
 
 const BOX = 'relative flex h-full w-full flex-col overflow-hidden';
 
@@ -64,16 +64,12 @@ export const ChatContainer = () => {
   // One composer slot in every layout: remounting it mid-send unsubscribes the allowance footer
   // and cancels the check the send awaits.
   return (
-    <div className={BOX}>
-      {isArchived && (
-        <p
-          role="note"
-          className="flex shrink-0 items-center gap-2.5 border-b border-border px-4 py-2.5 text-base"
-        >
-          <ArchiveIcon className="size-4 text-muted-foreground" />
-          {resources.settings.archived.notice}
-        </p>
+    <div
+      className={cn(
+        BOX,
+        isEmpty && 'justify-center-safe overflow-y-auto pb-5 max-sm:justify-end-safe',
       )}
+    >
       <ChatThread
         sessionId={sessionId}
         isEmpty={isEmpty}
@@ -87,14 +83,10 @@ export const ChatContainer = () => {
         onSend={isOpening ? null : sendMessage}
         isLoading={isStreaming}
       />
-      {isEmpty && (
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          {!sessionId && (
-            <TranscriptColumn>
-              <ChatStarters />
-            </TranscriptColumn>
-          )}
-        </div>
+      {isEmpty && !sessionId && (
+        <TranscriptColumn className="shrink-0">
+          <ChatStarters />
+        </TranscriptColumn>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
-import type { HighlightedTextProps } from '@/modules/commandPalette/types/types';
-import { normalizeQuery } from '@/modules/commandPalette/utils/normalizeQuery';
+import type { HighlightedTextProps } from '@/shared/types/types';
+import { normalizeQuery } from '@/shared/utils/normalizeQuery';
 
 /** The text with each case-insensitive occurrence of the query set in bold. */
 export const HighlightedText = ({ text, query }: HighlightedTextProps) => {
