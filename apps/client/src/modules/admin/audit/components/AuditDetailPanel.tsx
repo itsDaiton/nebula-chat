@@ -25,12 +25,13 @@ export const AuditDetailPanel = ({ onClose }: AuditDetailPanelProps) => {
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="truncate font-mono text-sm font-medium">{entry?.action}</h2>
+        <h2 className="truncate text-sm">{entry?.action}</h2>
         <IconButton
           variant="ghost"
           size="icon"
+          className="size-7 max-sm:size-11 text-muted-foreground"
           label={resources.admin.detail.close}
           onClick={close}
         >
