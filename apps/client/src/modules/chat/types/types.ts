@@ -1,5 +1,6 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { Run } from '@/libs/api/generated/model/run';
+import type { RunStatus } from '@/libs/api/generated/model/runStatus';
 import type {
   AnchorHTMLAttributes,
   AriaRole,
@@ -16,7 +17,7 @@ import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/crea
 import type { CappedSpendAllowance } from '@/libs/api/generated/model/cappedSpendAllowance';
 import type { MeteredMessageAllowance } from '@/libs/api/generated/model/meteredMessageAllowance';
 import type { Model } from '@/libs/api/generated/model/model';
-import type { RunStep, StepGroup } from '@/modules/runs/types/types';
+import type { RunStep } from '@/modules/runs/types/types';
 
 export type ChatMessage = {
   id: string;
@@ -35,22 +36,12 @@ export type ChatMessage = {
   run?: RunProgress;
 };
 
-export type RunProgressGroupProps = {
-  group: StepGroup;
-  isStreaming: boolean;
-};
-
-export type RunProgressStepProps = {
-  step: RunStep;
-  isStreaming: boolean;
-  /** A delegate under its turn: `last` closes the rail that joins the turn's delegates. */
-  rail?: 'mid' | 'last';
-};
-
 /** A Run's Steps in the order they first started, and its end status once the stream reports it. */
 export type RunProgress = {
   steps: RunStep[];
   status: RunEndStatus | null;
+  /** From the saved Run, which names the Intake Agents a partial answer went without. */
+  brief?: Run['brief'];
 };
 
 /** A Run event off a reply stream, once its data has been validated. */
@@ -65,7 +56,22 @@ export type RunCardProps = {
   live?: RunProgress;
   /** The Run's stream is still open, so a Step without an end is still running. */
   isStreaming?: boolean;
+  /** Set while the Run waits on its Clarifying question: how many Steps it has completed. */
+  stepsDone?: number;
 };
+
+export type RunCardHeaderProps = {
+  runId: string;
+  view: RunCardView;
+  /** When a streaming Run started, once its saved read says so. */
+  startedAt: string | null | undefined;
+};
+
+export type RunCardToggleProps = { isExpanded: boolean; onToggle: () => void };
+
+export type RunElapsedProps = { startedAt: string };
+
+export type PartialAnswerNoticeProps = Pick<RunCardProps, 'runId' | 'live'>;
 
 export type RunCardState = {
   /** The User's choice per Run id; a Run without one is open while it streams. */
@@ -349,20 +355,26 @@ export type CodeBlockProps = {
 
 export type RunThrottle = { timer: ReturnType<typeof setTimeout>; queued: boolean };
 
-export type RunCardInput = { live?: RunProgress; saved?: Run; isStreaming: boolean };
+export type RunCardInput = {
+  live?: RunProgress;
+  saved?: Run;
+  isStreaming: boolean;
+  stepsDone?: number;
+};
+
+export type RunCardView = {
+  run: RunProgress | null;
+  status: RunStatus | null;
+  summary: string;
+  /** The Orchestrator turn a streaming Run is on; 0 for any other. */
+  turn: number;
+};
 
 export type PreProps = HTMLAttributes<HTMLPreElement> & ExtraProps;
 
 export type AnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & ExtraProps;
 
 export type CodeElementProps = { className?: string; children?: ReactNode };
-
-export type RunCardStepsProps = {
-  steps: RunStep[];
-  groups: StepGroup[];
-  hasTurns: boolean;
-  isStreaming: boolean;
-};
 
 export type FavoriteModelButtonProps = {
   model: Model;

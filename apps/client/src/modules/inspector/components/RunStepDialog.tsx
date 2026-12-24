@@ -16,14 +16,18 @@ export const RunStepDialog = ({ step }: StepProps) => {
       triggerClassName="self-start"
       title={
         <>
-          {stepLabel(name)} <span className="font-mono text-xs text-faint">{name}</span>
+          {stepLabel(name)} <span className="text-muted-foreground">{name}</span>
         </>
       }
-      description={text.dialogDescription(phase, turn)}
+      description={text.dialogDescription(resources.runs.phases[phase], turn)}
     >
       <StepIo label={text.input} value={input} />
       {error ? (
-        <StepIo label={text.error} value={error} />
+        <StepIo
+          label={text.error}
+          value={text.errorLine(error.error, error.message)}
+          kind="error"
+        />
       ) : (
         <StepIo label={text.output} value={output ?? text.noOutput} />
       )}

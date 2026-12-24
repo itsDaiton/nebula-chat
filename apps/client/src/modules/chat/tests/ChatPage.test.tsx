@@ -513,7 +513,7 @@ describe('ChatPage', () => {
         .getAllByRole('listitem')
         .map((row) => [row.textContent, within(row).getByRole('img').getAttribute('aria-label')]);
       expect(rows).toEqual([
-        [`Detecting the language${text.stepFailed}`, 'Failed'],
+        ['Detecting the languageFailed', 'Failed'],
         ['Summarising the Session', 'Completed'],
         ['Writing the answeroutput', 'Completed'],
       ]);
@@ -622,7 +622,7 @@ describe('ChatPage', () => {
     ];
 
     const groupRows = (progress: HTMLElement, name: string) =>
-      within(within(progress).getByRole('group', { name }))
+      within(within(progress).getByRole('region', { name }))
         .getAllByRole('listitem')
         .map((row) => [row.textContent, within(row).getByRole('img').getAttribute('aria-label')]);
 
@@ -654,7 +654,7 @@ describe('ChatPage', () => {
       const progress = await expandCard();
       expect(
         within(progress)
-          .getAllByRole('group')
+          .getAllByRole('region')
           .map((group) => group.getAttribute('aria-label')),
       ).toEqual(['Intake', 'Turn 1', 'Turn 2', 'Answer']);
       expect(groupRows(progress, 'Turn 1')).toEqual([
@@ -664,9 +664,10 @@ describe('ChatPage', () => {
       ]);
       expect(groupRows(progress, 'Turn 2')).toEqual([
         ['Planning the workorchestrator', 'Completed'],
-        [`Reviewingcritic${text.stepFailed}`, 'Failed'],
+        ['ReviewingcriticFailed', 'Failed'],
       ]);
-      expect(within(progress).getByRole('note')).toHaveTextContent(
+      expect(within(progress).queryByRole('note')).not.toBeInTheDocument();
+      expect(within(screen.getByRole('main')).getByRole('note')).toHaveTextContent(
         'Partial answer. Reviewing (critic) failed in turn 2, so the answer was written without it.',
       );
     });
@@ -712,7 +713,7 @@ describe('ChatPage', () => {
       expect(within(stopped).getByText('cancelled')).toBeInTheDocument();
       expect(groupRows(stopped, 'Turn 1')).toHaveLength(3);
       expect(groupRows(stopped, 'Answer')).toEqual([
-        ['Writing the answeroutput', text.stepUnfinished],
+        ['Writing the answeroutput', resources.runs.stepUnfinished],
       ]);
     });
 
@@ -727,7 +728,7 @@ describe('ChatPage', () => {
       );
       const { router } = await renderPage(`/s/${SESSION_ID}`);
       const card = () =>
-        screen.findByRole('button', { name: /^Run\s*partial\s*9 Steps · 41\.2s$/ });
+        screen.findByRole('button', { name: /^Run\s*partial\s*9 Steps in 41\.2s$/ });
       await card();
 
       await router.navigate({ to: '/' });
@@ -735,7 +736,7 @@ describe('ChatPage', () => {
 
       expect(await card()).toBeInTheDocument();
       expect(
-        within(screen.getByRole('region', { name: text.progress })).queryByRole('group'),
+        within(screen.getByRole('region', { name: text.progress })).queryByRole('listitem'),
       ).not.toBeInTheDocument();
     });
 
@@ -800,9 +801,8 @@ describe('ChatPage', () => {
 
       expect(screen.getByText('Which month are you going?')).toBeInTheDocument();
       expect(screen.getByRole('region', { name: resources.chat.run.progress })).toHaveTextContent(
-        'Runwaiting for you · 4 Steps done',
+        'RunWaiting for you4 Steps done',
       );
-      expect(screen.getByText(clarify.waitingTitle)).toBeInTheDocument();
       expect(screen.getByText(clarify.waitingNote)).toBeInTheDocument();
       expect(screen.getByText(clarify.answerHint)).toBeInTheDocument();
     });
@@ -830,7 +830,7 @@ describe('ChatPage', () => {
 
       await waitFor(() => expect(screen.queryByText(clarify.answerHint)).not.toBeInTheDocument());
       expect(cancelled).toEqual([QUESTION_STREAM_ID]);
-      expect(screen.queryByText(clarify.waitingTitle)).not.toBeInTheDocument();
+      expect(screen.queryByText(clarify.waitingNote)).not.toBeInTheDocument();
       expect(screen.getByText('Which month are you going?')).toBeInTheDocument();
       // The Session keeps its Reply mode after the Run is cancelled.
       expect(runToggle()).toHaveAttribute('aria-disabled', 'true');
@@ -871,7 +871,7 @@ describe('ChatPage', () => {
       expect(await screen.findByText('Go in September.')).toBeInTheDocument();
       expect(sent).toMatchObject([{ content: 'Mid-September' }]);
       await waitFor(() => expect(screen.queryByText(clarify.answerHint)).not.toBeInTheDocument());
-      expect(screen.queryByText(clarify.waitingTitle)).not.toBeInTheDocument();
+      expect(screen.queryByText(clarify.waitingNote)).not.toBeInTheDocument();
       expect(screen.getByText('Which month are you going?')).toBeInTheDocument();
     });
   });

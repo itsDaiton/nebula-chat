@@ -106,15 +106,9 @@ export const resources = {
       progress: 'Run progress',
       expand: 'Show Steps',
       collapse: 'Hide Steps',
-      stepFailed: ' · failed',
-      stepUnfinished: 'Not finished',
-      parallel: 'parallel',
     },
     clarify: {
       label: 'Clarifying question',
-      waitingRow: (steps: number) =>
-        `waiting for you · ${steps} ${plural(steps, 'Step', 'Steps')} done`,
-      waitingTitle: 'Waiting for your answer.',
       waitingNote:
         'If you don’t reply within 3 minutes, the Run carries on without it and the answer will be marked partial.',
       answerHint: 'Your next message answers the Run’s question',
@@ -1041,11 +1035,7 @@ export const resources = {
       briefDescription:
         'What each Intake Agent made of the message before the Orchestrator started.',
       step: {
-        agent: 'Agent',
-        tool: 'Tool',
         model: 'Model',
-        phase: 'Phase',
-        turn: 'Turn',
         tokens: 'Tokens',
         attempt: 'Attempt',
         duration: 'Duration',
@@ -1053,9 +1043,10 @@ export const resources = {
         input: 'Input',
         output: 'Output',
         noOutput: 'No output was recorded.',
+        errorLine: (code: string, message: string) => `${code}: ${message}`,
         showFull: 'Show full input & output',
         dialogDescription: (phase: string, turn: number) =>
-          turn > 0 ? `${phase} · Turn ${turn}` : phase,
+          turn > 0 ? `${phase}, Turn ${turn}` : phase,
       },
     },
   },
@@ -1070,6 +1061,11 @@ export const resources = {
       cancelled: 'cancelled',
     },
     steps: (count: number) => `${count} ${plural(count, 'Step', 'Steps')}`,
+    // To the User it waits on; an Admin reads the plain status.
+    waitingForYou: 'Waiting for you',
+    stepsIn: (steps: string, duration: string) => `${steps} in ${duration}`,
+    stepsDone: (count: number) => `${count} ${plural(count, 'Step', 'Steps')} done`,
+    elapsed: (clock: string) => `, ${clock}`,
     groups: {
       intake: 'Intake',
       turn: (turn: number) => `Turn ${turn}`,
@@ -1089,6 +1085,14 @@ export const resources = {
       web_fetch: 'Reading a page',
     },
     stepStatus: { running: 'Running', completed: 'Completed', failed: 'Failed' },
+    stepUnfinished: 'Not finished',
+    phases: {
+      intake: 'Intake',
+      orchestrator: 'Orchestrator',
+      delegate: 'Delegate',
+      tool: 'Tool',
+      output: 'Answer',
+    },
     end: {
       partialTitle: 'Partial answer.',
       agentFailed: (label: string, name: string, turn = 0) => {

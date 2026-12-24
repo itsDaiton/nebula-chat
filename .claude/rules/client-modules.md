@@ -25,8 +25,8 @@ A concept has one owning place. A piece a second module needs moves to `shared/`
   `shared/components/form/`.
 - **Another module's `utils/` is its internals.** Only `runs` and `auth` publish theirs; a util a second module needs moves to `shared/`. `deps:check` warns on a new cross-module `utils/` import (`client-no-cross-module-utils`).
 - **Run presentation is `modules/runs/`**, which imports no other module: `RunStep` (a saved Step and a streamed one are the same
-  shape), `groupSteps` (Intake, each turn, the answer), `explainRunEnd` and `RunEndNotice`, `RunStatusBadge`, `StepStatusIcon`,
-  `stepLabel`, `runDurationMs`, `useRun` and the selected-Run `useInspectorStore`. Run copy (status, Step counts, group titles,
+  shape), `groupSteps` (Intake, each turn, the answer), `RunSteps` (the one Step list), `explainRunEnd` and `RunEndNotice`, `RunStatusBadge`, `RunStatusText`, `StepStatusIcon`,
+  `stepLabel`, `runDurationMs`, `isRunEnded`, `useRun` and the selected-Run `useInspectorStore`. Run copy (status, Step counts, group titles,
   Step labels, end reasons) is `resources.runs`; the chat card and the Inspector read it, never their own copy. Chat and
   Inspector import `runs`, not each other's Run code.
 - **`shared/` holds only what two modules use.** A piece one module reads lives in that module, even when it is generic in shape:

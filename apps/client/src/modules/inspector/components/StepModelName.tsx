@@ -9,7 +9,7 @@ export const StepModelName = ({ model }: StepModelNameProps) => {
 
   return (
     <>
-      {provider && <ProviderLogo provider={provider} className="size-[11px]" />}
+      {provider && <ProviderLogo provider={provider} className="size-3" />}
       <span className="truncate">{model}</span>
     </>
   );

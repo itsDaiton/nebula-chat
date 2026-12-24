@@ -1,6 +1,7 @@
 import { FullContentDialog } from '@/modules/inspector/components/FullContentDialog';
 import { StepIo } from '@/modules/inspector/components/StepIo';
 import type { RunBriefDialogProps } from '@/modules/inspector/types/types';
+import { stepLabel } from '@/modules/runs/utils/stepLabel';
 import { resources } from '@/resources';
 
 const { run: text } = resources.inspector;
@@ -9,12 +10,12 @@ const { run: text } = resources.inspector;
 export const RunBriefDialog = ({ parts }: RunBriefDialogProps) => (
   <FullContentDialog
     trigger={text.briefShowFull}
-    triggerClassName="mt-2"
+    triggerClassName="mt-3"
     title={text.brief}
     description={text.briefDescription}
   >
     {parts.map(({ agent, text: part }) => (
-      <StepIo key={agent} label={agent} value={part} />
+      <StepIo key={agent} label={stepLabel(agent)} value={part} kind="prose" />
     ))}
   </FullContentDialog>
 );

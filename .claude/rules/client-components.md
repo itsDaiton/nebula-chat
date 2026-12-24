@@ -33,7 +33,7 @@ paths:
 - **Icon-only buttons use `IconButton`** (`shared/components/ui/icon-button.tsx`): it takes a `label` that is both the
   accessible name and the tooltip, so no icon is unnamed on hover. A bare `Button` with just an icon is a bug.
 - **A note beside content is `Notice`** (`shared/components/Notice.tsx`: icon, text, `tone` neutral, warning or
-  destructive), not a hand-styled bordered box.
+  destructive), not a hand-styled bordered box. A Run's end (`RunEndNotice`) is a plain line instead: it already sits in a card or under its answer.
 - **Chat surfaces (NEB-549)** are Tailwind over the same tokens. Assistant markdown goes through
   `MarkdownContent`: prose styles live in `.chat-prose` (`styles/globals.css`), and a fenced block becomes the
   `CodeBlock` (language label, copy), highlighted by `utils/highlightCode.ts` with Shiki's `css-variables` theme,
@@ -45,19 +45,22 @@ paths:
   `useComposerWall` says when a spent allowance hides the composer: once the read is at zero (a refused send alone is not enough),
   unless the server would still take a send (a waiting Run's answer, or a valid Own key). `ChatInputBar` keeps it while a reply streams, for Stop.
 - **Run inspection (NEB-362).** An assistant Message with a `runId` shows one `RunCard` above its answer: its header
-  (status, Step count, duration) calls `selectRun(runId)` and its chevron expands the Steps in place. The Inspector has no tabs: a Run Session shows `RunView` (opened on its newest Run, under a short Session header), a Direct one the Session view, and a new chat follows the Run toggle. `RunView` renders: the end
+  (`RunCardHeader`: status, Step count, duration) calls `selectRun(runId)` and its chevron expands the Steps in place. The Inspector has no tabs: a Run Session shows `RunView` (opened on its newest Run, over short Session facts), a Direct one the Session view, and a new chat follows the Run toggle. `RunView` renders: the end
   status and why, tokens against the Run budget, the Brief, and the Steps grouped by Intake, turn and answer.
-  A Step expands to its facts; its full input and output open in a dialog. Both read the Run through `useRun`.
+  Both list the Steps with `RunSteps` from `modules/runs`; the Inspector passes `renderDetail`, which makes each Step open in place on what
+  its line leaves out, and its full input and output open in a dialog. Both read the Run through `useRun`.
 - **Run toggle and Step progress (NEB-652).** `RunToggle` picks a new chat's Reply mode for a Registered
   user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, with `RunGuestHint` beside it leading to sign-up; while a Run is drafted or a
   Run Session is open, `ModelSelect` is disabled with a tooltip. An assistant Message with a `runId` shows `RunCard` above its answer: live Steps from `message.run`
   while it streams, otherwise the saved Run through `useRun` (`utils/mapSavedRun.ts`), so a reload or route change keeps it.
   It is open while the Run streams and collapsed once it ends; `useRunCardStore` keeps only the User's choice per Run id.
-  `RunEndNotice` (from `modules/runs`, as in the Inspector) explains a `partial`, `failed` or `cancelled` end inside the open card.
-- **Orchestrator turns (NEB-662).** Once a Run has an Orchestrator turn, `RunCard` lists `RunProgressGroup`s:
+  A streamed Step carries no times, so `runCardView` takes them, and the Brief, from the saved Run as it refetches.
+  `RunEndNotice` (from `modules/runs`, as in the Inspector) states a `failed` or `cancelled` end inside the card, open or collapsed;
+  a `partial` one sits under the answer it qualifies (`PartialAnswerNotice`).
+- **Orchestrator turns (NEB-662).** Once a Run has an Orchestrator turn, `RunSteps` groups them:
   Intake, one per turn with its delegate Steps railed under the turn's Step, then the answer. A Run with no turn
-  keeps the flat list. `RunEndNotice` names each failed Agent and its turn under a partial answer.
-- **Clarifying question.** The assistant Message of a waiting Run (`useWaitingRun`) shows `RunWaitingRow`, a
+  keeps the flat list. A failed Step reads "Failed" in place of its time. `RunEndNotice` names each failed Agent and its turn under a partial answer.
+- **Clarifying question.** The assistant Message of a waiting Run (`useWaitingRun`) shows its `RunCard` with `stepsDone`, a
   "Clarifying question" label and `ClarifyingQuestionNote`, with no meta row. `AnswerHintRow` sits above the
   composer with Cancel Run; `RunToggle` is disabled and `ModelSelect` disabled, as in any Run Session.
 - **Command palette.** `Ctrl/⌘ K` opens `modules/commandPalette`. A module adds its actions with

@@ -19,7 +19,7 @@ export const FullContentDialog = ({
   children,
 }: FullContentDialogProps) => (
   <Dialog>
-    <DialogTrigger render={<Button variant="outline" size="sm" className={triggerClassName} />}>
+    <DialogTrigger render={<Button variant="secondary" size="sm" className={triggerClassName} />}>
       <ExternalLinkIcon />
       {trigger}
     </DialogTrigger>
@@ -28,7 +28,7 @@ export const FullContentDialog = ({
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
-      <div className="flex min-h-0 flex-col gap-3 overflow-y-auto">{children}</div>
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">{children}</div>
     </DialogContent>
   </Dialog>
 );
