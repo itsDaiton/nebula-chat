@@ -40,7 +40,7 @@ export const PaletteSessionsGroup = ({ onSelect }: PaletteSessionsGroupProps) =>
               </span>
             )}
           </span>
-          <span className="font-mono text-[11px] text-faint">
+          <span className="font-mono text-2xs text-faint">
             {formatRelativeTime(session.createdAt, now)}
           </span>
         </CommandItem>

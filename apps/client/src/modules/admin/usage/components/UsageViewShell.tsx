@@ -5,7 +5,7 @@ import { SkeletonList } from '@/shared/components/SkeletonList';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { cn } from '@/shared/utils/cn';
 
-const NOTE = 'px-5 text-sm text-muted-foreground';
+const NOTE = 'px-5 text-base text-muted-foreground';
 const GRID = 'grid gap-4 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]';
 
 /** What the Models and Runs views share: the states of their read, then a chart beside its ranked list, or a table. */
@@ -21,7 +21,7 @@ export const UsageViewShell = ({ text, query, content }: UsageViewShellProps) =>
       {query.isError && <p className={NOTE}>{text.loadFailed}</p>}
       {query.isPending && (
         <output aria-label={text.loading} className={GRID}>
-          <Skeleton className="h-[19rem] rounded-xl" />
+          <Skeleton className="h-[19rem] rounded-lg" />
           <div className="flex flex-col gap-2">
             <SkeletonList count={6} className="h-9" />
           </div>

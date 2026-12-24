@@ -24,7 +24,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[11.5px] font-medium text-muted-foreground">{text.owner}</h2>
+        <h2 className="text-xs font-medium text-muted-foreground">{text.owner}</h2>
         <IconButton
           variant="ghost"
           size="icon"
@@ -39,14 +39,14 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
           to="/admin/users"
           search={{ selected: owner.id }}
           aria-label={text.openOwner(owner.name)}
-          className="flex items-center gap-3 rounded-xl border border-border p-3 hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-hover"
         >
           <Avatar className="size-9">
-            <AvatarFallback className="text-[13px]">{initialsOf(owner.name)}</AvatarFallback>
+            <AvatarFallback className="text-sm">{initialsOf(owner.name)}</AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium">{owner.name}</span>
-            <span className="block truncate font-mono text-[11px] text-faint">{owner.email}</span>
+            <span className="block truncate text-base font-medium">{owner.name}</span>
+            <span className="block truncate font-mono text-2xs text-faint">{owner.email}</span>
           </span>
           <ChevronRightIcon className="size-4 shrink-0 text-faint" />
         </Link>
@@ -57,7 +57,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
         </output>
       )}
       {isError && (
-        <p role="alert" className="text-[12.5px] text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {text.ownerFailed}
         </p>
       )}

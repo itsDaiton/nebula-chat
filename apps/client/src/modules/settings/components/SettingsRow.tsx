@@ -16,7 +16,7 @@ export const SettingsRow = ({
   >
     <div className="min-w-0">
       <p className="text-sm font-medium">{label}</p>
-      {description && <div className="text-[13px] text-muted-foreground">{description}</div>}
+      {description && <div className="text-sm text-muted-foreground">{description}</div>}
     </div>
     {children && <div className="shrink-0">{children}</div>}
   </div>

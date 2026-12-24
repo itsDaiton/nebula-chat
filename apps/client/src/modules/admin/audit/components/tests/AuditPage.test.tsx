@@ -350,6 +350,9 @@ describe('Audit log page', () => {
     serveAudit([]);
     const { unmount } = await renderRoute('/admin/audit');
     expect(await screen.findByText(text.empty)).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: resources.admin.table.next }),
+    ).not.toBeInTheDocument();
     unmount();
 
     let attempts = 0;
@@ -365,7 +368,7 @@ describe('Audit log page', () => {
         return { entries: [anEntry()], nextCursor: null, hasMore: false, total: 1 };
       }),
     );
-    await userEvent.click(screen.getByRole('button', { name: resources.admin.table.retry }));
+    await userEvent.click(screen.getByRole('button', { name: resources.common.retry }));
 
     expect(await screen.findByRole('row', { name: /user\.banned/ })).toBeInTheDocument();
     expect(attempts).toBe(1);

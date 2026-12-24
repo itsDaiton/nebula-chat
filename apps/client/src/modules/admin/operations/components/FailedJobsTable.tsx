@@ -14,11 +14,11 @@ const columns = (['failed', 'queue', 'attempts', 'error', 'run'] as const).map((
 
 export const FailedJobsTable = ({ jobs }: FailedJobsTableProps) => (
   <section aria-labelledby="failed-jobs-title" className="flex flex-col pb-5">
-    <h2 id="failed-jobs-title" className="px-5 pt-5 pb-2 text-[12.5px] font-medium">
+    <h2 id="failed-jobs-title" className="px-5 pt-5 pb-2 text-sm font-medium">
       {text.title}
     </h2>
     {jobs.length === 0 ? (
-      <p className="px-5 text-sm text-muted-foreground">{text.empty}</p>
+      <p className="px-5 text-base text-muted-foreground">{text.empty}</p>
     ) : (
       <OperationsTable label={text.title} columns={columns}>
         {jobs.map((job) => (

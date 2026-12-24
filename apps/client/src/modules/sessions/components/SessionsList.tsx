@@ -53,19 +53,16 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
         <NavigationRow icon={<FolderIcon />} label={sidebar.files} target="soon" />
         <NavigationRow icon={<SparklesIcon />} label={sidebar.aiStudio} target="soon" />
       </nav>
-      <div className="flex items-center justify-between px-2 pt-3.5 pb-1.5 text-[11.5px] font-medium text-muted-foreground">
+      <div className="flex items-center justify-between px-2 pt-3.5 pb-1.5 text-xs font-medium text-muted-foreground">
         <h2>{sidebar.sessions}</h2>
         {!isLoading && (
-          <span
-            aria-label={sidebar.count}
-            className="font-mono text-[10.5px] font-normal text-faint"
-          >
+          <span aria-label={sidebar.count} className="font-mono text-2xs font-normal text-faint">
             {sessions.length}
             {hasMore && '+'}
           </span>
         )}
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto p-1">
         {error && (
           <p role="alert" className="p-4 text-center text-sm break-words text-destructive">
             {text.loadFailed}

@@ -25,7 +25,7 @@ export const AnswerHintRow = () => {
   };
 
   return (
-    <div className="flex items-center gap-2 px-1.5 pb-2 text-[12.5px] text-muted-foreground">
+    <div className="flex items-center gap-2 px-1.5 pb-2 text-sm text-muted-foreground">
       <CornerDownLeftIcon className="size-3.5 shrink-0" />
       <span className="flex-1">{clarify.answerHint}</span>
       {streamId && (

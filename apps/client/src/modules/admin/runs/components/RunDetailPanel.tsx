@@ -23,7 +23,7 @@ export const RunDetailPanel = ({ onClose }: RunDetailPanelProps) => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <header className="flex shrink-0 items-start gap-2.5 border-b border-border p-3.5 text-[13px] text-muted-foreground">
+      <header className="flex shrink-0 items-start gap-2.5 border-b border-border p-3.5 text-sm text-muted-foreground">
         <EyeIcon className="mt-0.5 size-4 shrink-0" />
         <p>{selected ? text.notice : resources.admin.detail.empty}</p>
         <IconButton

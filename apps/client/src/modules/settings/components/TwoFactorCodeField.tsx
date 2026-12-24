@@ -16,7 +16,7 @@ export const TwoFactorCodeField = ({ control, isPending, error }: TwoFactorCodeF
 
   return (
     <>
-      <label htmlFor={id} className="text-[13px] font-medium">
+      <label htmlFor={id} className="text-sm font-medium">
         {twoFactor.code}
       </label>
       <div className="flex flex-wrap items-center gap-3">

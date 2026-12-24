@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import type { UseQueryOptions } from '@tanstack/react-query';
+import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
 import type { ColumnDef, RowData } from '@tanstack/react-table';
 import type { adminTableFeatures } from '@/modules/admin/shared/utils/adminTableFeatures';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
@@ -47,6 +47,8 @@ export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
   selectedId?: string;
   onSelect: (id: string) => void;
   paging: AdminPaging;
+  /** Stands above the empty message: the page's icon in the navigation. */
+  icon: LucideIcon;
   text: AdminTableText;
 };
 
@@ -54,10 +56,9 @@ export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
 type AdminTableText = { title: string; empty: string; emptyHint: string; loadFailed: string };
 
 export type AdminTableStatusProps = {
-  isPending: boolean;
-  isError: boolean;
-  isEmpty: boolean;
-  onRetry: () => void;
+  /** The table's page query; one that already holds rows keeps them when a refetch fails. */
+  query: Pick<UseQueryResult<{ rows: unknown[] }>, 'data' | 'isPending' | 'error' | 'refetch'>;
+  icon: LucideIcon;
   text: AdminTableText;
 };
 

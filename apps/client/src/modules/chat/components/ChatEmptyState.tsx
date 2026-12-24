@@ -13,17 +13,17 @@ export const ChatEmptyState = ({ sessionId }: ChatEmptyStateProps) => {
     return (
       <div className="flex flex-col items-center gap-2 text-center">
         <p className="text-lg font-medium">{resources.chat.emptySession}</p>
-        <p className="text-sm text-muted-foreground">{resources.chat.emptySessionHint}</p>
+        <p className="text-base text-muted-foreground">{resources.chat.emptySessionHint}</p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col items-center text-center">
-      <h1 className="text-[46px] leading-[1.05] font-light tracking-[-0.045em]">
+      <h1 className="text-2xl leading-[1.05] font-light tracking-[-0.045em] sm:text-3xl">
         {getGreeting(new Date(now), isGuest ? null : user?.name)}
       </h1>
-      <p className="mt-3.5 text-[13.5px] text-muted-foreground">
+      <p className="mt-3.5 text-base text-muted-foreground">
         {!isGuest && (
           <WorkflowIcon aria-hidden className="mr-1.5 inline-block size-3.5 align-[-2px]" />
         )}

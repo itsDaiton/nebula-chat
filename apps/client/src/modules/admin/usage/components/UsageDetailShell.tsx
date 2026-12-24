@@ -6,7 +6,7 @@ import { IconButton } from '@/shared/components/ui/icon-button';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { formatUtcDate } from '@/shared/utils/format/date';
 
-const NOTE = 'text-[12.5px] text-muted-foreground';
+const NOTE = 'text-sm text-muted-foreground';
 
 /** What the Model and the Agent detail share: the header with its unpin, the day, and the states of the read. */
 export const UsageDetailShell = ({
@@ -27,14 +27,14 @@ export const UsageDetailShell = ({
       <div className="flex items-center gap-2.5">
         {icon}
         <div className="min-w-0 grow">
-          <h2 className="truncate text-[15px] font-semibold">{title}</h2>
+          <h2 className="truncate text-lg font-semibold">{title}</h2>
           {subtitle && <p className="m-0 truncate font-mono text-xs text-faint">{subtitle}</p>}
         </div>
         <IconButton variant="ghost" size="icon" label={text.close} onClick={unpin}>
           <XIcon />
         </IconButton>
       </div>
-      {day && <div className="text-[13px] text-foreground-secondary">{formatUtcDate(day)}</div>}
+      {day && <div className="text-sm text-foreground-secondary">{formatUtcDate(day)}</div>}
       {!title && !isLoading && <p className={NOTE}>{text.empty}</p>}
       {isLoading && (
         <output aria-label={text.loading} className="flex flex-col gap-3">

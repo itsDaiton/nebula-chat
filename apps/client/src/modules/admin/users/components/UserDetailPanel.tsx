@@ -32,11 +32,11 @@ export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
         {user && (
           <>
             <Avatar className="size-11">
-              <AvatarFallback className="text-[15px]">{initialsOf(user.name)}</AvatarFallback>
+              <AvatarFallback className="text-lg">{initialsOf(user.name)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-sm font-semibold">{user.name}</h2>
-              <p className="truncate font-mono text-[11px] text-faint">{user.email}</p>
+              <h2 className="truncate text-base font-semibold">{user.name}</h2>
+              <p className="truncate font-mono text-2xs text-faint">{user.email}</p>
             </div>
           </>
         )}
@@ -50,7 +50,7 @@ export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
           <XIcon />
         </IconButton>
       </div>
-      {!selected && <p className="text-[12.5px] text-muted-foreground">{text.empty}</p>}
+      {!selected && <p className="text-sm text-muted-foreground">{text.empty}</p>}
       {selected && isPending && (
         <output aria-label={text.loading} className="flex flex-col gap-3">
           <Skeleton className="h-5 w-40" />
@@ -58,7 +58,7 @@ export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
         </output>
       )}
       {selected && isError && (
-        <p role="alert" className="text-[12.5px] text-destructive">
+        <p role="alert" className="text-sm text-destructive">
           {text.loadFailed}
         </p>
       )}

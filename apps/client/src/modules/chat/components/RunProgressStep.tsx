@@ -9,7 +9,7 @@ const { run: text } = resources.chat;
 
 // The elbow joining a delegate to its turn; `mid` carries the rail on down to the next delegate.
 const rails = {
-  last: 'relative pl-[22px] before:absolute before:top-0 before:bottom-1/2 before:left-[7px] before:w-[9px] before:rounded-bl-[5px] before:border-b before:border-l before:border-border-strong',
+  last: 'relative pl-[22px] before:absolute before:top-0 before:bottom-1/2 before:left-[7px] before:w-[9px] before:rounded-bl-sm before:border-b before:border-l before:border-border-strong',
   mid: 'after:absolute after:top-1/2 after:-bottom-px after:left-[7px] after:border-l after:border-border-strong',
 };
 
@@ -20,7 +20,7 @@ export const RunProgressStep = ({ step, isStreaming, rail }: RunProgressStepProp
   return (
     <li
       className={cn(
-        'flex h-[26px] items-center gap-2 text-[13px] text-foreground-secondary',
+        'flex h-[26px] items-center gap-2 text-sm text-foreground-secondary',
         status === 'running' && 'text-foreground',
         status === 'failed' && 'text-destructive',
         rail && rails.last,
@@ -38,9 +38,9 @@ export const RunProgressStep = ({ step, isStreaming, rail }: RunProgressStepProp
         <StepStatusIcon status={status} />
       )}
       <span className="truncate">{stepLabel(name)}</span>
-      {phase !== 'intake' && <span className="font-mono text-[11px] text-faint">{name}</span>}
+      {phase !== 'intake' && <span className="font-mono text-2xs text-faint">{name}</span>}
       {status === 'failed' && (
-        <span className="font-mono text-[11px] text-faint">{text.stepFailed}</span>
+        <span className="font-mono text-2xs text-faint">{text.stepFailed}</span>
       )}
     </li>
   );

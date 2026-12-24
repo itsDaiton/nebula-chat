@@ -22,7 +22,7 @@ export const AdminSortHeader = <TColumn extends string, TSearch extends AdminSor
       type="button"
       aria-label={resources.admin.sort(label, active ? direction : undefined)}
       className={cn(
-        'flex w-full items-center gap-1 rounded-sm hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+        'flex w-full max-sm:min-h-11 items-center gap-1 rounded-sm hover:text-foreground max-sm:focus-visible:-outline-offset-2',
         alignRight && 'justify-end',
         active && 'text-foreground-secondary',
       )}

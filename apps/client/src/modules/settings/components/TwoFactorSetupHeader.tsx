@@ -10,7 +10,7 @@ export const TwoFactorSetupHeader = ({ step, text, onCancel }: TwoFactorSetupHea
   <div className="flex items-start justify-between gap-4">
     <div>
       <p className="text-sm font-medium">{twoFactor.label}</p>
-      <p className="text-[13px] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {step !== undefined && `${twoFactor.step(step, SETUP_STEPS)} · `}
         {text}
       </p>

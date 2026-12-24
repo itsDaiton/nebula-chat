@@ -90,7 +90,7 @@ export const CommandPalette = () => {
                       <HighlightedText text={action.label} query={query} />
                     </span>
                     {action.badge && (
-                      <Badge variant="outline" className="h-[17px] px-1.5 font-mono text-[10.5px]">
+                      <Badge variant="outline" className="px-1.5">
                         {action.badge}
                       </Badge>
                     )}

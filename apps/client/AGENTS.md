@@ -100,6 +100,14 @@ The root rules apply (`@/` alias only, no barrels, `type` not `interface`, arrow
   components — and are imported with `import type`.
 - Never write `'use client'`: this is a Vite SPA, not Next.js.
 
+## Sizes and corners
+
+Text and corners come only from the scale in `styles/globals.css`, which replaces Tailwind's own steps: `text-2xs` 11,
+`text-xs` 12, `text-sm` 13, `text-base` 14, `text-lg` 16, `text-xl` 20, `text-2xl` 32 (the greeting on a phone) and
+`text-3xl` 44 px; `rounded-sm` 6 (small marks), `rounded-md` 10 (controls, rows), `rounded-lg` 14 (cards inside a surface),
+`rounded-xl` 20 px (sheets, dialogs, menus, composer) and `rounded-full`. ESLint refuses an arbitrary size or radius; the
+one exception is the Transcript, whose size is computed from `--transcript-scale`.
+
 ## Topic rules
 
 Each topic lives in a path-scoped rule under [`.claude/rules/`](../../.claude/rules/). Claude Code loads one

@@ -16,7 +16,7 @@ export const ChatAssistantMessage = ({ message, onRegenerate, isStreaming }: Cha
     return (
       <div className="group/message mb-[26px]">
         <RunWaitingRow stepsCompleted={waitingRun.stepsCompleted} />
-        <p className="mb-2 flex items-center gap-2 text-[13px] text-muted-foreground">
+        <p className="mb-2 flex items-center gap-2 text-sm text-muted-foreground">
           <MessageCircleQuestionIcon className="size-4" />
           {resources.chat.clarify.label}
         </p>

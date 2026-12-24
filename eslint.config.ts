@@ -97,6 +97,16 @@ const NO_RAW_STORE_WRITE = {
   message: 'Move a store through its own named actions, never a raw setState from outside.',
 };
 
+// Only the Transcript, which scales with Settings > Appearance, computes its own size.
+const ARBITRARY_SIZE =
+  '/(text-[[(](length:|[.0-9]|calc|clamp|min|max|var)|rounded(-[a-z]+)?-[[(]|[[](font-size|border-radius):)(?!.{0,20}--transcript-scale)/';
+
+const NO_ARBITRARY_SIZE = {
+  selector: `Literal[value=${ARBITRARY_SIZE}], TemplateElement[value.raw=${ARBITRARY_SIZE}]`,
+  message:
+    'Use the named scale in styles/globals.css: text-2xs to text-3xl, rounded-sm to rounded-xl or rounded-full (apps/client/AGENTS.md).',
+};
+
 const NO_FOCUSED_TESTS = {
   selector:
     'MemberExpression[object.name=/^(it|test|describe)$/][property.name=/^(only|skip|todo)$/]',
@@ -156,6 +166,7 @@ const CLIENT_SYNTAX = [
   NO_USE_CLIENT,
   NO_DOUBLE_CAST,
   NO_FOCUSED_TESTS,
+  NO_ARBITRARY_SIZE,
   ...NO_AD_HOC_FORMATTING,
 ];
 
@@ -362,7 +373,9 @@ export default [
   },
   {
     files: ['apps/client/src/shared/utils/format/**', 'apps/client/**/tests/**'],
-    rules: { 'no-restricted-syntax': ['error', NO_USE_STATE, NO_FOCUSED_TESTS] },
+    rules: {
+      'no-restricted-syntax': ['error', NO_USE_STATE, NO_FOCUSED_TESTS, NO_ARBITRARY_SIZE],
+    },
   },
   {
     files: ['apps/{server,worker,cli}/**/*.{ts,js}', 'libs/*/**/*.{ts,tsx,js}'],

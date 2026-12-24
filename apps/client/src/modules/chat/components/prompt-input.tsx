@@ -5,7 +5,7 @@ const PromptInput = ({ className, ...props }: React.ComponentProps<'form'>) => (
   <form
     data-slot="prompt-input"
     className={cn(
-      'flex flex-col rounded-[18px] border border-border-strong bg-raised pt-3 pr-3 pb-2.5 pl-4 transition-colors focus-within:border-muted-foreground/50',
+      'flex flex-col rounded-xl bg-raised pt-3 pr-3 pb-2.5 pl-4 has-[[data-slot=prompt-input-textarea]:focus-visible]:focus-outline',
       className,
     )}
     {...props}
@@ -18,7 +18,7 @@ const PromptInputTextarea = ({ className, ref, ...props }: React.ComponentProps<
     data-slot="prompt-input-textarea"
     rows={1}
     className={cn(
-      'max-h-[200px] min-h-11 w-full resize-none bg-transparent pt-0.5 text-[14px] text-foreground outline-none placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-70',
+      'max-h-[200px] min-h-11 w-full resize-none bg-transparent pt-0.5 text-base text-foreground outline-none placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-70',
       className,
     )}
     {...props}

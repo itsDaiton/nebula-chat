@@ -26,8 +26,8 @@ export const ModelOptionRow = ({
         <ProviderLogo provider={model.provider} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-[13px] leading-tight">{model.label}</span>
-        <span className="truncate font-mono text-[10.5px] text-faint">{model.id}</span>
+        <span className="truncate text-sm leading-tight">{model.label}</span>
+        <span className="truncate font-mono text-2xs text-faint">{model.id}</span>
       </span>
       {isRetired && <RetiredBadge />}
       {isLocked && <LockIcon aria-hidden="true" className="size-3.5 text-faint" />}
@@ -38,7 +38,7 @@ export const ModelOptionRow = ({
             isFavorite={isFavorite}
             onToggleFavorite={onToggleFavorite}
           />
-          <span className="font-mono text-[11px] text-muted-foreground">
+          <span className="font-mono text-2xs text-muted-foreground">
             {formatCompactTokens(model.contextWindow)}
           </span>
         </>
@@ -57,7 +57,7 @@ export const ModelOptionRow = ({
       onSelect={() => {
         if (!block) onSelect(model.id);
       }}
-      className="h-[42px] gap-2.5 rounded-lg px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:text-faint"
+      className="h-[42px] gap-2.5 rounded-md px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:text-faint"
     >
       {isLocked ? (
         <Tooltip>

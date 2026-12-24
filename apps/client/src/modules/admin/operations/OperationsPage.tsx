@@ -20,7 +20,7 @@ export const OperationsPage = () => {
         actions={
           <>
             {dataUpdatedAt > 0 && (
-              <span className="font-mono text-[11.5px] text-faint">
+              <span className="font-mono text-xs text-faint">
                 {text.updated(formatClockTime(dataUpdatedAt))}
               </span>
             )}
@@ -35,10 +35,10 @@ export const OperationsPage = () => {
       </AdminPageTitle>
       {isPending && (
         <output aria-label={text.loading} className="grid gap-3 px-5 pt-2 sm:grid-cols-3">
-          <SkeletonList count={3} className="h-[88px] rounded-xl" />
+          <SkeletonList count={3} className="h-[88px] rounded-lg" />
         </output>
       )}
-      {isError && <p className="px-5 pt-2 text-sm text-muted-foreground">{text.unavailable}</p>}
+      {isError && <p className="px-5 pt-2 text-base text-muted-foreground">{text.unavailable}</p>}
       {/* A failed Refresh hides the last readout rather than showing stale counts under the error. */}
       {data && !isError && (
         <>

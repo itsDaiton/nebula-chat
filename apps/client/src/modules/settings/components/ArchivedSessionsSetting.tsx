@@ -36,7 +36,7 @@ export const ArchivedSessionsSetting = () => {
       {error && <FieldError>{archived.error}</FieldError>}
       {isLoading && (
         <output aria-label={archived.loading} className="flex flex-col gap-2">
-          <SkeletonList count={3} className="h-[4.25rem] rounded-xl" />
+          <SkeletonList count={3} className="h-[4.25rem] rounded-lg" />
         </output>
       )}
       {!isLoading && !error && sessions.length === 0 && (

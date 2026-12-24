@@ -27,8 +27,8 @@ export const RunToggle = () => {
             aria-pressed={isRun}
             onClick={toggleRunMode}
             className={cn(
-              'h-7 rounded-full px-2.5 text-[12.5px]',
-              !isRun && (block ? 'border-dashed text-faint' : 'text-muted-foreground'),
+              'h-7 rounded-full px-2.5 text-sm',
+              !isRun && ['bg-border', block ? 'text-faint' : 'text-muted-foreground'],
             )}
           />
         }

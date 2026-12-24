@@ -1,4 +1,5 @@
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
+import { HttpResponse, http } from 'msw';
 import { AppError } from '@nebula-chat/errors';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Message } from '@/libs/api/generated/model/message';
@@ -16,6 +17,7 @@ import { server } from '@/test/msw';
 import { createTestQueryClient, renderHookWithQueryClient } from '@/test/render';
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
+const FAILING_ID = '22222222-2222-4222-8222-222222222222';
 
 const aMessage = (id: string, sessionId: string, role: string, content: string): Message => ({
   id,
@@ -144,6 +146,28 @@ describe('useChatSession', () => {
     await waitFor(() => expect(result.current.error).toBeInstanceOf(AppError));
     expect(result.current.error?.message).toBe('Session not found');
     expect(chat().sessionId).toBeUndefined();
+  });
+
+  it('drops the error of a Session left while its retry still runs', async () => {
+    serveSession();
+    server.use(
+      http.get(API_ROUTE.session, ({ params }) =>
+        params.sessionId === FAILING_ID ? new HttpResponse(null, { status: 404 }) : undefined,
+      ),
+    );
+    const { result, rerender } = renderHookWithQueryClient(({ id }) => useChatSession(id), {
+      initialProps: { id: FAILING_ID },
+    });
+    await waitFor(() => expect(result.current.error).toBeInstanceOf(AppError));
+
+    server.use(http.get(API_ROUTE.session, () => new Promise<undefined>(() => {}), { once: true }));
+    act(() => result.current.retry());
+    await waitFor(() => expect(result.current.isRetrying).toBe(true));
+    rerender({ id: SESSION_ID });
+
+    expect(result.current.isRetrying).toBe(false);
+    expect(result.current.error).toBeNull();
+    await waitFor(() => expect(chat().sessionId).toBe(SESSION_ID));
   });
 
   it('waits out a refetch of stale messages rather than loading them', async () => {

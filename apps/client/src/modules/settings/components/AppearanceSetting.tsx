@@ -28,8 +28,10 @@ export const AppearanceSetting = () => {
               aria-checked={active === mode}
               onClick={() => setTheme(mode)}
               className={cn(
-                'w-40 overflow-hidden rounded-lg border text-left text-[13px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                active === mode ? 'border-foreground ring-2 ring-foreground' : 'border-border',
+                'w-40 overflow-hidden rounded-md border text-left text-sm',
+                active === mode
+                  ? 'border-foreground inset-ring inset-ring-foreground'
+                  : 'border-border',
               )}
             >
               <ThemePreview mode={mode} />

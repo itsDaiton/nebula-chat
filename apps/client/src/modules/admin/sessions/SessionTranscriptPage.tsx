@@ -18,7 +18,7 @@ export const SessionTranscriptPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-5 py-3 text-[13px] text-muted-foreground">
+      <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-5 py-3 text-sm text-muted-foreground">
         {session && (
           <>
             <EyeIcon className="size-4 shrink-0" />
@@ -28,7 +28,7 @@ export const SessionTranscriptPage = () => {
         <Link
           to="/admin/sessions"
           search={(previous) => previous}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-sm whitespace-nowrap text-foreground-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="ml-auto inline-flex max-sm:min-h-11 items-center gap-1.5 rounded-sm whitespace-nowrap text-foreground-secondary hover:text-foreground"
         >
           <ArrowLeftIcon className="size-3.5" />
           {text.back}
@@ -44,7 +44,7 @@ export const SessionTranscriptPage = () => {
           )}
           {isError && <FieldError>{text.loadFailed}</FieldError>}
           {session?.messages.length === 0 && (
-            <p className="text-sm text-muted-foreground">{text.empty}</p>
+            <p className="text-base text-muted-foreground">{text.empty}</p>
           )}
           {session && (
             <ChatMessageList

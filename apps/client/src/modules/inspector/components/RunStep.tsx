@@ -21,14 +21,14 @@ export const RunStep = ({ step, depth }: StepRow<Step>) => {
 
   return (
     <Collapsible render={<li />} style={{ marginLeft: depth * 14 }}>
-      <CollapsibleTrigger className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] text-foreground-secondary outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 data-panel-open:bg-hover data-panel-open:text-foreground">
+      <CollapsibleTrigger className="flex w-full max-sm:min-h-11 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-foreground-secondary hover:bg-hover data-panel-open:bg-hover data-panel-open:text-foreground">
         <StepStatusIcon status={status} />
         <span className="min-w-0 flex-1 truncate">
           {label}
-          {showsName && <span className="ml-1.5 font-mono text-[10.5px] text-faint">{name}</span>}
+          {showsName && <span className="ml-1.5 font-mono text-2xs text-faint">{name}</span>}
         </span>
         {duration !== null && (
-          <span className="font-mono text-[10.5px] text-faint tabular-nums">
+          <span className="font-mono text-2xs text-faint tabular-nums">
             {formatDuration(duration)}
           </span>
         )}

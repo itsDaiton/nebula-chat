@@ -17,7 +17,7 @@ export const SettingsSearchResults = ({
         <button
           type="button"
           onClick={() => onPick(section)}
-          className="flex w-full flex-col rounded-lg px-2.5 py-1.5 text-left text-sm outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex max-sm:min-h-11 w-full flex-col rounded-md px-2.5 py-1.5 text-left text-sm hover:bg-hover"
         >
           {label}
           <span className="text-xs text-muted-foreground">

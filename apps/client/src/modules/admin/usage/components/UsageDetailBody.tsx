@@ -30,14 +30,14 @@ export const UsageDetailBody = ({
     <>
       <dl className="m-0 flex flex-col gap-2.5">
         {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-3 text-[13px]">
+          <div key={label} className="flex justify-between gap-3 text-sm">
             <dt className="text-muted-foreground">{label}</dt>
             <dd className="font-mono tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
       <div className="flex flex-col gap-2">
-        <div className="text-[13px] text-muted-foreground">{text.trend(detail.trend.length)}</div>
+        <div className="text-sm text-muted-foreground">{text.trend(detail.trend.length)}</div>
         <Sparkline values={detail.trend} label={trendLabel} />
       </div>
     </>

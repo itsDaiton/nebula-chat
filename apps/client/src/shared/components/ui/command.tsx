@@ -16,7 +16,7 @@ const Command = ({ className, ...props }: React.ComponentProps<typeof CommandPri
   <CommandPrimitive
     data-slot="command"
     className={cn(
-      'flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground',
+      'flex size-full flex-col overflow-hidden rounded-xl! p-1 text-popover-foreground',
       className,
     )}
     {...props}
@@ -64,15 +64,12 @@ const CommandInput = ({
   adornment,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input> & { adornment?: React.ReactNode }) => (
-  <div
-    data-slot="command-input-wrapper"
-    className="flex h-11 items-center gap-2.5 border-b border-border px-3.5"
-  >
+  <div data-slot="command-input-wrapper" className="flex h-11 shrink-0 items-center gap-2.5 px-3.5">
     <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
     <CommandPrimitive.Input
       data-slot="command-input"
       className={cn(
-        'w-full bg-transparent text-[13.5px] outline-hidden placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-50',
+        'w-full bg-transparent text-base outline-hidden placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
@@ -139,7 +136,7 @@ const CommandItem = ({
   <CommandPrimitive.Item
     data-slot="command-item"
     className={cn(
-      "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-hover data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:*:[svg]:text-foreground",
+      "group/command-item relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none max-sm:min-h-11 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-hover data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:*:[svg]:text-foreground",
       className,
     )}
     {...props}

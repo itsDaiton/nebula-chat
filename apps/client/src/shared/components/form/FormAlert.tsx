@@ -8,7 +8,7 @@ export const FormAlert = ({ message, status = 'error' }: FormAlertProps) => {
   const Icon = status === 'error' ? CircleAlertIcon : CircleCheckIcon;
 
   const className = cn(
-    'flex items-start gap-2.5 rounded-lg border px-3 py-2.5 text-sm',
+    'flex items-start gap-2.5 rounded-md border px-3 py-2.5 text-sm',
     status === 'error'
       ? 'border-destructive/30 bg-destructive/10 text-destructive'
       : 'border-success/30 bg-success/10 text-success',

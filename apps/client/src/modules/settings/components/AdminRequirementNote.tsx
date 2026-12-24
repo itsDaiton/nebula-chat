@@ -15,7 +15,7 @@ export const AdminRequirementNote = ({ requirement }: AdminRequirementNoteProps)
   return (
     <div
       role="note"
-      className="flex gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
+      className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
     >
       <ShieldIcon className="mt-0.5 size-4 shrink-0 text-warning" />
       <p>

@@ -1,4 +1,5 @@
 import { getRouteApi } from '@tanstack/react-router';
+import { WorkflowIcon } from 'lucide-react';
 import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { RunFilters } from '@/modules/admin/runs/components/RunFilters';
@@ -23,6 +24,7 @@ export const RunsPage = () => {
       <AdminPageTitle>{text.title}</AdminPageTitle>
       <RunFilters search={search} onChange={change} />
       <AdminDataTable
+        icon={WorkflowIcon}
         text={text}
         columns={runColumns}
         search={search}

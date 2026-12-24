@@ -26,7 +26,7 @@ export const RunView = ({ runId, audited }: RunViewProps) => {
   }
   if (!run) {
     return (
-      <p role="alert" className="p-6 text-center text-[12.5px] text-muted-foreground">
+      <p role="alert" className="p-6 text-center text-sm text-muted-foreground">
         {error.code === 'NotFound' ? text.notFound : text.loadFailed}
       </p>
     );

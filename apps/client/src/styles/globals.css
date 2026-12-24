@@ -9,19 +9,29 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --canvas: #fff;
+  --canvas: #ececec;
   --panel: #fff;
-  --raised: #f7f7f7;
-  --hover: #f0f0f0;
-  --border: #e8e8e8;
-  --border-strong: #dcdcdc;
+  --popover: #fff;
+  --hint: var(--popover);
+  --raised: #f4f4f4;
+  --hover: #e0e0e0;
+  --border: #ececec;
+  --border-strong: #d8d8d8;
   --foreground: #0a0a0a;
   --foreground-secondary: #404040;
-  --muted-foreground: #737373;
-  --faint: #a3a3a3;
-  --success: #16a34a;
-  --warning: #d97706;
-  --destructive: #dc2626;
+  --muted-foreground: #595959;
+  --faint: #5f5f5f;
+  --success: #157038;
+  --warning: #a14a06;
+  --destructive: #b51919;
+
+  /* The galaxy's coloured stars. */
+  --star: #0a8f7c;
+  --rose: #c2386a;
+  --scrim: rgb(0 0 0 / 28%);
+  --elevation-sheet: 0 1px 2px rgb(0 0 0 / 5%), 0 12px 32px rgb(0 0 0 / 5%);
+  --elevation-popup: 0 24px 64px rgb(0 0 0 / 28%), 0 2px 8px rgb(0 0 0 / 12%);
+  --elevation-hint: 0 0 0 1px var(--border-strong), 0 4px 14px rgb(0 0 0 / 10%);
 
   /* Anthropic's brand orange, used by its logo alone and the same in both modes. */
   --anthropic: #d97757;
@@ -30,7 +40,6 @@
   --background: var(--canvas);
   --card: var(--panel);
   --card-foreground: var(--foreground);
-  --popover: var(--panel);
   --popover-foreground: var(--foreground);
   --primary: var(--foreground);
   --primary-foreground: var(--canvas);
@@ -40,50 +49,79 @@
   --accent: var(--hover);
   --accent-foreground: var(--foreground);
   --input: var(--border-strong);
-  --ring: var(--muted-foreground);
-  --primary-border: transparent;
+  --ring: var(--foreground);
+  --primary-hover: color-mix(in oklab, var(--foreground) 82%, var(--panel));
 
   /* Shiki's css-variables theme, mapped onto the palette. */
   --shiki-foreground: var(--foreground-secondary);
   --shiki-background: transparent;
-  --shiki-token-constant: #a8621a;
-  --shiki-token-string: #4d7c4f;
-  --shiki-token-comment: #a3a3a3;
+  --shiki-token-constant: #98560f;
+  --shiki-token-string: #426e44;
+  --shiki-token-comment: #6b6b6b;
   --shiki-token-keyword: #0a0a0a;
   --shiki-token-parameter: #6b5aa6;
   --shiki-token-function: #2f5f9e;
-  --shiki-token-string-expression: #4d7c4f;
+  --shiki-token-string-expression: #426e44;
   --shiki-token-punctuation: var(--muted-foreground);
   --shiki-token-link: #2f5f9e;
 }
 
 .dark {
-  --canvas: #0a0a0a;
-  --panel: #0d0d0d;
-  --raised: #151515;
-  --hover: #1a1a1a;
-  --border: #1f1f1f;
-  --border-strong: #2a2a2a;
+  --canvas: #080808;
+  --panel: #161616;
+  --popover: #1f1f1f;
+  --hint: #262626;
+  --raised: #202020;
+  --hover: #1c1c1c;
+  --border: #242424;
+  --border-strong: #333;
   --foreground: #f5f5f5;
   --foreground-secondary: #c9c9c9;
-  --muted-foreground: #8a8a8a;
-  --faint: #555;
+  --muted-foreground: #a6a6a6;
+  --faint: #969696;
   --success: #22c55e;
   --warning: #f59e0b;
-  --destructive: #ef4444;
+  --destructive: #f87171;
+  --star: #4fd6c0;
+  --rose: #ff8fb0;
+  --scrim: rgb(0 0 0 / 60%);
+  --elevation-sheet: inset 0 1px 0 rgb(255 255 255 / 5%);
+  --elevation-popup: inset 0 1px 0 rgb(255 255 255 / 6%), 0 24px 64px rgb(0 0 0 / 60%);
+  --elevation-hint: 0 4px 14px rgb(0 0 0 / 35%);
 
-  /* No surface is filled with the foreground colour: primary is a raised neutral. */
-  --primary: #262626;
+  /* Only the send button is filled with the foreground colour: primary is a raised neutral. */
+  --primary: #3a3a3a;
+  --primary-hover: #4a4a4a;
   --primary-foreground: var(--foreground);
-  --primary-border: #3a3a3a;
   --shiki-token-constant: #e0b07a;
   --shiki-token-string: #a5c89a;
-  --shiki-token-comment: #5c5c5c;
+  --shiki-token-comment: #8f8f8f;
   --shiki-token-keyword: #f5f5f5;
   --shiki-token-parameter: #b4a7e0;
   --shiki-token-function: #8fb8e8;
   --shiki-token-string-expression: #a5c89a;
   --shiki-token-link: #8fb8e8;
+}
+
+/* The whole scale: `initial` drops Tailwind's own steps, and ESLint refuses arbitrary ones. */
+@theme {
+  --text-*: initial;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 32px;
+  --text-3xl: 44px;
+
+  /* Small marks, controls and rows, cards inside a surface, then sheets, dialogs, menus and the composer. */
+  --radius-*: initial;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
 }
 
 @theme inline {
@@ -115,14 +153,11 @@
   --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-primary-border: var(--primary-border);
-
-  /* Panels take rounded-xl (12px), controls rounded-lg (8px). */
-  --radius: 0.5rem;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  --color-primary-hover: var(--primary-hover);
+  --color-star: var(--star);
+  --color-rose: var(--rose);
+  --color-scrim: var(--scrim);
+  --shadow-sheet: var(--elevation-sheet);
 
   /* Geist for UI, Geist Mono for metadata, keyboard hints and ids. */
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
@@ -227,8 +262,54 @@ html[data-motion='reduced'] *::after {
 @layer base {
   * {
     border-color: var(--border);
-    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
   }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+
+    /* Keeps the outline in view when focus scrolls a list. */
+    scroll-margin: 4px;
+  }
+
+  /* A code block clips its corners, so a scrollable line draws the outline inside. */
+  .code-block pre:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+/* The same outline, for a wrapper whose inner control holds the focus. */
+@utility focus-outline {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Menus, popovers, dialogs and sheets: lifted by shade and shadow, with no border. */
+@utility surface-popup {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--elevation-popup);
+
+  /* In dark mode a popup sits lighter than the sheet, so the shades drawn on it step up too. */
+  @variant dark {
+    --raised: #2a2a2a;
+    --hover: #2c2c2c;
+    --border: #2c2c2c;
+    --border-strong: #3b3b3b;
+
+    /* shadcn's names resolve on <html>, so they are mapped again here. */
+    --secondary: var(--raised);
+    --muted: var(--raised);
+    --accent: var(--hover);
+    --input: var(--border-strong);
+  }
+}
+
+/* Tooltips and toasts. */
+@utility surface-hint {
+  background-color: var(--hint);
+  color: var(--popover-foreground);
+  box-shadow: var(--elevation-hint);
 }
 
 @utility no-scrollbar {
@@ -247,7 +328,7 @@ html[data-motion='reduced'] *::after {
 
 ::-webkit-scrollbar-thumb {
   background: color-mix(in oklab, var(--foreground) 10%, transparent);
-  border-radius: 3px;
+  border-radius: 9999px;
   transition: background 0.2s ease;
 }
 
@@ -258,7 +339,7 @@ html[data-motion='reduced'] *::after {
 /* The shell sets the app's base type for everything inside it, dialogs included. */
 .app-shell {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: var(--text-base);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -266,7 +347,7 @@ html[data-motion='reduced'] *::after {
 /* Assistant Message prose: the markdown output of `MarkdownContent`. */
 .chat-prose {
   font-family: var(--font-response);
-  font-size: calc(14.5px * var(--transcript-scale));
+  font-size: calc(14px * var(--transcript-scale));
   line-height: 1.68;
   color: var(--foreground);
   overflow-wrap: anywhere;
@@ -294,16 +375,16 @@ html[data-motion='reduced'] *::after {
 }
 
 .chat-prose h1 {
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 
 .chat-prose h2 {
-  font-size: 16.5px;
+  font-size: var(--text-lg);
 }
 
 .chat-prose h3,
 .chat-prose h4 {
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .chat-prose ul,
@@ -348,17 +429,16 @@ html[data-motion='reduced'] *::after {
 
 .chat-prose :not(pre) > code {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   background: var(--raised);
-  border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   padding: 1px 5px;
 }
 
 .chat-prose table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 13px;
+  font-size: var(--text-sm);
   margin: 4px 0 14px;
 }
 
@@ -385,6 +465,6 @@ html[data-motion='reduced'] *::after {
   padding: 12px 14px;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   line-height: 1.7;
 }

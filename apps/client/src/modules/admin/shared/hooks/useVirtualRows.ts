@@ -4,7 +4,8 @@ import { useRef } from 'react';
 import type { AdminColumns } from '@/modules/admin/shared/types/types';
 import { adminTableFeatures } from '@/modules/admin/shared/utils/adminTableFeatures';
 
-const ROW_HEIGHT = 40;
+// The heights of `AdminDataTable`'s cells: taller on a phone, where a row is a touch target.
+const rowHeight = () => (window.matchMedia('(min-width: 40rem)').matches ? 40 : 44);
 
 /** The table model and virtual window for one page of rows: which rows to draw, and the padding that stands in for the rest. */
 export const useVirtualRows = <TRow extends { id: string }>(
@@ -22,7 +23,7 @@ export const useVirtualRows = <TRow extends { id: string }>(
   const virtualizer = useVirtualizer({
     count: tableRows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: rowHeight,
     overscan: 8,
     getItemKey: (index) => tableRows[index]?.id ?? index,
   });

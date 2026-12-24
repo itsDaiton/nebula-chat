@@ -9,7 +9,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/
 import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.usage;
-const focusRing = 'focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 /** One Model in the ranked list: its value on the hovered day, its share, and a bar. Clicking pins it. */
 export const UsageRankedRow = ({
@@ -23,12 +22,12 @@ export const UsageRankedRow = ({
   const pinnable = isPinnableKind(row.kind);
   const content = (
     <>
-      <span className="flex items-center gap-2 text-[13px]">
+      <span className="flex items-center gap-2 text-sm">
         {row.provider && <ProviderLogo provider={row.provider} className="size-3.5" />}
         {row.kind === 'run' && <WorkflowIcon className="size-3.5 text-muted-foreground" />}
         <span className="grow truncate text-left">{row.label}</span>
-        <span className="font-mono text-[12.5px] tabular-nums">{formatValue(row.value)}</span>
-        <span className="w-12 text-right font-mono text-[11.5px] text-faint tabular-nums">
+        <span className="font-mono text-sm tabular-nums">{formatValue(row.value)}</span>
+        <span className="w-12 text-right font-mono text-xs text-faint tabular-nums">
           {formatPercent(row.share)}
         </span>
       </span>
@@ -36,7 +35,7 @@ export const UsageRankedRow = ({
     </>
   );
   const className = cn(
-    'flex w-full flex-col gap-1.5 rounded-lg px-2.5 py-2',
+    'flex w-full max-sm:min-h-11 flex-col gap-1.5 rounded-md px-2.5 py-2',
     highlighted && 'bg-hover',
   );
 
@@ -46,7 +45,7 @@ export const UsageRankedRow = ({
       aria-pressed={pinned}
       aria-label={pinned ? text.unpin(row.label) : text.pin(row.label)}
       onClick={() => onPin(row.key)}
-      className={cn(className, 'hover:bg-hover', focusRing)}
+      className={cn(className, 'hover:bg-hover')}
     >
       {content}
     </button>
@@ -58,10 +57,10 @@ export const UsageRankedRow = ({
             <button
               type="button"
               onClick={onOpenRuns}
-              className={cn(className, 'hover:bg-hover', focusRing)}
+              className={cn(className, 'hover:bg-hover')}
             />
           ) : (
-            <button type="button" aria-disabled className={cn(className, focusRing)} />
+            <button type="button" aria-disabled className={cn(className)} />
           )
         }
       >

@@ -25,7 +25,7 @@ export const AdminSearchInput = ({
   }
 
   return (
-    <InputGroup ref={cancelOnUnmount} className="h-[30px] w-[260px] border-border-strong">
+    <InputGroup ref={cancelOnUnmount} className="w-[260px]">
       <InputGroupAddon>
         <SearchIcon className="size-3.5" />
       </InputGroupAddon>
@@ -35,7 +35,7 @@ export const AdminSearchInput = ({
         aria-label={label}
         placeholder={placeholder}
         defaultValue={value}
-        className="h-full text-[13px] md:text-[13px]"
+        className="h-full"
         onChange={(event) => {
           const typed = event.target.value.trim() || undefined;
           clearTimeout(debounceTimer.current);

@@ -28,7 +28,7 @@ export const UsageModelFilter = ({ selected, metric, onChange }: UsageModelFilte
   );
 
   return (
-    <span className="inline-flex h-8 items-center rounded-lg border border-border-strong bg-panel text-[13px] focus-within:ring-2 focus-within:ring-ring/50">
+    <span className="inline-flex h-8 max-sm:h-11 items-center rounded-md bg-raised text-sm">
       <DropdownMenu>
         <DropdownMenuTrigger aria-label={text.modelFilter} className={FILTER_CHIP_TRIGGER}>
           <FilterIcon />

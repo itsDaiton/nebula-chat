@@ -19,7 +19,7 @@ export const AllowancePrompt = () => {
   if (!isSpend && needsEmailVerification) return null;
 
   return (
-    <p role="alert" className="mb-3 px-1.5 text-center text-[12.5px] text-muted-foreground">
+    <p role="alert" className="mb-3 px-1.5 text-center text-sm text-muted-foreground">
       <span className="font-medium text-foreground">
         {isSpend ? spendAllowance.title : messageAllowance.title}
       </span>{' '}

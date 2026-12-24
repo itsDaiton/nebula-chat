@@ -44,8 +44,8 @@ export const SettingsDialog = () => {
         overlayClassName="bg-black/40 supports-backdrop-filter:backdrop-blur-none"
         className="app-shell h-[640px] max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden p-0 sm:max-w-[900px] md:grid md:grid-cols-[220px_1fr] md:grid-rows-1"
       >
-        <div className="flex min-h-0 flex-col gap-2 border-b border-border p-3 md:border-r md:border-b-0 md:p-4">
-          <DialogTitle className="px-2 pt-1 pb-2 text-base font-semibold">
+        <div className="flex min-h-0 min-w-0 flex-col gap-2 border-b border-border p-3 md:border-r md:border-b-0 md:p-4">
+          <DialogTitle className="px-2 pt-1 pb-2 text-lg font-semibold">
             {resources.settings.title}
           </DialogTitle>
           <DialogDescription className="sr-only">{resources.settings.nav}</DialogDescription>
@@ -77,8 +77,8 @@ export const SettingsDialog = () => {
             />
           )}
         </div>
-        <div className="flex min-h-0 flex-col">
-          <h2 className="shrink-0 border-b border-border px-5 py-4 text-base font-semibold">
+        <div className="flex min-h-0 min-w-0 flex-col">
+          <h2 className="shrink-0 border-b border-border px-5 py-4 text-lg font-semibold">
             {active?.label}
           </h2>
           <div className="min-h-0 flex-1 overflow-y-auto p-5">

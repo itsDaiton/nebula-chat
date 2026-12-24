@@ -6,6 +6,6 @@ export const CardSkeleton = ({ label }: CardSkeletonProps) => (
   <output aria-label={label} className="flex flex-col gap-4">
     <Skeleton className="h-6 w-40" />
     <Skeleton className="h-16" />
-    <Skeleton className="h-10 rounded-lg" />
+    <Skeleton className="h-10 rounded-md" />
   </output>
 );

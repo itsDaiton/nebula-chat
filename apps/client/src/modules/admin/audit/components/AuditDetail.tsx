@@ -20,8 +20,8 @@ export const AuditDetail = ({ entry }: AuditDetailProps) => {
     <div className="flex flex-col gap-4">
       <AdminFacts facts={facts} />
       <section aria-label={text.detail}>
-        <h3 className="mb-2 text-[12.5px] text-muted-foreground">{text.detail}</h3>
-        <pre className="rounded-lg border border-border bg-raised p-3 font-mono text-[11.5px] leading-relaxed break-words whitespace-pre-wrap">
+        <h3 className="mb-2 text-sm text-muted-foreground">{text.detail}</h3>
+        <pre className="rounded-md bg-raised p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
           {Object.keys(entry.detail).length > 0 ? JSON.stringify(entry.detail, null, 2) : text.none}
         </pre>
       </section>

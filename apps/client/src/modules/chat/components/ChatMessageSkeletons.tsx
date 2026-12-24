@@ -1,17 +1,18 @@
 import { Skeleton } from '@/shared/components/ui/skeleton';
 
-/** Placeholder rows for a loading Session, alternating a user bubble and an assistant reply. */
-export const ChatMessageSkeletons = ({ count = 5 }: { count?: number }) =>
-  Array.from({ length: count }, (_, index) =>
-    index % 2 === 0 ? (
-      <div key={index} className="mt-1.5 mb-[22px] flex justify-end">
-        <Skeleton className="h-10 w-3/5 rounded-[18px_18px_6px_18px]" />
-      </div>
-    ) : (
-      <div key={index} className="mb-[26px] space-y-2.5">
-        <Skeleton className="h-4 w-11/12" />
-        <Skeleton className="h-4 w-4/5" />
-        <Skeleton className="h-4 w-9/12" />
-      </div>
-    ),
-  );
+/** A loading Session in the shape of a conversation: a user bubble, then an answer around a block. */
+export const ChatMessageSkeletons = () => (
+  <>
+    <div className="mb-7 flex justify-end">
+      <Skeleton className="h-11 w-80 max-w-[85%] rounded-xl" />
+    </div>
+    <div className="flex flex-col gap-3.5">
+      <Skeleton className="h-3 w-[96%]" />
+      <Skeleton className="h-3 w-[88%]" />
+      <Skeleton className="h-3 w-[62%]" />
+      <Skeleton className="h-[150px] w-full rounded-lg" />
+      <Skeleton className="h-3 w-[92%]" />
+      <Skeleton className="h-3 w-[70%]" />
+    </div>
+  </>
+);

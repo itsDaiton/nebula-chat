@@ -7,7 +7,7 @@ export const AdminTargetCell = ({ entry }: AdminTargetCellProps) => {
   return (
     <span>
       <span className="font-sans text-muted-foreground">{entry.targetType}</span>{' '}
-      <code className="inline-block max-w-full rounded-[5px] border border-border bg-raised px-1.5 py-px font-mono text-[11.5px]">
+      <code className="inline-block max-w-full rounded-sm bg-raised px-1.5 py-px font-mono text-xs">
         {entry.targetId}
       </code>
     </span>
