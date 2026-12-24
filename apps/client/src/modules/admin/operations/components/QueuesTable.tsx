@@ -11,7 +11,7 @@ const columns = [
 
 export const QueuesTable = ({ queues }: QueuesTableProps) => (
   <section aria-labelledby="queues-title" className="flex flex-col">
-    <div className="flex flex-wrap items-end gap-x-4 gap-y-1 px-5 pt-5 pb-2 text-[12.5px]">
+    <div className="flex flex-wrap items-end gap-x-4 gap-y-1 px-5 pt-5 pb-2 text-sm">
       <h2 id="queues-title" className="font-medium">
         {text.title}
       </h2>

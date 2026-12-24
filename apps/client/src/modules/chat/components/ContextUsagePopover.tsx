@@ -54,15 +54,15 @@ export const ContextUsagePopover = () => {
         <div className="flex items-center gap-3">
           <ContextRing share={share} level={level} size={38} strokeWidth={3.5} />
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-semibold">{text.title}</p>
-            <p className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
+            <p className="text-base font-semibold">{text.title}</p>
+            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <ProviderLogo provider={model.provider} className="size-3" />
               {model.label}
             </p>
           </div>
           <p className={cn('text-xl font-medium', levelColor[level])}>{percent}%</p>
         </div>
-        <div className="mt-3.5 flex items-baseline justify-between gap-3 text-[12.5px]">
+        <div className="mt-3.5 flex items-baseline justify-between gap-3 text-sm">
           <span className="text-foreground-secondary">{text.sent}</span>
           <span className="font-mono text-foreground-secondary">
             {text.sentValue(formatTokens(used), formatTokens(budget))}
@@ -77,7 +77,7 @@ export const ContextUsagePopover = () => {
             style={{ width: `${share * 100}%` }}
           />
         </div>
-        <dl className="mt-3.5 flex flex-col gap-2 text-[12.5px]">
+        <dl className="mt-3.5 flex flex-col gap-2 text-sm">
           {[
             [text.included, text.includedValue(messagesIncluded, messagesTotal)],
             [text.reserved, tokens(formatTokens(model.maxOutput))],

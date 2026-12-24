@@ -5,7 +5,7 @@ import { resources } from '@/resources';
 const text = resources.admin.usage;
 
 export const UsageDataFootnote = ({ note, asTable, onToggle }: UsageDataFootnoteProps) => (
-  <div className="flex items-start gap-2 px-5 py-3 text-[12.5px] text-muted-foreground">
+  <div className="flex items-start gap-2 px-5 py-3 text-sm text-muted-foreground">
     <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
     <p className="m-0">
       {note}{' '}

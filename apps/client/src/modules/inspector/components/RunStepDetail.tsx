@@ -22,7 +22,7 @@ export const RunStepDetail = ({ step }: StepProps) => {
   const duration = runDurationMs(step);
 
   return (
-    <div className="mt-0.5 mb-1.5 flex flex-col gap-2 rounded-[10px] border border-border bg-panel p-2.5">
+    <div className="mt-0.5 mb-1.5 flex flex-col gap-2 rounded-md border border-border bg-panel p-2.5">
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 text-xs">
         {model && <InspectorRow label={text.model} value={<StepModelName model={model} />} />}
         <InspectorRow label={phase === 'tool' ? text.tool : text.agent} value={name} />
@@ -38,7 +38,7 @@ export const RunStepDetail = ({ step }: StepProps) => {
         {error && <InspectorRow label={text.error} value={error.error} tone="destructive" />}
       </dl>
       {error && <p className="text-xs text-foreground-secondary">{error.message}</p>}
-      <p className="text-[11.5px] font-medium text-muted-foreground">{text.input}</p>
+      <p className="text-xs font-medium text-muted-foreground">{text.input}</p>
       <ClippedPreview>
         <pre className="break-words whitespace-pre-wrap text-foreground-secondary">
           {formatJson(input)}

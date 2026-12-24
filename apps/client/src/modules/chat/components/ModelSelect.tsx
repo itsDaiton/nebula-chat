@@ -24,7 +24,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/
 import { cn } from '@/shared/utils/cn';
 
 const groupClass =
-  'p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:pt-2 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:text-[11px] **:[[cmdk-group-heading]]:text-faint';
+  'p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:pt-2 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:text-2xs **:[[cmdk-group-heading]]:text-faint';
 
 // cmdk values must be unique and are fuzzy-matched, so the prefix is a character nobody types.
 const FAVORITE_VALUE_PREFIX = '★';
@@ -56,7 +56,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
   );
 
   const triggerClass =
-    'group h-7 gap-1.5 rounded-full px-2.5 text-[12.5px] text-foreground-secondary aria-expanded:bg-hover aria-expanded:text-foreground';
+    'group h-7 gap-1.5 rounded-full px-2.5 text-sm text-foreground-secondary aria-expanded:bg-hover aria-expanded:text-foreground';
   const triggerContent = <SelectedModelLabel modelId={selectedModel} />;
 
   if (disabled) {
@@ -95,10 +95,10 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
         className="w-95 max-w-[calc(100vw-2rem)]"
       >
         {models.length === 0 && isPending && (
-          <p className="px-3.5 py-4 text-[12.5px] text-faint">{text.loading}</p>
+          <p className="px-3.5 py-4 text-sm text-faint">{text.loading}</p>
         )}
         {models.length === 0 && isError && (
-          <div className="flex items-center justify-between gap-3 px-3.5 py-3 text-[12.5px] text-faint">
+          <div className="flex items-center justify-between gap-3 px-3.5 py-3 text-sm text-faint">
             <p>{text.error}</p>
             <Button type="button" variant="secondary" size="sm" onClick={() => void refetch()}>
               {text.retry}
@@ -114,9 +114,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
               placeholder={text.search}
             />
             <CommandList className="px-1.5 pt-1 pb-1.5">
-              <CommandEmpty className="py-4 text-[12.5px] text-faint">
-                {text.empty(search)}
-              </CommandEmpty>
+              <CommandEmpty className="py-4 text-sm text-faint">{text.empty(search)}</CommandEmpty>
               {favoriteOptions.length > 0 && (
                 <CommandGroup
                   className={groupClass}

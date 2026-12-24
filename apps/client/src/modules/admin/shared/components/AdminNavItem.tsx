@@ -3,7 +3,7 @@ import type { AdminNavItemProps } from '@/modules/admin/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 
 const row =
-  'flex h-8 w-full items-center gap-2.5 rounded-lg px-2 text-[13px] [&_svg]:size-4 [&_svg]:shrink-0';
+  'flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-sm [&_svg]:size-4 [&_svg]:shrink-0';
 
 /** One admin page in the navigation. */
 export const AdminNavItem = ({ page, onNavigate }: AdminNavItemProps) => {

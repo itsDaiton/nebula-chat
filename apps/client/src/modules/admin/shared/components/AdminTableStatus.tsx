@@ -19,7 +19,7 @@ export const AdminTableStatus = ({
     )}
     {isError && (
       <div role="alert" className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-        <p className="text-sm text-destructive">{text.loadFailed}</p>
+        <p className="text-base text-destructive">{text.loadFailed}</p>
         <Button variant="outline" size="sm" onClick={onRetry}>
           {resources.admin.table.retry}
         </Button>
@@ -27,7 +27,7 @@ export const AdminTableStatus = ({
     )}
     {isEmpty && (
       <div className="px-6 py-12 text-center">
-        <p className="text-sm">{text.empty}</p>
+        <p className="text-base">{text.empty}</p>
         <p className="mt-2 text-xs text-muted-foreground">{text.emptyHint}</p>
       </div>
     )}

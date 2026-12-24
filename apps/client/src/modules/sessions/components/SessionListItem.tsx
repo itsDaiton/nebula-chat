@@ -18,12 +18,12 @@ export const SessionListItem = ({ session, now, onNavigate, onArchive }: Session
         params={{ id: session.id }}
         onClick={onNavigate}
         className={cn(
-          'flex h-8 items-center gap-2 rounded-lg pr-1.5 pl-2 text-[13px] text-foreground-secondary hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+          'flex h-8 items-center gap-2 rounded-md pr-1.5 pl-2 text-sm text-foreground-secondary hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
           isActive && 'bg-hover text-foreground',
         )}
       >
         <span className="min-w-0 flex-1 truncate">{session.title}</span>
-        <span className="font-mono text-[11px] text-faint group-focus-within:invisible group-hover:invisible">
+        <span className="font-mono text-2xs text-faint group-focus-within:invisible group-hover:invisible">
           {formatRelativeTime(session.createdAt, now)}
         </span>
       </Link>

@@ -46,10 +46,8 @@ export const AccountFooter = () => {
             </AvatarFallback>
           </Avatar>
           <div className="min-w-0 leading-tight">
-            <p className="text-[13px] font-medium">{resources.account.guest}</p>
-            <p className="truncate text-[11.5px] text-muted-foreground">
-              {resources.account.guestHint}
-            </p>
+            <p className="text-sm font-medium">{resources.account.guest}</p>
+            <p className="truncate text-xs text-muted-foreground">{resources.account.guestHint}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
@@ -73,18 +71,18 @@ export const AccountFooter = () => {
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={resources.userMenu.label}
-          className="flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1 text-left hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="flex w-full items-center gap-2.5 rounded-md px-1.5 py-1 text-left hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           <Avatar>
             {user.image && <AvatarImage src={user.image} alt={name} />}
             <AvatarFallback>{initialsOf(name)}</AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1 leading-tight">
-            <span className="block truncate text-[13px] font-medium">{name}</span>
-            <span className="flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
+            <span className="block truncate text-sm font-medium">{name}</span>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Badge
                 variant="outline"
-                className="h-[19px] rounded-md border-border-strong px-1.5 font-mono text-[10.5px] text-muted-foreground"
+                className="h-[19px] rounded-sm border-border-strong px-1.5 font-mono text-2xs text-muted-foreground"
               >
                 {isAdmin ? resources.account.admin : resources.account.registered}
               </Badge>
@@ -96,7 +94,7 @@ export const AccountFooter = () => {
         <DropdownMenuContent side="top" align="start" className="w-60">
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex flex-col">
-              <span className="truncate text-sm font-medium text-foreground">{name}</span>
+              <span className="truncate text-base font-medium text-foreground">{name}</span>
               <span className="truncate text-xs font-normal">{user.email}</span>
             </DropdownMenuLabel>
           </DropdownMenuGroup>

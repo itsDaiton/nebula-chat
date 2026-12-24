@@ -28,7 +28,7 @@ export const BannedNotice = ({ reason, until }: BannedNoticeProps) => (
       }
     />
     {reason && (
-      <div className="mt-3.5 rounded-lg border border-border bg-raised px-3 py-2.5 text-[13px]">
+      <div className="mt-3.5 rounded-md border border-border bg-raised px-3 py-2.5 text-sm">
         <p className="text-muted-foreground">{banned.reason}</p>
         <p>{reason}</p>
       </div>

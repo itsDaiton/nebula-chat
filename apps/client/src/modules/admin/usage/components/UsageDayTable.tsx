@@ -3,8 +3,8 @@ import { formatUtcDay } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 
 export const UsageDayTable = ({ caption, days, columns }: UsageDayTableProps) => (
-  <div className="max-h-96 overflow-auto rounded-xl border border-border">
-    <table className="w-full border-collapse text-[12.5px]">
+  <div className="max-h-96 overflow-auto rounded-lg border border-border">
+    <table className="w-full border-collapse text-sm">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className="text-left text-muted-foreground">

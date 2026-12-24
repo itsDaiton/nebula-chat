@@ -11,7 +11,7 @@ export const RunStepGroup = ({ group }: RunStepGroupProps) => {
 
   return (
     <section aria-label={title}>
-      <h3 className="flex items-center justify-between gap-2 px-0.5 pt-1 pb-0.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-faint uppercase">
+      <h3 className="flex items-center justify-between gap-2 px-0.5 pt-1 pb-0.5 font-mono text-2xs font-medium tracking-[0.06em] text-faint uppercase">
         <span>{title}</span>
         {parallel > 0 && (
           <span className="tracking-normal normal-case">{groups.parallel(parallel)}</span>

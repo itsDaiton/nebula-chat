@@ -22,7 +22,7 @@ export const AuthPage = () => {
     <AuthLayout
       footer={
         !shown && (
-          <Link to="/" className="text-[12.5px] text-muted-foreground hover:text-foreground">
+          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
             {resources.auth.page.continueWithoutAccount}
           </Link>
         )

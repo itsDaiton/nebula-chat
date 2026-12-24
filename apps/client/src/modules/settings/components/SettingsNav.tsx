@@ -13,7 +13,7 @@ export const SettingsNav = ({ sections, activeId, activeRef, onPick }: SettingsN
         aria-current={activeId === id ? 'page' : undefined}
         onClick={() => onPick(id)}
         className={cn(
-          'flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          'flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
           activeId === id ? 'bg-muted font-medium' : 'hover:bg-hover',
         )}
       >

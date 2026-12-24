@@ -21,12 +21,12 @@ export const RunHeader = ({ run }: RunProps) => {
     <header className="flex flex-col gap-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <RunStatusBadge status={status} withDot />
-        <span className="font-mono text-[11.5px] text-muted-foreground tabular-nums">
+        <span className="font-mono text-xs text-muted-foreground tabular-nums">
           {facts.join(' · ')}
         </span>
       </div>
       <div>
-        <div className="mb-2 flex items-center justify-between gap-2 text-[11.5px] font-medium text-muted-foreground">
+        <div className="mb-2 flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
           <span>{text.budget}</span>
           <span className="font-mono tabular-nums">
             {tokenBudget

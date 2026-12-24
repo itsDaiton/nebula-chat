@@ -29,17 +29,17 @@ export const SessionView = () => {
     <div className="flex flex-col gap-4 p-3.5">
       {!id && <Notice icon={InfoIcon}>{text.newChatNotice}</Notice>}
       <InspectorSection label={text.model}>
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-border bg-raised p-3">
+        <div className="flex items-center gap-2.5 rounded-md border border-border bg-raised p-3">
           {model && <ProviderLogo provider={model.provider} className="size-5" />}
           <div className="min-w-0">
             <p className="truncate font-medium">{model?.label ?? usedModel}</p>
-            <p className="truncate font-mono text-[11px] text-faint">{usedModel}</p>
+            <p className="truncate font-mono text-2xs text-faint">{usedModel}</p>
           </div>
         </div>
       </InspectorSection>
       {model && (
         <InspectorSection label={text.limits}>
-          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 text-[12.5px]">
+          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 text-sm">
             <InspectorRow
               label={text.contextWindow}
               value={text.tokens(formatTokens(model.contextWindow))}

@@ -32,7 +32,7 @@ export const AdminDataTable = <TRow extends { id: string }, TSearch, TData>({
           aria-busy={isPlaceholderData}
           className={cn(
             // Separate borders: under border-collapse a sticky header's borders leak and rows show through.
-            'w-full min-w-[720px] border-separate border-spacing-0 text-[12.5px] transition-opacity',
+            'w-full min-w-[720px] border-separate border-spacing-0 text-sm transition-opacity',
             isPlaceholderData && 'opacity-60',
           )}
         >
@@ -43,7 +43,7 @@ export const AdminDataTable = <TRow extends { id: string }, TSearch, TData>({
                   <th
                     key={header.id}
                     scope="col"
-                    className="h-[34px] border-y border-border bg-raised px-3 text-left text-[11.5px] font-medium whitespace-nowrap text-muted-foreground first:pl-5"
+                    className="h-[34px] border-y border-border bg-raised px-3 text-left text-xs font-medium whitespace-nowrap text-muted-foreground first:pl-5"
                   >
                     <FlexRender header={header} />
                   </th>

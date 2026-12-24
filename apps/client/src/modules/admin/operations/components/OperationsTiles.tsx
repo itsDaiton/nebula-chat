@@ -8,7 +8,7 @@ import { cn } from '@/shared/utils/cn';
 
 const text = resources.admin.operations;
 
-const figure = 'font-mono text-[26px] font-medium tracking-[-0.03em] tabular-nums';
+const figure = 'font-mono text-3xl font-medium tracking-[-0.03em] tabular-nums';
 
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
 
@@ -21,7 +21,7 @@ export const OperationsTiles = ({ operations }: OperationsTilesProps) => {
   return (
     <div className="grid gap-3 px-5 pt-2 sm:grid-cols-3">
       <OperationsTile label={text.tiles.worker}>
-        <div className="flex h-[39px] items-center gap-2 font-mono text-[12.5px]">
+        <div className="flex h-[39px] items-center gap-2 font-mono text-sm">
           {/* Not answering is a state (asleep or down), not an error: neutral, never red. */}
           <Badge
             variant="outline"

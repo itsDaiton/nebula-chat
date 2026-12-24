@@ -17,7 +17,7 @@ export const AdminFilterChip = ({
       <button
         type="button"
         aria-label={clearLabel}
-        className="mr-1 grid size-5 place-items-center rounded-md text-muted-foreground hover:bg-border hover:text-foreground focus-visible:outline-none"
+        className="mr-1 grid size-5 place-items-center rounded-sm text-muted-foreground hover:bg-border hover:text-foreground focus-visible:outline-none"
         onClick={onClear}
       >
         <XIcon className="size-3.5" />

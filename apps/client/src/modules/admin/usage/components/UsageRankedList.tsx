@@ -21,7 +21,7 @@ export const UsageRankedList = ({
   onOpenRuns,
 }: UsageRankedListProps) => (
   <div className="flex min-w-0 flex-col gap-0.5">
-    <div className="flex justify-between px-2.5 pb-1 text-[12.5px] text-muted-foreground">
+    <div className="flex justify-between px-2.5 pb-1 text-sm text-muted-foreground">
       <span>{dayLabel}</span>
       <span className="font-mono text-faint">{text.shareOfDay}</span>
     </div>
@@ -31,7 +31,7 @@ export const UsageRankedList = ({
           <div className="flex items-start">
             <CollapsibleTrigger
               aria-label={text.expandOther}
-              className="mt-2.5 grid size-5 place-items-center rounded text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="mt-2.5 grid size-5 place-items-center rounded-sm text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <ChevronRightIcon className="size-3.5" />
             </CollapsibleTrigger>

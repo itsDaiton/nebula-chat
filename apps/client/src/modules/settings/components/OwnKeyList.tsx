@@ -15,12 +15,12 @@ export const OwnKeyList = () => {
     <>
       {isPending && (
         <output aria-label={loading} className="flex flex-col gap-2">
-          <SkeletonList count={OWN_KEY_PROVIDERS.length} className="h-[4.25rem] rounded-xl" />
+          <SkeletonList count={OWN_KEY_PROVIDERS.length} className="h-[4.25rem] rounded-lg" />
         </output>
       )}
       {isError && <FieldError>{loadFailed}</FieldError>}
       {data?.enabled === false && (
-        <p role="note" className="text-sm">
+        <p role="note" className="text-base">
           {off}
         </p>
       )}

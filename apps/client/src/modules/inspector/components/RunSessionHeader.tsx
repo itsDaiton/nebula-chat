@@ -15,7 +15,7 @@ export const RunSessionHeader = () => {
   if (!session) return null;
 
   return (
-    <dl className="mx-3.5 mt-3.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 border-b border-border pb-3.5 text-[12.5px]">
+    <dl className="mx-3.5 mt-3.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 border-b border-border pb-3.5 text-sm">
       <InspectorRow label={text.created} value={formatDateTime(session.createdAt)} />
       <InspectorRow label={text.messages} value={String(messages?.length ?? 0)} />
     </dl>

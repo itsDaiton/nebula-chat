@@ -16,7 +16,7 @@ const Command = ({ className, ...props }: React.ComponentProps<typeof CommandPri
   <CommandPrimitive
     data-slot="command"
     className={cn(
-      'flex size-full flex-col overflow-hidden rounded-xl! bg-popover p-1 text-popover-foreground',
+      'flex size-full flex-col overflow-hidden rounded-lg! bg-popover p-1 text-popover-foreground',
       className,
     )}
     {...props}
@@ -44,7 +44,7 @@ const CommandDialog = ({
 }) => (
   <Dialog {...props}>
     <DialogContent
-      className={cn('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', className)}
+      className={cn('top-1/3 translate-y-0 overflow-hidden rounded-lg! p-0', className)}
       showCloseButton={showCloseButton}
       finalFocus={finalFocus}
       overlayClassName={overlayClassName}
@@ -72,7 +72,7 @@ const CommandInput = ({
     <CommandPrimitive.Input
       data-slot="command-input"
       className={cn(
-        'w-full bg-transparent text-[13.5px] outline-hidden placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-50',
+        'w-full bg-transparent text-base outline-hidden placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       {...props}
@@ -101,7 +101,7 @@ const CommandEmpty = ({
 }: React.ComponentProps<typeof CommandPrimitive.Empty>) => (
   <CommandPrimitive.Empty
     data-slot="command-empty"
-    className={cn('py-6 text-center text-sm', className)}
+    className={cn('py-6 text-center text-base', className)}
     {...props}
   />
 );
@@ -139,7 +139,7 @@ const CommandItem = ({
   <CommandPrimitive.Item
     data-slot="command-item"
     className={cn(
-      "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-hover data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:*:[svg]:text-foreground",
+      "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-base outline-hidden select-none in-data-[slot=dialog-content]:rounded-md! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-hover data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:*:[svg]:text-foreground",
       className,
     )}
     {...props}

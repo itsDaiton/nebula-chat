@@ -11,10 +11,10 @@ export const RunProgressGroup = ({ group, isStreaming }: RunProgressGroupProps) 
 
   return (
     <div role="group" aria-label={title} className="pt-1 pb-0.5">
-      <h4 className="flex items-center gap-1.5 pt-1 pb-0.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-faint uppercase">
+      <h4 className="flex items-center gap-1.5 pt-1 pb-0.5 font-mono text-2xs font-medium tracking-[0.06em] text-faint uppercase">
         {title}
         {kind === 'intake' && parallel > 0 && (
-          <span className="rounded border border-dashed border-border-strong px-1 text-[10px] font-normal tracking-normal">
+          <span className="rounded-sm border border-dashed border-border-strong px-1 text-2xs font-normal tracking-normal">
             {resources.chat.run.parallel}
           </span>
         )}

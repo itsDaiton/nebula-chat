@@ -35,7 +35,7 @@ export const AdminSearchInput = ({
         aria-label={label}
         placeholder={placeholder}
         defaultValue={value}
-        className="h-full text-[13px] md:text-[13px]"
+        className="h-full text-sm md:text-sm"
         onChange={(event) => {
           const typed = event.target.value.trim() || undefined;
           clearTimeout(debounceTimer.current);

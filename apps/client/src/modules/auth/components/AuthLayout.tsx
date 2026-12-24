@@ -6,10 +6,10 @@ import { cn } from '@/shared/utils/cn';
 export const AuthLayout = ({ children, footer, wide = false }: AuthLayoutProps) => (
   <main className="flex min-h-dvh flex-col items-center justify-center gap-[22px] bg-canvas px-4 py-5 text-foreground">
     {/* The header hides the wordmark on a phone; here it is the page's only branding. */}
-    <NebulaLogo className="[&>span]:inline [&>span]:text-base [&>svg]:size-[26px]" />
+    <NebulaLogo className="[&>span]:inline [&>span]:text-lg [&>svg]:size-[26px]" />
     <div
       className={cn(
-        'w-full rounded-2xl border border-border bg-panel p-6 sm:p-7',
+        'w-full rounded-xl border border-border bg-panel p-6 sm:p-7',
         wide ? 'max-w-[420px]' : 'max-w-[380px]',
       )}
     >

@@ -8,7 +8,7 @@ const { stopped } = resources.chat;
 export const StoppedReplyNote = ({ onRetry }: { onRetry?: () => void }) => (
   <div
     data-slot="stopped-reply-note"
-    className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground"
+    className="flex items-center gap-1.5 text-sm text-muted-foreground"
   >
     <span>{stopped.note}</span>
     {onRetry && (

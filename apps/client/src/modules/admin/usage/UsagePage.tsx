@@ -53,7 +53,7 @@ export const UsagePage = () => {
         className={cn('transition-opacity', totalsStale && 'opacity-60')}
       >
         {totalsFailed && (
-          <p role="alert" className="px-5 pb-4 text-sm text-destructive">
+          <p role="alert" className="px-5 pb-4 text-base text-destructive">
             {text.tilesFailed}
           </p>
         )}
@@ -63,7 +63,7 @@ export const UsagePage = () => {
               aria-label={text.tilesLoading}
               className="grid grid-cols-2 gap-2.5 px-5 pb-4 sm:grid-cols-3 xl:grid-cols-6"
             >
-              <SkeletonList count={6} className="h-[5.5rem] rounded-xl" />
+              <SkeletonList count={6} className="h-[5.5rem] rounded-lg" />
             </output>
           ) : (
             <UsageTiles totals={totals} tab={params.metric} />

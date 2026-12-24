@@ -27,7 +27,7 @@ export const AuditDetailPanel = ({ onClose }: AuditDetailPanelProps) => {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="truncate font-mono text-[13px] font-medium">{entry?.action}</h2>
+        <h2 className="truncate font-mono text-sm font-medium">{entry?.action}</h2>
         <IconButton
           variant="ghost"
           size="icon"
@@ -40,7 +40,7 @@ export const AuditDetailPanel = ({ onClose }: AuditDetailPanelProps) => {
       {entry ? (
         <AuditDetail entry={entry} />
       ) : (
-        <p className="text-[12.5px] text-muted-foreground">{resources.admin.detail.empty}</p>
+        <p className="text-sm text-muted-foreground">{resources.admin.detail.empty}</p>
       )}
     </div>
   );

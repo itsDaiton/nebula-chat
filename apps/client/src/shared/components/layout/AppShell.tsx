@@ -19,7 +19,7 @@ import { useShortcut } from '@/shared/hooks/useShortcut';
 import { useViewportHeight } from '@/shared/hooks/useViewportHeight';
 import type { AppShellProps } from '@/shared/types/types';
 
-const panel = 'flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-panel';
+const panel = 'flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-panel';
 
 const sessionsPanel = (onNavigate?: () => void) => <SessionsList onNavigate={onNavigate} />;
 const inspectorPanel = (onClose: () => void) => <Inspector onClose={onClose} />;

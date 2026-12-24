@@ -18,7 +18,7 @@ export const MessageAllowanceCounter = () => {
   const { isLow, read } = allowance;
 
   return (
-    <output className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1.5 pt-2.5 text-[11.5px]">
+    <output className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1.5 pt-2.5 text-xs">
       <span
         className={cn(
           'flex items-center gap-1.5 font-mono',

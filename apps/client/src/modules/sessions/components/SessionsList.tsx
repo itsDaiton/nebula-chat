@@ -53,13 +53,10 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
         <NavigationRow icon={<FolderIcon />} label={sidebar.files} target="soon" />
         <NavigationRow icon={<SparklesIcon />} label={sidebar.aiStudio} target="soon" />
       </nav>
-      <div className="flex items-center justify-between px-2 pt-3.5 pb-1.5 text-[11.5px] font-medium text-muted-foreground">
+      <div className="flex items-center justify-between px-2 pt-3.5 pb-1.5 text-xs font-medium text-muted-foreground">
         <h2>{sidebar.sessions}</h2>
         {!isLoading && (
-          <span
-            aria-label={sidebar.count}
-            className="font-mono text-[10.5px] font-normal text-faint"
-          >
+          <span aria-label={sidebar.count} className="font-mono text-2xs font-normal text-faint">
             {sessions.length}
             {hasMore && '+'}
           </span>
@@ -67,7 +64,7 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {error && (
-          <p role="alert" className="p-4 text-center text-sm break-words text-destructive">
+          <p role="alert" className="p-4 text-center text-base break-words text-destructive">
             {text.loadFailed}
           </p>
         )}
@@ -79,7 +76,7 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
         {isSettled &&
           (sessions.length === 0 ? (
             <div className="flex flex-col items-center px-4 py-10 text-center text-muted-foreground">
-              <p className="text-sm">{text.empty}</p>
+              <p className="text-base">{text.empty}</p>
               <p className="mt-2 text-xs">{text.emptyHint}</p>
             </div>
           ) : (

@@ -20,7 +20,7 @@ export const TwoFactorConfirmStep = ({ action }: TwoFactorConfirmStepProps) => {
 
   return (
     <div className="flex flex-col gap-3 px-4 py-3.5">
-      <p className="text-sm font-medium">{twoFactor.label}</p>
+      <p className="text-base font-medium">{twoFactor.label}</p>
       <PasswordPrompt
         prompt={isDisable ? twoFactor.disablePrompt : twoFactor.regeneratePrompt}
         submitLabel={isDisable ? twoFactor.turnOff : twoFactor.regenerate}

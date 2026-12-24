@@ -23,12 +23,12 @@ export const UsageRankedRow = ({
   const pinnable = isPinnableKind(row.kind);
   const content = (
     <>
-      <span className="flex items-center gap-2 text-[13px]">
+      <span className="flex items-center gap-2 text-sm">
         {row.provider && <ProviderLogo provider={row.provider} className="size-3.5" />}
         {row.kind === 'run' && <WorkflowIcon className="size-3.5 text-muted-foreground" />}
         <span className="grow truncate text-left">{row.label}</span>
-        <span className="font-mono text-[12.5px] tabular-nums">{formatValue(row.value)}</span>
-        <span className="w-12 text-right font-mono text-[11.5px] text-faint tabular-nums">
+        <span className="font-mono text-sm tabular-nums">{formatValue(row.value)}</span>
+        <span className="w-12 text-right font-mono text-xs text-faint tabular-nums">
           {formatPercent(row.share)}
         </span>
       </span>
@@ -36,7 +36,7 @@ export const UsageRankedRow = ({
     </>
   );
   const className = cn(
-    'flex w-full flex-col gap-1.5 rounded-lg px-2.5 py-2',
+    'flex w-full flex-col gap-1.5 rounded-md px-2.5 py-2',
     highlighted && 'bg-hover',
   );
 

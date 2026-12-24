@@ -67,7 +67,7 @@ export const AppHeader = ({
       </div>
       <Button
         variant="outline"
-        className="hidden h-[30px] w-[340px] justify-start px-2.5 text-[12.5px] font-normal text-muted-foreground sm:inline-flex"
+        className="hidden h-[30px] w-[340px] justify-start px-2.5 text-sm font-normal text-muted-foreground sm:inline-flex"
         onClick={onOpenSearch}
       >
         <SearchIcon />

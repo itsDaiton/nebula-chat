@@ -9,9 +9,9 @@ import {
 import type { TotpInputProps } from '@/shared/types/types';
 
 const LARGE_SLOT =
-  'h-[50px] w-10 rounded-[10px] border border-border-strong bg-canvas font-mono text-xl font-medium first:rounded-[10px] first:border last:rounded-[10px] data-[active=true]:border-foreground data-[active=true]:ring-0 sm:w-11 dark:bg-raised';
+  'h-[50px] w-10 rounded-md border border-border-strong bg-canvas font-mono text-xl font-medium first:rounded-md first:border last:rounded-md data-[active=true]:border-foreground data-[active=true]:ring-0 sm:w-11 dark:bg-raised';
 const COMPACT_SLOT =
-  'size-10 rounded-lg border font-mono text-base first:rounded-lg first:border last:rounded-lg';
+  'size-10 rounded-md border font-mono text-lg first:rounded-md first:border last:rounded-md';
 
 const HALF = TOTP_CODE_LENGTH / 2;
 const indexes = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => from + i);

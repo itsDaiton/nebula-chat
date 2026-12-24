@@ -18,7 +18,7 @@ export const SessionTranscriptPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-5 py-3 text-[13px] text-muted-foreground">
+      <header className="flex shrink-0 items-center gap-2.5 border-b border-border px-5 py-3 text-sm text-muted-foreground">
         {session && (
           <>
             <EyeIcon className="size-4 shrink-0" />
@@ -44,7 +44,7 @@ export const SessionTranscriptPage = () => {
           )}
           {isError && <FieldError>{text.loadFailed}</FieldError>}
           {session?.messages.length === 0 && (
-            <p className="text-sm text-muted-foreground">{text.empty}</p>
+            <p className="text-base text-muted-foreground">{text.empty}</p>
           )}
           {session && (
             <ChatMessageList

@@ -10,11 +10,11 @@ export const OwnKeysSetting = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-[13px] text-muted-foreground">{intro}</p>
+      <p className="text-sm text-muted-foreground">{intro}</p>
       {user?.emailVerified ? (
         <OwnKeyList />
       ) : (
-        <p role="note" className="text-sm">
+        <p role="note" className="text-base">
           {unverified}
         </p>
       )}

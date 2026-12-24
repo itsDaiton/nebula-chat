@@ -8,7 +8,7 @@ const { panel: text, yes, no } = resources.admin.sessions;
 
 export const SessionFacts = ({ session }: SessionFactsProps) => (
   <section aria-label={text.session}>
-    <h3 className="mb-2 text-[11.5px] font-medium text-muted-foreground">{text.session}</h3>
+    <h3 className="mb-2 text-xs font-medium text-muted-foreground">{text.session}</h3>
     <AdminFacts
       facts={[
         [text.title, session.title],

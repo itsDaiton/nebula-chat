@@ -22,7 +22,7 @@ export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
   return (
     <div
       data-slot="message-meta-row"
-      className="-ml-1.5 mt-0.5 flex h-[26px] items-center gap-0.5 text-[11.5px] text-faint opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+      className="-ml-1.5 mt-0.5 flex h-[26px] items-center gap-0.5 text-xs text-faint opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
     >
       <IconButton
         variant="ghost"
@@ -46,7 +46,7 @@ export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
       {tokenCount != null && (
         <>
           <MetaSeparator />
-          <span className="font-mono text-[11px] tabular-nums">
+          <span className="font-mono text-2xs tabular-nums">
             {meta.tokens(formatTokens(tokenCount))}
           </span>
         </>
@@ -54,7 +54,7 @@ export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
       {estimatedCostUsd != null && (
         <>
           <MetaSeparator />
-          <span className="font-mono text-[11px] tabular-nums">
+          <span className="font-mono text-2xs tabular-nums">
             {meta.cost(formatUsd(estimatedCostUsd))}
           </span>
         </>

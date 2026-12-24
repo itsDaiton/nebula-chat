@@ -13,7 +13,7 @@ export const QrCode = ({ value, label }: { value: string; label: string }) => {
       aria-label={label}
       viewBox={`0 0 ${size} ${size}`}
       shapeRendering="crispEdges"
-      className="size-44 shrink-0 rounded-lg bg-white"
+      className="size-44 shrink-0 rounded-md bg-white"
     >
       <path d={path} fill="#000" />
     </svg>

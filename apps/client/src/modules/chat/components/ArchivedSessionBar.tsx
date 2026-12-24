@@ -13,9 +13,9 @@ export const ArchivedSessionBar = ({ sessionId }: { sessionId: string }) => {
 
   return (
     <TranscriptColumn data-slot="archived-session-bar" className="shrink-0 pb-3">
-      <div className="flex items-center gap-3 rounded-2xl border border-border bg-muted/30 px-4 py-3">
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 px-4 py-3">
         <ArchiveIcon className="size-4 shrink-0 text-muted-foreground" />
-        <p className="flex-1 text-sm">{archived.bar}</p>
+        <p className="flex-1 text-base">{archived.bar}</p>
         <Button
           variant="outline"
           loading={isPending}

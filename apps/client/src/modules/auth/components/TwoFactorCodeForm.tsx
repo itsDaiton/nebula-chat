@@ -91,7 +91,7 @@ export const TwoFactorCodeForm = ({
         <FieldError id={errorId}>{codeError}</FieldError>
       </div>
       {canTrustDevice && (
-        <label className="flex items-center gap-2 text-[13px] text-foreground-secondary">
+        <label className="flex items-center gap-2 text-sm text-foreground-secondary">
           <Controller
             control={control}
             name="trustDevice"

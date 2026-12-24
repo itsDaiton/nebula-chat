@@ -20,14 +20,14 @@ const CodeBlock = ({ code, language }: CodeBlockProps) => {
   return (
     <div
       data-slot="code-block"
-      className="code-block my-1 mb-3.5 overflow-hidden rounded-[10px] border border-border bg-canvas"
+      className="code-block my-1 mb-3.5 overflow-hidden rounded-md border border-border bg-canvas"
     >
-      <div className="flex h-8 items-center justify-between border-b border-border bg-raised pr-1.5 pl-3 font-mono text-[11px] text-muted-foreground">
+      <div className="flex h-8 items-center justify-between border-b border-border bg-raised pr-1.5 pl-3 font-mono text-2xs text-muted-foreground">
         <span>{language}</span>
         <Button
           variant="ghost"
           size="xs"
-          className="text-[11.5px] text-muted-foreground"
+          className="text-xs text-muted-foreground"
           onClick={() => void copy(code)}
         >
           {copied ? <CheckIcon /> : <CopyIcon />}

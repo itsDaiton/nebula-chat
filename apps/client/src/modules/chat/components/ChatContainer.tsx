@@ -51,7 +51,7 @@ export const ChatContainer = () => {
         <div className="flex h-full items-center justify-center">
           <div className="flex max-w-[400px] flex-col items-center gap-2 text-center">
             <p className="font-medium text-destructive">{resources.sessions.single.error}</p>
-            <p className="text-sm text-muted-foreground">{session.error.message}</p>
+            <p className="text-base text-muted-foreground">{session.error.message}</p>
           </div>
         </div>
       </div>
@@ -67,7 +67,7 @@ export const ChatContainer = () => {
       {isArchived && (
         <p
           role="note"
-          className="flex shrink-0 items-center gap-2.5 border-b border-border px-4 py-2.5 text-sm"
+          className="flex shrink-0 items-center gap-2.5 border-b border-border px-4 py-2.5 text-base"
         >
           <ArchiveIcon className="size-4 text-muted-foreground" />
           {resources.settings.archived.notice}

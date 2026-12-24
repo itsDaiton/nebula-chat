@@ -25,9 +25,7 @@ export const Inspector = ({ onClose }: InspectorProps) => {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-10 items-center justify-between border-b border-border pr-2 pl-3.5">
-        <h2 className="text-[12.5px] font-medium text-foreground">
-          {isRun ? views.run : views.session}
-        </h2>
+        <h2 className="text-sm font-medium text-foreground">{isRun ? views.run : views.session}</h2>
         <IconButton
           variant="ghost"
           size="icon"

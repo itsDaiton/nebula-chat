@@ -7,7 +7,7 @@ const { detail: text } = resources.admin.users;
 
 /** The ban in force: when it ends, or that it never does, and the reason the User is shown at sign-in. */
 export const UserBanNotice = ({ ban }: UserBanNoticeProps) => (
-  <div className="flex gap-2.5 rounded-[10px] border border-destructive/25 bg-destructive/6 px-3 py-2.5 text-[12.5px] text-foreground-secondary">
+  <div className="flex gap-2.5 rounded-md border border-destructive/25 bg-destructive/6 px-3 py-2.5 text-sm text-foreground-secondary">
     <BanIcon className="mt-0.5 size-3.5 shrink-0 text-destructive" />
     <div className="min-w-0">
       {ban.expiresAt ? (

@@ -32,15 +32,15 @@ export const ArchivedSessionsSetting = () => {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{archived.description}</p>
+      <p className="text-base text-muted-foreground">{archived.description}</p>
       {error && <FieldError>{archived.error}</FieldError>}
       {isLoading && (
         <output aria-label={archived.loading} className="flex flex-col gap-2">
-          <SkeletonList count={3} className="h-[4.25rem] rounded-xl" />
+          <SkeletonList count={3} className="h-[4.25rem] rounded-lg" />
         </output>
       )}
       {!isLoading && !error && sessions.length === 0 && (
-        <p className="text-sm text-muted-foreground">{archived.empty}</p>
+        <p className="text-base text-muted-foreground">{archived.empty}</p>
       )}
       {sessions.length > 0 && (
         <SettingsGroup>

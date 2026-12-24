@@ -86,6 +86,27 @@
   --shiki-token-link: #8fb8e8;
 }
 
+/* The whole scale: `initial` drops Tailwind's own steps, and ESLint refuses arbitrary ones. */
+@theme {
+  --text-*: initial;
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 32px;
+  --text-3xl: 44px;
+
+  /* Small marks, controls and rows, cards inside a surface, then sheets, dialogs, menus and the composer. */
+  --radius-*: initial;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+}
+
 @theme inline {
   --color-canvas: var(--canvas);
   --color-panel: var(--panel);
@@ -116,13 +137,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-primary-border: var(--primary-border);
-
-  /* Panels take rounded-xl (12px), controls rounded-lg (8px). */
-  --radius: 0.5rem;
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
 
   /* Geist for UI, Geist Mono for metadata, keyboard hints and ids. */
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
@@ -247,7 +261,7 @@ html[data-motion='reduced'] *::after {
 
 ::-webkit-scrollbar-thumb {
   background: color-mix(in oklab, var(--foreground) 10%, transparent);
-  border-radius: 3px;
+  border-radius: 9999px;
   transition: background 0.2s ease;
 }
 
@@ -258,7 +272,7 @@ html[data-motion='reduced'] *::after {
 /* The shell sets the app's base type for everything inside it, dialogs included. */
 .app-shell {
   font-family: var(--font-sans);
-  font-size: 13.5px;
+  font-size: var(--text-base);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -266,7 +280,7 @@ html[data-motion='reduced'] *::after {
 /* Assistant Message prose: the markdown output of `MarkdownContent`. */
 .chat-prose {
   font-family: var(--font-response);
-  font-size: calc(14.5px * var(--transcript-scale));
+  font-size: calc(14px * var(--transcript-scale));
   line-height: 1.68;
   color: var(--foreground);
   overflow-wrap: anywhere;
@@ -294,16 +308,16 @@ html[data-motion='reduced'] *::after {
 }
 
 .chat-prose h1 {
-  font-size: 18px;
+  font-size: var(--text-lg);
 }
 
 .chat-prose h2 {
-  font-size: 16.5px;
+  font-size: var(--text-lg);
 }
 
 .chat-prose h3,
 .chat-prose h4 {
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 .chat-prose ul,
@@ -348,17 +362,17 @@ html[data-motion='reduced'] *::after {
 
 .chat-prose :not(pre) > code {
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   background: var(--raised);
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   padding: 1px 5px;
 }
 
 .chat-prose table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 13px;
+  font-size: var(--text-sm);
   margin: 4px 0 14px;
 }
 
@@ -385,6 +399,6 @@ html[data-motion='reduced'] *::after {
   padding: 12px 14px;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   line-height: 1.7;
 }

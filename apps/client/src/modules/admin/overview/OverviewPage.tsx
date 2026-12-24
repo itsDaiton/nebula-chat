@@ -35,7 +35,7 @@ export const OverviewPage = () => {
       >
         {text.title}
       </AdminPageTitle>
-      {isError && <p className="px-5 text-sm text-muted-foreground">{text.loadFailed}</p>}
+      {isError && <p className="px-5 text-base text-muted-foreground">{text.loadFailed}</p>}
       {isPending && (
         <output aria-label={text.loading} className="px-5">
           <AdminTilesSkeleton />

@@ -41,10 +41,7 @@ const Calendar = ({
     <DayPicker
       showOutsideDays={showOutsideDays}
       captionLayout={captionLayout}
-      className={cn(
-        'group/calendar bg-transparent p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)]',
-        className,
-      )}
+      className={cn('group/calendar bg-transparent p-2 [--cell-size:--spacing(7)]', className)}
       classNames={{
         root: cn('w-fit', defaultClassNames.root),
         months: cn('relative flex flex-col gap-4 md:flex-row', defaultClassNames.months),
@@ -67,20 +64,20 @@ const Calendar = ({
           'flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)',
           defaultClassNames.month_caption,
         ),
-        caption_label: cn('text-sm font-medium select-none', defaultClassNames.caption_label),
+        caption_label: cn('text-base font-medium select-none', defaultClassNames.caption_label),
         month_grid: cn('w-full border-collapse', defaultClassNames.month_grid),
         weekdays: cn('flex', defaultClassNames.weekdays),
         weekday: cn(
-          'flex-1 rounded-(--cell-radius) text-[0.8rem] font-normal text-muted-foreground select-none',
+          'flex-1 rounded-sm text-sm font-normal text-muted-foreground select-none',
           defaultClassNames.weekday,
         ),
         week: cn('mt-2 flex w-full', defaultClassNames.week),
         day: cn(
-          'group/day relative aspect-square h-full w-full rounded-(--cell-radius) p-0 text-center select-none',
+          'group/day relative aspect-square h-full w-full rounded-sm p-0 text-center select-none',
           defaultClassNames.day,
         ),
         today: cn(
-          'rounded-(--cell-radius) bg-muted text-foreground data-[selected=true]:rounded-(--cell-radius)',
+          'rounded-sm bg-muted text-foreground data-[selected=true]:rounded-sm',
           defaultClassNames.today,
         ),
         outside: cn(
