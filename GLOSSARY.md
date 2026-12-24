@@ -17,7 +17,7 @@ One thing said in a Session, authored by a `role` of `user` (the input) or `assi
 _Avoid_: Turn.
 
 **Model**:
-The specific LLM (e.g. `gpt-4o-mini`) a Session is bound to, used for its Direct replies. Set per-Session, not per-message. Runs ignore it — every Agent's model is fixed by the application.
+The specific LLM (e.g. `gpt-6-luna`) a Session is bound to, used for its Direct replies. Set per-Session, not per-message. Runs ignore it — every Agent's model is fixed by the application.
 _Avoid_: Provider (a model belongs to a provider, but the domain concept users and code select is the model).
 
 **Parameters**:

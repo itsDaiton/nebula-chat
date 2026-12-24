@@ -33,11 +33,11 @@ one answers 403 `ModelNotAllowed`, and the picker greys it out. Runs are unaffec
 
 | Model             | Id                           | Provider  | Context window | Max output | Effort                                  | Temperature   | Tokenizer | Input  | Cached input | Output | Retired | Premium |
 | ----------------- | ---------------------------- | --------- | -------------- | ---------- | --------------------------------------- | ------------- | --------- | ------ | ------------ | ------ | ------- | ------- |
-| GPT-4o            | `gpt-4o`                     | openai    | 128,000        | 16,384     | –                                       | 0–2           | o200k     | $2.50  | $1.25        | $10.00 |         |         |
-| GPT-4o mini       | `gpt-4o-mini`                | openai    | 128,000        | 16,384     | –                                       | 0–2           | o200k     | $0.15  | $0.075       | $0.60  |         |         |
+| GPT-4o            | `gpt-4o`                     | openai    | 128,000        | 16,384     | –                                       | 0–2           | o200k     | $2.50  | $1.25        | $10.00 | yes     |         |
+| GPT-4o mini       | `gpt-4o-mini`                | openai    | 128,000        | 16,384     | –                                       | 0–2           | o200k     | $0.15  | $0.075       | $0.60  | yes     |         |
 | GPT-4 Turbo       | `gpt-4-turbo`                | openai    | 128,000        | 4,096      | –                                       | 0–2           | cl100k    | $10.00 | $10.00       | $30.00 | yes     |         |
-| GPT-4.1           | `gpt-4.1`                    | openai    | 1,047,576      | 32,768     | –                                       | 0–2           | o200k     | $2.00  | $0.50        | $8.00  |         |         |
-| GPT-4.1 mini      | `gpt-4.1-mini`               | openai    | 1,047,576      | 32,768     | –                                       | 0–2           | o200k     | $0.40  | $0.10        | $1.60  |         |         |
+| GPT-4.1           | `gpt-4.1`                    | openai    | 1,047,576      | 32,768     | –                                       | 0–2           | o200k     | $2.00  | $0.50        | $8.00  | yes     |         |
+| GPT-4.1 mini      | `gpt-4.1-mini`               | openai    | 1,047,576      | 32,768     | –                                       | 0–2           | o200k     | $0.40  | $0.10        | $1.60  | yes     |         |
 | GPT-5             | `gpt-5`                      | openai    | 400,000        | 128,000    | minimal, low, **medium**, high          | fixed         | o200k     | $1.25  | $0.125       | $10.00 | yes     |         |
 | GPT-5 mini        | `gpt-5-mini`                 | openai    | 400,000        | 128,000    | minimal, low, **medium**, high          | fixed         | o200k     | $0.25  | $0.025       | $2.00  | yes     |         |
 | GPT-5.6 Luna      | `gpt-5.6-luna`               | openai    | 1,050,000      | 128,000    | none, low, **medium**, high, xhigh, max | fixed         | o200k     | $0.20  | $0.02        | $1.20  |         |         |

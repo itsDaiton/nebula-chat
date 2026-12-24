@@ -1,7 +1,8 @@
+import { DEFAULT_MODELS } from '@nebula-chat/contracts';
 import { create } from 'zustand';
 import type { ModelState } from '@/modules/chat/types/types';
 
 export const useModelStore = create<ModelState>((set) => ({
-  selectedModel: 'gpt-4o-mini',
+  selectedModel: DEFAULT_MODELS.openai,
   setSelectedModel: (selectedModel) => set({ selectedModel }),
 }));

@@ -1,7 +1,7 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { fromPartial } from '@total-typescript/shoehorn';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MODEL_CATALOG, MODEL_IDS } from '@nebula-chat/contracts';
+import { MODEL_CATALOG } from '@nebula-chat/contracts';
 import type { DirectReplyJob, RunJob } from '@nebula-chat/contracts';
 import { env } from '@server/env';
 import { createTestApp } from '@server/test/app';
@@ -153,7 +153,7 @@ beforeEach(() => {
     fromPartial({
       id: SESSION_ID,
       userId: REGISTERED_USER_ID,
-      model: 'gpt-4o-mini',
+      model: 'gpt-6-luna',
       replyMode: 'direct',
     }),
   );
@@ -223,23 +223,23 @@ describe('POST /api/sessions/:sessionId/messages', () => {
   });
 
   it("binds the Session to the Model the caller picked when it differs from the Session's", async () => {
-    await send({ ...validBody, model: 'gpt-4.1' });
+    await send({ ...validBody, model: 'gpt-6.1-terra' });
 
     expect(sessionRepo.updateModelTx).toHaveBeenCalledExactlyOnceWith(
       fakeTx,
       SESSION_ID,
-      'gpt-4.1',
+      'gpt-6.1-terra',
     );
   });
 
   it('accepts a Model in the catalog as the Session’s Model', async () => {
-    const res = await send({ ...validBody, model: MODEL_IDS[0] });
+    const res = await send({ ...validBody, model: 'claude-haiku-5-5' });
 
     expect(res.statusCode).toBe(202);
   });
 
   it("leaves the Session's Model alone when the caller picks the same one or none", async () => {
-    await send({ ...validBody, model: 'gpt-4o-mini' });
+    await send({ ...validBody, model: 'gpt-6-luna' });
     await send(validBody);
 
     expect(sessionRepo.updateModelTx).not.toHaveBeenCalled();
@@ -273,13 +273,13 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     it('accepts a send that moves the Session off its Retired model', async () => {
       onSessionModel('gpt-5');
 
-      const res = await send({ ...validBody, model: 'gpt-4.1' });
+      const res = await send({ ...validBody, model: 'gpt-6.1-terra' });
 
       expect(res.statusCode).toBe(202);
       expect(sessionRepo.updateModelTx).toHaveBeenCalledExactlyOnceWith(
         fakeTx,
         SESSION_ID,
-        'gpt-4.1',
+        'gpt-6.1-terra',
       );
     });
 
@@ -349,7 +349,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('leaves a Metered Run send naming one alone', async () => {
       mockedGetSession.mockResolvedValue(guestSession() as never);
-      onSessionModel('gpt-4o-mini', 'run');
+      onSessionModel('gpt-6-luna', 'run');
 
       const res = await send({ ...validBody, model: PREMIUM });
 
@@ -373,7 +373,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
       fromPartial({
         id: SESSION_ID,
         userId: REGISTERED_USER_ID,
-        model: 'gpt-4o-mini',
+        model: 'gpt-6-luna',
         archivedAt: new Date(),
       }),
     );
@@ -433,7 +433,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
         fromPartial({
           id: SESSION_ID,
           userId: REGISTERED_USER_ID,
-          model: 'gpt-4o-mini',
+          model: 'gpt-6-luna',
           replyMode: 'run',
         }),
       );
@@ -488,7 +488,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
         fromPartial({
           id: SESSION_ID,
           userId: REGISTERED_USER_ID,
-          model: 'gpt-4o-mini',
+          model: 'gpt-6-luna',
           replyMode: 'direct',
         }),
       );
@@ -542,7 +542,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('starts a new Run for the stored prompt in a Run Session', async () => {
       sessionRepo.findOwned.mockResolvedValue(
-        fromPartial({ id: SESSION_ID, model: 'gpt-4o-mini', replyMode: 'run' }),
+        fromPartial({ id: SESSION_ID, model: 'gpt-6-luna', replyMode: 'run' }),
       );
 
       await regenerate();
@@ -681,7 +681,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     };
 
     it('sends no reference without a usable key', async () => {
-      useSession('gpt-4o-mini', 'direct');
+      useSession('gpt-6-luna', 'direct');
 
       await send(validBody);
 
@@ -689,7 +689,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('sends the reference of a valid key for the Direct reply Model provider only', async () => {
-      useSession('gpt-4o-mini', 'direct');
+      useSession('gpt-6-luna', 'direct');
       ownKeyRepo.findValid.mockResolvedValue([
         { id: OPENAI_KEY_ID, provider: 'openai' },
         { id: ANTHROPIC_KEY_ID, provider: 'anthropic' },
@@ -701,7 +701,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('sends no reference for a key that is not valid, as only valid keys are looked up', async () => {
-      useSession('gpt-4o-mini', 'direct');
+      useSession('gpt-6-luna', 'direct');
       ownKeyRepo.findValid.mockResolvedValue([]);
 
       await send(validBody);
@@ -711,7 +711,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('uses the Model the caller picks to choose the provider', async () => {
-      useSession('gpt-4o-mini', 'direct');
+      useSession('gpt-6-luna', 'direct');
       const claude = MODEL_CATALOG.find(
         (model) => model.provider === 'anthropic' && !model.retired,
       )?.id;
@@ -723,7 +723,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('sends the OpenAI reference on a Run job', async () => {
-      useSession('gpt-4o-mini', 'run');
+      useSession('gpt-6-luna', 'run');
       ownKeyRepo.findValid.mockResolvedValue([{ id: OPENAI_KEY_ID, provider: 'openai' }]);
 
       await send(validBody);
@@ -732,7 +732,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('lets a user at the budget send a Direct reply on a valid key for its provider', async () => {
-      useSession('gpt-4o-mini', 'direct');
+      useSession('gpt-6-luna', 'direct');
       modelCallRepo.sumCostUsd.mockResolvedValue(BUDGET);
       ownKeyRepo.findValid.mockResolvedValue([{ id: OPENAI_KEY_ID, provider: 'openai' }]);
 
@@ -743,7 +743,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('still refuses a user at the budget whose only valid key is for another provider', async () => {
-      useSession('gpt-4o-mini', 'direct');
+      useSession('gpt-6-luna', 'direct');
       modelCallRepo.sumCostUsd.mockResolvedValue(BUDGET);
       ownKeyRepo.findValid.mockResolvedValue([{ id: ANTHROPIC_KEY_ID, provider: 'anthropic' }]);
 
@@ -754,14 +754,14 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('still refuses a user at the budget whose key is not valid', async () => {
-      useSession('gpt-4o-mini', 'direct');
+      useSession('gpt-6-luna', 'direct');
       modelCallRepo.sumCostUsd.mockResolvedValue(BUDGET);
 
       expect((await send(validBody)).statusCode).toBe(403);
     });
 
     it('exempts a Run when the user has a valid key for every provider the Run uses', async () => {
-      useSession('gpt-4o-mini', 'run');
+      useSession('gpt-6-luna', 'run');
       modelCallRepo.sumCostUsd.mockResolvedValue(BUDGET);
       ownKeyRepo.findValid.mockResolvedValue([{ id: OPENAI_KEY_ID, provider: 'openai' }]);
 
@@ -769,7 +769,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     });
 
     it('refuses a Run at the budget when the user only has an Anthropic key', async () => {
-      useSession('gpt-4o-mini', 'run');
+      useSession('gpt-6-luna', 'run');
       modelCallRepo.sumCostUsd.mockResolvedValue(BUDGET);
       ownKeyRepo.findValid.mockResolvedValue([{ id: ANTHROPIC_KEY_ID, provider: 'anthropic' }]);
 
@@ -778,7 +778,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
 
     it('never looks up keys for a Guest', async () => {
       mockedGetSession.mockResolvedValue(guestSession() as never);
-      useSession('gpt-4o-mini', 'direct');
+      useSession('gpt-6-luna', 'direct');
 
       await send(validBody);
 

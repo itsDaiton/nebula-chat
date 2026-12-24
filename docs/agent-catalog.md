@@ -10,15 +10,15 @@ The Orchestrator also has `askUser`: one Clarifying question per call and per tu
 
 <!-- catalog:start -->
 
-| Agent          | Kind     | Label                   | Model          | Prompt            | Tools                     | Effort | Temperature | Max output |
-| -------------- | -------- | ----------------------- | -------------- | ----------------- | ------------------------- | ------ | ----------- | ---------- |
-| `analyst`      | delegate | Analysing               | `gpt-4.1-mini` | `analyst.md`      | none                      | –      | 0.3         | default    |
-| `critic`       | delegate | Reviewing               | `gpt-4.1-mini` | `critic.md`       | none                      | –      | 0.2         | default    |
-| `language`     | agent    | Detecting the language  | `gpt-4o-mini`  | `language.md`     | none                      | –      | 0           | default    |
-| `orchestrator` | agent    | Planning the work       | `gpt-4.1`      | `orchestrator.md` | none                      | –      | 0.2         | default    |
-| `output`       | agent    | Writing the answer      | `gpt-4.1`      | `output.md`       | none                      | –      | 0.7         | default    |
-| `researcher`   | delegate | Researching             | `gpt-4.1-mini` | `researcher.md`   | `web_search`, `web_fetch` | –      | 0.2         | default    |
-| `session`      | agent    | Summarising the Session | `gpt-4o-mini`  | `session.md`      | none                      | –      | 0           | default    |
+| Agent          | Kind     | Label                   | Model           | Prompt            | Tools                     | Effort | Temperature | Max output |
+| -------------- | -------- | ----------------------- | --------------- | ----------------- | ------------------------- | ------ | ----------- | ---------- |
+| `analyst`      | delegate | Analysing               | `gpt-6.1-terra` | `analyst.md`      | none                      | none   | 0.3         | default    |
+| `critic`       | delegate | Reviewing               | `gpt-6.1-terra` | `critic.md`       | none                      | none   | 0.2         | default    |
+| `language`     | agent    | Detecting the language  | `gpt-6-luna`    | `language.md`     | none                      | none   | 0           | default    |
+| `orchestrator` | agent    | Planning the work       | `gpt-6.1-terra` | `orchestrator.md` | none                      | none   | 0.2         | default    |
+| `output`       | agent    | Writing the answer      | `gpt-6.1-terra` | `output.md`       | none                      | none   | 0.7         | default    |
+| `researcher`   | delegate | Researching             | `gpt-6.1-terra` | `researcher.md`   | `web_search`, `web_fetch` | none   | 0.2         | default    |
+| `session`      | agent    | Summarising the Session | `gpt-6-luna`    | `session.md`      | none                      | none   | 0           | default    |
 
 What the Orchestrator sees of each delegate:
 

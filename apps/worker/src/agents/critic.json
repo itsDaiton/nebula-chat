@@ -1,14 +1,15 @@
 {
-  "version": "2026-11-23-93f1f749-78e1-4d1c-9097-1999b5dc3ab8",
-  "hash": "cbab83fe0e9b9b3276d1f425ad869e83b31ca5a4fd2a4da6ac96621826a95e7d",
+  "version": "2026-12-24-12f57473-1cbe-49a8-8864-389cc72a8933",
+  "hash": "998690f2782c3f00451a2b0486c5425328336928514cdc18c848b33590c639ab",
   "name": "critic",
   "kind": "delegate",
   "label": "Reviewing",
   "description": "Reviews a draft, plan or claim for errors, gaps and weak reasoning, and says how to fix them. Put the work to review in the task.",
-  "model": "gpt-4.1-mini",
+  "model": "gpt-6.1-terra",
   "prompt": "critic",
   "tools": [],
   "parameters": {
+    "effort": "none",
     "temperature": 0.2
   }
 }
