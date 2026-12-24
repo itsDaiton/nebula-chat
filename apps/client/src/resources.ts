@@ -375,6 +375,7 @@ export const resources = {
       title: 'Overview',
       rangeLabel: 'Range',
       vsPrevious: 'vs prev.',
+      delta: { up: 'Up', down: 'Down', flat: 'Unchanged' },
       loadFailed: 'The Overview could not be loaded.',
       loading: 'Loading the Overview',
       tilesLabel: 'Key figures',

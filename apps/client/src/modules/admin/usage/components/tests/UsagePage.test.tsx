@@ -186,7 +186,7 @@ describe('Model usage page', () => {
     expect(screen.getByRole('group', { name: text.tiles.tokens })).toHaveTextContent('41.2M');
     expect(screen.getByRole('group', { name: text.tiles.spend })).toHaveTextContent('$142.80');
     expect(screen.getByRole('group', { name: text.tiles.cacheHitRate })).toHaveTextContent(
-      '▼ 1.2 pt',
+      `${resources.admin.overview.delta.down} 1.2 pt`,
     );
     expect(within(list()).getByText('3 Oct')).toBeInTheDocument();
     const rows = within(list()).getAllByRole('button', { name: /^Pin / });
