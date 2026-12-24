@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.1.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.3...nebula-chat-v10.1.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* count MCP artifact reads in the redesign gate ([#1352](https://github.com/itsDaiton/nebula-chat/issues/1352)) ([43090e3](https://github.com/itsDaiton/nebula-chat/commit/43090e3b4a8006a6d2e13bee31e8da6c75196bfb))
+
 ## [10.1.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.1.2...nebula-chat-v10.1.3) (2026-12-23)
 
 
