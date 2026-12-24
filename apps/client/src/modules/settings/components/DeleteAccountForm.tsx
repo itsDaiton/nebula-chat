@@ -40,6 +40,6 @@ export const DeleteAccountForm = () => {
       onSuccess={onDeleted}
     />
   ) : (
-    <AuthForm config={DELETE_ACCOUNT_FORM} header="description" compact onSuccess={onDeleted} />
+    <AuthForm config={DELETE_ACCOUNT_FORM} header="none" compact onSuccess={onDeleted} />
   );
 };

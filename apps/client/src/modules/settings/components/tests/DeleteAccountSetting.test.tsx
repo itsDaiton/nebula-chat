@@ -9,7 +9,6 @@ import { server } from '@/test/msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CHAT_PAGE,
-  fields,
   account,
   renderPage,
   setUpSettingsTests,
@@ -43,7 +42,10 @@ describe('DeleteAccountSetting', () => {
 
       const dialog = await openDeleteDialog();
       expect(within(dialog).getByText(account.deleteAccount.warning)).toBeInTheDocument();
-      await userEvent.type(await within(dialog).findByLabelText(fields.password), 'my-passphrase');
+      await userEvent.type(
+        await within(dialog).findByLabelText(account.deleteAccount.passwordHint),
+        'my-passphrase',
+      );
       await confirmDelete(dialog);
 
       expect(await screen.findByRole('textbox', { name: CHAT_PAGE })).toBeInTheDocument();
@@ -86,13 +88,13 @@ describe('DeleteAccountSetting', () => {
       await renderPage('account');
 
       const dialog = await openDeleteDialog();
-      await within(dialog).findByLabelText(fields.password);
+      await within(dialog).findByLabelText(account.deleteAccount.passwordHint);
       await confirmDelete(dialog);
 
       await waitFor(() =>
-        expect(within(dialog).getByLabelText(fields.password)).toHaveAccessibleErrorMessage(
-          resources.auth.validation.passwordRequired,
-        ),
+        expect(
+          within(dialog).getByLabelText(account.deleteAccount.passwordHint),
+        ).toHaveAccessibleErrorMessage(resources.auth.validation.passwordRequired),
       );
       expect(requests).toBe(0);
     });
@@ -105,13 +107,16 @@ describe('DeleteAccountSetting', () => {
       await renderPage('account');
 
       const dialog = await openDeleteDialog();
-      await userEvent.type(await within(dialog).findByLabelText(fields.password), 'wrong-one');
+      await userEvent.type(
+        await within(dialog).findByLabelText(account.deleteAccount.passwordHint),
+        'wrong-one',
+      );
       await confirmDelete(dialog);
 
       await waitFor(() =>
-        expect(within(dialog).getByLabelText(fields.password)).toHaveAccessibleErrorMessage(
-          resources.auth.errors.currentPasswordInvalid,
-        ),
+        expect(
+          within(dialog).getByLabelText(account.deleteAccount.passwordHint),
+        ).toHaveAccessibleErrorMessage(resources.auth.errors.currentPasswordInvalid),
       );
       expect(screen.queryByText(CHAT_PAGE)).not.toBeInTheDocument();
     });
@@ -128,7 +133,9 @@ describe('DeleteAccountSetting', () => {
 
       const dialog = await openDeleteDialog();
       await within(dialog).findByText(account.deleteAccount.noPasswordHint);
-      expect(within(dialog).queryByLabelText(fields.password)).not.toBeInTheDocument();
+      expect(
+        within(dialog).queryByLabelText(account.deleteAccount.passwordHint),
+      ).not.toBeInTheDocument();
       await confirmDelete(dialog);
 
       expect(await screen.findByRole('textbox', { name: CHAT_PAGE })).toBeInTheDocument();
@@ -161,7 +168,10 @@ describe('DeleteAccountSetting', () => {
       await renderPage('account');
 
       const dialog = await openDeleteDialog();
-      await userEvent.type(await within(dialog).findByLabelText(fields.password), 'anything');
+      await userEvent.type(
+        await within(dialog).findByLabelText(account.deleteAccount.passwordHint),
+        'anything',
+      );
       await confirmDelete(dialog);
 
       expect(await within(dialog).findByRole('alert')).toHaveTextContent(
