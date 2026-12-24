@@ -5,7 +5,7 @@ name: Build
 # docs, .claude/, or another workflow would sit blocked forever waiting for a
 # check that cannot arrive. Instead this always runs, and the `changes` job
 # below resolves the matrix: when nothing buildable changed the matrix is empty,
-# the build legs skip, and `build-result` still reports success.
+# the jobs after it skip, and `build-result` still reports success.
 on:
   push:
     branches: [main]
@@ -32,6 +32,8 @@ jobs:
     outputs:
       matrix: ${{ steps.set.outputs.matrix }}
       has_changes: ${{ steps.set.outputs.has_changes }}
+      dirs: ${{ steps.set.outputs.dirs }}
+      filters: ${{ steps.set.outputs.filters }}
       scripts: ${{ steps.filter.outputs.scripts }}
     steps:
       - name: Checkout
@@ -86,7 +88,11 @@ jobs:
           fi
           matrix=$(echo "$selected" | jq -c '{include: .}')
           count=$(echo "$selected" | jq 'length')
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          {
+            echo "matrix=$matrix"
+            echo "dirs=$(jq -r '[.[].lint] | join(" ")' <<<"$selected")"
+            echo "filters=$(jq -r '[.[] | "--filter=" + .filter] | join(" ")' <<<"$selected")"
+          } >> "$GITHUB_OUTPUT"
           if [ "$count" -gt 0 ]; then
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
           else
@@ -94,7 +100,56 @@ jobs:
           fi
           echo "Building: $(echo "$selected" | jq -r '[.[].name] | join(", ")')"
 
-  build:
+  # One job for every selected package, beside the tests rather than ahead of them in each leg.
+  checks:
+    name: checks
+    needs: changes
+    if: ${{ needs.changes.outputs.has_changes == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+      - name: Cache turbo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .turbo
+          key: turbo-checks-${{ github.sha }}
+          restore-keys: |
+            turbo-checks-
+      - name: Install dependencies
+        run: pnpm install --ignore-scripts
+      - name: Format check
+        env:
+          DIRS: ${{ needs.changes.outputs.dirs }}
+        run: |
+          read -ra dirs <<<"$DIRS"
+          pnpm exec prettier --check "${dirs[@]}"
+      - name: TypeScript check and build
+        env:
+          FILTERS: ${{ needs.changes.outputs.filters }}
+        run: |
+          read -ra filters <<<"$FILTERS"
+          pnpm turbo run typecheck build --continue "${filters[@]}"
+      # After the build of the workspace libraries: the type-aware rules read their dist types.
+      - name: Lint
+        env:
+          DIRS: ${{ needs.changes.outputs.dirs }}
+        run: |
+          read -ra dirs <<<"$DIRS"
+          pnpm exec eslint --report-unused-disable-directives --max-warnings=0 "${dirs[@]}"
+
+  test:
     name: ${{ matrix.name }}
     needs: changes
     if: ${{ needs.changes.outputs.has_changes == 'true' }}
@@ -131,24 +186,7 @@ jobs:
             turbo-${{ matrix.name }}-
       - name: Install dependencies
         run: pnpm install --ignore-scripts
-      - name: Format check
-        env:
-          MATRIX_LINT: ${{ matrix.lint }}
-        run: pnpm exec prettier --check "$MATRIX_LINT"
-      - name: TypeScript check
-        env:
-          MATRIX_FILTER: ${{ matrix.filter }}
-        run: pnpm turbo run typecheck --filter="$MATRIX_FILTER"
-      # After the type check, which builds the workspace libraries: the type-aware rules read their dist types.
-      - name: Lint
-        env:
-          MATRIX_LINT: ${{ matrix.lint }}
-        run: pnpm exec eslint --report-unused-disable-directives --max-warnings=0 "$MATRIX_LINT"
-      - name: Build
-        env:
-          MATRIX_FILTER: ${{ matrix.filter }}
-        run: pnpm turbo run build --filter="$MATRIX_FILTER"
-      # After Build: the `test` task depends on ^build, so workspace libraries are
+      # The `test` task depends on ^build, so workspace libraries are
       # exercised as their published dist artifact rather than as source (ADR-0008).
       # Vitest's own coverage thresholds fail this step below 80%, which is the
       # real gate — the Sonar steps below are skipped without SONAR_TOKEN, so a
@@ -226,7 +264,7 @@ jobs:
           GITHUB_RUN_ID: ${{ github.run_id }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
 
-  # `scripts/` is in no workspace package, so the build matrix cannot reach it.
+  # `scripts/` is in no workspace package, so the jobs above cannot reach it.
   # It has no build, but it is TypeScript that CI must check, and it holds the
   # repo's own lint rules with their tests.
   scripts:
@@ -260,25 +298,27 @@ jobs:
         run: pnpm test:scripts
 
   # Single always-run gate that reflects whether every triggered leg passed —
-  # the build matrix and the scripts job alike. Make THIS the required status
+  # the checks, the test matrix and the scripts job alike. Make THIS the required status
   # check in branch protection: the per-package legs only run when their
   # package changed, so requiring one directly would hang PRs that don't
   # touch it.
   build-result:
     name: build-result
-    needs: [build, scripts]
+    needs: [checks, test, scripts]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Verify build result
         env:
-          BUILD_RESULT: ${{ needs.build.result }}
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          TEST_RESULT: ${{ needs.test.result }}
           SCRIPTS_RESULT: ${{ needs.scripts.result }}
         run: |
-          echo "build result: ${BUILD_RESULT}"
+          echo "checks result: ${CHECKS_RESULT}"
+          echo "test result: ${TEST_RESULT}"
           echo "scripts result: ${SCRIPTS_RESULT}"
           # 'skipped' means nothing in that job's scope changed -> pass.
-          for result in "${BUILD_RESULT}" "${SCRIPTS_RESULT}"; do
+          for result in "${CHECKS_RESULT}" "${TEST_RESULT}" "${SCRIPTS_RESULT}"; do
             if [ "${result}" = "failure" ] || [ "${result}" = "cancelled" ]; then
               exit 1
             fi
