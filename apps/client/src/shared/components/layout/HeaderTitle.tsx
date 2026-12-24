@@ -16,5 +16,16 @@ export const HeaderTitle = () => {
     );
   }
   if (isLoading) return <Skeleton className="h-3 w-[190px]" />;
-  return session ? <SessionTitle sessionId={session.id} title={session.title} /> : null;
+  if (!session) return null;
+
+  return (
+    <>
+      <SessionTitle sessionId={session.id} title={session.title} />
+      {session.archived && (
+        <span className="-ml-1.5 shrink-0 text-sm text-muted-foreground">
+          {resources.sessions.archivedMark}
+        </span>
+      )}
+    </>
+  );
 };

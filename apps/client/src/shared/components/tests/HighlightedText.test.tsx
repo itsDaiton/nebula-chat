@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { HighlightedText } from '@/modules/commandPalette/components/HighlightedText';
+import { HighlightedText } from '@/shared/components/HighlightedText';
 
 describe('HighlightedText', () => {
   it('sets every case-insensitive match in bold and keeps the rest', () => {

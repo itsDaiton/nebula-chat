@@ -2,6 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { Run } from '@/libs/api/generated/model/run';
 import type {
   AnchorHTMLAttributes,
+  AriaRole,
   ComponentProps,
   Dispatch,
   HTMLAttributes,
@@ -80,6 +81,26 @@ export type ChatMessageProps = {
   isStreaming?: boolean;
   /** An Admin's view of someone else's Session: no Run controls, no regenerate. */
   readOnly?: boolean;
+};
+
+export type ComposerNoticeProps = { className?: string };
+
+export type RunGuestHintProps = { id: string };
+
+export type StoppedReplyNoteProps = {
+  onRetry?: () => void;
+  /** False when it was stopped before any text, so the note follows the prompt. */
+  hasReply: boolean;
+};
+
+export type MessageSourceProps = Pick<ChatMessage, 'runId' | 'model'>;
+
+export type ComposerBarProps = {
+  title: string;
+  description: string;
+  action: ReactNode;
+  role?: AriaRole;
+  className?: string;
 };
 
 export type ChatInputProps = {
@@ -200,6 +221,8 @@ export type ModelOptionRowProps = {
   isFavorite: boolean;
   /** A blocked Model is shown greyed out with why, and never picked. */
   block: ModelBlock | null;
+  /** What is typed in the picker's search, set in bold where the label holds it. */
+  query: string;
   onSelect: (modelId: string) => void;
   onToggleFavorite: (modelId: string) => void;
 };
@@ -273,10 +296,10 @@ export type AllowanceKind = 'message' | 'spend';
 export type AllowanceRead =
   ({ kind: 'message' } & MeteredMessageAllowance) | ({ kind: 'spend' } & CappedSpendAllowance);
 
-/** `resetsAt` is absent when the read has not said, or for messages, which never reset. */
+/** `isReadSpent` is false when only a refused send says so. `resetsAt` is absent when the read has not said, or for messages, which never reset. */
 export type Allowance =
   | { status: 'left'; isLow: boolean; read: AllowanceRead }
-  | { status: 'spent'; kind: AllowanceKind; resetsAt?: string };
+  | { status: 'spent'; kind: AllowanceKind; isReadSpent: boolean; resetsAt?: string };
 
 export type MessageState = {
   message: string;

@@ -1,4 +1,4 @@
-import { normalizeQuery } from '@/modules/commandPalette/utils/normalizeQuery';
+import { normalizeQuery } from '@/shared/utils/normalizeQuery';
 /** A short slice of the text around the query's first match, ellipsised where cut; the text itself when nothing matches. */
 export const windowAround = (text: string, query: string, before = 24, after = 32) => {
   const needle = normalizeQuery(query);

@@ -22,11 +22,8 @@ export const FavoriteModelButton = ({
       event.stopPropagation();
       onToggleFavorite(model.id);
     }}
-    className={cn(
-      'text-muted-foreground opacity-0 group-hover/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100 pointer-coarse:opacity-100',
-      isFavorite && 'text-warning opacity-100 hover:text-warning',
-    )}
+    className={isFavorite ? 'text-foreground' : 'text-faint'}
   >
-    <StarIcon className={cn('size-3', isFavorite && 'fill-current')} />
+    <StarIcon className={cn('size-3.5', isFavorite && 'fill-current')} />
   </IconButton>
 );

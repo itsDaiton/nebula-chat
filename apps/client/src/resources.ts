@@ -100,7 +100,7 @@ export const resources = {
     run: {
       label: 'Run',
       hint: 'Have Agents plan, analyse and review the answer to this message.',
-      guest: 'Runs are for registered users. Sign up to let Agents plan and review answers.',
+      guest: 'Runs need an account',
       locked: 'A Session keeps the Reply mode it started with. Start a new chat to switch.',
       modelUnused: "A Run's Agents pick their own Models",
       progress: 'Run progress',
@@ -132,7 +132,7 @@ export const resources = {
     scrollToBottom: 'Scroll to bottom',
     messageAllowance: {
       title: "You've reached the free message limit",
-      description: 'to keep chatting. Your sessions come with you.',
+      description: 'Register or sign in to keep chatting. Your sessions come with you.',
       action: 'Register or sign in',
       counterAction: 'Sign up',
       toKeepChatting: 'to keep chatting',
@@ -156,6 +156,7 @@ export const resources = {
     empty: 'No sessions yet',
     emptyHint: 'Start a new chat to create your first session',
     archive: 'Archive',
+    archivedMark: 'Archived',
     undo: 'Undo',
     rename: {
       tooltip: 'Rename',
@@ -860,8 +861,8 @@ export const resources = {
       meta: (age: string, count: number) =>
         `Archived ${age} ago · ${count} ${plural(count, 'message', 'messages')}`,
       restored: (title?: string) => (title ? `“${title}” restored` : 'Session restored'),
-      bar: 'Restore this Session to keep chatting.',
-      notice: "Archived Session. It's hidden from your list and search.",
+      bar: 'It’s hidden from your list and search. Restore it to keep chatting.',
+      notice: 'This Session is archived',
     },
     appearance: {
       theme: {
@@ -962,7 +963,6 @@ export const resources = {
       'Unable to connect to the server. Please check your internet connection and try again.',
   },
   notFound: {
-    status: 404,
     title: 'Page Not Found',
     message: "The page you're looking for doesn't exist or has been moved.",
     action: 'Go Home',
@@ -1003,6 +1003,7 @@ export const resources = {
   },
   account: {
     guest: 'Guest',
+    signUp: 'Sign up',
     guestHint: 'Your Sessions live on this device',
     registered: 'Registered',
     admin: 'Admin',

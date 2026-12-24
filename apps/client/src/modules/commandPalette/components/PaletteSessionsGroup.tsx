@@ -1,5 +1,5 @@
 import { MessageSquareIcon } from 'lucide-react';
-import { HighlightedText } from '@/modules/commandPalette/components/HighlightedText';
+import { HighlightedText } from '@/shared/components/HighlightedText';
 import { usePaletteSessions } from '@/modules/commandPalette/hooks/usePaletteSessions';
 import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
 import type { PaletteSessionsGroupProps } from '@/modules/commandPalette/types/types';
@@ -40,7 +40,7 @@ export const PaletteSessionsGroup = ({ onSelect }: PaletteSessionsGroupProps) =>
               </span>
             )}
           </span>
-          <span className="font-mono text-2xs text-faint">
+          <span className="text-2xs text-faint tabular-nums">
             {formatRelativeTime(session.createdAt, now)}
           </span>
         </CommandItem>

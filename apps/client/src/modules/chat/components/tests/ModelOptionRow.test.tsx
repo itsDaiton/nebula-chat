@@ -20,6 +20,7 @@ const renderRow = (props: Partial<ModelOptionRowProps> = {}) =>
             isSelected={false}
             isFavorite={false}
             block={null}
+            query=""
             onSelect={vi.fn()}
             onToggleFavorite={vi.fn()}
             {...props}
@@ -36,6 +37,12 @@ describe('ModelOptionRow', () => {
     expect(
       screen.getByRole('button', { name: resources.chat.modelPicker.addFavorite('GPT-5') }),
     ).toBeInTheDocument();
+  });
+
+  it('marks what the search matched in the Model name', () => {
+    renderRow({ query: 'gpt' });
+
+    expect(screen.getByText('GPT').tagName).toBe('MARK');
   });
 
   it('offers to unfavorite a favorite', () => {

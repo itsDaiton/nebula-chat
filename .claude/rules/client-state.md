@@ -58,7 +58,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   taught this tab (`useLearnedBlocksStore`, since the browser may keep the catalog an hour). While the picked Model is blocked,
   `RetiredModelNotice` sits above a Direct composer and `ChooseModelButton` replaces send; its picker row is greyed out, not picked.
   `useAllowance` is the one read of either allowance (`left` or `spent`, messages for a Metered user, spend for a verified one); a send refused
-  at one sets `allowanceReached`, so the wall shows on a stale read.
+  at one sets `allowanceReached`, so the wall shows on a stale read. The wall takes the composer's place (`useComposerWall`).
   `useChatSession` selects the newest Run of the Session on screen (or none) when it changes.
   A `run-waiting` frame puts the Clarifying question on the trailing assistant Message, under the saved
   question Message's id. Whether a Run is waiting is server state: `useWaitingRun` reads the Session's

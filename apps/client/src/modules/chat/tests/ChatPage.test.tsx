@@ -1007,6 +1007,7 @@ describe('ChatPage', () => {
       expect(await screen.findByText('An old question')).toBeInTheDocument();
       expect(screen.getByText(resources.settings.archived.notice)).toBeInTheDocument();
       expect(screen.getByText(resources.settings.archived.bar)).toBeInTheDocument();
+      expect(screen.getByRole('banner')).toHaveTextContent(resources.sessions.archivedMark);
       expect(screen.queryByLabelText(resources.chat.composer.label)).not.toBeInTheDocument();
     });
 

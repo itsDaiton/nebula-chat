@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeQuery } from '@/modules/commandPalette/utils/normalizeQuery';
+import { normalizeQuery } from '@/shared/utils/normalizeQuery';
 
 describe('normalizeQuery', () => {
   it('trims and lowercases', () => {

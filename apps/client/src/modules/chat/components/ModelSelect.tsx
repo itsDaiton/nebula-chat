@@ -25,7 +25,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/
 import { cn } from '@/shared/utils/cn';
 
 const groupClass =
-  'p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:pt-2 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:text-2xs **:[[cmdk-group-heading]]:text-faint';
+  'p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:pt-2 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:text-muted-foreground';
 
 // cmdk values must be unique and are fuzzy-matched, so the prefix is a character nobody types.
 const FAVORITE_VALUE_PREFIX = '★';
@@ -48,6 +48,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
       isSelected={model.id === selectedModel}
       isFavorite={favorites.includes(model.id)}
       block={blockOf(model.id)}
+      query={search}
       onSelect={(modelId) => {
         onModelChange(modelId);
         setOpen(false);
@@ -114,7 +115,7 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
               onValueChange={setSearch}
               placeholder={text.search}
             />
-            <CommandList className="px-1.5 pt-1 pb-1.5">
+            <CommandList className="max-h-[min(24rem,calc(var(--available-height)-6rem))] px-1.5 pt-1 pb-1.5">
               <CommandEmpty className="py-4 text-sm text-faint">{text.empty(search)}</CommandEmpty>
               {favoriteOptions.length > 0 && (
                 <CommandGroup

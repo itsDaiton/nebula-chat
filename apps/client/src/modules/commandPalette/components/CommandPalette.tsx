@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { HighlightedText } from '@/modules/commandPalette/components/HighlightedText';
+import { HighlightedText } from '@/shared/components/HighlightedText';
 import { PaletteSessionsGroup } from '@/modules/commandPalette/components/PaletteSessionsGroup';
 import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
 import { groupClass, itemClass } from '@/modules/commandPalette/utils/paletteClasses';
@@ -52,7 +52,7 @@ export const CommandPalette = () => {
       open={isSearchOpen}
       onOpenChange={(open) => !open && close()}
       finalFocus={openerRef}
-      className="top-1/2 -translate-y-1/2 sm:max-w-[640px]"
+      className="top-24 sm:max-w-[620px]"
       overlayClassName="supports-backdrop-filter:backdrop-blur-none"
     >
       <Command shouldFilter={false} loop className="rounded-none p-0">

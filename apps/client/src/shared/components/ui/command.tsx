@@ -64,7 +64,10 @@ const CommandInput = ({
   adornment,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input> & { adornment?: React.ReactNode }) => (
-  <div data-slot="command-input-wrapper" className="flex h-11 shrink-0 items-center gap-2.5 px-3.5">
+  <div
+    data-slot="command-input-wrapper"
+    className="flex h-12.5 shrink-0 items-center gap-2.5 px-3.5"
+  >
     <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
     <CommandPrimitive.Input
       data-slot="command-input"

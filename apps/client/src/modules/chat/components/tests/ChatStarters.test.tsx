@@ -1,11 +1,16 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { getGetSpendAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
+import { getListOwnKeysQueryKey } from '@/libs/api/generated/own-keys/own-keys';
+import { getListOwnKeysMockHandler } from '@/libs/api/generated/own-keys/own-keys.msw';
 import { ChatStarters } from '@/modules/chat/components/ChatStarters';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { resources } from '@/resources';
+import { aCappedSpendAllowance } from '@/test/allowance';
 import { holdSession } from '@/test/auth';
-import { renderWithProviders } from '@/test/render';
+import { server } from '@/test/msw';
+import { createTestQueryClient, renderWithProviders } from '@/test/render';
 
 beforeEach(async () => {
   useMessageStore.setState({ message: '' });
@@ -28,6 +33,38 @@ describe('ChatStarters', () => {
     renderWithProviders(<ChatStarters />);
 
     expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('offers none once the allowance is spent, as there is no composer to fill', async () => {
+    server.use(
+      getGetSpendAllowanceMockHandler(aCappedSpendAllowance(0)),
+      getListOwnKeysMockHandler({ enabled: true, keys: [] }),
+    );
+    renderWithProviders(<ChatStarters />);
+
+    await waitFor(() => expect(screen.queryAllByRole('button')).toHaveLength(0));
+  });
+
+  it('still offers them at a spent allowance to a user whose own key works', async () => {
+    server.use(
+      getGetSpendAllowanceMockHandler(aCappedSpendAllowance(0)),
+      getListOwnKeysMockHandler({
+        enabled: true,
+        keys: [
+          {
+            provider: 'openai',
+            lastFour: 'abcd',
+            status: 'valid',
+            updatedAt: '2026-06-15T11:00:00.000Z',
+          },
+        ],
+      }),
+    );
+    const queryClient = createTestQueryClient();
+    renderWithProviders(<ChatStarters />, { queryClient });
+
+    await waitFor(() => expect(queryClient.getQueryData(getListOwnKeysQueryKey())).toBeDefined());
+    expect(screen.getAllByRole('button')).toHaveLength(4);
   });
 
   it('fills the composer with the prompt picked, without sending it', async () => {

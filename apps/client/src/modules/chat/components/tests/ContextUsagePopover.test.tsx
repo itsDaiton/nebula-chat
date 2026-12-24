@@ -84,6 +84,7 @@ describe('Context window ring', () => {
     expect(dialog).toHaveTextContent('Tokens in context142,300 / 191,808');
     expect(dialog).toHaveTextContent('Messages includedlast 2 of 2');
     expect(dialog).toHaveTextContent('Reserved for the reply8,192 tokens');
+    expect(dialog).toHaveTextContent('Context window200,000 tokens');
     expect(screen.queryByRole('button', { name: 'New chat' })).not.toBeInTheDocument();
     expect(dialog).not.toHaveTextContent('tok ');
   });

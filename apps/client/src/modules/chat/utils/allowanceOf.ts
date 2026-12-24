@@ -13,6 +13,7 @@ export const allowanceOf = (
     return {
       status: 'spent',
       kind: spent,
+      isReadSpent: read?.remaining === 0,
       resetsAt: read?.kind === 'spend' ? read.resetsAt : undefined,
     };
   }
