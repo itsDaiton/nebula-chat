@@ -20,7 +20,6 @@ vi.mock('@/shared/hooks/useThemeMode', () => ({
 const renderHeader = (path = '/') =>
   renderInRouter(
     <AppHeader
-      isDesktop
       leftOpen
       rightOpen
       onToggleLeft={vi.fn()}

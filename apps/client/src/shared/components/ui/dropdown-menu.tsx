@@ -1,4 +1,3 @@
-import type * as React from 'react';
 import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { cn } from '@/shared/utils/cn';
 import { CheckIcon, Loader2Icon } from 'lucide-react';
@@ -165,17 +164,6 @@ const DropdownMenuSeparator = ({ className, ...props }: MenuPrimitive.Separator.
   />
 );
 
-const DropdownMenuShortcut = ({ className, ...props }: React.ComponentProps<'span'>) => (
-  <span
-    data-slot="dropdown-menu-shortcut"
-    className={cn(
-      'ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground',
-      className,
-    )}
-    {...props}
-  />
-);
-
 export {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -187,5 +175,4 @@ export {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
 };

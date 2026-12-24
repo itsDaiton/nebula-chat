@@ -6,10 +6,23 @@ import type { Shortcut } from '@/shared/types/types';
 
 export type SessionListItemProps = {
   session: Session;
-  /** The time the relative age is measured against, in ms. */
-  now: number;
   onNavigate?: () => void;
   onArchive: (sessionId: string) => void;
+};
+
+export type SessionGroupId = 'today' | 'thisWeek' | 'earlier';
+
+export type SessionGroup = {
+  id: SessionGroupId;
+  sessions: Session[];
+};
+
+export type SessionGroupListProps = Omit<SessionListItemProps, 'session'> & {
+  group: SessionGroup;
+};
+
+export type SessionGroupsProps = Omit<SessionListItemProps, 'session'> & {
+  sessions: Session[];
 };
 
 export type SessionSkeletonsProps = {
@@ -30,6 +43,7 @@ export type SessionsListProps = {
 export type NavigationRowProps = {
   icon: ReactElement;
   label: string;
+  isActive?: boolean;
   target: 'soon' | { open: () => void; shortcut: Shortcut };
 };
 

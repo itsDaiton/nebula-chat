@@ -1,7 +1,7 @@
 import type { createHighlighter } from 'shiki';
 import type { ModelProvider } from '@nebula-chat/contracts';
 import type { LucideIcon } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode, Ref } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -13,7 +13,6 @@ export type ToggleState = {
 };
 
 export type AppHeaderProps = {
-  isDesktop: boolean;
   leftOpen: boolean;
   rightOpen: boolean;
   onToggleLeft: () => void;
@@ -21,6 +20,36 @@ export type AppHeaderProps = {
   onOpenSearch: () => void;
   /** A page with nothing to inspect has no right panel to toggle. */
   hideRightToggle?: boolean;
+  /** Where focus comes back to once a panel closes. */
+  leftToggleRef?: Ref<HTMLButtonElement>;
+  rightToggleRef?: Ref<HTMLButtonElement>;
+};
+
+export type ClosedPanelActionsProps = {
+  onOpenPanel: () => void;
+  onOpenSearch: () => void;
+  toggleRef?: Ref<HTMLButtonElement>;
+};
+
+export type RightPanelProps = {
+  floats: boolean;
+  children: ReactNode;
+};
+
+export type PanelTopProps = {
+  onToggle: () => void;
+  toggleRef?: Ref<HTMLButtonElement>;
+};
+
+export type ShellPanelsOptions = {
+  /** Beside a new chat the right panel starts closed, whatever a Session remembers. */
+  isNewChat: boolean;
+  hideRight: boolean;
+};
+
+export type HeaderSlotState = {
+  slot: HTMLElement | null;
+  setSlot: (slot: HTMLElement | null) => void;
 };
 
 export type AppShellProps = {
@@ -46,10 +75,13 @@ export type ProviderLogoProps = {
 };
 
 export type NebulaLogoProps = {
+  /** Only the mark, where the name has no room. */
+  markOnly?: boolean;
   className?: string;
 };
 
 export type IconActionProps = {
+  ref?: Ref<HTMLButtonElement>;
   label: string;
   shortcut?: string;
   pressed?: boolean;
@@ -62,8 +94,12 @@ export type PanelState = {
   rightOpen: boolean;
   /** The Inspector as a bottom sheet below the large breakpoint; transient. */
   sheetOpen: boolean;
+  /** The Inspector beside a new chat, apart from `rightOpen` so it never changes what a Session remembers; transient. */
+  newChatPanelOpen: boolean;
   toggleLeft: () => void;
   toggleRight: () => void;
+  toggleNewChatPanel: () => void;
+  closeNewChatPanel: () => void;
   /** Opens the Inspector in whichever form the layout shows it; `sheet: false` leaves the mobile sheet down. */
   openRight: (options?: { sheet?: boolean }) => void;
   closeSheet: () => void;

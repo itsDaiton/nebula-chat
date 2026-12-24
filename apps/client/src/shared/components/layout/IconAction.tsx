@@ -3,14 +3,22 @@ import { Kbd } from '@/shared/components/ui/kbd';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
 import type { IconActionProps } from '@/shared/types/types';
 
-export const IconAction = ({ label, shortcut, pressed, onClick, children }: IconActionProps) => (
+export const IconAction = ({
+  ref,
+  label,
+  shortcut,
+  pressed,
+  onClick,
+  children,
+}: IconActionProps) => (
   <Tooltip>
     <TooltipTrigger
       render={
         <Button
+          ref={ref}
           variant="ghost"
           size="icon"
-          className="size-[30px] text-muted-foreground hover:text-foreground [&_svg:not([class*='size-'])]:size-[18px]"
+          className="size-[26px] rounded-sm text-muted-foreground hover:text-foreground"
           aria-label={label}
           aria-pressed={pressed}
           onClick={onClick}

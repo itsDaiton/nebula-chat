@@ -9,21 +9,19 @@ import { resources } from '@/resources';
 export const AdminNav = ({ onNavigate }: AdminNavProps) => (
   <nav
     aria-label={resources.admin.nav.label}
-    className="flex min-h-0 flex-1 flex-col gap-px overflow-y-auto p-2"
+    className="flex min-h-0 flex-1 flex-col overflow-y-auto -mx-1 px-1 pb-1"
   >
     <Link
       to="/"
       onClick={onNavigate}
-      className="flex h-8 items-center max-sm:min-h-11 gap-2.5 rounded-md px-2 text-sm text-foreground hover:bg-hover [&_svg]:size-4 [&_svg]:text-muted-foreground"
+      className="flex h-8 items-center max-sm:min-h-11 gap-2.5 rounded-md px-2 text-sm text-foreground-secondary hover:bg-hover hover:text-foreground [&_svg]:size-4 [&_svg]:text-muted-foreground"
     >
       <ArrowLeftIcon />
       {resources.admin.nav.back}
     </Link>
     {adminNavigation.map((group) => (
-      <div key={group.label} className="flex flex-col gap-px">
-        <h2 className="px-2 pt-4 pb-1.5 text-xs font-medium text-muted-foreground">
-          {group.label}
-        </h2>
+      <div key={group.label} className="flex flex-col">
+        <h2 className="px-2 pt-[18px] pb-1.5 text-xs text-muted-foreground">{group.label}</h2>
         {group.pages.map((page) => (
           <AdminNavItem key={page.id} page={page} onNavigate={onNavigate} />
         ))}

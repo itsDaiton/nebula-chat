@@ -52,7 +52,8 @@ export const useSessionArchiving = () => {
         if (router.matchRoute({ to: '/s/$id', params: { id: sessionId } })) {
           void router.navigate({ to: '/' });
         }
-        toast(resources.sessions.archived(context.title), {
+        toast(resources.sessions.archived, {
+          description: context.title,
           action: {
             label: resources.sessions.undo,
             onClick: () =>

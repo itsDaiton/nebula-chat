@@ -28,9 +28,13 @@ describe('archiving a Session', () => {
       screen.getByRole('button', { name: `${resources.sessions.archive} ${sessions[1].title}` }),
     );
 
-    await waitFor(() => expect(screen.queryByText(sessions[1].title)).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('link', { name: sessions[1].title })).not.toBeInTheDocument(),
+    );
     await waitFor(() => expect(archived).toHaveBeenCalledWith(SECOND));
-    expect(await screen.findByText(new RegExp(`${sessions[1].title}.*archived`))).toBeVisible();
+    const toast = (await screen.findByText(resources.sessions.archived)).closest('li');
+    expect(toast).toBeVisible();
+    expect(toast).toHaveTextContent(sessions[1].title);
   });
 
   it('brings the Session back when the user undoes it', async () => {

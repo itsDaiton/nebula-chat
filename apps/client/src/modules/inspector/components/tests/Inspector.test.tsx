@@ -88,6 +88,14 @@ beforeEach(() => {
   );
 });
 
+/** Opens the Inspector beside a new chat, where it starts closed. */
+const openOnNewChat = async () => {
+  await renderRoute('/');
+  await userEvent.click(
+    await screen.findByRole('button', { name: resources.shell.togglePanel.right }),
+  );
+};
+
 describe('Inspector Session view', () => {
   it("shows the open Session's Model, limits, Message count and dates", async () => {
     await renderRoute(`/s/${SESSION_ID}`);
@@ -147,7 +155,7 @@ describe('Inspector Session view', () => {
   });
 
   it('shows the Model a new chat will use when no Session is open', async () => {
-    await renderRoute('/');
+    await openOnNewChat();
     const panel = within(await inspector());
 
     expect(await panel.findByText('GPT-4.1 mini')).toBeInTheDocument();
@@ -211,7 +219,7 @@ describe('Inspector view by Reply mode', () => {
 
   it('on a new chat follows the Run toggle', async () => {
     await holdSession({ isAnonymous: false });
-    await renderRoute('/');
+    await openOnNewChat();
     const panel = within(await inspector());
     expect(await panel.findByText(resources.inspector.session.model)).toBeInTheDocument();
 
@@ -238,7 +246,7 @@ describe('Inspector view by Reply mode', () => {
   });
 
   it('closes from its own button', async () => {
-    await renderRoute('/');
+    await openOnNewChat();
     await inspector();
 
     await userEvent.click(screen.getByRole('button', { name: resources.inspector.close }));

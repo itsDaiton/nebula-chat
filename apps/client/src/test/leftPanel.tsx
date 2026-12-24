@@ -100,8 +100,6 @@ export const renderPanel = async (path = '/', user = aSession({ isAnonymous: fal
 
 export const panel = () => within(document.querySelector('aside') as HTMLElement);
 
-export const rowFor = (title: string) => screen.getByRole('link', { name: new RegExp(title) });
-
 /** Fake time, a desktop viewport, an open left panel and the two listed Sessions served: what every left-panel test starts from. */
 export const setUpLeftPanelTests = () => {
   beforeEach(() => {

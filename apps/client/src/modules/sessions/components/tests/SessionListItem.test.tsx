@@ -1,31 +1,28 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { resources } from '@/resources';
-import { describe, expect, it, vi } from 'vitest';
-import { sessions, renderPanel, rowFor, setUpLeftPanelTests } from '@/test/leftPanel';
+import { describe, expect, it } from 'vitest';
+import { FIRST, sessions, renderPanel, setUpLeftPanelTests } from '@/test/leftPanel';
 
 setUpLeftPanelTests();
 
 describe('SessionListItem', () => {
-  it('shows the Sessions heading with its count and each compact relative time', async () => {
+  it('links to its Session', async () => {
     await renderPanel();
 
-    await screen.findByText(sessions[0].title);
-    expect(screen.getByText(resources.sidebar.sessions)).toBeInTheDocument();
-    expect(screen.getByLabelText(resources.sidebar.count)).toHaveTextContent('2');
-    expect(within(rowFor(sessions[0].title)).getByText('2m')).toBeInTheDocument();
-    expect(within(rowFor(sessions[1].title)).getByText('3h')).toBeInTheDocument();
+    const row = await screen.findByRole('link', { name: sessions[0].title });
+
+    expect(row).toHaveAttribute('href', `/s/${FIRST}`);
   });
 
-  it('keeps the times moving as time passes', async () => {
+  it('names the Session on the archive button and only the action in its tooltip', async () => {
     await renderPanel();
     await screen.findByText(sessions[0].title);
 
-    act(() => {
-      vi.advanceTimersByTime(60_000);
-    });
-
-    await waitFor(() =>
-      expect(within(rowFor(sessions[0].title)).getByText('3m')).toBeInTheDocument(),
+    await userEvent.hover(
+      screen.getByRole('button', { name: `${resources.sessions.archive} ${sessions[0].title}` }),
     );
+
+    expect(await screen.findByText(resources.sessions.archive)).toBeVisible();
   });
 });

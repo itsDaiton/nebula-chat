@@ -5,15 +5,17 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/
 type IconButtonProps = Omit<React.ComponentProps<typeof Button>, 'aria-label' | 'children'> & {
   /** Names the action: the accessible name and the tooltip. */
   label: string;
+  /** A shorter tooltip, where the thing the button acts on is in view beside it. */
+  hint?: string;
   side?: React.ComponentProps<typeof TooltipContent>['side'];
   children: React.ReactNode;
 };
 
 // Every icon-only button in the client goes through this, so none is unnamed on hover.
-const IconButton = ({ label, side = 'top', children, ...props }: IconButtonProps) => (
+const IconButton = ({ label, hint = label, side = 'top', children, ...props }: IconButtonProps) => (
   <Tooltip>
     <TooltipTrigger render={<Button aria-label={label} {...props} />}>{children}</TooltipTrigger>
-    <TooltipContent side={side}>{label}</TooltipContent>
+    <TooltipContent side={side}>{hint}</TooltipContent>
   </Tooltip>
 );
 
