@@ -26,7 +26,7 @@ at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes 
   comes from a route match, not the pathname. `useAdminTableSearch(route, { keepsSelection: false })` drops `selected` on a filter or page change.
   A route that opens it for a link takes `onEnter: openPanelOnEnter('selected')`, never its own `usePanelStore` call; the Usage panels let go of a
   pin with `useUnpin`.
-- **Page chrome is shared.** `AdminPageTitle` takes the page's controls as `actions` (range switch, Refresh), never a hand-built title row;
+- **Page chrome is shared.** `AdminPageTitle` goes into the sheet's header on desktop and takes the page's controls as `actions` (range switch, Refresh), never a hand-built title row;
   a right panel's label and value pairs are `AdminFacts`.
 - **A filter row is `AdminToolbar`** (a labelled fieldset, never a copy of its classes); `AdminChoiceFilter` is generic over the
   search's value type, so no `as` cast; `withRetiredChoices(options, chosen)` keeps a Model gone from the catalog filterable.

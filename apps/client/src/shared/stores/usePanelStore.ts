@@ -9,18 +9,24 @@ export const usePanelStore = create<PanelState>()(
       leftOpen: true,
       rightOpen: true,
       sheetOpen: false,
+      newChatPanelOpen: false,
       toggleLeft: () => set((state) => ({ leftOpen: !state.leftOpen })),
       toggleRight: () => set((state) => ({ rightOpen: !state.rightOpen })),
-      // The layout shows one of the two; the other stays harmless until AppShell resets it.
+      toggleNewChatPanel: () => set((state) => ({ newChatPanelOpen: !state.newChatPanelOpen })),
+      closeNewChatPanel: () => set({ newChatPanelOpen: false }),
+      // The layout shows one of the two; the other stays harmless until it is reset.
       openRight: ({ sheet = true } = {}) =>
-        set((state) => ({ rightOpen: true, sheetOpen: sheet || state.sheetOpen })),
+        set((state) => ({
+          rightOpen: true,
+          sheetOpen: sheet || state.sheetOpen,
+        })),
       closeSheet: () => set({ sheetOpen: false }),
       toggleSheet: () => set((state) => ({ sheetOpen: !state.sheetOpen })),
     }),
     {
       name: 'nebula-panels',
       storage: createJSONStorage(() => safeStorage),
-      // The sheet is a mobile overlay: it never survives a reload.
+      // The sheet is a mobile overlay and a new chat always starts closed: neither survives a reload.
       partialize: ({ leftOpen, rightOpen }) => ({ leftOpen, rightOpen }),
     },
   ),

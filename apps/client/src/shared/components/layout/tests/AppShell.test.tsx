@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -8,11 +8,15 @@ import {
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { resources } from '@/resources';
+import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { useDrawerStore } from '@/shared/stores/useDrawerStore';
+import { useSearchStore } from '@/shared/stores/useSearchStore';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
+import { stubViewport } from '@/test/viewport';
 
 const toggleThemeMode = vi.hoisted(() => vi.fn());
 vi.mock('@/shared/hooks/useThemeMode', () => ({
@@ -38,14 +42,23 @@ const setDesktop = (isDesktop: boolean) => {
 };
 
 const sessionsPanel = () => screen.queryByText(resources.sessions.empty);
+const inspector = () => screen.queryByRole('complementary', { name: resources.shell.inspector });
+const toggleRight = () => screen.getByRole('button', { name: resources.shell.togglePanel.right });
 const toggleLeft = () => screen.getByRole('button', { name: resources.shell.togglePanel.left });
 
 beforeEach(() => {
   toggleThemeMode.mockClear();
   localStorage.clear();
   setDesktop(true);
-  usePanelStore.setState({ leftOpen: true, rightOpen: true, sheetOpen: false });
+  usePanelStore.setState({
+    leftOpen: true,
+    rightOpen: true,
+    sheetOpen: false,
+    newChatPanelOpen: false,
+  });
   useDrawerStore.setState({ isOpen: false });
+  useSearchStore.setState({ isOpen: false });
+  useChatStreamStore.setState({ sessionId: undefined, reply: IDLE_REPLY });
   server.use(
     mockGetSession(aSession()),
     getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }),
@@ -80,9 +93,7 @@ describe('AppShell on desktop', () => {
   });
 
   it('collapses the Inspector from the header and with its shortcut', async () => {
-    await renderRoute('/');
-    const inspector = () =>
-      screen.queryByRole('complementary', { name: resources.shell.inspector });
+    await renderRoute(`/s/${SESSION_ID}`);
 
     await userEvent.click(screen.getByRole('button', { name: resources.shell.togglePanel.right }));
     expect(inspector()).not.toBeInTheDocument();
@@ -113,6 +124,136 @@ describe('AppShell on desktop', () => {
 
     await waitFor(() => expect(toggleLeft()).toHaveAttribute('aria-pressed', 'false'));
     expect(sessionsPanel()).not.toBeInTheDocument();
+  });
+});
+
+describe('AppShell with the left panel closed', () => {
+  const header = () => within(screen.getByRole('main'));
+
+  it('hands the focus over between the two left toggles', async () => {
+    await renderRoute('/');
+    await screen.findByText(resources.sessions.empty);
+
+    await userEvent.click(toggleLeft());
+    expect(toggleLeft()).toHaveFocus();
+
+    await userEvent.click(toggleLeft());
+    expect(toggleLeft()).toHaveFocus();
+  });
+
+  it('offers a new chat in the header', async () => {
+    usePanelStore.setState({ leftOpen: false });
+    const { router } = await renderRoute(`/s/${SESSION_ID}`);
+
+    await userEvent.click(header().getByRole('button', { name: resources.sidebar.newChat }));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+  });
+
+  it('offers search in the header', async () => {
+    usePanelStore.setState({ leftOpen: false });
+    await renderRoute('/');
+
+    await userEvent.click(header().getByRole('button', { name: resources.shell.search }));
+
+    expect(await screen.findByPlaceholderText(resources.commandPalette.placeholder)).toBeVisible();
+  });
+});
+
+describe('the Inspector on a new chat', () => {
+  it('starts closed and leaves what a Session remembers alone', async () => {
+    const { router } = await renderRoute('/');
+    await screen.findByText(resources.sessions.empty);
+    expect(inspector()).not.toBeInTheDocument();
+
+    await userEvent.click(toggleRight());
+    expect(inspector()).toBeInTheDocument();
+    await userEvent.click(toggleRight());
+    expect(inspector()).not.toBeInTheDocument();
+
+    await router.navigate({ to: '/s/$id', params: { id: SESSION_ID } });
+    await waitFor(() => expect(inspector()).toBeInTheDocument());
+  });
+
+  it('starts closed again after it was opened on the chat before', async () => {
+    const { router } = await renderRoute('/');
+    await screen.findByText(resources.sessions.empty);
+    await userEvent.click(toggleRight());
+
+    await router.navigate({ to: '/s/$id', params: { id: SESSION_ID } });
+    await screen.findByRole('heading', { name: session.title });
+    await router.navigate({ to: '/' });
+
+    await waitFor(() => expect(inspector()).not.toBeInTheDocument());
+  });
+});
+
+describe('the Inspector while a new chat gets its first reply', () => {
+  it('follows the choice a Session remembers, before the route does', async () => {
+    await renderRoute('/');
+    await screen.findByText(resources.sessions.empty);
+
+    act(() =>
+      useChatStreamStore.setState({ sessionId: SESSION_ID, reply: { status: 'streaming' } }),
+    );
+    expect(inspector()).toBeInTheDocument();
+    await userEvent.click(toggleRight());
+
+    expect(inspector()).not.toBeInTheDocument();
+    expect(usePanelStore.getState().rightOpen).toBe(false);
+  });
+});
+
+describe('the floating right panel of a narrow desktop window', () => {
+  beforeEach(() => stubViewport(false));
+
+  it('closes with Escape and gives the focus back to its toggle', async () => {
+    await renderRoute(`/s/${SESSION_ID}`);
+    await screen.findByRole('heading', { name: session.title });
+    expect(inspector()).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(inspector()).not.toBeInTheDocument();
+    expect(toggleRight()).toHaveFocus();
+  });
+
+  it('closes with its close button and gives the focus back to its toggle', async () => {
+    await renderRoute(`/s/${SESSION_ID}`);
+    await screen.findByRole('heading', { name: session.title });
+
+    await userEvent.click(screen.getByRole('button', { name: resources.inspector.close }));
+
+    expect(inspector()).not.toBeInTheDocument();
+    expect(toggleRight()).toHaveFocus();
+  });
+
+  it('leaves an Escape to the title being renamed and to an open dialog', async () => {
+    await renderRoute(`/s/${SESSION_ID}`);
+    await screen.findByRole('heading', { name: session.title });
+
+    await userEvent.click(await screen.findByRole('button', { name: session.title }));
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('textbox', { name: resources.sessions.rename.label })).toBeNull();
+    expect(inspector()).toBeInTheDocument();
+
+    await userEvent.keyboard('{Control>}k{/Control}');
+    await screen.findByPlaceholderText(resources.commandPalette.placeholder);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(screen.queryByPlaceholderText(resources.commandPalette.placeholder)).toBeNull(),
+    );
+    expect(inspector()).toBeInTheDocument();
+  });
+
+  it('keeps a docked panel open on Escape in a wide window', async () => {
+    stubViewport(true);
+    await renderRoute(`/s/${SESSION_ID}`);
+    await screen.findByRole('heading', { name: session.title });
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(inspector()).toBeInTheDocument();
   });
 });
 

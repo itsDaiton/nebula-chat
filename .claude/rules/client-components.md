@@ -65,5 +65,9 @@ paths:
   print it with `<ShortcutKeys>` or `useShortcutLabel`; never type a key letter or `⇧` twice.
 - **A surface that fetches shows its loading and refetch states** per [client-data-states](client-data-states.md).
 - **A control that fires a mutation passes `loading`** per [client-loading-states](client-loading-states.md).
-- Responsive layout decisions come from `useIsDesktop`: from 62em the side panels sit beside the page, below it they are a drawer and a sheet.
+- Responsive layout decisions come from `useIsDesktop`: from 62em the side panels sit around the raised sheet, below it they are a drawer and a sheet.
+  Up to 1180px the right panel floats over the sheet (`rightFloats` in `useShellPanels`); Escape closes it through `useEscape`, which leaves an Escape to an open popup.
+- **The shell's header belongs to the sheet.** `AppHeader` holds the page's title and the toggles, `MobileHeader` is the small layout's. A page puts its own title there through
+  `useHeaderSlotStore`, as `AdminPageTitle` does.
+- **The Inspector beside a new chat** has its own transient flag (`newChatPanelOpen` in `usePanelStore`), so opening it never changes what a Session remembers.
 - **All static text must live in `resources.ts`.** If it is a string shown in the UI — button labels, placeholders, error messages, hints, empty states, tooltips — it goes in `resources.ts`. Never hardcode UI strings inline in components or utilities. The exception is the decorative Waiting phrases, which live in `src/waitingPhrases.ts` so the list doesn't bloat `resources.ts`.

@@ -1,97 +1,64 @@
-import {
-  MenuIcon,
-  MoonIcon,
-  PanelLeftIcon,
-  PanelRightIcon,
-  SearchIcon,
-  SunIcon,
-} from 'lucide-react';
+import { MoonIcon, PanelRightIcon, SunIcon } from 'lucide-react';
 import { resources } from '@/resources';
-import { NebulaLogo } from '@/shared/components/NebulaLogo';
+import { ClosedPanelActions } from '@/shared/components/layout/ClosedPanelActions';
 import { HeaderTitle } from '@/shared/components/layout/HeaderTitle';
 import { IconAction } from '@/shared/components/layout/IconAction';
-import { Button } from '@/shared/components/ui/button';
-import { IconButton } from '@/shared/components/ui/icon-button';
-import { Kbd } from '@/shared/components/ui/kbd';
-import { cn } from '@/shared/utils/cn';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcutLabel } from '@/shared/hooks/useShortcutLabel';
-import type { AppHeaderProps } from '@/shared/types/types';
 import { useThemeMode } from '@/shared/hooks/useThemeMode';
+import { useHeaderSlotStore } from '@/shared/stores/useHeaderSlotStore';
+import type { AppHeaderProps } from '@/shared/types/types';
+import { cn } from '@/shared/utils/cn';
 
+/** The sheet's own header on desktop: the page's title, then the right panel and colour mode toggles. */
 export const AppHeader = ({
-  isDesktop,
   leftOpen,
   rightOpen,
   onToggleLeft,
   onToggleRight,
   onOpenSearch,
   hideRightToggle = false,
+  leftToggleRef,
+  rightToggleRef,
 }: AppHeaderProps) => {
-  const leftShortcut = useShortcutLabel(SHORTCUTS.toggleLeftPanel);
   const rightShortcut = useShortcutLabel(SHORTCUTS.toggleRightPanel);
-  const searchShortcut = useShortcutLabel(SHORTCUTS.search);
   const themeShortcut = useShortcutLabel(SHORTCUTS.toggleTheme);
   const { themeMode, toggleThemeMode } = useThemeMode();
+  const setSlot = useHeaderSlotStore((state) => state.setSlot);
 
   return (
     <header
-      className={cn(
-        'flex h-12 shrink-0 items-center gap-2 px-1',
-        !isDesktop && 'border-b border-border px-3',
-      )}
+      className={cn('flex h-[52px] shrink-0 items-center gap-2 pr-3.5', leftOpen ? 'pl-6' : 'pl-3')}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-1">
-        {isDesktop && <NebulaLogo />}
-        <IconAction
-          label={isDesktop ? resources.shell.togglePanel.left : resources.shell.menu}
-          shortcut={leftShortcut}
-          pressed={leftOpen}
-          onClick={onToggleLeft}
-        >
-          {isDesktop ? <PanelLeftIcon /> : <MenuIcon />}
-        </IconAction>
-        {!isDesktop && <NebulaLogo className="max-sm:size-11 max-sm:justify-center max-sm:pr-0" />}
+      {!leftOpen && (
+        <ClosedPanelActions
+          onOpenPanel={onToggleLeft}
+          onOpenSearch={onOpenSearch}
+          toggleRef={leftToggleRef}
+        />
+      )}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <HeaderTitle />
+        <div ref={setSlot} className="contents" />
       </div>
-      <Button
-        variant="outline"
-        className="hidden h-[30px] w-[340px] justify-start px-2.5 text-sm font-normal text-muted-foreground sm:inline-flex"
-        onClick={onOpenSearch}
-      >
-        <SearchIcon />
-        {resources.shell.search}
-        <Kbd className="ml-auto">{searchShortcut}</Kbd>
-      </Button>
-      <div className="flex flex-1 items-center justify-end gap-1">
-        <IconButton
-          variant="ghost"
-          size="icon"
-          className="sm:hidden"
-          label={resources.shell.search}
-          side="bottom"
-          onClick={onOpenSearch}
-        >
-          <SearchIcon />
-        </IconButton>
-        {!hideRightToggle && (
-          <IconAction
-            label={resources.shell.togglePanel.right}
-            shortcut={rightShortcut}
-            pressed={rightOpen}
-            onClick={onToggleRight}
-          >
-            <PanelRightIcon />
-          </IconAction>
-        )}
+      {!hideRightToggle && (
         <IconAction
-          label={resources.shell.toggleThemeMode}
-          shortcut={themeShortcut}
-          onClick={toggleThemeMode}
+          ref={rightToggleRef}
+          label={resources.shell.togglePanel.right}
+          shortcut={rightShortcut}
+          pressed={rightOpen}
+          onClick={onToggleRight}
         >
-          {themeMode === 'dark' ? <SunIcon /> : <MoonIcon />}
+          <PanelRightIcon />
         </IconAction>
-      </div>
+      )}
+      <IconAction
+        label={resources.shell.toggleThemeMode}
+        shortcut={themeShortcut}
+        onClick={toggleThemeMode}
+      >
+        {themeMode === 'dark' ? <SunIcon /> : <MoonIcon />}
+      </IconAction>
     </header>
   );
 };

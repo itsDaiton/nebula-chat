@@ -1,3 +1,4 @@
+import { useCallback, useRef } from 'react';
 import { cn } from '@/shared/utils/cn';
 import { AccountFooter } from '@/shared/components/layout/AccountFooter';
 import { Inspector } from '@/modules/inspector/components/Inspector';
@@ -5,21 +6,28 @@ import { SessionsList } from '@/modules/sessions/components/SessionsList';
 import { CommandPalette } from '@/modules/commandPalette/components/CommandPalette';
 import { useDefaultPaletteActions } from '@/modules/commandPalette/hooks/useDefaultPaletteActions';
 import { useAdminPaletteActions } from '@/modules/admin/shared/hooks/useAdminPaletteActions';
+import { useIsNewChat } from '@/modules/chat/hooks/useIsNewChat';
 import { useChatPaletteActions } from '@/modules/chat/hooks/useChatPaletteActions';
 import { useSessionPaletteActions } from '@/modules/sessions/hooks/useSessionPaletteActions';
 import { SettingsDialog } from '@/modules/settings/components/SettingsDialog';
 import { useSettingsPaletteActions } from '@/modules/settings/hooks/useSettingsPaletteActions';
-import { resources } from '@/resources';
 import { AppHeader } from '@/shared/components/layout/AppHeader';
+import { MobileHeader } from '@/shared/components/layout/MobileHeader';
+import { RightPanel } from '@/shared/components/layout/RightPanel';
+import { PanelTop } from '@/shared/components/layout/PanelTop';
 import { ShellSheets } from '@/shared/components/layout/ShellSheets';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
+import { useEscape } from '@/shared/hooks/useEscape';
 import { useShellPanels } from '@/shared/hooks/useShellPanels';
 import { useShortcut } from '@/shared/hooks/useShortcut';
 import { useViewportHeight } from '@/shared/hooks/useViewportHeight';
 import type { AppShellProps } from '@/shared/types/types';
 
-const panel = 'flex min-h-0 flex-col overflow-hidden rounded-xl border border-border bg-panel';
+const LAYOUT = {
+  desktop: { Header: AppHeader, shell: 'bg-canvas p-2.5', page: 'rounded-xl shadow-sheet' },
+  small: { Header: MobileHeader, shell: 'bg-panel', page: '' },
+};
 
 const sessionsPanel = (onNavigate?: () => void) => <SessionsList onNavigate={onNavigate} />;
 const inspectorPanel = (onClose: () => void) => <Inspector onClose={onClose} />;
@@ -28,16 +36,37 @@ export const AppShell = ({
   children,
   renderLeftPanel = sessionsPanel,
   renderRightPanel = inspectorPanel,
-  hideRightPanel,
+  hideRightPanel = false,
 }: AppShellProps) => {
-  const { isDesktop, leftOpen, rightOpen, toggleLeft, toggleRight } =
-    useShellPanels(hideRightPanel);
+  const { isDesktop, leftOpen, rightOpen, rightFloats, toggleLeft, toggleRight } = useShellPanels({
+    isNewChat: useIsNewChat(),
+    hideRight: hideRightPanel,
+  });
   const openSearch = useSearchStore((state) => state.open);
   const viewportHeight = useViewportHeight();
+  const rightToggle = useRef<HTMLButtonElement>(null);
+  const movesLeftFocus = useRef(false);
+
+  // The left toggle lives in the panel or in the header, so a click hands the focus from one to the other.
+  const leftToggleRef = useCallback((toggle: HTMLButtonElement | null) => {
+    if (!toggle || !movesLeftFocus.current) return;
+    movesLeftFocus.current = false;
+    toggle.focus();
+  }, []);
+  const clickLeftToggle = () => {
+    movesLeftFocus.current = true;
+    toggleLeft();
+  };
+  const closeRight = () => {
+    toggleRight();
+    rightToggle.current?.focus();
+  };
+  const { Header, shell, page } = isDesktop ? LAYOUT.desktop : LAYOUT.small;
 
   useShortcut(SHORTCUTS.toggleLeftPanel, toggleLeft);
   useShortcut(SHORTCUTS.toggleRightPanel, toggleRight);
   useShortcut(SHORTCUTS.search, openSearch);
+  useEscape(rightFloats, closeRight);
   useSessionPaletteActions();
   useChatPaletteActions();
   useDefaultPaletteActions();
@@ -46,42 +75,34 @@ export const AppShell = ({
 
   return (
     <div
-      className={cn(
-        'app-shell flex flex-col text-foreground',
-        isDesktop ? 'bg-canvas px-2.5 pb-2.5' : 'bg-panel',
-      )}
+      className={cn('app-shell relative flex text-foreground', shell)}
       style={{ height: viewportHeight }}
     >
-      <AppHeader
-        isDesktop={isDesktop}
-        leftOpen={leftOpen}
-        rightOpen={rightOpen}
-        onToggleLeft={toggleLeft}
-        onToggleRight={toggleRight}
-        onOpenSearch={openSearch}
-        hideRightToggle={hideRightPanel}
-      />
       <CommandPalette />
       <SettingsDialog />
-      <div className="flex min-h-0 flex-1 gap-2.5">
-        {isDesktop && leftOpen && (
-          <aside className={`${panel} w-[270px] shrink-0 2xl:w-[320px]`}>
-            {renderLeftPanel()}
-            <AccountFooter />
-          </aside>
-        )}
-        <main className={cn(panel, 'min-w-0 flex-1', !isDesktop && 'rounded-none border-0')}>
-          {children}
-        </main>
-        {isDesktop && rightOpen && (
-          <aside
-            aria-label={resources.shell.inspector}
-            className={`${panel} w-[300px] shrink-0 2xl:w-[360px]`}
-          >
-            {renderRightPanel(toggleRight)}
-          </aside>
-        )}
-      </div>
+      {isDesktop && leftOpen && (
+        <aside className="-ml-2.5 flex min-h-0 w-60 shrink-0 flex-col px-3 pt-1.5 min-[1181px]:w-64">
+          <PanelTop onToggle={clickLeftToggle} toggleRef={leftToggleRef} />
+          {renderLeftPanel()}
+          <AccountFooter />
+        </aside>
+      )}
+      <main className={cn('flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-panel', page)}>
+        <Header
+          leftOpen={leftOpen}
+          rightOpen={rightOpen}
+          onToggleLeft={clickLeftToggle}
+          onToggleRight={toggleRight}
+          onOpenSearch={openSearch}
+          hideRightToggle={hideRightPanel}
+          leftToggleRef={leftToggleRef}
+          rightToggleRef={rightToggle}
+        />
+        {children}
+      </main>
+      {isDesktop && rightOpen && (
+        <RightPanel floats={rightFloats}>{renderRightPanel(closeRight)}</RightPanel>
+      )}
       {!isDesktop && (
         <ShellSheets
           leftOpen={leftOpen}

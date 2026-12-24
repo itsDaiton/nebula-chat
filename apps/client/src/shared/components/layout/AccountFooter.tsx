@@ -4,6 +4,7 @@ import {
   LayoutDashboardIcon,
   LogOutIcon,
   SettingsIcon,
+  ShieldCheckIcon,
   UserIcon,
 } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
@@ -20,11 +21,8 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu';
-import { SHORTCUTS } from '@/shared/config/shortcuts';
-import { useShortcutLabel } from '@/shared/hooks/useShortcutLabel';
 import { cn } from '@/shared/utils/cn';
 import { initialsOf } from '@/shared/utils/initialsOf';
 
@@ -34,11 +32,10 @@ export const AccountFooter = () => {
   const { mutate: signOut, isPending } = useSignOut();
   const openSettings = useSettingsDialogStore((state) => state.openSettings);
   const navigate = useNavigate();
-  const adminShortcut = useShortcutLabel(SHORTCUTS.openAdmin);
 
   if (isGuest) {
     return (
-      <div className="flex shrink-0 flex-col gap-3 border-t border-border px-3 pt-2.5 pb-3">
+      <div className="flex shrink-0 flex-col gap-3 px-1.5 pt-4 pb-1.5">
         <div className="flex items-center gap-2.5">
           <Avatar>
             <AvatarFallback>
@@ -67,35 +64,44 @@ export const AccountFooter = () => {
   const name = user.name;
 
   return (
-    <div className="shrink-0 border-t border-border px-1.5 pt-2.5 pb-1.5">
+    <div className="shrink-0 pt-2.5 pb-0.5">
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={resources.userMenu.label}
           className="flex w-full items-center gap-2.5 rounded-md px-1.5 py-1 max-sm:min-h-11 text-left hover:bg-hover"
         >
-          <Avatar>
+          <Avatar className="size-7">
             {user.image && <AvatarImage src={user.image} alt={name} />}
             <AvatarFallback>{initialsOf(name)}</AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-sm font-medium">{name}</span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Badge variant="outline" className="text-muted-foreground">
+              <Badge className="bg-hover text-foreground-secondary">
                 {isAdmin ? resources.account.admin : resources.account.registered}
               </Badge>
-              {isAdmin && hasTwoFactor && <span>{resources.account.twoFactor}</span>}
+              {isAdmin && hasTwoFactor && (
+                <span className="flex items-center gap-1">
+                  <ShieldCheckIcon className="size-3" />
+                  {resources.account.twoFactor}
+                </span>
+              )}
             </span>
           </span>
           <ChevronsUpDownIcon className="size-4 shrink-0 text-muted-foreground" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="start" className="w-60">
+        <DropdownMenuContent
+          side="top"
+          align="start"
+          sideOffset={10}
+          className="[&_svg]:text-muted-foreground"
+        >
           <DropdownMenuGroup>
             <DropdownMenuLabel className="flex flex-col">
-              <span className="truncate text-base font-medium text-foreground">{name}</span>
+              <span className="truncate text-sm font-medium text-foreground">{name}</span>
               <span className="truncate text-xs font-normal">{user.email}</span>
             </DropdownMenuLabel>
           </DropdownMenuGroup>
-          <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => openSettings()}>
             <SettingsIcon />
             {resources.userMenu.settings}
@@ -104,7 +110,6 @@ export const AccountFooter = () => {
             <DropdownMenuItem onClick={() => void navigate({ to: '/admin' })}>
               <LayoutDashboardIcon />
               {resources.userMenu.openAdmin}
-              <DropdownMenuShortcut>{adminShortcut}</DropdownMenuShortcut>
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />

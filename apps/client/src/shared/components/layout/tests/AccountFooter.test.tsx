@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resources } from '@/resources';
 import { aSession } from '@/test/auth';
@@ -34,7 +34,7 @@ describe('the account footer', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('lists Settings and Sign out in the menu', async () => {
+  it('lists the name, email, Settings and Sign out in the menu', async () => {
     await renderPanel();
 
     await userEvent.click(await screen.findByRole('button', { name: resources.userMenu.label }));
@@ -42,6 +42,9 @@ describe('the account footer', () => {
     expect(
       await screen.findByRole('menuitem', { name: resources.userMenu.settings }),
     ).toBeVisible();
+    const menu = within(screen.getByRole('menu'));
+    expect(menu.getByText('Ada')).toBeVisible();
+    expect(menu.getByText('ada@example.com')).toBeVisible();
     expect(screen.getByRole('menuitem', { name: resources.auth.actions.signOut })).toBeVisible();
     expect(screen.queryByRole('menuitem', { name: /^Admin/ })).not.toBeInTheDocument();
   });

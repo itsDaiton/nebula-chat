@@ -1,6 +1,11 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  getArchiveSessionMockHandler,
+  getListSessionsMockHandler,
+} from '@/libs/api/generated/sessions/sessions.msw';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
@@ -12,12 +17,14 @@ import { renderRoute } from '@/test/renderRoute';
 const layout = vi.hoisted(() => ({ isDesktop: true }));
 vi.mock('@/shared/hooks/useIsDesktop', () => ({ useIsDesktop: () => layout.isDesktop }));
 
-const { sessions: copy } = resources;
+const { sessions: copy, sidebar } = resources;
 
-const aListed = (id: string, title: string) => ({
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+
+const aListed = (id: string, title: string, createdAt = '2026-06-15T11:00:00.000Z') => ({
   id,
   title,
-  createdAt: '2026-06-15T11:00:00.000Z',
+  createdAt,
   archived: false,
   archivedAt: null,
   messageCount: 0,
@@ -121,5 +128,90 @@ describe('SessionsList data states', () => {
     expect(await screen.findByText('Second page')).toBeInTheDocument();
     expect(screen.queryByRole('status', { name: copy.loadingMore })).not.toBeInTheDocument();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('SessionsList groups', () => {
+  beforeEach(() => {
+    vi.stubGlobal('IntersectionObserver', VisibleObserver);
+  });
+  afterAll(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const group = (name: string) => within(screen.getByRole('list', { name }));
+
+  it('puts Sessions under Today, This week and Earlier, and the next page into the same groups', async () => {
+    server.use(
+      getListSessionsMockHandler(({ request }) =>
+        new URL(request.url).searchParams.get('cursor')
+          ? {
+              sessions: [aListed('s3', 'Also this week', daysAgo(4)), aListed('s4', 'Long ago')],
+              nextCursor: null,
+              hasMore: false,
+            }
+          : {
+              sessions: [
+                aListed('s1', 'Just now', daysAgo(0)),
+                aListed('s2', 'This week', daysAgo(3)),
+              ],
+              nextCursor: 'next',
+              hasMore: true,
+            },
+      ),
+    );
+
+    await renderRoute('/');
+
+    expect(await screen.findByText('Long ago')).toBeInTheDocument();
+    expect(group(sidebar.groups.today).getAllByRole('link')).toHaveLength(1);
+    expect(group(sidebar.groups.thisWeek).getAllByRole('link')).toHaveLength(2);
+    expect(group(sidebar.groups.earlier).getByRole('link', { name: 'Long ago' })).toBeVisible();
+  });
+
+  it('drops a group with its last Session', async () => {
+    let listed = [aListed('s1', 'Just now', daysAgo(0)), aListed('s2', 'Long ago')];
+    server.use(
+      getListSessionsMockHandler(() => ({ sessions: listed, nextCursor: null, hasMore: false })),
+      getArchiveSessionMockHandler(() => {
+        listed = listed.slice(1);
+        return { ...aListed('s1', 'Just now'), archived: true };
+      }),
+    );
+    await renderRoute('/');
+    await screen.findByRole('heading', { name: sidebar.groups.today });
+
+    await userEvent.click(screen.getByRole('button', { name: `${copy.archive} Just now` }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: sidebar.groups.today })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('heading', { name: sidebar.groups.earlier })).toBeInTheDocument();
+  });
+
+  it('asks once for a next page that fails, not again and again', async () => {
+    const asked = vi.fn();
+    server.use(
+      http.get(API_ROUTE.sessions, ({ request }) => {
+        if (new URL(request.url).searchParams.get('cursor')) {
+          asked();
+          return HttpResponse.json({ message: 'down' }, { status: 400 });
+        }
+        return HttpResponse.json({
+          sessions: [aListed('s1', 'First page')],
+          nextCursor: 'next',
+          hasMore: true,
+        });
+      }),
+    );
+    await renderRoute('/');
+    await screen.findByRole('alert');
+    const askedOnce = asked.mock.calls.length;
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+
+    expect(asked).toHaveBeenCalledTimes(askedOnce);
   });
 });

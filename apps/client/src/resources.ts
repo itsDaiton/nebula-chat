@@ -161,8 +161,9 @@ export const resources = {
       tooltip: 'Rename',
       label: 'Session title',
       failed: 'Could not rename the Session',
+      hint: 'Enter to save, Esc to cancel',
     },
-    archived: (title?: string) => (title ? `“${title}” archived` : 'Session archived'),
+    archived: 'Session archived',
     single: {
       error: 'Error loading session',
     },
@@ -998,7 +999,7 @@ export const resources = {
     aiStudio: 'AI Studio',
     soon: 'soon',
     sessions: 'Sessions',
-    count: 'Sessions loaded',
+    groups: { today: 'Today', thisWeek: 'This week', earlier: 'Earlier' },
   },
   account: {
     guest: 'Guest',
