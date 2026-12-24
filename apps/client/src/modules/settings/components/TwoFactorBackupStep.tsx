@@ -1,4 +1,3 @@
-import { CheckIcon } from 'lucide-react';
 import { BackupCodes } from '@/modules/settings/components/BackupCodes';
 import { TwoFactorSetupHeader } from '@/modules/settings/components/TwoFactorSetupHeader';
 import { useTwoFactorSetupStore } from '@/modules/settings/stores/useTwoFactorSetupStore';
@@ -13,15 +12,17 @@ export const TwoFactorBackupStep = ({ backupCodes }: TwoFactorBackupStepProps) =
   const reset = useTwoFactorSetupStore((state) => state.reset);
 
   return (
-    <div className="flex flex-col gap-3 px-4 py-3.5">
-      <TwoFactorSetupHeader step={3} text={`${twoFactor.backupStep} ${twoFactor.backupWarning}`} />
-      <BackupCodes codes={backupCodes} />
-      <div>
-        <Button onClick={reset}>
-          <CheckIcon />
+    <div className="flex flex-col gap-3.5 py-3.5">
+      <TwoFactorSetupHeader step={3} />
+      <p className="max-w-[60ch] pt-3.5 text-sm text-muted-foreground">
+        {twoFactor.backupStep}{' '}
+        <strong className="font-medium text-foreground">{twoFactor.backupWarning}</strong>
+      </p>
+      <BackupCodes codes={backupCodes}>
+        <Button size="sm" className="ml-auto" onClick={reset}>
           {twoFactor.done}
         </Button>
-      </div>
+      </BackupCodes>
     </div>
   );
 };

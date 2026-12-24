@@ -1,6 +1,7 @@
 import { ShieldIcon } from 'lucide-react';
 import type { AdminRequirementNoteProps } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
+import { Notice } from '@/shared/components/Notice';
 
 const { adminNotice, adminVerifyNotice } = resources.settings.security;
 
@@ -13,14 +14,12 @@ export const AdminRequirementNote = ({ requirement }: AdminRequirementNoteProps)
   const notice = NOTICES[requirement];
 
   return (
-    <div
-      role="note"
-      className="flex gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm"
+    <Notice
+      icon={ShieldIcon}
+      tone="warning"
+      className="border-transparent px-3.5 py-3 text-foreground-secondary [&>svg]:text-warning"
     >
-      <ShieldIcon className="mt-0.5 size-4 shrink-0 text-warning" />
-      <p>
-        <strong className="font-medium">{notice.title}</strong> {notice.body}
-      </p>
-    </div>
+      <strong className="font-medium">{notice.title}</strong> {notice.body}
+    </Notice>
   );
 };

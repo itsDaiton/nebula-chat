@@ -45,11 +45,11 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
   return (
     <SettingsRow label={text.label} description={text.description}>
       <div className="flex flex-col gap-2 sm:items-end">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <div className="relative" aria-busy={isPending}>
             <Avatar className="size-12">
               {image && <AvatarImage src={image} alt={name} />}
-              <AvatarFallback>{initialsOf(name)}</AvatarFallback>
+              <AvatarFallback className="text-base">{initialsOf(name)}</AvatarFallback>
             </Avatar>
             {upload.isPending && (
               <Loader2Icon
@@ -70,6 +70,7 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
               />
               <Button
                 variant="outline"
+                size="sm"
                 disabled={removal.isPending}
                 loading={upload.isPending}
                 onClick={() => inputRef.current?.click()}
@@ -82,6 +83,7 @@ export const ProfileImageSetting = ({ name, image }: ProfileImageSettingProps) =
           {image && (
             <Button
               variant="ghost"
+              size="sm"
               disabled={upload.isPending}
               loading={removal.isPending}
               onClick={onRemove}

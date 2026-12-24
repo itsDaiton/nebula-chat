@@ -12,8 +12,8 @@ export const TwoFactorPasswordStep = () => {
   const enable = useEnableTwoFactor();
 
   return (
-    <div className="flex flex-col gap-3 px-4 py-3.5">
-      <TwoFactorSetupHeader step={1} text={twoFactor.passwordStep} />
+    <div className="flex flex-col gap-3 py-3.5">
+      <TwoFactorSetupHeader step={1} />
       <PasswordPrompt
         prompt={twoFactor.passwordStep}
         submitLabel={twoFactor.continue}

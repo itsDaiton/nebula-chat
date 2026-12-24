@@ -33,9 +33,5 @@ export const TwoFactorSetting = () => {
     }
   };
 
-  return (
-    <div ref={dropOnLeave} className="contents">
-      {renderStep()}
-    </div>
-  );
+  return <div ref={dropOnLeave}>{renderStep()}</div>;
 };

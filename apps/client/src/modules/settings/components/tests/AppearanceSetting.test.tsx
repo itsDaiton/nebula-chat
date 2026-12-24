@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { stubViewport } from '@/test/viewport';
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { resources } from '@/resources';
 import { APPEARANCE_STORAGE_KEY, useAppearanceStore } from '@/shared/stores/useAppearanceStore';
@@ -24,7 +25,11 @@ beforeEach(() => {
 });
 
 describe('AppearanceSetting', () => {
-  it('applies the theme at once', async () => {
+  it.each([
+    ['its drawings', true],
+    ['a plain list on a phone', false],
+  ])('applies the theme at once from %s', async (_, wide) => {
+    stubViewport(wide);
     await holdSession({ isAnonymous: false });
     await renderRoute('/');
 

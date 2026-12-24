@@ -19,8 +19,8 @@ export const TwoFactorConfirmStep = ({ action }: TwoFactorConfirmStepProps) => {
   const pending = isDisable ? disable : regenerate;
 
   return (
-    <div className="flex flex-col gap-3 px-4 py-3.5">
-      <p className="text-sm font-medium">{twoFactor.label}</p>
+    <div className="flex flex-col gap-3 py-3.5">
+      <p className="text-base font-medium">{twoFactor.label}</p>
       <PasswordPrompt
         prompt={isDisable ? twoFactor.disablePrompt : twoFactor.regeneratePrompt}
         submitLabel={isDisable ? twoFactor.turnOff : twoFactor.regenerate}

@@ -66,7 +66,11 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
     <SettingsRow label={text.label(name)} description={description} stacked={showInput}>
       <div className={cn('flex flex-col gap-2', !showInput && 'sm:items-end')}>
         {showInput ? (
-          <form onSubmit={(event) => void onSubmit(event)} className="flex gap-2" noValidate>
+          <form
+            onSubmit={(event) => void onSubmit(event)}
+            className="flex items-center gap-2"
+            noValidate
+          >
             <Input
               className="flex-1"
               type="password"
@@ -86,11 +90,17 @@ export const OwnKeySetting = ({ provider, stored }: OwnKeySettingProps) => {
             )}
           </form>
         ) : (
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => startEditing(provider)}>
+          <div className="flex gap-4 max-sm:gap-2">
+            <Button variant="outline" size="sm" onClick={() => startEditing(provider)}>
               {text.replace}
             </Button>
-            <Button variant="ghost" loading={removal.isPending} onClick={onRemove}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-foreground-secondary"
+              loading={removal.isPending}
+              onClick={onRemove}
+            >
               {text.remove}
             </Button>
           </div>

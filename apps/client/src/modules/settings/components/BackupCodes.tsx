@@ -8,33 +8,33 @@ import { downloadText } from '@/shared/utils/downloadText';
 const { twoFactor } = resources.settings.security;
 
 /** The backup codes, with Copy and Download; they are only ever shown once. */
-export const BackupCodes = ({ codes }: BackupCodesProps) => {
+export const BackupCodes = ({ codes, children }: BackupCodesProps) => {
   const { copy } = useCopyToClipboard();
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3.5">
       <ul
         aria-label={twoFactor.backupCodes}
-        className="grid max-w-sm grid-cols-2 gap-1.5 font-mono text-base"
+        className="grid grid-cols-2 gap-x-8 gap-y-2.5 rounded-lg bg-raised px-[22px] py-[18px] font-mono text-base leading-[18px]"
       >
         {codes.map((code) => (
-          <li key={code} className="rounded-sm bg-raised px-2.5 py-1">
-            {code}
-          </li>
+          <li key={code}>{code}</li>
         ))}
       </ul>
-      <div className="flex gap-2">
-        <Button variant="outline" onClick={() => void copy(codes.join('\n'))}>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="sm" onClick={() => void copy(codes.join('\n'))}>
           <CopyIcon />
           {twoFactor.copyCodes}
         </Button>
         <Button
           variant="outline"
+          size="sm"
           onClick={() => downloadText(`${codes.join('\n')}\n`, twoFactor.downloadName)}
         >
           <DownloadIcon />
           {twoFactor.downloadCodes}
         </Button>
+        {children}
       </div>
     </div>
   );

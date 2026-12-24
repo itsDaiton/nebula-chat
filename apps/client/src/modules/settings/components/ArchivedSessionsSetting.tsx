@@ -31,7 +31,7 @@ export const ArchivedSessionsSetting = () => {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5">
       <p className="text-sm text-muted-foreground">{archived.description}</p>
       {error && <FieldError>{archived.error}</FieldError>}
       {isLoading && (
@@ -47,15 +47,17 @@ export const ArchivedSessionsSetting = () => {
           {sessions.map((session) => (
             <SettingsRow
               key={session.id}
-              label={session.title}
+              label={<span className="text-sm">{session.title}</span>}
               description={archived.meta(
                 formatRelativeTime(session.archivedAt ?? session.createdAt, now),
                 session.messageCount,
               )}
             >
-              <div className="flex gap-2">
+              <div className="flex gap-4 max-sm:gap-2">
                 <Button
                   variant="ghost"
+                  size="sm"
+                  className="text-foreground-secondary"
                   aria-label={`${archived.open} ${session.title}`}
                   onClick={() => open(session.id)}
                 >
@@ -64,6 +66,7 @@ export const ArchivedSessionsSetting = () => {
                 </Button>
                 <Button
                   variant="outline"
+                  size="sm"
                   aria-label={`${archived.restore} ${session.title}`}
                   disabled={isPending && variables.sessionId !== session.id}
                   loading={isPending && variables.sessionId === session.id}
@@ -86,7 +89,7 @@ export const ArchivedSessionsSetting = () => {
       )}
       {hasMore && (
         <div>
-          <Button variant="outline" loading={isLoadingMore} onClick={loadMore}>
+          <Button variant="outline" size="sm" loading={isLoadingMore} onClick={loadMore}>
             {archived.loadMore}
           </Button>
         </div>

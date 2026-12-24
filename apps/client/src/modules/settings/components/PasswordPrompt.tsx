@@ -36,7 +36,7 @@ export const PasswordPrompt = ({
       onSubmit={(event) => void handleSubmit(({ password }) => onSubmit(password))(event)}
       className="flex max-w-sm flex-col gap-2"
     >
-      <label htmlFor={id} className="text-sm text-muted-foreground">
+      <label htmlFor={id} className="text-sm font-medium">
         {prompt}
       </label>
       <PasswordInput

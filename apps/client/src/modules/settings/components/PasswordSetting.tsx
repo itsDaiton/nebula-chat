@@ -38,17 +38,20 @@ export const PasswordSetting = () => {
     : changePassword.description;
 
   return (
-    <div ref={foldOnLeave} className="contents">
+    <div ref={foldOnLeave}>
       <SettingsRow label={changePassword.title} description={description}>
-        <Button variant="outline" onClick={togglePasswordForm} aria-expanded={isPasswordFormOpen}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={togglePasswordForm}
+          aria-expanded={isPasswordFormOpen}
+        >
           {isPasswordFormOpen ? changePassword.cancel : changePassword.open}
         </Button>
       </SettingsRow>
       {isPasswordFormOpen && (
-        <div className="px-4 py-4">
-          <div className="max-w-sm">
-            <AuthForm config={CHANGE_PASSWORD_FORM} header="none" compact onSuccess={onChanged} />
-          </div>
+        <div className="max-w-sm pt-1 pb-4">
+          <AuthForm config={CHANGE_PASSWORD_FORM} header="none" compact onSuccess={onChanged} />
         </div>
       )}
     </div>

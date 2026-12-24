@@ -15,23 +15,30 @@ export const TwoFactorCodeField = ({ control, isPending, error }: TwoFactorCodeF
   const { id, fieldProps } = useFieldIds(Boolean(error));
 
   return (
-    <>
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {twoFactor.code}
       </label>
-      <div className="flex flex-wrap items-center gap-3">
-        <TotpInput
-          value={field.value}
-          onChange={field.onChange}
-          onBlur={field.onBlur}
-          id={id}
-          aria-invalid={fieldProps['aria-invalid']}
-        />
-        <Button type="submit" disabled={field.value.length !== TOTP_CODE_LENGTH || isPending}>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="[&_[data-slot=input-otp-group]]:gap-1.5 max-sm:[&_[data-slot=input-otp-slot]]:h-11 sm:[&_[data-slot=input-otp-slot]]:w-[34px]">
+          <TotpInput
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            id={id}
+            aria-invalid={fieldProps['aria-invalid']}
+          />
+        </div>
+        <Button
+          type="submit"
+          size="sm"
+          className="h-10"
+          disabled={field.value.length !== TOTP_CODE_LENGTH || isPending}
+        >
           {twoFactor.verify}
         </Button>
       </div>
       <FieldError>{error}</FieldError>
-    </>
+    </div>
   );
 };
