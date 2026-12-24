@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.4.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.3.0...nebula-chat-client-v6.4.0) (2026-12-24)
+
+
+### Features
+
+* **client:** NEB-1347 Run card and Inspector ([#1364](https://github.com/itsDaiton/nebula-chat/issues/1364)) ([5d4ef96](https://github.com/itsDaiton/nebula-chat/commit/5d4ef96a886731d913a65961d02797655265a6a6))
+
 ## [6.3.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.2.1...nebula-chat-client-v6.3.0) (2026-12-24)
 
 
