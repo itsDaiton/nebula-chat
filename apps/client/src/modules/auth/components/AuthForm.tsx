@@ -72,12 +72,12 @@ export const AuthForm = <Values extends FieldValues>({
     });
 
   if (isSuccess && successMessage) {
-    return <CardStatus title={title} status="success" message={successMessage} />;
+    return <CardStatus title={title} status="sent" message={successMessage} />;
   }
 
   return (
     <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} aria-label={label} noValidate>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3.5">
         {header === 'full' && <CardHeading title={title} description={description} />}
         {header === 'description' && <p className="text-sm text-muted-foreground">{description}</p>}
         <FormAlert message={errors.root?.server?.message} />

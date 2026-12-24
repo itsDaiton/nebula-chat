@@ -1,4 +1,5 @@
-import type { StarGroup, StarTone } from '@/shared/types/types';
+import type { Star, StarGroup, StarTone } from '@/shared/types/types';
+import { groupStars, seededRandom } from '@/shared/utils/starField';
 
 const STARS = 1500;
 const ARMS = 4;
@@ -10,31 +11,15 @@ const FADE_TO = 205;
 
 export const GALAXY_VIEW_BOX = '-520 -270 1040 486';
 
-const seededRandom = (seed: number) => {
-  let state = seed;
-  return () => {
-    state = (state * 16807) % 2147483647;
-    return state / 2147483647;
-  };
-};
-
 const toneOf = (random: () => number): StarTone => {
   if (random() > 0.88) return 'rose';
   return random() > 0.6 ? 'teal' : 'plain';
 };
 
-const round = (value: number) => Math.round(value * 100) / 100;
-
-const dot = (x: number, y: number, radius: number) => {
-  const r = round(radius);
-  const d = round(radius * 2);
-  return `M${round(x - radius)} ${round(y)}a${r} ${r} 0 1 0 ${d} 0a${r} ${r} 0 1 0 -${d} 0`;
-};
-
-/** A four-armed spiral of fixed stars, joined into one path per tone and opacity step so the page holds few nodes. */
+/** A four-armed spiral of fixed stars. */
 export const createGalaxyStars = (): StarGroup[] => {
   const random = seededRandom(SEED);
-  const groups = new Map<string, StarGroup>();
+  const stars: Star[] = [];
 
   for (let star = 0; star < STARS; star++) {
     const reach = random() ** 0.75;
@@ -50,13 +35,8 @@ export const createGalaxyStars = (): StarGroup[] => {
     const x = flatX * Math.cos(TILT) - flatY * Math.sin(TILT);
     const y = flatX * Math.sin(TILT) + flatY * Math.cos(TILT);
     const fade = Math.min(1, Math.max(0, (FADE_TO - y) / (FADE_TO - FADE_FROM)));
-    const opacity = Math.round(brightness * fade * 10) / 10;
-    if (opacity === 0) continue;
-
-    const key = `${tone}-${opacity}`;
-    const group = groups.get(key) ?? { key, tone, opacity, path: '' };
-    groups.set(key, { ...group, path: group.path + dot(x, y, radius) });
+    stars.push({ x, y, radius, tone, opacity: brightness * fade });
   }
 
-  return [...groups.values()];
+  return groupStars(stars);
 };

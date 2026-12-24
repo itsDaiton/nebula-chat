@@ -1,5 +1,4 @@
 import type { SocialProvider } from '@nebula-chat/contracts';
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { FieldValues, Path, UseFormRegisterReturn } from 'react-hook-form';
 import type { z } from 'zod';
@@ -103,6 +102,8 @@ export type AuthFormSubmitProps = {
   isPending: boolean;
 };
 
+export type AuthFieldErrorProps = { id: string; message: string | undefined };
+
 export type AuthFormFieldProps = {
   label: string;
   type: AuthFieldConfig<FieldValues>['type'];
@@ -129,8 +130,6 @@ export type AuthOutcome =
 export type AuthSearch = z.infer<typeof authSearchSchema>;
 
 export type AuthOutcomeViewProps = { outcome: AuthOutcome };
-
-export type OutcomeIconProps = { icon: LucideIcon; className?: string };
 
 /** "No account? Sign up" under the form, and its reverse. */
 export type AuthSwitchProps = { prompt: string; action: string; onSwitch: () => void };
@@ -192,4 +191,8 @@ export type AccessUser = UserPluginFields & {
 
 /** Where a rule comparing two fields reports, and what it says. */
 
-export type ResendVerificationButtonProps = { variant?: 'default' | 'outline' };
+export type ResendVerificationButtonProps = {
+  variant?: 'default' | 'outline';
+  /** The one action of a result card: as wide as the card, and without its icon. */
+  block?: boolean;
+};

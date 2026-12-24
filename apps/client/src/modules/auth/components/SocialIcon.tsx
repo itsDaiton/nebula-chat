@@ -13,7 +13,7 @@ const marks = {
 };
 
 export const SocialIcon = ({ provider }: SocialIconProps) => (
-  <svg viewBox={marks[provider].viewBox} fill="currentColor" aria-hidden className="size-4">
+  <svg viewBox={marks[provider].viewBox} fill="currentColor" aria-hidden className="size-[15px]">
     <path d={marks[provider].path} />
   </svg>
 );

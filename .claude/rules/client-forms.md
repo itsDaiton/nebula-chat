@@ -28,7 +28,7 @@ dialog's title, `none` inside a labelled settings row.
   shadcn's `FieldError`, wired by `useFieldIds(hasError)` (`shared/hooks/useFieldIds.ts`: a unique `id`, `errorId` and
   the `aria-invalid` / `aria-errormessage` props to spread on the input; never a hard-coded DOM id), so tests assert
   with `toHaveAccessibleErrorMessage`. An inline failure that is not a field's (a request error under a row) is
-  also a `FieldError`, never a hand-written `<p role="alert" className="text-destructive">`.
+  also a `FieldError` (auth forms wrap it in `AuthFieldError`, which adds the icon), never a hand-written `<p role="alert" className="text-destructive">`.
 - **Server failures go through `setServerError`** (`shared/utils/setServerError.ts`): a failure that names a field
   the form has goes under it, anything else to `root.server`, rendered as a `FormAlert` above the fields. Flag that
   mutation `meta: { inlineError: true }` so it is not toasted too.

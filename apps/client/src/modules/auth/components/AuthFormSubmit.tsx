@@ -9,7 +9,7 @@ export const AuthFormSubmit = ({ label, compact, destructive, isPending }: AuthF
     size={compact ? 'default' : 'lg'}
     variant={destructive ? 'destructive' : 'default'}
     loading={isPending}
-    className={cn('mt-2', compact ? 'self-start' : 'w-full')}
+    className={cn('mt-1', compact ? 'self-start' : 'w-full')}
   >
     {isPending ? resources.auth.actions.working : label}
   </Button>

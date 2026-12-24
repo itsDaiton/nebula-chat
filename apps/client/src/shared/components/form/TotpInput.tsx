@@ -8,7 +8,8 @@ import {
 } from '@/shared/components/ui/input-otp';
 import type { TotpInputProps } from '@/shared/types/types';
 
-const LARGE_SLOT = 'h-[50px] w-10 rounded-md font-mono text-xl font-medium sm:w-11';
+// Shrinks below its 44 px on a narrow phone rather than leave the card.
+const LARGE_SLOT = 'h-[50px] w-11 min-w-0 rounded-md font-mono text-xl font-medium';
 const COMPACT_SLOT =
   'size-10 rounded-md border font-mono text-lg first:rounded-md first:border last:rounded-md';
 
@@ -29,13 +30,13 @@ export const TotpInput = ({ size = 'compact', ...props }: TotpInputProps) => (
   >
     {size === 'large' ? (
       <>
-        <InputOTPGroup className="gap-2">
+        <InputOTPGroup className="min-w-0 gap-2">
           {indexes(0, HALF).map((index) => (
             <InputOTPSlot key={index} index={index} className={LARGE_SLOT} />
           ))}
         </InputOTPGroup>
         <InputOTPSeparator className="w-2.5 text-faint [&_svg]:w-2.5" />
-        <InputOTPGroup className="gap-2">
+        <InputOTPGroup className="min-w-0 gap-2">
           {indexes(HALF, TOTP_CODE_LENGTH).map((index) => (
             <InputOTPSlot key={index} index={index} className={LARGE_SLOT} />
           ))}

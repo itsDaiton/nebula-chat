@@ -6,7 +6,7 @@ export const AuthSwitch = ({ prompt, action, onSwitch }: AuthSwitchProps) => (
     {prompt}{' '}
     <Button
       variant="link"
-      className="h-auto p-0 text-sm text-foreground underline underline-offset-3"
+      className="relative h-auto p-0 text-sm font-normal text-foreground underline underline-offset-3 max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-3"
       onClick={onSwitch}
     >
       {action}

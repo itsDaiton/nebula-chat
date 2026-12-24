@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/button';
 
 export const ResendVerificationButton = ({
   variant = 'outline',
+  block = false,
 }: ResendVerificationButtonProps) => {
   const { user } = useAuth();
   const { mutate: resend, isPending } = useResendVerification();
@@ -15,11 +16,12 @@ export const ResendVerificationButton = ({
   return (
     <Button
       variant={variant}
-      className="shrink-0"
+      size={block ? 'lg' : 'default'}
+      className={block ? 'w-full' : 'shrink-0'}
       loading={isPending}
       onClick={() => resend(user.email)}
     >
-      <MailCheckIcon />
+      {!block && <MailCheckIcon />}
       {resources.auth.emailVerification.resend}
     </Button>
   );

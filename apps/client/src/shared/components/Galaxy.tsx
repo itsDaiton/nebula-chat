@@ -1,10 +1,9 @@
+import { StarPaths } from '@/shared/components/StarPaths';
 import type { GalaxyProps } from '@/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 import { createGalaxyStars, GALAXY_VIEW_BOX } from '@/shared/utils/galaxyStars';
 
 const stars = createGalaxyStars();
-
-const toneClass = { plain: 'fill-foreground', teal: 'fill-star', rose: 'fill-rose' };
 
 /** Still decoration above a message in a flex column: it gives up its height, down to none, before the text does. */
 export const Galaxy = ({ className }: GalaxyProps) => (
@@ -17,8 +16,6 @@ export const Galaxy = ({ className }: GalaxyProps) => (
       className,
     )}
   >
-    {stars.map(({ key, tone, opacity, path }) => (
-      <path key={key} d={path} opacity={opacity} className={toneClass[tone]} />
-    ))}
+    <StarPaths stars={stars} />
   </svg>
 );

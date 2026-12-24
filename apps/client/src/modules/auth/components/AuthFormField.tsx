@@ -1,6 +1,7 @@
+import { AuthFieldError } from '@/modules/auth/components/AuthFieldError';
 import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
 import type { AuthFormFieldProps } from '@/modules/auth/types/types';
-import { Field, FieldError, FieldLabel } from '@/shared/components/ui/field';
+import { Field, FieldLabel } from '@/shared/components/ui/field';
 import { Input } from '@/shared/components/ui/input';
 import { PasswordInput } from '@/shared/components/ui/password-input';
 import { useFieldIds } from '@/shared/hooks/useFieldIds';
@@ -23,10 +24,12 @@ export const AuthFormField = ({
   return (
     <Field
       data-invalid={Boolean(error)}
-      className="relative"
+      className="relative gap-1.5 data-[invalid=true]:text-foreground"
       ref={type === 'password' ? hideOnLeave : undefined}
     >
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id} className="leading-normal">
+        {label}
+      </FieldLabel>
       {type === 'password' ? (
         <PasswordInput
           autoComplete={autoComplete}
@@ -38,7 +41,7 @@ export const AuthFormField = ({
       ) : (
         <Input type={type} autoComplete={autoComplete} {...invalid} {...registration} />
       )}
-      <FieldError id={errorId}>{error}</FieldError>
+      <AuthFieldError id={errorId} message={error} />
       {/* Shown in the label row but after the input in the DOM, so Tab goes straight from field to field. */}
       {labelAction && (
         <div className="absolute top-0 right-0 flex h-5 w-auto! items-center">{labelAction}</div>

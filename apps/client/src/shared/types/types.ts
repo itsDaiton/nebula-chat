@@ -194,6 +194,13 @@ export type ErrorStateProps = {
 
 export type SkeletonListProps = { count: number; className?: string };
 
+export type OutcomeIconProps = {
+  icon: LucideIcon;
+  className?: string;
+  /** Plain on a result card, in a rounded frame on a sign-in that stopped short. */
+  framed?: boolean;
+};
+
 export type CardSkeletonProps = { label: string };
 
 export type CardHeadingProps = {
@@ -201,9 +208,12 @@ export type CardHeadingProps = {
   description?: ReactNode;
 };
 
+/** What a result card reports: `sent` is an email on its way, `warning` a dead link with a way to get a new one. */
+export type CardOutcome = AlertStatus | 'warning' | 'sent';
+
 export type CardStatusProps = {
   title: string;
-  status: AlertStatus;
+  status: CardOutcome;
   message: string;
   children?: ReactNode;
 };
@@ -244,8 +254,12 @@ export type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;
 
 export type StarTone = 'plain' | 'teal' | 'rose';
 
+export type Star = { x: number; y: number; radius: number; tone: StarTone; opacity: number };
+
 /** Every star of one tone and opacity, as one SVG path. */
 export type StarGroup = { key: string; tone: StarTone; opacity: number; path: string };
+
+export type StarPathsProps = { stars: StarGroup[] };
 
 export type GalaxyProps = { className?: string };
 

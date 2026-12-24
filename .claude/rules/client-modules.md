@@ -21,7 +21,7 @@ A concept has one owning place. A piece a second module needs moves to `shared/`
 - **Module imports run one way.** `auth` imports no other module: a per-user store registers its reset with
   `onIdentityChange` (`auth/utils/identityReset.ts`) instead of `useIdentityChange` importing it, and a feature that
   belongs to Settings, chat or Admin lives there (`settings/utils/settingsForms.ts`, chat's `EmailVerificationPrompt`,
-  `useAdminPaletteActions`). Card-page pieces (`FormAlert`, `CardHeading`, `CardStatus`, `CardSkeleton`) are in
+  `useAdminPaletteActions`). Card-page pieces (`FormAlert`, `CardHeading`, `CardStatus` (the one result card), `OutcomeIcon`, `CardSkeleton`) are in
   `shared/components/form/`.
 - **Another module's `utils/` is its internals.** Only `runs` and `auth` publish theirs; a util a second module needs moves to `shared/`. `deps:check` warns on a new cross-module `utils/` import (`client-no-cross-module-utils`).
 - **Run presentation is `modules/runs/`**, which imports no other module: `RunStep` (a saved Step and a streamed one are the same

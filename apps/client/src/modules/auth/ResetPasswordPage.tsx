@@ -31,7 +31,7 @@ export const ResetPasswordPage = () => {
   };
 
   return (
-    <AuthLayout footer={<BackToSignIn />}>
+    <AuthLayout>
       {token && error === undefined ? (
         <AuthForm
           config={resetPasswordForm(token)}
@@ -39,7 +39,11 @@ export const ResetPasswordPage = () => {
           onError={showInvalidLink}
         />
       ) : (
-        <CardStatus title={resetPassword.title} status="error" message={resetPassword.linkInvalid}>
+        <CardStatus
+          title={resetPassword.title}
+          status="warning"
+          message={resetPassword.linkInvalid}
+        >
           <Link
             to="/auth/forgot-password"
             className={buttonVariants({ size: 'lg', className: 'w-full' })}
@@ -48,6 +52,7 @@ export const ResetPasswordPage = () => {
           </Link>
         </CardStatus>
       )}
+      <BackToSignIn />
     </AuthLayout>
   );
 };
