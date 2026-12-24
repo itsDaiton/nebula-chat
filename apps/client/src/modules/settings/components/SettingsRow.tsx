@@ -10,12 +10,12 @@ export const SettingsRow = ({
 }: SettingsRowProps) => (
   <div
     className={cn(
-      'flex flex-col gap-3 px-4 py-3.5',
-      !stacked && 'sm:flex-row sm:items-center sm:justify-between sm:gap-6',
+      'flex flex-col gap-2.5 py-3.5',
+      !stacked && 'sm:flex-row sm:items-center sm:justify-between sm:gap-4',
     )}
   >
     <div className="min-w-0">
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-base font-medium">{label}</p>
       {description && <div className="text-sm text-muted-foreground">{description}</div>}
     </div>
     {children && <div className="shrink-0">{children}</div>}

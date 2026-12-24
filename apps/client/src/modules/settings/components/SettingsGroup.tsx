@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-/** A bordered card whose rows are separated by hairlines. */
+/** Plain rows split by thin lines. */
 export const SettingsGroup = ({ children }: { children: ReactNode }) => (
-  <div className="divide-y divide-border rounded-lg border border-border">{children}</div>
+  <div className="divide-y divide-border">{children}</div>
 );

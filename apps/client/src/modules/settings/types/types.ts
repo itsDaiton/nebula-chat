@@ -1,6 +1,6 @@
 import type { AppearanceValues } from '@/shared/types/types';
 import type { LucideIcon } from 'lucide-react';
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode, RefCallback } from 'react';
 import type { Control } from 'react-hook-form';
 import type { AdminRequirement } from '@/modules/auth/types/types';
 import type { OwnKey } from '@/libs/api/generated/model/ownKey';
@@ -36,7 +36,7 @@ export type SettingsIndexEntry = {
 export type SettingsNavProps = {
   sections: SettingsSection[];
   activeId: SettingsSectionId | undefined;
-  activeRef: RefObject<HTMLButtonElement | null>;
+  activeRef: RefCallback<HTMLButtonElement>;
   onPick: (id: SettingsSectionId) => void;
 };
 
@@ -66,7 +66,7 @@ export type PasswordChangeState = {
 
 /** One setting: what it is on the left, its control on the right. */
 export type SettingsRowProps = {
-  label: string;
+  label: ReactNode;
   description?: ReactNode;
   /** The control goes beneath the label rather than beside it, for a wide control. */
   stacked?: boolean;
@@ -141,6 +141,8 @@ export type TwoFactorCodeFieldProps = {
 
 export type BackupCodesProps = {
   codes: string[];
+  /** Sits at the end of the Copy and Download row. */
+  children?: ReactNode;
 };
 
 export type SegmentedControlProps<Value extends string> = {
@@ -152,7 +154,7 @@ export type SegmentedControlProps<Value extends string> = {
 
 export type TwoFactorSetupHeaderProps = {
   step?: number;
-  text: string;
+  text?: string;
   onCancel?: () => void;
 };
 

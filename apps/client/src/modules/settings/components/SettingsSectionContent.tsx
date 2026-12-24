@@ -21,7 +21,7 @@ export const SettingsSectionContent = ({ section }: { section: SettingsSectionId
       return <ProfileSettings />;
     case 'security':
       return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3.5">
           <AdminRequirementNote requirement={adminRequirement} />
           <SettingsGroup>
             <PasswordSetting />
