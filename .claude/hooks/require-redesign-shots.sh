@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Redesign gate (docs/design/redesign/README.md): no client UI edit before the ticket's mockups are open.
-# `record` (PostToolUse on Artifact) marks the session once a `shots/` file is read from the artifact;
+# `record` (PostToolUse on Artifact or the claude-artifacts MCP server's read_file) marks the session once a
+# `shots/` file is read from the artifact;
 # `gate` (PreToolUse on Edit|Write) blocks .tsx/.css edits under apps/client/src until that mark exists.
 
 set -u
@@ -16,7 +17,7 @@ case "$mode" in
 record)
   read_shots="$(printf '%s' "$payload" | jq -r '
     .tool_input as $i
-    | select(($i.action // "") == "read")
+    | select(($i.action // "") == "read" or .tool_name == "mcp__claude-artifacts__read_file")
     | [($i.path // empty), ($i.paths // [] | .[])] | map(select(startswith("shots/"))) | length')"
   if [ "${read_shots:-0}" -gt 0 ] 2>/dev/null; then
     mkdir -p "$(dirname "$marker")" && touch "$marker"
@@ -35,8 +36,9 @@ gate)
 1. Artifact tool, action "list": take the artifact titled "Nebula Redesign Mockups".
 2. Artifact tool, action "read" on its URL with path "shots/<file>.png" for every screenshot your
   ticket names (docs/design/redesign/README.md#screens maps tickets to files), then Read each saved PNG.
+  Without the Artifact tool, use the claude-artifacts MCP server: list_artifacts, then read_file with "paths".
 3. Retry this edit.
-If the Artifact tool is missing or the list has no such artifact, STOP and tell the user: do not build
+If both are missing or the list has no such artifact, STOP and tell the user: do not build
 the UI from the ticket text alone. If the change has no visual surface at all, say so to the user, then
 run: mkdir -p "$(dirname "$marker")" && touch "$marker"
 EOF
