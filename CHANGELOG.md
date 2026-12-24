@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.3.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.2.1...nebula-chat-v10.3.0) (2026-12-24)
+
+
+### Features
+
+* **client:** NEB-1345 raised sheet layout with the new left panel ([#1358](https://github.com/itsDaiton/nebula-chat/issues/1358)) ([07809b4](https://github.com/itsDaiton/nebula-chat/commit/07809b4d81b7fcc6d2966ae48496f753f9acbfe8))
+
 ## [10.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.2.0...nebula-chat-v10.2.1) (2026-12-24)
 
 
