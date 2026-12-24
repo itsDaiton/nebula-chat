@@ -23,6 +23,7 @@ export const resources = {
       withName: (greeting: string, name: string) => `${greeting}, ${name}`,
     },
     hint: 'Turn on Run to let Agents plan, analyse and review the answer.',
+    signUp: 'Sign up',
     guestHint: 'Ask anything. Sign up to keep your Sessions and unlock Runs.',
     emptySession: 'This session has no messages yet.',
     emptySessionHint: 'Start the session by asking Nebula Chat something!',

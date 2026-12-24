@@ -48,11 +48,11 @@ export const AccountFooter = () => {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <Link to="/auth" className={cn(buttonVariants({ variant: 'outline' }), 'h-9')}>
+          <Link to="/auth" className={cn(buttonVariants({ variant: 'outline' }), 'h-9 bg-hover')}>
             {resources.auth.actions.signIn}
           </Link>
-          <Link to="/auth" className={cn(buttonVariants({ variant: 'secondary' }), 'h-9')}>
-            {resources.auth.actions.signUp}
+          <Link to="/auth" className={cn(buttonVariants(), 'h-9')}>
+            {resources.account.signUp}
           </Link>
         </div>
       </div>

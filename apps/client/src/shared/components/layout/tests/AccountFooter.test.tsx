@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { resources } from '@/resources';
 import { aSession } from '@/test/auth';
 import { describe, expect, it } from 'vitest';
-import { renderPanel, setUpLeftPanelTests } from '@/test/leftPanel';
+import { panel, renderPanel, setUpLeftPanelTests } from '@/test/leftPanel';
 
 setUpLeftPanelTests();
 
@@ -28,7 +28,7 @@ describe('the account footer', () => {
     await renderPanel('/', aSession());
 
     expect(await screen.findByRole('link', { name: resources.auth.actions.signIn })).toBeVisible();
-    expect(screen.getByRole('link', { name: resources.auth.actions.signUp })).toBeVisible();
+    expect(panel().getByRole('link', { name: resources.account.signUp })).toBeVisible();
     expect(
       screen.queryByRole('button', { name: resources.userMenu.label }),
     ).not.toBeInTheDocument();
