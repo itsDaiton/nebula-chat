@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.5.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.3...nebula-chat-v10.5.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* report Sonar without holding up the merge gate ([#1374](https://github.com/itsDaiton/nebula-chat/issues/1374)) ([5fcfaf5](https://github.com/itsDaiton/nebula-chat/commit/5fcfaf5f457b4117fd38a4ca03adcdf9e248749a))
+
 ## [10.5.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.2...nebula-chat-v10.5.3) (2026-12-25)
 
 
