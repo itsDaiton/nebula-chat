@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.0.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.0.3...nebula-chat-server-v6.0.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* **server,client:** keep a Run on screen after a reload ([#1382](https://github.com/itsDaiton/nebula-chat/issues/1382)) ([bad2765](https://github.com/itsDaiton/nebula-chat/commit/bad2765cfa42436c3c3fff6a716615a453455102))
+
 ## [6.0.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.0.2...nebula-chat-server-v6.0.3) (2026-12-24)
 
 
