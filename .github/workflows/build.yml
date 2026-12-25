@@ -31,6 +31,7 @@ jobs:
       pull-requests: read
     outputs:
       matrix: ${{ steps.set.outputs.matrix }}
+      sonar_matrix: ${{ steps.set.outputs.sonar_matrix }}
       has_changes: ${{ steps.set.outputs.has_changes }}
       dirs: ${{ steps.set.outputs.dirs }}
       filters: ${{ steps.set.outputs.filters }}
@@ -60,7 +61,7 @@ jobs:
           set -euo pipefail
           # Each package's coverage excludes come from its `coverage-exclude.json`, the file its vitest.config reads,
           # so Sonar and Vitest measure the same denominator.
-          # An empty `key` means the package has no Sonar project yet: its Sonar steps skip.
+          # An empty `key` means the package has no Sonar project yet: it gets no Sonar leg.
           all='[
             {"id":"client","name":"nebula-chat-client","dir":"apps/client","filter":"@nebula-chat/client","lint":"apps/client/","key":"itsDaiton_nebula-chat-client","project":"Nebula-Chat-Client"},
             {"id":"server","name":"nebula-chat-server","dir":"apps/server","filter":"@nebula-chat/server","lint":"apps/server/","key":"itsDaiton_nebula-chat-server","project":"Nebula-Chat-Server"},
@@ -105,6 +106,7 @@ jobs:
           count=$(echo "$selected" | jq 'length')
           {
             echo "matrix=$matrix"
+            echo "sonar_matrix=$(jq -c '{include: map(select(.key != ""))}' <<<"$selected")"
             echo "dirs=$(jq -r '[.[].lint] | join(" ")' <<<"$selected")"
             echo "filters=$(jq -r '[.[] | "--filter=" + .filter] | join(" ")' <<<"$selected")"
           } >> "$GITHUB_OUTPUT"
@@ -169,19 +171,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write
-      issues: write
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.changes.outputs.matrix) }}
     env:
-      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
       # No store cache: unpacking it took longer than downloading the packages.
       - name: Set up pnpm and Node.js
@@ -201,9 +199,50 @@ jobs:
       # The `test` task depends on ^build, so workspace libraries are
       # exercised as their published dist artifact rather than as source (ADR-0008).
       # Vitest's own coverage thresholds fail this step below 80%, which is the
-      # real gate — the Sonar steps below are skipped without SONAR_TOKEN, so a
-      # Sonar-only gate would not apply to dependabot or fork PRs.
+      # gate: the `sonar` job reports after the merge gate and never runs without SONAR_TOKEN.
       - name: Test
+        env:
+          MATRIX_FILTER: ${{ matrix.filter }}
+        run: pnpm turbo run test --filter="$MATRIX_FILTER" -- --coverage
+
+  # Reports, but does not hold up `build-result`: the scan and gate took 45 s after the last test (ADR-0008).
+  sonar:
+    name: sonar (${{ matrix.id }})
+    needs: [changes, test]
+    if: ${{ needs.changes.outputs.sonar_matrix != '{"include":[]}' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.changes.outputs.sonar_matrix) }}
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: '.nvmrc'
+          install: false
+      - name: Cache turbo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .turbo
+          key: turbo-${{ matrix.name }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ matrix.name }}-
+      - name: Install dependencies
+        run: pnpm install --ignore-scripts
+      # Replays the coverage and library builds the `test` leg left in the turbo cache.
+      - name: Restore coverage
         env:
           MATRIX_FILTER: ${{ matrix.filter }}
         run: pnpm turbo run test --filter="$MATRIX_FILTER" -- --coverage
@@ -214,7 +253,7 @@ jobs:
       # package's coverage-exclude.json, which its vitest.config reads too. A file excluded from one gate
       # and not the other makes "80% enforced twice" two different numbers.
       - name: SonarQube scan
-        if: ${{ env.SONAR_TOKEN != '' && matrix.key != '' }}
+        if: ${{ env.SONAR_TOKEN != '' }}
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         with:
           projectBaseDir: ${{ matrix.dir }}
@@ -233,13 +272,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Evaluate quality gate
         id: quality_gate
-        if: ${{ env.SONAR_TOKEN != '' && matrix.key != '' }}
+        if: ${{ env.SONAR_TOKEN != '' }}
         uses: SonarSource/sonarqube-quality-gate-action@7a5fffe8e523c40e0c740b6bc2712ab503e52efa # v1.2.1
         with:
           scanMetadataReportFile: ${{ matrix.dir }}/.scannerwork/report-task.txt
           pollingTimeoutSec: 300
       - name: Publish Sonar summary
-        if: ${{ always() && env.SONAR_TOKEN != '' && matrix.key != '' }}
+        if: ${{ always() && env.SONAR_TOKEN != '' }}
         env:
           MATRIX_DIR: ${{ matrix.dir }}
           MATRIX_NAME: ${{ matrix.name }}
@@ -263,7 +302,7 @@ jobs:
             fi
           } >> "${GITHUB_STEP_SUMMARY}"
       - name: Comment quality gate in PR
-        if: ${{ always() && github.event_name == 'pull_request' && env.SONAR_TOKEN != '' && matrix.key != '' }}
+        if: ${{ always() && github.event_name == 'pull_request' && env.SONAR_TOKEN != '' }}
         run: pnpm exec tsx scripts/post-sonar-quality-comment.ts
         env:
           APP_NAME: ${{ matrix.name }}

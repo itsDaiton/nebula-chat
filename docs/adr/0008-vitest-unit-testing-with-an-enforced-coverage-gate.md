@@ -126,6 +126,10 @@ client, migrations — are added to `sonar.coverage.exclusions` as they are iden
 Excluding a file from _coverage_ is not excluding it from _testing_; it is an assertion that there is no
 behavior there to assert on.
 
+**Amended 2026-12-24.** Sonar still scans every PR and `main` push and reports its quality gate, but in a job after the
+tests that `build-result` does not wait for: it added about 45 s to every merge. In 30 days it stopped 4 PR legs on
+the gate and 8 on scan errors that were the service's own. Vitest's thresholds are now the only coverage gate.
+
 **Amended 2026-12-15 (NEB-1196).** 80% is a floor, not a target to pad past: coverage is expected to settle near it, and the `prune-tests` skill defines what a test must guard.
 
 **The gate goes live in the same PR that adds the tests**, so the PR gates itself. A threshold deferred to "the next PR" has a way of not arriving.
