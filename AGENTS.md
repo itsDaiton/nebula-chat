@@ -22,6 +22,7 @@ Local setup and env files: [README.md](./README.md).
 ```bash
 pnpm install
 pnpm run lint:fix && pnpm run format           # after every code change; builds the libs first (type-aware rules); zero warnings
+pnpm run lint                                  # uncached, as in CI: `lint:fix` re-lints edited files only, so run this after changing a type others use
 pnpm turbo run typecheck --filter=<pkg>        # builds workspace libs (dist/*.d.ts) first
 pnpm turbo run test                            # every package (or `pnpm backend|frontend|worker test`)
 pnpm turbo run test --output-logs=errors-only  # same, printing only failing tasks' logs
