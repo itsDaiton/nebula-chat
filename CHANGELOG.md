@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.6.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.4...nebula-chat-v10.6.0) (2026-12-25)
+
+
+### Features
+
+* **client:** NEB-1349 Settings and sign-in pages ([#1367](https://github.com/itsDaiton/nebula-chat/issues/1367)) ([05e7e1e](https://github.com/itsDaiton/nebula-chat/commit/05e7e1eed9a2944cb2b66385d4e2275e42b5744a))
+
 ## [10.5.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.3...nebula-chat-v10.5.4) (2026-12-25)
 
 
