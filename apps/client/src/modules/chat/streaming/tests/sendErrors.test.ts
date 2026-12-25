@@ -16,7 +16,11 @@ import { createTestQueryClient } from '@/test/render';
 let queryClient: QueryClient;
 
 const refuse = (code: ErrorCode, mode: 'direct' | 'run' = 'direct') =>
-  handleRefusal(new AppError(code, 'Refused'), queryClient, { model: 'gpt-4o', mode });
+  handleRefusal(new AppError(code, 'Refused'), queryClient, {
+    model: 'gpt-4o',
+    parameters: {},
+    mode,
+  });
 
 beforeEach(() => {
   vi.restoreAllMocks();
@@ -64,7 +68,11 @@ describe('handleRefusal', () => {
   it('leaves anything else a failed reply', () => {
     expect(refuse(ErrorCode.Internal, 'run')).toBe(false);
     expect(
-      handleRefusal(new Error('Network down'), queryClient, { model: 'gpt-4o', mode: 'run' }),
+      handleRefusal(new Error('Network down'), queryClient, {
+        model: 'gpt-4o',
+        parameters: {},
+        mode: 'run',
+      }),
     ).toBe(false);
   });
 });

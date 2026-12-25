@@ -1026,6 +1026,18 @@ export const resources = {
     admin: 'Admin',
     twoFactor: '2FA',
   },
+  parameters: {
+    title: 'Parameters',
+    chip: (effort: string) => `Parameters: ${effort}`,
+    effort: 'Reasoning effort',
+    unset: (level: string) => `Default (${level})`,
+    lockedUnverified: 'Higher levels need a verified email.',
+    lockedGuest: 'Higher levels need an account with a verified email.',
+    verify: 'Verify your email',
+    verifying: 'Sending…',
+    saved: 'Saved on this Session',
+    reset: 'Reset to defaults',
+  },
   inspector: {
     close: 'Close inspector',
     loading: 'Loading Session details',

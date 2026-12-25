@@ -22,6 +22,7 @@ import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { useRunCardStore } from '@/modules/chat/stores/useRunCardStore';
+import { getGetModelCatalogMockHandler } from '@/libs/api/generated/models/models.msw';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { toast as sonner } from 'sonner';
 import { resources } from '@/resources';
@@ -30,6 +31,7 @@ import { API_ROUTE, mockApiError } from '@/test/api';
 import { aMeteredAllowance } from '@/test/allowance';
 import { aRun } from '@/test/runs';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';
+import { effortCatalog } from '@/test/models';
 import { mockOpenReplyStream, mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
 import { server } from '@/test/msw';
 
@@ -50,6 +52,7 @@ const aChatSession = (id: string, title: string) => ({
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  parameters: {},
 });
 
 const aMessage = (id: string, role: string, content: string) => ({
@@ -74,7 +77,7 @@ const renderPage = (path = '/') => renderRoute(path);
 
 beforeEach(() => {
   vi.restoreAllMocks();
-  useModelStore.setState({ selectedModel: 'gpt-4o-mini' });
+  useModelStore.setState({ selectedModel: 'gpt-4o-mini', parameters: {} });
   useRunCardStore.setState({ expanded: {} });
   serveSessions();
   server.use(
@@ -223,6 +226,7 @@ describe('ChatPage', () => {
           archivedAt: null,
           messageCount: 0,
           replyMode: 'direct' as const,
+          parameters: {},
         };
       }),
       getSendMessageMockHandler({
@@ -951,6 +955,31 @@ describe('ChatPage', () => {
     await waitFor(() => expect(isReplyInFlight(useChatStreamStore.getState().reply)).toBe(false));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/s/${SESSION_ID}`));
     expect(screen.getByText('half an answer')).toBeInTheDocument();
+  });
+
+  it('says why the first send of a new chat was refused, and keeps its text and its effort', async () => {
+    const composer = () => screen.getByRole('textbox', { name: resources.chat.composer.label });
+    const reason = 'The Model gpt-6-luna does not take the effort asked for.';
+    await holdSession({ isAnonymous: false, emailVerified: true });
+    server.use(
+      getGetModelCatalogMockHandler(effortCatalog),
+      getCreateSessionMockHandler(aChatSession(SESSION_ID, 'Refused')),
+      mockApiError('post', API_ROUTE.sendMessage, 400, {
+        success: false,
+        error: 'InvalidParameter',
+        message: reason,
+      }),
+    );
+    useModelStore.setState({ selectedModel: 'gpt-6-luna', parameters: { effort: 'max' } });
+    await renderPage();
+
+    await userEvent.type(composer(), 'think hard{Enter}');
+
+    expect(await screen.findByText(reason)).toBeInTheDocument();
+    expect(composer()).toHaveValue('think hard');
+    expect(
+      screen.getByRole('button', { name: resources.parameters.chip('max') }),
+    ).toBeInTheDocument();
   });
 
   describe('when the first reply of a new chat fails', () => {

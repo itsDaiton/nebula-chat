@@ -47,6 +47,7 @@ beforeEach(() => {
       archivedAt: null,
       messageCount: 4,
       replyMode: 'direct' as const,
+      parameters: {},
       activeStreamId: null,
       activeRunId: null,
       waitingRun: null,

@@ -1,14 +1,12 @@
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { getModel } from '@nebula-chat/contracts';
-import {
-  ConflictError,
-  ModelNotAllowedError,
-  ModelRetiredError,
-  PayloadTooLargeError,
-} from '@nebula-chat/errors';
+import type { ResolvedParameters } from '@nebula-chat/contracts';
+import { ConflictError, ModelRetiredError, PayloadTooLargeError } from '@nebula-chat/errors';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { isMetered } from '@server/modules/chat/chat.messageAllowance.service';
+import { parametersForReply } from '@server/modules/chat/chat.parameters';
 import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat/chat.types';
 import { messageService } from '@server/modules/message/message.service';
 import { replyProvidersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
@@ -39,14 +37,9 @@ const assertNotRetired = (model: string): void => {
   if (getModel(model).retired) throw new ModelRetiredError(model);
 };
 
-// A Premium model is closed to Metered users, who spend the Operator key with no Spend allowance.
-const assertAllowed = (model: string, metered: boolean): void => {
-  if (metered && getModel(model).premium) throw new ModelNotAllowedError(model);
-};
-
 /** The reply a sent Message gets: a Direct reply, a new Run, or the waiting Run it answers. */
 type ReplyPlan =
-  | { kind: 'direct' }
+  | { kind: 'direct'; parameters: ResolvedParameters }
   | { kind: 'run'; runId: string }
   | { kind: 'resume'; run: { id: string; messageId: string; questionMessageId: string | null } };
 
@@ -94,17 +87,20 @@ const persistMessage = (
     const isDirect = session.replyMode === 'direct';
     // Only a Direct reply calls the Session's Model; a Run calls its Agents' (a throw rolls back the claim).
     const callsModel = isDirect && !waiting;
-    if (changesModel || callsModel) {
-      assertNotRetired(model);
-      if (isDirect) assertAllowed(model, metered);
-    }
+    if (changesModel) assertNotRetired(model);
+    // Refuses a Model closed to the User too: a Premium one to a Metered user, or a Retired one the Session is still on.
+    const parameters = callsModel ? parametersForReply(model, input.parameters, metered) : null;
     // The Model is set per Session (GLOSSARY.md); the picker changes it for this and later replies.
     if (changesModel) await sessionService.setModelTx(tx, sessionId, model);
+    // Kept as asked, not as resolved, so an unset one still reads as the Model's default.
+    if (parameters && !isDeepStrictEqual(input.parameters, session.parameters)) {
+      await sessionService.setParametersTx(tx, sessionId, input.parameters);
+    }
     const message = await storePromptTx(tx, sessionId, input, waiting);
     const providers = replyProvidersOf(session, input.model, waiting !== null);
     const planReply = async (): Promise<ReplyPlan> => {
       if (waiting) return { kind: 'resume', run: waiting };
-      if (isDirect) return { kind: 'direct' };
+      if (parameters) return { kind: 'direct', parameters };
       const run = await runService.createTx(tx, { userId, sessionId, messageId: message.id });
       return { kind: 'run', runId: run.id };
     };
@@ -142,7 +138,11 @@ export const chatService = {
     switch (reply.kind) {
       case 'direct':
         await enqueueDirectReply(
-          { ...job, ...(input.regenerateMessageId && { regenerate: true }) },
+          {
+            ...job,
+            parameters: reply.parameters,
+            ...(input.regenerateMessageId && { regenerate: true }),
+          },
           logger,
         );
         return { messageId, streamId };

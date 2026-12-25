@@ -32,7 +32,16 @@ describe('directReplyJobSchema', () => {
     });
   });
 
-  it('drops anything beyond the IDs, so content never rides along', () => {
+  it('carries the Parameters the reply is made with, max output always among them', () => {
+    const parameters = { effort: 'high', maxOutput: 1_000 };
+
+    expect(directReplyJobSchema.parse({ ...job, parameters })).toEqual({ ...job, parameters });
+    expect(directReplyJobSchema.safeParse({ ...job, parameters: { effort: 'high' } }).success).toBe(
+      false,
+    );
+  });
+
+  it('drops anything beyond the contract, so content never rides along', () => {
     expect(directReplyJobSchema.parse({ ...job, content: 'hello' })).toEqual(job);
   });
 });

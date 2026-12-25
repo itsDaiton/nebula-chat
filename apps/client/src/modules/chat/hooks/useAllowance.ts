@@ -9,8 +9,7 @@ const LIVE_QUERY = { staleTime: 0, refetchOnWindowFocus: true, meta: { inlineErr
 
 /** A Metered user's Message allowance or a verified user's Spend allowance, never both; null until known. */
 export const useAllowance = () => {
-  const { isGuest, isRegistered, needsEmailVerification } = useAuth();
-  const isMetered = isGuest || needsEmailVerification;
+  const { isMetered, isRegistered, needsEmailVerification } = useAuth();
   // A verified user is past the Message allowance, even one refused at it before verifying.
   const reached = useChatStreamStore(({ allowanceReached }) =>
     allowanceReached === 'message' && !isMetered ? null : allowanceReached,

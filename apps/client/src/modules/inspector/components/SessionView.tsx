@@ -3,6 +3,7 @@ import { useParams } from '@tanstack/react-router';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { InspectorSection } from '@/modules/inspector/components/InspectorSection';
 import { SessionActivity } from '@/modules/inspector/components/SessionActivity';
+import { SessionParameters } from '@/modules/inspector/components/SessionParameters';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
@@ -50,6 +51,7 @@ export const SessionView = () => {
           </dl>
         </InspectorSection>
       )}
+      {model && <SessionParameters model={model} session={session} />}
       {session && <SessionActivity session={session} messages={messages} />}
     </div>
   );

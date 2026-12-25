@@ -84,7 +84,8 @@ export const useChatStream = () => {
   };
 
   // A new chat gets its Session first; the send names the reply's stream, then the reply is followed.
-  const send = async (content: string, { model, mode, regenerate }: SendOptions) => {
+  const send = async (content: string, options: SendOptions) => {
+    const { model, parameters, mode, regenerate } = options;
     const signal = beginReply();
     const { history, sessionId: openSessionId, beginSend } = chat();
     const thread = withPrompt(history, content, regenerate);
@@ -102,18 +103,22 @@ export const useChatStream = () => {
       }
       const sent = await postMessage(queryClient, sessionId, {
         content,
-        ...(mode !== CreateSessionBodyReplyMode.run && { model: model as SendMessageBodyModel }),
+        ...(mode !== CreateSessionBodyReplyMode.run && {
+          model: model as SendMessageBodyModel,
+          parameters,
+        }),
         ...(regenerate && { regenerateMessageId: savedPromptId(thread) }),
       });
       if (!signal.aborted) acceptSend(sent);
       await follow({ streamId: sent.streamId, sessionId, signal }, newSessionId);
     } catch (err) {
-      const isRefused = handleRefusal(err, queryClient, { model, mode });
+      const isRefused = handleRefusal(err, queryClient, options);
       if (signal.aborted) {
         returnLeftSend(err, content, { isRefused, regenerate });
       } else if (isRefused) {
-        // Nothing was persisted or deleted: the thread is as it was, and a refused message returns to the composer.
-        chat().rejectSend(history);
+        // Nothing was persisted or deleted: the chat is as it was (a new one without its Session, so its draft is not
+        // cleared as if left), and a refused message returns to the composer.
+        chat().rejectSend(history, openSessionId);
         if (!regenerate) useMessageStore.getState().setMessage(content);
       } else {
         settleFailure(err, newSessionId);

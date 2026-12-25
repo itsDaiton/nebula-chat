@@ -4,5 +4,7 @@ import type { ModelState } from '@/modules/chat/types/types';
 
 export const useModelStore = create<ModelState>((set) => ({
   selectedModel: DEFAULT_MODELS.openai,
-  setSelectedModel: (selectedModel) => set({ selectedModel }),
+  parameters: {},
+  pickModel: (selectedModel, parameters) => set({ selectedModel, parameters }),
+  setParameters: (parameters) => set({ parameters }),
 }));

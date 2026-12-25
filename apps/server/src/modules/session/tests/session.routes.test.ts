@@ -74,6 +74,7 @@ const aSession = (overrides: Record<string, unknown> = {}) => ({
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  parameters: {},
   ...overrides,
 });
 
@@ -200,6 +201,7 @@ describe('POST /api/sessions', () => {
       archivedAt: null,
       messageCount: 0,
       replyMode: 'direct',
+      parameters: {},
     });
   });
 
@@ -255,6 +257,14 @@ describe('GET /api/sessions/:sessionId', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ id: SESSION_ID, archived: true });
+  });
+
+  it('shows only the Parameters its User set, so an unset one reads as the Model’s default', async () => {
+    repo.findById.mockResolvedValue(fromPartial(aSession({ parameters: { effort: 'high' } })));
+
+    const res = await app.inject({ method: 'GET', url: `/api/sessions/${SESSION_ID}` });
+
+    expect(res.json<{ parameters: unknown }>().parameters).toEqual({ effort: 'high' });
   });
 
   it('names the reply still streaming, so a page reloaded mid-reply can re-attach to it', async () => {
@@ -453,6 +463,7 @@ describe('GET /api/sessions/search', () => {
         archivedAt: null,
         messageCount: 0,
         replyMode: 'direct',
+        parameters: {},
       },
     ]);
   });

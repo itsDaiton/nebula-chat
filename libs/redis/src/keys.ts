@@ -38,9 +38,17 @@ export const streamOwnerKey = (streamId: string): string => buildKey('stream-own
 export const sessionStreamKey = (sessionId: string): string =>
   buildKey('session-stream', sessionId);
 
-/** Session + Model + hash of the user Message; known-imperfect, and kept as it was (ADR-0009). */
-export const replyCacheKey = (sessionId: string, model: string, prompt: string): string =>
-  buildKey('session', sessionId, 'model', model, 'prompt', hashText(prompt));
+/** Session + Model + its Parameters + hash of the user Message; known-imperfect (ADR-0009). */
+export const replyCacheKey = (
+  sessionId: string,
+  model: string,
+  parameters: Record<string, string | number>,
+  prompt: string,
+): string => {
+  const sorted = Object.entries(parameters).sort(([a], [b]) => a.localeCompare(b));
+  const parts = ['session', sessionId, 'model', model, ...sorted.flat()];
+  return buildKey(...parts, 'prompt', hashText(prompt));
+};
 
 /** How long a reply stream's records (its owner, its ended flag) outlive it: a day. */
 export const REPLY_STREAM_RECORD_TTL_SECONDS = 24 * 60 * 60;

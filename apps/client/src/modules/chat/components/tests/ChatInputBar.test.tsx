@@ -43,7 +43,7 @@ const accepted = () =>
 beforeEach(() => {
   vi.clearAllMocks();
   useMessageStore.setState({ message: '' });
-  useModelStore.setState({ selectedModel: 'gpt-4o-mini' });
+  useModelStore.setState({ selectedModel: 'gpt-4o-mini', parameters: {} });
   useLearnedBlocksStore.setState({ learned: {} });
   // An open Session, so a send goes straight to it.
   useChatStreamStore.setState({
@@ -61,10 +61,10 @@ beforeEach(() => {
 // As ChatContainer wires it: the send carries the composer's picked Model.
 const ConnectedChatInputBar = () => {
   const { send } = useChatStream();
-  const { selectedModel: model } = useModel();
+  const { selectedModel: model, parameters } = useModel();
   return (
     <ChatInputBar
-      onSend={(content) => void send(content, { model, mode: 'direct' })}
+      onSend={(content) => void send(content, { model, parameters, mode: 'direct' })}
       isLoading={false}
     />
   );
@@ -93,7 +93,9 @@ describe('ChatInputBar on a Retired model', () => {
     expect(screen.queryByRole('note')).not.toBeInTheDocument();
     await userEvent.type(screen.getByRole('textbox'), 'hello');
     await userEvent.click(screen.getByRole('button', { name: /send message/i }));
-    await waitFor(() => expect(sent).toEqual({ content: 'hello', model: 'gpt-4o-mini' }));
+    await waitFor(() =>
+      expect(sent).toEqual({ content: 'hello', model: 'gpt-4o-mini', parameters: {} }),
+    );
   });
 
   it('shows the same guidance when a stale tab sends on a Model retired since, keeping the draft', async () => {
@@ -263,6 +265,7 @@ describe('ChatInputBar at a spent Spend allowance', () => {
         archivedAt: null,
         messageCount: 2,
         replyMode: 'run',
+        parameters: {},
         activeStreamId: null,
         activeRunId: null,
         waitingRun,

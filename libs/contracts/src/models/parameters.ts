@@ -22,6 +22,11 @@ export const parametersSchema = z.strictObject({
 
 export type ModelParameters = z.infer<typeof parametersSchema>;
 
+/** What a call is made with: `maxOutput` is always known; a Model may take no effort, and an unset temperature is the provider's default. */
+export const resolvedParametersSchema = parametersSchema.extend({ maxOutput: z.int() });
+
+export type ResolvedParameters = z.infer<typeof resolvedParametersSchema>;
+
 /** The Parameters a Model accepts beside its `maxOutput`; one left out is refused. */
 export const parameterDeclarationSchema = z
   .strictObject({

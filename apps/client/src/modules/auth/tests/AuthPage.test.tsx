@@ -43,6 +43,7 @@ const GUEST_SESSIONS = [
     archivedAt: null,
     messageCount: 0,
     replyMode: 'direct' as const,
+    parameters: {},
   },
   {
     id: '22222222-2222-4222-8222-222222222222',
@@ -52,6 +53,7 @@ const GUEST_SESSIONS = [
     archivedAt: null,
     messageCount: 0,
     replyMode: 'direct' as const,
+    parameters: {},
   },
 ];
 

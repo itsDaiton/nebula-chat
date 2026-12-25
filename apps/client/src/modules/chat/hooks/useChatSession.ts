@@ -1,4 +1,5 @@
 import { useSessionRetry } from '@/modules/chat/hooks/useSessionRetry';
+import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 import { syncRoutedChat } from '@/modules/chat/utils/syncRoutedChat';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
@@ -14,11 +15,17 @@ export const useChatSession = (sessionId: string | undefined) => {
   const detail = useSessionDetail(sessionId);
   const messages = useSessionMessages(sessionId, mapSessionMessages);
 
+  // Opening waits for a fresh Session, whose Parameters go to the composer; once open, its refetches change nothing here.
+  const isOpen = useChatStreamStore((chat) => chat.sessionId === sessionId);
+  const isDetailReady = detail.isSuccess && (isOpen || !detail.isFetching);
   // A refetch in flight means the cached messages are stale (a stream just ended).
-  const isSettled = detail.isSuccess && messages.isSuccess && !messages.isFetching;
+  const isSettled = isDetailReady && messages.isSuccess && !messages.isFetching;
 
   // Guarded render-time sync (no effect): the chat history follows the route.
-  syncRoutedChat(sessionId, isSettled ? messages.data : null);
+  syncRoutedChat(
+    sessionId,
+    isSettled ? { history: messages.data, parameters: detail.data.parameters } : null,
+  );
   const { error, isRetrying, retry } = useSessionRetry(sessionId, [detail, messages]);
 
   // Named once the history is in, so a re-attached reply lands after the saved Messages.

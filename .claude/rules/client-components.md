@@ -59,6 +59,9 @@ paths:
   A streamed Step carries no times, so `runCardView` takes them, and the Brief, from the saved Run as it refetches.
   `RunEndNotice` (from `modules/runs`, as in the Inspector) states a `failed` or `cancelled` end inside the card, open or collapsed;
   a `partial` one sits under the answer it qualifies (`PartialAnswerNotice`).
+- **Parameters chip (NEB-1288).** `ParametersChip` sits before `ModelSelect` while the next reply is a Direct one on a Model that takes effort
+  (`useEffortScale`): a popover, or a bottom sheet on a phone, around `ParametersPanel`. `EffortSlider` steps over the Model's levels and stops at the last one
+  open to a Metered user. What a Model offers is `effortScale` and how an effort reads is `effortLabel` (`shared/utils/`), which the Inspector shares.
 - **Orchestrator turns (NEB-662).** Once a Run has an Orchestrator turn, `RunSteps` groups them:
   Intake, one per turn with its delegate Steps railed under the turn's Step, then the answer. A Run with no turn
   keeps the flat list. A failed Step reads "Failed" in place of its time. `RunEndNotice` names each failed Agent and its turn under a partial answer.

@@ -64,15 +64,21 @@ describe('reply stream keys', () => {
 });
 
 describe('replyCacheKey', () => {
-  it('is stable for the same Session, Model and prompt', () => {
-    expect(replyCacheKey('sess', 'gpt', 'hello')).toBe(replyCacheKey('sess', 'gpt', 'hello'));
+  const parameters = { effort: 'medium', maxOutput: 1_000 };
+
+  it('is the same for the same Session, Model, Parameters and prompt, whatever order the Parameters come in', () => {
+    expect(replyCacheKey('sess', 'gpt', { maxOutput: 1_000, effort: 'medium' }, 'hello')).toBe(
+      replyCacheKey('sess', 'gpt', parameters, 'hello'),
+    );
   });
 
-  it('differs when the Session, the Model or the prompt differs', () => {
-    const base = replyCacheKey('sess', 'gpt', 'hello');
+  it('differs when the Session, the Model, a Parameter or the prompt differs', () => {
+    const base = replyCacheKey('sess', 'gpt', parameters, 'hello');
 
-    expect(replyCacheKey('other', 'gpt', 'hello')).not.toBe(base);
-    expect(replyCacheKey('sess', 'claude', 'hello')).not.toBe(base);
-    expect(replyCacheKey('sess', 'gpt', 'goodbye')).not.toBe(base);
+    expect(replyCacheKey('other', 'gpt', parameters, 'hello')).not.toBe(base);
+    expect(replyCacheKey('sess', 'claude', parameters, 'hello')).not.toBe(base);
+    expect(replyCacheKey('sess', 'gpt', { ...parameters, effort: 'high' }, 'hello')).not.toBe(base);
+    expect(replyCacheKey('sess', 'gpt', { maxOutput: 1_000 }, 'hello')).not.toBe(base);
+    expect(replyCacheKey('sess', 'gpt', parameters, 'goodbye')).not.toBe(base);
   });
 });

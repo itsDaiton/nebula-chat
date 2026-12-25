@@ -5,12 +5,15 @@
  * REST API for Nebula Chat
  */
 import type { SendMessageBodyModel } from './sendMessageBodyModel';
+import type { SendMessageBodyParameters } from './sendMessageBodyParameters';
 
 export type SendMessageBody = {
   /** @minLength 1 */
   content: string;
   /** Binds the Session to this Model before replying; omitted keeps the Session's Model */
   model?: SendMessageBodyModel;
+  /** The Session's Parameters from this Message on, in place of those it holds; one left out takes the Model's default. One the Model does not take is refused. A Run ignores them */
+  parameters?: SendMessageBodyParameters;
   /**
    * The Session's latest user Message, to answer again: its old reply is deleted, no Message is stored and the response cache is skipped. When the id or the `content` is not that Message's, a new Message is stored instead
    * @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$

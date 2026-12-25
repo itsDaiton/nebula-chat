@@ -32,7 +32,7 @@ Locally, run it next to the server: both read the same Postgres and Redis. Its `
 
 - **It never imports server code**, and the server never imports worker code. The two share only
   `@nebula-chat/contracts` (job payloads and reply stream events) and `@nebula-chat/db`.
-- **Job payloads carry IDs only.** The processor validates each payload against the contract and loads
+- **Job payloads carry IDs, and a Direct reply's resolved Parameters, never Message content.** The processor validates each payload against the contract and loads
   everything else from Postgres.
 - **It holds the LLM keys**; the server holds none. Model calls go through `llm/`, on `@langchain/core`
   and the provider packages; there is no LLM lib (ADR-0013).
@@ -139,7 +139,7 @@ loads it again. Rotation: [docs/own-key-rotation.md](../../docs/own-key-rotation
 
 ### Adding a job type
 
-1. Add its payload schema and queue name to `@nebula-chat/contracts`, IDs only.
+1. Add its payload schema and queue name to `@nebula-chat/contracts`: IDs, never Message content.
 2. Add `jobs/<jobName>.ts`, exporting `create<JobName>Processor = defineProcessor({ queue, schema, … run })`.
    Keep the feature in its own folder, behind injected dependencies.
 3. Add a `boot.startWorker({ queue, label, processor })` entry in `worker.ts`; the registry gives it its

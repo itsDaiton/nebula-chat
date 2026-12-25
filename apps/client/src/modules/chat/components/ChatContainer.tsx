@@ -26,17 +26,16 @@ export const ChatContainer = () => {
   const { send, resume } = useChatStream();
   const { activeStreamId: streamId, activeRunId: runId } = session;
   useReplyResume({ sessionId, streamId, runId, resume });
-  const { selectedModel } = useModel();
-  const { replyMode } = useRunMode();
+  const { selectedModel: model, parameters } = useModel();
+  const { replyMode: mode } = useRunMode();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const isStreaming = isReplyInFlight(reply);
   const isOpening = session.isLoading && openSessionId !== sessionId;
   const { isArchived } = session;
-  const sendMessage = (content: string) =>
-    void send(content, { model: selectedModel, mode: replyMode });
+  const sendMessage = (content: string) => void send(content, { model, parameters, mode });
   const regenerate = (prompt: string) =>
-    void send(prompt, { model: selectedModel, mode: replyMode, regenerate: true });
+    void send(prompt, { model, parameters, mode, regenerate: true });
 
   // Resting a new chat's reply before its route has rendered would flash the empty state.
   useEffect(() => {

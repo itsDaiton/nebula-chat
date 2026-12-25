@@ -43,6 +43,7 @@ beforeEach(() => {
         archivedAt: null,
         messageCount: 0,
         replyMode: 'direct' as const,
+        parameters: {},
       };
     }),
   );

@@ -36,7 +36,11 @@ const EXISTING_ID = '44444444-4444-4444-8444-444444444444';
 
 const sendMessage = async (result: { current: ReturnType<typeof useChatStream> }) => {
   await act(async () => {
-    await result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
+    await result.current.send('what is 2+2?', {
+      model: 'gpt-4o-mini',
+      parameters: {},
+      mode: 'direct',
+    });
   });
 };
 
@@ -68,6 +72,7 @@ beforeEach(() => {
         archivedAt: null,
         messageCount: 0,
         replyMode: 'direct' as const,
+        parameters: {},
       })),
     ),
     getSendMessageMockHandler({ messageId: MESSAGE_ID, streamId: STREAM_ID }),
@@ -76,7 +81,7 @@ beforeEach(() => {
 });
 
 describe('useChatStream — send, then subscribe', () => {
-  it('sends the message as a Direct reply on the picked Model, after the thread so far', async () => {
+  it('sends the message as a Direct reply on the picked Model with its Parameters, after the thread so far', async () => {
     useChatStreamStore.setState({ history: [{ id: 'u1', role: 'user', content: 'older' }] });
     let received: unknown;
     server.use(
@@ -89,14 +94,22 @@ describe('useChatStream — send, then subscribe', () => {
     const { result } = renderHookWithQueryClient(() => useChatStream());
 
     await act(async () => {
-      await result.current.send('newest', { model: 'gpt-4o', mode: 'direct' });
+      await result.current.send('newest', {
+        model: 'gpt-4o',
+        parameters: { effort: 'high' },
+        mode: 'direct',
+      });
     });
 
-    expect(received).toEqual({ content: 'newest', model: 'gpt-4o' });
+    expect(received).toEqual({
+      content: 'newest',
+      model: 'gpt-4o',
+      parameters: { effort: 'high' },
+    });
     expect(history().map(({ content }) => content)).toEqual(['older', 'newest', '']);
   });
 
-  it('names no Model on a Run send, since a Run calls only its Agents', async () => {
+  it('names no Model or Parameters on a Run send, since a Run calls only its Agents', async () => {
     let received: unknown;
     server.use(
       getSendMessageMockHandler(async ({ request }) => {
@@ -108,7 +121,11 @@ describe('useChatStream — send, then subscribe', () => {
     const { result } = renderHookWithQueryClient(() => useChatStream());
 
     await act(async () => {
-      await result.current.send('research this', { model: 'gpt-4o', mode: 'run' });
+      await result.current.send('research this', {
+        model: 'gpt-4o',
+        parameters: { effort: 'high' },
+        mode: 'run',
+      });
     });
 
     expect(received).toEqual({ content: 'research this' });
@@ -158,6 +175,7 @@ describe('useChatStream — send, then subscribe', () => {
           archivedAt: null,
           messageCount: 0,
           replyMode: 'direct' as const,
+          parameters: {},
         };
       }),
       getSendMessageMockHandler(({ params }) => {
@@ -229,7 +247,11 @@ describe('useChatStream — send, then subscribe', () => {
 
     let sending: Promise<void> = Promise.resolve();
     act(() => {
-      sending = result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
+      sending = result.current.send('what is 2+2?', {
+        model: 'gpt-4o-mini',
+        parameters: {},
+        mode: 'direct',
+      });
     });
 
     await waitFor(() =>
@@ -361,7 +383,11 @@ describe('useChatStream — stopping a reply', () => {
 
     let sent: Promise<void> | undefined;
     act(() => {
-      sent = result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
+      sent = result.current.send('what is 2+2?', {
+        model: 'gpt-4o-mini',
+        parameters: {},
+        mode: 'direct',
+      });
     });
     await waitFor(() => expect(assistantContent()).toBe('Two'));
     await act(async () => {
@@ -382,7 +408,11 @@ describe('useChatStream — stopping a reply', () => {
 
     let sent: Promise<void> | undefined;
     act(() => {
-      sent = result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
+      sent = result.current.send('what is 2+2?', {
+        model: 'gpt-4o-mini',
+        parameters: {},
+        mode: 'direct',
+      });
     });
     await waitFor(() => expect(assistantContent()).toBe('Two'));
     await act(async () => {
@@ -410,7 +440,11 @@ describe('useChatStream — stopping a reply', () => {
 
     let sent: Promise<void> | undefined;
     act(() => {
-      sent = result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'direct' });
+      sent = result.current.send('what is 2+2?', {
+        model: 'gpt-4o-mini',
+        parameters: {},
+        mode: 'direct',
+      });
     });
     // Stop while the send is held at the server, which only a request that has arrived can be.
     await waitFor(() => expect(releaseSend).toBeDefined());
@@ -511,7 +545,7 @@ describe('useChatStream — another Session opened mid-reply', () => {
 
   const openOther = async () => {
     await act(async () => {
-      syncRoutedChat(OTHER_ID, otherThread);
+      syncRoutedChat(OTHER_ID, { history: otherThread, parameters: {} });
       await Promise.resolve();
     });
     expect(useChatStreamStore.getState().sessionId).toBe(OTHER_ID);
@@ -560,7 +594,11 @@ describe('useChatStream — another Session opened mid-reply', () => {
   const startSend = (result: { current: ReturnType<typeof useChatStream> }) => {
     let sent: Promise<void> = Promise.resolve();
     act(() => {
-      sent = result.current.send('question in A', { model: 'gpt-4o-mini', mode: 'direct' });
+      sent = result.current.send('question in A', {
+        model: 'gpt-4o-mini',
+        parameters: {},
+        mode: 'direct',
+      });
     });
     return { finish: () => act(() => sent) };
   };
@@ -610,7 +648,10 @@ describe('useChatStream — another Session opened mid-reply', () => {
 
     streamFrames(frame('token', { token: 'whole reply' }, '1-0'), frame('end', {}, '1-1'));
     await act(async () => {
-      syncRoutedChat(EXISTING_ID, [{ id: 'a1', role: 'user', content: 'question in A' }]);
+      syncRoutedChat(EXISTING_ID, {
+        history: [{ id: 'a1', role: 'user', content: 'question in A' }],
+        parameters: {},
+      });
       await Promise.resolve();
       await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID, runId: null });
     });
@@ -746,6 +787,7 @@ describe('useChatStream — regenerating', () => {
     await act(async () => {
       await result.current.send('what is 2+2?', {
         model: 'gpt-4o-mini',
+        parameters: {},
         mode: 'direct',
         regenerate: true,
       });
@@ -805,6 +847,7 @@ describe('useChatStream — message allowance', () => {
     await act(async () => {
       await result.current.send('what is 2+2?', {
         model: 'gpt-4o-mini',
+        parameters: {},
         mode: 'direct',
         regenerate: true,
       });
@@ -831,7 +874,11 @@ describe('useChatStream — a Run', () => {
 
   const sendRun = async (result: { current: ReturnType<typeof useChatStream> }) => {
     await act(async () => {
-      await result.current.send('what is 2+2?', { model: 'gpt-4o-mini', mode: 'run' });
+      await result.current.send('what is 2+2?', {
+        model: 'gpt-4o-mini',
+        parameters: {},
+        mode: 'run',
+      });
     });
   };
 

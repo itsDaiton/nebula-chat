@@ -18,6 +18,7 @@ subclass that matches the situation, imported from `@nebula-chat/errors`:
 | ------------------------------ | ----------- | ------------------------- | ------------------------------------------- |
 | `BadRequestError`              | 400         | `BadRequest`              | Invalid input not caught by Zod             |
 | `ValidationError`              | 400         | `Validation`              | Data that breaks a rule (Zod, DB checks)    |
+| `InvalidParameterError`        | 400         | `InvalidParameter`        | A Parameter the Model or User may not use   |
 | `UnauthorizedError`            | 401         | `Unauthorized`            | Not authenticated                           |
 | `ForbiddenError`               | 403         | `Forbidden`               | Authenticated but not allowed               |
 | `MessageAllowanceReachedError` | 403         | `MessageAllowanceReached` | A Guest has spent their message allowance   |

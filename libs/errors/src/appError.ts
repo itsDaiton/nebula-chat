@@ -38,6 +38,13 @@ export class ValidationError extends AppError {
   }
 }
 
+/** A Parameter the Model does not take as asked, or an effort above what a Metered user may use (ADR-0041). */
+export class InvalidParameterError extends AppError {
+  constructor(message: string) {
+    super('InvalidParameter', message);
+  }
+}
+
 export class UnauthorizedError extends AppError {
   constructor(message: string = 'Unauthorized') {
     super('Unauthorized', message);

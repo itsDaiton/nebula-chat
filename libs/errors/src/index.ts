@@ -17,6 +17,7 @@ export {
   isAppError,
   BadRequestError,
   ValidationError,
+  InvalidParameterError,
   UnauthorizedError,
   ForbiddenError,
   MessageAllowanceReachedError,

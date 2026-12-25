@@ -32,6 +32,7 @@ const aListedSession = (id: string, title: string) => ({
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  parameters: {},
 });
 
 const recent = [aListedSession(FIRST, 'Run events in the SSE parser')];

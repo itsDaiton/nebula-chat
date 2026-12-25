@@ -3,6 +3,9 @@ import { HttpResponse, http } from 'msw';
 import { AppError } from '@nebula-chat/errors';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Message } from '@/libs/api/generated/model/message';
+import type { Parameters } from '@/libs/api/generated/model/parameters';
+import type { SessionDetail } from '@/libs/api/generated/model/sessionDetail';
+import { getGetSessionQueryKey } from '@/libs/api/generated/sessions/sessions';
 import { getGetSessionMockHandler } from '@/libs/api/generated/sessions/sessions.msw';
 import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
@@ -12,6 +15,7 @@ import { beginReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
+import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';
 import { createTestQueryClient, renderHookWithQueryClient } from '@/test/render';
@@ -39,6 +43,7 @@ const aMessage = (id: string, sessionId: string, role: string, content: string):
 const serveSession = (
   messages = [aMessage('m1', SESSION_ID, 'user', 'a question')],
   activeStreamId: string | null = null,
+  parameters: Parameters = {},
 ) =>
   server.use(
     getGetSessionMockHandler({
@@ -49,6 +54,7 @@ const serveSession = (
       archivedAt: null,
       messageCount: 0,
       replyMode: 'direct' as const,
+      parameters,
       activeStreamId,
       activeRunId: null,
       waitingRun: null,
@@ -66,7 +72,7 @@ beforeEach(() => {
     reply: IDLE_REPLY,
     sessionId: undefined,
   });
-  useModelStore.setState({ selectedModel: 'gpt-4o-mini' });
+  useModelStore.setState({ selectedModel: 'gpt-4o-mini', parameters: {} });
 });
 
 describe('useChatSession', () => {
@@ -318,6 +324,76 @@ describe('useChatSession', () => {
       renderHookWithQueryClient(() => useChatSession(undefined));
 
       expect(selected()).toBe('gpt-5.1');
+    });
+  });
+
+  describe('the composer Parameters', () => {
+    const parameters = () => useModelStore.getState().parameters;
+
+    it('are the ones the Session holds once it loads, in place of the last draft’s', async () => {
+      useModelStore.setState({ parameters: { effort: 'low' } });
+      serveSession([], null, { effort: 'high' });
+
+      renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+      await waitFor(() => expect(parameters()).toEqual({ effort: 'high' }));
+    });
+
+    it('wait for the Session to be read again when its cached copy is stale', async () => {
+      const queryClient = createTestQueryClient();
+      serveSession([], null, {});
+      const { unmount } = renderHookWithQueryClient(() => useSessionDetail(SESSION_ID), {
+        queryClient,
+      });
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+      unmount();
+      // Sent with an effort, then left before the Session was read again.
+      const key = getGetSessionQueryKey(SESSION_ID);
+      await queryClient.invalidateQueries({ queryKey: key });
+      const { promise: held, resolve: release } = Promise.withResolvers<void>();
+      const saved = queryClient.getQueryData<SessionDetail>(key);
+      server.use(
+        http.get(API_ROUTE.session, async () => {
+          await held;
+          return HttpResponse.json({ ...saved, parameters: { effort: 'high' } });
+        }),
+      );
+
+      const { result } = renderHookWithQueryClient(() => useChatSession(SESSION_ID), {
+        queryClient,
+      });
+      await waitFor(() => expect(queryClient.isFetching()).toBe(1));
+      expect(result.current.isLoading).toBe(true);
+      release();
+
+      await waitFor(() => expect(chat().sessionId).toBe(SESSION_ID));
+      expect(parameters()).toEqual({ effort: 'high' });
+    });
+
+    it('are unset for a Session read from a server that does not send them yet', async () => {
+      const { promise: read, resolve: markRead } = Promise.withResolvers<void>();
+      serveSession([]);
+      server.use(
+        http.get(API_ROUTE.session, () => {
+          markRead();
+          return HttpResponse.json({ id: SESSION_ID, replyMode: 'direct', activeStreamId: null });
+        }),
+      );
+
+      renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+      await read;
+
+      await waitFor(() => expect(chat().sessionId).toBe(SESSION_ID));
+      expect(parameters()).toEqual({});
+    });
+
+    it('start unset on a new chat, since they belong to the Session left behind', async () => {
+      useChatStreamStore.setState({ sessionId: SESSION_ID });
+      useModelStore.setState({ parameters: { effort: 'max' } });
+
+      renderHookWithQueryClient(() => useChatSession(undefined));
+
+      await waitFor(() => expect(parameters()).toEqual({}));
     });
   });
 });

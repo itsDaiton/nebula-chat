@@ -4,6 +4,7 @@ import {
   BadRequestError,
   ConflictError,
   ForbiddenError,
+  InvalidParameterError,
   isAppError,
   MessageAllowanceReachedError,
   ModelNotAllowedError,
@@ -140,6 +141,7 @@ describe('the AppError subclasses', () => {
   it.each([
     [new BadRequestError('bad input'), 400, 'BadRequest', 'bad input'],
     [new ValidationError('bad field'), 400, 'Validation', 'bad field'],
+    [new InvalidParameterError('no effort'), 400, 'InvalidParameter', 'no effort'],
     [new UnauthorizedError(), 401, 'Unauthorized', 'Unauthorized'],
     [new UnauthorizedError('token expired'), 401, 'Unauthorized', 'token expired'],
     [new ForbiddenError(), 403, 'Forbidden', 'Forbidden'],

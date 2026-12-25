@@ -9,6 +9,7 @@ const aSessionFrom = (createdAt: Date) => ({
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  parameters: {},
 });
 
 // Built from local parts, so every case holds in whichever time zone the tests run.
