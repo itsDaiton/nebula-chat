@@ -1,6 +1,6 @@
 {
   "name": "@nebula-chat/worker",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "description": "BullMQ worker that produces every LLM reply: Direct replies and orchestrated Runs, streamed over Redis Streams",
   "private": true,
   "packageManager": "pnpm@12.10.0",

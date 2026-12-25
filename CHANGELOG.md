@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.8.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.6...nebula-chat-v10.8.0) (2026-12-25)
+
+
+### Features
+
+* **client,server:** NEB-1288 reasoning effort for Direct replies ([#1390](https://github.com/itsDaiton/nebula-chat/issues/1390)) ([15b13b8](https://github.com/itsDaiton/nebula-chat/commit/15b13b8cb4028a308b1d96e2149d09dc2d1181e4))
+
 ## [10.7.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.5...nebula-chat-v10.7.6) (2026-12-25)
 
 
