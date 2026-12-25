@@ -11,6 +11,12 @@ describe('briefParts', () => {
     expect(briefParts(brief).map(({ agent }) => agent)).toEqual(['language']);
   });
 
+  it('tells what each Agent found as plain text, without its field names', () => {
+    const brief = { language, session: { summary: 'Earlier chat.' }, missing: [], skipped: [] };
+
+    expect(briefParts(brief).map(({ text }) => text)).toEqual(['Czech\nHello', 'Earlier chat.']);
+  });
+
   it('renders a Brief saved before `skipped` existed', () => {
     const brief = { language, session: { summary: 'Earlier chat.' }, missing: [] } as NonNullable<
       Run['brief']

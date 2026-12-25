@@ -15,9 +15,10 @@ import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { resources } from '@/resources';
+import { DASH } from '@/shared/utils/format/dash';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';
-import { API_ROUTE } from '@/test/api';
+import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 import { aRun, RUN_ID } from '@/test/runs';
@@ -128,6 +129,19 @@ describe('Inspector Session view', () => {
     expect(await panel.findByText('GPT-4.1 mini')).toBeInTheDocument();
     expect(panel.queryByRole('status', region)).not.toBeInTheDocument();
   });
+
+  it.each(['direct', 'run'] as const)(
+    'counts no Messages in a %s Session whose Messages could not be read',
+    async (replyMode) => {
+      serveSession(replyMode);
+      server.use(mockApiError('get', API_ROUTE.messages, 404));
+
+      await renderRoute(`/s/${SESSION_ID}`);
+
+      const row = await within(await inspector()).findByText(resources.inspector.session.messages);
+      expect(row.nextElementSibling).toHaveTextContent(DASH);
+    },
+  );
 
   it('shows the Model of the latest reply that has one, not the composer pick', async () => {
     server.use(

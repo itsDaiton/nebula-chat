@@ -995,6 +995,7 @@ export const resources = {
     open: 'open',
     close: 'close',
     newChat: 'New chat',
+    toggleRun: 'Toggle Run for the next message',
     switchModel: 'Switch Model…',
     toggleTheme: 'Toggle theme',
     openSettings: 'Open Settings',

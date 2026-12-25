@@ -1,9 +1,7 @@
 import { formatJson } from '@/modules/inspector/utils/formatJson';
 
-/** An Intake Agent's output as `field: value` lines; anything that isn't a plain object falls back to JSON. */
+/** An Intake Agent's findings, one per line without their field names; anything that isn't a plain object falls back to JSON. */
 export const formatBriefPart = (part: unknown) =>
   typeof part === 'object' && part !== null && !Array.isArray(part)
-    ? Object.entries(part)
-        .map(([field, value]) => `${field}: ${formatJson(value)}`)
-        .join('\n')
+    ? Object.values(part).map(formatJson).join('\n')
     : formatJson(part);
