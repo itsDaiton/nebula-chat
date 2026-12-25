@@ -49,6 +49,9 @@ Regenerated files in `apps/client/src/libs/api/generated/` must be committed in 
 backend/OpenAPI change — never ship an API change with a stale client. Do not hand-edit anything under
 `apps/client/src/libs/api/generated/`; always regenerate.
 
+Orval names a tag's folder in kebab-case whatever the tag's spelling, so the client's `profile-image/` and `own-keys/` don't
+match the server modules `profileImage` and `ownKey`. Keep the hyphens: no Orval option changes them, and a rename step would be ours to maintain.
+
 The Swagger config, its tag list, Swagger UI and `/openapi.json` live in `plugins/openapi.plugin.ts`, not in `app.ts`.
 Every route tag is declared in that plugin's tag list: boot fails (and so does `generate:openapi`) on a route tagged
 with a name it does not declare, so a new tag is one row there.
