@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.7.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.4...nebula-chat-v10.7.5) (2026-12-25)
+
+
+### Bug Fixes
+
+* cache lint:fix so only edited files are re-linted ([#1391](https://github.com/itsDaiton/nebula-chat/issues/1391)) ([c957efc](https://github.com/itsDaiton/nebula-chat/commit/c957efc0ec735bda849b8a8eb71358160a892753))
+* stop agents sleeping on CI and background tasks ([#1392](https://github.com/itsDaiton/nebula-chat/issues/1392)) ([7d113dc](https://github.com/itsDaiton/nebula-chat/commit/7d113dccd161ef751c7d39baaecbff4ee5add656))
+
 ## [10.7.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.3...nebula-chat-v10.7.4) (2026-12-25)
 
 
