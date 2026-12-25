@@ -12,6 +12,7 @@ export const API_ROUTE = {
   sessionsSearch: '*/api/sessions/search',
   models: '*/api/models',
   session: '*/api/sessions/:sessionId',
+  messages: '*/api/messages',
   sendMessage: '*/api/sessions/:sessionId/messages',
   replyStream: '*/api/streams/:streamId',
   run: '*/api/runs/:runId',

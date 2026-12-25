@@ -9,7 +9,10 @@ import {
   getGetSessionMockHandler,
   getListSessionsMockHandler,
 } from '@/libs/api/generated/sessions/sessions.msw';
+import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
+import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
+import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
 import { resources } from '@/resources';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
@@ -52,6 +55,8 @@ const renderApp = async (user = aSession({ isAnonymous: false })) => {
   return view;
 };
 
+const toggleRun = resources.commandPalette.toggleRun;
+
 const openPalette = async () => {
   await userEvent.keyboard('{Control>}k{/Control}');
   return screen.findByPlaceholderText(resources.commandPalette.placeholder);
@@ -64,6 +69,8 @@ beforeEach(() => {
   useSearchStore.setState({ isOpen: false });
   useCommandPaletteStore.getState().clearQuery();
   useModelPickerStore.setState({ isOpen: false, search: '' });
+  useRunModeStore.setState({ isRunMode: false });
+  useChatStreamStore.setState({ history: [], sessionId: undefined, reply: IDLE_REPLY });
 });
 
 describe('the command palette', () => {
@@ -226,6 +233,34 @@ describe('the command palette', () => {
     );
 
     await waitFor(() => expect(useSettingsDialogStore.getState().isOpen).toBe(true));
+  });
+
+  it('toggles Run for the next message of a new chat, found by typing "run"', async () => {
+    await renderApp();
+    server.use(http.get('*/api/sessions/search', () => HttpResponse.json([])));
+    await userEvent.type(await openPalette(), 'run');
+
+    await userEvent.click(await screen.findByRole('option', { name: toggleRun }));
+
+    expect(await screen.findByRole('button', { name: 'Run' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('offers no Run toggle to a Guest, nor in a Session, whose Reply mode is fixed', async () => {
+    const { unmount } = await renderApp(aSession({ isAnonymous: true }));
+    await openPalette();
+    expect(screen.getByRole('option', { name: /Switch Model/ })).toBeVisible();
+    expect(screen.queryByRole('option', { name: toggleRun })).not.toBeInTheDocument();
+    unmount();
+
+    const { router } = await renderApp();
+    await router.navigate({ to: '/s/$id', params: { id: FIRST } });
+    await openPalette();
+    await waitFor(() =>
+      expect(screen.queryByRole('option', { name: toggleRun })).not.toBeInTheDocument(),
+    );
   });
 
   it('opens the Model picker from Switch Model', async () => {

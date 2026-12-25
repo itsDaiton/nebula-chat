@@ -44,7 +44,7 @@ describe('RunView', () => {
 
     expect(await screen.findByRole('heading', { name: 'Brief' })).toBeInTheDocument();
     expect(screen.getByText('language').tagName).toBe('DT');
-    expect(screen.getByText(/language: Czech/)).toBeInTheDocument();
+    expect(screen.getByText(/^Czech\s+Hello$/)).toBeInTheDocument();
     expect(screen.getByText('session').tagName).toBe('DT');
     expect(screen.getByText(text.briefMissing)).toBeInTheDocument();
     expect(screen.queryByText('missing')).not.toBeInTheDocument();
@@ -58,11 +58,9 @@ describe('RunView', () => {
 
     const dialog = within(await screen.findByRole('dialog', { name: 'Brief' }));
     expect(dialog.getByRole('heading', { name: 'Detecting the language' })).toBeInTheDocument();
-    expect(
-      dialog.getByText(/englishRestatement: Compare BullMQ and Redis Streams\./),
-    ).toBeInTheDocument();
+    expect(dialog.getByText(/^English\s+Compare BullMQ and Redis Streams\.$/)).toBeInTheDocument();
     expect(dialog.getByRole('heading', { name: 'Summarising the Session' })).toBeInTheDocument();
-    expect(dialog.getByText('summary: The user owns the worker app.')).toBeInTheDocument();
+    expect(dialog.getByText('The user owns the worker app.')).toBeInTheDocument();
   });
 
   it('groups the Steps by Intake, turn and answer, marking the ones that ran in parallel', async () => {
