@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import tseslint from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
 import globals from 'globals';
@@ -8,6 +10,17 @@ import nPlugin from 'eslint-plugin-n';
 import promisePlugin from 'eslint-plugin-promise';
 import prettierConfig from 'eslint-config-prettier';
 import { nebulaPlugin } from './scripts/eslintPlugin.ts';
+
+// ESLint's cache keys on a plugin's name and version, so an edited rule must read as a new version.
+const nebula = {
+  ...nebulaPlugin,
+  meta: {
+    name: 'nebula',
+    version: createHash('sha256')
+      .update(readFileSync(`${import.meta.dirname}/scripts/eslintPlugin.ts`))
+      .digest('hex'),
+  },
+};
 
 const NO_USE_STATE = {
   selector:
@@ -240,7 +253,7 @@ export default [
       '@typescript-eslint': tseslint,
       import: importPlugin,
       promise: promisePlugin,
-      nebula: nebulaPlugin,
+      nebula,
     },
     rules: {
       'nebula/reasoned-disable': 'error',
@@ -502,7 +515,7 @@ export default [
   {
     files: ['apps/**/*.{ts,tsx}', 'libs/**/*.{ts,tsx}', 'scripts/**/*.ts'],
     ignores: ['**/tests/**', '**/test/**', '**/*.config.*'],
-    plugins: { nebula: nebulaPlugin },
+    plugins: { nebula },
     rules: { 'nebula/comment-budget': 'error' },
   },
   {

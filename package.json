@@ -14,7 +14,7 @@
     "worker": "pnpm --filter @nebula-chat/worker",
     "nebula": "tsx --tsconfig apps/cli/tsconfig.json apps/cli/src/bin.ts",
     "lint": "turbo run build --filter=./libs/* --output-logs=errors-only && eslint --report-unused-disable-directives --max-warnings=0 .",
-    "lint:fix": "turbo run build --filter=./libs/* --output-logs=errors-only && eslint --report-unused-disable-directives --max-warnings=0 . --fix",
+    "lint:fix": "turbo run build --filter=./libs/* --output-logs=errors-only && eslint --report-unused-disable-directives --max-warnings=0 --cache --cache-strategy content . --fix",
     "format": "prettier --write --cache --cache-strategy content .",
     "format:check": "prettier --check .",
     "build:libs": "turbo run build --filter=./libs/*...",
