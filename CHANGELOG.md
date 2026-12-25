@@ -1,5 +1,15 @@
 # Changelog
 
+## [10.5.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.1...nebula-chat-v10.5.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* cap the turbo cache at 200 MB ([#1373](https://github.com/itsDaiton/nebula-chat/issues/1373)) ([59093b5](https://github.com/itsDaiton/nebula-chat/commit/59093b57e7f733fc10fdc0e457d0eaa9a591d2d1))
+* **client:** run the client tests in the vmForks pool ([#1370](https://github.com/itsDaiton/nebula-chat/issues/1370)) ([67c09f3](https://github.com/itsDaiton/nebula-chat/commit/67c09f32e3ebc9acfe81d41d51546b16d75743a6))
+* set up pnpm and Node with one cached action ([#1369](https://github.com/itsDaiton/nebula-chat/issues/1369)) ([05674e8](https://github.com/itsDaiton/nebula-chat/commit/05674e8a77e3fa79957d4059b0a01ed3176c91f7))
+* split MegaLinter into two smaller parallel jobs ([#1371](https://github.com/itsDaiton/nebula-chat/issues/1371)) ([efd3e45](https://github.com/itsDaiton/nebula-chat/commit/efd3e45847f940428237782d16dd7e07bd4c4460))
+
 ## [10.5.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.0...nebula-chat-v10.5.1) (2026-12-25)
 
 

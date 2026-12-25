@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.4.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.4.0...nebula-chat-client-v6.4.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **client:** run the client tests in the vmForks pool ([#1370](https://github.com/itsDaiton/nebula-chat/issues/1370)) ([67c09f3](https://github.com/itsDaiton/nebula-chat/commit/67c09f32e3ebc9acfe81d41d51546b16d75743a6))
+
 ## [6.4.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.3.0...nebula-chat-client-v6.4.0) (2026-12-24)
 
 
