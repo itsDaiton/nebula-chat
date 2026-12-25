@@ -4,19 +4,22 @@
 
 All apps and libs are built by a single workflow, [`build.yml`](./build.yml):
 
-- **`changes`** detects which packages a PR actually touched (via
-  `dorny/paths-filter`) and emits a matrix of only those packages. Pushes to
-  `main` and manual `workflow_dispatch` runs build **all** packages, so every
-  SonarCloud project always gets a default-branch analysis.
-  The Release Please PR (`release-please--branches--main`) builds nothing: it
-  only bumps versions and changelogs, and its merge to `main` builds everything.
+- **`changes`** detects which packages a PR or a push to `main` actually touched
+  (via `dorny/paths-filter`) and emits a matrix of only those packages. A change
+  to a shared root file builds **all** packages, as does a manual
+  `workflow_dispatch` run. A package `main` did not touch keeps its last
+  SonarCloud default-branch analysis.
+  The Release Please PR (`release-please--branches--main`) and its merge build
+  nothing: they only bump versions and changelogs. The merge is recognised by its
+  diff, so one that changes anything else builds as usual.
 - **`build`** runs the pipeline once per selected package as a matrix leg:
   `install → format check → typecheck → lint → build → Sonar scan →
   quality gate → PR comment`. The Sonar steps are guarded on `SONAR_TOKEN`, so
   dependabot/fork PRs (which do not receive the secret) skip Sonar instead of
   failing — lint/typecheck/build still gate those PRs.
-- **`build-result`** is a single gate job that always runs and passes iff every
-  triggered `build` leg succeeded (or was skipped because no package changed).
+- **`build-result`** is a single gate job that always runs and passes iff
+  `changes` succeeded and every triggered `build` leg succeeded (or was skipped
+  because no package changed).
 
 ### Branch protection
 
