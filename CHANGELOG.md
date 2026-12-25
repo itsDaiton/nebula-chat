@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.5.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.0...nebula-chat-v10.5.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* build only what a push to main changed ([#1368](https://github.com/itsDaiton/nebula-chat/issues/1368)) ([5db090b](https://github.com/itsDaiton/nebula-chat/commit/5db090baffad4c51d3cb4c2ad0114b6918e08a89))
+
 ## [10.5.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.4.0...nebula-chat-v10.5.0) (2026-12-24)
 
 

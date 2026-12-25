@@ -39,6 +39,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # The parent commit: a release merge is recognised by its diff.
+          fetch-depth: 2
           persist-credentials: false
       - name: Derive path filters
         run: bash scripts/path-filters.sh > .github/path-filters.generated.yml
@@ -52,6 +54,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
+          BEFORE: ${{ github.event.before }}
           CHANGES: ${{ steps.filter.outputs.changes }}
         run: |
           set -euo pipefail
@@ -74,13 +77,25 @@ jobs:
             dir=$(jq -r .dir <<<"$pkg")
             jq -c --arg c "$(jq -r 'join(",")' "$dir/coverage-exclude.json")" '. + {coverage: $c}' <<<"$pkg"
           done | jq -sc .)
-          # Non-PR runs (push to main, manual) and any change to shared
-          # files build everything; PRs build only the changed packages.
-          # A release PR only bumps versions and changelogs (the root package.json among them, which
-          # trips `shared`), so it builds nothing; the push to main after it merges builds everything.
+          # True when the push is one commit that changes only versions, changelogs and the reflowed spec. Read from
+          # the diff, not the title, so a stale release branch that reverts a dependency still builds.
+          release_merge() {
+            [ "$EVENT" = "push" ] && [ "$(git rev-parse HEAD^)" = "$BEFORE" ] || return 1
+            git diff --quiet HEAD^ HEAD -- . ':!*CHANGELOG.md' ':!*package.json' \
+              ':!.release-please-manifest.json' ':!openapi/openapi.yaml' || return 1
+            local stray
+            stray="$(git diff -U0 HEAD^ HEAD -- '*package.json' | grep -E '^[+-]' \
+              | grep -vE '^(\+\+\+|---) ' | grep -vE '^[+-][[:space:]]*"version":' || true)"
+            [ -z "$stray" ]
+          }
+          # PRs and pushes to main build the packages they change; a manual run and any change to a shared
+          # file build everything. A release (its PR and its merge) bumps the root package.json, which trips
+          # `shared`, but has nothing to rebuild: the merges it releases were already built.
           if [ "$EVENT" = "pull_request" ] && [ "$HEAD_REF" = "release-please--branches--main" ]; then
             selected='[]'
-          elif [ "$EVENT" != "pull_request" ] || echo "$CHANGES" | jq -e 'index("shared")' >/dev/null; then
+          elif release_merge; then
+            selected='[]'
+          elif [ "$EVENT" = "workflow_dispatch" ] || echo "$CHANGES" | jq -e 'index("shared")' >/dev/null; then
             selected="$all"
           else
             ids="$CHANGES"
@@ -113,13 +128,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+          install: false
       - name: Cache turbo
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
@@ -170,13 +183,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+      # No store cache: unpacking it took longer than downloading the packages.
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+          install: false
       - name: Cache turbo
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
@@ -279,13 +291,11 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v4
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           node-version-file: '.nvmrc'
-          cache: 'pnpm'
+          install: false
       - name: Install dependencies
         run: pnpm install --ignore-scripts
       - name: Lint
@@ -298,27 +308,30 @@ jobs:
         run: pnpm test:scripts
 
   # Single always-run gate that reflects whether every triggered leg passed —
-  # the checks, the test matrix and the scripts job alike. Make THIS the required status
+  # the checks, the test matrix and the scripts job alike. `changes` counts too: when it
+  # fails, all three are skipped, and skipped alone would read as green. Make THIS the required status
   # check in branch protection: the per-package legs only run when their
   # package changed, so requiring one directly would hang PRs that don't
   # touch it.
   build-result:
     name: build-result
-    needs: [checks, test, scripts]
+    needs: [changes, checks, test, scripts]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Verify build result
         env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
           TEST_RESULT: ${{ needs.test.result }}
           SCRIPTS_RESULT: ${{ needs.scripts.result }}
         run: |
+          echo "changes result: ${CHANGES_RESULT}"
           echo "checks result: ${CHECKS_RESULT}"
           echo "test result: ${TEST_RESULT}"
           echo "scripts result: ${SCRIPTS_RESULT}"
           # 'skipped' means nothing in that job's scope changed -> pass.
-          for result in "${CHECKS_RESULT}" "${TEST_RESULT}" "${SCRIPTS_RESULT}"; do
+          for result in "${CHANGES_RESULT}" "${CHECKS_RESULT}" "${TEST_RESULT}" "${SCRIPTS_RESULT}"; do
             if [ "${result}" = "failure" ] || [ "${result}" = "cancelled" ]; then
               exit 1
             fi

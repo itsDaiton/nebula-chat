@@ -19,6 +19,10 @@ pnpm frontend test:coverage
 
 - **Environment is `jsdom`**, not `happy-dom` — the Base UI components lean on layout and `matchMedia` APIs
   where happy-dom has gaps.
+- **The pool is `vmForks`**: one jsdom per worker, with a fresh window and module graph per file. Test code runs in
+  a VM realm, so an object Node built fails `instanceof` against the page's global (assert its shape instead), and a
+  Node global that jsdom lacks has to be added, as `@/test/webStreams` does for msw. Coverage is `istanbul`, because
+  v8's cost grows with every file a VM worker runs.
 - **React Testing Library for components.** Query by role and accessible name, never by test id or class.
   If a component is hard to query by role, that is usually an accessibility bug worth fixing rather than a
   reason to reach for `container.querySelector`.
