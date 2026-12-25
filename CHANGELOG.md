@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.7.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.1...nebula-chat-v10.7.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* keep v8r off the OpenAPI spec ([#1385](https://github.com/itsDaiton/nebula-chat/issues/1385)) ([d2a0ef6](https://github.com/itsDaiton/nebula-chat/commit/d2a0ef6b73c25d4e62a478693c24b306b11a24c5))
+
 ## [10.7.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.0...nebula-chat-v10.7.1) (2026-12-25)
 
 
