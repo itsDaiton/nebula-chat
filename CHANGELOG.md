@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.7.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.3...nebula-chat-v10.7.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* **client,server:** NEB-1365 settle on one spelling for profileImage ([#1388](https://github.com/itsDaiton/nebula-chat/issues/1388)) ([6e93cb9](https://github.com/itsDaiton/nebula-chat/commit/6e93cb97c06702ec8ca66c643c14afe8b5fa349f))
+
 ## [10.7.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.2...nebula-chat-v10.7.3) (2026-12-25)
 
 
