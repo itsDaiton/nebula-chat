@@ -10,7 +10,7 @@ export const RightPanel = ({ floats, children }: RightPanelProps) => (
       'flex min-h-0 flex-col overflow-hidden pl-2.5',
       floats
         ? 'surface-popup absolute inset-y-[18px] right-[18px] z-10 w-[340px] rounded-xl border border-border-strong pr-1.5'
-        : 'w-[300px] shrink-0 has-data-[view=run]:w-[420px]',
+        : 'w-[300px] shrink-0 has-data-[view=run]:w-[420px] has-data-[view=audited-run]:w-[340px]',
     )}
   >
     {children}

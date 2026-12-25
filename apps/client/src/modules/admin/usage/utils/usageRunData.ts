@@ -5,12 +5,12 @@ import type { ChartDatum, ChartSeries } from '@/shared/types/types';
 
 const text = resources.admin.usage;
 
-// Status colours mark the outcomes: a Run that ended badly stands out from the completed ones.
+// Status colours only for a Run that ended badly, so it stands out from the grey ones.
 const OUTCOME_PAINTS = {
-  completed: 'color-mix(in oklab, var(--success) 70%, var(--panel))',
+  completed: 'color-mix(in oklab, var(--foreground) 37%, var(--panel))',
   partial: 'var(--warning)',
   failed: 'var(--destructive)',
-  cancelled: 'color-mix(in oklab, var(--foreground) 24%, var(--panel))',
+  cancelled: 'color-mix(in oklab, var(--foreground) 21%, var(--panel))',
 } as const;
 
 export const toRunChartSeries = (series: UsageRunSeries): ChartSeries[] =>

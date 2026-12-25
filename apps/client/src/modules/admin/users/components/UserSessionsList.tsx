@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { MessageSquareIcon } from 'lucide-react';
+import { ChevronRightIcon, MessageSquareIcon } from 'lucide-react';
 import { useListUserSessions } from '@/libs/api/generated/admin/admin';
 import type { UserSessionsListProps } from '@/modules/admin/users/types/types';
 import { resources } from '@/resources';
@@ -18,7 +18,7 @@ export const UserSessionsList = ({ userId }: UserSessionsListProps) => {
 
   return (
     <section aria-label={text.sessions}>
-      <h3 className="mb-2 text-xs font-medium text-muted-foreground">{text.sessions}</h3>
+      <h3 className="mb-2 text-xs text-muted-foreground">{text.sessions}</h3>
       {isPending && (
         <output aria-label={text.sessionsLoading} className="flex flex-col gap-1">
           <SkeletonList count={3} className="h-[30px]" />
@@ -40,8 +40,9 @@ export const UserSessionsList = ({ userId }: UserSessionsListProps) => {
                 <MessageSquareIcon className="size-3.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{session.title}</span>
                 {session.archived && (
-                  <span className="font-mono text-2xs text-faint">{text.archived}</span>
+                  <span className="text-xs text-muted-foreground">{text.archived}</span>
                 )}
+                <ChevronRightIcon className="size-3.5 shrink-0 text-muted-foreground" />
               </Link>
             </li>
           ))}

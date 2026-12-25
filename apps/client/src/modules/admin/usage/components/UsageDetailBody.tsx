@@ -1,3 +1,5 @@
+import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
+import type { AdminFactsProps } from '@/modules/admin/shared/types/types';
 import type { UsageDetailBodyProps } from '@/modules/admin/usage/types/types';
 import { orDash } from '@/shared/utils/format/dash';
 import { formatDuration } from '@/shared/utils/format/duration';
@@ -16,7 +18,7 @@ export const UsageDetailBody = ({
   count,
   trendLabel,
 }: UsageDetailBodyProps) => {
-  const rows = [
+  const facts: AdminFactsProps['facts'] = [
     [countLabel, formatCount(count)],
     [text.input, orDash(detail.inputPerCall, (v) => text.tokens(formatCount(v)))],
     [text.output, orDash(detail.outputPerCall, (v) => text.tokens(formatCount(v)))],
@@ -28,16 +30,11 @@ export const UsageDetailBody = ({
 
   return (
     <>
-      <dl className="m-0 flex flex-col gap-2.5">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-3 text-sm">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className="font-mono tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex flex-col gap-2">
-        <div className="text-sm text-muted-foreground">{text.trend(detail.trend.length)}</div>
+      <AdminFacts facts={facts} />
+      <div className="flex flex-col gap-2.5">
+        <div className="text-xs font-medium text-muted-foreground">
+          {text.trend(detail.trend.length)}
+        </div>
         <Sparkline values={detail.trend} label={trendLabel} />
       </div>
     </>

@@ -1,5 +1,5 @@
 import { AdminNav } from '@/modules/admin/shared/components/AdminNav';
-import { AdminTilesSkeleton } from '@/modules/admin/shared/components/AdminTilesSkeleton';
+import { AdminOverviewSkeleton } from '@/modules/admin/shared/components/AdminOverviewSkeleton';
 import { resources } from '@/resources';
 import { AppShell } from '@/shared/components/layout/AppShell';
 import { Skeleton } from '@/shared/components/ui/skeleton';
@@ -9,10 +9,10 @@ export const AdminPending = () => (
   <AppShell renderLeftPanel={(onNavigate) => <AdminNav onNavigate={onNavigate} />} hideRightPanel>
     <output
       aria-label={resources.admin.loading}
-      className="flex min-h-0 flex-1 flex-col gap-3 px-5 pt-4"
+      className="flex min-h-0 flex-1 flex-col gap-3 px-4 pt-4 sm:px-6"
     >
       <Skeleton className="h-7 w-40" />
-      <AdminTilesSkeleton />
+      <AdminOverviewSkeleton />
     </output>
   </AppShell>
 );

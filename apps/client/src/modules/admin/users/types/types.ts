@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type { banSchema } from '@/modules/admin/users/utils/banSchema';
 import type { ReactNode } from 'react';
 import type { AdminUserDetail } from '@/libs/api/generated/model/adminUserDetail';
+import type { AdminUserSummary } from '@/libs/api/generated/model/adminUserSummary';
 import type { AdminUserSummaryStatus } from '@/libs/api/generated/model/adminUserSummaryStatus';
 import type { ListUsersStatusItem } from '@/libs/api/generated/model/listUsersStatusItem';
 
@@ -18,7 +19,13 @@ export type UserFiltersProps = {
 /** One toggle in the Users toolbar; a dashed one is an opt-in rather than a status. */
 export type UserStatusChip = { status: ListUsersStatusItem; label: string; dashed?: boolean };
 
-export type UserStatusBadgeProps = { status: AdminUserSummaryStatus };
+export type UserPhoneRowProps = { user: AdminUserSummary };
+
+export type UserStatusBadgeProps = {
+  status: AdminUserSummaryStatus;
+  /** On a side panel, whose ground needs the darker fill to show a badge. */
+  onPanel?: boolean;
+};
 
 export type UserDetailPanelProps = { onClose: () => void };
 

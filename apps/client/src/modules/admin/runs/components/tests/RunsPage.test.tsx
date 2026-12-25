@@ -210,6 +210,42 @@ describe('Runs page', () => {
     expect(reads).toHaveLength(1);
   });
 
+  it('states the owner, Session, Step count, duration and cost, which the table may hide', async () => {
+    serveRuns([aListed()]);
+    const reads = serveRun();
+
+    await renderRoute(`/admin/runs?selected=${RUN_ID}`);
+
+    const panel = within(
+      await screen.findByRole('complementary', { name: resources.shell.inspector }),
+    );
+    expect(await panel.findByRole('link', { name: 'Anna Nováková' })).toHaveAttribute(
+      'href',
+      `/admin/users?selected=${ANNA_ID}`,
+    );
+    expect(panel.getByRole('link', { name: 'Should we move replies' })).toHaveAttribute(
+      'href',
+      `/admin/sessions/${SESSION_ID}`,
+    );
+    expect(await panel.findByText('41.2s')).toBeInTheDocument();
+    expect(panel.getByText(text.columns.steps)).toBeInTheDocument();
+    expect(panel.getByText('9')).toBeInTheDocument();
+    expect(panel.getByText('$0.03')).toBeInTheDocument();
+    expect(reads).toHaveLength(1);
+  });
+
+  it('states the Step count of a Run that is not on the page of the table', async () => {
+    serveRuns([]);
+    serveRun();
+
+    await renderRoute(`/admin/runs?selected=${RUN_ID}`);
+
+    const panel = within(
+      await screen.findByRole('complementary', { name: resources.shell.inspector }),
+    );
+    expect(await panel.findByText('9')).toBeInTheDocument();
+  });
+
   it('reads the Run again each time it is opened, so every opening is audited', async () => {
     serveRuns([aListed()]);
     const reads = serveRun();

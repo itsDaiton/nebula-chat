@@ -308,9 +308,13 @@ describe('Audit log page', () => {
     expect(within(panel).getByRole('code')).toHaveTextContent(/^spam-bot-42$/);
     expect(within(panel).getByText('user')).toBeInTheDocument();
     expect(within(panel).getByText(anEntry().id)).toBeInTheDocument();
-    expect(within(panel).getByRole('region', { name: text.detail.detail }).textContent).toContain(
-      JSON.stringify({ reason: 'Automated prompts', expiresAt: null }, null, 2),
-    );
+    const detail = within(panel).getByRole('region', { name: text.detail.detail });
+    expect(
+      within(detail)
+        .getAllByRole('term')
+        .map((term) => term.textContent),
+    ).toEqual(['reason', 'expiresAt']);
+    expect(within(detail).getByText('Automated prompts')).toBeInTheDocument();
     expect(screen.getByRole('row', { name: /user\.banned/ })).toHaveAttribute('aria-current');
 
     await userEvent.click(

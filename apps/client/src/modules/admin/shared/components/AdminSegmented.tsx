@@ -8,7 +8,10 @@ export const AdminSegmented = <T extends string | number>({
   options,
   onChange,
 }: AdminSegmentedProps<T>) => (
-  <fieldset aria-label={label} className="inline-flex gap-0.5 rounded-md bg-raised p-0.5">
+  <fieldset
+    aria-label={label}
+    className="inline-flex shrink-0 rounded-md bg-raised p-0.5 max-sm:p-0"
+  >
     {options.map((option) => (
       <button
         key={option.value}
@@ -16,7 +19,7 @@ export const AdminSegmented = <T extends string | number>({
         aria-pressed={option.value === value}
         onClick={() => onChange(option.value)}
         className={cn(
-          'h-[26px] max-sm:min-h-11 max-sm:min-w-11 rounded-sm px-2.5 text-sm text-muted-foreground',
+          'h-[26px] max-sm:min-h-11 max-sm:min-w-11 rounded-sm px-2.5 text-sm whitespace-nowrap text-muted-foreground max-sm:rounded-md hover:text-foreground',
           option.value === value && 'bg-panel text-foreground dark:bg-border-strong',
         )}
       >

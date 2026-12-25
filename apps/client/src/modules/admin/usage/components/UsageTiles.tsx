@@ -1,4 +1,5 @@
-import { AdminDelta } from '@/modules/admin/shared/components/AdminDelta';
+import { AdminFigure } from '@/modules/admin/shared/components/AdminFigure';
+import { AdminFigures } from '@/modules/admin/shared/components/AdminFigures';
 import { usageTiles } from '@/modules/admin/usage/utils/usageTiles';
 import type { UsageTilesProps } from '@/modules/admin/usage/types/types';
 import { resources } from '@/resources';
@@ -6,20 +7,15 @@ import { resources } from '@/resources';
 const text = resources.admin.usage;
 
 export const UsageTiles = ({ totals, tab }: UsageTilesProps) => (
-  <div className="grid grid-cols-2 gap-2.5 px-5 pb-4 sm:grid-cols-3 xl:grid-cols-6">
+  <AdminFigures>
     {(totals ? usageTiles(totals, tab) : []).map((tile) => (
-      <div
+      <AdminFigure
         key={tile.id}
-        role="group"
-        aria-label={text.tiles[tile.id]}
-        className="rounded-lg bg-raised px-3.5 py-3"
-      >
-        <div className="text-xs text-muted-foreground">{text.tiles[tile.id]}</div>
-        <div className="mt-1.5 font-mono text-xl font-medium tracking-[-0.03em] tabular-nums">
-          {tile.value}
-        </div>
-        <AdminDelta delta={tile.delta} />
-      </div>
+        label={text.tiles[tile.id]}
+        value={tile.value}
+        delta={tile.delta}
+        active={tile.id === tab}
+      />
     ))}
-  </div>
+  </AdminFigures>
 );

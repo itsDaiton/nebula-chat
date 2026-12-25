@@ -226,6 +226,9 @@ describe('Session transcript', () => {
     expect(await screen.findByText('Plan me a 4-day hiking trip')).toBeInTheDocument();
     expect(screen.getByText('Here is a hut-to-hut plan')).toBeInTheDocument();
     expect(screen.getByText(text.transcript.notice)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Trip plan for the Dolomites' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: resources.chat.meta.regenerate })).toBeNull();
 

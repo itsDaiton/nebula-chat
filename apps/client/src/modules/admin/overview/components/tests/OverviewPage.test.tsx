@@ -44,7 +44,7 @@ const anOverview = (overrides: Partial<AdminOverview> = {}): AdminOverview => ({
   ...overrides,
 });
 
-const tile = (label: string) => screen.getByText(label).closest('div')!.parentElement!;
+const figure = (label: string) => screen.getByRole('button', { name: new RegExp(`^${label}`) });
 
 beforeEach(() => {
   serveChatPage();
@@ -95,32 +95,58 @@ beforeEach(() => {
 });
 
 describe('Overview page', () => {
-  it('lands /admin on the Overview with a tile per KPI: value, delta and trend', async () => {
+  it('lands /admin on the Overview with every figure, and Messages sent on the chart', async () => {
     server.use(getGetAdminOverviewMockHandler(anOverview()));
 
     const { router } = await renderRoute('/admin');
 
     expect(await screen.findByRole('heading', { name: text.title })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/admin');
-    const dau = await waitFor(() => {
-      const el = tile(text.tiles.dailyActiveUsers);
-      expect(within(el).getByText('214')).toBeInTheDocument();
-      return el;
-    });
-    expect(dau).toHaveTextContent('▲ 12.6%');
+    expect(await screen.findByRole('img', { name: text.charts.messagesSent })).toBeInTheDocument();
+    expect(screen.getByText(text.previousDays('4'))).toBeInTheDocument();
+    const messages = figure(text.tiles.messagesSent);
+    expect(messages).toHaveAttribute('aria-pressed', 'true');
+    expect(messages).toHaveTextContent('18,240');
+    expect(figure(text.tiles.dailyActiveUsers)).toHaveAttribute('aria-pressed', 'false');
+    expect(figure(text.tiles.dailyActiveUsers)).toHaveTextContent(/214.*12\.6%/);
+    expect(figure(text.tiles.weeklyActiveUsers)).toHaveTextContent('1,082');
+    expect(figure(text.tiles.newRegistrations)).toHaveTextContent('4.0%');
+    expect(figure(text.tiles.guestConversion)).toHaveTextContent(/6\.8%.*0\.9 pt/);
+    expect(figure(text.tiles.estimatedSpend)).toHaveTextContent(/\$142\.80.*17\.2%/);
+  });
+
+  it('puts another figure on the chart and in the URL, keeping the range', async () => {
+    server.use(getGetAdminOverviewMockHandler(anOverview()));
+    const { router } = await renderRoute('/admin?range=90d');
+    await screen.findByRole('img', { name: text.charts.messagesSent });
+
+    await userEvent.click(figure(text.tiles.estimatedSpend));
+
     expect(
-      within(dau).getByRole('img', { name: text.trend(text.tiles.dailyActiveUsers) }),
+      await screen.findByRole('img', { name: text.charts.estimatedSpend }),
     ).toBeInTheDocument();
-    expect(tile(text.tiles.weeklyActiveUsers)).toHaveTextContent('1,082');
-    expect(tile(text.tiles.newRegistrations)).toHaveTextContent('▼ 4.0%');
-    expect(tile(text.tiles.guestConversion)).toHaveTextContent('6.8%');
-    expect(tile(text.tiles.guestConversion)).toHaveTextContent('▲ 0.9 pt');
-    expect(tile(text.tiles.messagesSent)).toHaveTextContent('18,240');
-    const spend = tile(text.tiles.estimatedSpend);
-    expect(spend).toHaveTextContent('$142.80');
-    expect(spend).toHaveTextContent('▲ 17.2%');
+    expect(figure(text.tiles.estimatedSpend)).toHaveAttribute('aria-pressed', 'true');
+    expect(router.state.location.search).toEqual({ range: '90d', figure: 'estimatedSpend' });
+
+    const ranges = screen.getByRole('group', { name: text.rangeLabel });
+    await userEvent.click(within(ranges).getByRole('button', { name: '7d' }));
+
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ range: '7d', figure: 'estimatedSpend' }),
+    );
+  });
+
+  it('opens on the figure in the URL, with its days as a table for screen readers', async () => {
+    server.use(getGetAdminOverviewMockHandler(anOverview()));
+
+    await renderRoute('/admin?figure=guestConversion');
+
+    const name = text.charts.guestConversion;
+    expect(await screen.findByRole('img', { name })).toBeInTheDocument();
+    expect(figure(text.tiles.guestConversion)).toHaveAttribute('aria-pressed', 'true');
+    // The rate is for the whole range; its days are counts.
     expect(
-      within(spend).getByRole('img', { name: text.trend(text.tiles.estimatedSpend) }),
+      within(screen.getByRole('table', { name })).getByRole('row', { name: '10 Nov 2' }),
     ).toBeInTheDocument();
   });
 
@@ -169,7 +195,7 @@ describe('Overview page', () => {
 
     expect(await screen.findByText('admin.granted')).toBeInTheDocument();
     expect(screen.getByText('tomas@example.com')).toBeInTheDocument();
-    expect(screen.getByText('14m')).toBeInTheDocument();
+    expect(screen.getByText('14 minutes ago')).toBeInTheDocument();
     expect(screen.getByText('log_level.changed')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: new RegExp(text.viewAll) })).toHaveAttribute(
       'href',
@@ -197,7 +223,7 @@ describe('Overview page', () => {
     );
   });
 
-  it('shows tile skeletons while the Overview loads, then the tiles', async () => {
+  it('shows skeletons while the Overview loads, then the figures', async () => {
     let release = () => {};
     const held = new Promise<void>((resolve) => (release = resolve));
     server.use(
@@ -271,7 +297,7 @@ describe('Overview page', () => {
 
     await renderRoute('/admin');
 
-    await waitFor(() => expect(tile(text.tiles.newRegistrations)).toHaveTextContent('5'));
-    expect(tile(text.tiles.newRegistrations)).toHaveTextContent(`— ${text.vsPrevious}`);
+    await waitFor(() => expect(figure(text.tiles.newRegistrations)).toHaveTextContent('5'));
+    expect(figure(text.tiles.newRegistrations)).toHaveTextContent(`— ${text.vsPrevious}`);
   });
 });

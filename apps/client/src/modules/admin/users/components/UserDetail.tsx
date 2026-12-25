@@ -6,7 +6,6 @@ import { UserSessionsList } from '@/modules/admin/users/components/UserSessionsL
 import { UserStatusBadge } from '@/modules/admin/users/components/UserStatusBadge';
 import type { UserDetailProps } from '@/modules/admin/users/types/types';
 import { formatDate } from '@/shared/utils/format/date';
-import { ADMIN_BADGE } from '@/modules/admin/shared/utils/adminBadge';
 import { resources } from '@/resources';
 import { Badge } from '@/shared/components/ui/badge';
 
@@ -25,8 +24,8 @@ export const UserDetail = ({ user }: UserDetailProps) => {
   return (
     <>
       <div className="flex flex-wrap items-center gap-1">
-        <UserStatusBadge status={user.status} />
-        <Badge variant="outline" className={ADMIN_BADGE}>
+        <UserStatusBadge status={user.status} onPanel />
+        <Badge variant="secondary" className="bg-hover">
           {user.twoFactorEnabled ? text.twoFactorOn : text.twoFactorOff}
         </Badge>
       </div>

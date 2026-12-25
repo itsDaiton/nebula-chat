@@ -2,12 +2,18 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
 import type { ColumnDef, RowData } from '@tanstack/react-table';
-import type { adminTableFeatures } from '@/modules/admin/shared/utils/adminTableFeatures';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import type { ErrorEnvelope } from '@/libs/api/generated/model/errorEnvelope';
 import type { ErrorType } from '@/libs/api/client';
 
-export type AdminTableFeatures = typeof adminTableFeatures;
+export type AdminColumnMeta = {
+  /** What leaves first as the table narrows: `low` beside an open panel or at 1024, `medium` on a phone. */
+  priority?: 'low' | 'medium';
+  /** A width class for free text, which gives way and is cut before the table outgrows its sheet. */
+  share?: string;
+};
+
+export type AdminTableFeatures = { columnMeta: AdminColumnMeta };
 
 export type AdminColumns<TRow extends RowData> = ColumnDef<AdminTableFeatures, TRow>[];
 
@@ -40,6 +46,8 @@ export type AdminFactsProps = { facts: [term: string, value: ReactNode][] };
 
 export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
   columns: AdminColumns<TRow>;
+  /** Draws a row on a phone, where the table becomes a list; without it the table stays. */
+  renderPhoneRow?: (row: TRow) => ReactNode;
   search: TSearch;
   queryOptions: (
     search: TSearch,
@@ -50,6 +58,24 @@ export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
   /** Stands above the empty message: the page's icon in the navigation. */
   icon: LucideIcon;
   text: AdminTableText;
+};
+
+type AdminRowsProps<TRow> = {
+  rows: TRow[];
+  /** Names the table or list. */
+  title: string;
+  /** The rows are the last page's while the next one loads. */
+  busy: boolean;
+  selectedId?: string;
+  onSelect: (id: string) => void;
+};
+
+export type AdminTableGridProps<TRow extends { id: string }> = AdminRowsProps<TRow> & {
+  columns: AdminColumns<TRow>;
+};
+
+export type AdminPhoneListProps<TRow> = AdminRowsProps<TRow> & {
+  renderPhoneRow: (row: TRow) => ReactNode;
 };
 
 /** The tab's own copy in `resources`: its title names the table. */
@@ -142,6 +168,13 @@ export type AdminSortHeaderProps<
   alignRight?: boolean;
 };
 
+export type AdminSortMenuProps<TColumn extends string> = {
+  options: { value: TColumn; label: string }[];
+  sort: TColumn;
+  dir: 'asc' | 'desc';
+  onChange: (order: { sort: TColumn; dir: 'asc' | 'desc' }) => void;
+};
+
 export type AdminOwnerLinkProps = { owner: { id: string; name: string }; className?: string };
 
 export type AdminToggleChipProps = {
@@ -164,7 +197,23 @@ export type AdminOwnerFilterProps = { userId: string; onClear: () => void };
 
 export type KpiDelta = { direction: 'up' | 'down' | 'flat'; text: string };
 
-export type AdminDeltaProps = { delta: KpiDelta | null };
+export type AdminDeltaProps = {
+  delta: KpiDelta | null;
+  /** The comparison written out after the change; left out, only a screen reader hears it. */
+  versus?: string;
+};
+
+export type AdminFiguresProps = { children: ReactNode };
+
+export type AdminFigureProps = {
+  label: string;
+  value: string;
+  delta: KpiDelta | null;
+  /** The figure the chart draws. */
+  active: boolean;
+  /** Makes the figure a button that puts it on the chart. */
+  onSelect?: () => void;
+};
 
 type AdminSegmentOption<T extends string | number> = { value: T; label: string };
 

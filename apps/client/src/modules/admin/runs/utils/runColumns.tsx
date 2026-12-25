@@ -4,7 +4,7 @@ import type { AdminRunListItem } from '@/libs/api/generated/model/adminRunListIt
 import { AdminOwnerLink } from '@/modules/admin/shared/components/AdminOwnerLink';
 import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
 import { DEFAULT_RUN_ORDER, DEFAULT_RUN_SORT } from '@/modules/admin/runs/utils/runQueryOptions';
-import { COUNT_CELL, MONO_CELL, RIGHT_HEADER } from '@/modules/admin/shared/utils/tableCells';
+import { LINK_CELL, RIGHT_CELL } from '@/modules/admin/shared/utils/tableCells';
 import type { ListAllRunsSortBy } from '@/libs/api/generated/model/listAllRunsSortBy';
 import { RunTokens } from '@/modules/admin/runs/components/RunTokens';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
@@ -15,6 +15,7 @@ import { formatUsd } from '@/shared/utils/format/money';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import type { RunsSearch } from '@/modules/admin/runs/types/types';
+import { formatCount } from '@/shared/utils/format/number';
 import { resources } from '@/resources';
 
 const { columns: text } = resources.admin.runs;
@@ -32,27 +33,27 @@ const sortHeader = (sortBy: ListAllRunsSortBy, label: string, alignRight?: boole
 const route = getRouteApi('/_app/admin/runs');
 const link = 'rounded-sm hover:text-foreground hover:underline';
 
-// Sub-cent costs matter on a Run, so three decimals rather than the usage page's two.
-
 export const runColumns = column.columns([
   column.accessor('status', {
     header: text.status,
     cell: (info) => <RunStatusBadge status={info.getValue()} withDot />,
   }),
   column.accessor('owner', {
+    meta: { priority: 'medium', share: 'w-[14%] @max-[50rem]/table:w-[17%]' },
     header: text.owner,
     cell: (info) => (
-      <AdminOwnerLink owner={info.getValue()} className={`block max-w-[120px] truncate`} />
+      <AdminOwnerLink owner={info.getValue()} className={`${LINK_CELL} text-foreground`} />
     ),
   }),
   column.accessor('session', {
+    meta: { share: 'w-[18%] @max-[40rem]/table:w-[42%]' },
     header: text.session,
     cell: (info) => (
       <Link
         to="/admin/sessions/$sessionId"
         params={{ sessionId: info.getValue().id }}
         onClick={(event) => event.stopPropagation()}
-        className={`block max-w-[130px] truncate ${link}`}
+        className={`${LINK_CELL} ${link}`}
       >
         {info.getValue().title}
       </Link>
@@ -60,32 +61,32 @@ export const runColumns = column.columns([
   }),
   column.accessor('startedAt', {
     header: () => sortHeader('startedAt', text.started),
-    cell: (info) => <span className={MONO_CELL}>{formatDateTime(info.getValue())}</span>,
+    cell: (info) => formatDateTime(info.getValue()),
   }),
   column.accessor('durationMs', {
+    meta: { priority: 'low' },
     header: () => sortHeader('duration', text.duration, true),
     cell: (info) => {
       const ms = info.getValue();
-      return <span className={COUNT_CELL}>{ms === null ? DASH : formatDuration(ms)}</span>;
+      return <span className={RIGHT_CELL}>{ms === null ? DASH : formatDuration(ms)}</span>;
     },
   }),
   column.accessor('stepCount', {
-    header: () => <span className={RIGHT_HEADER}>{text.steps}</span>,
-    cell: (info) => <span className={COUNT_CELL}>{info.getValue()}</span>,
+    meta: { priority: 'low' },
+    header: () => <span className={RIGHT_CELL}>{text.steps}</span>,
+    cell: (info) => <span className={RIGHT_CELL}>{formatCount(info.getValue())}</span>,
   }),
   column.accessor('tokensUsed', {
+    meta: { priority: 'medium' },
     header: () => sortHeader('tokens', text.tokens, true),
-    cell: (info) => (
-      <span className={`block ${MONO_CELL}`}>
-        <RunTokens used={info.getValue()} budget={info.row.original.tokenBudget} />
-      </span>
-    ),
+    cell: (info) => <RunTokens used={info.getValue()} budget={info.row.original.tokenBudget} />,
   }),
   column.accessor('costUsd', {
+    meta: { priority: 'medium' },
     header: () => sortHeader('cost', text.cost, true),
     cell: (info) => {
       const usd = info.getValue();
-      return <span className={COUNT_CELL}>{usd === null ? DASH : formatUsd(usd)}</span>;
+      return <span className={RIGHT_CELL}>{usd === null ? DASH : formatUsd(usd)}</span>;
     },
   }),
 ]);

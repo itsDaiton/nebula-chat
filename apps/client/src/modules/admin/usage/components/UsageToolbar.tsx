@@ -1,6 +1,6 @@
-import { GetModelUsageSeriesAudience } from '@/libs/api/generated/model/getModelUsageSeriesAudience';
 import { GetModelUsageSeriesRange } from '@/libs/api/generated/model/getModelUsageSeriesRange';
 import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
+import { UsageAudienceFilter } from '@/modules/admin/usage/components/UsageAudienceFilter';
 import { UsageModelFilter } from '@/modules/admin/usage/components/UsageModelFilter';
 import { AdminSegmented } from '@/modules/admin/shared/components/AdminSegmented';
 import type { UsageToolbarProps } from '@/modules/admin/usage/types/types';
@@ -18,11 +18,6 @@ const viewOptions = (['share', 'volume'] as const).map((value) => ({
   value,
   label: text.views[value],
 }));
-const audienceOptions = Object.values(GetModelUsageSeriesAudience).map((value) => ({
-  value,
-  label: text.audiences[value],
-}));
-
 /** Every choice here is written to the URL, so the page is a link. */
 export const UsageToolbar = ({ params, onChange }: UsageToolbarProps) => (
   <AdminToolbar label={text.toolbar}>
@@ -54,10 +49,8 @@ export const UsageToolbar = ({ params, onChange }: UsageToolbarProps) => (
         onChange={(models) => onChange({ models })}
       />
     )}
-    <AdminSegmented
-      label={text.audience}
-      value={params.audience}
-      options={audienceOptions}
+    <UsageAudienceFilter
+      audience={params.audience}
       onChange={(audience) => onChange({ audience })}
     />
   </AdminToolbar>

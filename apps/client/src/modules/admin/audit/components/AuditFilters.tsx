@@ -1,4 +1,4 @@
-import { FilterIcon, UserIcon } from 'lucide-react';
+import { ListFilterIcon, UserIcon } from 'lucide-react';
 import { ListAuditEntriesAction } from '@/libs/api/generated/model/listAuditEntriesAction';
 import { ListAuditEntriesActorType } from '@/libs/api/generated/model/listAuditEntriesActorType';
 import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
@@ -30,7 +30,7 @@ export const AuditFilters = ({ search, onChange }: AuditFiltersProps) => (
       onChange={(actor) => onChange({ actor })}
     />
     <AdminChoiceFilter
-      icon={FilterIcon}
+      icon={ListFilterIcon}
       label={text.action}
       value={search.action}
       options={actionOptions}

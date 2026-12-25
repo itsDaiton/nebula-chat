@@ -28,7 +28,7 @@ export const AuditPage = () => {
       <AdminPageTitle>
         {text.title}
         {data?.total !== undefined && (
-          <span className="ml-3 font-mono text-xs font-normal text-muted-foreground">
+          <span className="ml-3 text-sm font-normal tabular-nums text-muted-foreground">
             {text.count(data.total)}
           </span>
         )}

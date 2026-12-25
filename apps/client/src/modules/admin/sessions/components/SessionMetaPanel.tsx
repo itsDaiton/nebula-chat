@@ -22,12 +22,13 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
   const isError = userFailed || sessionFailed;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-3.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto p-3.5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-medium text-muted-foreground">{text.owner}</h2>
         <IconButton
           variant="ghost"
           size="icon"
+          className="size-7 max-sm:size-11 text-muted-foreground"
           label={resources.admin.detail.close}
           onClick={onClose}
         >
@@ -39,14 +40,14 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
           to="/admin/users"
           search={{ selected: owner.id }}
           aria-label={text.openOwner(owner.name)}
-          className="flex items-center gap-3 rounded-lg border border-border p-3 hover:bg-hover"
+          className="flex items-center gap-3 -mt-3 rounded-md bg-hover p-3 hover:bg-border-strong"
         >
-          <Avatar className="size-9">
-            <AvatarFallback className="text-sm">{initialsOf(owner.name)}</AvatarFallback>
+          <Avatar className="size-7">
+            <AvatarFallback>{initialsOf(owner.name)}</AvatarFallback>
           </Avatar>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-base font-medium">{owner.name}</span>
-            <span className="block truncate font-mono text-2xs text-faint">{owner.email}</span>
+            <span className="block truncate text-xs text-muted-foreground">{owner.email}</span>
           </span>
           <ChevronRightIcon className="size-4 shrink-0 text-faint" />
         </Link>

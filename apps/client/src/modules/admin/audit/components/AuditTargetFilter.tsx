@@ -1,4 +1,4 @@
-import { FilterIcon } from 'lucide-react';
+import { ListFilterIcon } from 'lucide-react';
 import type { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { useRef } from 'react';
 import { AdminFilterChip } from '@/modules/admin/shared/components/AdminFilterChip';
@@ -23,7 +23,7 @@ export const AuditTargetFilter = ({ value, onChange }: AuditTargetFilterProps) =
     >
       <Popover actionsRef={popover}>
         <PopoverTrigger className={FILTER_CHIP_TRIGGER}>
-          <FilterIcon />
+          <ListFilterIcon />
           {value === undefined ? text.target : `${text.target}: ${value}`}
         </PopoverTrigger>
         <PopoverContent align="start" className="w-64 p-2">
@@ -41,7 +41,6 @@ export const AuditTargetFilter = ({ value, onChange }: AuditTargetFilterProps) =
               aria-label={text.target}
               placeholder={text.targetPlaceholder}
               defaultValue={value}
-              className="font-mono"
               autoFocus
             />
           </form>

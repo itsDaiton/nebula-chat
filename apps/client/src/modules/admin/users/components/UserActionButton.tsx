@@ -12,7 +12,7 @@ export const UserActionButton = ({
 }: UserActionButtonProps) => {
   if (!disabledReason) {
     return (
-      <Button variant="outline" className="w-full justify-start" onClick={onClick}>
+      <Button variant="outline" className="w-full justify-start bg-hover" onClick={onClick}>
         {icon}
         {label}
       </Button>
@@ -25,7 +25,7 @@ export const UserActionButton = ({
         render={
           <Button
             variant="outline"
-            className="w-full justify-start opacity-50"
+            className="w-full justify-start bg-hover text-faint hover:bg-hover"
             aria-disabled
             aria-label={resources.admin.users.actions.disabledName(label, disabledReason)}
           />

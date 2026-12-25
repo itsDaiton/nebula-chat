@@ -1,3 +1,4 @@
+import { WorkflowIcon } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { getGetRunUsageAgentDetailQueryOptions } from '@/libs/api/generated/admin/admin';
 import { UsageDetailShell } from '@/modules/admin/usage/components/UsageDetailShell';
@@ -24,8 +25,9 @@ export const UsageAgentDetailPanel = ({ params, onClose }: UsageAgentDetailPanel
   return (
     <UsageDetailShell
       text={runs.detail}
+      icon={agent && <WorkflowIcon className="size-5.5 shrink-0" />}
       title={agent}
-      subtitle={agent && agent === params.pinned ? modelText.pinned : ''}
+      subtitle={agent === params.pinned ? modelText.pinned : ''}
       day={day}
       isLoading={isPending || isLoading}
       isError={isError}

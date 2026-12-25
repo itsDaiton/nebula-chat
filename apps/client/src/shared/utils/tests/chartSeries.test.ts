@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIVE_PAINT, dateIndexOf, seriesPaints, sortedDates } from '@/shared/utils/chartSeries';
+import {
+  ACTIVE_PAINT,
+  endLabels,
+  seriesPaints,
+  sortedDates,
+  stackTotals,
+} from '@/shared/utils/chartSeries';
 
 const series = [
   { key: 'a', label: 'A' },
@@ -36,22 +42,46 @@ describe('seriesPaints', () => {
   });
 });
 
-describe('sortedDates and dateIndexOf', () => {
+describe('days', () => {
   const data = [
     { date: '2026-10-02', seriesKey: 'a', value: 1 },
     { date: '2026-10-01', seriesKey: 'a', value: 1 },
-    { date: '2026-10-02', seriesKey: 'b', value: 1 },
+    { date: '2026-10-02', seriesKey: 'b', value: 2 },
   ];
 
   it('lists each day once, oldest first', () => {
     expect(sortedDates(data)).toEqual(['2026-10-01', '2026-10-02']);
   });
 
-  it('finds the day index of a date and null when absent', () => {
-    const dates = sortedDates(data);
+  it('adds up each day across the series', () => {
+    expect(stackTotals(data)).toEqual([3, 1]);
+  });
+});
 
-    expect(dateIndexOf(dates, new Date('2026-10-02T00:00:00Z'))).toBe(1);
-    expect(dateIndexOf(dates, new Date('2026-11-02T00:00:00Z'))).toBeNull();
-    expect(dateIndexOf(dates, null)).toBeNull();
+describe('endLabels', () => {
+  const plot = { ceiling: 100, top: 10, height: 200 };
+  const place = (values: [number, number, number]) =>
+    endLabels(
+      series.map(({ key }, i) => ({ date: '2026-10-02', seriesKey: key, value: values[i] ?? 0 })),
+      series,
+      plot,
+    ).map(({ y }) => y);
+
+  it('centres each label on its band on the last day', () => {
+    expect(place([40, 20, 40]).map(Math.round)).toEqual([170, 110, 50]);
+  });
+
+  it('pushes labels of thin bands up so they never overlap', () => {
+    expect(place([0, 0, 0])).toEqual([210, 194, 178]);
+  });
+
+  it('keeps room for the labels above when the bands are at the top', () => {
+    const [a, b, c] = endLabels(
+      series.map(({ key }, i) => ({ date: '2026-10-02', seriesKey: key, value: i ? 0 : 400 })),
+      series,
+      plot,
+    ).map(({ y }) => y);
+
+    expect([a, b, c]).toEqual([32, 16, 0]);
   });
 });

@@ -18,15 +18,20 @@ export const AdminTablePager = ({
   return (
     <nav
       aria-label={text.pagination}
-      className="flex shrink-0 items-center justify-between px-5 py-2.5 text-xs text-muted-foreground"
+      className="flex shrink-0 items-center justify-between px-6 py-2.5 max-sm:px-4 text-xs text-muted-foreground"
     >
       <span>{shown === undefined ? null : text.showing(shown)}</span>
       <div className="flex gap-2">
-        <Button variant="outline" size="sm" disabled={!canPrevious} onClick={onPrevious}>
+        <Button
+          variant={canPrevious ? 'outline' : 'ghost'}
+          size="sm"
+          disabled={!canPrevious}
+          onClick={onPrevious}
+        >
           {text.previous}
         </Button>
         <Button
-          variant="outline"
+          variant={nextCursor ? 'outline' : 'ghost'}
           size="sm"
           disabled={!nextCursor}
           onClick={() => nextCursor && onNext(nextCursor)}

@@ -5,11 +5,9 @@ export const AdminTargetCell = ({ entry }: AdminTargetCellProps) => {
   if (entry.targetLabel) return <span title={entry.targetId}>{entry.targetLabel}</span>;
 
   return (
-    <span>
-      <span className="font-sans text-muted-foreground">{entry.targetType}</span>{' '}
-      <code className="inline-block max-w-full rounded-sm bg-raised px-1.5 py-px font-mono text-xs">
-        {entry.targetId}
-      </code>
+    <span title={entry.targetId}>
+      <span className="text-muted-foreground">{entry.targetType}</span>{' '}
+      <code className="font-mono text-xs">{entry.targetId}</code>
     </span>
   );
 };

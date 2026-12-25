@@ -1,20 +1,25 @@
-import { render, screen } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { AdminDelta } from '@/modules/admin/shared/components/AdminDelta';
+import { resources } from '@/resources';
+
+const { delta: directions, vsPrevious } = resources.admin.overview;
 
 describe('AdminDelta', () => {
-  it('shows a rise with its up arrow', () => {
-    render(<AdminDelta delta={{ direction: 'up', text: '12%' }} />);
-    expect(screen.getByText(/▲ 12%/)).toBeInTheDocument();
-  });
-
-  it('shows a fall with its down arrow', () => {
-    render(<AdminDelta delta={{ direction: 'down', text: '3%' }} />);
-    expect(screen.getByText(/▼ 3%/)).toBeInTheDocument();
-  });
+  it.each([
+    ['up', '12%'],
+    ['down', '3%'],
+    ['flat', '0%'],
+  ] as const)(
+    'reads out a change that is %s, and what it is measured against',
+    (direction, text) => {
+      const { container } = render(<AdminDelta delta={{ direction, text }} />);
+      expect(container).toHaveTextContent(`${directions[direction]} ${text} ${vsPrevious}`);
+    },
+  );
 
   it('shows a dash when there is nothing to compare', () => {
-    render(<AdminDelta delta={null} />);
-    expect(screen.getByText(/—/)).toBeInTheDocument();
+    const { container } = render(<AdminDelta delta={null} />);
+    expect(container).toHaveTextContent(`— ${vsPrevious}`);
   });
 });

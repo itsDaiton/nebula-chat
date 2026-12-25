@@ -16,7 +16,7 @@ export const UsageModelDetailPanel = ({ params, onClose }: UsageModelDetailPanel
   return (
     <UsageDetailShell
       text={text}
-      icon={provider && <ProviderLogo provider={provider} className="size-6" />}
+      icon={provider && <ProviderLogo provider={provider} className="size-5.5" />}
       title={model && getModelLabel(model)}
       subtitle={model && model === params.pinned ? `${model} · ${text.pinned}` : model}
       day={day}

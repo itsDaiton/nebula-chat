@@ -186,7 +186,7 @@ describe('Model usage page', () => {
     expect(screen.getByRole('group', { name: text.tiles.tokens })).toHaveTextContent('41.2M');
     expect(screen.getByRole('group', { name: text.tiles.spend })).toHaveTextContent('$142.80');
     expect(screen.getByRole('group', { name: text.tiles.cacheHitRate })).toHaveTextContent(
-      '▼ 1.2 pt',
+      `${resources.admin.overview.delta.down} 1.2 pt`,
     );
     expect(within(list()).getByText('3 Oct')).toBeInTheDocument();
     const rows = within(list()).getAllByRole('button', { name: /^Pin / });
@@ -223,9 +223,10 @@ describe('Model usage page', () => {
       within(screen.getByRole('group', { name: text.range })).getByRole('button', { name: '7d' }),
     );
     await userEvent.click(
-      within(screen.getByRole('group', { name: text.audience })).getByRole('button', {
-        name: text.audiences.guests,
-      }),
+      screen.getByRole('button', { name: text.audienceIs(text.audiences.all) }),
+    );
+    await userEvent.click(
+      await screen.findByRole('menuitemradio', { name: text.audiences.guests }),
     );
     await userEvent.click(
       within(screen.getByRole('group', { name: text.view })).getByRole('button', {
@@ -261,7 +262,9 @@ describe('Model usage page', () => {
     await pressed(text.metric, text.metrics.spend);
     await pressed(text.range, '90d');
     await pressed(text.view, text.views.share);
-    await pressed(text.audience, text.audiences.registered);
+    expect(
+      screen.getByRole('button', { name: text.audienceIs(text.audiences.registered) }),
+    ).toBeInTheDocument();
     await waitFor(() => expect(seriesRequests.at(-1)?.get('metric')).toBe('spend'));
   });
 
@@ -430,9 +433,10 @@ describe('Model usage page', () => {
     );
     await renderRoute('/admin/usage');
 
-    expect(await screen.findByText(text.other(2))).toBeInTheDocument();
+    const expand = await screen.findByRole('button', { name: text.expandOther });
+    expect(within(list()).getByText(text.other(2))).toBeInTheDocument();
     expect(screen.queryByText('GPT-4.1')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: text.expandOther }));
+    await userEvent.click(expand);
     expect(await screen.findByText('GPT-4.1')).toBeVisible();
     expect(screen.getByRole('button', { name: text.pin('GPT-5') })).toBeVisible();
   });

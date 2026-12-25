@@ -1,18 +1,21 @@
 import type { AdminOverview } from '@/libs/api/generated/model/adminOverview';
-import type { GetAdminOverviewRange } from '@/libs/api/generated/model/getAdminOverviewRange';
+import type { OVERVIEW_FIGURES } from '@/modules/admin/overview/utils/overviewSearch';
 import type { KpiDelta } from '@/modules/admin/shared/types/types';
 
-export type OverviewTileData = {
-  id: keyof AdminOverview['kpis'];
+export type OverviewFigureId = (typeof OVERVIEW_FIGURES)[number];
+
+export type OverviewFigureData = {
+  id: OverviewFigureId;
   value: string;
   delta: KpiDelta | null;
   series: number[];
+  formatDay: (value: number) => string;
 };
 
-export type OverviewTileProps = {
-  label: string;
-  range: GetAdminOverviewRange;
-  value: string;
-  delta: KpiDelta | null;
-  series: number[];
+export type OverviewHeroProps = { figure: OverviewFigureData; overview: AdminOverview };
+
+export type OverviewDayTableProps = {
+  caption: string;
+  days: readonly string[];
+  figure: OverviewFigureData;
 };

@@ -1,9 +1,8 @@
-import { WorkflowIcon } from 'lucide-react';
+import { UsageRankIcon } from '@/modules/admin/usage/components/UsageRankIcon';
 import type { UsageRankedRowProps } from '@/modules/admin/usage/types/types';
 import { isPinnableKind } from '@/modules/admin/usage/utils/usagePin';
 import { formatPercent } from '@/shared/utils/format/percent';
 import { resources } from '@/resources';
-import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { ShareBar } from '@/shared/components/charts/ShareBar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
 import { cn } from '@/shared/utils/cn';
@@ -13,6 +12,7 @@ const text = resources.admin.usage;
 /** One Model in the ranked list: its value on the hovered day, its share, and a bar. Clicking pins it. */
 export const UsageRankedRow = ({
   row,
+  topShare,
   highlighted,
   pinned,
   formatValue,
@@ -22,21 +22,21 @@ export const UsageRankedRow = ({
   const pinnable = isPinnableKind(row.kind);
   const content = (
     <>
-      <span className="flex items-center gap-2 text-sm">
-        {row.provider && <ProviderLogo provider={row.provider} className="size-3.5" />}
-        {row.kind === 'run' && <WorkflowIcon className="size-3.5 text-muted-foreground" />}
-        <span className="grow truncate text-left">{row.label}</span>
-        <span className="font-mono text-sm tabular-nums">{formatValue(row.value)}</span>
-        <span className="w-12 text-right font-mono text-xs text-faint tabular-nums">
-          {formatPercent(row.share)}
-        </span>
+      <UsageRankIcon row={row} />
+      <span className="truncate text-left">{row.label}</span>
+      <span className="max-sm:order-last max-sm:col-span-full">
+        <ShareBar share={topShare === 0 ? 0 : row.share / topShare} active={highlighted} />
       </span>
-      <ShareBar share={row.share} active={highlighted} />
+      <span className="text-right font-medium tabular-nums">{formatValue(row.value)}</span>
+      <span className="text-right text-muted-foreground tabular-nums">
+        {formatPercent(row.share)}
+      </span>
     </>
   );
   const className = cn(
-    'flex w-full max-sm:min-h-11 flex-col gap-1.5 rounded-md px-2.5 py-2',
-    highlighted && 'bg-hover',
+    'grid w-full grid-cols-[16px_minmax(0,1fr)_auto_50px] items-center gap-x-3 gap-y-1.5 rounded-md px-2.5 text-sm text-foreground-secondary',
+    'max-sm:min-h-11 max-sm:py-2 sm:h-[31px] sm:grid-cols-[16px_150px_minmax(0,1fr)_56px_50px]',
+    highlighted && 'text-foreground',
   );
 
   return pinnable ? (

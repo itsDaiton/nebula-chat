@@ -118,18 +118,35 @@ export type ChartDatum = { date: string; seriesKey: string; value: number };
 
 export type ChartSeries = { key: string; label: string; paint?: string };
 
-export type StackedAreaChartProps = {
-  data: readonly ChartDatum[];
-  series: readonly ChartSeries[];
-  /** Omit both for a chart whose series are not selectable. */
-  activeSeries?: string | null;
-  onActiveSeriesChange?: (key: string) => void;
-  hoverIndex: number | null;
-  onHoverIndexChange: (index: number | null) => void;
-  ariaLabel: string;
+/** A series' name at the end of its band, `y` pixels from the chart's top. */
+export type ChartEndLabel = { key: string; label: string; y: number };
+
+type ChartFormats = {
   formatValue: (value: number) => string;
   formatDate: (date: string) => string;
 };
+
+export type AreaChartProps = ChartFormats & {
+  dates: readonly string[];
+  values: readonly number[];
+  height: number;
+  ariaLabel: string;
+};
+
+export type StackedBarChartProps = ChartFormats & {
+  data: readonly ChartDatum[];
+  series: readonly ChartSeries[];
+  hoverIndex: number | null;
+  onHoverIndexChange: (index: number | null) => void;
+  ariaLabel: string;
+};
+
+export type StackedAreaChartProps = StackedBarChartProps & {
+  activeSeries: string | null;
+  onActiveSeriesChange: (key: string) => void;
+};
+
+export type ChartKeyProps = { label: string; paint: string | undefined };
 
 export type SparklineProps = { values: readonly number[]; label: string };
 
