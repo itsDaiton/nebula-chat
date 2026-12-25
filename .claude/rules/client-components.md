@@ -41,6 +41,8 @@ paths:
   Message carries (Model, tokens, estimated cost, Run) and nothing while a field is null.
 - **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed. It is a flex item
   that shrinks to nothing before the text does, so place it above the text in a flex column, never absolutely.
+- **Sign-in pages and the CLI approval share `Nebula`** (`shared/components/Nebula.tsx`), drawn by `AuthLayout` behind its card from the
+  same star helper (`shared/utils/starField.ts`). Text outside the card sits on a `bg-canvas` fill, so no star lowers its contrast.
 - **The composer's place.** `ComposerBar` is the one bar for an archived Session, a spent allowance and the verify-email reminder.
   `useComposerWall` says when a spent allowance hides the composer: once the read is at zero (a refused send alone is not enough),
   unless the server would still take a send (a waiting Run's answer, or a valid Own key). `ChatInputBar` keeps it while a reply streams, for Stop.

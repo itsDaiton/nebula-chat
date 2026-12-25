@@ -15,7 +15,8 @@ const buttonVariants = cva(
         outline: NEUTRAL,
         secondary: NEUTRAL,
         ghost: 'hover:bg-border-strong aria-expanded:bg-border-strong',
-        destructive: 'bg-destructive/10 text-destructive hover:bg-destructive/20',
+        destructive: 'bg-destructive/10 text-destructive hover:bg-destructive/15',
+        'destructive-solid': 'bg-destructive-solid text-white hover:brightness-90',
         link: 'text-foreground underline-offset-4 hover:underline max-sm:min-h-0',
       },
       size: {

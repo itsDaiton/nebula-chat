@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+import { AuthFieldError } from '@/modules/auth/components/AuthFieldError';
 import { FormAlert } from '@/shared/components/form/FormAlert';
 import { TotpInput } from '@/shared/components/form/TotpInput';
 import { useVerifySecondFactor } from '@/modules/auth/hooks/useVerifySecondFactor';
@@ -11,7 +12,6 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Input } from '@/shared/components/ui/input';
-import { FieldError } from '@/shared/components/ui/field';
 import { useFieldIds } from '@/shared/hooks/useFieldIds';
 import { setServerError } from '@/shared/utils/setServerError';
 
@@ -88,10 +88,10 @@ export const TwoFactorCodeForm = ({
             {...register('code')}
           />
         )}
-        <FieldError id={errorId}>{codeError}</FieldError>
+        <AuthFieldError id={errorId} message={codeError} />
       </div>
       {canTrustDevice && (
-        <label className="flex items-center gap-2 text-sm text-foreground-secondary">
+        <label className="flex items-center gap-2 text-sm text-foreground-secondary max-sm:min-h-11">
           <Controller
             control={control}
             name="trustDevice"

@@ -11,11 +11,13 @@ export const AccountIdSetting = ({ id }: AccountIdSettingProps) => {
   const { copy, copied } = useCopyToClipboard();
 
   return (
-    <SettingsRow
-      label={accountId.label}
-      description={<code className="font-mono text-xs break-all">{id}</code>}
-    >
-      <Button variant="outline" aria-label={accountId.copyLabel} onClick={() => void copy(id)}>
+    <SettingsRow label={accountId.label} description={<span className="break-all">{id}</span>}>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label={accountId.copyLabel}
+        onClick={() => void copy(id)}
+      >
         {copied ? <CheckIcon /> : <CopyIcon />}
         {copied ? resources.common.copied : resources.common.copy}
       </Button>

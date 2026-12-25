@@ -7,7 +7,6 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -19,18 +18,22 @@ const { deleteAccount } = resources.settings.account;
 export const DeleteAccountSetting = () => (
   <SettingsRow label={deleteAccount.label} description={deleteAccount.description}>
     <Dialog>
-      <DialogTrigger render={<Button variant="destructive" />}>
+      <DialogTrigger render={<Button variant="destructive" size="sm" />}>
         {deleteAccount.action}
       </DialogTrigger>
-      <DialogContent role="alertdialog" className="app-shell sm:max-w-md">
+      <DialogContent
+        role="alertdialog"
+        className="app-shell [&>[data-slot=dialog-close]]:text-muted-foreground sm:max-w-[440px]"
+      >
         <DialogHeader>
           <DialogTitle>{deleteAccount.dialogTitle}</DialogTitle>
           <DialogDescription>{deleteAccount.warning}</DialogDescription>
         </DialogHeader>
-        <DeleteAccountForm />
-        <DialogFooter>
-          <DialogClose render={<Button variant="outline" />}>{deleteAccount.cancel}</DialogClose>
-        </DialogFooter>
+        <DeleteAccountForm
+          cancel={
+            <DialogClose render={<Button variant="outline" />}>{deleteAccount.cancel}</DialogClose>
+          }
+        />
       </DialogContent>
     </Dialog>
   </SettingsRow>

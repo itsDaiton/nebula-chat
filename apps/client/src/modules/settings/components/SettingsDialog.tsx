@@ -1,5 +1,5 @@
 import { SearchIcon } from 'lucide-react';
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { SettingsNav } from '@/modules/settings/components/SettingsNav';
 import { SettingsSearchResults } from '@/modules/settings/components/SettingsSearchResults';
@@ -22,6 +22,11 @@ export const SettingsDialog = () => {
   const { isOpen, section, query, closeSettings, selectSection, changeQuery } =
     useSettingsDialogStore();
   const activeNav = useRef<HTMLButtonElement>(null);
+  // On a phone the sections scroll sideways, so whichever way one is opened it is brought into view.
+  const showActive = useCallback((node: HTMLButtonElement | null) => {
+    activeNav.current = node;
+    node?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, []);
   const { isRegistered, isPending } = useAuth();
 
   const sections = SETTINGS_SECTIONS.filter(({ guest }) => isRegistered || guest);
@@ -41,18 +46,17 @@ export const SettingsDialog = () => {
         showCloseButton
         // Not the search box: focus lands on the current section so the keyboard opens on the nav.
         initialFocus={activeNav}
-        overlayClassName="bg-black/40 supports-backdrop-filter:backdrop-blur-none"
-        className="app-shell h-[640px] max-h-[calc(100dvh-2rem)] gap-0 overflow-hidden p-0 sm:max-w-[900px] md:grid md:grid-cols-[220px_1fr] md:grid-rows-1"
+        className="app-shell flex h-dvh max-w-none flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-[min(900px,calc(100%-2rem))] md:grid sm:h-[640px] sm:max-h-[calc(100dvh-2rem)] md:grid-cols-[220px_minmax(0,1fr)] md:grid-rows-1 sm:rounded-xl [&>[data-slot=dialog-close]]:text-muted-foreground max-sm:[&>[data-slot=dialog-close]]:top-1.5 max-sm:[&>[data-slot=dialog-close]]:right-1.5"
       >
-        <div className="flex min-h-0 min-w-0 flex-col gap-2 border-b border-border p-3 md:border-r md:border-b-0 md:p-4">
-          <DialogTitle className="px-2 pt-1 pb-2 text-lg font-semibold">
+        <div className="flex min-h-0 min-w-0 flex-col gap-3 px-4 pt-14 pb-3 md:bg-raised md:px-2.5 md:pt-3.5 md:dark:bg-panel">
+          <DialogTitle className="px-2 pt-1 pb-0.5 text-lg font-semibold max-md:sr-only">
             {resources.settings.title}
           </DialogTitle>
           <DialogDescription className="sr-only">{resources.settings.nav}</DialogDescription>
-          <div className="relative">
+          <div className="relative shrink-0">
             <SearchIcon
               aria-hidden
-              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
             />
             <Input
               type="search"
@@ -63,7 +67,7 @@ export const SettingsDialog = () => {
               }}
               aria-label={resources.settings.search.label}
               placeholder={resources.settings.search.placeholder}
-              className="pl-8"
+              className="pl-8 max-md:min-h-11 md:h-8 md:bg-hover"
             />
           </div>
           {query.trim() ? (
@@ -72,16 +76,17 @@ export const SettingsDialog = () => {
             <SettingsNav
               sections={sections}
               activeId={active?.id}
-              activeRef={activeNav}
+              activeRef={showActive}
               onPick={selectSection}
             />
           )}
         </div>
-        <div className="flex min-h-0 min-w-0 flex-col">
-          <h2 className="shrink-0 border-b border-border px-5 py-4 text-lg font-semibold">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          {/* On a phone the open section heads the dialog, above the search box and the sections. */}
+          <h2 className="flex h-14 shrink-0 items-center px-4 text-base font-medium max-md:absolute max-md:top-0 md:px-6 md:text-lg md:font-semibold">
             {active?.label}
           </h2>
-          <div className="min-h-0 flex-1 overflow-y-auto p-5">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-1 pb-6 md:px-6">
             {active && <SettingsSectionContent section={active.id} />}
           </div>
         </div>

@@ -27,7 +27,7 @@ export const TwoFactorChallenge = ({ canTrustDevice }: TwoFactorChallengeProps) 
       />
       <Button
         variant="ghost"
-        className="mt-2 self-center text-sm text-muted-foreground"
+        className="mt-2 self-center font-normal text-muted-foreground"
         onClick={toggleTwoFactorMethod}
       >
         {isTotp ? twoFactor.useBackupCode : twoFactor.useAuthenticator}

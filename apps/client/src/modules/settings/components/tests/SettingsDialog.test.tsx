@@ -107,6 +107,22 @@ describe('Settings dialog', () => {
     expect(screen.getByRole('searchbox')).toHaveValue('');
   });
 
+  it('brings the open section into view, however it was opened', async () => {
+    await holdSession({ isAnonymous: false });
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+    await renderPage('appearance');
+    const section = (name: string) => screen.findByRole('button', { name });
+
+    const opened = await section(resources.settings.sections.appearance);
+    expect(scrollIntoView.mock.contexts.at(-1)).toBe(opened);
+
+    await userEvent.type(screen.getByRole('searchbox'), 'account id{Enter}');
+
+    const found = await section(resources.settings.sections.account);
+    expect(found).toHaveAttribute('aria-current', 'page');
+    expect(scrollIntoView.mock.contexts.at(-1)).toBe(found);
+  });
+
   it('says so when nothing matches', async () => {
     await holdSession({ isAnonymous: false });
     await renderPage('profile');

@@ -1,5 +1,4 @@
 import type { SocialProvider } from '@nebula-chat/contracts';
-import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { FieldValues, Path, UseFormRegisterReturn } from 'react-hook-form';
 import type { z } from 'zod';
@@ -89,6 +88,8 @@ export type AuthFormProps<Values extends FieldValues> = {
   header?: 'full' | 'description' | 'none';
   /** The form sits among Settings controls: a button of their size and width, not a page's full-width one. */
   compact?: boolean;
+  /** A way out that sits beside the submit button, such as a dialog's Cancel. */
+  cancel?: ReactNode;
   onSuccess?: (result: AuthResult) => void;
   /** Called after the failure is shown, for a page that reacts to a specific one. */
   onError?: (error: Error) => void;
@@ -99,9 +100,12 @@ export type AuthFormProps<Values extends FieldValues> = {
 export type AuthFormSubmitProps = {
   label: string;
   compact: boolean | undefined;
+  cancel: ReactNode;
   destructive: boolean | undefined;
   isPending: boolean;
 };
+
+export type AuthFieldErrorProps = { id: string; message: string | undefined };
 
 export type AuthFormFieldProps = {
   label: string;
@@ -129,8 +133,6 @@ export type AuthOutcome =
 export type AuthSearch = z.infer<typeof authSearchSchema>;
 
 export type AuthOutcomeViewProps = { outcome: AuthOutcome };
-
-export type OutcomeIconProps = { icon: LucideIcon; className?: string };
 
 /** "No account? Sign up" under the form, and its reverse. */
 export type AuthSwitchProps = { prompt: string; action: string; onSwitch: () => void };
@@ -192,4 +194,8 @@ export type AccessUser = UserPluginFields & {
 
 /** Where a rule comparing two fields reports, and what it says. */
 
-export type ResendVerificationButtonProps = { variant?: 'default' | 'outline' };
+export type ResendVerificationButtonProps = {
+  variant?: 'default' | 'outline';
+  /** The one action of a result card: as wide as the card, and without its icon. */
+  block?: boolean;
+};

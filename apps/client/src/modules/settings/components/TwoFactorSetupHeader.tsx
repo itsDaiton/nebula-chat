@@ -7,16 +7,15 @@ const { twoFactor } = resources.settings.security;
 const SETUP_STEPS = 3;
 
 export const TwoFactorSetupHeader = ({ step, text, onCancel }: TwoFactorSetupHeaderProps) => (
-  <div className="flex items-start justify-between gap-4">
+  <div className="flex items-center justify-between gap-4">
     <div>
-      <p className="text-sm font-medium">{twoFactor.label}</p>
+      <p className="text-base font-medium">{twoFactor.label}</p>
       <p className="text-sm text-muted-foreground">
-        {step !== undefined && `${twoFactor.step(step, SETUP_STEPS)} · `}
-        {text}
+        {[step && twoFactor.step(step, SETUP_STEPS), text].filter(Boolean).join(' · ')}
       </p>
     </div>
     {onCancel && (
-      <Button type="button" variant="ghost" onClick={onCancel}>
+      <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
         {twoFactor.cancel}
       </Button>
     )}

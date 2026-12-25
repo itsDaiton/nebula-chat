@@ -27,21 +27,21 @@ export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepPro
   const key = manualKey(totpURI);
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-3.5">
+    <div className="flex flex-col gap-5 py-3.5">
       <TwoFactorSetupHeader step={2} text={twoFactor.scanStep} onCancel={reset} />
-      <div className="flex flex-col gap-4 sm:flex-row">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         <QrCode value={totpURI} label={twoFactor.qr} />
         <form
-          className="flex min-w-0 flex-1 flex-col gap-3"
+          className="flex min-w-0 flex-1 flex-col gap-3.5"
           onSubmit={(event) =>
             void handleSubmit(({ code }) =>
               verify.mutate(code, { onSuccess: () => goToStep({ name: 'backup', backupCodes }) }),
             )(event)
           }
         >
-          <div className="flex flex-col gap-1">
-            <p className="text-sm text-muted-foreground">{twoFactor.manualKey}</p>
-            <div className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-1.5 font-mono text-base">
+          <div className="flex flex-col gap-1.5">
+            <p className="text-xs font-medium text-muted-foreground">{twoFactor.manualKey}</p>
+            <div className="flex items-center justify-between gap-2 rounded-md bg-raised py-[3px] pr-1.5 pl-2.5 text-xs">
               <span>{key}</span>
               <IconButton
                 type="button"
@@ -50,7 +50,7 @@ export const TwoFactorScanStep = ({ totpURI, backupCodes }: TwoFactorScanStepPro
                 label={twoFactor.copyKey}
                 onClick={() => void copy(key.replaceAll(' ', ''))}
               >
-                <CopyIcon />
+                <CopyIcon className="size-3.5 text-muted-foreground" />
               </IconButton>
             </div>
           </div>

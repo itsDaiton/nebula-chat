@@ -22,7 +22,7 @@ export const TwoFactorVerifyStep = () => {
 
   return (
     <form
-      className="flex flex-col gap-3 px-4 py-3.5"
+      className="flex flex-col gap-3 py-3.5"
       onSubmit={(event) =>
         void handleSubmit(({ code }) =>
           verify.mutate(code, {

@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { CalendarIcon } from 'lucide-react';
 import { FormAlert } from '@/shared/components/form/FormAlert';
 import { CardHeading } from '@/shared/components/form/CardHeading';
-import { OutcomeIcon } from '@/modules/auth/components/OutcomeIcon';
+import { OutcomeIcon } from '@/shared/components/form/OutcomeIcon';
 import { useRestoreAccount } from '@/modules/auth/hooks/useRestoreAccount';
 import type { PendingDeletionPromptProps } from '@/modules/auth/types/types';
 import { formatUtcDate } from '@/shared/utils/format/date';
@@ -17,7 +17,7 @@ export const PendingDeletionPrompt = ({ purgeDate, restoreToken }: PendingDeleti
 
   return (
     <div className="flex flex-col">
-      <OutcomeIcon icon={CalendarIcon} className="text-warning" />
+      <OutcomeIcon icon={CalendarIcon} framed className="text-warning" />
       <CardHeading
         title={pendingDeletion.title}
         description={

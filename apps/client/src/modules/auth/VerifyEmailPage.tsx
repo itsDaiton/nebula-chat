@@ -40,7 +40,7 @@ export const VerifyEmailPage = () => {
   return (
     <AuthLayout>
       <CardStatus {...outcome}>
-        {needsEmailVerification && <ResendVerificationButton />}
+        {needsEmailVerification && <ResendVerificationButton variant="default" block />}
         <Link
           to="/"
           className={buttonVariants({

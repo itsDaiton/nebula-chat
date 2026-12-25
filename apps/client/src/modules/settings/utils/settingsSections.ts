@@ -1,6 +1,13 @@
 import { OWN_KEY_PROVIDERS } from '@nebula-chat/contracts';
 import type { OwnKeyProvider } from '@nebula-chat/contracts';
-import { ArchiveIcon, KeyIcon, KeyRoundIcon, LockIcon, MonitorIcon, UserIcon } from 'lucide-react';
+import {
+  ArchiveIcon,
+  KeyRoundIcon,
+  LockIcon,
+  MonitorIcon,
+  ShieldIcon,
+  UserIcon,
+} from 'lucide-react';
 import type { SettingsIndexEntry, SettingsSection } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
 
@@ -16,9 +23,9 @@ export const SETTINGS_SECTIONS = [
   { id: 'profile', label: sections.profile, icon: UserIcon, guest: false },
   { id: 'security', label: sections.security, icon: LockIcon, guest: false },
   { id: 'archived', label: sections.archived, icon: ArchiveIcon, guest: false },
-  { id: 'keys', label: sections.keys, icon: KeyIcon, guest: false },
+  { id: 'keys', label: sections.keys, icon: KeyRoundIcon, guest: false },
   { id: 'appearance', label: sections.appearance, icon: MonitorIcon, guest: true },
-  { id: 'account', label: sections.account, icon: KeyRoundIcon, guest: false },
+  { id: 'account', label: sections.account, icon: ShieldIcon, guest: false },
 ] satisfies SettingsSection[];
 
 const { profile, security, archived, appearance, account, ownKeys } = resources.settings;

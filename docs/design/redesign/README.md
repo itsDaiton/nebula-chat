@@ -53,7 +53,7 @@ These came out of the mockup review and apply to every screen.
 - **Status colours only for status.** Green, amber and red mark state. Provider logos and the teal and rose stars
   of the galaxy (new chat, 404) and nebula (sign-in) are the only other colours.
 - **Readable text.** At least 4.5:1 contrast in both themes; disabled controls are exempt.
-- **One type scale.** 11, 12, 13, 14, 16, 20 and 44 px, plus 32 px for the greeting on a phone. Geist for text and
+- **One type scale.** 11, 12, 13, 14, 16, 20 and 44 px, plus 32 px for the greeting on a phone and the CLI sign-in code. Geist for text and
   figures; Geist Mono only for code and content shown verbatim.
 - **One corner scale.** 6 (small marks), 10 (controls and rows), 14 (cards inside a surface), 20 (sheet, dialogs,
   menus, composer) and fully round.

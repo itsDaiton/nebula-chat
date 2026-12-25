@@ -5,7 +5,8 @@ import { FORGOT_PASSWORD_FORM } from '@/modules/auth/utils/authForms';
 
 /** /auth/forgot-password — emails a reset link, never revealing whether the account exists. */
 export const ForgotPasswordPage = () => (
-  <AuthLayout footer={<BackToSignIn />}>
+  <AuthLayout>
     <AuthForm config={FORGOT_PASSWORD_FORM} />
+    <BackToSignIn />
   </AuthLayout>
 );

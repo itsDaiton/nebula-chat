@@ -42,16 +42,17 @@ export const ProfileNameForm = ({ name }: ProfileNameFormProps) => {
 
   return (
     <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate>
-      <SettingsRow label={text.label}>
-        <div className="flex w-full flex-col gap-1 sm:w-80">
-          <div className="flex gap-2">
+      <SettingsRow label={text.label} stacked>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-end justify-between gap-2">
             <Input
               aria-label={text.label}
               autoComplete="name"
+              className="max-w-80"
               {...fieldProps}
               {...register('name')}
             />
-            <Button type="submit" variant="outline" disabled={!isDirty} loading={isPending}>
+            <Button type="submit" disabled={!isDirty} loading={isPending}>
               {isPending ? text.saving : text.save}
             </Button>
           </div>

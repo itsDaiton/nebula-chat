@@ -15,14 +15,16 @@ export const TwoFactorIdleStep = ({ hasPassword }: TwoFactorIdleStepProps) => {
   if (hasTwoFactor) {
     return (
       <SettingsRow label={twoFactor.label} description={twoFactor.on}>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {isAdmin && !isTwoFactorVerified && (
-            <Button onClick={() => goToStep({ name: 'verify' })}>{twoFactor.verifySignIn}</Button>
+            <Button size="sm" onClick={() => goToStep({ name: 'verify' })}>
+              {twoFactor.verifySignIn}
+            </Button>
           )}
-          <Button variant="outline" onClick={() => goToStep({ name: 'regenerate' })}>
+          <Button variant="outline" size="sm" onClick={() => goToStep({ name: 'regenerate' })}>
             {twoFactor.regenerate}
           </Button>
-          <Button variant="destructive" onClick={() => goToStep({ name: 'disable' })}>
+          <Button variant="destructive" size="sm" onClick={() => goToStep({ name: 'disable' })}>
             {twoFactor.turnOff}
           </Button>
         </div>
@@ -37,7 +39,7 @@ export const TwoFactorIdleStep = ({ hasPassword }: TwoFactorIdleStepProps) => {
 
   return (
     <SettingsRow label={twoFactor.label} description={twoFactor.description}>
-      <Button variant="outline" onClick={() => goToStep({ name: 'password' })}>
+      <Button variant="outline" size="sm" onClick={() => goToStep({ name: 'password' })}>
         {twoFactor.turnOn}
       </Button>
     </SettingsRow>

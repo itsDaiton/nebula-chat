@@ -38,7 +38,7 @@ export const SignInPanel = () => {
           password: (
             <Link
               to="/auth/forgot-password"
-              className="text-xs text-muted-foreground hover:text-foreground"
+              className="rounded-sm text-xs text-muted-foreground hover:text-foreground max-sm:relative max-sm:-top-1 max-sm:flex max-sm:min-h-11 max-sm:items-center max-sm:pt-2"
             >
               {signIn.forgotPassword}
             </Link>

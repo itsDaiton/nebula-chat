@@ -56,7 +56,7 @@ export const DELETE_ACCOUNT_FORM: AuthFormConfig<DeleteAccountValues> = {
   fields: [
     {
       name: 'currentPassword',
-      label: fields.password,
+      label: deleteAccount.passwordHint,
       type: 'password',
       autoComplete: 'current-password',
     },

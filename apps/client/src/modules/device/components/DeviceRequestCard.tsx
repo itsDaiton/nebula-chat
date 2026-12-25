@@ -32,11 +32,11 @@ export const DeviceRequestCard = ({
           <p className="text-sm text-muted-foreground">{device.description}</p>
         </div>
       </div>
-      <p className="mt-[18px] rounded-lg bg-raised py-[18px] text-center font-mono text-3xl font-medium tracking-[0.14em]">
+      <p className="mt-[18px] rounded-lg bg-raised py-[18px] text-center font-mono text-2xl leading-10 font-medium tracking-[0.14em]">
         {formatUserCode(request.user_code)}
       </p>
       <p className="mt-2 text-center text-xs text-muted-foreground">{device.checkCode}</p>
-      <dl className="mt-[18px] grid grid-cols-[1fr_auto] gap-x-3 gap-y-[9px] text-sm [&_dd]:text-right [&_dd]:font-mono [&_dd]:text-xs [&_dd]:text-foreground-secondary [&_dd]:tabular-nums [&_dt]:text-muted-foreground">
+      <dl className="mt-[18px] grid grid-cols-[auto_1fr] gap-x-3 gap-y-[9px] text-sm [&_dd]:text-right [&_dd]:wrap-anywhere [&_dd]:text-foreground-secondary [&_dd]:tabular-nums [&_dt]:text-muted-foreground">
         <dt>{device.client}</dt>
         <dd>{request.client_id}</dd>
         <dt>{device.signedInAs}</dt>
@@ -46,7 +46,7 @@ export const DeviceRequestCard = ({
         <dt>{device.expires}</dt>
         <dd>{device.expiresIn(formatClock(secondsLeft))}</dd>
       </dl>
-      <Notice icon={ShieldCheckIcon} className="mt-4">
+      <Notice icon={ShieldCheckIcon} className="mt-4 px-3.5 py-3">
         {device.notice}
       </Notice>
       {hasFailed && (

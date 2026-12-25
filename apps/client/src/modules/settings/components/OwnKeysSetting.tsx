@@ -9,8 +9,8 @@ export const OwnKeysSetting = () => {
   const { user } = useAuth();
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{intro}</p>
+    <div className="flex flex-col gap-3.5">
+      <p className="max-w-[60ch] text-sm text-muted-foreground">{intro}</p>
       {user?.emailVerified ? (
         <OwnKeyList />
       ) : (
