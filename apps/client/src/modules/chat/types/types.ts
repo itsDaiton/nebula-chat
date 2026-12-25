@@ -259,8 +259,6 @@ export type ModelSelectProps = {
 /** The picked Model with the effort it offers this User. */
 export type OfferedEffort = { model: Model; scale: EffortScale };
 
-export type ParametersPanelProps = OfferedEffort;
-
 export type EffortSliderProps = Pick<EffortScale, 'levels' | 'openLevels'> & {
   /** Where the thumb stands: the level set, or the one an unset effort comes to. */
   level: Effort;

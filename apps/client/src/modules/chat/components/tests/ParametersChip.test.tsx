@@ -41,14 +41,14 @@ const openSessionWith = (replyMode: SessionDetailReplyMode) => {
   );
 };
 
-const chip = (effort = DEFAULT) => screen.findByRole('button', { name: text.chip(effort) });
+const findChip = (effort = DEFAULT) => screen.findByRole('button', { name: text.chip(effort) });
 const slider = () => screen.getByRole('slider', { name: text.effort });
 
 /** The chip on `selectedModel` with its panel open, for the User `holdSession` signed in. */
 const openChip = async (selectedModel = 'gpt-6-luna') => {
   useModelStore.setState({ selectedModel });
   await renderInRouter(<ParametersChip />);
-  await userEvent.click(await chip());
+  await userEvent.click(await findChip());
   return within(await screen.findByRole('dialog', { name: text.title }));
 };
 
@@ -89,11 +89,11 @@ describe('ParametersChip', () => {
     await userEvent.keyboard('{End}');
     expect(slider()).toHaveAttribute('aria-valuetext', 'max');
     expect(useModelStore.getState().parameters).toEqual({ effort: 'max' });
-    expect(await chip('max')).toBeInTheDocument();
+    expect(await findChip('max')).toBeInTheDocument();
 
     await userEvent.click(panel.getByRole('button', { name: text.reset }));
     expect(useModelStore.getState().parameters).toEqual({});
-    expect(await chip()).toBeInTheDocument();
+    expect(await findChip()).toBeInTheDocument();
   });
 
   it('stops a Metered user at medium and says how to go higher', async () => {
@@ -136,8 +136,8 @@ describe('ParametersChip', () => {
     await holdSession(VERIFIED);
     await renderInRouter(<ParametersChip />);
 
-    expect(await chip()).toHaveTextContent('');
-    await userEvent.click(await chip());
+    expect(await findChip()).toHaveTextContent('');
+    await userEvent.click(await findChip());
     expect(await screen.findByRole('dialog', { name: text.title })).toBeInTheDocument();
     expect(slider()).toHaveAttribute('aria-valuetext', 'medium');
   });
@@ -182,6 +182,6 @@ describe('ParametersChip', () => {
     await holdSession(VERIFIED);
     openSessionWith('direct');
     await renderInRouter(<ParametersChip />);
-    expect(await chip()).toBeInTheDocument();
+    expect(await findChip()).toBeInTheDocument();
   });
 });

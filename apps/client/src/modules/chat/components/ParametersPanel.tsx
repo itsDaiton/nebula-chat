@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { EffortSlider } from '@/modules/chat/components/EffortSlider';
 import { LockedEffortNote } from '@/modules/chat/components/LockedEffortNote';
 import { useModel } from '@/modules/chat/hooks/useModel';
-import type { ParametersPanelProps } from '@/modules/chat/types/types';
+import type { OfferedEffort } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
 import { Button } from '@/shared/components/ui/button';
@@ -12,7 +12,7 @@ import { effortLabel } from '@/shared/utils/effortLabel';
 const { parameters: text } = resources;
 
 /** The Parameters the next Direct reply is asked for: the chip's popover, and its sheet on a phone. */
-export const ParametersPanel = ({ model, scale }: ParametersPanelProps) => {
+export const ParametersPanel = ({ model, scale }: OfferedEffort) => {
   const { parameters, setParameters } = useModel();
   const noteId = useId();
   const { levels, openLevels, defaultLevel } = scale;
