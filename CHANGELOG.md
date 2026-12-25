@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.7.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.5...nebula-chat-v10.7.6) (2026-12-25)
+
+
+### Bug Fixes
+
+* cache prettier and knip between runs ([#1393](https://github.com/itsDaiton/nebula-chat/issues/1393)) ([16f934d](https://github.com/itsDaiton/nebula-chat/commit/16f934d7c469583bbacc0c1df32fbc0669d0161b))
+
 ## [10.7.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.4...nebula-chat-v10.7.5) (2026-12-25)
 
 
