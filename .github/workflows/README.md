@@ -12,14 +12,16 @@ All apps and libs are built by a single workflow, [`build.yml`](./build.yml):
   The Release Please PR (`release-please--branches--main`) and its merge build
   nothing: they only bump versions and changelogs. The merge is recognised by its
   diff, so one that changes anything else builds as usual.
-- **`build`** runs the pipeline once per selected package as a matrix leg:
-  `install → format check → typecheck → lint → build → Sonar scan →
-  quality gate → PR comment`. The Sonar steps are guarded on `SONAR_TOKEN`, so
-  dependabot/fork PRs (which do not receive the secret) skip Sonar instead of
-  failing — lint/typecheck/build still gate those PRs.
+- **`checks`** runs the static checks once for all selected packages:
+  `install → format check → typecheck and build → lint`.
+- **`test`** runs beside it, once per selected package as a matrix leg:
+  `install → test with coverage → Sonar scan → quality gate → PR comment`. The
+  Sonar steps are guarded on `SONAR_TOKEN`, so dependabot/fork PRs (which do not
+  receive the secret) skip Sonar instead of failing — `checks` and the tests
+  still gate those PRs.
 - **`build-result`** is a single gate job that always runs and passes iff
-  `changes` succeeded and every triggered `build` leg succeeded (or was skipped
-  because no package changed).
+  `changes` succeeded, and `checks` and every triggered `test` leg succeeded (or
+  were skipped because no package changed).
 
 ### Branch protection
 
