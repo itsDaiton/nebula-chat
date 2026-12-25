@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.5.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.2...nebula-chat-v10.5.3) (2026-12-25)
+
+
+### Bug Fixes
+
+* run the static checks beside the tests ([#1372](https://github.com/itsDaiton/nebula-chat/issues/1372)) ([7b374e5](https://github.com/itsDaiton/nebula-chat/commit/7b374e5761ec926df63c0585a77712fd9b68e1df))
+
 ## [10.5.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.1...nebula-chat-v10.5.2) (2026-12-25)
 
 
