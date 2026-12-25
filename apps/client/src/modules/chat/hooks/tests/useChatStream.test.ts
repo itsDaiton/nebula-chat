@@ -449,7 +449,7 @@ describe('useChatStream — re-attaching', () => {
     });
 
     await act(async () => {
-      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID });
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID, runId: null });
     });
 
     expect(resumedAfter).toBeNull();
@@ -477,7 +477,7 @@ describe('useChatStream — re-attaching', () => {
     const { result } = renderHookWithQueryClient(() => useChatStream());
 
     await act(async () => {
-      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID });
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID, runId: null });
     });
 
     expect(history().map((m) => m.content)).toEqual(['what is 2+2?', '4']);
@@ -495,7 +495,7 @@ describe('useChatStream — re-attaching', () => {
     const { result } = renderHookWithQueryClient(() => useChatStream());
 
     await act(async () => {
-      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID });
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID, runId: null });
     });
 
     expect(opened).toBe(0);
@@ -612,7 +612,7 @@ describe('useChatStream — another Session opened mid-reply', () => {
     await act(async () => {
       syncRoutedChat(EXISTING_ID, [{ id: 'a1', role: 'user', content: 'question in A' }]);
       await Promise.resolve();
-      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID });
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID, runId: null });
     });
 
     expect(history().map(({ content }) => content)).toEqual(['question in A', 'whole reply']);

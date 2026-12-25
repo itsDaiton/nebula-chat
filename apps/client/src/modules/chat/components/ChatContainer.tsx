@@ -24,7 +24,8 @@ export const ChatContainer = () => {
   const session = useChatSession(sessionId);
   const { history, reply, sessionId: openSessionId, restReply } = useChatStreamStore();
   const { send, resume } = useChatStream();
-  useReplyResume({ sessionId, streamId: session.activeStreamId, resume });
+  const { activeStreamId: streamId, activeRunId: runId } = session;
+  useReplyResume({ sessionId, streamId, runId, resume });
   const { selectedModel } = useModel();
   const { replyMode } = useRunMode();
   const scrollRef = useRef<HTMLDivElement>(null);

@@ -16,6 +16,7 @@ const aChatSession = {
   messageCount: 0,
   replyMode: 'direct' as const,
   activeStreamId: null,
+  activeRunId: null,
   waitingRun: null,
 };
 

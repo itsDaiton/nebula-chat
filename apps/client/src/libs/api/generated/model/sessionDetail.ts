@@ -27,6 +27,8 @@ export interface SessionDetail {
   replyMode: SessionDetailReplyMode;
   /** The reply still being produced for this Session, to re-attach to with `GET /api/streams/{streamId}`; null when none is in flight */
   activeStreamId: string | null;
+  /** The Run producing the reply `activeStreamId` names; null for a Direct reply and when none is in flight */
+  activeRunId: string | null;
   /** The Run waiting for the answer to its Clarifying question; the next Message sent to the Session answers it */
   waitingRun: SessionDetailWaitingRun;
 }

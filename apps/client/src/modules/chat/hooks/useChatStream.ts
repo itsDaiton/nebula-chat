@@ -123,13 +123,18 @@ export const useChatStream = () => {
 
   // Re-attaches to a reply still in flight, say after a page reload: the stream replays from its
   // start into a fresh assistant Message after the saved ones, so nothing is missing or doubled.
-  const resume = async ({ sessionId, streamId }: ResumeStreamOptions) => {
+  const resume = async ({ sessionId, streamId, runId }: ResumeStreamOptions) => {
     const { reply, streamId: followed, history, beginResume } = chat();
     // Already following it, or this tab just did and the Session read is not yet refreshed.
     if (isReplyInFlight(reply) || followed === streamId) return;
     const signal = beginReply();
     // A reload just after the worker persisted the reply already lists it; the replay replaces it.
     beginResume(sessionId, streamId, withEmptyReply(history.filter(({ id }) => id !== streamId)));
+    if (runId) {
+      // The stream names its Run only once it ends, and the card needs it from the start.
+      chat().setHistory((prev) => startRun(prev, runId));
+      useInspectorStore.getState().restoreRun(runId);
+    }
     await follow({ streamId, sessionId, signal });
   };
 

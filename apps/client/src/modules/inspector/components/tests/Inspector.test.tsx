@@ -58,6 +58,7 @@ const serveSession = (replyMode: 'run' | 'direct') =>
       messageCount: 0,
       replyMode,
       activeStreamId: null,
+      activeRunId: null,
       waitingRun: null,
     }),
   );
@@ -83,6 +84,7 @@ beforeEach(() => {
       messageCount: 0,
       replyMode: 'direct' as const,
       activeStreamId: null,
+      activeRunId: null,
       waitingRun: null,
     }),
     getListMessagesMockHandler([message('m1', minutesAgo(30)), message('m2', minutesAgo(2))]),

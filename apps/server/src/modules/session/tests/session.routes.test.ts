@@ -41,7 +41,11 @@ vi.mock('@server/modules/stream/stream.repository', async () => {
 });
 
 vi.mock('@server/modules/run/run.repository', () => ({
-  runRepository: { findWaiting: vi.fn(async () => []), countCompletedSteps: vi.fn(async () => 0) },
+  runRepository: {
+    findWaiting: vi.fn(async () => []),
+    findInFlight: vi.fn(async () => null),
+    countCompletedSteps: vi.fn(async () => 0),
+  },
 }));
 
 vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
@@ -261,6 +265,28 @@ describe('GET /api/sessions/:sessionId', () => {
     const res = await app.inject({ method: 'GET', url: `/api/sessions/${SESSION_ID}` });
 
     expect(res.json()).toMatchObject({ id: SESSION_ID, activeStreamId: STREAM_ID });
+  });
+
+  it('names the Run behind the reply still streaming, so a reloaded page can show its Steps', async () => {
+    const STREAM_ID = '33333333-3333-4333-8333-333333333333';
+    const RUN = '44444444-4444-4444-8444-444444444444';
+    repo.findById.mockResolvedValue(fromPartial(aSession({ replyMode: 'run' })));
+    replyStreams.activeStreams.set(SESSION_ID, STREAM_ID);
+    vi.mocked(runRepository.findInFlight).mockResolvedValueOnce({ id: RUN });
+
+    const res = await app.inject({ method: 'GET', url: `/api/sessions/${SESSION_ID}` });
+
+    expect(res.json()).toMatchObject({ activeStreamId: STREAM_ID, activeRunId: RUN });
+    expect(runRepository.findInFlight).toHaveBeenCalledWith(SESSION_ID, REGISTERED_USER_ID);
+  });
+
+  it('names no Run for a Direct reply still streaming', async () => {
+    repo.findById.mockResolvedValue(fromPartial(aSession()));
+    replyStreams.activeStreams.set(SESSION_ID, '33333333-3333-4333-8333-333333333333');
+
+    const res = await app.inject({ method: 'GET', url: `/api/sessions/${SESSION_ID}` });
+
+    expect(res.json()).toMatchObject({ activeRunId: null });
   });
 
   it('shows the Run waiting on its question, with the stream it was asked on', async () => {

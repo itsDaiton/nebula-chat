@@ -65,6 +65,12 @@ export const sessionDetailResponseSchema = sessionResponseSchema
       .describe(
         'The reply still being produced for this Session, to re-attach to with `GET /api/streams/{streamId}`; null when none is in flight',
       ),
+    activeRunId: z
+      .uuid()
+      .nullable()
+      .describe(
+        'The Run producing the reply `activeStreamId` names; null for a Direct reply and when none is in flight',
+      ),
     waitingRun: z
       .object({
         id: z.uuid(),

@@ -66,6 +66,7 @@ describe('ChatContainer regenerate', () => {
           messageCount: 2,
           replyMode,
           activeStreamId: null,
+          activeRunId: null,
           waitingRun: null,
         }),
         getListMessagesMockHandler([
@@ -127,6 +128,7 @@ describe('ChatContainer when a Session fails to load', () => {
           messageCount: 1,
           replyMode: 'direct' as const,
           activeStreamId: null,
+          activeRunId: null,
           waitingRun: null,
         };
       }),

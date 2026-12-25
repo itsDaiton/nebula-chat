@@ -50,6 +50,7 @@ const serveSession = (
       messageCount: 0,
       replyMode: 'direct' as const,
       activeStreamId,
+      activeRunId: null,
       waitingRun: null,
     }),
     getListMessagesMockHandler(({ request }) =>

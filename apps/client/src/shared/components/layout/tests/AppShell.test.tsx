@@ -62,7 +62,12 @@ beforeEach(() => {
   server.use(
     mockGetSession(aSession()),
     getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }),
-    getGetSessionMockHandler({ ...session, activeStreamId: null, waitingRun: null }),
+    getGetSessionMockHandler({
+      ...session,
+      activeStreamId: null,
+      activeRunId: null,
+      waitingRun: null,
+    }),
     getListMessagesMockHandler([]),
     getGetMessageAllowanceMockHandler({ metered: false }),
   );

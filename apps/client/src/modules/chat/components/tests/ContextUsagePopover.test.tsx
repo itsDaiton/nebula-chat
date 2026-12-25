@@ -48,6 +48,7 @@ beforeEach(() => {
       messageCount: 4,
       replyMode: 'direct' as const,
       activeStreamId: null,
+      activeRunId: null,
       waitingRun: null,
     }),
   );

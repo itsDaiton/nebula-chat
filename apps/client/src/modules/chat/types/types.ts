@@ -126,6 +126,8 @@ export type SendOptions = {
 export type ResumeStreamOptions = {
   sessionId: string;
   streamId: string;
+  /** The Run producing the reply, null for a Direct reply. */
+  runId: string | null;
 };
 
 /** Where a reply rests once nothing is in flight; `idle` also covers one that finished normally. */
@@ -393,6 +395,8 @@ export type UseReplyResumeOptions = {
   sessionId: string | undefined;
   /** The Session's reply in flight, null when there is none. */
   streamId: string | null;
+  /** The Run producing that reply, null for a Direct reply. */
+  runId: string | null;
   resume: (options: ResumeStreamOptions) => Promise<void>;
 };
 

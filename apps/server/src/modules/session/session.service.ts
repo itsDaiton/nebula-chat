@@ -33,6 +33,7 @@ export const sessionService = {
     );
     // The in-flight reply lives in Redis until the worker ends it; Postgres has only finished ones.
     const activeStreamId = await streamService.findActive(sessionId);
+    const activeRun = activeStreamId ? await runService.findInFlight(sessionId, userId) : null;
     const [waiting] = await runService.findWaiting({ sessionId, userId });
     // A Run waiting on its question has no job and no live stream: the last stream is where the question was asked.
     const waitingRun = waiting
@@ -42,7 +43,7 @@ export const sessionService = {
           stepsCompleted: await runService.countCompletedSteps(waiting.id),
         }
       : null;
-    return { ...session, activeStreamId, waitingRun };
+    return { ...session, activeStreamId, activeRunId: activeRun?.id ?? null, waitingRun };
   },
   listSessions(userId: string, { limit, cursor, archived }: ListSessionsQuery) {
     return sessionRepository.findAll(userId, limit, cursor, archived);

@@ -21,6 +21,8 @@ const cancelWaitingRun = async (
 export const runService = {
   findWaiting: (filter: { sessionId?: string; userId?: string }) =>
     runRepository.findWaiting(filter),
+  findInFlight: (sessionId: string, userId: string) =>
+    runRepository.findInFlight(sessionId, userId),
   countCompletedSteps: (runId: string) => runRepository.countCompletedSteps(runId),
   claimWaitingTx: (tx: DbTransaction, sessionId: string, userId: string) =>
     runRepository.claimWaitingTx(tx, sessionId, userId),

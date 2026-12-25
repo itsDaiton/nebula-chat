@@ -30,7 +30,7 @@ import { API_ROUTE, mockApiError } from '@/test/api';
 import { aMeteredAllowance } from '@/test/allowance';
 import { aRun } from '@/test/runs';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';
-import { mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
+import { mockOpenReplyStream, mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
 import { server } from '@/test/msw';
 
 vi.mock('@/shared/hooks/useThemeMode', () => ({
@@ -82,6 +82,7 @@ beforeEach(() => {
     getGetSessionMockHandler({
       ...aChatSession(SESSION_ID, 'Chat'),
       activeStreamId: null,
+      activeRunId: null,
       waitingRun: null,
     }),
     getListMessagesMockHandler([]),
@@ -158,6 +159,7 @@ describe('ChatPage', () => {
       getGetSessionMockHandler({
         ...aChatSession(SESSION_ID, 'Chat'),
         activeStreamId: STREAM_ID,
+        activeRunId: null,
         waitingRun: null,
       }),
       getListMessagesMockHandler([aMessage('m1', 'user', 'what is 2+2?')]),
@@ -330,6 +332,7 @@ describe('ChatPage', () => {
         return HttpResponse.json({
           ...aChatSession(SESSION_ID, 'Picked chat'),
           activeStreamId: null,
+          activeRunId: null,
           waitingRun: null,
         });
       }),
@@ -485,6 +488,7 @@ describe('ChatPage', () => {
           ...aChatSession(SESSION_ID, 'keep BullMQ?'),
           replyMode: 'run',
           activeStreamId: null,
+          activeRunId: null,
           waitingRun: null,
         }),
       );
@@ -746,6 +750,7 @@ describe('ChatPage', () => {
         getGetSessionMockHandler({
           ...aChatSession(SESSION_ID, 'Chat'),
           activeStreamId: STREAM_ID,
+          activeRunId: null,
           waitingRun: null,
         }),
         getListMessagesMockHandler([aMessage('m1', 'user', 'keep BullMQ?')]),
@@ -758,6 +763,41 @@ describe('ChatPage', () => {
       const progress = await expandCard();
       expect(within(progress).getByText('Writing the answer')).toBeInTheDocument();
       expect(within(progress).getByText('Detecting the language')).toBeInTheDocument();
+    });
+
+    it('shows a Run still working when its page is reloaded, before the Run has ended', async () => {
+      const stream = mockOpenReplyStream(
+        stepStarted('s1', 'Detecting the language'),
+        sseFrame('step-finished', { stepId: stepUuid('s1'), status: 'completed' }),
+        stepStarted('s2', 'Summarising the Session', { agent: 'session' }),
+      );
+      serveRunReads();
+      server.use(
+        getGetSessionMockHandler({
+          ...aChatSession(SESSION_ID, 'Chat'),
+          replyMode: 'run',
+          activeStreamId: STREAM_ID,
+          activeRunId: RUN_ID,
+          waitingRun: null,
+        }),
+        getListMessagesMockHandler([aMessage('m1', 'user', 'keep BullMQ?')]),
+        stream.handler,
+      );
+
+      await renderPage(`/s/${SESSION_ID}`);
+
+      const progress = await screen.findByRole(
+        'region',
+        { name: text.progress },
+        { timeout: 3000 },
+      );
+      expect(within(progress).getByText('Detecting the language')).toBeInTheDocument();
+      expect(useInspectorStore.getState().selectedRunId).toBe(RUN_ID);
+
+      stream.finish(
+        sseFrame('run-finished', { runId: RUN_ID, status: 'completed' }),
+        sseFrame('end', {}),
+      );
     });
   });
 
@@ -773,6 +813,7 @@ describe('ChatPage', () => {
           ...aChatSession(SESSION_ID, 'Trip'),
           replyMode: 'run',
           activeStreamId: null,
+          activeRunId: null,
           waitingRun: waiting
             ? { id: RUN_ID, streamId: QUESTION_STREAM_ID, stepsCompleted: 4 }
             : null,
@@ -994,6 +1035,7 @@ describe('ChatPage', () => {
           messageCount: 0,
           replyMode: 'direct' as const,
           activeStreamId: null,
+          activeRunId: null,
           waitingRun: null,
         }),
         getListMessagesMockHandler([aMessage('m1', 'user', 'An old question')]),
@@ -1019,6 +1061,7 @@ describe('ChatPage', () => {
             getGetSessionMockHandler({
               ...aChatSession(SESSION_ID, 'Chat'),
               activeStreamId: null,
+              activeRunId: null,
               waitingRun: null,
             }),
           );
