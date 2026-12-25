@@ -28,8 +28,8 @@ export const AdminFigure = ({ label, value, delta, active, onSelect }: AdminFigu
       {content}
     </button>
   ) : (
-    <div role="group" aria-label={label} className={className}>
+    <fieldset aria-label={label} className={className}>
       {content}
-    </div>
+    </fieldset>
   );
 };
