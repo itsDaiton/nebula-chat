@@ -355,7 +355,7 @@ sequenceDiagram
   entry, and the client skips any entry at or before it, so no token is lost or doubled. Once the
   stream has expired the relay answers 404 and the client shows the persisted Message instead.
 - **Re-attach.** `GET /api/sessions/:sessionId` names the Session's reply still in flight as
-  `activeStreamId`; a page reloaded mid-reply, or a Session opened again after leaving it mid-reply,
+  `activeStreamId`, and the Run producing it as `activeRunId`; a page reloaded mid-reply, or a Session opened again after leaving it mid-reply,
   follows it from its start.
 - **Cancel.** `POST /api/streams/:streamId/cancel` (owner-checked; a no-op once the reply has
   ended) raises `stream-cancel:{streamId}`. The worker polls it while streaming, aborts the

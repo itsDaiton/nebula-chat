@@ -139,6 +139,7 @@ export const getGetSessionResponseMock = (
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
   activeStreamId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+  activeRunId: faker.helpers.arrayElement([faker.string.uuid(), null]),
   waitingRun: faker.helpers.arrayElement([
     {
       id: faker.string.uuid(),

@@ -74,6 +74,7 @@ describe('RunToggle', () => {
         messageCount: 2,
         replyMode: 'run',
         activeStreamId: null,
+        activeRunId: null,
         waitingRun: null,
       }),
     );
@@ -102,6 +103,7 @@ describe('RunToggle', () => {
         messageCount: 2,
         replyMode: 'direct',
         activeStreamId: null,
+        activeRunId: null,
         waitingRun: null,
       }),
     );

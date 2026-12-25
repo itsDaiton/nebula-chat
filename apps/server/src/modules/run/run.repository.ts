@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { messages, runs, steps, onlyRow } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
@@ -41,6 +41,8 @@ export const runRepository: {
     sessionId?: string;
     userId?: string;
   }) => Promise<{ id: string; sessionId: string; questionMessageId: string | null }[]>;
+  /** The User's Run a worker has yet to finish in this Session; null when none is queued or running. */
+  findInFlight: (sessionId: string, userId: string) => Promise<{ id: string } | null>;
   countCompletedSteps: (runId: string) => Promise<number>;
   /** The User's own Run with its Steps in execution order; null when it is missing or someone else's. */
   findOwnedWithSteps: (runId: string, userId: string) => Promise<RunWithSteps | null>;
@@ -79,6 +81,21 @@ export const runRepository: {
           userId ? eq(runs.userId, userId) : undefined,
         ),
       );
+  },
+  async findInFlight(sessionId, userId) {
+    const [row] = await db
+      .select({ id: runs.id })
+      .from(runs)
+      .where(
+        and(
+          eq(runs.sessionId, sessionId),
+          eq(runs.userId, userId),
+          inArray(runs.status, ['queued', 'running']),
+        ),
+      )
+      .orderBy(desc(runs.createdAt))
+      .limit(1);
+    return row ?? null;
   },
   async countCompletedSteps(runId) {
     const [row] = await db

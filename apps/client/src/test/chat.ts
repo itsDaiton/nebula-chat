@@ -23,19 +23,35 @@ export const stepUuid = (name: string) =>
     .padStart(12, '0')
     .slice(-12)}`;
 
-/** A reply stream response that streams `chunks` one at a time, as the network would. */
-const sseResponse = (...chunks: string[]) =>
-  new HttpResponse(
-    new ReadableStream({
-      start(controller) {
-        const encoder = new TextEncoder();
-        for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
-        controller.close();
-      },
+const sseResponse = (start: (controller: ReadableStreamDefaultController<Uint8Array>) => void) =>
+  new HttpResponse(new ReadableStream({ start }), {
+    headers: { 'Content-Type': 'text/event-stream' },
+  });
+
+const encode = (chunk: string) => new TextEncoder().encode(chunk);
+
+/** Serves `chunks` one at a time, as the network would, as every reply stream (`GET /api/streams/:streamId`). */
+export const mockReplyStream = (...chunks: string[]) =>
+  http.get(API_ROUTE.replyStream, () =>
+    sseResponse((controller) => {
+      for (const chunk of chunks) controller.enqueue(encode(chunk));
+      controller.close();
     }),
-    { headers: { 'Content-Type': 'text/event-stream' } },
   );
 
-/** Serves `chunks` as every reply stream (`GET /api/streams/:streamId`). */
-export const mockReplyStream = (...chunks: string[]) =>
-  http.get(API_ROUTE.replyStream, () => sseResponse(...chunks));
+/** Serves `chunks`, then holds the stream open until `finish` sends the rest, as a reply still being produced does. */
+export const mockOpenReplyStream = (...chunks: string[]) => {
+  let open: ReadableStreamDefaultController<Uint8Array> | undefined;
+  return {
+    handler: http.get(API_ROUTE.replyStream, () =>
+      sseResponse((controller) => {
+        open = controller;
+        for (const chunk of chunks) controller.enqueue(encode(chunk));
+      }),
+    ),
+    finish: (...rest: string[]) => {
+      for (const chunk of rest) open?.enqueue(encode(chunk));
+      open?.close();
+    },
+  };
+};
