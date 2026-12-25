@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.7.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.6.0...nebula-chat-v10.7.0) (2026-12-25)
+
+
+### Features
+
+* **client:** NEB-1348 admin dashboard ([#1380](https://github.com/itsDaiton/nebula-chat/issues/1380)) ([b67f341](https://github.com/itsDaiton/nebula-chat/commit/b67f34161d75476dd261ff7437a74e448e549191))
+
 ## [10.6.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.5.4...nebula-chat-v10.6.0) (2026-12-25)
 
 
