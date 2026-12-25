@@ -6,14 +6,22 @@ name: MegaLinter
 # Trigger mega-linter on every pull request, whatever its base branch, so a PR
 # stacked on another PR's branch is linted too.
 on:
-  # Comment this line to trigger action only on pull-requests
-  # (not recommended if you don't pay for GH Actions)
-  # push:
-
   pull_request:
 
 env:
   APPLY_FIXES: none
+  # Lint what the PR changes, not the whole codebase.
+  VALIDATE_ALL_CODEBASE: 'false'
+  # Disable LLM Advisor for bot PRs (dependabot, renovate, etc.)
+  LLM_ADVISOR_ENABLED: >-
+    ${{
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.event.pull_request.user.login != 'renovate[bot]' &&
+      github.event.pull_request.user.login != 'github-actions[bot]' &&
+      !startsWith(github.event.pull_request.user.login, 'dependabot') &&
+      !startsWith(github.event.pull_request.user.login, 'renovate'))
+    }}
 
 permissions: read-all
 
@@ -22,90 +30,74 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  megalinter:
-    name: MegaLinter
+  # Two jobs because each flavor image is a third of the full one, which took longer to pull than to run.
+  languages:
+    name: MegaLinter (languages)
+    # The release PR changes only versions and changelogs, and what it releases was linted on the way in.
+    if: ${{ github.head_ref != 'release-please--branches--main' }}
     runs-on: ubuntu-latest
-
-    # Read the code; write only what the MegaLinter reporter needs to post its
-    # PR comment. No `contents: write` — nothing here commits (see APPLY_FIXES).
+    # Write access is for the reporter's PR comment. Nothing here commits (see APPLY_FIXES).
     permissions:
       contents: read
       issues: write
       pull-requests: write
-
     steps:
-      # Git Checkout
       - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # No auto-commit runs, so don't persist the token into .git/config where
-          # the artifact upload would capture it (zizmor: artipacked).
+          # The artifact upload would capture a token left in .git/config (zizmor: artipacked).
           persist-credentials: false
-
-          # If you use VALIDATE_ALL_CODEBASE = true, you can remove this line to
-          # improve performance
           fetch-depth: 0
-
-      # MegaLinter
       - name: MegaLinter
-
-        # You can override MegaLinter flavor used to have faster performances
-        # More info at https://megalinter.io/latest/flavors/
-        uses: oxsecurity/megalinter@f2fe8c1cba37091848df3e524066c8c23ef353ed # v9
-
-        id: ml
-
-        # All available variables are described in documentation
-        # https://megalinter.io/latest/config-file/
+        uses: oxsecurity/megalinter/flavors/javascript@f2fe8c1cba37091848df3e524066c8c23ef353ed # v9
         env:
-          # Validates all source when push on main, else just the git diff with
-          # main. Override with true if you always want to lint all sources
-          #
-          # To validate the entire codebase, set to:
-          # VALIDATE_ALL_CODEBASE: true
-          #
-          # To validate only diff with main, set to:
-          # VALIDATE_ALL_CODEBASE: >-
-          #   ${{
-          #     github.event_name == 'push' &&
-          #     github.ref == 'refs/heads/main'
-          #   }}
-          VALIDATE_ALL_CODEBASE: >-
-            ${{              github.event_name == 'push' &&              github.ref == 'refs/heads/main'            }}
-
-          # Disable LLM Advisor for bot PRs (dependabot, renovate, etc.)
-          LLM_ADVISOR_ENABLED: >-
-            ${{
-              github.event_name != 'pull_request' ||
-              (github.event.pull_request.user.login != 'dependabot[bot]' &&
-              github.event.pull_request.user.login != 'renovate[bot]' &&
-              github.event.pull_request.user.login != 'github-actions[bot]' &&
-              !startsWith(github.event.pull_request.user.login, 'dependabot') &&
-              !startsWith(github.event.pull_request.user.login, 'renovate'))
-            }}
-
+          # Replaces the list in .mega-linter.yml, so SPELL is repeated.
+          DISABLE: SPELL,REPOSITORY
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-          # Uncomment to use ApiReporter (Grafana)
-          # API_REPORTER: true
-          # API_REPORTER_URL: ${{ secrets.API_REPORTER_URL }}
-          # API_REPORTER_BASIC_AUTH_USERNAME: ${{ secrets.API_REPORTER_BASIC_AUTH_USERNAME }}
-          # API_REPORTER_BASIC_AUTH_PASSWORD: ${{ secrets.API_REPORTER_BASIC_AUTH_PASSWORD }}
-          # API_REPORTER_METRICS_URL: ${{ secrets.API_REPORTER_METRICS_URL }}
-          # API_REPORTER_METRICS_BASIC_AUTH_USERNAME: ${{ secrets.API_REPORTER_METRICS_BASIC_AUTH_USERNAME }}
-          # API_REPORTER_METRICS_BASIC_AUTH_PASSWORD: ${{ secrets.API_REPORTER_METRICS_BASIC_AUTH_PASSWORD }}
-          # API_REPORTER_DEBUG: false
-
-          # ADD YOUR CUSTOM ENV VARIABLES HERE TO OVERRIDE VALUES OF
-          # .mega-linter.yml AT THE ROOT OF YOUR REPOSITORY
-
-      # Upload MegaLinter artifacts
       - name: Archive production artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: success() || failure()
         with:
-          name: MegaLinter reports
-          include-hidden-files: "true"
+          name: MegaLinter reports (javascript)
+          include-hidden-files: 'true'
+          path: |
+            megalinter-reports
+            mega-linter.log
+
+  repository:
+    name: MegaLinter (repository)
+    if: ${{ github.head_ref != 'release-please--branches--main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The artifact upload would capture a token left in .git/config (zizmor: artipacked).
+          persist-credentials: false
+          fetch-depth: 0
+      # Saved daily by vulnerability-db.yml: downloading and indexing it took grype 90 s on every run.
+      - name: Restore the vulnerability database
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.temp }}/_github_home/.cache/grype
+          key: grype-db-
+      - name: MegaLinter
+        uses: oxsecurity/megalinter/flavors/security@f2fe8c1cba37091848df3e524066c8c23ef353ed # v9
+        env:
+          ENABLE: REPOSITORY
+          # Use the restored database as is. Grype still updates one that is older than this, or missing.
+          GRYPE_DB_MAX_UPDATE_CHECK_FREQUENCY: 48h
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Archive production artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: success() || failure()
+        with:
+          name: MegaLinter reports (security)
+          include-hidden-files: 'true'
           path: |
             megalinter-reports
             mega-linter.log
