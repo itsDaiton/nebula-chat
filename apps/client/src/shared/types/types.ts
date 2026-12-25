@@ -1,9 +1,18 @@
 import type { createHighlighter } from 'shiki';
-import type { ModelProvider } from '@nebula-chat/contracts';
+import type { Effort, ModelProvider } from '@nebula-chat/contracts';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode, Ref } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
+
+/** The reasoning effort a Model takes, lowest first. */
+export type EffortScale = {
+  levels: Effort[];
+  /** The levels this User may use, always the first ones of `levels`. */
+  openLevels: Effort[];
+  /** What an unset effort becomes for this User. */
+  defaultLevel: Effort;
+};
 
 export type ToggleState = {
   isOpen: boolean;

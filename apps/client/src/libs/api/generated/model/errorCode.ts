@@ -10,6 +10,7 @@ export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 export const ErrorCode = {
   BadRequest: 'BadRequest',
   Validation: 'Validation',
+  InvalidParameter: 'InvalidParameter',
   Unauthorized: 'Unauthorized',
   Forbidden: 'Forbidden',
   MessageAllowanceReached: 'MessageAllowanceReached',

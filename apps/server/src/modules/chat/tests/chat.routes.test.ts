@@ -27,7 +27,7 @@ vi.mock('@server/auth', () => ({
 
 // The repositories are the boundary to Postgres; everything above them is real.
 vi.mock('@server/modules/session/session.repository', () => ({
-  sessionRepository: { findOwned: vi.fn(), updateModelTx: vi.fn() },
+  sessionRepository: { findOwned: vi.fn(), updateModelTx: vi.fn(), updateParametersTx: vi.fn() },
 }));
 
 vi.mock('@server/modules/message/message.repository', () => ({
@@ -154,6 +154,7 @@ beforeEach(() => {
       id: SESSION_ID,
       userId: REGISTERED_USER_ID,
       model: 'gpt-6-luna',
+      parameters: {},
       replyMode: 'direct',
     }),
   );
@@ -195,7 +196,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     );
   });
 
-  it('enqueues one Direct reply job carrying only IDs', async () => {
+  it('enqueues one Direct reply job carrying IDs and the Parameters to reply with, never the content', async () => {
     const res = await send(validBody);
 
     expect(enqueued).toEqual([
@@ -204,6 +205,7 @@ describe('POST /api/sessions/:sessionId/messages', () => {
         sessionId: SESSION_ID,
         messageId: MESSAGE_ID,
         streamId: res.json<{ streamId: string }>().streamId,
+        parameters: { effort: 'medium', maxOutput: 128_000 },
       },
     ]);
   });
@@ -243,6 +245,102 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     await send(validBody);
 
     expect(sessionRepo.updateModelTx).not.toHaveBeenCalled();
+  });
+
+  describe('with Parameters', () => {
+    const onSession = (
+      session: Partial<NonNullable<Awaited<ReturnType<typeof sessionRepository.findOwned>>>>,
+    ) =>
+      sessionRepo.findOwned.mockResolvedValue(
+        fromPartial({
+          id: SESSION_ID,
+          userId: REGISTERED_USER_ID,
+          model: 'gpt-6-luna',
+          parameters: {},
+          replyMode: 'direct',
+          ...session,
+        }),
+      );
+
+    it('keeps the effort asked for on the Session and replies with it', async () => {
+      const res = await send({ ...validBody, parameters: { effort: 'high' } });
+
+      expect(res.statusCode).toBe(202);
+      expect(sessionRepo.updateParametersTx).toHaveBeenCalledExactlyOnceWith(fakeTx, SESSION_ID, {
+        effort: 'high',
+      });
+      expect(enqueued[0]?.parameters).toEqual({ effort: 'high', maxOutput: 128_000 });
+    });
+
+    it('goes back to the defaults on a send without them', async () => {
+      onSession({ parameters: { effort: 'high' } });
+
+      await send(validBody);
+
+      expect(sessionRepo.updateParametersTx).toHaveBeenCalledExactlyOnceWith(
+        fakeTx,
+        SESSION_ID,
+        {},
+      );
+      expect(enqueued[0]?.parameters).toEqual({ effort: 'medium', maxOutput: 128_000 });
+    });
+
+    it('leaves the Session alone when they are the ones it holds', async () => {
+      onSession({ parameters: { effort: 'high' } });
+
+      await send({ ...validBody, parameters: { effort: 'high' } });
+
+      expect(sessionRepo.updateParametersTx).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['an effort the Model does not list', 'gpt-6-luna', 'minimal'],
+      ['any effort on a Model that takes none', 'claude-haiku-4-5', 'low'],
+    ])(
+      'answers 400 InvalidParameter to %s, storing and enqueuing nothing',
+      async (_what, model, effort) => {
+        const res = await send({ ...validBody, model, parameters: { effort } });
+
+        expect(res.statusCode).toBe(400);
+        expect(res.json()).toMatchObject({ success: false, error: 'InvalidParameter' });
+        expect(sessionRepo.updateModelTx).not.toHaveBeenCalled();
+        expect(sessionRepo.updateParametersTx).not.toHaveBeenCalled();
+        expect(messageRepo.createTx).not.toHaveBeenCalled();
+        expect(enqueued).toEqual([]);
+      },
+    );
+
+    it('answers 400 InvalidParameter to a Metered user above medium effort, saying why', async () => {
+      mockedGetSession.mockResolvedValue(unverifiedSession() as never);
+
+      const res = await send({ ...validBody, parameters: { effort: 'high' } });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.json()).toEqual({
+        success: false,
+        error: 'InvalidParameter',
+        message: 'The effort asked for is above what an account without a verified email can use.',
+      });
+      expect(messageRepo.createTx).not.toHaveBeenCalled();
+    });
+
+    it('replies to a Metered user at medium when the Model’s default is above it', async () => {
+      mockedGetSession.mockResolvedValue(guestSession() as never);
+
+      await send({ ...validBody, model: 'claude-sonnet-5-5' });
+
+      expect(enqueued[0]?.parameters?.effort).toBe('medium');
+    });
+
+    it('ignores them in a Run Session, whose Agents have their own', async () => {
+      onSession({ replyMode: 'run' });
+
+      const res = await send({ ...validBody, parameters: { effort: 'minimal' } });
+
+      expect(res.statusCode).toBe(202);
+      expect(sessionRepo.updateParametersTx).not.toHaveBeenCalled();
+      expect(enqueuedRuns[0]).not.toHaveProperty('parameters');
+    });
   });
 
   describe('on a Retired model', () => {

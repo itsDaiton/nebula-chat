@@ -2,11 +2,17 @@ import { findModel, resolveParameters } from '@nebula-chat/contracts';
 import type {
   DirectReplyJob,
   Model,
+  ModelParameters,
   ModelProvider,
   ReplyUsage,
   ResolvedParameters,
 } from '@nebula-chat/contracts';
-import { BadRequestError, ModelRetiredError, NotFoundError } from '@nebula-chat/errors';
+import {
+  BadRequestError,
+  InvalidParameterError,
+  ModelRetiredError,
+  NotFoundError,
+} from '@nebula-chat/errors';
 import { componentLogger } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import { replyCacheKey } from '@nebula-chat/redis';
@@ -38,16 +44,19 @@ export type DirectReplyDeps = {
   cancelPollMs?: number;
 };
 
-const DEFAULT_TEMPERATURE = 0.7;
-
-// Until a Session has Parameters (NEB-1288): the Model's defaults, and our temperature where it takes one at those.
-const directReplyParameters = (model: Model): ResolvedParameters => {
-  const user = { metered: false };
-  const tempered = resolveParameters(model, { temperature: DEFAULT_TEMPERATURE }, user);
-  const resolution = tempered.ok ? tempered : resolveParameters(model, {}, user);
-  // A Model refuses its own defaults only when it was Retired after the job was queued.
-  if (!resolution.ok) throw new ModelRetiredError(model.id);
-  return resolution.parameters;
+// The server resolved these for the Session's Model, so a refusal means the Model was Retired or changed since.
+const directReplyParameters = (
+  model: Model,
+  requested: ModelParameters = {},
+): ResolvedParameters => {
+  const resolution = resolveParameters(model, requested, { metered: false });
+  if (resolution.ok) return resolution.parameters;
+  if ('parameter' in resolution.refusal) {
+    throw new InvalidParameterError(
+      `The Session's Model changed and does not take this Message's ${resolution.refusal.parameter}. Send it again.`,
+    );
+  }
+  throw new ModelRetiredError(model.id);
 };
 
 /** Streams one Direct reply, from the cache or its Model, and persists it under the stream's id. */
@@ -94,7 +103,7 @@ export const executeDirectReply = async (
       const catalogModel = findModel(session.model);
       if (!catalogModel) throw new BadRequestError(`Unsupported model: ${session.model}`);
       // Before the cache, as a Retired model takes no replies, replayed ones included.
-      const parameters = directReplyParameters(catalogModel);
+      const parameters = directReplyParameters(catalogModel, job.parameters);
       provider = catalogModel.provider;
       const target = { provider, model: session.model };
       const subject = {
@@ -117,7 +126,7 @@ export const executeDirectReply = async (
         events.push({ type: 'usage', ...reported });
       };
 
-      const cacheKey = replyCacheKey(sessionId, session.model, userMessage.content);
+      const cacheKey = replyCacheKey(sessionId, session.model, parameters, userMessage.content);
       // Regenerate skips the lookup; its capture below then overwrites the entry (ADR-0009).
       const hit = job.regenerate ? null : await readCachedReply(cache, cacheKey);
       if (hit) {

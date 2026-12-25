@@ -35,6 +35,7 @@ const session = {
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  parameters: {},
 };
 
 const setDesktop = (isDesktop: boolean) => {

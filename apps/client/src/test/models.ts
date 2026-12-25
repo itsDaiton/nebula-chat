@@ -1,3 +1,4 @@
+import type { Model } from '@/libs/api/generated/model/model';
 import type { ModelCatalog } from '@/libs/api/generated/model/modelCatalog';
 import type { ModelId } from '@/libs/api/generated/model/modelId';
 
@@ -59,5 +60,39 @@ export const testCatalog: ModelCatalog = {
       premium: true,
       prices,
     },
+  ],
+};
+
+const withEffort = (
+  id: ModelId,
+  label: string,
+  provider: Model['provider'],
+  effort?: NonNullable<Model['parameters']['effort']>,
+): Model => ({
+  id,
+  label,
+  provider,
+  contextWindow: 1_000_000,
+  maxOutput: 128_000,
+  parameters: effort ? { effort } : {},
+  retired: false,
+  premium: false,
+  prices,
+});
+
+/** Models that differ in the effort they take: six levels, five with a default above medium, and none. */
+export const effortCatalog: ModelCatalog = {
+  ...testCatalog,
+  defaultModels: { openai: 'gpt-6-luna' },
+  models: [
+    withEffort('gpt-6-luna', 'GPT-6 Luna', 'openai', {
+      levels: ['none', 'low', 'medium', 'high', 'xhigh', 'max'],
+      default: 'medium',
+    }),
+    withEffort('claude-sonnet-5-5', 'Claude Sonnet 5.5', 'anthropic', {
+      levels: ['low', 'medium', 'high', 'xhigh', 'max'],
+      default: 'high',
+    }),
+    withEffort('claude-haiku-4-5', 'Claude Haiku 4.5', 'anthropic'),
   ],
 };

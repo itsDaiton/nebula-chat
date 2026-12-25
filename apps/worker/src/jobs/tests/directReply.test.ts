@@ -277,6 +277,18 @@ describe('the Direct reply job', () => {
       expect(db.created).toEqual([]);
     });
 
+    it('fails a reply whose Session moved to a Model that refuses its Parameters, without calling the model', async () => {
+      db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'claude-haiku-4-5' });
+      const model = scriptedModel(['4']);
+      await run(model.streamChat, {
+        ...payload,
+        parameters: { effort: 'medium', maxOutput: 1_000 },
+      });
+
+      expect(model.calls).toEqual([]);
+      expect(streamed()[0]).toMatchObject({ type: 'error', error: 'InvalidParameter' });
+    });
+
     it('reports a missing provider key as an internal error without naming the key', async () => {
       await processorWith(scriptedModel(['4']).streamChat, { anthropic: 'sk-ant' })({
         id: 'job-1',
@@ -502,6 +514,19 @@ describe('the Direct reply job', () => {
       expect(otherModel.calls).toHaveLength(1);
     });
 
+    it('misses for the same prompt at another effort, and hits at the same one', async () => {
+      const at = (effort: string) => ({ ...payload, parameters: { effort, maxOutput: 128_000 } });
+      await run(scriptedModel(['4']).streamChat, at('medium'));
+      const higher = scriptedModel(['four']);
+      await run(higher.streamChat, at('high'));
+      const repeated = scriptedModel(['never used']);
+      await run(repeated.streamChat, at('high'));
+
+      expect(higher.calls).toHaveLength(1);
+      expect(repeated.calls).toHaveLength(0);
+      expect(db.created.at(-1)).toMatchObject({ content: 'four', cached: true });
+    });
+
     it('never writes the cache for an error, an empty completion or a cancelled reply', async () => {
       await run(failingModel(new Error('boom'), ['partial']));
       await run(scriptedModel([' ']).streamChat);
@@ -635,14 +660,24 @@ describe('the Direct reply job', () => {
     });
 
     it.each([
-      ['claude-haiku-4-5', { temperature: 0.7, maxOutput: 64_000 }],
+      ['claude-haiku-4-5', { maxOutput: 64_000 }],
       ['gpt-6-luna', { effort: 'medium', maxOutput: 128_000 }],
       ['claude-sonnet-5-5', { effort: 'high', maxOutput: 128_000 }],
-    ])('calls %s with its default Parameters and records the same ones', async (id, parameters) => {
+    ])('calls %s with its defaults for a job that names no Parameters', async (id, parameters) => {
       db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: id });
       const model = scriptedModel(['4'], undefined, billed);
 
       await run(model.streamChat);
+
+      expect(model.calls.map((call) => call.parameters)).toEqual([parameters]);
+      expect(ledger.calls.map((call) => call.parameters)).toEqual([parameters]);
+    });
+
+    it('calls the Model with the Parameters the job carries and records the same ones', async () => {
+      const parameters = { effort: 'high', maxOutput: 128_000 };
+      const model = scriptedModel(['4'], undefined, billed);
+
+      await run(model.streamChat, { ...payload, parameters });
 
       expect(model.calls.map((call) => call.parameters)).toEqual([parameters]);
       expect(ledger.calls.map((call) => call.parameters)).toEqual([parameters]);

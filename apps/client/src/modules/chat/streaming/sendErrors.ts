@@ -17,21 +17,23 @@ export const replyErrorMessage = (err: unknown): string =>
   err instanceof Error && err.message ? err.message : resources.chat.streamError;
 
 // Each refusal shows why, and resyncs what it proved stale: an allowance read, or this tab's cached catalog.
-const REFUSALS: Partial<Record<ErrorCode, (queryClient: QueryClient, send: SendOptions) => void>> =
-  {
-    [ErrorCode.MessageAllowanceReached]: (queryClient) => {
-      useChatStreamStore.getState().markAllowanceReached('message');
-      invalidateMessageAllowance(queryClient);
-    },
-    [ErrorCode.SpendAllowanceReached]: (queryClient) => {
-      useChatStreamStore.getState().markAllowanceReached('spend');
-      invalidateSpendAllowance(queryClient);
-    },
-    [ErrorCode.ModelRetired]: (_queryClient, { model }) =>
-      useLearnedBlocksStore.getState().learnBlock(model, 'retired'),
-    [ErrorCode.ModelNotAllowed]: (_queryClient, { model }) =>
-      useLearnedBlocksStore.getState().learnBlock(model, 'premium'),
-  };
+const REFUSALS: Partial<
+  Record<ErrorCode, (queryClient: QueryClient, send: SendOptions, message: string) => void>
+> = {
+  [ErrorCode.MessageAllowanceReached]: (queryClient) => {
+    useChatStreamStore.getState().markAllowanceReached('message');
+    invalidateMessageAllowance(queryClient);
+  },
+  [ErrorCode.SpendAllowanceReached]: (queryClient) => {
+    useChatStreamStore.getState().markAllowanceReached('spend');
+    invalidateSpendAllowance(queryClient);
+  },
+  [ErrorCode.ModelRetired]: (_queryClient, { model }) =>
+    useLearnedBlocksStore.getState().learnBlock(model, 'retired'),
+  [ErrorCode.ModelNotAllowed]: (_queryClient, { model }) =>
+    useLearnedBlocksStore.getState().learnBlock(model, 'premium'),
+  [ErrorCode.InvalidParameter]: (_queryClient, _send, message) => toast.error(message),
+};
 
 const refusalOf = (code: ErrorCode, mode: CreateSessionBodyReplyMode, message: string) =>
   mode === 'run' && code === ErrorCode.Forbidden ? () => toast.error(message) : REFUSALS[code];
@@ -40,7 +42,7 @@ const refusalOf = (code: ErrorCode, mode: CreateSessionBodyReplyMode, message: s
 export const handleRefusal = (err: unknown, queryClient: QueryClient, send: SendOptions) => {
   const refuse = isAppError(err) && refusalOf(err.code, send.mode, err.message);
   if (!refuse) return false;
-  refuse(queryClient, send);
+  refuse(queryClient, send, err.message);
   return true;
 };
 

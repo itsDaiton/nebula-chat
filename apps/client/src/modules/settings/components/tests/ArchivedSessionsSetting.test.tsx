@@ -24,6 +24,7 @@ const aSession = (id: string, title: string, isArchived: boolean, messageCount =
     : null,
   messageCount,
   replyMode: 'direct' as const,
+  parameters: {},
 });
 
 /** Serves the active list and the archived one, the way the server filters on `archived=true`. */

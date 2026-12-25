@@ -1,12 +1,9 @@
 import type { Model } from './modelCatalog';
 import { EFFORT_LEVELS, withinMeteredCap } from './parameters';
-import type { Effort, ModelParameters } from './parameters';
+import type { Effort, ModelParameters, ResolvedParameters } from './parameters';
 
 /** The part of a catalog Model that decides which Parameters it accepts. */
 export type ParameterizedModel = Pick<Model, 'maxOutput' | 'parameters' | 'premium' | 'retired'>;
-
-/** `maxOutput` is always known; a Model may take no effort, and an unset temperature is the provider's default. */
-export type ResolvedParameters = ModelParameters & { maxOutput: number };
 
 export type ParameterRefusal =
   | { reason: 'retired' | 'premium' }

@@ -2,6 +2,8 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Parameters } from '@/libs/api/generated/model/parameters';
+import { getGetModelCatalogMockHandler } from '@/libs/api/generated/models/models.msw';
 import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import {
@@ -19,6 +21,7 @@ import { DASH } from '@/shared/utils/format/dash';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';
 import { API_ROUTE, mockApiError } from '@/test/api';
+import { effortCatalog } from '@/test/models';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 import { aRun, RUN_ID } from '@/test/runs';
@@ -47,7 +50,7 @@ const message = (id: string, createdAt: string) => ({
 });
 
 const inspector = () => screen.findByRole('complementary', { name: resources.shell.inspector });
-const serveSession = (replyMode: 'run' | 'direct') =>
+const serveSession = (replyMode: 'run' | 'direct', parameters: Parameters = {}) =>
   server.use(
     getGetSessionMockHandler({
       id: SESSION_ID,
@@ -57,6 +60,7 @@ const serveSession = (replyMode: 'run' | 'direct') =>
       archivedAt: null,
       messageCount: 0,
       replyMode,
+      parameters,
       activeStreamId: null,
       activeRunId: null,
       waitingRun: null,
@@ -70,7 +74,7 @@ beforeEach(() => {
   useInspectorStore.setState({ selectedRunId: null });
   useRunModeStore.setState({ isRunMode: false });
   useChatStreamStore.setState({ history: [], sessionId: undefined, reply: IDLE_REPLY });
-  useModelStore.setState({ selectedModel: MODEL_ID });
+  useModelStore.setState({ selectedModel: MODEL_ID, parameters: {} });
   server.use(
     mockGetSession(aSession()),
     getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }),
@@ -83,6 +87,7 @@ beforeEach(() => {
       archivedAt: null,
       messageCount: 0,
       replyMode: 'direct' as const,
+      parameters: {},
       activeStreamId: null,
       activeRunId: null,
       waitingRun: null,
@@ -112,6 +117,57 @@ describe('Inspector Session view', () => {
     expect(panel.getByText('2m')).toBeInTheDocument();
     expect(panel.getByText(/^27 Oct, \d\d:\d\d$/)).toBeInTheDocument();
     expect(panel.queryByText(/system prompt/i)).not.toBeInTheDocument();
+  });
+
+  describe('Parameters', () => {
+    /** The value beside "Reasoning effort", on the effort a Model takes. */
+    const effortShown = async () => {
+      const label = await within(await inspector()).findByText(resources.parameters.effort);
+      return label.nextElementSibling;
+    };
+
+    beforeEach(() => {
+      server.use(
+        getGetModelCatalogMockHandler(effortCatalog),
+        getListMessagesMockHandler([{ ...message('m1', minutesAgo(2)), model: 'gpt-6-luna' }]),
+      );
+    });
+
+    it("lists the Session's own, not a draft that has not been sent", async () => {
+      serveSession('direct', { effort: 'low' });
+      await renderRoute(`/s/${SESSION_ID}`);
+      expect(await effortShown()).toHaveTextContent('low');
+
+      act(() => useModelStore.getState().setParameters({ effort: 'none' }));
+
+      expect(await effortShown()).toHaveTextContent('low');
+    });
+
+    it("names the Model's default while the Session sets none", async () => {
+      await renderRoute(`/s/${SESSION_ID}`);
+
+      expect(await effortShown()).toHaveTextContent('Default (medium)');
+    });
+
+    it("follows the composer's on a new chat", async () => {
+      useModelStore.setState({ selectedModel: 'gpt-6-luna', parameters: { effort: 'low' } });
+      await openOnNewChat();
+
+      expect(await effortShown()).toHaveTextContent('low');
+    });
+
+    it('says nothing of effort for a Model that takes none', async () => {
+      server.use(
+        getListMessagesMockHandler([
+          { ...message('m1', minutesAgo(2)), model: 'claude-haiku-4-5' },
+        ]),
+      );
+      await renderRoute(`/s/${SESSION_ID}`);
+      const panel = within(await inspector());
+
+      expect(await panel.findByText('Claude Haiku 4.5')).toBeInTheDocument();
+      expect(panel.queryByText(resources.parameters.effort)).not.toBeInTheDocument();
+    });
   });
 
   it('holds a named loading region until the Session is read', async () => {

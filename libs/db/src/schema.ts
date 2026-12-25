@@ -146,6 +146,8 @@ export const sessions = pgTable(
       .references(() => users.id, { onDelete: 'cascade' }),
     title: text('title').notNull().default('New session'),
     model: text('model').notNull().default(DEFAULT_MODELS.openai),
+    // Only what the User set (Parameters, GLOSSARY.md); one left out takes the Model's default.
+    parameters: jsonb('parameters').$type<ModelParameters>().notNull().default({}),
     // Fixed with the first Message (Reply mode, GLOSSARY.md, ADR-0035).
     replyMode: text('reply_mode', { enum: REPLY_MODES }).notNull().default('direct'),
     // Set while the owner has put the Session away (an Archived Session, GLOSSARY.md).

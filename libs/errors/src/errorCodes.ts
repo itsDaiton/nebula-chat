@@ -6,6 +6,8 @@ export const GENERIC_ERROR_MESSAGE = 'An internal server error occurred';
 export const ERROR_CODES = {
   BadRequest: { status: 400, message: 'The request could not be processed.' },
   Validation: { status: 400, message: 'The request is invalid.' },
+  // A Parameter the Model does not take, or an effort above what a Metered user may use.
+  InvalidParameter: { status: 400, message: 'The Model does not accept these Parameters.' },
   Unauthorized: { status: 401, message: 'Authentication is required.' },
   Forbidden: { status: 403, message: 'You do not have access to this resource.' },
   // A Guest has spent their message allowance and must register to continue.

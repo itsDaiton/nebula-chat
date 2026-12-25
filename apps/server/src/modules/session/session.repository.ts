@@ -1,5 +1,6 @@
 import { eq, desc, ilike, and, or, exists, isNull, isNotNull, sql } from 'drizzle-orm';
 import { messages, sessions, onlyRow } from '@nebula-chat/db';
+import type { ModelParameters } from '@nebula-chat/contracts';
 import type { DbClient, DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { paginationConfig } from '@server/config/pagination.config';
@@ -18,6 +19,7 @@ const sessionColumns = {
   archivedAt: sessions.archivedAt,
   messageCount,
   replyMode: sessions.replyMode,
+  parameters: sessions.parameters,
 };
 
 // The default list and search leave archived Sessions out; `?archived=true` shows only those.
@@ -72,6 +74,9 @@ export const sessionRepository = {
   },
   async updateModelTx(tx: DbTransaction, id: string, model: string) {
     await tx.update(sessions).set({ model, updatedAt: new Date() }).where(eq(sessions.id, id));
+  },
+  async updateParametersTx(tx: DbTransaction, id: string, parameters: ModelParameters) {
+    await tx.update(sessions).set({ parameters, updatedAt: new Date() }).where(eq(sessions.id, id));
   },
   // Matches a Session's title or any of its Messages; `matchedContent` is the earliest matching Message's content, if any.
   async search(userId: string, query: string, archived = false, limit = paginationConfig.maxLimit) {

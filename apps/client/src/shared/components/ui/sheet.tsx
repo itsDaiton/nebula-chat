@@ -69,6 +69,14 @@ const SheetContent = ({
   </SheetPortal>
 );
 
+/** The grip at the top of a bottom sheet. */
+const SheetHandle = () => (
+  <div
+    data-slot="sheet-handle"
+    className="mx-auto mt-2 mb-0.5 h-1 w-[38px] shrink-0 rounded-full bg-border-strong"
+  />
+);
+
 const SheetHeader = ({ className, ...props }: React.ComponentProps<'div'>) => (
   <div data-slot="sheet-header" className={cn('flex flex-col gap-0.5 p-4', className)} {...props} />
 );
@@ -102,6 +110,7 @@ export {
   SheetTrigger,
   SheetClose,
   SheetContent,
+  SheetHandle,
   SheetHeader,
   SheetFooter,
   SheetTitle,

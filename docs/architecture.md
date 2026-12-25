@@ -208,6 +208,7 @@ erDiagram
     uuid user_id FK
     text title
     text model
+    jsonb parameters "as set, sent with each Direct reply"
   }
   messages {
     uuid id PK
@@ -281,7 +282,7 @@ erDiagram
 | ------------------------------------------ | ----------- | ------------ | --------------------------- | --------------------------------------------------------------------------------- |
 | `auth:*`                                   | better-auth | better-auth  | set by better-auth          | Sign-in sessions, verification tokens, auth rate-limit counters                   |
 | `auth:profile-image-uploads:<userId>`      | server      | server       | 1 hour window               | Profile image upload limit                                                        |
-| BullMQ queue `direct-replies`              | server      | worker       | last 1000 kept              | Direct reply jobs, IDs only (`@nebula-chat/contracts`)                            |
+| BullMQ queue `direct-replies`              | server      | worker       | last 1000 kept              | Direct reply jobs, IDs and resolved Parameters (`@nebula-chat/contracts`)         |
 | BullMQ queue `clarifying-question-timeout` | worker      | worker       | removed when it completes   | One delayed job per Clarifying question (Run, question IDs); fires on no answer   |
 | BullMQ queue `runs`                        | server      | worker       | last 1000 kept              | Run jobs, IDs only (`@nebula-chat/contracts`)                                     |
 | `stream:<streamId>` (Redis Stream)         | worker      | server       | 1 hour after the reply ends | One reply's events: tokens, usage, a Run's Step events and status, `error`, `end` |
@@ -362,7 +363,7 @@ sequenceDiagram
   model call through an `AbortSignal`, persists what it had produced, and ends the stream with
   `end` `{ reason: 'cancelled' }`. A reply cancelled while its job is queued never reaches the
   model.
-- **Response cache.** Before the model call the worker looks up a Cache entry (Session + Model +
+- **Response cache.** Before the model call the worker looks up a Cache entry (Session + Model + Parameters +
   hash of the user Message, ADR-0009). A hit replays the stored Streaming tokens and usage into the
   stream, persists the Message as `cached` and never calls the model; a completed reply is captured
   after it ends. Cancelled and failed replies are never captured, `regenerate` in the job payload

@@ -2,6 +2,7 @@ import { AttachButton } from '@/modules/chat/components/AttachButton';
 import { ChooseModelButton } from '@/modules/chat/components/ChooseModelButton';
 import { ContextUsagePopover } from '@/modules/chat/components/ContextUsagePopover';
 import { ModelSelect } from '@/modules/chat/components/ModelSelect';
+import { ParametersChip } from '@/modules/chat/components/ParametersChip';
 import { RunToggle } from '@/modules/chat/components/RunToggle';
 import { SendButton } from '@/modules/chat/components/SendButton';
 import { StopButton } from '@/modules/chat/components/StopButton';
@@ -59,6 +60,7 @@ export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
         <RunToggle />
         <span className="flex-1" />
         <ContextUsagePopover />
+        <ParametersChip />
         <ModelSelect
           selectedModel={selectedModel}
           onModelChange={setSelectedModel}

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { modelIdSchema } from '@nebula-chat/contracts';
+import { modelIdSchema, parametersSchema } from '@nebula-chat/contracts';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 import { idParams } from '@server/utils/query/idParams';
 
@@ -10,6 +10,11 @@ export const sendMessageSchema = z.object({
   model: modelIdSchema
     .optional()
     .describe("Binds the Session to this Model before replying; omitted keeps the Session's Model"),
+  parameters: parametersSchema
+    .default({})
+    .describe(
+      "The Session's Parameters from this Message on, in place of those it holds; one left out takes the Model's default. One the Model does not take is refused. A Run ignores them",
+    ),
   regenerateMessageId: z
     .uuid()
     .optional()

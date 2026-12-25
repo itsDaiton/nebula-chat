@@ -4,6 +4,7 @@
  * Nebula Chat API
  * REST API for Nebula Chat
  */
+import type { Parameters } from './parameters';
 import type { SessionSearchResultReplyMode } from './sessionSearchResultReplyMode';
 
 export interface SessionSearchResult {
@@ -24,6 +25,7 @@ export interface SessionSearchResult {
   messageCount: number;
   /** The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation */
   replyMode: SessionSearchResultReplyMode;
+  parameters: Parameters;
   /** Text around the first match in one of the Session’s Messages, ellipsised where cut; absent when only the title matched */
   snippet?: string;
 }

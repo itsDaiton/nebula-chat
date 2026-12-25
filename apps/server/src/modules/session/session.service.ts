@@ -15,6 +15,7 @@ export const sessionService = {
   /** The whole row of a Session its user owns, or null; pass the transaction to read inside one. */
   findOwned: sessionRepository.findOwned,
   setModelTx: sessionRepository.updateModelTx,
+  setParametersTx: sessionRepository.updateParametersTx,
 
   async createSession(data: CreateSessionDTO, user: SessionOwner) {
     // Runs are Registered-only (GLOSSARY.md); a Guest's Session is always Direct.

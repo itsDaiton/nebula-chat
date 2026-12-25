@@ -12,11 +12,17 @@ import type {
   SetStateAction,
 } from 'react';
 import type { ExtraProps } from 'react-markdown';
-import type { ReplyStreamEvent, RunEndStatus } from '@nebula-chat/contracts';
+import type {
+  Effort,
+  ModelParameters,
+  ReplyStreamEvent,
+  RunEndStatus,
+} from '@nebula-chat/contracts';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { CappedSpendAllowance } from '@/libs/api/generated/model/cappedSpendAllowance';
 import type { MeteredMessageAllowance } from '@/libs/api/generated/model/meteredMessageAllowance';
 import type { Model } from '@/libs/api/generated/model/model';
+import type { EffortScale } from '@/shared/types/types';
 import type { RunStep } from '@/modules/runs/types/types';
 
 export type ChatMessage = {
@@ -89,6 +95,13 @@ export type ChatMessageProps = {
   readOnly?: boolean;
 };
 
+/** What a routed Session puts in the chat stores once it is read. */
+export type LoadedChat = {
+  history: ChatMessage[];
+  /** Absent while a deploy has this client reading from a server older than it. */
+  parameters: ModelParameters | undefined;
+};
+
 export type ComposerNoticeProps = { className?: string };
 
 export type RunGuestHintProps = { id: string };
@@ -117,6 +130,7 @@ export type ChatInputProps = {
 
 export type SendOptions = {
   model: string;
+  parameters: ModelParameters;
   mode: CreateSessionBodyReplyMode;
   /** Answers the thread's last prompt again, in place of its old reply. */
   regenerate?: boolean;
@@ -242,6 +256,18 @@ export type ModelSelectProps = {
   disabled?: boolean;
 };
 
+/** The picked Model with the effort it offers this User. */
+export type OfferedEffort = { model: Model; scale: EffortScale };
+
+export type EffortSliderProps = Pick<EffortScale, 'levels' | 'openLevels'> & {
+  /** Where the thumb stands: the level set, or the one an unset effort comes to. */
+  level: Effort;
+  onLevelChange: (level: Effort) => void;
+  describedBy?: string;
+};
+
+export type LockedEffortNoteProps = { id: string };
+
 export type ChatMessageListProps = {
   history: ChatMessage[];
   isStreaming: boolean;
@@ -259,9 +285,12 @@ export type ChatThreadProps = Pick<ChatMessageListProps, 'isStreaming' | 'onRege
   anchorRef: React.RefObject<HTMLDivElement | null>;
 };
 
+/** The composer's draft: the picked Model and the Parameters set for it, which go out with the next Direct send. */
 export type ModelState = {
   selectedModel: string;
-  setSelectedModel: (model: string) => void;
+  parameters: ModelParameters;
+  pickModel: (selectedModel: string, parameters: ModelParameters) => void;
+  setParameters: (parameters: ModelParameters) => void;
 };
 
 export type ChatStreamState = {
@@ -289,7 +318,7 @@ export type ChatStreamState = {
   /** The new Session's route has rendered, so the reply rests at the end it reached. */
   restReply: () => void;
   /** A refused send leaves the thread as it was before it. */
-  rejectSend: (history: ChatMessage[]) => void;
+  rejectSend: (history: ChatMessage[], sessionId: string | undefined) => void;
   markAllowanceReached: (kind: AllowanceKind) => void;
   /** The routed Session is gone (a new chat): its thread and reply clear. */
   clearSession: () => void;

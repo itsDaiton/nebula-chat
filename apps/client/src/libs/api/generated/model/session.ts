@@ -4,6 +4,7 @@
  * Nebula Chat API
  * REST API for Nebula Chat
  */
+import type { Parameters } from './parameters';
 import type { SessionReplyMode } from './sessionReplyMode';
 
 export interface Session {
@@ -24,4 +25,5 @@ export interface Session {
   messageCount: number;
   /** The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation */
   replyMode: SessionReplyMode;
+  parameters: Parameters;
 }

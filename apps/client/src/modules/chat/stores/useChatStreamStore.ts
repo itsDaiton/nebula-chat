@@ -30,7 +30,7 @@ export const useChatStreamStore = create<ChatStreamState>((set) => ({
   setReply: (reply) => set({ reply }),
   restReply: () =>
     set(({ reply }) => ({ reply: reply.status === 'navigating' ? reply.end : reply })),
-  rejectSend: (history) => set({ history, reply: IDLE_REPLY }),
+  rejectSend: (history, sessionId) => set({ history, sessionId, reply: IDLE_REPLY }),
   markAllowanceReached: (allowanceReached) => set({ allowanceReached }),
   clearSession: () => set({ history: [], sessionId: undefined, reply: IDLE_REPLY }),
   openSession: (sessionId, history) =>

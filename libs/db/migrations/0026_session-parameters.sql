@@ -1,0 +1,1 @@
+ALTER TABLE "sessions" ADD COLUMN "parameters" jsonb DEFAULT '{}'::jsonb NOT NULL;

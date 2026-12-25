@@ -4,6 +4,7 @@
  * Nebula Chat API
  * REST API for Nebula Chat
  */
+import type { Parameters } from './parameters';
 import type { SessionDetailReplyMode } from './sessionDetailReplyMode';
 import type { SessionDetailWaitingRun } from './sessionDetailWaitingRun';
 
@@ -25,6 +26,7 @@ export interface SessionDetail {
   messageCount: number;
   /** The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation */
   replyMode: SessionDetailReplyMode;
+  parameters: Parameters;
   /** The reply still being produced for this Session, to re-attach to with `GET /api/streams/{streamId}`; null when none is in flight */
   activeStreamId: string | null;
   /** The Run producing the reply `activeStreamId` names; null for a Direct reply and when none is in flight */

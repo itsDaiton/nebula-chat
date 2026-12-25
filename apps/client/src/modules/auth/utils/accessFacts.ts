@@ -22,6 +22,10 @@ export const accessFacts = (data: AccessSessionData): AccessFacts => {
   };
 };
 
+/** A Metered user (GLOSSARY.md), whom the server holds to a Message allowance and an effort cap: a Guest or an unverified Registered user. */
+export const isMetered = ({ isGuest, isRegistered, emailVerified }: AccessFacts): boolean =>
+  isGuest || (isRegistered && !emailVerified);
+
 /** The server's line for acting as an Admin: a verified email, 2FA on, and passed on this sign-in. */
 export const adminRequirement = (facts: AccessFacts): AdminRequirement | null => {
   if (!facts.isAdmin || !facts.emailVerified) return 'admin';

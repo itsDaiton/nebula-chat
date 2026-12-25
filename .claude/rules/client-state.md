@@ -18,7 +18,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   [Zustand](https://zustand.docs.pmnd.rs/) stores.
 - **Chat streaming** is send, then subscribe (ADR-0014). `useChatStream` has two calls: `send` creates the Session for a
   new chat, sends the Message (202 `{ messageId, streamId }`) and follows its stream; `resume` re-attaches to one. It reads
-  the thread from the store, so a caller passes only the text, the Model and the Reply mode. The work is React-free in
+  the thread from the store, so a caller passes only the text, the Model with its Parameters, and the Reply mode. The work is React-free in
   `modules/chat/streaming/`, one small helper per file, each writing the chat store itself: `postMessage.ts` creates the
   Session (after the allowance check) and posts the Message with the generated request functions, `replyControls.ts` owns
   the one abort controller (`beginReply` ends the reader before it, and `leaveReply` ends it when `syncRoutedChat` opens another Session: the store holds one thread, the worker still saves the reply, and going back resumes it) and `stopReply` (one the server never hears aborts the reader, and `useChatStream` settles it), `sendErrors.ts` holds one table from
@@ -53,7 +53,9 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   through `invalidateRunThrottled`, and `run-finished` refetches at once). The turn grouping is derived from that flat list when rendering
   (`groupSteps` in `modules/runs/utils`, the same one the Inspector uses), never stored. Stop cancels a Run like a Direct reply: `run-finished` sets
   `cancelled`, and the reply keeps its Steps even when no answer had streamed. A `403 Forbidden` to a Run send returns the text to the composer and toasts the error.
-  A Run send names no `model`. `useModelBlock` names why a Model takes no sends as one `ModelBlock`: `retired`, or for a Premium model
+  A Run send names no `model` and no `parameters`. `useModelStore` drafts the Session's Parameters beside its Model: opening a Session loads them, a new
+  chat clears them, and each Direct send carries them. `useModel` returns only those the picked Model takes (`acceptedParameters`, over the
+  contracts' `resolveParameters`) and a new pick drops the rest, so no send is refused for a stale value. `useModelBlock` names why a Model takes no sends as one `ModelBlock`: `retired`, or for a Premium model
   `sign-up` (a Guest) or `verify` (an unverified user). It reads the catalog and what a 410 `ModelRetired` or 403 `ModelNotAllowed`
   taught this tab (`useLearnedBlocksStore`, since the browser may keep the catalog an hour). While the picked Model is blocked,
   `RetiredModelNotice` sits above a Direct composer and `ChooseModelButton` replaces send; its picker row is greyed out, not picked.

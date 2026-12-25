@@ -31,6 +31,25 @@ export const getCreateSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  parameters: {
+    effort: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([
+        'none',
+        'minimal',
+        'low',
+        'medium',
+        'high',
+        'xhigh',
+        'max',
+      ] as const),
+      undefined,
+    ]),
+    temperature: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    maxOutput: faker.helpers.arrayElement([
+      faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+      undefined,
+    ]),
+  },
   ...overrideResponse,
 });
 
@@ -49,6 +68,28 @@ export const getListSessionsResponseMock = (
       ]),
       messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
       replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+      parameters: {
+        effort: faker.helpers.arrayElement([
+          faker.helpers.arrayElement([
+            'none',
+            'minimal',
+            'low',
+            'medium',
+            'high',
+            'xhigh',
+            'max',
+          ] as const),
+          undefined,
+        ]),
+        temperature: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          undefined,
+        ]),
+        maxOutput: faker.helpers.arrayElement([
+          faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+          undefined,
+        ]),
+      },
     }),
   ),
   nextCursor: faker.helpers.arrayElement([faker.string.uuid(), null]),
@@ -71,6 +112,28 @@ export const getSearchSessionsResponseMock = (
     ]),
     messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
     replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+    parameters: {
+      effort: faker.helpers.arrayElement([
+        faker.helpers.arrayElement([
+          'none',
+          'minimal',
+          'low',
+          'medium',
+          'high',
+          'xhigh',
+          'max',
+        ] as const),
+        undefined,
+      ]),
+      temperature: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        undefined,
+      ]),
+      maxOutput: faker.helpers.arrayElement([
+        faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+        undefined,
+      ]),
+    },
     snippet: faker.helpers.arrayElement([
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       undefined,
@@ -90,6 +153,25 @@ export const getArchiveSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  parameters: {
+    effort: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([
+        'none',
+        'minimal',
+        'low',
+        'medium',
+        'high',
+        'xhigh',
+        'max',
+      ] as const),
+      undefined,
+    ]),
+    temperature: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    maxOutput: faker.helpers.arrayElement([
+      faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+      undefined,
+    ]),
+  },
   ...overrideResponse,
 });
 
@@ -106,6 +188,25 @@ export const getRestoreSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  parameters: {
+    effort: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([
+        'none',
+        'minimal',
+        'low',
+        'medium',
+        'high',
+        'xhigh',
+        'max',
+      ] as const),
+      undefined,
+    ]),
+    temperature: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    maxOutput: faker.helpers.arrayElement([
+      faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+      undefined,
+    ]),
+  },
   ...overrideResponse,
 });
 
@@ -122,6 +223,25 @@ export const getRenameSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  parameters: {
+    effort: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([
+        'none',
+        'minimal',
+        'low',
+        'medium',
+        'high',
+        'xhigh',
+        'max',
+      ] as const),
+      undefined,
+    ]),
+    temperature: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    maxOutput: faker.helpers.arrayElement([
+      faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+      undefined,
+    ]),
+  },
   ...overrideResponse,
 });
 
@@ -138,6 +258,25 @@ export const getGetSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  parameters: {
+    effort: faker.helpers.arrayElement([
+      faker.helpers.arrayElement([
+        'none',
+        'minimal',
+        'low',
+        'medium',
+        'high',
+        'xhigh',
+        'max',
+      ] as const),
+      undefined,
+    ]),
+    temperature: faker.helpers.arrayElement([faker.number.float({ fractionDigits: 2 }), undefined]),
+    maxOutput: faker.helpers.arrayElement([
+      faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
+      undefined,
+    ]),
+  },
   activeStreamId: faker.helpers.arrayElement([faker.string.uuid(), null]),
   activeRunId: faker.helpers.arrayElement([faker.string.uuid(), null]),
   waitingRun: faker.helpers.arrayElement([

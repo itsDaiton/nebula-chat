@@ -50,15 +50,10 @@ export {
   modelProviderSchema,
 } from './models/modelCatalog';
 export type { Model, ModelProvider } from './models/modelCatalog';
-export {
-  /** @public No app reads the scale until effort can be chosen (NEB-1288). */
-  EFFORT_LEVELS,
-  parameterDeclarationSchema,
-  parametersSchema,
-} from './models/parameters';
-export type { ModelParameters } from './models/parameters';
+export { EFFORT_LEVELS, parameterDeclarationSchema, parametersSchema } from './models/parameters';
+export type { Effort, ModelParameters, ResolvedParameters } from './models/parameters';
 export { resolveParameters } from './models/resolveParameters';
-export type { ParameterRefusal, ResolvedParameters } from './models/resolveParameters';
+export type { ParameterRefusal } from './models/resolveParameters';
 export { estimateCost } from './models/estimateCost';
 // Vocabularies every process agrees on: roles, statuses, limits and the auth error codes
 export { ADMIN_ROLE, DEFAULT_USER_ROLE, MESSAGE_ROLES, USER_ROLES } from './roles';

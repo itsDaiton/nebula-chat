@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AccessFacts } from '@/modules/auth/types/types';
-import { accessFacts, adminRequirement } from '@/modules/auth/utils/accessFacts';
+import { accessFacts, adminRequirement, isMetered } from '@/modules/auth/utils/accessFacts';
 
 const session = (user: object, passed?: boolean) => ({
   user,
@@ -40,6 +40,20 @@ describe('accessFacts', () => {
       isTwoFactorVerified: true,
     });
     expect(accessFacts(session({ role: 'user' }))).toMatchObject({ isAdmin: false });
+  });
+});
+
+describe('isMetered', () => {
+  it.each([
+    ['a Guest', { isAnonymous: true }, true],
+    ['an unverified Registered user', { isAnonymous: false, emailVerified: false }, true],
+    ['a verified Registered user', { isAnonymous: false, emailVerified: true }, false],
+  ])('answers for %s', (_who, user, expected) => {
+    expect(isMetered(accessFacts(session(user)))).toBe(expected);
+  });
+
+  it('is false while nobody is known to be signed in', () => {
+    expect(isMetered(accessFacts(null))).toBe(false);
   });
 });
 

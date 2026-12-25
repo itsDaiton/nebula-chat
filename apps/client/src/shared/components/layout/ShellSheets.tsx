@@ -1,7 +1,7 @@
 import { resources } from '@/resources';
 import { AccountFooter } from '@/shared/components/layout/AccountFooter';
 import { PanelTop } from '@/shared/components/layout/PanelTop';
-import { Sheet, SheetContent, SheetTitle } from '@/shared/components/ui/sheet';
+import { Sheet, SheetContent, SheetHandle, SheetTitle } from '@/shared/components/ui/sheet';
 import { useDrawerStore } from '@/shared/stores/useDrawerStore';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import type { ShellSheetsProps } from '@/shared/types/types';
@@ -38,7 +38,7 @@ export const ShellSheets = ({
           initialFocus={false}
           className="h-[62dvh]! gap-0"
         >
-          <div className="mx-auto mt-2 mb-0.5 h-1 w-[38px] shrink-0 rounded-full bg-border-strong" />
+          <SheetHandle />
           <SheetTitle className="sr-only">{resources.shell.inspector}</SheetTitle>
           {renderRightPanel(closeSheet)}
         </SheetContent>

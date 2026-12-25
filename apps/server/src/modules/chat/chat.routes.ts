@@ -28,7 +28,10 @@ const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
       body: sendMessageSchema,
       response: {
         202: jsonResponse('Message persisted and its reply queued', sentMessageSchema),
-        400: jsonResponse('Invalid request body or session ID', errorEnvelopeSchema),
+        400: jsonResponse(
+          'Invalid request body or session ID; or a Parameter the Model does not take, or an effort above a Metered user’s cap (`InvalidParameter`)',
+          errorEnvelopeSchema,
+        ),
         403: jsonResponse(
           'Guest message allowance reached, monthly spend allowance reached (`SpendAllowanceReached`, with its reset date) — registration required; or a Premium model sent by a Metered user (`ModelNotAllowed`)',
           errorEnvelopeSchema,

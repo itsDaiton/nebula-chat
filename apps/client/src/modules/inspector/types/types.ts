@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Message } from '@/libs/api/generated/model/message';
+import type { Model } from '@/libs/api/generated/model/model';
 import type { Run } from '@/libs/api/generated/model/run';
 import type { Session } from '@/libs/api/generated/model/session';
 import type { Step } from '@/libs/api/generated/model/step';
@@ -68,6 +69,12 @@ export type StepIoProps = {
 
 export type StepModelNameProps = {
   model: string;
+};
+
+export type SessionParametersProps = {
+  model: Model;
+  /** Absent on a new chat, which has only the composer's draft. */
+  session: Pick<Session, 'parameters'> | undefined;
 };
 
 export type SessionActivityProps = {
