@@ -114,6 +114,10 @@ API_SPECTRAL_FILTER_REGEX_INCLUDE: '^openapi/'
 # yamllint's 500-character limit and are not ours to reformat.
 YAML_YAMLLINT_FILTER_REGEX_EXCLUDE: '(pnpm-lock\.yaml$)'
 
+# v8r downloads json-schema.org's 2020-12 schema to validate the OpenAPI spec, and that
+# site answers CI runners with a Cloudflare challenge page. spectral still lints the spec.
+YAML_V8R_FILTER_REGEX_EXCLUDE: '(^openapi/openapi\.yaml$)'
+
 # zizmor's impostor-commit audit resolves every `uses:` against the GitHub API,
 # which answers 401 for the unauthenticated linter and aborts the whole run
 # ("fatal: no audit was performed") — so none of its other audits report either.
