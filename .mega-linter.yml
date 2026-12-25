@@ -47,6 +47,8 @@ DISABLE_LINTERS:
   # tables, and markdownlint stays enabled, so this drops a contradictory
   # duplicate, not lost coverage.
   - MARKDOWN_MARKDOWN_TABLE_FORMATTER
+  # Off in the full image, but the security flavor turns it on with its own rulesets. Adopting it is a separate choice.
+  - REPOSITORY_SEMGREP
 
 # Vendored agent skills (see skills-lock.json) are held byte-identical to their
 # upstream source, so lint findings in them are not actionable. FILTER_REGEX_EXCLUDE

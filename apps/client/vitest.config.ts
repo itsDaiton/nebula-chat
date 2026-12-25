@@ -16,11 +16,14 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // One jsdom per worker with a fresh window and module graph per file; `forks` rebuilt it for every file.
+    pool: 'vmForks',
     globals: true,
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
     coverage: {
-      provider: 'v8',
+      // Not v8: in a VM context it re-reports every script its worker ever loaded.
+      provider: 'istanbul',
       reporter: ['text-summary', 'lcov'],
       include: ['src/**/*.{ts,tsx}'],
       // The list is `coverage-exclude.json`, which build.yml reads too so Sonar measures the same denominator.
