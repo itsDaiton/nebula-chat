@@ -12,7 +12,7 @@ export const PanelTop = ({ onToggle, toggleRef }: PanelTopProps) => {
 
   return (
     <div className="mb-3 flex h-9 shrink-0 items-center justify-between pl-2">
-      <NebulaLogo />
+      <NebulaLogo className="max-sm:h-11" />
       <IconAction
         ref={toggleRef}
         label={resources.shell.togglePanel.left}

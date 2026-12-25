@@ -1,6 +1,7 @@
 import { useParams } from '@tanstack/react-router';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { InspectorSection } from '@/modules/inspector/components/InspectorSection';
+import { orDash } from '@/shared/utils/format/dash';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
@@ -19,7 +20,7 @@ export const RunSessionFacts = () => {
     <div className="px-3.5 pt-2 pb-3.5">
       <InspectorSection label={text.session}>
         <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2.5 text-sm">
-          <InspectorRow label={text.messages} value={String(messages?.length ?? 0)} />
+          <InspectorRow label={text.messages} value={orDash(messages?.length)} />
           <InspectorRow label={text.created} value={formatDateTime(session.createdAt)} />
         </dl>
       </InspectorSection>

@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.7.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.0...nebula-chat-v10.7.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **client:** match four small details to the redesign ([#1383](https://github.com/itsDaiton/nebula-chat/issues/1383)) ([7907aaa](https://github.com/itsDaiton/nebula-chat/commit/7907aaa66a4c5e264e80e85a14176e22bdfb8644))
+
 ## [10.7.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.6.0...nebula-chat-v10.7.0) (2026-12-25)
 
 
