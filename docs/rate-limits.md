@@ -3,7 +3,8 @@
 The numbers live in code: `rateLimit` options and `privilegedRoutes.plugin.ts` in the server, `perUserLimit.hook.ts` users, and
 `AUTH_RATE_LIMIT_RULES` in `libs/auth/src/auth.ts` (better-auth's defaults cover its other paths). What the code does not say:
 
-- **The key is `CF-Connecting-IP`.** It can be trusted only while every request passes Render's edge: [origin-access.md](./origin-access.md).
+- **The key is `CF-Connecting-IP`.** It can be trusted only while every request passes an edge that sets it, as Render's does:
+  [self-hosting.md](./self-hosting.md#the-clients-ip-address).
 - **Fastify's counters are in memory, per server instance,** so more instances mean a higher limit. better-auth's and the per-User
   limits are in Redis and hold across instances.
 - **A scope limit runs before the access gate, a route limit after it.** A wrong operator token counts toward `/api/internal/*`; an

@@ -83,7 +83,7 @@ Do NOT close or modify any parent issue.
 
 <issue-template>
 
-**This repo overrides the generic template — use it no matter what.** Fill the canonical skeleton `.github/ISSUE_TEMPLATE.md` and follow the **Ticket anatomy** in `docs/agents/issue-tracker.md`. Do not fall back to a thinner shape (a `validate-ticket` CI check flags anything that doesn't match). The body's sections, in order:
+**This repo overrides the generic template — use it no matter what.** Fill the canonical skeleton `.github/ISSUE_TEMPLATE/ticket.md` and follow the **Ticket anatomy** in `.claude/docs/issue-tracker.md`. Do not fall back to a thinner shape (a `validate-ticket` CI check flags anything that doesn't match). The body's sections, in order:
 
 ## Change type
 
@@ -127,6 +127,6 @@ Optional. Anything that doesn't fit above: references, deployment realities that
 
 </issue-template>
 
-Title each issue `type(scope): summary`; once it has a number, edit the title to `type(scope): NEB-<n> summary` (the ID, a space, then the summary — no colon). Apply the area/lib labels plus `ready-for-agent` (see `docs/agents/issue-tracker.md` → Labels).
+Title each issue `type(scope): summary`; once it has a number, edit the title to `type(scope): NEB-<n> summary` (the ID, a space, then the summary — no colon). Apply the area/lib labels plus `ready-for-agent` (see `.claude/docs/issue-tracker.md` → Labels).
 
 **Name the files and modules** a ticket touches (the Technical approach section expects them) — but avoid code snippets and line numbers: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.

@@ -13,9 +13,9 @@ path-scoped rules under [`.claude/rules/`](./.claude/rules/), one `<app>-<topic>
 when it reads a matching file; each package's `AGENTS.md` links every rule for other agents. The shared libs have `libs-<topic>.md` rules
 the same way ([libs-contracts](./.claude/rules/libs-contracts.md): every value two processes agree on has one owner; [libs-auth](./.claude/rules/libs-auth.md): auth.ts is config only).
 
-Domain vocabulary: [GLOSSARY.md](./GLOSSARY.md). `docs/architecture.md`, `docs/auth.md` and `docs/logging.md` are written for people: for context
+Domain vocabulary: [GLOSSARY.md](./GLOSSARY.md). `docs/` is written for people (`docs/adr/` aside): for context
 read the code instead, and open one only to correct what your change made wrong.
-Local setup and env files: [README.md](./README.md).
+Local setup and env files: [docs/getting-started.md](./docs/getting-started.md). Notes for agents only live in `.claude/docs/`, never in `docs/`.
 
 ## Commands
 
@@ -32,7 +32,9 @@ pnpm deps:baseline                             # after fixing a known violation,
 pnpm repo:check                                # barrels, test placement, env examples, doc links, rule globs, append-only migrations
 pnpm deps:graph apps/server/src/modules        # an area's import graph as Mermaid
 pnpm catalog:stamp                             # after editing a catalog, an Agent's JSON or its prompt (docs/catalogs.md)
+pnpm setup:env                                 # writes the four .env files from their examples; never overwrites
 podman compose up -d                           # PostgreSQL :5332, Redis :6380
+pnpm db:migrate && pnpm dev                    # migrations, then server, worker and client together
 ```
 
 Don't add `// eslint-disable` unless unavoidable, and say why. Never hand-edit generated code (Orval output).
@@ -87,7 +89,7 @@ records the rest.
   No JSDoc blocks restating a name or type, no `@param`/`@returns`. History goes in the commit, cross-file
   rationale in an ADR. The edit hook flags blocks of three or more lines.
 - Layouts in docs list folders with a one-line purpose, not individual files.
-- Diagrams are Mermaid in Markdown, never exported images — see [docs/agents/diagrams.md](./docs/agents/diagrams.md).
+- Diagrams are Mermaid in Markdown, never exported images — see [.claude/docs/diagrams.md](./.claude/docs/diagrams.md).
 
 ## New lib under `libs/`
 
@@ -99,6 +101,6 @@ In order: add `libs/<name>/.gitignore` (`dist/`, `node_modules/`); add the packa
 A change to conventions, module layout or architecture updates, in the same PR: the relevant `AGENTS.md` or
 `.claude/rules/` file (and its `paths:` globs when a folder moves), `GLOSSARY.md` for vocabulary, `docs/adr/` for hard-to-reverse decisions, the Mermaid diagrams that draw the
 area, and any skill that references it. Operator CLI usage: [apps/cli/AGENTS.md](./apps/cli/AGENTS.md).
-MCP servers: [docs/agents/mcp-servers.md](./docs/agents/mcp-servers.md). Rate limits: a new or changed limit updates [docs/rate-limits.md](./docs/rate-limits.md).
+MCP servers: [.claude/docs/mcp-servers.md](./.claude/docs/mcp-servers.md). Rate limits: a new or changed limit updates [docs/rate-limits.md](./docs/rate-limits.md).
 Catalogs: a Model added to, changed in or removed from the model catalog updates [docs/model-catalog.md](./docs/model-catalog.md), and an Agent
 added, changed (its JSON or its prompt) or removed updates [docs/agent-catalog.md](./docs/agent-catalog.md), in the same PR.

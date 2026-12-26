@@ -95,7 +95,11 @@ const codeCitesLiveDocs: Check = (files) => {
     )
     .flatMap((file) => {
       const text = read(file);
-      const docs = [...text.matchAll(/\b((?:docs|\.claude\/rules)\/[\w./-]+\.md)\b/g)]
+      const docs = [
+        ...text.matchAll(
+          /(?<![\w-])(\.claude\/(?:docs|rules)\/[\w./-]+\.md|(?<!\.claude\/)docs\/[\w./-]+\.md)\b/g,
+        ),
+      ]
         .map((match) => match[1] ?? '')
         .filter((doc) => !existsSync(doc));
       const missing = [...text.matchAll(/\bADR-(\d{4})\b/g)]

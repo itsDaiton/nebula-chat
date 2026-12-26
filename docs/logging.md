@@ -1,7 +1,5 @@
 # Logging and tracing
 
-> For people. It explains how things fit together; the code is the authority on details.
-
 How logs and traces work in Nebula Chat, and the conventions every line follows.
 For the decisions behind them, see
 [ADR-0017](./adr/0017-structured-logging-conventions.md) (the conventions) and
@@ -304,7 +302,7 @@ Collector needed — and bundles Grafana, Tempo and Loki, with the datasources
 already linking a trace to its log lines and back:
 
 ```bash
-podman compose up -d otel-lgtm
+docker compose --profile observability up -d
 ```
 
 Then in `apps/server/.env` set:
@@ -330,8 +328,8 @@ to update them, fails to write the update in the hardened container, and never
 starts them again ([grafana/grafana#132528](https://github.com/grafana/grafana/issues/132528)):
 the dashboard's **Logs** and **Traces** pickers come up empty.
 
-Open Grafana at <http://localhost:3001> (3001, because the server itself uses
-3000):
+Open Grafana at <http://localhost:3002> (the server takes 3000 and the worker
+3001):
 
 - **Nebula Chat · Server** opens as the home page, provisioned from the repo
   (see [The dashboard](#the-dashboard)); it is also under **Dashboards → Nebula

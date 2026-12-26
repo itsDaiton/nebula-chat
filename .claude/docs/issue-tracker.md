@@ -1,7 +1,8 @@
 # Issue tracker
 
 GitHub Issues, through `gh`. "Publish to the issue tracker" means create an issue; "fetch the ticket" means read it with its comments.
-`validate-ticket` and `pr-title` check titles and sections, so what follows is what they cannot see.
+`validate-ticket` and `pr-title` check titles and sections, so what follows is what they cannot see. A report filed through the bug or
+feature form is not a ticket yet: triage it, then rewrite it as one or link a ticket to it.
 
 - **Issue `#329` is ticket `NEB-329`.** Create the issue, then retitle it `type(scope): NEB-<n> summary`; the PR reuses that title.
 - **Labels:** `app:<name>` or `lib:<name>` for what it touches, `enhancement` or `bug`, and one triage label: `needs-triage`, `needs-info`,
@@ -21,7 +22,7 @@ GitHub Issues, through `gh`. "Publish to the issue tracker" means create an issu
 
 ## Ticket anatomy
 
-A ticket is read cold. Fill [`.github/ISSUE_TEMPLATE.md`](../../.github/ISSUE_TEMPLATE.md) for someone with no other context: what is true today,
+A ticket is read cold. Fill [`.github/ISSUE_TEMPLATE/ticket.md`](../../.github/ISSUE_TEMPLATE/ticket.md) for someone with no other context: what is true today,
 what it costs, the files and patterns involved, the seams to test. Present tense, unchecked criteria, no code and no line numbers.
 
 ## Wayfinding

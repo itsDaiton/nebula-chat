@@ -1,7 +1,5 @@
 # Authentication
 
-> For people. It explains how things fit together; the code is the authority on details.
-
 Nebula Chat delegates authentication to [better-auth](https://better-auth.com),
 configured once in the first-party library [`@nebula-chat/auth`](../libs/auth) and
 mounted by the server. This document describes how the running system behaves. For
@@ -96,10 +94,10 @@ different _sites_ (registrable domains). The client and the API therefore have t
 the same site in every environment, or sign-in silently fails: the anonymous sign-in
 answers `200`, the browser drops its cookie, and every later request is a `401`.
 
-| Environment | Client                       | API                          |
-| ----------- | ---------------------------- | ---------------------------- |
-| Local       | `http://localhost:5173`      | `http://localhost:3000`      |
-| Production  | `https://www.nebula-chat.cz` | `https://api.nebula-chat.cz` |
+| Environment | Client                     | API                       |
+| ----------- | -------------------------- | ------------------------- |
+| Local       | `http://localhost:5173`    | `http://localhost:3000`   |
+| Production  | `https://chat.example.com` | `https://api.example.com` |
 
 Two `onrender.com` subdomains do **not** qualify: `onrender.com` is on the Public
 Suffix List, so `x.onrender.com` and `y.onrender.com` are different sites. Production

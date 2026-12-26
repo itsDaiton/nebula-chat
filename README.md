@@ -1,126 +1,97 @@
+<div align="center">
+
+<img src="./apps/client/public/icon.svg" width="144" alt="Nebula Chat icon: a glowing ring nebula around a white star" />
+
 # Nebula Chat
 
-**A multi-agent orchestration platform for AI work, built on a chat product you can try in seconds.**
+**Ask once. A team of AI Agents works on the answer.**
 
-One question in, one considered answer out. Behind it, a team of specialised AI Agents is meant to
-understand the request, split it up, research, critique and write the reply, while you watch each step
-and stay in control of the spend. The chat foundation is live today. The orchestration layer is designed
-and being built on top of it.
+An open-source chat app where you talk to one model directly, or hand the question to Agents that plan,
+research and critique before they reply. You can watch every step.
 
-🌐 **App:** <https://www.nebula-chat.cz> · **API:** <https://api.nebula-chat.cz>
+[![CI](https://github.com/itsDaiton/nebula-chat/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/itsDaiton/nebula-chat/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4fd6c0)](./LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff8fb0)](./CONTRIBUTING.md)
 
-## The idea
+**[Try it](https://www.nebula-chat.cz)** · [Run it locally](#get-started) · [Host your own](./docs/self-hosting.md) · [Contribute](./CONTRIBUTING.md)
 
-A **Run** answers one message by orchestrating Agents instead of making a single model call:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./media/run-dark.png" />
+  <img src="./media/run-light.png" alt="A finished Run: the answer in the chat, with each Agent's Steps in the panel beside it" />
+</picture>
+
+</div>
+
+## Why you'll like it
+
+- **One chat, two ways to answer.** A Direct reply for quick questions, a **Run** when it's worth a team.
+- **Nothing hidden.** Each Agent's Step is recorded with its input, output, time and tokens.
+- **Spend stays bounded.** A Run has a token budget and ends with a partial answer instead of overshooting.
+- **Replies survive a dropped connection.** Reload mid-answer and it carries on. Stop cancels it.
+- **Your choice of model.** OpenAI and Anthropic, with adjustable reasoning effort. Users can bring their own key.
+- **No sign-up wall.** Guests chat straight away, and keep their conversations when they register.
+- **Built to be operated.** Accounts with 2FA, an admin dashboard, an operator CLI, logs and traces.
+
+## Get started
+
+You need [Node.js 26](https://nodejs.org), [pnpm 12](https://pnpm.io/installation), Docker or Podman, and an
+[OpenAI API key](https://platform.openai.com/api-keys).
+
+```bash
+git clone https://github.com/itsDaiton/nebula-chat.git
+cd nebula-chat
+pnpm install
+pnpm setup:env
+```
+
+`setup:env` writes the `.env` files and generates the local secrets. Set `OPENAI_API_KEY` in `apps/worker/.env`, then:
+
+```bash
+docker compose up -d --wait
+pnpm db:migrate
+pnpm dev
+```
+
+Open **<http://localhost:5173>** and send a message. You start as a Guest; Runs need an account, and
+[local sign-up works without an email provider](./docs/getting-started.md#without-an-email-provider).
+
+Stuck? See [Getting started](./docs/getting-started.md#troubleshooting).
+
+## How a Run works
 
 ```mermaid
 flowchart LR
-  msg([Your message]) --> intake["Intake Agents<br/>in parallel"]
+  msg([Your message]) --> intake["Intake<br/>reads the request"]
   intake --> brief[Brief]
   brief --> orch{{"Orchestrator<br/>delegates turn by turn"}}
-  orch <--> agents["Specialist Agents<br/>and tools"]
+  orch <--> agents["Researcher · Analyst · Critic"]
   orch -.->|one question at most| you([You])
-  orch --> out["Output Agent<br/>writes the answer"]
+  orch --> out["Output<br/>writes the answer"]
   out --> reply([Streamed reply])
 ```
 
-- **Specialised roles.** Each Agent is a fixed pairing of model, prompt and tools, defined by the
-  application rather than invented on the fly.
-- **Inspectable.** Every Step is recorded, so a Run can be read back, resumed and audited.
-- **Bounded.** A Run budget caps the tokens it may spend and ends the Run early with a partial answer
-  instead of failing.
-- **Opt-in.** Pick it per message, or keep the plain direct reply for quick questions.
-
-The domain terms are defined in [GLOSSARY.md](./GLOSSARY.md).
-
-## What works today
-
-- **Zero-friction start.** Guests chat immediately; signing up *claims* their existing conversations
-  instead of resetting them.
-- **Pick the model per conversation.** Switch between OpenAI and Anthropic models without losing the thread.
-- **Live, resumable streaming.** Replies keep generating if you drop offline and pick up where they left
-  off; a Stop button cancels one mid-flight.
-- **Accounts done properly.** Email verification, password reset, social sign-in, profile images,
-  sign-out everywhere, and self-serve account deletion with a 30-day grace period.
-- **Run like a service.** Token budgets enforced per request, structured logs and traces in Grafana, and an
-  operator CLI to grant Admins and look up Users from the terminal.
-- **A worker built for it.** Every model call already runs off a job queue in its own service, which is
-  where Runs will execute.
-
-## How it fits together
-
-```mermaid
-flowchart LR
-  browser([Browser])
-  operator([Operator<br/>nebula CLI])
-
-  subgraph render[Render]
-    client["Client SPA<br/>apps/client · static site"]
-    server["Server API<br/>apps/server · web service"]
-    worker["Worker<br/>apps/worker · web service"]
-  end
-
-  subgraph data[Data]
-    pg[("Postgres<br/>Supabase")]
-    redis[(Redis)]
-    storage[("Supabase Storage<br/>Profile images")]
-  end
-
-  subgraph vendors[Third parties]
-    llm["OpenAI / Anthropic"]
-    resend[Resend]
-    oauth["Google / GitHub OAuth"]
-    grafana["Grafana Cloud<br/>Loki · Tempo"]
-  end
-
-  browser -->|loads| client
-  browser -->|"/api/* and SSE<br/>auth cookie"| server
-  browser <-->|social sign-in redirect| oauth
-  operator -->|"/api/internal/*<br/>bearer token"| server
-  server --> pg
-  server <--> redis
-  server -->|upload, delete| storage
-  server -->|verification and reset email| resend
-  server <-->|code exchange| oauth
-  server -.->|"GET /health wake-up"| worker
-  browser -.->|"GET /health wake-up"| worker
-  worker --> pg
-  worker <--> redis
-  worker -->|model call| llm
-  server -.->|OTLP logs and traces| grafana
-  worker -.->|OTLP logs and traces| grafana
-```
-
-The browser only ever talks to the **server**, which owns auth and history and relays replies over SSE.
-The **worker** owns every model call and takes its jobs off Redis, so slow LLM work never blocks the API
-and each side scales on its own. It is also where orchestrated Runs will execute. [Architecture deep dive →](./docs/architecture.md)
-
-## Built with
-
-TypeScript end to end: React, Tailwind and shadcn/ui on the client, Fastify and Drizzle on PostgreSQL on the server,
-BullMQ and Redis Streams for the reply pipeline, LangChain for providers, Better Auth for identity,
-OpenTelemetry into Grafana Cloud. A pnpm + Turborepo monorepo with a typed OpenAPI contract between the
-apps, unit tests behind an 80% coverage gate, and automated releases.
-
-## Run it locally
-
-You need Node `26.12.1`, pnpm, Podman and an OpenAI or Anthropic API key.
-
-```bash
-pnpm install
-podman compose up -d
-pnpm --filter @nebula-chat/db db:migrate
-```
-
-Then start the server, worker and client. [Full setup guide →](./docs/getting-started.md)
+The browser talks only to the **server** (Fastify, PostgreSQL), which puts each reply on a Redis queue. The **worker** makes every
+model call and streams the result back, so slow model work never blocks the API. The client is React with Tailwind and shadcn/ui. It is
+TypeScript end to end, in one pnpm and Turborepo monorepo.
 
 ## Learn more
 
 | | |
 | --- | --- |
-| [Architecture](./docs/architecture.md) | Deployment, packages, data model and the flows that cross apps |
-| [Authentication](./docs/auth.md) | Sign-in, guests, the message allowance and claiming |
-| [Observability](./docs/logging.md) | Logging, tracing and log levels |
-| [Catalogs](./docs/catalogs.md) | The Model and Agent catalogs, and how `pnpm catalog:stamp` keeps them honest |
-| [Domain glossary](./GLOSSARY.md) | The language the product and code share |
-| [Contributing](./AGENTS.md) | Conventions, git workflow and testing |
+| [Getting started](./docs/getting-started.md) | Local setup, optional services, troubleshooting |
+| [Self-hosting](./docs/self-hosting.md) | Deploy your own, and what to configure |
+| [Architecture](./docs/architecture.md) | How the parts fit together, with diagrams |
+| [Authentication](./docs/auth.md) | Guests, accounts, sign-in and allowances |
+| [Models](./docs/model-catalog.md) and [Agents](./docs/agent-catalog.md) | What ships in the catalogs, and [how to change them](./docs/catalogs.md) |
+| [Logging and tracing](./docs/logging.md) | What is logged, and how to read it in Grafana |
+| [Glossary](./GLOSSARY.md) | The words the product and the code share |
+| [Decisions](./docs/adr) | Why it is built this way |
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](./CONTRIBUTING.md) gets you from clone to a green PR.
+Please report security problems [privately](./SECURITY.md).
+
+## License
+
+[MIT](./LICENSE)

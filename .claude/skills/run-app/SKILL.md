@@ -5,11 +5,10 @@ description: Use when starting the app locally to see a change working, take a s
 
 # Run the app
 
-The setup steps are in `docs/getting-started.md` → Quick start: env files, infrastructure, migrations, then the server, worker and client. Follow them; this skill adds only what an agent running them needs.
+The setup steps are in `docs/getting-started.md` → Set up: `pnpm setup:env`, containers, `pnpm db:migrate`, then `pnpm dev`. Follow them; this skill adds only what an agent running them needs.
 
-- **Containers.** The docs use `podman compose up -d`. Where only Docker exists (cloud sessions), `docker compose up -d` reads the same `docker-compose.yml`. Done when Postgres answers on `:5332` and Redis on `:6380`.
-- **Libs first.** Run `pnpm build:libs` on a fresh checkout: the apps import the libs' built `dist/`.
-- **Background the dev servers.** Start the server, worker and client as background processes, each logging to its own file in your scratch space, and read those logs when something fails.
+- **Containers.** `podman compose up -d` or `docker compose up -d --wait`, whichever exists. Done when Postgres answers on `:5332` and Redis on `:6380`.
+- **Background the dev servers.** `pnpm dev` builds the libs, then runs the server, worker and client together. Start it as a background process logging to a file in your scratch space, and read that log when something fails.
 - **Ready means answering.** The server is up when `curl -sf http://localhost:3000/health` succeeds, and the client when `http://localhost:5173` returns HTML. Chat replies need the worker too, and the worker needs an `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`. Without a key, say so and verify only the non-chat flows.
 - **Drive the UI** with Playwright at `http://localhost:5173`.
 - **Stop** every process you started when you are done.

@@ -24,15 +24,6 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/lint-changed-files.sh"
           }
         ]
-      },
-      {
-        "matcher": "Artifact|mcp__claude-artifacts__read_file",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/require-redesign-shots.sh record"
-          }
-        ]
       }
     ],
     "PreToolUse": [
@@ -55,15 +46,6 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-pr-title.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/require-redesign-shots.sh gate"
           }
         ]
       }
