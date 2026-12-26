@@ -72,6 +72,11 @@ const aNewSession = {
   waitingRun: null,
 };
 
+const aSentMessage = {
+  messageId: '22222222-2222-4222-8222-222222222222',
+  streamId: '33333333-3333-4333-8333-333333333333',
+};
+
 describe('session guard', () => {
   it('mints one Guest when a visitor has no session', async () => {
     let signIns = 0;
@@ -178,6 +183,8 @@ describe('session guard', () => {
     await visit('/auth');
 
     expect(await screen.findByRole('alert')).toHaveTextContent(resources.auth.sessionFailed);
+    // What the chat says is not true here.
+    expect(screen.queryByText(resources.auth.chatSessionFailed)).not.toBeInTheDocument();
   });
 });
 
@@ -232,10 +239,7 @@ describe('the chat before the session is known', () => {
     server.use(
       getCreateSessionMockHandler(aNewSession),
       getGetSessionMockHandler(aNewSession),
-      getSendMessageMockHandler({
-        messageId: '22222222-2222-4222-8222-222222222222',
-        streamId: '33333333-3333-4333-8333-333333333333',
-      }),
+      getSendMessageMockHandler(aSentMessage),
       mockReplyStream(sseFrame('token', { token: 'hi there' }), sseFrame('end', {})),
       getListMessagesMockHandler([]),
     );
@@ -276,17 +280,34 @@ describe('the chat before the session is known', () => {
     expect(
       await screen.findByRole('button', { name: /GPT-4o mini/ }, { timeout: 3_000 }),
     ).toBeInTheDocument();
-    expect(screen.queryByText(resources.auth.sessionFailed)).not.toBeInTheDocument();
+    expect(screen.queryByText(resources.auth.chatSessionFailed)).not.toBeInTheDocument();
   });
 
-  it('keeps the draft and says why when no session can be had', async () => {
+  it('says why no session can be had, keeps the draft, and sends it once the API is back', async () => {
     server.use(mockApiError('get', API_ROUTE.authSession, 500));
 
-    await visit('/');
+    const { router } = await visit('/');
     await userEvent.type(await composer(), 'my draft');
 
-    expect((await screen.findAllByText(resources.auth.sessionFailed))[0]).toBeInTheDocument();
+    expect((await screen.findAllByText(resources.auth.chatSessionFailed))[0]).toBeInTheDocument();
+    expect(screen.queryByText(resources.auth.sessionFailed)).not.toBeInTheDocument();
     expect(await composer()).toHaveValue('my draft');
+
+    let sends = 0;
+    server.use(
+      mockGetSession(aSession()),
+      getCreateSessionMockHandler(aNewSession),
+      getGetSessionMockHandler(aNewSession),
+      getSendMessageMockHandler(() => {
+        sends += 1;
+        return aSentMessage;
+      }),
+      mockReplyStream(sseFrame('token', { token: 'hi there' }), sseFrame('end', {})),
+      getListMessagesMockHandler([]),
+    );
+    await userEvent.type(await composer(), '{Enter}');
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/s/${aNewSession.id}`));
+    expect(sends).toBe(1);
   });
 });
 

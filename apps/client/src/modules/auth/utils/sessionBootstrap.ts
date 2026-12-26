@@ -14,6 +14,8 @@ export const sessionBootstrapOptions = queryOptions({
   retry: (failures, error) =>
     failures < (isAppError(error) && error.code === 'Unavailable' ? WAKE_RETRIES : 1),
   retryDelay: (failures) => Math.min(250 * 2 ** failures, 3_000),
+  // `SessionError` shows a failure in place; the chat, which has no such screen, is told by the guard.
+  meta: { inlineError: true },
   staleTime: Infinity,
   gcTime: Infinity,
 });

@@ -2,9 +2,12 @@ import { AppError } from '@nebula-chat/errors';
 import { authClient } from '@/libs/auth/client';
 import { resources } from '@/resources';
 
-/** `Unavailable` when nothing answered, or only a proxy did: the API may still be waking up. */
+// `Unavailable` when nothing answered, or only a proxy did: the API may still be waking up.
+// Only the chat shows this message; every other page has `SessionError`.
 const sessionFailure = (cause: unknown, status = 503) =>
-  new AppError(status < 502 ? 'Internal' : 'Unavailable', resources.auth.sessionFailed, { cause });
+  new AppError(status < 502 ? 'Internal' : 'Unavailable', resources.auth.chatSessionFailed, {
+    cause,
+  });
 
 const unanswered = (error: unknown) => {
   throw sessionFailure(error);

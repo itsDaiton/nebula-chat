@@ -49,7 +49,7 @@ describe('sessionBootstrapOptions', () => {
     });
 
     const session = createTestQueryClient().fetchQuery(sessionBootstrapOptions);
-    const failure = expect(session).rejects.toThrow(resources.auth.sessionFailed);
+    const failure = expect(session).rejects.toThrow(resources.auth.chatSessionFailed);
     await pass(3);
 
     await failure;
