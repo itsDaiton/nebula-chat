@@ -235,8 +235,9 @@ describe('the Run job', () => {
     const earlierEvents = events.slice(0, outputStart);
     // Two Intake Steps, two Orchestrator turns and their two delegate Steps all finish first.
     expect(earlierEvents.filter((e) => e.type === 'step-finished')).toHaveLength(6);
-    expect(events.slice(outputStart + 1, outputStart + 4)).toEqual(
-      ANSWER.map((token) => ({ type: 'token', token })),
+    const answer = events.slice(outputStart + 1, -3);
+    expect(answer.map((e) => (e.type === 'token' ? e.token : e.type)).join('')).toBe(
+      ANSWER.join(''),
     );
     expect(events.slice(-3)).toEqual([
       { type: 'step-finished', stepId: stepNamed('output').id, status: 'completed' },
@@ -290,7 +291,7 @@ describe('the Run job', () => {
     await run(happyModels().models);
 
     const tokens = streamed().filter((e) => e.type === 'token');
-    expect(tokens.map((e) => (e.type === 'token' ? e.token : ''))).toEqual(ANSWER);
+    expect(tokens.map((e) => (e.type === 'token' ? e.token : '')).join('')).toBe(ANSWER.join(''));
   });
 
   it('persists a completed Step per Intake Agent, Orchestrator turn, delegate and the Output Agent, in full', async () => {

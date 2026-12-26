@@ -105,13 +105,11 @@ beforeEach(() => {
 });
 
 describe('the Direct reply job', () => {
-  it('streams every token in order, then usage, then end', async () => {
+  it('streams every token in order, those produced together as one event, then usage, then end', async () => {
     await run(scriptedModel(['2', '+2', ' is 4']).streamChat);
 
     expect(streamed()).toEqual([
-      { type: 'token', token: '2' },
-      { type: 'token', token: '+2' },
-      { type: 'token', token: ' is 4' },
+      { type: 'token', token: '2+2 is 4' },
       { type: 'usage', promptTokens: 10, completionTokens: 3, totalTokens: 13 },
       { type: 'end' },
     ]);
@@ -211,12 +209,10 @@ describe('the Direct reply job', () => {
 
       await run(failingModel(new Error('boom'), ['a', 'b', 'c']));
 
-      expect(streamed().map((event) => event.type)).toEqual([
-        'token',
-        'token',
-        'token',
-        'error',
-        'end',
+      expect(streamed()).toMatchObject([
+        { type: 'token', token: 'abc' },
+        { type: 'error' },
+        { type: 'end' },
       ]);
     });
 

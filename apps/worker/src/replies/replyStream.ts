@@ -11,17 +11,61 @@ export type ReplyStreamWriter = {
   markEnded: (streamId: string) => Promise<void>;
 };
 
-/** Appends events one after another, in the order they were queued. */
+/** The least time between two `token` events: each costs Redis commands, and 25 updates a second still read as live. */
+const TOKEN_INTERVAL_MS = 40;
+
+type TokenEvent = Extract<ReplyStreamEvent, { type: 'token' }>;
+
+/** Appends events one after another, in the order they were queued; tokens that wait their turn together go out as one. */
 export const createEventQueue = (stream: ReplyStreamWriter, streamId: string) => {
   let appended: Promise<void> = Promise.resolve();
+  /** The queued token event that later tokens still join. */
+  let gathering: TokenEvent | undefined;
+  let nextTokensAtMs = 0;
+  let wake = (): void => undefined;
+
+  const pause = (ms: number): Promise<void> =>
+    new Promise((resolve) => {
+      wake = resolve;
+      setTimeout(resolve, ms);
+    });
+
+  const gather = (first: TokenEvent): void => {
+    const tokens = { ...first };
+    gathering = tokens;
+    appended = appended.then(async () => {
+      const waitMs = nextTokensAtMs - performance.now();
+      if (gathering === tokens && waitMs > 0) await pause(waitMs);
+      if (gathering === tokens) gathering = undefined;
+      nextTokensAtMs = performance.now() + TOKEN_INTERVAL_MS;
+      return stream.append(streamId, tokens);
+    });
+  };
+
+  /** Something waits on the gathered tokens, so they go out as soon as the appends before them have. */
+  const release = (): void => {
+    gathering = undefined;
+    wake();
+  };
+
   return {
     push: (event: ReplyStreamEvent): void => {
-      appended = appended.then(() => stream.append(streamId, event));
+      if (event.type !== 'token') {
+        release();
+        appended = appended.then(() => stream.append(streamId, event));
+      } else if (gathering) gathering.token += event.token;
+      else gather(event);
     },
     /** Resolves once every queued event is appended, or rejects with the first failure. */
-    flushed: (): Promise<void> => appended,
+    flushed: (): Promise<void> => {
+      release();
+      return appended;
+    },
     /** Waits for the queue without reporting its failure: the reply is ending and the failure was reported where it was awaited. */
-    settled: (): Promise<void> => appended.catch(() => undefined),
+    settled: (): Promise<void> => {
+      release();
+      return appended.catch(() => undefined);
+    },
   };
 };
 
