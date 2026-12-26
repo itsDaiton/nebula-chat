@@ -24,6 +24,12 @@ export const createEventQueue = (stream: ReplyStreamWriter, streamId: string) =>
   let nextTokensAtMs = 0;
   let wake = (): void => undefined;
 
+  const append = (step: () => Promise<void>): void => {
+    appended = appended.then(step);
+    // The reply hears of a failure once it awaits the queue; until then an unheard rejection would exit the worker.
+    appended.catch(() => undefined);
+  };
+
   const pause = (ms: number): Promise<void> =>
     new Promise((resolve) => {
       wake = resolve;
@@ -33,7 +39,7 @@ export const createEventQueue = (stream: ReplyStreamWriter, streamId: string) =>
   const gather = (first: TokenEvent): void => {
     const tokens = { ...first };
     gathering = tokens;
-    appended = appended.then(async () => {
+    append(async () => {
       const waitMs = nextTokensAtMs - performance.now();
       if (gathering === tokens && waitMs > 0) await pause(waitMs);
       if (gathering === tokens) gathering = undefined;
@@ -52,7 +58,7 @@ export const createEventQueue = (stream: ReplyStreamWriter, streamId: string) =>
     push: (event: ReplyStreamEvent): void => {
       if (event.type !== 'token') {
         release();
-        appended = appended.then(() => stream.append(streamId, event));
+        append(() => stream.append(streamId, event));
       } else if (gathering) gathering.token += event.token;
       else gather(event);
     },
