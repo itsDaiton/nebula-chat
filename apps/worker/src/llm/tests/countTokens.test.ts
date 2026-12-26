@@ -30,4 +30,27 @@ describe('countTokens', () => {
     expect(countTokens(text, 'gpt-4-turbo')).toBe(21);
     expect(countTokens(text, 'claude-3-5-haiku-20241022')).toBe(21);
   });
+
+  it.each(['gpt-4o', 'gpt-4-turbo'])(
+    'counts long text the same as the sum of its paragraphs for %s',
+    (model) => {
+      const paragraph =
+        "It's 2026: naïve café, 你好。 日本語のテキスト don't(x[12345]) => 0xdeadbeef99!\n\n";
+
+      expect(countTokens(paragraph.repeat(200), model)).toBe(200 * countTokens(paragraph, model));
+    },
+  );
+
+  it('counts the text of a special token as plain text', () => {
+    expect(countTokens('<|endoftext|>')).toBe(7);
+  });
+
+  it('counts a very long unbroken run exactly, in slices', () => {
+    const start = performance.now();
+
+    // One token per 64 dashes.
+    expect(countTokens('-'.repeat(128_000))).toBe(2_000);
+    // Milliseconds in slices, seconds as one piece.
+    expect(performance.now() - start).toBeLessThan(2_000);
+  });
 });

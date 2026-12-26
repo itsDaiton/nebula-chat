@@ -493,6 +493,15 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     expect(messageRepo.createTx).not.toHaveBeenCalled();
   });
 
+  it('accepts a Message that quotes a special token of the tokenizer', async () => {
+    const content = `What does <|endoftext|> mean? ${'token '.repeat(400)}`;
+
+    const res = await send({ ...validBody, content });
+
+    expect(res.statusCode).toBe(202);
+    expect(messageRepo.createTx).toHaveBeenCalledWith(fakeTx, expect.objectContaining({ content }));
+  });
+
   it('answers 500 when the job cannot be enqueued', async () => {
     const { enqueueDirectReply } = await import('@server/queue/directReply.js');
     vi.mocked(enqueueDirectReply).mockRejectedValueOnce(new Error('redis down'));

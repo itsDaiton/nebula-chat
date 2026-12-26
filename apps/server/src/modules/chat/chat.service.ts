@@ -17,17 +17,16 @@ import { userService } from '@server/modules/user/user.service';
 import { removeClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { enqueueDirectReply } from '@server/queue/directReply';
 import { enqueueRun } from '@server/queue/run';
-import { countTokens } from '@server/utils/countTokens';
+import { exceedsTokens } from '@server/utils/exceedsTokens';
 import { orNotFound } from '@server/utils/orNotFound';
 import type { RequestLogger } from '@server/utils/requestLogger';
 
 const MAX_PROMPT_TOKENS = 2000;
 
 const assertWithinTokenLimit = (content: string): void => {
-  const tokens = countTokens(content);
-  if (tokens > MAX_PROMPT_TOKENS) {
+  if (exceedsTokens(content, MAX_PROMPT_TOKENS)) {
     throw new PayloadTooLargeError(
-      `User message exceeds token limit. Message has ${tokens} tokens, maximum allowed is ${MAX_PROMPT_TOKENS} tokens.`,
+      `User message exceeds token limit. Maximum allowed is ${MAX_PROMPT_TOKENS} tokens.`,
     );
   }
 };
