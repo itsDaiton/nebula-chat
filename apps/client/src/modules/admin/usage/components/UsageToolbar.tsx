@@ -2,7 +2,7 @@ import { GetModelUsageSeriesRange } from '@/libs/api/generated/model/getModelUsa
 import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
 import { UsageAudienceFilter } from '@/modules/admin/usage/components/UsageAudienceFilter';
 import { UsageModelFilter } from '@/modules/admin/usage/components/UsageModelFilter';
-import { AdminSegmented } from '@/modules/admin/shared/components/AdminSegmented';
+import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import type { UsageToolbarProps } from '@/modules/admin/usage/types/types';
 import { USAGE_TABS } from '@/modules/admin/usage/utils/usageSearch';
 import { resources } from '@/resources';
@@ -21,20 +21,20 @@ const viewOptions = (['share', 'volume'] as const).map((value) => ({
 /** Every choice here is written to the URL, so the page is a link. */
 export const UsageToolbar = ({ params, onChange }: UsageToolbarProps) => (
   <AdminToolbar label={text.toolbar}>
-    <AdminSegmented
+    <SegmentedControl
       label={text.metric}
       value={params.metric}
       options={metricOptions}
       onChange={(metric) => onChange({ metric })}
     />
-    <AdminSegmented
+    <SegmentedControl
       label={text.range}
       value={params.range}
       options={rangeOptions}
       onChange={(range) => onChange({ range })}
     />
     {params.metric !== 'runs' && (
-      <AdminSegmented
+      <SegmentedControl
         label={text.view}
         value={params.view}
         options={viewOptions}

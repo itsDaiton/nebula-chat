@@ -159,7 +159,7 @@ describe('Settings dialog', () => {
     );
 
     expect(
-      screen.getByRole('radiogroup', { name: resources.settings.appearance.theme.label }),
+      screen.getByRole('group', { name: resources.settings.appearance.theme.label }),
     ).toBeInTheDocument();
   });
 

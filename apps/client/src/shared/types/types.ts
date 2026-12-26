@@ -210,6 +210,14 @@ export type StateMessageProps = {
   role?: 'alert';
 };
 
+export type SegmentedControlProps<T extends string | number> = {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+  className?: string;
+};
+
 export type ErrorStateProps = {
   title: string;
   error: Error;

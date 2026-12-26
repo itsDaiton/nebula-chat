@@ -10,7 +10,7 @@ with the module's usual layers (`components/`, `hooks/`, `stores/`, `utils/`, `t
 at the tab's root. `AdminLayout.tsx` sits at the admin root because it composes every tab's right panel.
 
 - **A tab imports no other tab.** What two tabs use lives in `admin/shared/` as one wrapper, hook or util, named
-  `Admin*` (`AdminChoiceFilter`, `AdminDateFilter`, `AdminOwnerFilter`, `AdminSegmented`, `AdminSortMenu`), never a copy and
+  `Admin*` (`AdminChoiceFilter`, `AdminDateFilter`, `AdminOwnerFilter`, `AdminSortMenu`), never a copy and
   never an `Audit*` or `User*` piece the others borrow. dependency-cruiser enforces it
   (`client-admin-tabs-isolated`, `client-admin-shared-not-tabs`).
 - **Types split per tab** (`<tab>/types/types.ts`); a type two tabs read moves to `shared/types/types.ts`.
