@@ -68,6 +68,17 @@ describe('drawOlderNearTop', () => {
     expect(drawn()).toBe(50);
   });
 
+  it('waits for a held scrollbar to be let go', () => {
+    thread = attach(0);
+    const held = vi.spyOn(thread.viewport, 'matches').mockReturnValue(true);
+    vi.advanceTimersByTime(1000);
+    expect(drawn()).toBe(30);
+
+    held.mockReturnValue(false);
+    vi.advanceTimersByTime(100);
+    expect(drawn()).toBe(50);
+  });
+
   it('draws the whole thread for find in page, in place', () => {
     thread = attach(2600);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true }));

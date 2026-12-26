@@ -16,25 +16,25 @@ export const drawOlderNearTop = (marker: HTMLElement | null) => {
     flushSync(() => useChatStreamStore.getState().drawOlder(count));
     viewport.scrollTop = viewport.scrollHeight - fromEnd;
   };
-  const drawIfNear = () => {
-    if (viewport.scrollTop <= 2 * viewport.clientHeight) draw(STEP);
-  };
-
-  let timer = setTimeout(drawIfNear, STILL_MS);
-  // Only once a scroll has ended: moving the thread under it would cut off a smooth scroll or a fling.
-  const waitForStill = () => {
+  let timer: ReturnType<typeof setTimeout>;
+  // Moving the thread under a scroll would cut off a fling, and under a held scrollbar would throw it elsewhere.
+  const drawOnceStill = () => {
     clearTimeout(timer);
-    timer = setTimeout(drawIfNear, STILL_MS);
+    timer = setTimeout(() => {
+      if (viewport.matches(':active')) drawOnceStill();
+      else if (viewport.scrollTop <= 2 * viewport.clientHeight) draw(STEP);
+    }, STILL_MS);
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (needsWholeThread(event)) draw(Infinity);
   };
 
-  viewport.addEventListener('scroll', waitForStill);
+  drawOnceStill();
+  viewport.addEventListener('scroll', drawOnceStill);
   document.addEventListener('keydown', onKeyDown);
   return () => {
     clearTimeout(timer);
-    viewport.removeEventListener('scroll', waitForStill);
+    viewport.removeEventListener('scroll', drawOnceStill);
     document.removeEventListener('keydown', onKeyDown);
   };
 };
