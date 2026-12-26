@@ -9,13 +9,13 @@ The web app: React 19 and Vite, with TanStack Router and Query, Zustand, and sha
 pnpm --filter @nebula-chat/client run dev
 ```
 
-| Script         | What it does                                         |
-| -------------- | ---------------------------------------------------- |
-| `dev`          | Vite dev server with hot reload                      |
-| `build`        | Type check and production build, into `build/`       |
-| `preview`      | Serve the production build                           |
-| `typecheck`    | Type check only                                      |
-| `test`         | Unit tests                                           |
+| Script         | What it does                                          |
+| -------------- | ----------------------------------------------------- |
+| `dev`          | Vite dev server with hot reload                       |
+| `build`        | Type check and production build, into `build/`        |
+| `preview`      | Serve the production build                            |
+| `typecheck`    | Type check only                                       |
+| `test`         | Unit tests                                            |
 | `generate:api` | Regenerate the API client from `openapi/openapi.yaml` |
 
 `VITE_API_URL` in `apps/client/.env` is the API it talks to.

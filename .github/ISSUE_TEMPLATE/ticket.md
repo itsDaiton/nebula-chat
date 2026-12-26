@@ -1,6 +1,6 @@
 ---
 name: Ticket
-about: "For maintainers: a fully specified piece of work, ready to implement"
+about: 'For maintainers: a fully specified piece of work, ready to implement'
 labels: needs-triage
 ---
 
@@ -43,7 +43,7 @@ terse here; this is where the grilling that produced the ticket gets written dow
 
 | Area / package | What changes |
 | -------------- | ------------ |
-|  |  |
+|                |              |
 
 ## Acceptance criteria
 
