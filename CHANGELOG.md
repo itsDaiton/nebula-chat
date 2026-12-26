@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.9.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.0...nebula-chat-v10.9.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** bump the github-actions-dependencies group across 1 directory with 2 updates ([#1305](https://github.com/itsDaiton/nebula-chat/issues/1305)) ([274dc69](https://github.com/itsDaiton/nebula-chat/commit/274dc692d0dffc41c818076b5385c9e36adc8799))
+
 ## [10.9.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.7...nebula-chat-v10.9.0) (2026-12-26)
 
 
