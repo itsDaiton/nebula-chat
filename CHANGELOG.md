@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.8.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.2...nebula-chat-v10.8.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **server:** allow the rename request through CORS ([#1408](https://github.com/itsDaiton/nebula-chat/issues/1408)) ([3ab8866](https://github.com/itsDaiton/nebula-chat/commit/3ab88661e5be1a6a5fb15751ae7e4ebbd4739dee))
+* **server:** open a Session of more than 1,000 Messages ([#1401](https://github.com/itsDaiton/nebula-chat/issues/1401)) ([f4972c7](https://github.com/itsDaiton/nebula-chat/commit/f4972c7b7e5bc22761bb2559e957d60beafbc66e))
+
 ## [10.8.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.1...nebula-chat-v10.8.2) (2026-12-26)
 
 

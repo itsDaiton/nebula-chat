@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.7.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.7.0...nebula-chat-client-v6.7.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **server:** open a Session of more than 1,000 Messages ([#1401](https://github.com/itsDaiton/nebula-chat/issues/1401)) ([f4972c7](https://github.com/itsDaiton/nebula-chat/commit/f4972c7b7e5bc22761bb2559e957d60beafbc66e))
+
 ## [6.7.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.6.2...nebula-chat-client-v6.7.0) (2026-12-25)
 
 
