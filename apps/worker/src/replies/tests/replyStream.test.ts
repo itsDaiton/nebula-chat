@@ -119,4 +119,20 @@ describe('createEventQueue', () => {
     await expect(queue.settled()).resolves.toBeUndefined();
     expect(streamed()).toEqual([]);
   });
+
+  it('keeps a failed append to itself until flushed: unheard, it would exit the worker', async () => {
+    const unheard = vi.fn();
+    process.on('unhandledRejection', unheard);
+    const { redis, queue } = setup();
+    redis.stream.append = () => Promise.reject(new Error('redis down'));
+
+    queue.push(token('a'));
+    await vi.advanceTimersByTimeAsync(LONG_MS);
+    queue.push(stepFinished);
+    await vi.advanceTimersByTimeAsync(LONG_MS);
+    process.off('unhandledRejection', unheard);
+
+    expect(unheard).not.toHaveBeenCalled();
+    await expect(queue.flushed()).rejects.toThrow('redis down');
+  });
 });
