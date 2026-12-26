@@ -295,6 +295,8 @@ export type ModelState = {
 
 export type ChatStreamState = {
   history: ChatMessage[];
+  /** Index of the oldest Message drawn: a long Session opens on its newest and draws older ones on demand. */
+  firstDrawn: number;
   /** `stopped` is kept in the client only: the server persists no marker. */
   reply: ReplyState;
   sessionId?: string;
@@ -324,6 +326,7 @@ export type ChatStreamState = {
   clearSession: () => void;
   /** A Session's saved Messages replace the thread; a reply still in flight keeps its state. */
   openSession: (sessionId: string, history: ChatMessage[]) => void;
+  drawOlder: (count: number) => void;
   markRunCancelled: (runId: string) => void;
 };
 

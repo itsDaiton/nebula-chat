@@ -4,8 +4,12 @@ import type { ChatStreamState } from '@/modules/chat/types/types';
 import { cancelRun } from '@/modules/chat/streaming/replyHistory';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 
+/** The newest Messages a Session opens on: more than a tall screen holds. */
+const NEWEST = 30;
+
 export const useChatStreamStore = create<ChatStreamState>((set) => ({
   history: [],
+  firstDrawn: 0,
   reply: IDLE_REPLY,
   sessionId: undefined,
   streamId: null,
@@ -32,9 +36,16 @@ export const useChatStreamStore = create<ChatStreamState>((set) => ({
     set(({ reply }) => ({ reply: reply.status === 'navigating' ? reply.end : reply })),
   rejectSend: (history, sessionId) => set({ history, sessionId, reply: IDLE_REPLY }),
   markAllowanceReached: (allowanceReached) => set({ allowanceReached }),
-  clearSession: () => set({ history: [], sessionId: undefined, reply: IDLE_REPLY }),
+  clearSession: () => set({ history: [], firstDrawn: 0, sessionId: undefined, reply: IDLE_REPLY }),
   openSession: (sessionId, history) =>
-    set({ history, sessionId, streamId: null, reply: IDLE_REPLY }),
+    set({
+      history,
+      firstDrawn: Math.max(0, history.length - NEWEST),
+      sessionId,
+      streamId: null,
+      reply: IDLE_REPLY,
+    }),
+  drawOlder: (count) => set(({ firstDrawn }) => ({ firstDrawn: Math.max(0, firstDrawn - count) })),
   markRunCancelled: (runId) =>
     set((state) => ({ cancelledRunId: runId, history: cancelRun(state.history, runId) })),
 }));

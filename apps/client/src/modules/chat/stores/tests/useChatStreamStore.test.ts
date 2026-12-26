@@ -85,6 +85,34 @@ describe('useChatStreamStore transitions', () => {
     },
   );
 
+  it('draws the newest Messages of a long Session first, and never drops one it has drawn', () => {
+    const long = Array.from({ length: 45 }, (_, index) => ({ ...thread[0]!, id: `m${index}` }));
+    const drawn = () => store().history.slice(store().firstDrawn);
+
+    store().openSession('s1', long);
+    expect(drawn()).toEqual(long.slice(15));
+
+    store().setHistory((previous) => [...previous, { ...thread[0]!, id: 'sent' }]);
+    expect(drawn()).toHaveLength(31);
+
+    store().drawOlder(10);
+    expect(drawn()).toHaveLength(41);
+    store().drawOlder(10);
+    expect(drawn()).toEqual(store().history);
+  });
+
+  it.each(['a short Session', 'a new chat'])('draws all of %s', (next) => {
+    store().openSession(
+      's1',
+      Array.from({ length: 45 }, () => thread[0]!),
+    );
+
+    if (next === 'a new chat') store().clearSession();
+    else store().openSession('s2', thread);
+
+    expect(store().firstDrawn).toBe(0);
+  });
+
   it('clears the routed Session', () => {
     store().openSession('s1', thread);
     store().clearSession();

@@ -29,9 +29,11 @@ export const ChatContainer = () => {
   const { selectedModel: model, parameters } = useModel();
   const { replyMode: mode } = useRunMode();
   const scrollRef = useRef<HTMLDivElement>(null);
+  const scrolledSession = useRef<string>(undefined);
 
   const isStreaming = isReplyInFlight(reply);
-  const isOpening = session.isLoading && openSessionId !== sessionId;
+  // Once loaded, the store still holds the Session before for one render: drawing that one again would be wasted.
+  const isOpening = sessionId !== undefined && openSessionId !== sessionId;
   const { isArchived } = session;
   const sendMessage = (content: string) => void send(content, { model, parameters, mode });
   const regenerate = (prompt: string) =>
@@ -42,8 +44,11 @@ export const ChatContainer = () => {
     if (sessionId) restReply();
   }, [sessionId, reply.status, restReply]);
 
+  // A Session opens at its end; only a Message added while it is open scrolls into view.
   useEffect(() => {
-    scrollToBottom(scrollRef);
+    const isOpened = openSessionId !== scrolledSession.current && !isStreaming;
+    scrolledSession.current = openSessionId;
+    scrollToBottom(scrollRef, isOpened ? 'instant' : 'smooth');
   }, [openSessionId, history.length, isStreaming]);
 
   if (session.error) {

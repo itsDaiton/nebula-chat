@@ -307,7 +307,7 @@ describe('Inspector view by Reply mode', () => {
     server.use(getGetRunMockHandler(aRun()));
     await renderRoute(`/s/${SESSION_ID}`);
     // A Run is picked from the thread, which shows once the Session is open.
-    await screen.findByText(resources.chat.emptySession);
+    await screen.findAllByText('hi');
     expect(screen.queryByRole('complementary', { name: resources.shell.inspector })).toBeNull();
 
     act(() => useInspectorStore.getState().selectRun(RUN_ID));

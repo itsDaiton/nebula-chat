@@ -1,3 +1,6 @@
-export const scrollToBottom = (ref: React.RefObject<HTMLDivElement | null>) => {
-  ref.current?.scrollIntoView({ behavior: 'smooth' });
+export const scrollToBottom = (
+  ref: React.RefObject<HTMLDivElement | null>,
+  behavior: ScrollBehavior,
+) => {
+  ref.current?.scrollIntoView({ behavior });
 };
