@@ -27,7 +27,7 @@ export const ModelOptionRow = ({
       <span aria-hidden="true" className={cn(block && 'opacity-45')}>
         <ProviderLogo provider={model.provider} />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className={cn('flex min-w-0 flex-1 flex-col', isRetired && 'opacity-60')}>
         <span className="truncate text-sm leading-tight">
           <HighlightedText text={model.label} query={query} />
         </span>
@@ -42,7 +42,7 @@ export const ModelOptionRow = ({
             isFavorite={isFavorite}
             onToggleFavorite={onToggleFavorite}
           />
-          <span className="text-2xs text-muted-foreground tabular-nums">
+          <span className="w-8 shrink-0 text-right text-2xs text-muted-foreground tabular-nums">
             {formatCompactTokens(model.contextWindow)}
           </span>
         </>
@@ -61,7 +61,7 @@ export const ModelOptionRow = ({
       onSelect={() => {
         if (!block) onSelect(model.id);
       }}
-      className="h-[42px] gap-2.5 rounded-md px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:text-faint data-[locked=true]:data-[selected=true]:text-faint"
+      className="h-[42px] gap-2.5 rounded-md px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[disabled=true]:data-[selected=true]:bg-transparent data-[disabled=true]:data-[selected=true]:text-faint data-[locked=true]:cursor-default data-[locked=true]:text-faint data-[locked=true]:data-[selected=true]:text-faint"
     >
       {isLocked ? (
         <Tooltip>
