@@ -205,6 +205,48 @@ jobs:
           MATRIX_FILTER: ${{ matrix.filter }}
         run: pnpm turbo run test --filter="$MATRIX_FILTER" -- --coverage
 
+  # Render starts the bundles, which no other job loads: boot both and stop them.
+  bundle:
+    name: bundle
+    needs: changes
+    if: ${{ contains(needs.changes.outputs.filters, 'nebula-chat/server') || contains(needs.changes.outputs.filters, 'nebula-chat/worker') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: '.nvmrc'
+          install: false
+      - name: Install dependencies
+        run: pnpm install --ignore-scripts
+      - name: Build and bundle
+        run: |
+          pnpm turbo run build --filter=@nebula-chat/server --filter=@nebula-chat/worker
+          pnpm --filter @nebula-chat/server --filter @nebula-chat/worker run bundle
+      - name: Boot the bundles
+        env:
+          DATABASE_URL: postgresql://postgres@127.0.0.1:5432/postgres
+          REDIS_URL: redis://127.0.0.1:6379
+        run: bash scripts/boot-bundles.sh
+
   # Reports, but does not hold up `build-result`: the scan and gate took 45 s after the last test (ADR-0008).
   sonar:
     name: sonar (${{ matrix.id }})
@@ -347,14 +389,14 @@ jobs:
         run: pnpm test:scripts
 
   # Single always-run gate that reflects whether every triggered leg passed —
-  # the checks, the test matrix and the scripts job alike. `changes` counts too: when it
-  # fails, all three are skipped, and skipped alone would read as green. Make THIS the required status
+  # the checks, the test matrix, the bundle and the scripts job alike. `changes` counts too: when it
+  # fails, all four are skipped, and skipped alone would read as green. Make THIS the required status
   # check in branch protection: the per-package legs only run when their
   # package changed, so requiring one directly would hang PRs that don't
   # touch it.
   build-result:
     name: build-result
-    needs: [changes, checks, test, scripts]
+    needs: [changes, checks, test, bundle, scripts]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
@@ -363,14 +405,16 @@ jobs:
           CHANGES_RESULT: ${{ needs.changes.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
           TEST_RESULT: ${{ needs.test.result }}
+          BUNDLE_RESULT: ${{ needs.bundle.result }}
           SCRIPTS_RESULT: ${{ needs.scripts.result }}
         run: |
           echo "changes result: ${CHANGES_RESULT}"
           echo "checks result: ${CHECKS_RESULT}"
           echo "test result: ${TEST_RESULT}"
+          echo "bundle result: ${BUNDLE_RESULT}"
           echo "scripts result: ${SCRIPTS_RESULT}"
           # 'skipped' means nothing in that job's scope changed -> pass.
-          for result in "${CHANGES_RESULT}" "${CHECKS_RESULT}" "${TEST_RESULT}" "${SCRIPTS_RESULT}"; do
+          for result in "${CHANGES_RESULT}" "${CHECKS_RESULT}" "${TEST_RESULT}" "${BUNDLE_RESULT}" "${SCRIPTS_RESULT}"; do
             if [ "${result}" = "failure" ] || [ "${result}" = "cancelled" ]; then
               exit 1
             fi

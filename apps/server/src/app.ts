@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 import type { Logger } from '@nebula-chat/otel';
-import { serializerCompiler, validatorCompiler } from 'fastify-zod-openapi';
+import { validatorCompiler } from 'fastify-zod-openapi';
 import { errorHandler } from '@server/errors/error.handler';
 import { logger } from '@server/logger';
 import healthRoutes from '@server/modules/health/health.routes';
@@ -16,6 +16,7 @@ import profileImageRoutes from '@server/modules/profileImage/profileImage.routes
 import privilegedRoutes from '@server/plugins/privilegedRoutes.plugin';
 import { registerPlugins } from '@server/plugins';
 import { logController } from '@server/plugins/logController';
+import { lazySerializerCompiler } from '@server/utils/lazySerializerCompiler';
 import { resolveTrustProxy } from '@server/utils/trustProxy';
 
 export type BuildAppOptions = {
@@ -41,7 +42,7 @@ export const buildApp = async (options?: BuildAppOptions): Promise<FastifyInstan
   });
 
   app.setValidatorCompiler(validatorCompiler);
-  app.setSerializerCompiler(serializerCompiler);
+  app.setSerializerCompiler(lazySerializerCompiler);
 
   await registerPlugins(app);
 

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "nodemon",
     "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "bundle": "node --no-warnings ../../scripts/bundle-app.ts",
     "start": "dotenvx run -f .env --ignore=MISSING_ENV_FILE -- node dist/src/server.js",
     "typecheck": "tsc --noEmit",
     "generate:openapi": "tsx src/scripts/generate-openapi.ts",
@@ -35,6 +36,8 @@
     "fastify": "^5.12.8",
     "fastify-plugin": "^6.0.1",
     "fastify-zod-openapi": "^5.7.0",
+    "ioredis": "catalog:",
+    "pg": "catalog:",
     "sharp": "^0.35.6",
     "tiktoken": "catalog:",
     "zod": "catalog:"

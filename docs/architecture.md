@@ -491,8 +491,8 @@ flowchart LR
   result -->|green| main[Merge to main]
   main --> rp["release-please.yml<br/>one release PR per component,<br/>auto-merged"]
   rp --> tags["Tags such as<br/>nebula-chat-server-v*"]
-  tags --> ds[deploy-server.yml] --> rs["Render: server<br/>build runs db:migrate"]
-  tags --> dw[deploy-worker.yml] --> rw[Render: worker]
+  tags --> ds[deploy-server.yml] --> rs["Render: server<br/>build bundles, runs db:migrate"]
+  tags --> dw[deploy-worker.yml] --> rw["Render: worker<br/>build bundles"]
   tags --> dc[deploy-client.yml] --> rc[Render: client]
   main -->|"grafana/dashboards/** changed"| dg[deploy-grafana-dashboards.yml] --> gc[Grafana Cloud]
 ```

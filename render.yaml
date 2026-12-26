@@ -14,12 +14,15 @@ services:
     # paid-plan only; on free the build is the one hook available before boot.
     # A migration failure therefore reports as "build failed" — check the tail
     # of the log for the Postgres error, which db:migrate prints in full.
-    buildCommand: npm install -g pnpm@12.10.0 && pnpm install --frozen-lockfile && pnpm turbo run build --filter=@nebula-chat/server && pnpm --filter @nebula-chat/db db:migrate
+    #
+    # `bundle` writes dist/src/bundle, which cuts the cold start (ADR-0045). It comes before db:migrate, so a bundle
+    # that fails leaves the database alone.
+    buildCommand: npm install -g pnpm@12.10.0 && pnpm install --frozen-lockfile && pnpm turbo run build --filter=@nebula-chat/server && pnpm --filter @nebula-chat/server run bundle && pnpm --filter @nebula-chat/db db:migrate
     # Start does not need pnpm: the build already produced dist/, so keep the
     # boot path free of a network install. The cd reproduces the working
     # directory "pnpm --filter" used to set, which the server relies on to
-    # resolve ../../openapi/package.json.
-    startCommand: cd apps/server && node dist/src/server.js
+    # resolve ../../openapi/package.json. Without a bundle it starts the plain build; `exec` hands node the SIGTERM.
+    startCommand: cd apps/server && APP=dist/src/bundle/server.js; [ -f $APP ] || APP=dist/src/server.js; exec node $APP
     healthCheckPath: /health
     autoDeployTrigger: off
     envVars:
@@ -42,8 +45,8 @@ services:
     plan: free
     # Next to the server and Redis: every reply token is a Redis write the next one waits on.
     region: frankfurt
-    buildCommand: npm install -g pnpm@12.10.0 && pnpm install --frozen-lockfile && pnpm turbo run build --filter=@nebula-chat/worker
-    startCommand: cd apps/worker && node dist/src/worker.js
+    buildCommand: npm install -g pnpm@12.10.0 && pnpm install --frozen-lockfile && pnpm turbo run build --filter=@nebula-chat/worker && pnpm --filter @nebula-chat/worker run bundle
+    startCommand: cd apps/worker && APP=dist/src/bundle/worker.js; [ -f $APP ] || APP=dist/src/worker.js; exec node $APP
     healthCheckPath: /health
     autoDeployTrigger: off
     envVars:

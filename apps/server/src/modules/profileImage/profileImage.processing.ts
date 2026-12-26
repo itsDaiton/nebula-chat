@@ -1,4 +1,3 @@
-import sharp from 'sharp';
 import { BadRequestError } from '@nebula-chat/errors';
 
 const PROFILE_IMAGE_SIZE = 256;
@@ -10,9 +9,13 @@ const MAX_INPUT_PIXELS = 50_000_000;
 
 const NOT_AN_IMAGE_MESSAGE = 'The file must be a JPEG, PNG or WebP image.';
 
-const decode = (bytes: Buffer) => sharp(bytes, { limitInputPixels: MAX_INPUT_PIXELS });
+// Loaded on the first upload: libvips would slow every cold start.
+const loadDecoder = async () => {
+  const { default: sharp } = await import('sharp');
+  return (bytes: Buffer) => sharp(bytes, { limitInputPixels: MAX_INPUT_PIXELS });
+};
 
-const readMetadata = async (bytes: Buffer) => {
+const readMetadata = async (decode: Awaited<ReturnType<typeof loadDecoder>>, bytes: Buffer) => {
   try {
     return await decode(bytes).metadata();
   } catch {
@@ -27,7 +30,8 @@ const readMetadata = async (bytes: Buffer) => {
 export const toProfileImage = async (bytes: Buffer | undefined): Promise<Buffer> => {
   // An empty body reaches the handler as no body at all.
   if (!bytes?.length) throw new BadRequestError(NOT_AN_IMAGE_MESSAGE);
-  const metadata = await readMetadata(bytes);
+  const decode = await loadDecoder();
+  const metadata = await readMetadata(decode, bytes);
   if (!ACCEPTED_FORMATS.has(metadata.format)) {
     throw new BadRequestError(NOT_AN_IMAGE_MESSAGE);
   }

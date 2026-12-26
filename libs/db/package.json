@@ -29,7 +29,7 @@
     "@nebula-chat/contracts": "workspace:*",
     "@nebula-chat/otel": "workspace:*",
     "drizzle-orm": "catalog:",
-    "pg": "^8.23.1"
+    "pg": "catalog:"
   },
   "devDependencies": {
     "@dotenvx/dotenvx": "catalog:",

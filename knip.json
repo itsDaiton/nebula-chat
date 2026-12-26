@@ -1,6 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
+    ".": {
+      "ignoreFiles": ["scripts/bundleLauncher.cjs"]
+    },
     "apps/client": {
       "project": ["src/**/*.{ts,tsx,css}"],
       "ignoreFiles": ["src/libs/api/generated/**"],
