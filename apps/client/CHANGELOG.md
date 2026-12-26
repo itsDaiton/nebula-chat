@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.7.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.7.2...nebula-chat-client-v6.7.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **client:** show the chat at once while the API wakes up ([#1406](https://github.com/itsDaiton/nebula-chat/issues/1406)) ([3b298b5](https://github.com/itsDaiton/nebula-chat/commit/3b298b5f1209d2a68f349551248d27efe1ca61b5))
+
 ## [6.7.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.7.1...nebula-chat-client-v6.7.2) (2026-12-26)
 
 
