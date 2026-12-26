@@ -4,10 +4,7 @@ import { cn } from '@/shared/utils/cn';
 const PromptInput = ({ className, ...props }: React.ComponentProps<'form'>) => (
   <form
     data-slot="prompt-input"
-    className={cn(
-      'flex flex-col rounded-xl bg-raised pt-3 pr-3 pb-2.5 pl-4 ring-border-strong has-[[data-slot=prompt-input-textarea]:focus-visible]:ring-[1.5px]',
-      className,
-    )}
+    className={cn('flex flex-col rounded-xl bg-raised pt-3 pr-3 pb-2.5 pl-4', className)}
     {...props}
   />
 );
