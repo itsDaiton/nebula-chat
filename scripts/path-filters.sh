@@ -43,6 +43,8 @@ scripts:
 shared:
   - 'scripts/boot-bundles.sh'
   - 'scripts/bundle-app.ts'
+  - 'scripts/bundleChecks.ts'
+  - 'scripts/bundleLauncher.cjs'
   - 'scripts/post-sonar-quality-comment.ts'
   - 'scripts/path-filters.sh'
   - '.github/workflows/build.yml'

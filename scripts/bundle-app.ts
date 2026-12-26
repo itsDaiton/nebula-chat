@@ -1,11 +1,15 @@
 // Bundles the app in the working directory for production and fills its V8 compile cache (docs/adr/0045).
 // Run from apps/server or apps/worker after `build`; writes dist/src/bundle/.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, rmSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { basename, extname, resolve } from 'node:path';
 import { build } from 'esbuild';
-import type { Loader, Plugin } from 'esbuild';
+import type { Loader, Metafile, Plugin } from 'esbuild';
+import { findUnbundleable } from './bundleChecks.ts';
+import type { BundledFile, PatchedModule } from './bundleChecks.ts';
 
+const ROOT = resolve('../..');
 const app = basename(process.cwd());
 const SRC = resolve('dist/src');
 // A folder under dist/src, so a path a module reads relative to its own folder (`../resources`) still resolves.
@@ -25,15 +29,6 @@ const PLACEHOLDER_ENV = {
   RESEND_API_KEY: 'placeholder',
   EMAIL_FROM: 'placeholder@placeholder.invalid',
 };
-
-const LAUNCHER = `'use strict';
-const { join } = require('node:path');
-const { enableCompileCache, setSourceMapsSupport } = require('node:module');
-setSourceMapsSupport(true);
-// A missing or stale cache only costs time: Node compiles the source instead.
-enableCompileCache({ directory: join(__dirname, 'compile-cache'), portable: true });
-require('./app.js').start();
-`;
 
 // Loads what the entry imports, never the entry itself: that is what connects, migrates and consumes jobs.
 const FILL_CACHE = `
@@ -67,13 +62,38 @@ const mapDependenciesByFile: Plugin = {
   },
 };
 
+const PACKAGE = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//;
+
+const bundledFiles = ({ inputs }: Metafile): BundledFile[] =>
+  Object.keys(inputs).flatMap((input) => {
+    const path = resolve(input);
+    const packageName = PACKAGE.exec(path)?.[1];
+    return packageName ? [{ packageName, source: readFileSync(path, 'utf8') }] : [];
+  });
+
+type Instrumentations = {
+  getNodeAutoInstrumentations: () => { _modules?: PatchedModule[] }[];
+};
+
+const patchedModules = (): PatchedModule[] => {
+  const { getNodeAutoInstrumentations } = createRequire(resolve(ROOT, 'libs/otel/package.json'))(
+    '@opentelemetry/auto-instrumentations-node',
+  ) as Instrumentations;
+  const modules = getNodeAutoInstrumentations().flatMap(({ _modules }) => _modules ?? []);
+  // The field is private to OpenTelemetry; without it the check would pass everything.
+  if (!modules.some(({ name }) => name === 'pg')) {
+    throw new Error('Cannot read which packages OpenTelemetry patches');
+  }
+  return modules;
+};
+
 const entry = readFileSync(resolve(SRC, `${app}.js`), 'utf8');
 const imports = [...entry.matchAll(/\brequire\("([^"]+)"\)/g)].map((match) => match[1]);
 if (imports.length === 0) throw new Error(`Found no imports in dist/src/${app}.js`);
 
 const main = async (): Promise<void> => {
   rmSync(OUT, { recursive: true, force: true });
-  await build({
+  const { metafile } = await build({
     stdin: {
       contents: `
       exports.load = () => { ${imports.map((path) => `require(${JSON.stringify(path)});`).join(' ')} };
@@ -98,9 +118,13 @@ const main = async (): Promise<void> => {
     define: { 'import.meta.url': '__bundleUrl' },
     banner: { js: "const __bundleUrl = require('node:url').pathToFileURL(__filename).href;" },
     plugins: [mapDependenciesByFile],
+    metafile: true,
     logLevel: 'warning',
   });
-  writeFileSync(resolve(OUT, `${app}.js`), LAUNCHER);
+  copyFileSync(resolve(ROOT, 'scripts/bundleLauncher.cjs'), resolve(OUT, `${app}.js`));
+
+  const problems = findUnbundleable(bundledFiles(metafile), patchedModules());
+  if (problems.length > 0) throw new Error(problems.join('\n'));
 
   execFileSync(process.execPath, ['-e', FILL_CACHE, OUT], {
     env: PLACEHOLDER_ENV,

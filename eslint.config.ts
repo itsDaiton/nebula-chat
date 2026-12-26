@@ -528,4 +528,8 @@ export default [
       },
     },
   },
+  {
+    files: ['scripts/**/*.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 ];
