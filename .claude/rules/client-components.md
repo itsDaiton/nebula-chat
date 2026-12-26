@@ -37,7 +37,8 @@ paths:
 - **Chat surfaces (NEB-549)** are Tailwind over the same tokens. Assistant markdown goes through
   `MarkdownContent`: prose styles live in `.chat-prose` (`styles/globals.css`), and a fenced block becomes the
   `CodeBlock` (language label, copy), highlighted by `utils/highlightCode.ts` with Shiki's `css-variables` theme,
-  so one render serves both modes from the `--shiki-*` variables. A Message's meta row shows only what the
+  so one render serves both modes from the `--shiki-*` variables. A block loads only the grammar it names, and a
+  language missing from `utils/allowedLangs.ts` (aliases included) stays plain text. A Message's meta row shows only what the
   Message carries (Model, tokens, estimated cost, Run) and nothing while a field is null.
 - **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed. It is a flex item
   that shrinks to nothing before the text does, so place it above the text in a flex column, never absolutely.

@@ -1,4 +1,4 @@
-import type { createHighlighter } from 'shiki';
+import type { LanguageRegistration } from 'shiki/core';
 import type { Effort, ModelProvider } from '@nebula-chat/contracts';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode, Ref } from 'react';
@@ -276,7 +276,12 @@ export type CopiedState = {
   setCopiedId: (copiedId: string | null) => void;
 };
 
-export type Highlighter = Awaited<ReturnType<typeof createHighlighter>>;
+export type AllowedLanguage = {
+  names: string[];
+  load: () => Promise<{ default: LanguageRegistration[] }>;
+  /** Code that embeds other languages, which Shiki colours only if their grammars are loaded too. */
+  embeds?: RegExp;
+};
 
 export type StarTone = 'plain' | 'teal' | 'rose';
 
