@@ -72,7 +72,7 @@ const CommandInput = ({
     <CommandPrimitive.Input
       data-slot="command-input"
       className={cn(
-        'w-full bg-transparent text-base outline-hidden placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-50',
+        'w-full bg-transparent text-base outline-hidden placeholder:text-faint disabled:opacity-50',
         className,
       )}
       {...props}
@@ -139,7 +139,7 @@ const CommandItem = ({
   <CommandPrimitive.Item
     data-slot="command-item"
     className={cn(
-      "group/command-item relative flex cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none max-sm:min-h-11 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-hover data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:*:[svg]:text-foreground",
+      "group/command-item relative flex items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden select-none max-sm:min-h-11 data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected=true]:bg-hover data-[selected=true]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[selected=true]:*:[svg]:text-foreground",
       className,
     )}
     {...props}

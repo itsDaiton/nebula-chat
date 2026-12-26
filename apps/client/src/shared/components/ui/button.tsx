@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/shared/utils/cn';
 
 const NEUTRAL =
-  'bg-secondary text-secondary-foreground hover:bg-border-strong aria-expanded:bg-border-strong';
+  'bg-secondary text-secondary-foreground hover:bg-raised-hover aria-expanded:bg-raised-hover';
 
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-md text-sm font-medium whitespace-nowrap transition-colors select-none active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 max-sm:min-h-11 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -14,7 +14,8 @@ const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
         outline: NEUTRAL,
         secondary: NEUTRAL,
-        ghost: 'hover:bg-border-strong aria-expanded:bg-border-strong',
+        ghost:
+          'hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
         destructive: 'bg-destructive/10 text-destructive hover:bg-destructive/15',
         'destructive-solid': 'bg-destructive-solid text-white hover:brightness-90',
         link: 'text-foreground underline-offset-4 hover:underline max-sm:min-h-0',

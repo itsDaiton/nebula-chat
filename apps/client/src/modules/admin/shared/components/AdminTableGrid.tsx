@@ -75,9 +75,10 @@ export const AdminTableGrid = <TRow extends { id: string }>({
                 tabIndex={0}
                 aria-current={selected || undefined}
                 className={cn(
-                  'cursor-pointer text-foreground-secondary hover:bg-hover focus-visible:-outline-offset-2',
-                  selected &&
-                    'text-foreground [&+tr>td]:border-transparent [&>td]:border-transparent [&>td]:bg-raised [&>td:first-child]:rounded-l-md [&>td:last-child]:rounded-r-md',
+                  'cursor-pointer text-foreground-secondary focus-visible:-outline-offset-2',
+                  // Hovered and selected are one shape: a rounded fill that covers the lines around it.
+                  '[&:is(:hover,[aria-current])+tr>td]:border-transparent [&:is(:hover,[aria-current])>td]:border-transparent [&:is(:hover,[aria-current])>td]:bg-hover [&:is(:hover,[aria-current])>td:first-child]:rounded-l-md [&:is(:hover,[aria-current])>td:last-child]:rounded-r-md',
+                  selected && 'text-foreground',
                 )}
                 onClick={() => onSelect(row.id)}
                 onKeyDown={(event) => {
