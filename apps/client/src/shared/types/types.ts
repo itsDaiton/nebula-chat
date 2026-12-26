@@ -218,6 +218,8 @@ export type ErrorStateProps = {
   isRetrying?: boolean;
 };
 
+export type PanelCloseButtonProps = { label: string; onClick: () => void };
+
 export type SkeletonListProps = { count: number; className?: string };
 
 export type OutcomeIconProps = {

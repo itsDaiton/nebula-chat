@@ -192,8 +192,12 @@ export const resources = {
     failed: "We couldn't record your decision. Try again.",
   },
   auth: {
-    loading: 'Getting things ready...',
-    sessionFailed: "We couldn't connect you right now. Refresh the page to try again.",
+    loading: 'Getting things ready…',
+    sessionFailed: {
+      title: "We couldn't connect you right now",
+      hint: 'Refresh the page to try again.',
+      refresh: 'Refresh',
+    },
     chatSessionFailed:
       "We couldn't connect you right now. Anything you typed is still here. Send it or try again to reconnect.",
     page: {
@@ -368,7 +372,11 @@ export const resources = {
       next: 'Next',
       showing: (count: number) => `Showing ${count} ${plural(count, 'entry', 'entries')}`,
     },
-    detail: { close: 'Close details', empty: 'Select an entry to see its detail.' },
+    detail: {
+      close: 'Close details',
+      emptyTitle: 'Nothing selected',
+      empty: 'Select an entry to see its detail.',
+    },
     sort: (column: string, direction?: 'asc' | 'desc') => {
       if (!direction) return `Sort by ${column}`;
       return `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`;

@@ -1,5 +1,5 @@
 import { getRouteApi, useSearch } from '@tanstack/react-router';
-import { XIcon } from 'lucide-react';
+import { AdminDetailEmpty } from '@/modules/admin/shared/components/AdminDetailEmpty';
 import { useAdminUser } from '@/modules/admin/shared/hooks/useAdminUser';
 import { UserDetail } from '@/modules/admin/users/components/UserDetail';
 import type { UserDetailPanelProps, UsersSearch } from '@/modules/admin/users/types/types';
@@ -7,7 +7,7 @@ import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import { resources } from '@/resources';
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
-import { IconButton } from '@/shared/components/ui/icon-button';
+import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { initialsOf } from '@/shared/utils/initialsOf';
 
@@ -40,17 +40,9 @@ export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
             </div>
           </>
         )}
-        <IconButton
-          variant="ghost"
-          size="icon"
-          label={resources.admin.detail.close}
-          className="ml-auto"
-          onClick={close}
-        >
-          <XIcon />
-        </IconButton>
+        <PanelCloseButton label={resources.admin.detail.close} onClick={close} />
       </div>
-      {!selected && <p className="text-sm text-muted-foreground">{text.empty}</p>}
+      {!selected && <AdminDetailEmpty hint={text.empty} />}
       {selected && isPending && (
         <output aria-label={text.loading} className="flex flex-col gap-3">
           <Skeleton className="h-5 w-40" />
