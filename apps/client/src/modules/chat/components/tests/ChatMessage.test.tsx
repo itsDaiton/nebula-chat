@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ChatMessage } from '@/modules/chat/components/ChatMessage';
+import { highlightCode } from '@/shared/utils/highlightCode';
 import { renderWithProviders } from '@/test/render';
 
 describe('ChatMessage', () => {
@@ -37,6 +38,8 @@ describe('ChatMessage', () => {
   });
 
   it('highlights a code block through the css-variables theme', async () => {
+    // Shiki's first load can outlast the second `findByText` waits on a busy machine.
+    await highlightCode('const x = 1;', 'typescript');
     const { container } = renderWithProviders(
       <ChatMessage
         message={{ id: 'm1', role: 'assistant', content: '```typescript\nconst x = 1;\n```' }}
