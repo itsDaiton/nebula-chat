@@ -98,9 +98,20 @@ In order: add `libs/<name>/.gitignore` (`dist/`, `node_modules/`); add the packa
 
 ## Keep docs true
 
-A change to conventions, module layout or architecture updates, in the same PR: the relevant `AGENTS.md` or
-`.claude/rules/` file (and its `paths:` globs when a folder moves), `GLOSSARY.md` for vocabulary, `docs/adr/` for hard-to-reverse decisions, the Mermaid diagrams that draw the
-area, and any skill that references it. Operator CLI usage: [apps/cli/AGENTS.md](./apps/cli/AGENTS.md).
-MCP servers: [.claude/docs/mcp-servers.md](./.claude/docs/mcp-servers.md). Rate limits: a new or changed limit updates [docs/rate-limits.md](./docs/rate-limits.md).
-Catalogs: a Model added to, changed in or removed from the model catalog updates [docs/model-catalog.md](./docs/model-catalog.md), and an Agent
-added, changed (its JSON or its prompt) or removed updates [docs/agent-catalog.md](./docs/agent-catalog.md), in the same PR.
+The PR that changes something updates what describes it. The README, setup guides and screenshots are what a newcomer sees first, so they count as part of the change.
+
+| When you change                                                      | Update in the same PR                                                                                                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A convention, module layout or architecture                          | The relevant `AGENTS.md` or `.claude/rules/` file (and its `paths:` globs when a folder moves), the Mermaid diagrams that draw the area, and any skill that references it |
+| Vocabulary, or a hard-to-reverse decision                            | `GLOSSARY.md`, or a record in `docs/adr/`                                                                                                                                 |
+| How a screen looks, a colour token or the icon                       | [docs/design.md](./docs/design.md), `media/` and every copy of the icon ([client-media](./.claude/rules/client-media.md), `refresh-media` skill)                          |
+| A feature a User can see: added, removed or renamed                  | `README.md`, if its feature list, Run diagram or picture no longer holds                                                                                                  |
+| Setup: a script, port, container, tool version or a required env var | `.env.example`, `scripts/setup-env.ts`, [docs/getting-started.md](./docs/getting-started.md), and the quick starts in `README.md` and `CONTRIBUTING.md`                   |
+| Deployment: `render.yaml`, a production env var, domains or proxies  | [docs/self-hosting.md](./docs/self-hosting.md)                                                                                                                            |
+| A check, the PR title format or the contribution flow                | `CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md`                                                                                                                  |
+| A rate limit                                                         | [docs/rate-limits.md](./docs/rate-limits.md)                                                                                                                              |
+| A Model in the catalog                                               | [docs/model-catalog.md](./docs/model-catalog.md)                                                                                                                          |
+| An Agent, its JSON or its prompt                                     | [docs/agent-catalog.md](./docs/agent-catalog.md)                                                                                                                          |
+| Operator CLI usage, or an MCP server                                 | [apps/cli/AGENTS.md](./apps/cli/AGENTS.md), or [.claude/docs/mcp-servers.md](./.claude/docs/mcp-servers.md)                                                               |
+
+`docs/`, `README.md` and `CONTRIBUTING.md` are public: no private notes, account names, internal hosts or links only the maintainer can open.

@@ -43,7 +43,8 @@ both follow them.
 1. Branch from `main`: `fix/short-description` or `feat/short-description`.
 2. Keep it to one logical change.
 3. Add or update tests for behaviour you change. Tests sit in a `tests/` folder beside the code, and never need a live database or network.
-4. Update the docs your change makes wrong.
+4. Update the docs your change makes wrong; [AGENTS.md](./AGENTS.md#keep-docs-true) lists what goes with what. If it changes how the app in the README
+   screenshots looks, retake them, or say so in the PR and a maintainer will.
 5. Before you push:
 
    ```bash

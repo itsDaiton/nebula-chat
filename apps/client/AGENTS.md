@@ -119,6 +119,7 @@ when it reads a matching file; any other agent opens the file when it works in t
 | [client-routing](../../.claude/rules/client-routing.md)                   | TanStack Router files, guards, loaders, search params              |
 | [client-state](../../.claude/rules/client-state.md)                       | react-query, Zustand, auth state, chat streaming                   |
 | [client-components](../../.claude/rules/client-components.md)             | One component per file, shadcn/ui, `resources.ts` strings          |
+| [client-media](../../.claude/rules/client-media.md)                       | The icon's copies, and when to retake the README screenshots       |
 | [client-data-states](../../.claude/rules/client-data-states.md)           | Skeletons, kept data on refetch, route pending UI                  |
 | [client-loading-states](../../.claude/rules/client-loading-states.md)     | `loading` on buttons and menu items that fire a mutation           |
 | [client-forms](../../.claude/rules/client-forms.md)                       | react-hook-form with zod, `AuthForm`                               |
