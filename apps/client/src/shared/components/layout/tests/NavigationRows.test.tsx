@@ -12,8 +12,8 @@ describe('the left panel navigation', () => {
 
     expect(await panel().findByRole('button', { name: /New chat/ })).toHaveTextContent('E');
     expect(panel().getByRole('button', { name: /Search/ })).toHaveTextContent('K');
-    expect(screen.getByText('Files').closest('[aria-disabled]')).toHaveTextContent('soon');
-    expect(screen.getByText('AI Studio').closest('[aria-disabled]')).toHaveTextContent('soon');
+    expect(screen.getByText('Files').closest('[aria-disabled]')).toHaveTextContent('Soon');
+    expect(screen.getByText('AI Studio').closest('[aria-disabled]')).toHaveTextContent('Soon');
     expect(document.querySelectorAll('aside kbd').length).toBeGreaterThanOrEqual(4);
   });
 

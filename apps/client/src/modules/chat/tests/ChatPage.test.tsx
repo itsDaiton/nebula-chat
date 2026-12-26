@@ -525,7 +525,7 @@ describe('ChatPage', () => {
         ['Summarising the Session', 'Completed'],
         ['Writing the answeroutput', 'Completed'],
       ]);
-      expect(within(expanded).getByText('partial')).toBeInTheDocument();
+      expect(within(expanded).getByText('Partial')).toBeInTheDocument();
       expect(
         screen.getByText(resources.runs.end.agentFailed('Detecting the language', 'language'), {
           exact: false,
@@ -718,7 +718,7 @@ describe('ChatPage', () => {
         'Run cancelled. It was stopped before it finished. The Steps it had completed are kept.',
       );
       expect(screen.getByText('Keep BullMQ')).toBeInTheDocument();
-      expect(within(stopped).getByText('cancelled')).toBeInTheDocument();
+      expect(within(stopped).getByText('Cancelled')).toBeInTheDocument();
       expect(groupRows(stopped, 'Turn 1')).toHaveLength(3);
       expect(groupRows(stopped, 'Answer')).toEqual([
         ['Writing the answeroutput', resources.runs.stepUnfinished],
@@ -736,7 +736,7 @@ describe('ChatPage', () => {
       );
       const { router } = await renderPage(`/s/${SESSION_ID}`);
       const card = () =>
-        screen.findByRole('button', { name: /^Run\s*partial\s*9 Steps in 41\.2s$/ });
+        screen.findByRole('button', { name: /^Run\s*Partial\s*9 Steps in 41\.2s$/ });
       await card();
 
       await router.navigate({ to: '/' });

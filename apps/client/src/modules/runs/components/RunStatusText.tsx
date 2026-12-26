@@ -7,6 +7,6 @@ import { cn } from '@/shared/utils/cn';
 export const RunStatusText = ({ status, withDot = false }: RunStatusTextProps) => (
   <span className={cn('inline-flex items-center gap-1.5', endStatusColor(status))}>
     {withDot && <span className="size-1.5 rounded-full bg-current" />}
-    <span className="first-letter:uppercase">{resources.runs.status[status]}</span>
+    <span>{resources.runs.status[status]}</span>
   </span>
 );
