@@ -1,3 +1,4 @@
+import { REPLY_STREAM_KEEP_ALIVE_MS } from '@nebula-chat/contracts';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SseFrame } from '@/modules/chat/types/types';
@@ -76,11 +77,17 @@ const follow = (signal = new AbortController().signal) => {
   return { result, settled, frames, onExpired };
 };
 
-// Fast-forwards every backoff until the follow settles.
+const realSetTimeout = setTimeout;
+
+// Fast-forwards every backoff until the follow settles. The real pause lets msw answer, or the clock would run
+// past the silence limit while a response is on its way.
 const backOffUntil = async (settled: Promise<void>) => {
   let done = false;
   void settled.then(() => (done = true));
-  while (!done) await vi.advanceTimersByTimeAsync(10_000);
+  while (!done) {
+    await vi.advanceTimersByTimeAsync(1_000);
+    await new Promise((resolve) => realSetTimeout(resolve, 10));
+  }
 };
 
 beforeEach(() => {
@@ -222,5 +229,146 @@ describe('followStream', () => {
 
     await expect(result).resolves.toBeNull();
     expect(opened).toHaveLength(1);
+  });
+});
+
+// Connections that stay open while the test moves the clock. They stub `fetch`, as undici throws when a body msw
+// serves is aborted mid-read.
+describe('followStream on a connection that goes silent', () => {
+  type Connection = {
+    lastEventId: string | null;
+    write: (chunk: string) => void;
+  };
+
+  const connect = ({ isAnswered = true } = {}) => {
+    const connections: Connection[] = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
+      const signal = init?.signal;
+      if (signal?.aborted) return Promise.reject(new Error('aborted'));
+      const lastEventId = new URL(String(url)).searchParams.get('lastEventId');
+      return new Promise((resolve, reject) => {
+        const body = new ReadableStream<Uint8Array>({
+          start(controller) {
+            const write = (chunk: string) => controller.enqueue(new TextEncoder().encode(chunk));
+            connections.push({ lastEventId, write });
+            signal?.addEventListener('abort', () => {
+              controller.error(new Error('aborted'));
+              reject(new Error('aborted'));
+            });
+          },
+        });
+        if (isAnswered) resolve(new Response(body));
+      });
+    });
+    return connections;
+  };
+
+  const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('reconnects after the last event it saw', async () => {
+    const connections = connect();
+    const { result, frames } = follow();
+    await pass(0);
+    connections[0]?.write(sseFrame('token', { token: 'a' }, '5-0'));
+
+    await pass(60_000);
+    connections[1]?.write(sseFrame('token', { token: 'b' }, '5-1') + sseFrame('end', {}, '5-2'));
+
+    await expect(result).resolves.toEqual({ status: 'idle' });
+    expect(frames.map(({ data }) => data)).toEqual(['{"token":"a"}', '{"token":"b"}', '{}']);
+    expect(connections.map(({ lastEventId }) => lastEventId)).toEqual([null, '5-0']);
+  });
+
+  it('keeps a quiet connection whose keep-alives arrive, one of them lost, and leaves no timer', async () => {
+    const connections = connect();
+    const { result } = follow();
+    for (let quiet = 0; quiet < 20; quiet += 1) {
+      await pass(REPLY_STREAM_KEEP_ALIVE_MS * 2);
+      connections[0]?.write(': keep-alive\n\n');
+    }
+    await pass(0);
+    connections[0]?.write(sseFrame('end', {}, '5-0'));
+
+    await expect(result).resolves.toEqual({ status: 'idle' });
+    expect(connections).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('gives up once no reconnect is answered', async () => {
+    const connections = connect({ isAnswered: false });
+    const { result, settled } = follow();
+
+    await pass(300_000);
+    await settled;
+
+    await expect(result).rejects.toThrow(resources.chat.streamError);
+    expect(connections).toHaveLength(RECONNECTS + 1);
+  });
+
+  it('never fails a reply the server still answers', async () => {
+    const connections = connect();
+    const { result } = follow();
+
+    await pass(600_000);
+    expect(connections.length).toBeGreaterThan(RECONNECTS + 1);
+    connections.at(-1)?.write(sseFrame('end', {}, '5-0'));
+
+    await expect(result).resolves.toEqual({ status: 'idle' });
+  });
+
+  it('closes the connection when the reader is aborted, and leaves no timer', async () => {
+    const connections = connect();
+    const controller = new AbortController();
+    const { result } = follow(controller.signal);
+    await pass(0);
+
+    controller.abort();
+
+    await expect(result).resolves.toBeNull();
+    expect(connections).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('followStream when the network is gone', () => {
+  const goOffline = () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const fetching = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    const comeBack = () => {
+      onLine.mockReturnValue(true);
+      fetching.mockImplementation(async () => new Response(sseFrame('end', {}, '5-0')));
+      window.dispatchEvent(new Event('online'));
+    };
+    return { fetching, comeBack };
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('waits for it once the reconnects run out', async () => {
+    const { fetching, comeBack } = goOffline();
+    const { result } = follow();
+
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(fetching).toHaveBeenCalledTimes(RECONNECTS + 1);
+    comeBack();
+
+    await expect(result).resolves.toEqual({ status: 'idle' });
+  });
+
+  it('reconnects as soon as it is back, without waiting out the backoff', async () => {
+    const { comeBack } = goOffline();
+    const { result } = follow();
+    await vi.advanceTimersByTimeAsync(8_000);
+
+    comeBack();
+
+    await expect(result).resolves.toEqual({ status: 'idle' });
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

@@ -14,12 +14,11 @@ const frameOf = (block: string): SseFrame | null => {
   return { event, data: data.join('\n'), ...(id === undefined ? {} : { id }) };
 };
 
-/**
- * The events of an SSE body, in order. The reader hands back arbitrary byte
- * slices, so a partial event is buffered until its blank-line terminator arrives.
- */
+// The events of an SSE body, in order; one split across reads is buffered until its blank line arrives.
+// `onBytes` runs for every read, a keep-alive's too.
 export const parseSseStream = async function* (
   body: ReadableStream<Uint8Array>,
+  onBytes?: () => void,
 ): AsyncGenerator<SseFrame> {
   const reader = body.getReader();
   const decoder = new TextDecoder('utf-8');
@@ -28,6 +27,7 @@ export const parseSseStream = async function* (
     for (;;) {
       const { done, value } = await reader.read();
       if (done) return;
+      onBytes?.();
       buffer += decoder.decode(value, { stream: true });
       const blocks = buffer.split('\n\n');
       buffer = blocks.pop() ?? '';
