@@ -57,7 +57,7 @@ services:
   # Optional local OTLP backend: Grafana, Tempo and Loki, no Collector, traces linked to their log lines.
   # The app only speaks OTLP to OTEL_EXPORTER_OTLP_ENDPOINT, so swapping it is env (ADR-0007/0023).
   otel-lgtm:
-    image: grafana/otel-lgtm:0.43.0
+    image: grafana/otel-lgtm:0.44.0
     container_name: otel-lgtm
     # Off by default: `docker compose --profile observability up -d`.
     profiles: ["observability"]
