@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.2.0...nebula-chat-contracts-v2.2.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **client:** resume a reply whose connection went silent ([#1404](https://github.com/itsDaiton/nebula-chat/issues/1404)) ([6946341](https://github.com/itsDaiton/nebula-chat/commit/694634190d252136686e1ded47cd509afaf9b872))
+
 ## [2.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.1.1...nebula-chat-contracts-v2.2.0) (2026-12-25)
 
 

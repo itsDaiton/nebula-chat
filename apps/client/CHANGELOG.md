@@ -1,5 +1,15 @@
 # Changelog
 
+## [6.7.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.7.1...nebula-chat-client-v6.7.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **client:** load only the highlighted language for a code block ([#1405](https://github.com/itsDaiton/nebula-chat/issues/1405)) ([0f60548](https://github.com/itsDaiton/nebula-chat/commit/0f6054849fe37c17e0f5194c499370f3a7e6d285))
+* **client:** open a long Session on its newest Messages ([#1403](https://github.com/itsDaiton/nebula-chat/issues/1403)) ([1628756](https://github.com/itsDaiton/nebula-chat/commit/162875646aa30e62fd7475d8195e173580dee58e))
+* **client:** resume a reply whose connection went silent ([#1404](https://github.com/itsDaiton/nebula-chat/issues/1404)) ([6946341](https://github.com/itsDaiton/nebula-chat/commit/694634190d252136686e1ded47cd509afaf9b872))
+* **client:** write streamed tokens once per animation frame ([#1400](https://github.com/itsDaiton/nebula-chat/issues/1400)) ([e37b342](https://github.com/itsDaiton/nebula-chat/commit/e37b342a27f315c51af5a72005ea602b0485bf00))
+
 ## [6.7.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.7.0...nebula-chat-client-v6.7.1) (2026-12-26)
 
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## [10.8.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.3...nebula-chat-v10.8.4) (2026-12-26)
+
+
+### Bug Fixes
+
+* **client:** load only the highlighted language for a code block ([#1405](https://github.com/itsDaiton/nebula-chat/issues/1405)) ([0f60548](https://github.com/itsDaiton/nebula-chat/commit/0f6054849fe37c17e0f5194c499370f3a7e6d285))
+* **client:** open a long Session on its newest Messages ([#1403](https://github.com/itsDaiton/nebula-chat/issues/1403)) ([1628756](https://github.com/itsDaiton/nebula-chat/commit/162875646aa30e62fd7475d8195e173580dee58e))
+* **client:** resume a reply whose connection went silent ([#1404](https://github.com/itsDaiton/nebula-chat/issues/1404)) ([6946341](https://github.com/itsDaiton/nebula-chat/commit/694634190d252136686e1ded47cd509afaf9b872))
+* **client:** write streamed tokens once per animation frame ([#1400](https://github.com/itsDaiton/nebula-chat/issues/1400)) ([e37b342](https://github.com/itsDaiton/nebula-chat/commit/e37b342a27f315c51af5a72005ea602b0485bf00))
+* **db,worker:** index the foreign keys the Purge cascades through ([#1397](https://github.com/itsDaiton/nebula-chat/issues/1397)) ([51982e4](https://github.com/itsDaiton/nebula-chat/commit/51982e455ac56e2fae072104c1edfb688c411d66))
+* **server,worker:** find a waiting Run's question in its own Session ([#1398](https://github.com/itsDaiton/nebula-chat/issues/1398)) ([2e5eef4](https://github.com/itsDaiton/nebula-chat/commit/2e5eef455a33ae5e040a9dfb975aecad7309b433))
+* **server:** keep database connections open across pauses ([#1409](https://github.com/itsDaiton/nebula-chat/issues/1409)) ([b0daa50](https://github.com/itsDaiton/nebula-chat/commit/b0daa5047f5534374a6db0270a06a24bfac51f90))
+* **worker:** batch Streaming tokens into fewer Redis appends ([#1399](https://github.com/itsDaiton/nebula-chat/issues/1399)) ([5bba8b7](https://github.com/itsDaiton/nebula-chat/commit/5bba8b731d4933e100aed3569941010045867504))
+
 ## [10.8.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.2...nebula-chat-v10.8.3) (2026-12-26)
 
 
