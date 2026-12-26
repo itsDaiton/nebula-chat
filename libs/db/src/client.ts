@@ -1,12 +1,15 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool } from 'pg';
 import { logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
+import type { Pool } from 'pg';
+import { CheckedPool } from './checkedPool.js';
 import * as schema from './schema.js';
 
 export type DbConfig = {
   connectionString: string;
   maxConnections?: number;
+  /** How many connections stay open across a pause; the others close after 10 idle seconds. Unset = none. */
+  keptConnections?: number;
   /**
    * Injected `@nebula-chat/otel` logger. The lib logs exclusively through this,
    * never through `console` or a consumer's own logger.
@@ -15,9 +18,14 @@ export type DbConfig = {
 };
 
 export const createDbClient = (config: DbConfig) => {
-  const pool = new Pool({
+  const keptConnections = config.keptConnections ?? 0;
+  const pool: Pool = new CheckedPool({
     connectionString: config.connectionString,
     max: config.maxConnections ?? 10,
+    min: keptConnections,
+    // A NAT forgets a connection that is silent for minutes; probes keep it alive through a longer pause.
+    keepAlive: keptConnections > 0,
+    keepAliveInitialDelayMillis: 60_000,
   });
 
   // pg re-emits an idle client's error (restart, failover, `pg_terminate_backend`) on the
