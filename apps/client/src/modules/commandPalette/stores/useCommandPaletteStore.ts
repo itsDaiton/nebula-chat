@@ -11,6 +11,7 @@ export const useCommandPaletteStore = create<CommandPaletteState>((set) => ({
   actions: [],
   query: '',
   debouncedQuery: '',
+  pickedRow: null,
 
   register: (added) => {
     const ids = new Set(added.map((action) => action.id));
@@ -19,7 +20,7 @@ export const useCommandPaletteStore = create<CommandPaletteState>((set) => ({
   },
 
   setQuery: (query) => {
-    set({ query });
+    set({ query, pickedRow: null });
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
       debounceTimer = null;
@@ -32,6 +33,8 @@ export const useCommandPaletteStore = create<CommandPaletteState>((set) => ({
       clearTimeout(debounceTimer);
       debounceTimer = null;
     }
-    set({ query: '', debouncedQuery: '' });
+    set({ query: '', debouncedQuery: '', pickedRow: null });
   },
+
+  pickRow: (pickedRow) => set({ pickedRow }),
 }));

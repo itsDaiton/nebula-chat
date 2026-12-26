@@ -184,8 +184,6 @@ export type Shortcut = {
 
 export type ShortcutKeysProps = {
   shortcut: Shortcut;
-  /** Classes for each key cap. */
-  kbdClassName?: string;
 };
 
 type AlertStatus = 'error' | 'success';
