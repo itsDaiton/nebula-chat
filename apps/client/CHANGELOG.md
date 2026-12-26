@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.8.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.7.3...nebula-chat-client-v6.8.0) (2026-12-26)
+
+
+### Features
+
+* **client,auth:** open-source readme, nebula icon and easy setup ([#1417](https://github.com/itsDaiton/nebula-chat/issues/1417)) ([52b431e](https://github.com/itsDaiton/nebula-chat/commit/52b431e47360b49ab03bb362d2dcd4bd877cd6a2))
+
 ## [6.7.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.7.2...nebula-chat-client-v6.7.3) (2026-12-26)
 
 

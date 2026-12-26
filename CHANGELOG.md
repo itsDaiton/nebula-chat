@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.9.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.7...nebula-chat-v10.9.0) (2026-12-26)
+
+
+### Features
+
+* **client,auth:** open-source readme, nebula icon and easy setup ([#1417](https://github.com/itsDaiton/nebula-chat/issues/1417)) ([52b431e](https://github.com/itsDaiton/nebula-chat/commit/52b431e47360b49ab03bb362d2dcd4bd877cd6a2))
+
 ## [10.8.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.6...nebula-chat-v10.8.7) (2026-12-26)
 
 

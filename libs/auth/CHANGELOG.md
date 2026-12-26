@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v4.0.1...nebula-chat-auth-v4.1.0) (2026-12-26)
+
+
+### Features
+
+* **client,auth:** open-source readme, nebula icon and easy setup ([#1417](https://github.com/itsDaiton/nebula-chat/issues/1417)) ([52b431e](https://github.com/itsDaiton/nebula-chat/commit/52b431e47360b49ab03bb362d2dcd4bd877cd6a2))
+
 ## [4.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-auth-v4.0.0...nebula-chat-auth-v4.0.1) (2026-12-26)
 
 
