@@ -14,7 +14,8 @@ UI text lives in `apps/client/src/resources.ts`.
 - **No solid-white surfaces in dark mode.** The send button is the only element filled with the
   foreground colour; primary buttons use a raised neutral. Light mode keeps the near-black primary.
 - **Status colours only for status.** Green, amber and red mark state. Provider logos and the teal and rose stars
-  of the galaxy (new chat, 404) and nebula (sign-in) are the only other colours.
+  of the galaxy (new chat, 404) and nebula (sign-in) are the only other colours. A figure that went up or down is neither good nor
+  bad: more spend is not a success, so its change is an arrow in plain text.
 - **Readable text.** At least 4.5:1 contrast in both themes; disabled controls are exempt.
 - **One type scale.** 11, 12, 13, 14, 16, 20 and 44 px, plus 32 px for the greeting on a phone and the CLI sign-in code. Geist for text and
   figures; Geist Mono only for code and content shown verbatim.
