@@ -17,6 +17,8 @@ Schema lives at `libs/db/src/schema.ts` (`@nebula-chat/db`). The domain tables a
 
 - All Drizzle queries go in `*.repository.ts` files — never in services or routes.
 - The DB client is created in `src/db.ts` via `createDbClient` from `@nebula-chat/db`. Always import `db` from `@server/db`.
+- The server keeps 4 connections open while idle (`keptConnections`). Supabase's session pooler allows 15 by default, shared by
+  the server, the worker, migrations and both sides of a deploy, so raise it only within that.
 - After changing the schema run `pnpm --filter @nebula-chat/db db:generate` in dev or `pnpm --filter @nebula-chat/db db:migrate` in prod. Never edit an applied migration; write a follow-up one, and use `db:generate`, not `db:push`, whenever production needs the change.
 - Every foreign-key column leads an index, partial (`where … is not null`) when it is mostly null: the Purge's cascade
   looks each one up per deleted row. `libs/db/src/tests/schema.test.ts` fails on a new one without.
