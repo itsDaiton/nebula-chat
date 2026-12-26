@@ -29,7 +29,7 @@ export interface AdminSessionDetail {
   userId: string;
   /**
    * Oldest first
-   * @maxItems 1000
+   * @maxItems 10000
    */
   messages: Message[];
 }

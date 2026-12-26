@@ -40,7 +40,7 @@ export const getGetMessageResponseMock = (
 
 export const getListMessagesResponseMock = (overrideResponse?: Message[]): Message[] =>
   overrideResponse ??
-  Array.from({ length: faker.number.int({ min: 1, max: 1000 }) }, (_, i) => i + 1).map(() => ({
+  Array.from({ length: faker.number.int({ min: 1, max: 10000 }) }, (_, i) => i + 1).map(() => ({
     id: faker.string.uuid(),
     sessionId: faker.string.uuid(),
     content: faker.string.alpha({ length: { min: 10, max: 20 } }),

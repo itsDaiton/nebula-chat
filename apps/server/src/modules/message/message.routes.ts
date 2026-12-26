@@ -32,7 +32,7 @@ const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
   app.get('', {
     schema: {
       description:
-        'Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404.',
+        'Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.',
       summary: 'List messages',
       tags: ['Messages'],
       operationId: 'listMessages',

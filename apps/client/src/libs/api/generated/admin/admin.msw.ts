@@ -401,7 +401,7 @@ export const getReadSessionResponseMock = (
   createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   userId: faker.string.uuid(),
-  messages: Array.from({ length: faker.number.int({ min: 1, max: 1000 }) }, (_, i) => i + 1).map(
+  messages: Array.from({ length: faker.number.int({ min: 1, max: 10000 }) }, (_, i) => i + 1).map(
     () => ({
       id: faker.string.uuid(),
       sessionId: faker.string.uuid(),

@@ -188,6 +188,15 @@ describe('GET /api/messages', () => {
     });
   });
 
+  it('opens a Session of more than 1,000 Messages', async () => {
+    repo.findAll.mockResolvedValue(fromPartial(Array.from({ length: 1_001 }, () => aMessage())));
+
+    const res = await app.inject({ method: 'GET', url: `/api/messages?sessionId=${SESSION_ID}` });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toHaveLength(1_001);
+  });
+
   it('serialises createdAt as an ISO string', async () => {
     repo.findAll.mockResolvedValue(fromPartial([aMessage()]));
 
