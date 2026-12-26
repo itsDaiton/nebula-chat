@@ -71,34 +71,41 @@ const entry = readFileSync(resolve(SRC, `${app}.js`), 'utf8');
 const imports = [...entry.matchAll(/\brequire\("([^"]+)"\)/g)].map((match) => match[1]);
 if (imports.length === 0) throw new Error(`Found no imports in dist/src/${app}.js`);
 
-rmSync(OUT, { recursive: true, force: true });
-await build({
-  stdin: {
-    contents: `
+const main = async (): Promise<void> => {
+  rmSync(OUT, { recursive: true, force: true });
+  await build({
+    stdin: {
+      contents: `
       exports.load = () => { ${imports.map((path) => `require(${JSON.stringify(path)});`).join(' ')} };
       exports.start = () => { require('./${app}.js'); };
     `,
-    resolveDir: SRC,
-  },
-  outfile: resolve(OUT, 'app.js'),
-  bundle: true,
-  platform: 'node',
-  format: 'cjs',
-  target: `node${process.versions.node}`,
-  external: EXTERNAL,
-  // Class and function names reach logs and error envelopes.
-  keepNames: true,
-  minifyWhitespace: true,
-  // Node prints the failing line of an uncaught error.
-  lineLimit: 500,
-  sourcemap: true,
-  sourcesContent: false,
-  // CommonJS output has no `import.meta`, which some ESM dependencies read.
-  define: { 'import.meta.url': '__bundleUrl' },
-  banner: { js: "const __bundleUrl = require('node:url').pathToFileURL(__filename).href;" },
-  plugins: [mapDependenciesByFile],
-  logLevel: 'warning',
-});
-writeFileSync(resolve(OUT, `${app}.js`), LAUNCHER);
+      resolveDir: SRC,
+    },
+    outfile: resolve(OUT, 'app.js'),
+    bundle: true,
+    platform: 'node',
+    format: 'cjs',
+    target: `node${process.versions.node}`,
+    external: EXTERNAL,
+    // Class and function names reach logs and error envelopes.
+    keepNames: true,
+    minifyWhitespace: true,
+    // Node prints the failing line of an uncaught error.
+    lineLimit: 500,
+    sourcemap: true,
+    sourcesContent: false,
+    // CommonJS output has no `import.meta`, which some ESM dependencies read.
+    define: { 'import.meta.url': '__bundleUrl' },
+    banner: { js: "const __bundleUrl = require('node:url').pathToFileURL(__filename).href;" },
+    plugins: [mapDependenciesByFile],
+    logLevel: 'warning',
+  });
+  writeFileSync(resolve(OUT, `${app}.js`), LAUNCHER);
 
-execFileSync(process.execPath, ['-e', FILL_CACHE, OUT], { env: PLACEHOLDER_ENV, stdio: 'inherit' });
+  execFileSync(process.execPath, ['-e', FILL_CACHE, OUT], {
+    env: PLACEHOLDER_ENV,
+    stdio: 'inherit',
+  });
+};
+
+void main();
