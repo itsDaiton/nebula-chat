@@ -30,12 +30,10 @@ const CommandDialog = ({
   className,
   showCloseButton = false,
   finalFocus,
-  overlayClassName,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, 'children'> & {
   /** Where focus lands on close; the dialog has no trigger to return it to. */
   finalFocus?: React.ComponentProps<typeof DialogContent>['finalFocus'];
-  overlayClassName?: string;
   title?: string;
   description?: string;
   className?: string;
@@ -47,7 +45,6 @@ const CommandDialog = ({
       className={cn('top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0', className)}
       showCloseButton={showCloseButton}
       finalFocus={finalFocus}
-      overlayClassName={overlayClassName}
     >
       {/* Inside the popup, so Base UI names the dialog by them. */}
       <DialogHeader className="sr-only">

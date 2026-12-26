@@ -32,9 +32,8 @@
   --star: #0a8f7c;
   --rose: #c2386a;
   --scrim: rgb(0 0 0 / 28%);
-  --elevation-sheet: 0 1px 2px rgb(0 0 0 / 5%), 0 12px 32px rgb(0 0 0 / 5%);
-  --elevation-popup: 0 24px 64px rgb(0 0 0 / 28%), 0 2px 8px rgb(0 0 0 / 12%);
-  --elevation-hint: 0 0 0 1px var(--border-strong), 0 4px 14px rgb(0 0 0 / 10%);
+  --elevation-sheet: 0 1px 2px rgb(0 0 0 / 5%);
+  --elevation-popup: 0 0 0 1px rgb(0 0 0 / 8%), 0 4px 12px rgb(0 0 0 / 8%);
 
   /* Anthropic's brand orange, used by its logo alone and the same in both modes. */
   --anthropic: #d97757;
@@ -88,9 +87,8 @@
   --star: #4fd6c0;
   --rose: #ff8fb0;
   --scrim: rgb(0 0 0 / 60%);
-  --elevation-sheet: inset 0 1px 0 rgb(255 255 255 / 5%);
-  --elevation-popup: inset 0 1px 0 rgb(255 255 255 / 6%), 0 24px 64px rgb(0 0 0 / 60%);
-  --elevation-hint: 0 4px 14px rgb(0 0 0 / 35%);
+  --elevation-sheet: none;
+  --elevation-popup: 0 0 0 1px rgb(255 255 255 / 8%), 0 4px 12px rgb(0 0 0 / 24%);
 
   /* Only the send button is filled with the foreground colour: primary is a raised neutral. */
   --primary: #3a3a3a;
@@ -288,7 +286,7 @@ html[data-motion='reduced'] *::after {
   outline-offset: 2px;
 }
 
-/* Menus, popovers, dialogs and sheets: lifted by shade and shadow, with no border. */
+/* Menus, popovers, dialogs and sheets: a hairline marks the edge, and a short shadow stays close to it. */
 @utility surface-popup {
   background-color: var(--popover);
   color: var(--popover-foreground);
@@ -309,11 +307,11 @@ html[data-motion='reduced'] *::after {
   }
 }
 
-/* Tooltips and toasts. */
+/* Tooltips and toasts: the same edge, one shade lighter in dark mode. */
 @utility surface-hint {
   background-color: var(--hint);
   color: var(--popover-foreground);
-  box-shadow: var(--elevation-hint);
+  box-shadow: var(--elevation-popup);
 }
 
 @utility no-scrollbar {

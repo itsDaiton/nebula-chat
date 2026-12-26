@@ -7,8 +7,9 @@ UI text lives in `apps/client/src/resources.ts`.
 
 - **One raised sheet.** Content sits on a single sheet over a quiet canvas, with no full-width header. The left
   panel holds the logo, search and account menu; the title and panel buttons sit in the sheet.
-- **Lift by shade, not outline.** Menus, dialogs and cards use a lighter or darker fill and a soft shadow. Thin
-  lines only split rows.
+- **Lift by shade, not outline.** Cards use a lighter or darker fill, with no border or shadow. Thin lines only split rows.
+- **One popup edge.** Everything that floats (menus, popovers, dialogs, the palette, the floating right panel, tooltips and toasts)
+  has the same hairline and a short shadow that stays within a few pixels. A wide, dark shadow reads as a glow.
 - **Logo.** The new chat galaxy, as four arms around a star. In the app it is one colour beside the "nebula chat" wordmark (`NebulaLogo`); the coloured
   version (`apps/client/public/icon.svg`) is for the favicon and pages outside the app.
 - **No solid-white surfaces in dark mode.** The send button is the only element filled with the
