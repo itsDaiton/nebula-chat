@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.2.2...nebula-chat-worker-v3.2.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* bundle the server and worker to cut their cold start ([#1402](https://github.com/itsDaiton/nebula-chat/issues/1402)) ([373b3af](https://github.com/itsDaiton/nebula-chat/commit/373b3af0e85f323ce5f38342f88a6a9c16132d80))
+
 ## [3.2.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.2.1...nebula-chat-worker-v3.2.2) (2026-12-26)
 
 
