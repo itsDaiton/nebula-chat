@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-db-v2.2.0...nebula-chat-db-v2.2.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **db,worker:** index the foreign keys the Purge cascades through ([#1397](https://github.com/itsDaiton/nebula-chat/issues/1397)) ([51982e4](https://github.com/itsDaiton/nebula-chat/commit/51982e455ac56e2fae072104c1edfb688c411d66))
+* **server:** keep database connections open across pauses ([#1409](https://github.com/itsDaiton/nebula-chat/issues/1409)) ([b0daa50](https://github.com/itsDaiton/nebula-chat/commit/b0daa5047f5534374a6db0270a06a24bfac51f90))
+
 ## [2.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-db-v2.1.0...nebula-chat-db-v2.2.0) (2026-12-25)
 
 

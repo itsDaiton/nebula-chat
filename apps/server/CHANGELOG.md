@@ -1,5 +1,14 @@
 # Changelog
 
+## [6.1.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.1.3...nebula-chat-server-v6.1.4) (2026-12-26)
+
+
+### Bug Fixes
+
+* **client:** resume a reply whose connection went silent ([#1404](https://github.com/itsDaiton/nebula-chat/issues/1404)) ([6946341](https://github.com/itsDaiton/nebula-chat/commit/694634190d252136686e1ded47cd509afaf9b872))
+* **server,worker:** find a waiting Run's question in its own Session ([#1398](https://github.com/itsDaiton/nebula-chat/issues/1398)) ([2e5eef4](https://github.com/itsDaiton/nebula-chat/commit/2e5eef455a33ae5e040a9dfb975aecad7309b433))
+* **server:** keep database connections open across pauses ([#1409](https://github.com/itsDaiton/nebula-chat/issues/1409)) ([b0daa50](https://github.com/itsDaiton/nebula-chat/commit/b0daa5047f5534374a6db0270a06a24bfac51f90))
+
 ## [6.1.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.1.2...nebula-chat-server-v6.1.3) (2026-12-26)
 
 

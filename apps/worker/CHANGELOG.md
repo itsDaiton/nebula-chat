@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.2.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.2.1...nebula-chat-worker-v3.2.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **db,worker:** index the foreign keys the Purge cascades through ([#1397](https://github.com/itsDaiton/nebula-chat/issues/1397)) ([51982e4](https://github.com/itsDaiton/nebula-chat/commit/51982e455ac56e2fae072104c1edfb688c411d66))
+* **server,worker:** find a waiting Run's question in its own Session ([#1398](https://github.com/itsDaiton/nebula-chat/issues/1398)) ([2e5eef4](https://github.com/itsDaiton/nebula-chat/commit/2e5eef455a33ae5e040a9dfb975aecad7309b433))
+* **worker:** batch Streaming tokens into fewer Redis appends ([#1399](https://github.com/itsDaiton/nebula-chat/issues/1399)) ([5bba8b7](https://github.com/itsDaiton/nebula-chat/commit/5bba8b731d4933e100aed3569941010045867504))
+
 ## [3.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.2.0...nebula-chat-worker-v3.2.1) (2026-12-26)
 
 
