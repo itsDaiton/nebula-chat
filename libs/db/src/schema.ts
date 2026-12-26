@@ -186,6 +186,10 @@ export const messages = pgTable(
     index('msg_session_idx').on(t.sessionId),
     // Serves the admin Overview's per-day activity counts.
     index('msg_created_at_idx').on(t.createdAt),
+    // Serves the Purge: deleting a Run looks up the Messages that point at it.
+    index('msg_run_idx')
+      .on(t.runId)
+      .where(sql`${t.runId} is not null`),
     check('messages_role_check', oneOf(t.role, MESSAGE_ROLES)),
   ],
 );
@@ -220,6 +224,8 @@ export const runs = pgTable(
   (t) => [
     index('runs_session_idx').on(t.sessionId),
     index('runs_user_idx').on(t.userId),
+    // Serves the Purge: deleting a Message looks up its Run.
+    index('runs_message_idx').on(t.messageId),
     check('runs_status_check', oneOf(t.status, RUN_STATUSES)),
   ],
 );
@@ -251,6 +257,10 @@ export const steps = pgTable(
   },
   (t) => [
     index('steps_run_idx').on(t.runId),
+    // Serves the Purge: deleting a Step looks up its child Steps.
+    index('steps_parent_idx')
+      .on(t.parentStepId)
+      .where(sql`${t.parentStepId} is not null`),
     check('steps_phase_check', oneOf(t.phase, STEP_PHASES)),
     check('steps_status_check', oneOf(t.status, STEP_STATUSES)),
   ],
@@ -304,6 +314,13 @@ export const modelCalls = pgTable(
     index('model_calls_user_created_idx').on(t.userId, t.createdAt),
     index('model_calls_session_idx').on(t.sessionId),
     index('model_calls_message_idx').on(t.messageId),
+    // Serve the Purge: deleting a Run or a Step looks up its Model calls. Partial, since a Direct reply's call has neither.
+    index('model_calls_run_idx')
+      .on(t.runId)
+      .where(sql`${t.runId} is not null`),
+    index('model_calls_step_idx')
+      .on(t.stepId)
+      .where(sql`${t.stepId} is not null`),
     check('model_calls_outcome_check', oneOf(t.outcome, MODEL_CALL_OUTCOMES)),
   ],
 );

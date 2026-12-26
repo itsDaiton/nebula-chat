@@ -190,6 +190,13 @@
       "when": 1798206143663,
       "tag": "0026_session-parameters",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798240488247,
+      "tag": "0027_purge-foreign-key-indexes",
+      "breakpoints": true
     }
   ]
 }
