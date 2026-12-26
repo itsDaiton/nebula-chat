@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.8.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.0...nebula-chat-v10.8.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **server:** stop shedding requests for a stall from start-up ([#1407](https://github.com/itsDaiton/nebula-chat/issues/1407)) ([b65b167](https://github.com/itsDaiton/nebula-chat/commit/b65b167bf817be49d37fecee30d5cd2f821d8268))
+
 ## [10.8.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.7.6...nebula-chat-v10.8.0) (2026-12-25)
 
 
