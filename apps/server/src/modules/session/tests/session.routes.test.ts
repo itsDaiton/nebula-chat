@@ -56,6 +56,7 @@ vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined
 import { runRepository } from '@server/modules/run/run.repository';
 import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { auth } from '@server/auth';
+import { env } from '@server/env';
 import { replyStreams } from '@server/test/memoryReplyStreams';
 import { sessionRepository } from '@server/modules/session/session.repository';
 
@@ -607,6 +608,23 @@ describe.each([
 
 describe('PATCH /api/sessions/:sessionId', () => {
   const url = `/api/sessions/${SESSION_ID}`;
+
+  // inject() skips the browser's CORS check, so the preflight a browser sends first is tested here.
+  it('lets the client origin send the rename past its CORS preflight', async () => {
+    const res = await app.inject({
+      method: 'OPTIONS',
+      url,
+      headers: {
+        origin: env.CLIENT_URL,
+        'access-control-request-method': 'PATCH',
+        'access-control-request-headers': 'content-type',
+      },
+    });
+
+    expect(res.statusCode).toBe(204);
+    expect(res.headers['access-control-allow-origin']).toBe(env.CLIENT_URL);
+    expect(String(res.headers['access-control-allow-methods']).split(/,\s*/)).toContain('PATCH');
+  });
 
   it("renames the caller's own Session with the trimmed title and returns it", async () => {
     repo.rename.mockResolvedValue(fromPartial(aSession({ title: 'Better title' })));
