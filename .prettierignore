@@ -33,3 +33,5 @@ README.md
 .claude/skills/
 .claude/worktrees/
 .agents/
+
+apps/client/public/version.json

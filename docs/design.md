@@ -9,7 +9,7 @@ UI text lives in `apps/client/src/resources.ts`.
   panel holds the logo, search and account menu; the title and panel buttons sit in the sheet.
 - **Lift by shade, not outline.** Menus, dialogs and cards use a lighter or darker fill and a soft shadow. Thin
   lines only split rows.
-- **Logo.** A ring nebula around its star. In the app it is one colour beside the "nebula chat" wordmark (`NebulaLogo`); the coloured
+- **Logo.** The new chat galaxy, as four arms around a star. In the app it is one colour beside the "nebula chat" wordmark (`NebulaLogo`); the coloured
   version (`apps/client/public/icon.svg`) is for the favicon and pages outside the app.
 - **No solid-white surfaces in dark mode.** The send button is the only element filled with the
   foreground colour; primary buttons use a raised neutral. Light mode keeps the near-black primary.

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./apps/client/public/icon.svg" width="144" alt="Nebula Chat icon: a glowing ring nebula around a white star" />
+<img src="./apps/client/public/icon.svg" width="144" alt="Nebula Chat icon: a spiral galaxy with four arms around a star" />
 
 # Nebula Chat
 
