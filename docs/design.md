@@ -13,8 +13,7 @@ UI text lives in `apps/client/src/resources.ts`.
   version (`apps/client/public/icon.svg`) is for the favicon and pages outside the app.
 - **No solid-white surfaces in dark mode.** The send button is the only element filled with the
   foreground colour; primary buttons use a raised neutral. Light mode keeps the near-black primary.
-- **Disabled is quieter, never louder.** What cannot be picked, such as a Retired Model, is dimmed with the reason in plain faint text beside
-  it: no filled badge, no hover, no highlight.
+- **Disabled is quieter, never louder.** What cannot be picked, such as a Retired Model, is dimmed, its badge included.
 - **Status colours only for status.** Green, amber and red mark state. Provider logos and the teal and rose stars
   of the galaxy (new chat, 404) and nebula (sign-in) are the only other colours.
 - **Readable text.** At least 4.5:1 contrast in both themes; disabled controls are exempt.
