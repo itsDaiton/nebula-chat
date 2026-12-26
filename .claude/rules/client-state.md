@@ -36,6 +36,9 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   `idle` | `stopped` | `failed`, with `navigating` holding that end while a new chat moves to its route).
   Move it through the store's named transitions (`beginSend`, `markStreaming`, `setReply`, `restReply`, `rejectSend`, …), never a
   raw `setState` from a hook; read "busy" with `isReplyInFlight`, and never add a parallel flag for it.
+  `followReply` gathers token text and writes it to the store once per animation frame, since each write re-renders and
+  re-parses the whole reply. It flushes before any other event, before the saved Messages replace an expired stream, when the read
+  ends and inside `abort()`, so nothing is written after an abort and a hidden tab, which gets no frames, still completes.
   Every frame is checked once by `streaming/parseFrame.ts` against the contract's `replyStreamEventSchema`, so
   `applyStreamEvent` switches on one typed event; an invalid Own key comes back as `invalidOwnKey`, which
   `offerSettingsForInvalidKey` turns into the toast.
