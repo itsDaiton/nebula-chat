@@ -24,6 +24,7 @@ const aMessage = (id: string, overrides: Partial<Message> = {}): Message => ({
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
   ...overrides,
 });
 

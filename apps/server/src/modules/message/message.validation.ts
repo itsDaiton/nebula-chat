@@ -32,6 +32,10 @@ export const messageResponseSchema = z
       .int()
       .nullable()
       .describe('History Messages sent with a Direct reply'),
+    unansweredRunId: z
+      .uuid()
+      .nullable()
+      .describe('The Run of a user Message that ended without writing an answer'),
     createdAt: isoDateTimeSchema,
   })
   .meta({ id: 'Message' });

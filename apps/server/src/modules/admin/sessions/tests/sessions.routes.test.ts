@@ -74,6 +74,7 @@ const aMessage = (overrides: Record<string, unknown> = {}) => ({
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
   createdAt: CREATED_AT,
   ...overrides,
 });

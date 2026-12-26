@@ -1,6 +1,17 @@
-import { eq, gt, desc, and, isNotNull, sql, getTableColumns } from 'drizzle-orm';
+import {
+  eq,
+  gt,
+  desc,
+  and,
+  inArray,
+  isNotNull,
+  notExists,
+  sql,
+  getTableColumns,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { messages, modelCalls, sessions, onlyRow } from '@nebula-chat/db';
+import { RUN_END_STATUSES } from '@nebula-chat/contracts';
+import { messages, modelCalls, runs, sessions, onlyRow } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
 import { paginationConfig } from '@server/config/pagination.config';
 import { db } from '@server/db';
@@ -15,6 +26,41 @@ import type {
 
 // A Direct reply's call links to its Message; a Run's calls sum under the Run. Both joins stay in the one query.
 const directCall = alias(modelCalls, 'direct_call');
+
+// A Run that failed, or was cancelled before it wrote anything, leaves no Message to name it, so its prompt does.
+const unansweredRunId = () => {
+  const promptRun = alias(runs, 'prompt_run');
+  const endedRun = alias(runs, 'ended_run');
+  const reply = alias(messages, 'reply');
+  // The newest, since a regeneration starts another; an answer to a Clarifying question names the Run it resumed instead.
+  const newestRun = db
+    .select({ id: promptRun.id })
+    .from(promptRun)
+    .where(eq(promptRun.messageId, messages.id))
+    .orderBy(desc(promptRun.createdAt))
+    .limit(1);
+  const laterReply = db
+    .select({ one: sql`1` })
+    .from(reply)
+    .where(
+      and(
+        eq(reply.runId, endedRun.id),
+        eq(reply.role, 'assistant'),
+        gt(reply.createdAt, messages.createdAt),
+      ),
+    );
+  const ended = db
+    .select({ id: sql`${endedRun}.${sql.identifier('id')}` })
+    .from(endedRun)
+    .where(
+      and(
+        eq(endedRun.id, sql`coalesce(${newestRun}, ${messages.runId})`),
+        inArray(endedRun.status, [...RUN_END_STATUSES]),
+        notExists(laterReply),
+      ),
+    );
+  return sql<string | null>`case when ${messages.role} = 'user' then ${ended} end`;
+};
 
 const messageMeta = (userId: string) => {
   const runCost = db
@@ -39,6 +85,7 @@ const messageMeta = (userId: string) => {
         number | null
       >`${directCall.inputTokens} + ${directCall.cachedInputTokens}`,
       contextMessages: sql<number | null>`${directCall.contextMessages}`,
+      unansweredRunId: unansweredRunId(),
     },
   };
 };

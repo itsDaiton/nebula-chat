@@ -43,6 +43,7 @@ type MessageRow = {
   runId: string | null;
   contextTokens: number | null;
   contextMessages: number | null;
+  unansweredRunId: string | null;
   createdAt: Date;
 };
 
@@ -58,6 +59,7 @@ const aMessage = (overrides: Partial<MessageRow> = {}): MessageRow => ({
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   ...overrides,
 });
@@ -186,6 +188,15 @@ describe('GET /api/messages', () => {
 
       expect(res.json()).toMatchObject({ model: 'gpt-4o-mini', contextMessages: 3 });
     });
+  });
+
+  it('names the Run that ended without answering a prompt', async () => {
+    const unansweredRunId = '99999999-9999-4999-8999-999999999999';
+    repo.findAll.mockResolvedValue(fromPartial([aMessage({ unansweredRunId })]));
+
+    const res = await app.inject({ method: 'GET', url: `/api/messages?sessionId=${SESSION_ID}` });
+
+    expect(res.json()[0]).toMatchObject({ role: 'user', unansweredRunId });
   });
 
   it('opens a Session of more than 1,000 Messages', async () => {

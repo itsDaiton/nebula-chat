@@ -35,6 +35,7 @@ const aMessage = (id: string, sessionId: string, role: string, content: string):
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 });
 
@@ -243,6 +244,18 @@ describe('useChatSession', () => {
     renderHookWithQueryClient(() => useChatSession(SESSION_ID));
 
     await waitFor(() => expect(useInspectorStore.getState().selectedRunId).toBe('run-new'));
+  });
+
+  it('selects a Run that ended without an answer', async () => {
+    serveSession([
+      aMessage('m1', SESSION_ID, 'user', 'q1'),
+      { ...aMessage('m2', SESSION_ID, 'assistant', 'a1'), runId: 'run-old' },
+      { ...aMessage('m3', SESSION_ID, 'user', 'q2'), unansweredRunId: 'run-failed' },
+    ]);
+
+    renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+    await waitFor(() => expect(useInspectorStore.getState().selectedRunId).toBe('run-failed'));
   });
 
   it('keeps the chat while a reply is still streaming', () => {
