@@ -4,10 +4,10 @@
 
 # Nebula Chat
 
-**Ask once. A team of AI Agents works on the answer.**
+**The open-source AI platform for Agents.**
 
-An open-source chat app where you talk to one model directly, or hand the question to Agents that plan,
-research and critique before they reply. You can watch every step.
+Give it a task, and a team of Agents plans, researches and critiques before it answers. Watch every step,
+or talk to one model directly when that's all you need.
 
 [![CI](https://github.com/itsDaiton/nebula-chat/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/itsDaiton/nebula-chat/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-4fd6c0)](./LICENSE)
@@ -24,7 +24,8 @@ research and critique before they reply. You can watch every step.
 
 ## Why you'll like it
 
-- **One chat, two ways to answer.** A Direct reply for quick questions, a **Run** when it's worth a team.
+- **Agents that work as a team.** In a **Run**, an Orchestrator plans the task and delegates to a Researcher with web search, an Analyst and a Critic.
+- **One model when that's enough.** Quick questions get a Direct reply from the model you pick.
 - **Nothing hidden.** Each Agent's Step is recorded with its input, output, time and tokens.
 - **Spend stays bounded.** A Run has a token budget and ends with a partial answer instead of overshooting.
 - **Replies survive a dropped connection.** Reload mid-answer and it carries on. Stop cancels it.

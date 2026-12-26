@@ -103,6 +103,7 @@ The PR that changes something updates what describes it. The README, setup guide
 | When you change                                                      | Update in the same PR                                                                                                                                                     |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | A convention, module layout or architecture                          | The relevant `AGENTS.md` or `.claude/rules/` file (and its `paths:` globs when a folder moves), the Mermaid diagrams that draw the area, and any skill that references it |
+| What the product is, or how it is introduced                         | The opening lines of `README.md` and `GLOSSARY.md`, and the description in the root `package.json` and `apps/client/index.html`                                           |
 | Vocabulary, or a hard-to-reverse decision                            | `GLOSSARY.md`, or a record in `docs/adr/`                                                                                                                                 |
 | How a screen looks, a colour token or the icon                       | [docs/design.md](./docs/design.md), `media/` and every copy of the icon ([client-media](./.claude/rules/client-media.md), `refresh-media` skill)                          |
 | A feature a User can see: added, removed or renamed                  | `README.md`, if its feature list, Run diagram or picture no longer holds                                                                                                  |
@@ -113,5 +114,7 @@ The PR that changes something updates what describes it. The README, setup guide
 | A Model in the catalog                                               | [docs/model-catalog.md](./docs/model-catalog.md)                                                                                                                          |
 | An Agent, its JSON or its prompt                                     | [docs/agent-catalog.md](./docs/agent-catalog.md)                                                                                                                          |
 | Operator CLI usage, or an MCP server                                 | [apps/cli/AGENTS.md](./apps/cli/AGENTS.md), or [.claude/docs/mcp-servers.md](./.claude/docs/mcp-servers.md)                                                               |
+
+Introduce Nebula Chat as an AI platform for Agents, never as a chat app: chat is one way to use it. Claim only what ships today.
 
 `docs/`, `README.md` and `CONTRIBUTING.md` are public: no private notes, account names, internal hosts or links only the maintainer can open.
