@@ -69,12 +69,7 @@ export const ChatContainer = () => {
   // One composer slot in every layout: remounting it mid-send unsubscribes the allowance footer
   // and cancels the check the send awaits.
   return (
-    <div
-      className={cn(
-        BOX,
-        isEmpty && 'justify-center-safe overflow-y-auto pb-5 max-sm:justify-end-safe',
-      )}
-    >
+    <div className={cn(BOX, isEmpty && 'overflow-y-auto')}>
       <ChatThread
         sessionId={sessionId}
         isEmpty={isEmpty}
@@ -88,9 +83,10 @@ export const ChatContainer = () => {
         onSend={isOpening ? null : sendMessage}
         isLoading={isStreaming}
       />
-      {isEmpty && !sessionId && (
-        <TranscriptColumn className="shrink-0">
-          <ChatStarters />
+      {/* As tall as what is above the composer, so the composer sits in the middle; on a phone it stays low. */}
+      {isEmpty && (
+        <TranscriptColumn className="shrink-0 pb-5 sm:grow sm:basis-0">
+          {!sessionId && <ChatStarters />}
         </TranscriptColumn>
       )}
     </div>

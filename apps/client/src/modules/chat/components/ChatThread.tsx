@@ -1,4 +1,3 @@
-import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { ChatEmptyState } from '@/modules/chat/components/ChatEmptyState';
 import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
 import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
@@ -8,7 +7,6 @@ import type { ChatThreadProps } from '@/modules/chat/types/types';
 import { drawOlderNearTop } from '@/modules/chat/utils/drawOlderNearTop';
 import { Galaxy } from '@/shared/components/Galaxy';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
-import { cn } from '@/shared/utils/cn';
 
 /** What sits above the composer: the empty state, a loading Session's skeleton, or the Messages. */
 export const ChatThread = ({
@@ -20,14 +18,13 @@ export const ChatThread = ({
   onRegenerate,
 }: ChatThreadProps) => {
   const { history, firstDrawn, reply } = useChatStreamStore();
-  const { isGuest } = useAuth();
 
   if (isEmpty) {
     return (
-      <>
-        {!sessionId && <Galaxy className={cn(!isGuest && 'sm:basis-[504px]')} />}
+      <div className="flex grow basis-0 flex-col justify-end">
+        {!sessionId && <Galaxy />}
         <ChatEmptyState sessionId={sessionId} />
-      </>
+      </div>
     );
   }
 
