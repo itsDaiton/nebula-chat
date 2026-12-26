@@ -82,7 +82,7 @@ paths:
 - **A surface that fetches shows its loading and refetch states** per [client-data-states](client-data-states.md).
 - **A control that fires a mutation passes `loading`** per [client-loading-states](client-loading-states.md).
 - Responsive layout decisions come from `useIsDesktop`: from 62em the side panels sit around the raised sheet, below it they are a drawer and a sheet.
-  Up to 1180px the right panel floats over the sheet (`rightFloats` in `useShellPanels`); Escape closes it through `useEscape`, which leaves an Escape to an open popup.
+  Up to 1180px the right panel floats over the sheet (`rightFloats` in `useShellPanels`) and stays closed until it is asked for; Escape closes it through `useEscape`, which leaves an Escape to an open popup.
 - **The shell's header belongs to the sheet.** `AppHeader` holds the page's title and the toggles, `MobileHeader` is the small layout's. A page puts its own title there through
   `useHeaderSlotStore`, as `AdminPageTitle` does.
 - **The Inspector beside a new chat** has its own transient flag (`newChatPanelOpen` in `usePanelStore`), so opening it never changes what a Session remembers.

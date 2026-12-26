@@ -23,7 +23,7 @@ UI text lives in `apps/client/src/resources.ts`.
 - **Hover and focus.** Hover is one step of shade. Keyboard focus is a 2 px foreground outline, offset 2 px.
 - **Loading, empty, error.** Loading is grey blocks in the shape of the content. Empty and error share one centred
   layout: icon, title, one line, and an action when there is one.
-- **Narrow windows.** Below 1180 px the right panel floats over the sheet. Tables hide their least important
+- **Narrow windows.** Below 1180 px the right panel floats over the sheet, closed until it is asked for. Tables hide their least important
   columns instead of being cut off.
 - **Phones.** Buttons and rows are at least 44 px, and keyboard shortcuts are not shown.
 - **"tokens", never "tok".** Write the full word in every label, tooltip and table.
