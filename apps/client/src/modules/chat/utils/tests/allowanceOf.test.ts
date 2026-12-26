@@ -32,6 +32,15 @@ describe('allowanceOf', () => {
     expect(allowanceOf(messages(remaining, limit), null)).toMatchObject({ status: 'left', isLow });
   });
 
+  it.each([
+    [1, false],
+    [0.37, false],
+    [0.3, true],
+    [0.05, true],
+  ])('with $%f of a $1 spend allowance left, is low: %s', (remaining, isLow) => {
+    expect(allowanceOf(spend(remaining), null)).toMatchObject({ status: 'left', isLow });
+  });
+
   it('is spent at zero, with the reset date of a spend allowance', () => {
     expect(allowanceOf(messages(0, 10), null)).toEqual({
       status: 'spent',
