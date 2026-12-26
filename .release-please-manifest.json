@@ -1,5 +1,5 @@
 {
-  ".": "10.8.6",
+  ".": "10.8.7",
   "apps/client": "6.7.3",
   "apps/server": "6.1.5",
   "libs/db": "2.2.2",
@@ -10,5 +10,5 @@
   "libs/errors": "0.3.1",
   "apps/cli": "3.1.0",
   "libs/contracts": "2.2.1",
-  "apps/worker": "3.2.3"
+  "apps/worker": "3.2.4"
 }
