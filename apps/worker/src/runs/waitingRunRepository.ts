@@ -6,10 +6,17 @@ import type { WaitingRunStore } from '@worker/runs/waitingRunStore';
 export const waitingRunRepository: WaitingRunStore = {
   async settleWaiting(runId, next, questionMessageId) {
     // While a Run waits, its questions are its only assistant Messages, so the latest is the one waited on.
+    // Scoped to its Session, which holds them all, because `run_id` has no index.
     const currentQuestion = db
       .select({ id: messages.id })
       .from(messages)
-      .where(and(eq(messages.runId, runId), eq(messages.role, 'assistant')))
+      .where(
+        and(
+          eq(messages.sessionId, runs.sessionId),
+          eq(messages.runId, runId),
+          eq(messages.role, 'assistant'),
+        ),
+      )
       .orderBy(desc(messages.createdAt), desc(messages.id))
       .limit(1);
     const [row] = await db

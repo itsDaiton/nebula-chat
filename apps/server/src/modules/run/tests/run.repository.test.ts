@@ -33,4 +33,11 @@ describe('runRepository', () => {
     expect(query).toContain('"runs"."user_id" = $2');
     expect(query).toContain('"runs"."status" in ($3, $4)');
   });
+
+  // `messages.run_id` has no index: without the Session, the lookup reads every User's Messages.
+  it("looks for a waiting Run's question in its own Session only", async () => {
+    const query = await sqlOf(() => runRepository.findWaiting({ userId: USER_ID }));
+
+    expect(query).toContain('"messages"."session_id" = "runs"."session_id"');
+  });
 });

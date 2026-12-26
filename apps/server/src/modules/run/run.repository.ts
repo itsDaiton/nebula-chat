@@ -18,11 +18,18 @@ const loadWithSteps = async (where: SQL | undefined): Promise<RunWithSteps | nul
 };
 
 // While a Run waits, its questions are its only assistant Messages, so the latest is the one it waits on.
+// Scoped to its Session, which holds them all, because `run_id` has no index.
 const currentQuestionQuery = () =>
   db
     .select({ id: messages.id })
     .from(messages)
-    .where(and(eq(messages.runId, runs.id), eq(messages.role, 'assistant')))
+    .where(
+      and(
+        eq(messages.sessionId, runs.sessionId),
+        eq(messages.runId, runs.id),
+        eq(messages.role, 'assistant'),
+      ),
+    )
     .orderBy(desc(messages.createdAt), desc(messages.id))
     .limit(1);
 
