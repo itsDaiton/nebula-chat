@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { paginationConfig } from '@server/config/pagination.config';
 import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
 import { idParams } from '@server/utils/query/idParams';
 
@@ -35,4 +36,4 @@ export const messageResponseSchema = z
   })
   .meta({ id: 'Message' });
 
-export const messagesArraySchema = z.array(messageResponseSchema).max(1000);
+export const messagesArraySchema = z.array(messageResponseSchema).max(paginationConfig.maxMessages);

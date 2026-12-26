@@ -1,7 +1,8 @@
-import { eq, gt, asc, desc, and, isNotNull, sql, getTableColumns } from 'drizzle-orm';
+import { eq, gt, desc, and, isNotNull, sql, getTableColumns } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { messages, modelCalls, sessions, onlyRow } from '@nebula-chat/db';
 import type { DbTransaction } from '@nebula-chat/db';
+import { paginationConfig } from '@server/config/pagination.config';
 import { db } from '@server/db';
 import { whenDefined } from '@server/utils/query/whenDefined';
 import { messageCost } from '@server/modules/modelCall/modelCall.spend';
@@ -70,10 +71,10 @@ export const messageRepository: {
       .where(and(eq(messages.id, messageId), eq(sessions.userId, userId)));
     return row ?? null;
   },
-  // Narrowing to one session stays inside the owner join.
+  // Narrowing to one session stays inside the owner join. Past the bound the newest are kept, whatever the order.
   async findAll(userId: string, order: 'asc' | 'desc', sessionId?: string) {
     const { runCost, columns } = messageMeta(userId);
-    return db
+    const rows = await db
       .select(columns)
       .from(messages)
       .innerJoin(sessions, eq(messages.sessionId, sessions.id))
@@ -85,7 +86,9 @@ export const messageRepository: {
           whenDefined(sessionId, (id) => eq(messages.sessionId, id)),
         ),
       )
-      .orderBy(order === 'asc' ? asc(messages.createdAt) : desc(messages.createdAt));
+      .orderBy(desc(messages.createdAt))
+      .limit(paginationConfig.maxMessages);
+    return order === 'asc' ? rows.reverse() : rows;
   },
   async createTx(tx: DbTransaction, data: CreateMessageDTO & { runId?: string }) {
     const { sessionId, content, role, tokenCount, runId } = data;

@@ -20,6 +20,12 @@ describe('messageRepository', () => {
     expect(query).not.toContain('"direct_call"."cost_usd", "cost_usd")');
   });
 
+  it('reads no more than the response may carry, keeping the newest', async () => {
+    const query = await sqlOf(() => messageRepository.findAll(USER_ID, 'asc', SESSION_ID));
+
+    expect(query).toContain('order by "messages"."created_at" desc limit $');
+  });
+
   it("counts the User's prompts plus each time one was answered again", async () => {
     const query = await sqlOf(() => messageRepository.countPromptsByOwner(USER_ID));
 

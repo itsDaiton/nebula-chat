@@ -184,7 +184,7 @@ export function useGetMessage<
 }
 
 /**
- * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404.
+ * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.
  *
  * Access: user
  * @summary List messages
@@ -229,7 +229,7 @@ export type ListMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof list
 export type ListMessagesQueryError = ErrorType<ErrorEnvelope>;
 
 /**
- * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404.
+ * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.
  *
  * Access: user
  * @summary List messages
@@ -254,7 +254,7 @@ export function useListMessages<
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404.
+ * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.
  *
  * Access: user
  * @summary List messages
@@ -279,7 +279,7 @@ export function useListMessages<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404.
+ * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.
  *
  * Access: user
  * @summary List messages
@@ -296,7 +296,7 @@ export function useListMessages<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 /**
- * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404.
+ * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.
  *
  * Access: user
  * @summary List messages
