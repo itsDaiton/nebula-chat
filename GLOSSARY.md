@@ -37,7 +37,7 @@ A Model a User has starred so the model picker lists it first. Kept per browser,
 _Avoid_: Pinned model, bookmarked model, default model (a Favorite model is not the Model new Sessions start with).
 
 **Streaming token**:
-One incremental chunk of a model's completion, sent to the client as an SSE `token` event as soon as it's generated. Distinct from an LLM tokenizer token used for budgeting (see Token budget) — this is a transport-level unit.
+One incremental chunk of a model's completion, sent to the client in an SSE `token` event within moments of being generated; one event may carry several. Distinct from an LLM tokenizer token used for budgeting (see Token budget) — this is a transport-level unit.
 _Avoid_: Chunk (reserve for describing SSE mechanics, not this domain concept).
 
 **Live channel**:

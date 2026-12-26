@@ -324,8 +324,8 @@ sequenceDiagram
     R->>W: job
     W->>PG: owner-scoped Session + last 20 Messages
     W->>L: stream the completion
-    loop each token
-      W->>R: XADD stream:{streamId} token
+    loop while tokens arrive, at most every 40 ms
+      W->>R: XADD stream:{streamId} token (the text since the last one)
     end
     W->>R: XADD usage
     W->>PG: insert Model call (tokens, cost, outcome)
@@ -346,7 +346,8 @@ sequenceDiagram
 ```
 
 - **Order.** The worker appends events one after another, so tokens arrive in the order the
-  model produced them, and `end` is always last.
+  model produced them, and `end` is always last. The first token goes out at once; those that arrive while
+  an append is in flight, or within 40 ms of the last `token` event, share the next one. Any other event sends them on at once.
 - **Failure.** Any failure in the worker becomes an `error` event carrying the shared error
   envelope, then `end`. Tokens already produced are written first.
 - **A sleeping worker** only delays the reply: the job waits in the queue, and the relay keeps
