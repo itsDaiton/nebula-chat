@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/itsDaiton/nebula-chat/security/advisories/new
+    about: Please report vulnerabilities privately, not as an issue.
+  - name: Setup help
+    url: https://github.com/itsDaiton/nebula-chat/blob/main/docs/getting-started.md#troubleshooting
+    about: Common local setup problems and their fixes.

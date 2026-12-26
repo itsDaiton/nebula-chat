@@ -1,0 +1,60 @@
+# Design
+
+How every client screen looks. The style is called **Quiet depth**: neutral surfaces that lift by shade, with colour kept for status.
+UI text lives in `apps/client/src/resources.ts`.
+
+## Rules
+
+- **One raised sheet.** Content sits on a single sheet over a quiet canvas, with no full-width header. The left
+  panel holds the logo, search and account menu; the title and panel buttons sit in the sheet.
+- **Lift by shade, not outline.** Menus, dialogs and cards use a lighter or darker fill and a soft shadow. Thin
+  lines only split rows.
+- **Logo.** The new chat galaxy, as four arms around a star. In the app it is one colour beside the "nebula chat" wordmark (`NebulaLogo`); the coloured
+  version (`apps/client/public/icon.svg`) is for the favicon and pages outside the app.
+- **No solid-white surfaces in dark mode.** The send button is the only element filled with the
+  foreground colour; primary buttons use a raised neutral. Light mode keeps the near-black primary.
+- **Status colours only for status.** Green, amber and red mark state. Provider logos and the teal and rose stars
+  of the galaxy (new chat, 404) and nebula (sign-in) are the only other colours.
+- **Readable text.** At least 4.5:1 contrast in both themes; disabled controls are exempt.
+- **One type scale.** 11, 12, 13, 14, 16, 20 and 44 px, plus 32 px for the greeting on a phone and the CLI sign-in code. Geist for text and
+  figures; Geist Mono only for code and content shown verbatim.
+- **One corner scale.** 6 (small marks), 10 (controls and rows), 14 (cards inside a surface), 20 (sheet, dialogs,
+  menus, composer) and fully round.
+- **Hover and focus.** Hover is one step of shade. Keyboard focus is a 2 px foreground outline, offset 2 px.
+- **Loading, empty, error.** Loading is grey blocks in the shape of the content. Empty and error share one centred
+  layout: icon, title, one line, and an action when there is one.
+- **Narrow windows.** Below 1180 px the right panel floats over the sheet. Tables hide their least important
+  columns instead of being cut off.
+- **Phones.** Buttons and rows are at least 44 px, and keyboard shortcuts are not shown.
+- **"tokens", never "tok".** Write the full word in every label, tooltip and table.
+- **Account in one place.** The left panel's footer is the account menu (Settings, Admin, sign
+  out). Guests get Sign in and Sign up there.
+- **Avatars are neutral.** Initials sit on a raised neutral circle until the User uploads an image.
+- **Settings is a modal** over the app, with no route of its own.
+- **The Inspector shows one view per Reply mode**, without tabs. Its Session view never shows the system prompt.
+
+## Colour tokens
+
+They live in `apps/client/src/styles/globals.css`.
+
+| Token                | Light     | Dark      |
+| -------------------- | --------- | --------- |
+| `--canvas`           | `#ececec` | `#080808` |
+| `--panel`            | `#ffffff` | `#161616` |
+| `--popover`          | `#ffffff` | `#1f1f1f` |
+| `--raised`           | `#f4f4f4` | `#202020` |
+| `--hover`            | `#e0e0e0` | `#1c1c1c` |
+| `--border`           | `#ececec` | `#242424` |
+| `--border-strong`    | `#d8d8d8` | `#333333` |
+| `--foreground`       | `#0a0a0a` | `#f5f5f5` |
+| `--muted-foreground` | `#595959` | `#a6a6a6` |
+| `--faint`            | `#5f5f5f` | `#969696` |
+| `--success`          | `#157038` | `#22c55e` |
+| `--warning`          | `#a14a06` | `#f59e0b` |
+| `--destructive`      | `#b51919` | `#f87171` |
+| `--star`             | `#0a8f7c` | `#4fd6c0` |
+| `--rose`             | `#c2386a` | `#ff8fb0` |
+
+Primary buttons are filled with `--foreground` in light mode and `#3a3a3a` in dark mode.
+A destructive button filled with colour uses `#d92626` with white text in both themes. Code comments are `#6b6b6b`
+light and `#8f8f8f` dark; code strings are `#426e44` and `#a5c89a`.

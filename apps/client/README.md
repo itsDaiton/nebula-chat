@@ -1,60 +1,23 @@
-# Nebula Chat Client
+# Nebula Chat client
 
-The frontend is a React 19 + Vite SPA for Nebula Chat.
+The web app: React 19 and Vite, with TanStack Router and Query, Zustand, and shadcn/ui on Tailwind.
 
-It provides:
-- Chat UI with streaming assistant responses
-- Session list/search navigation
-- Run inspector for every step of an assistant reply
-- Admin console for users, sessions, runs, usage and operations
-- Responsive layout built with Tailwind and shadcn/ui
-
-## Prerequisites
-
-- Node.js `26.12.1` (repo `.nvmrc`)
-- pnpm `>=12` (pinned to `12.10.0` via `packageManager`)
-
-## Local setup
-
-1. Install dependencies from the monorepo root:
-
-   ```bash
-   pnpm install
-   ```
-
-2. Create frontend env file:
-
-   ```bash
-   cp apps/client/.env.example apps/client/.env
-   ```
-
-3. Set `VITE_API_URL` in `apps/client/.env`:
-
-   ```env
-   VITE_API_URL=http://localhost:3000
-   ```
-
-4. Start the app:
-
-   ```bash
-   pnpm --filter @nebula-chat/client run dev
-   ```
-
-The frontend runs at `http://localhost:5173`.
-
-## Scripts
-
-Run from the repo root:
+[Getting started](../../docs/getting-started.md) runs it together with the server and worker. To start only the client, on
+<http://localhost:5173>:
 
 ```bash
 pnpm --filter @nebula-chat/client run dev
-pnpm --filter @nebula-chat/client run build
-pnpm --filter @nebula-chat/client run preview
-pnpm --filter @nebula-chat/client run typecheck
-pnpm --filter @nebula-chat/client run generate:api  # Regenerate the Orval client from openapi/openapi.yaml
 ```
 
-## Container notes
+| Script         | What it does                                          |
+| -------------- | ----------------------------------------------------- |
+| `dev`          | Vite dev server with hot reload                       |
+| `build`        | Type check and production build, into `build/`        |
+| `preview`      | Serve the production build                            |
+| `typecheck`    | Type check only                                       |
+| `test`         | Unit tests                                            |
+| `generate:api` | Regenerate the API client from `openapi/openapi.yaml` |
 
-If you want to containerize this package manually, you can still build/run it with Podman or
-Docker. For local development, the pnpm flow above is the recommended path.
+`VITE_API_URL` in `apps/client/.env` is the API it talks to.
+
+Conventions are in [AGENTS.md](./AGENTS.md), and how screens should look in [docs/design.md](../../docs/design.md).

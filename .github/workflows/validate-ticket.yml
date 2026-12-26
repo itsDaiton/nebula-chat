@@ -1,8 +1,8 @@
 name: Validate ticket
 
-# Enforces the ticket format (docs/agents/issue-tracker.md#ticket-anatomy) on every issue —
-# humans and agents alike. It can't hard-block issue creation the way a PR check blocks a merge,
-# so it flags instead: auto-applies needs-triage, and on a malformed ticket it labels
+# Enforces the ticket format (.claude/docs/issue-tracker.md#ticket-anatomy) on every ticket —
+# humans and agents alike; reports filed through the issue forms are left alone. It can't hard-block issue
+# creation the way a PR check blocks a merge, so it flags instead: auto-applies needs-triage, and on a malformed ticket it labels
 # `malformed-ticket`, posts/updates a comment listing what's wrong, and fails the run.
 
 on:
@@ -30,6 +30,9 @@ jobs:
             // anatomy — skip them entirely.
             const EXEMPT = ['backlog', 'epic'];
             if (labels.some((l) => EXEMPT.includes(l))) return;
+
+            // A bug or feature form (its body opens with a `###` label) is a report, not a ticket; it sets its own labels.
+            if (/^###\s/.test(body)) return;
 
             const TRIAGE_STATES = ['needs-triage', 'needs-info', 'ready-for-agent', 'ready-for-human', 'wontfix'];
 
@@ -62,7 +65,7 @@ jobs:
             const comments = await github.rest.issues.listComments({ owner, repo, issue_number: number, per_page: 100 });
             const existing = comments.data.find((c) => c.body && c.body.includes(marker));
             const hasMalformed = labels.includes('malformed-ticket');
-            const anatomy = `https://github.com/${owner}/${repo}/blob/main/docs/agents/issue-tracker.md#ticket-anatomy`;
+            const anatomy = `https://github.com/${owner}/${repo}/blob/main/.claude/docs/issue-tracker.md#ticket-anatomy`;
 
             if (problems.length) {
               const md = `${marker}\n⚠️ **This ticket does not match the required format** ([ticket anatomy](${anatomy})):\n\n` +

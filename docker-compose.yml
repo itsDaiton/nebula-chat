@@ -54,14 +54,16 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-  # Local OTLP backend: Grafana, Tempo and Loki, no Collector, traces linked to their log lines.
+  # Optional local OTLP backend: Grafana, Tempo and Loki, no Collector, traces linked to their log lines.
   # The app only speaks OTLP to OTEL_EXPORTER_OTLP_ENDPOINT, so swapping it is env (ADR-0007/0023).
   otel-lgtm:
     image: grafana/otel-lgtm:0.43.0
     container_name: otel-lgtm
+    # Off by default: `docker compose --profile observability up -d`.
+    profiles: ["observability"]
     ports:
-      # Grafana UI — 3001 on the host because the server itself defaults to 3000.
-      - "127.0.0.1:3001:3000"
+      # Grafana UI — 3002 on the host because the server takes 3000 and the worker 3001.
+      - "127.0.0.1:3002:3000"
       - "127.0.0.1:4317:4317"
       - "127.0.0.1:4318:4318"
     environment:

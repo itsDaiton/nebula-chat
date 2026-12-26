@@ -1,0 +1,41 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug, needs-triage]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a new chat
+        2. …
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - The hosted app (nebula-chat.cz)
+        - A local copy
+        - A self-hosted deployment
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Browser, operating system and version or commit
+      placeholder: Firefox 140 on Windows 11, commit 1a2b3c4
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Any errors from the browser console, server or worker. Remove API keys and personal data first.
+      render: text

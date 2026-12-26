@@ -1,6 +1,12 @@
+---
+name: Ticket
+about: 'For maintainers: a fully specified piece of work, ready to implement'
+labels: needs-triage
+---
+
 <!--
-Nebula-chat ticket — the single template for every issue. Humans: this pre-fills a new issue; keep the
-`## headings` and fill each one. Agents (/to-tickets, /triage, by hand): fill THIS skeleton — it is
+Nebula-chat ticket. Humans: this pre-fills a new issue; keep the `## headings` and fill each one.
+Agents (/to-tickets, /triage, by hand): fill THIS skeleton, without the front matter — it is
 authoritative, no matter what a skill's built-in template says.
 
 A ticket is a PRE-IMPLEMENTATION artifact an agent may pick up with no other context. Write it that way:
@@ -12,7 +18,7 @@ A ticket is a PRE-IMPLEMENTATION artifact an agent may pick up with no other con
     `type(scope): NEB-<n> summary` (feat/fix only; `!` for a breaking/major change). It becomes the PR title.
   • Labels: `needs-triage` is applied automatically. Triage adds area/lib labels (`app:server`, `app:client`,
     `lib:db`, …) and a state (`ready-for-agent` / `ready-for-human` / `needs-info`).
-  • Full guidance: docs/agents/issue-tracker.md#ticket-anatomy. A validate-ticket CI check flags anything
+  • Full guidance: .claude/docs/issue-tracker.md#ticket-anatomy. A validate-ticket CI check flags anything
     that doesn't match this shape.
 -->
 
@@ -37,7 +43,7 @@ terse here; this is where the grilling that produced the ticket gets written dow
 
 | Area / package | What changes |
 | -------------- | ------------ |
-|  |  |
+|                |              |
 
 ## Acceptance criteria
 

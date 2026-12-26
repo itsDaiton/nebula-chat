@@ -2,7 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "ignoreFiles": ["scripts/bundleLauncher.cjs"]
+      "ignoreFiles": ["scripts/bundleLauncher.cjs", ".claude/skills/refresh-media/scripts/*.mjs"]
     },
     "apps/client": {
       "project": ["src/**/*.{ts,tsx,css}"],

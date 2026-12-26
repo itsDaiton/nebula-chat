@@ -2,6 +2,14 @@
   "private": true,
   "name": "nebula-chat",
   "version": "10.8.7",
+  "description": "Open-source AI platform for Agents that plan, research and critique together, with every step in view.",
+  "license": "MIT",
+  "homepage": "https://www.nebula-chat.cz",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itsDaiton/nebula-chat.git"
+  },
+  "bugs": "https://github.com/itsDaiton/nebula-chat/issues",
   "packageManager": "pnpm@12.10.0",
   "engines": {
     "node": ">=26.12.1 <27",
@@ -9,6 +17,9 @@
   },
   "scripts": {
     "preinstall": "npx only-allow pnpm",
+    "setup:env": "node --no-warnings scripts/setup-env.ts",
+    "db:migrate": "turbo run build --filter=@nebula-chat/db --output-logs=errors-only && pnpm --filter @nebula-chat/db db:migrate",
+    "dev": "turbo run dev --env-mode=loose",
     "backend": "pnpm --filter @nebula-chat/server",
     "frontend": "pnpm --filter @nebula-chat/client",
     "worker": "pnpm --filter @nebula-chat/worker",

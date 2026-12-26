@@ -16,7 +16,7 @@ const EXCLUDED_DIRS = new Set(['.git', '__pycache__', '__pypackages__']);
 // the edit fails here. After re-applying the edit from git history, update the hash.
 const PATCHED: Record<string, string> = {
   tdd: '666b3db3407f0f25f8354470062fac40023c530ae44b9c338cd6f380785e0428',
-  'to-tickets': 'd8efd6b1824bee1868a96b37d26f7e2a1f3b2bb9ca7dbcaa4e8183e29be42f97',
+  'to-tickets': 'c60ced07179db7e46a85f2132538c0a38d61907320ff468e99f5e9c70302f875',
 };
 
 const collect = (dir: string, prefix = ''): SkillFile[] =>

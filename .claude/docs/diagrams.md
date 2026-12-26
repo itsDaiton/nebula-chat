@@ -5,7 +5,7 @@ them. GitHub renders it, it diffs as text, and an agent can read and edit it lik
 (PNG, SVG, Excalidraw files): a picture nobody can diff goes stale unnoticed.
 
 - **Where it goes.** System-level views (deployment, workspace packages, data model, Redis keyspace, flows
-  that cross apps) in [docs/architecture.md](../architecture.md). A feature's own flows beside its prose
+  that cross apps) in [docs/architecture.md](../../docs/architecture.md). A feature's own flows beside its prose
   in a topic doc (`docs/auth.md`, `docs/logging.md`). An ADR may draw the decision it records. A package
   `AGENTS.md` links to a diagram rather than copying it.
 - **Which kind.** `flowchart` for structure and pipelines, `sequenceDiagram` for a request or job that crosses

@@ -70,15 +70,13 @@ Skills absent from the lock (`resolving-merge-conflicts`, archived upstream, and
 
 ## Tickets and domain docs
 
-- Tracker: GitHub Issues (`itsDaiton/nebula-chat`) via `gh`; labels in `docs/agents/triage-labels.md`.
-- A new ticket fills `.github/ISSUE_TEMPLATE.md` and follows the Ticket anatomy in
-  `docs/agents/issue-tracker.md` — this overrides any thinner template a skill embeds. Title it
+- Tracker: GitHub Issues (`itsDaiton/nebula-chat`) via `gh`; labels in `.claude/docs/triage-labels.md`.
+- A new ticket fills `.github/ISSUE_TEMPLATE/ticket.md` and follows the Ticket anatomy in
+  `.claude/docs/issue-tracker.md` — this overrides any thinner template a skill embeds. Title it
   `type(scope): NEB-<n> summary`; label it `app:server` / `app:client` / `lib:<name>` plus a triage label.
-- **Client UI tickets start from the mockups.** Before any UI edit, do the required steps in
-  `docs/design/redesign/README.md`: load the "Nebula Redesign Mockups" artifact and look at every
-  screenshot the ticket names. A hook blocks client `.tsx`/`.css` edits until you have; if the artifact
-  won't load, stop and tell the user.
-- Domain: one `GLOSSARY.md` plus `docs/adr/` — see `docs/agents/domain.md`. Both are produced upstream
+- **Client UI follows `docs/design.md`.** A ticket may also name `shots/` files: they are in the maintainer's private
+  "Nebula Redesign Mockups" artifact. Look at them before editing; if it won't load, say so and work from `docs/design.md`.
+- Domain: one `GLOSSARY.md` plus `docs/adr/` — see `.claude/docs/domain.md`. Both are produced upstream
   during `/grill-with-docs`, not during implementation.
 
 ## Compact instructions

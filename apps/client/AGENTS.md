@@ -2,11 +2,7 @@
 
 Conventions specific to the React SPA. See the [root AGENTS.md](../../AGENTS.md) for monorepo-wide commands, git workflow, and cross-cutting rules (no barrels, `type` not `interface`, arrow functions) that also apply here.
 
-**Redesign mockups are required input, not optional reading.** Before writing any UI, follow
-[docs/design/redesign](../../docs/design/redesign/README.md#required-steps-for-every-ui-ticket): fetch every
-screenshot your ticket names from the Claude artifact "Nebula Redesign Mockups" and look at it. The
-`require-redesign-shots` hook blocks `.tsx`/`.css` edits under `src/` until a session has read one. If the
-artifact can't be loaded, stop and tell the user; never build the UI from the ticket text alone.
+Before writing any UI, read [docs/design.md](../../docs/design.md): the rules and colour tokens every screen follows.
 
 ---
 
@@ -123,6 +119,7 @@ when it reads a matching file; any other agent opens the file when it works in t
 | [client-routing](../../.claude/rules/client-routing.md)                   | TanStack Router files, guards, loaders, search params              |
 | [client-state](../../.claude/rules/client-state.md)                       | react-query, Zustand, auth state, chat streaming                   |
 | [client-components](../../.claude/rules/client-components.md)             | One component per file, shadcn/ui, `resources.ts` strings          |
+| [client-media](../../.claude/rules/client-media.md)                       | The icon's copies, and when to retake the README screenshots       |
 | [client-data-states](../../.claude/rules/client-data-states.md)           | Skeletons, kept data on refetch, route pending UI                  |
 | [client-loading-states](../../.claude/rules/client-loading-states.md)     | `loading` on buttons and menu items that fire a mutation           |
 | [client-forms](../../.claude/rules/client-forms.md)                       | react-hook-form with zod, `AuthForm`                               |

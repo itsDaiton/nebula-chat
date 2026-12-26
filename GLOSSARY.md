@@ -1,6 +1,6 @@
 # Nebula Chat
 
-An AI chat application: users hold Sessions with an LLM assistant that answers either directly or through an orchestrated Run of specialised Agents.
+An AI platform for Agents: a user gives a task in a Session, and it is answered by an orchestrated Run of specialised Agents, or directly by one Model.
 
 ## Language
 
