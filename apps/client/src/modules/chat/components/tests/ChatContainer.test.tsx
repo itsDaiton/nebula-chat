@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getGetMessageAllowanceMockHandler,
   getSendMessageMockHandler,
@@ -148,5 +148,73 @@ describe('ChatContainer when a Session fails to load', () => {
     release();
     expect(await screen.findByText('keep BullMQ?')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('ChatContainer opening a long Session', () => {
+  const thread = Array.from({ length: 70 }, (_, index) =>
+    aMessage(`m${index + 1}`, index % 2 ? 'assistant' : 'user', `Message ${index + 1}.`),
+  );
+
+  const openLongSession = async () => {
+    await holdSession({ isAnonymous: false, emailVerified: true });
+    server.use(
+      getListSessionsMockHandler({ sessions: [], nextCursor: null, hasMore: false }),
+      getGetMessageAllowanceMockHandler({ metered: false }),
+      getGetSessionMockHandler({
+        id: SESSION_ID,
+        title: 'Chat',
+        createdAt: '2026-06-15T11:00:00.000Z',
+        archived: false,
+        archivedAt: null,
+        messageCount: thread.length,
+        replyMode: 'direct',
+        parameters: {},
+        activeStreamId: null,
+        activeRunId: null,
+        waitingRun: null,
+      }),
+      getListMessagesMockHandler(thread),
+    );
+    await renderRoute(`/s/${SESSION_ID}`);
+    await screen.findByText('Message 70.');
+  };
+
+  beforeEach(() => {
+    useChatStreamStore.setState({
+      history: [],
+      reply: IDLE_REPLY,
+      sessionId: undefined,
+      streamId: null,
+    });
+  });
+
+  it('shows the newest Messages first, then every older one above them', async () => {
+    await openLongSession();
+    expect(screen.queryByText('Message 1.')).not.toBeInTheDocument();
+
+    await screen.findByText('Message 1.');
+
+    expect(screen.getAllByText(/^Message \d+\.$/).map((message) => message.textContent)).toEqual(
+      thread.map(({ content }) => content),
+    );
+  });
+
+  it('jumps to the newest Message on opening and scrolls smoothly to one sent after', async () => {
+    server.use(
+      getSendMessageMockHandler({
+        messageId: '22222222-2222-4222-8222-222222222222',
+        streamId: STREAM_ID,
+      }),
+      mockReplyStream(sseFrame('token', { token: 'Sure.' }), sseFrame('end', {})),
+    );
+    const scrollIntoView = vi.mocked(window.HTMLElement.prototype.scrollIntoView);
+
+    await openLongSession();
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'instant' });
+
+    await userEvent.type(screen.getByRole('textbox'), 'And now?{Enter}');
+    await screen.findByText('Sure.');
+    expect(scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'smooth' });
   });
 });

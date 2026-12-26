@@ -5,6 +5,7 @@ import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkele
 import { ChatScroller } from '@/modules/chat/components/chat-scroller';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import type { ChatThreadProps } from '@/modules/chat/types/types';
+import { drawOlderNearTop } from '@/modules/chat/utils/drawOlderNearTop';
 import { Galaxy } from '@/shared/components/Galaxy';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { cn } from '@/shared/utils/cn';
@@ -18,7 +19,7 @@ export const ChatThread = ({
   anchorRef,
   onRegenerate,
 }: ChatThreadProps) => {
-  const { history, reply } = useChatStreamStore();
+  const { history, firstDrawn, reply } = useChatStreamStore();
   const { isGuest } = useAuth();
 
   if (isEmpty) {
@@ -36,12 +37,15 @@ export const ChatThread = ({
         {isOpening ? (
           <ChatMessageSkeletons />
         ) : (
-          <ChatMessageList
-            history={history}
-            isStreaming={isStreaming}
-            isReplyStopped={reply.status === 'stopped'}
-            onRegenerate={onRegenerate}
-          />
+          <>
+            {firstDrawn > 0 && <div key={firstDrawn} ref={drawOlderNearTop} hidden />}
+            <ChatMessageList
+              history={history.slice(firstDrawn)}
+              isStreaming={isStreaming}
+              isReplyStopped={reply.status === 'stopped'}
+              onRegenerate={onRegenerate}
+            />
+          </>
         )}
       </TranscriptColumn>
     </ChatScroller>
