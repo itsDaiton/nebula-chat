@@ -20,7 +20,8 @@ export default defineConfig({
       'resend',
       'react',
       'react-dom',
-      'react-email',
     ],
+    // Only the components the emails use: loading all of react-email took a sixth of the server's cold start.
+    alwaysBundle: ['react-email'],
   },
 });

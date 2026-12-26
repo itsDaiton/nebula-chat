@@ -21,7 +21,8 @@ Three quarters of that boot was Node finding, reading and compiling thousands of
 3. **The same step fills the compile cache by loading modules, never by booting.** It loads what the entry file imports, not
    the entry file, in a process that gets placeholder settings instead of the deployment's and exits if anything connects.
 4. **The start command falls back to the plain build** when there is no bundle. A missing or stale cache is ignored by Node.
-5. **Work a boot does not need waits for its first use:** the auth email templates, `sharp` and the response serializers.
+5. **Work a boot does not need waits for its first use:** `sharp` and the response serializers. `libs/auth` carries only the
+   react-email components its emails use, not the whole package.
 
 ## Considered options
 
@@ -34,5 +35,5 @@ Three quarters of that boot was Node finding, reading and compiling thousands of
 
 - A package that reads files beside itself, or that OpenTelemetry should patch, must join `EXTERNAL` in the script. CI boots
   the bundles, which catches a missing file at boot but not one read later.
-- The first email, upload and response of each route after a boot pay the cost the boot no longer does.
+- The first upload and the first response of each route after a boot pay the cost the boot no longer does.
 - A response schema that cannot be serialized fails a test instead of the boot.

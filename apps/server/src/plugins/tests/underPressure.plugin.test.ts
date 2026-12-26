@@ -23,18 +23,22 @@ const blockEventLoop = (ms: number): void => {
   }
 };
 
+// Past the first seconds, when a sample may still hold the boot.
+const untilShed = (server: FastifyInstance) =>
+  vi.waitFor(
+    async () => {
+      blockEventLoop(50);
+      expect((await server.inject('/')).statusCode).toBe(503);
+    },
+    { timeout: 5_000, interval: 50 },
+  );
+
 const capture = captureLogger('info');
 let app: FastifyInstance;
 
 beforeAll(async () => {
   app = await createTestApp({ logger: capture.logger });
-  await vi.waitFor(
-    () => {
-      blockEventLoop(50);
-      expect(app.isUnderPressure()).toBe(true);
-    },
-    { timeout: 5_000, interval: 50 },
-  );
+  await untilShed(app);
 });
 
 afterAll(async () => {
@@ -66,20 +70,17 @@ describe('load shedding under event loop pressure', () => {
 });
 
 describe('load shedding right after boot', () => {
-  it('serves the first request although boot left no sample, and sheds a later stall', async () => {
+  it('serves the first requests although their samples hold the boot, and sheds a later stall', async () => {
     const booted = Fastify();
     await booted.register(underPressurePlugin);
     booted.get('/', () => 'ok');
     await booted.ready();
     // Longer than a sample, so the first one ends without a measurement.
     blockEventLoop(1_100);
-    await vi.waitFor(() => expect(booted.memoryUsage().eventLoopDelay).toBe(Infinity));
+    await vi.waitFor(() => expect(booted.isUnderPressure()).toBe(true));
 
     expect((await booted.inject('/')).statusCode).toBe(200);
-
-    blockEventLoop(1_100);
-    await vi.waitFor(() => expect(booted.memoryUsage().eventLoopDelay).not.toBe(Infinity));
-    expect((await booted.inject('/')).statusCode).toBe(503);
+    await untilShed(booted);
     await booted.close();
   });
 });
