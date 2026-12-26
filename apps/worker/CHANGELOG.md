@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.2.0...nebula-chat-worker-v3.2.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **server,worker:** check long Messages in bounded time ([#1411](https://github.com/itsDaiton/nebula-chat/issues/1411)) ([61cf613](https://github.com/itsDaiton/nebula-chat/commit/61cf613c43a1fb8357a054f48ed359bbc0b5c8fa))
+
 ## [3.2.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.1.2...nebula-chat-worker-v3.2.0) (2026-12-25)
 
 
