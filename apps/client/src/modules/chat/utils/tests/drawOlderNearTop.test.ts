@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   useChatStreamStore.getState().openSession(
     's1',
-    Array.from({ length: 100 }, (_, index) => ({ id: `m${index}`, role: 'user', content: 'hi' })),
+    Array.from({ length: 200 }, (_, index) => ({ id: `m${index}`, role: 'user', content: 'hi' })),
   );
 });
 afterEach(() => {
@@ -41,12 +41,15 @@ afterEach(() => {
 });
 
 describe('drawOlderNearTop', () => {
-  it.each([0, 700])('holds what is on screen in place, resting at %i px', (scrollTop) => {
+  it.each([
+    { place: 'near the top', scrollTop: 1500, added: 20 },
+    { place: 'at the very top, going further back', scrollTop: 0, added: 100 },
+  ])('holds what is on screen in place, resting $place', ({ scrollTop, added }) => {
     thread = attach(scrollTop);
     vi.advanceTimersByTime(100);
 
-    expect(drawn()).toBe(50);
-    expect(thread.viewport.scrollTop).toBe(scrollTop + 20 * ROW_PX);
+    expect(drawn()).toBe(30 + added);
+    expect(thread.viewport.scrollTop).toBe(scrollTop + added * ROW_PX);
   });
 
   it('draws nothing more while the thread rests at its end', () => {
@@ -58,7 +61,7 @@ describe('drawOlderNearTop', () => {
 
   it('waits for a scroll to end before it moves the thread', () => {
     thread = attach(2600);
-    for (let top = 2500; top >= 0; top -= 100) {
+    for (let top = 2500; top >= 100; top -= 100) {
       thread.scrollTo(top);
       vi.advanceTimersByTime(16);
     }
@@ -69,7 +72,7 @@ describe('drawOlderNearTop', () => {
   });
 
   it('waits for a held scrollbar to be let go', () => {
-    thread = attach(0);
+    thread = attach(100);
     const held = vi.spyOn(thread.viewport, 'matches').mockReturnValue(true);
     vi.advanceTimersByTime(1000);
     expect(drawn()).toBe(30);
@@ -79,12 +82,25 @@ describe('drawOlderNearTop', () => {
     expect(drawn()).toBe(50);
   });
 
+  it('waits for a finger resting on the thread to lift', () => {
+    thread = attach(100);
+    const touch = (type: string, touches: unknown[]) =>
+      thread?.viewport.dispatchEvent(Object.assign(new Event(type), { touches }));
+    touch('touchstart', [{}]);
+    vi.advanceTimersByTime(1000);
+    expect(drawn()).toBe(30);
+
+    touch('touchend', []);
+    vi.advanceTimersByTime(100);
+    expect(drawn()).toBe(50);
+  });
+
   it('draws the whole thread for find in page, in place', () => {
     thread = attach(2600);
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true }));
 
-    expect(drawn()).toBe(100);
-    expect(thread.viewport.scrollTop).toBe(2600 + 70 * ROW_PX);
+    expect(drawn()).toBe(200);
+    expect(thread.viewport.scrollTop).toBe(2600 + 170 * ROW_PX);
   });
 
   it('stops once the thread is gone', () => {
