@@ -1,4 +1,5 @@
 import type { AxiosRequestConfig } from 'axios';
+import { sessionReady } from '@/libs/auth/utils/sessionGate';
 import { SERVER_CONFIG } from '@/shared/config/serverConfig';
 
 // Orval's mutator for the SSE stream: axios buffers the whole body, so this is a fetch that
@@ -17,6 +18,7 @@ export const streamClient = async <T>(
     ),
   ).toString();
   const url = SERVER_CONFIG.getApiEndpoint(config.url ?? '');
+  await sessionReady();
   const response = await fetch(query ? `${url}?${query}` : url, {
     method: config.method,
     // Only a request with a body declares one: a JSON content type on a GET forces a CORS preflight.

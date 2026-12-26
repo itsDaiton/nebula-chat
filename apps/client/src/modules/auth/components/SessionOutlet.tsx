@@ -4,12 +4,11 @@ import { SessionError } from '@/modules/auth/components/SessionError';
 import { SessionPending } from '@/modules/auth/components/SessionPending';
 import { sessionBootstrapOptions } from '@/modules/auth/utils/sessionBootstrap';
 
-// The guard has already resolved the session on the way in; this holds the app back when sign-out
-// resets it, so nothing fetches as nobody while a Guest is re-minted.
+// Holds the app back after a sign-out, which leaves the session stale until a Guest is re-minted. With no session yet
+// (a page load), the guard has let only the chat in: it renders for a User it does not know yet.
 export const SessionOutlet = () => {
-  const { isPending, isError } = useQuery(sessionBootstrapOptions);
+  const { data, isStale, isError } = useQuery(sessionBootstrapOptions);
 
-  if (isPending) return <SessionPending />;
-  if (isError) return <SessionError />;
-  return <Outlet />;
+  if (data === undefined || !isStale) return <Outlet />;
+  return isError ? <SessionError /> : <SessionPending />;
 };

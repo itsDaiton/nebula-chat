@@ -8,8 +8,8 @@ export const useAfterSignOut = () => {
   const onIdentityChange = useIdentityChange();
 
   return () => {
-    // Reset first: the gate unmounts the app before anything can fetch without a session.
-    void queryClient.resetQueries({ queryKey: authQueryKeys.sessionBootstrap });
+    // Invalidated first: `SessionOutlet` unmounts the app, and every request waits for the new Guest.
+    void queryClient.invalidateQueries({ queryKey: authQueryKeys.sessionBootstrap });
     onIdentityChange();
   };
 };

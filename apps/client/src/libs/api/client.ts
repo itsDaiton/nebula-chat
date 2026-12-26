@@ -1,6 +1,7 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios';
 import type { AppError } from '@nebula-chat/errors';
 import { toAppError } from '@/libs/api/utils/toAppError';
+import { sessionReady } from '@/libs/auth/utils/sessionGate';
 import { SERVER_CONFIG } from '@/shared/config/serverConfig';
 
 export const axiosInstance = axios.create({
@@ -23,6 +24,7 @@ export const axiosClient = async <T>(
   config: AxiosRequestConfig,
   options?: AxiosRequestConfig,
 ): Promise<T> => {
+  await sessionReady();
   const response: AxiosResponse<T> = await axiosInstance({
     ...config,
     ...options,

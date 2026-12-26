@@ -26,7 +26,8 @@ menu item that fires a mutation) are a separate concern.
   picks the skeleton, error or empty state for every admin table.
 - **Routes.** The router's defaults (`routing/router.ts`) show `RoutePending` for any loader or `beforeLoad`
   slower than 150 ms and hold it at least 300 ms. A route with chrome of its own sets `pendingComponent`:
-  `/admin` renders `AdminPending`, the admin shell with a skeleton body; `_app` keeps `SessionPending`.
+  `/admin` renders `AdminPending`, the admin shell with a skeleton body; `_app` keeps `SessionPending`,
+  but not for the chat, whose shell shows its own loading states until the session is known.
   The chat page stays mounted across `/` and `/s/:id`: it shows `ChatMessageSkeletons` while a Session loads, and
   its composer takes text but no send until then.
 - **Tests** hold the request in the generated MSW handler (await a promise the test resolves, or

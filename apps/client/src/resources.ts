@@ -194,6 +194,8 @@ export const resources = {
   auth: {
     loading: 'Getting things ready...',
     sessionFailed: "We couldn't connect you right now. Refresh the page to try again.",
+    chatSessionFailed:
+      "We couldn't connect you right now. Anything you typed is still here. Send it or try again to reconnect.",
     page: {
       or: 'or',
       continueWithoutAccount: 'Continue without an account',
