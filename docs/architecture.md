@@ -351,7 +351,7 @@ sequenceDiagram
   envelope, then `end`. Tokens already produced are written first.
 - **A sleeping worker** only delays the reply: the job waits in the queue, and the relay keeps
   the SSE response open with keep-alive comments.
-- **Resume.** A dropped connection reconnects with backoff, sending the last event id it saw
+- **Resume.** A dropped connection, or one silent for longer than the keep-alives allow, reconnects with backoff, sending the last event id it saw
   (`lastEventId`, or `Last-Event-ID` from an `EventSource`); the relay reads on from exactly that
   entry, and the client skips any entry at or before it, so no token is lost or doubled. Once the
   stream has expired the relay answers 404 and the client shows the persisted Message instead.

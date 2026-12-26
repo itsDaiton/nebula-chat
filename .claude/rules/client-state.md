@@ -30,7 +30,8 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   `readReplyStream` is only called from `followStream.ts`; its generated react-query hook (`useReadReplyStream`) must never be used, because it
   would go through axios and buffer the body. A dropped stream reconnects with backoff, passing the last
   event id as `lastEventId` and skipping any entry at or before it; a 404 (expired) shows the saved
-  Messages instead. `resume` re-attaches to a Session's `activeStreamId`, and its `activeRunId` for a Run (called render-time from
+  Messages instead. A connection on which nothing arrives for two keep-alive intervals and a bit counts as dropped, and once the
+  retries run out offline it waits for the network. `resume` re-attaches to a Session's `activeStreamId`, and its `activeRunId` for a Run (called render-time from
   `useReplyResume`), and `stopReply` posts `cancelReplyStream`, deferred until the send names the stream.
   The newest reply's lifecycle is the one `reply: ReplyState` union in the store (`sending` → `streaming` →
   `idle` | `stopped` | `failed`, with `navigating` holding that end while a new chat moves to its route).

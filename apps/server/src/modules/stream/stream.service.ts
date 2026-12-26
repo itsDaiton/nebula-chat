@@ -1,12 +1,9 @@
-import { parseReplyStreamEvent } from '@nebula-chat/contracts';
+import { parseReplyStreamEvent, REPLY_STREAM_KEEP_ALIVE_MS } from '@nebula-chat/contracts';
 import { INTERNAL_ERROR_ENVELOPE, NotFoundError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import { streamRepository } from '@server/modules/stream/stream.repository';
 import type { StreamLogger } from '@server/modules/stream/stream.types';
 import { SSE_KEEP_ALIVE, sseEvent } from '@server/utils/sse';
-
-/** How long one read waits for a new entry before the relay sends a keep-alive. */
-const RELAY_BLOCK_MS = 15_000;
 
 export const streamService = {
   /** Records who may read the reply and names it as the Session's latest, ahead of its job. */
@@ -77,7 +74,7 @@ export const streamService = {
     let lastId = afterId;
     try {
       while (!signal.aborted) {
-        const entries = await reader.read(lastId, RELAY_BLOCK_MS);
+        const entries = await reader.read(lastId, REPLY_STREAM_KEEP_ALIVE_MS);
         if (entries.length === 0) write(SSE_KEEP_ALIVE);
         for (const entry of entries) {
           lastId = entry.id;

@@ -6,6 +6,9 @@ export const SESSION_TITLE_MAX_LENGTH = 200;
 /** The part of a first message a new Session's title is cut from; well under the title limit. */
 export const SESSION_TITLE_FROM_MESSAGE_LENGTH = 50;
 
+/** The longest a reply stream says nothing: the server then sends a keep-alive, so the client knows it is alive. */
+export const REPLY_STREAM_KEEP_ALIVE_MS = 15_000;
+
 /** The image types a Profile image upload may be, by what the bytes decode as rather than the declared type. */
 export const PROFILE_IMAGE_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 
