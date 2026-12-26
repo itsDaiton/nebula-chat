@@ -1,14 +1,14 @@
 {
-  ".": "10.8.7",
-  "apps/client": "6.7.3",
-  "apps/server": "6.1.5",
+  ".": "10.9.0",
+  "apps/client": "6.8.0",
+  "apps/server": "6.2.0",
   "libs/db": "2.2.2",
   "openapi": "6.1.1",
   "libs/otel": "3.0.0",
   "libs/redis": "0.3.2",
-  "libs/auth": "4.0.1",
+  "libs/auth": "4.1.0",
   "libs/errors": "0.3.1",
   "apps/cli": "3.1.0",
   "libs/contracts": "2.2.1",
-  "apps/worker": "3.2.4"
+  "apps/worker": "3.3.0"
 }

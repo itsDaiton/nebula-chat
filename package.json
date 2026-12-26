@@ -1,7 +1,7 @@
 {
   "private": true,
   "name": "nebula-chat",
-  "version": "10.8.7",
+  "version": "10.9.0",
   "description": "Open-source AI platform for Agents that plan, research and critique together, with every step in view.",
   "license": "MIT",
   "homepage": "https://www.nebula-chat.cz",
