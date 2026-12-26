@@ -476,7 +476,8 @@ flowchart TD
 - **The reply stream** is the one request that bypasses axios: it needs the raw `Response` body.
 - **Routing** is file-based TanStack Router
   ([ADR-0025](./adr/0025-tanstack-router-replaces-react-router.md)); a `beforeLoad` guard on the
-  pathless `_app` route resolves the session before any page renders.
+  pathless `_app` route resolves the session before any page but the chat renders. The chat shell shows at once, and
+  its requests wait for the session.
 
 ## Build, release and deploy
 

@@ -59,7 +59,7 @@ sequenceDiagram
   A->>PG: insert users (is_anonymous = true)
   A->>R: auth:* sign-in session
   A-->>C: Set-Cookie session_token + session_data
-  Note over C: the app renders only now
+  Note over C: held requests go out, and pages other than the chat render
 ```
 
 ## Sessions and cookies

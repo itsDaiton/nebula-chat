@@ -30,7 +30,7 @@ const ICONS = {
 
 /** Four random starter prompts for a new chat: picking one fills the composer, ready to send or edit. A Guest sees none, so a capped allowance is not spent on a throwaway prompt. */
 export const ChatStarters = () => {
-  const { isGuest } = useAuth();
+  const { user, isGuest } = useAuth();
   const isWalled = useComposerWall();
   const starters = useMemo(() => pickStarters(resources.chat.starters), []);
   const { fill, clearOnLeave } = useStarterFill();
@@ -39,7 +39,12 @@ export const ChatStarters = () => {
   if (isGuest || isWalled) return null;
 
   return (
-    <div ref={clearOnLeave} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div
+      ref={clearOnLeave}
+      className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+      // Until the User is known they keep their place unseen: a Guest gets none.
+      style={{ visibility: user ? undefined : 'hidden' }}
+    >
       {starters.map(({ icon, prompt }) => {
         const Icon = ICONS[icon];
         return (

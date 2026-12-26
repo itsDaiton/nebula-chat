@@ -96,8 +96,8 @@ generate:api` after any backend change; generated files are never hand-edited.
 
 Auth is not in `openapi.yaml`, so it goes through better-auth's own client (`libs/auth/client.ts`), never
 Orval. The `_app` route guard (`routes/_app.tsx`) resolves `get-session` and, with no
-session, mints a Guest via `signIn.anonymous()` before any route renders — the server never mints one and
-every API route `401`s without a session. Read the session with `useAuth`, which wraps better-auth's
+session, mints a Guest via `signIn.anonymous()`; every request waits for it at the session gate
+(`libs/auth/utils/sessionGate.ts`) — the server never mints one and every API route `401`s without a session. Read the session with `useAuth`, which wraps better-auth's
 `useSession`; never copy it into a Zustand store or `useState`.
 
 ## Client state — Zustand

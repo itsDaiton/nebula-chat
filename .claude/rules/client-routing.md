@@ -20,10 +20,15 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   the source of truth. Read a path param with `useParams({ strict: false })` from a component shared by
   several routes, or `getRouteApi('<route id>')` from a page that belongs to one.
 - **Guards.** `routes/_app.tsx` is a pathless layout whose `beforeLoad` ensures the auth session
-  (`sessionBootstrapOptions`, minting a Guest when there is none) before any child page or loader runs, so a
-  page never renders, or fetches, without one. A new guard (a Registered-only subtree) is another pathless
+  (`sessionBootstrapOptions`, minting a Guest when there is none) before any page but the chat renders, and before
+  any of them fetches. A new guard (a Registered-only subtree) is another pathless
   layout with its own `beforeLoad` that throws `redirect({ to })`. `SessionOutlet` also holds the app back
-  while sign-out resets the session, so nothing fetches as nobody while a Guest is re-minted.
+  after a sign-out, which leaves the session stale until a Guest is re-minted.
+- **The chat shell does not wait.** Production's API sleeps when idle and takes about a minute to wake, so `/` and `/s/:id` render at
+  once. Their requests do wait: the guard calls `holdRequestsUntil` (`libs/auth/utils/sessionGate.ts`), and the axios, stream and better-auth
+  clients await `sessionReady()` first; only `ensureSession` and the catalog's first try go past it. In the shell the User
+  can be unknown (`useAuth().user` is null, neither Guest nor Registered): show nothing meant for either. While nothing answers, the bootstrap
+  keeps trying for about two minutes; if it gives up, a toast says so and the shell and its draft stay.
 - **Admin guard.** `routes/_app/admin/route.tsx` (`/admin`) runs `requireTwoFactorAdmin`
   (`modules/admin/shared/utils/adminGuard.ts`) in `beforeLoad`: an Admin whose auth session passed 2FA gets `AdminLayout`; an
   Admin without it is redirected to `/` with Settings open on Security; everyone else gets `notFound()`. `/admin` is the Overview (`range` and `figure` in the URL, no right panel). A new admin
