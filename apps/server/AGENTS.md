@@ -10,7 +10,8 @@ Run from `apps/server` (or `pnpm --filter @nebula-chat/server run <cmd>` from th
 
 ```bash
 pnpm dev              # nodemon (see nodemon.json): restarts on src, .env and built lib changes — assumes lib artifacts already built
-pnpm start            # node dist/src/server.js (production)
+pnpm start            # node dist/src/server.js
+pnpm bundle           # after build: dist/src/bundle/, what Render starts (ADR-0045)
 pnpm generate:openapi # regenerate openapi/openapi.yaml from live route schemas
 ```
 

@@ -41,6 +41,8 @@ scripts:
   - 'prettier.config.mts'
 # Root-level files that change how every package is installed, linted, typechecked or built: any of these rebuilds everything.
 shared:
+  - 'scripts/boot-bundles.sh'
+  - 'scripts/bundle-app.ts'
   - 'scripts/post-sonar-quality-comment.ts'
   - 'scripts/path-filters.sh'
   - '.github/workflows/build.yml'

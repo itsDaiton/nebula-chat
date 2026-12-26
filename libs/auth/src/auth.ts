@@ -36,7 +36,6 @@ import type { OnUserDeleted } from './accountDeletion/userDeletion';
 import { userDeletionHooks } from './accountDeletion/userDeletion';
 import { adminTrustDevicePlugin } from './adminTrustDevice';
 import { ADMIN_ROLES } from './adminRoles';
-import { passwordResetEmail, verificationEmail } from './authEmails';
 import { createBeforeHook } from './beforeHook';
 import { claimSessions } from './claim';
 import { cliBearerPlugin, cliLoginPlugin } from './cliLogin';
@@ -47,6 +46,9 @@ import { withProviderImageKept } from './socialProviders';
 import type { SocialProviderCredentials } from './socialProviders';
 import { APP_NAME, EMAIL_LINK_TTL_SECONDS } from './emailLink';
 import { markTwoFactorVerifiedSession } from './twoFactorSession';
+
+// Loaded with the first email: react-email took a sixth of the server's cold start.
+const loadAuthEmails = () => import('./authEmails');
 
 // Per client IP, keyed by path; `window` is in seconds. A custom rule replaces better-auth's default for that path.
 const AUTH_RATE_LIMIT_RULES = {
@@ -152,7 +154,7 @@ export const createAuth = ({
       minPasswordLength: PASSWORD_MIN_LENGTH,
       maxPasswordLength: PASSWORD_MAX_LENGTH,
       sendResetPassword: async ({ user, url }) =>
-        sendEmail(await passwordResetEmail({ user, url })),
+        sendEmail(await (await loadAuthEmails()).passwordResetEmail({ user, url })),
       resetPasswordTokenExpiresIn: EMAIL_LINK_TTL_SECONDS,
       revokeSessionsOnPasswordReset: true,
       // The reset link was emailed to this address, so following it proves ownership.
@@ -170,7 +172,7 @@ export const createAuth = ({
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) =>
-        sendEmail(await verificationEmail({ user, url })),
+        sendEmail(await (await loadAuthEmails()).verificationEmail({ user, url })),
     },
     hooks: {
       before: createBeforeHook(db),

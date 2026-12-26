@@ -16,7 +16,8 @@ Run from `apps/worker` (or `pnpm --filter @nebula-chat/worker run <cmd>`, or `pn
 
 ```bash
 pnpm dev     # nodemon: restarts on src, .env and built lib changes — assumes lib artifacts already built
-pnpm start   # node dist/src/worker.js (production)
+pnpm start   # node dist/src/worker.js
+pnpm bundle  # after build: dist/src/bundle/, what Render starts (ADR-0045)
 pnpm test    # vitest run
 ```
 
