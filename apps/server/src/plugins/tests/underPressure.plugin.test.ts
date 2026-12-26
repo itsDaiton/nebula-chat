@@ -1,11 +1,11 @@
 import Fastify from 'fastify';
 import type { FastifyInstance } from 'fastify';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
 import underPressurePlugin from '@server/plugins/underPressure.plugin';
 import { createTestApp } from '@server/test/app';
 
-// env.ts parses on first import; 1 ms is a limit a short busy-wait is sure to exceed.
+// env.ts parses on first import, which is before this file's own code; 1 ms is a limit a short busy-wait is sure to exceed.
 vi.hoisted(() => {
   process.env['MAX_EVENT_LOOP_DELAY_MS'] = '1';
 });
@@ -23,22 +23,19 @@ const blockEventLoop = (ms: number): void => {
   }
 };
 
-// Past the first seconds, when a sample may still hold the boot.
-const untilShed = (server: FastifyInstance) =>
-  vi.waitFor(
-    async () => {
-      blockEventLoop(50);
-      expect((await server.inject('/')).statusCode).toBe(503);
-    },
-    { timeout: 5_000, interval: 50 },
-  );
-
 const capture = captureLogger('info');
 let app: FastifyInstance;
 
 beforeAll(async () => {
   app = await createTestApp({ logger: capture.logger });
-  await untilShed(app);
+  await vi.waitFor(
+    () => {
+      blockEventLoop(50);
+      // Infinite until the first measurement, which start-up is not shed for.
+      expect(Number.isFinite(app.memoryUsage().eventLoopDelay) && app.isUnderPressure()).toBe(true);
+    },
+    { timeout: 5_000, interval: 50 },
+  );
 });
 
 afterAll(async () => {
@@ -69,18 +66,34 @@ describe('load shedding under event loop pressure', () => {
   });
 });
 
-describe('load shedding right after boot', () => {
-  it('serves the first requests although their samples hold the boot, and sheds a later stall', async () => {
-    const booted = Fastify();
-    await booted.register(underPressurePlugin);
-    booted.get('/', () => 'ok');
-    await booted.ready();
-    // Longer than a sample, so the first one ends without a measurement.
-    blockEventLoop(1_100);
-    await vi.waitFor(() => expect(booted.isUnderPressure()).toBe(true));
+describe('an event loop blocked so long that no delay was measured', () => {
+  let stalled: FastifyInstance;
 
-    expect((await booted.inject('/')).statusCode).toBe(200);
-    await untilShed(booted);
-    await booted.close();
+  // Over the second the plugin samples in, so its first reading has nothing to go on.
+  const requestAfterStall = async () => {
+    stalled = Fastify();
+    await stalled.register(underPressurePlugin);
+    stalled.get('/', () => 'ok');
+    blockEventLoop(1_100);
+    await vi.waitFor(() => expect(stalled.memoryUsage().eventLoopDelay).toBe(Infinity));
+    return () => stalled.inject({ method: 'GET', url: '/' });
+  };
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await stalled.close();
+  });
+
+  it('is let through while the server starts, since booting blocks it too', async () => {
+    const request = await requestAfterStall();
+
+    expect((await request()).statusCode).toBe(200);
+  });
+
+  it('is shed once the server has started', async () => {
+    const request = await requestAfterStall();
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 60_000);
+
+    expect((await request()).statusCode).toBe(503);
   });
 });
