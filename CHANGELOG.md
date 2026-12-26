@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.8.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.6...nebula-chat-v10.8.7) (2026-12-26)
+
+
+### Bug Fixes
+
+* **worker:** stop one failed Redis write crashing the worker ([#1418](https://github.com/itsDaiton/nebula-chat/issues/1418)) ([2945064](https://github.com/itsDaiton/nebula-chat/commit/2945064cce078b06cb478ff46467d2242d37c784))
+
 ## [10.8.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.8.5...nebula-chat-v10.8.6) (2026-12-26)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.2.3...nebula-chat-worker-v3.2.4) (2026-12-26)
+
+
+### Bug Fixes
+
+* **worker:** stop one failed Redis write crashing the worker ([#1418](https://github.com/itsDaiton/nebula-chat/issues/1418)) ([2945064](https://github.com/itsDaiton/nebula-chat/commit/2945064cce078b06cb478ff46467d2242d37c784))
+
 ## [3.2.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.2.2...nebula-chat-worker-v3.2.3) (2026-12-26)
 
 
