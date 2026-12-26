@@ -30,7 +30,11 @@ export const purgeRepository: PurgeStore = {
         .where(and(eq(users.id, userId), or(pendingExpired(cutoffs), guestInactive(cutoffs))))
         .for('update');
       if (!due) return false;
-      await tx.update(modelCalls).set({ userId: null }).where(eq(modelCalls.userId, userId));
+      // Every reference at once, so the cascade does not rewrite each ledger row once per reference.
+      await tx
+        .update(modelCalls)
+        .set({ userId: null, sessionId: null, runId: null, stepId: null, messageId: null })
+        .where(eq(modelCalls.userId, userId));
       await tx.delete(users).where(eq(users.id, userId));
       return true;
     });
