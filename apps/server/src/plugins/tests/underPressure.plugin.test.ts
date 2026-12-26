@@ -1,10 +1,14 @@
+import Fastify from 'fastify';
 import type { FastifyInstance } from 'fastify';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
+import underPressurePlugin from '@server/plugins/underPressure.plugin';
 import { createTestApp } from '@server/test/app';
 
-// env.ts parses on first import; 1 ms is a limit a short busy-wait is sure to exceed.
-process.env['MAX_EVENT_LOOP_DELAY_MS'] = '1';
+// env.ts parses on first import, which is before this file's own code; 1 ms is a limit a short busy-wait is sure to exceed.
+vi.hoisted(() => {
+  process.env['MAX_EVENT_LOOP_DELAY_MS'] = '1';
+});
 
 vi.mock('@server/db', () => ({ db: {}, closeDb: vi.fn(async () => undefined) }));
 vi.mock('@server/auth', () => ({
@@ -27,7 +31,8 @@ beforeAll(async () => {
   await vi.waitFor(
     () => {
       blockEventLoop(50);
-      expect(app.isUnderPressure()).toBe(true);
+      // Infinite until the first measurement, which start-up is not shed for.
+      expect(Number.isFinite(app.memoryUsage().eventLoopDelay) && app.isUnderPressure()).toBe(true);
     },
     { timeout: 5_000, interval: 50 },
   );
@@ -58,5 +63,37 @@ describe('load shedding under event loop pressure', () => {
       code: 'FST_UNDER_PRESSURE',
       message: expect.stringMatching(/eventLoopDelay \d+ ms over the 1 ms limit/),
     });
+  });
+});
+
+describe('an event loop blocked so long that no delay was measured', () => {
+  let stalled: FastifyInstance;
+
+  // Over the second the plugin samples in, so its first reading has nothing to go on.
+  const requestAfterStall = async () => {
+    stalled = Fastify();
+    await stalled.register(underPressurePlugin);
+    stalled.get('/', () => 'ok');
+    blockEventLoop(1_100);
+    await vi.waitFor(() => expect(stalled.memoryUsage().eventLoopDelay).toBe(Infinity));
+    return () => stalled.inject({ method: 'GET', url: '/' });
+  };
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    await stalled.close();
+  });
+
+  it('is let through while the server starts, since booting blocks it too', async () => {
+    const request = await requestAfterStall();
+
+    expect((await request()).statusCode).toBe(200);
+  });
+
+  it('is shed once the server has started', async () => {
+    const request = await requestAfterStall();
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 60_000);
+
+    expect((await request()).statusCode).toBe(503);
   });
 });
