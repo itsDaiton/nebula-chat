@@ -53,7 +53,6 @@ export const CommandPalette = () => {
       onOpenChange={(open) => !open && close()}
       finalFocus={openerRef}
       className="top-24 sm:max-w-[620px]"
-      overlayClassName="supports-backdrop-filter:backdrop-blur-none"
     >
       <Command shouldFilter={false} loop className="rounded-none p-0">
         <CommandInput
