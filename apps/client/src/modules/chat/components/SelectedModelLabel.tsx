@@ -1,4 +1,3 @@
-import { ChevronDownIcon } from 'lucide-react';
 import { RetiredBadge } from '@/modules/chat/components/RetiredBadge';
 import { useModelBlock } from '@/modules/chat/hooks/useModelBlock';
 import type { SelectedModelLabelProps } from '@/modules/chat/types/types';
@@ -13,10 +12,10 @@ export const SelectedModelLabel = ({ modelId }: SelectedModelLabelProps) => {
 
   return (
     <>
-      {model && <ProviderLogo provider={model.provider} className="size-3.5" />}
+      {/* A phone keeps the room for the name, whose end tells two versions apart. */}
+      {model && <ProviderLogo provider={model.provider} className="size-3.5 max-sm:hidden" />}
       <span className="truncate">{model?.label ?? modelId}</span>
       {blockOf(modelId) === 'retired' && <RetiredBadge />}
-      <ChevronDownIcon className="size-3.5 max-sm:hidden transition-transform group-aria-expanded:rotate-180" />
     </>
   );
 };

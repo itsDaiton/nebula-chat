@@ -2,7 +2,7 @@ import { AttachButton } from '@/modules/chat/components/AttachButton';
 import { ChooseModelButton } from '@/modules/chat/components/ChooseModelButton';
 import { ContextUsagePopover } from '@/modules/chat/components/ContextUsagePopover';
 import { ModelSelect } from '@/modules/chat/components/ModelSelect';
-import { ParametersChip } from '@/modules/chat/components/ParametersChip';
+import { ParametersMenu } from '@/modules/chat/components/ParametersMenu';
 import { RunToggle } from '@/modules/chat/components/RunToggle';
 import { SendButton } from '@/modules/chat/components/SendButton';
 import { StopButton } from '@/modules/chat/components/StopButton';
@@ -61,12 +61,13 @@ export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
         {/* One item that shrinks, so a long Model name is cut before Send drops to a row of its own. */}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 max-sm:gap-0.5">
           <ContextUsagePopover />
-          <ParametersChip />
-          <ModelSelect
-            selectedModel={selectedModel}
-            onModelChange={setSelectedModel}
-            disabled={replyMode === 'run'}
-          />
+          {/* A Run's Agents pick their own Models. */}
+          {replyMode === 'direct' && (
+            <div className="flex min-w-0 animate-in items-center duration-200 fade-in-0">
+              <ModelSelect selectedModel={selectedModel} onModelChange={setSelectedModel} />
+              <ParametersMenu />
+            </div>
+          )}
           {isLoading && onSend ? <StopButton /> : sendControl}
         </div>
       </PromptInputActions>

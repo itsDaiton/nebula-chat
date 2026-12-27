@@ -1,3 +1,4 @@
+import type { Effort } from '@nebula-chat/contracts';
 import { formatCount } from '@/shared/utils/format/number';
 import { plural } from '@/shared/utils/format/plural';
 import { formatShortId } from '@/shared/utils/format/id';
@@ -22,7 +23,11 @@ export const resources = {
       evening: 'Good evening',
       withName: (greeting: string, name: string) => `${greeting}, ${name}`,
     },
-    hint: 'Turn on Run to let Agents plan, analyse and review the answer.',
+    // The start is a button that does what it says.
+    runHint: {
+      off: { action: 'Turn on Run', rest: 'to let Agents plan, analyse and review the answer.' },
+      on: { action: 'Turn off Run', rest: 'to pick the Model yourself.' },
+    },
     guestHint: 'Ask anything. Sign up to keep your Sessions and unlock Runs.',
     emptySession: 'This Session has no Messages yet',
     emptySessionHint: 'Ask anything to start it.',
@@ -102,7 +107,6 @@ export const resources = {
       hint: 'Have Agents plan, analyse and review the answer to this message.',
       guest: 'Runs need an account',
       locked: 'A Session keeps the Reply mode it started with. Start a new chat to switch.',
-      modelUnused: "A Run's Agents pick their own Models",
       progress: 'Run progress',
       expand: 'Show Steps',
       collapse: 'Hide Steps',
@@ -1038,15 +1042,23 @@ export const resources = {
   },
   parameters: {
     title: 'Parameters',
-    chip: (effort: string) => `Parameters: ${effort}`,
     effort: 'Reasoning effort',
-    unset: (level: string) => `Default (${level})`,
+    effortNow: (level: string) => `Reasoning effort: ${level}`,
+    levels: {
+      none: 'None',
+      minimal: 'Minimal',
+      low: 'Low',
+      medium: 'Medium',
+      high: 'High',
+      xhigh: 'Extra high',
+      max: 'Max',
+    } satisfies Record<Effort, string>,
+    default: 'Default',
+    unset: (level: string) => `${level} (default)`,
     lockedUnverified: 'Higher levels need a verified email.',
     lockedGuest: 'Higher levels need an account with a verified email.',
     verify: 'Verify your email',
     verifying: 'Sending…',
-    saved: 'Saved on this Session',
-    reset: 'Reset to defaults',
   },
   inspector: {
     close: 'Close inspector',

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { SessionDetailReplyMode } from '@/libs/api/generated/model/sessionDetailReplyMode';
 import { getGetModelCatalogMockHandler } from '@/libs/api/generated/models/models.msw';
 import { getGetSessionMockHandler } from '@/libs/api/generated/sessions/sessions.msw';
-import { ParametersChip } from '@/modules/chat/components/ParametersChip';
+import { ParametersMenu } from '@/modules/chat/components/ParametersMenu';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
@@ -14,14 +14,11 @@ import { effortCatalog } from '@/test/models';
 import { server } from '@/test/msw';
 import { createTestQueryClient } from '@/test/render';
 import { renderInRouter } from '@/test/renderRoute';
-import { stubViewport } from '@/test/viewport';
 
 const { parameters: text } = resources;
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 const VERIFIED = { isAnonymous: false, emailVerified: true };
 const UNVERIFIED = { isAnonymous: false, emailVerified: false };
-const DEFAULT = 'Default (medium)';
-
 const openSessionWith = (replyMode: SessionDetailReplyMode) => {
   useChatStreamStore.setState({ sessionId: SESSION_ID });
   server.use(
@@ -41,62 +38,60 @@ const openSessionWith = (replyMode: SessionDetailReplyMode) => {
   );
 };
 
-const findChip = (effort = DEFAULT) => screen.findByRole('button', { name: text.chip(effort) });
-const slider = () => screen.getByRole('slider', { name: text.effort });
+const findTrigger = (level = text.levels.medium) =>
+  screen.findByRole('button', { name: text.effortNow(level) });
+const level = (name: string) => screen.getByRole('menuitemradio', { name: new RegExp(`^${name}`) });
 
-/** The chip on `selectedModel` with its panel open, for the User `holdSession` signed in. */
-const openChip = async (selectedModel = 'gpt-6-luna') => {
+/** The menu open on `selectedModel`, for the User `holdSession` signed in. */
+const openMenu = async (selectedModel = 'gpt-6-luna') => {
   useModelStore.setState({ selectedModel });
-  await renderInRouter(<ParametersChip />);
-  await userEvent.click(await findChip());
-  return within(await screen.findByRole('dialog', { name: text.title }));
+  await renderInRouter(<ParametersMenu />);
+  await userEvent.click(await findTrigger());
+  return within(await screen.findByRole('menu'));
 };
 
 beforeEach(() => {
-  stubViewport(true);
   useModelStore.setState({ selectedModel: 'gpt-6-luna', parameters: {} });
   useRunModeStore.setState({ isRunMode: false });
   useChatStreamStore.setState({ sessionId: undefined });
   server.use(getGetModelCatalogMockHandler(effortCatalog));
 });
 
-describe('ParametersChip', () => {
-  it('offers exactly the levels the Model declares, standing on its default while unset', async () => {
+describe('ParametersMenu', () => {
+  it('offers exactly the levels the Model declares, on its default while unset', async () => {
     await holdSession(VERIFIED);
-    const panel = await openChip();
+    const menu = await openMenu();
 
-    const levels = panel.getAllByText(/^(none|low|medium|high|xhigh|max)$/);
-    expect(levels.map(({ textContent }) => textContent)).toEqual([
-      'none',
-      'low',
-      'medium',
-      'high',
-      'xhigh',
-      'max',
+    const { none, low, medium, high, xhigh, max } = text.levels;
+    expect(menu.getAllByRole('menuitemradio').map(({ textContent }) => textContent)).toEqual([
+      none,
+      low,
+      `${medium}${text.default}`,
+      high,
+      xhigh,
+      max,
     ]);
-    expect(panel.getByText(DEFAULT)).toBeInTheDocument();
-    expect(slider()).toHaveAttribute('aria-valuetext', 'medium');
-    expect(panel.queryByText(text.lockedUnverified, { exact: false })).not.toBeInTheDocument();
+    expect(level(medium)).toBeChecked();
+    expect(menu.queryByText(text.lockedUnverified)).not.toBeInTheDocument();
   });
 
-  it('moves by keyboard level by level, announcing each by name, and resets', async () => {
+  it('sets the level picked by keyboard and closes, and unsets it on the default', async () => {
     await holdSession(VERIFIED);
-    const panel = await openChip();
+    await openMenu();
 
-    slider().focus();
-    await userEvent.keyboard('{ArrowRight}');
-    expect(slider()).toHaveAttribute('aria-valuetext', 'high');
-    await userEvent.keyboard('{End}');
-    expect(slider()).toHaveAttribute('aria-valuetext', 'max');
-    expect(useModelStore.getState().parameters).toEqual({ effort: 'max' });
-    expect(await findChip('max')).toBeInTheDocument();
+    level(text.levels.medium).focus();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(useModelStore.getState().parameters).toEqual({ effort: 'high' });
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
 
-    await userEvent.click(panel.getByRole('button', { name: text.reset }));
+    await userEvent.click(await findTrigger(text.levels.high));
+    await screen.findByRole('menu');
+    await userEvent.click(level(text.levels.medium));
     expect(useModelStore.getState().parameters).toEqual({});
-    expect(await findChip()).toBeInTheDocument();
+    expect(await findTrigger()).toBeInTheDocument();
   });
 
-  it('stops a Metered user at medium and says how to go higher', async () => {
+  it('locks the levels above medium for a Metered user and says how to open them', async () => {
     await holdSession(UNVERIFIED);
     let verifications = 0;
     server.use(
@@ -105,49 +100,37 @@ describe('ParametersChip', () => {
       }),
     );
     // Its own default is high, which a Metered user is never given.
-    const panel = await openChip('claude-sonnet-5-5');
+    const menu = await openMenu('claude-sonnet-5-5');
 
-    expect(slider()).toHaveAccessibleDescription(new RegExp(text.lockedUnverified));
-    slider().focus();
-    await userEvent.keyboard('{End}{ArrowRight}');
-    expect(slider()).toHaveAttribute('aria-valuetext', 'medium');
-    expect(useModelStore.getState().parameters).toEqual({});
+    expect(level(text.levels.medium)).not.toHaveAttribute('aria-disabled', 'true');
+    for (const name of [text.levels.high, text.levels.xhigh, text.levels.max]) {
+      expect(level(name)).toHaveAttribute('aria-disabled', 'true');
+      expect(level(name)).toHaveAccessibleDescription(text.lockedUnverified);
+    }
 
-    await userEvent.keyboard('{Home}{End}');
-    expect(useModelStore.getState().parameters).toEqual({ effort: 'medium' });
-
-    await userEvent.click(panel.getByRole('button', { name: text.verify }));
+    await userEvent.click(menu.getByRole('menuitem', { name: text.verify }));
     await waitFor(() => expect(verifications).toBe(1));
   });
 
   it('leads a Guest to an account for the higher levels', async () => {
     await holdSession({ isAnonymous: true });
-    const panel = await openChip();
+    const menu = await openMenu();
 
-    expect(panel.getByText(text.lockedGuest, { exact: false })).toBeInTheDocument();
-    expect(panel.getByRole('link', { name: resources.account.signUp })).toHaveAttribute(
+    expect(menu.getByText(text.lockedGuest)).toBeInTheDocument();
+    expect(menu.getByRole('menuitem', { name: resources.account.signUp })).toHaveAttribute(
       'href',
       '/auth',
     );
   });
 
-  it('shows only its icon on a phone, where the panel is a sheet', async () => {
-    stubViewport(false);
-    await holdSession(VERIFIED);
-    await renderInRouter(<ParametersChip />);
-
-    expect(await findChip()).toHaveTextContent('');
-    await userEvent.click(await findChip());
-    expect(await screen.findByRole('dialog', { name: text.title })).toBeInTheDocument();
-    expect(slider()).toHaveAttribute('aria-valuetext', 'medium');
-  });
-
   describe('is hidden', () => {
     const expectHidden = async () => {
       const queryClient = createTestQueryClient();
-      await renderInRouter(<ParametersChip />, { queryClient });
+      await renderInRouter(<ParametersMenu />, { queryClient });
       await waitFor(() => expect(queryClient.isFetching()).toBe(0));
-      expect(screen.queryByRole('button', { name: /Parameters/ })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: new RegExp(text.effort) }),
+      ).not.toBeInTheDocument();
     };
 
     beforeEach(() => holdSession(VERIFIED));
@@ -181,7 +164,7 @@ describe('ParametersChip', () => {
   it('shows in a Direct Session', async () => {
     await holdSession(VERIFIED);
     openSessionWith('direct');
-    await renderInRouter(<ParametersChip />);
-    expect(await findChip()).toBeInTheDocument();
+    await renderInRouter(<ParametersMenu />);
+    expect(await findTrigger()).toBeInTheDocument();
   });
 });

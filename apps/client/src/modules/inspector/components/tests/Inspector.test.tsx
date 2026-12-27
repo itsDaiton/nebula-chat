@@ -139,24 +139,24 @@ describe('Inspector Session view', () => {
     it("lists the Session's own, not a draft that has not been sent", async () => {
       serveSession('direct', { effort: 'low' });
       await renderRoute(`/s/${SESSION_ID}`);
-      expect(await effortShown()).toHaveTextContent('low');
+      expect(await effortShown()).toHaveTextContent('Low');
 
       act(() => useModelStore.getState().setParameters({ effort: 'none' }));
 
-      expect(await effortShown()).toHaveTextContent('low');
+      expect(await effortShown()).toHaveTextContent('Low');
     });
 
     it("names the Model's default while the Session sets none", async () => {
       await renderRoute(`/s/${SESSION_ID}`);
 
-      expect(await effortShown()).toHaveTextContent('Default (medium)');
+      expect(await effortShown()).toHaveTextContent('Medium (default)');
     });
 
     it("follows the composer's on a new chat", async () => {
       useModelStore.setState({ selectedModel: 'gpt-6-luna', parameters: { effort: 'low' } });
       await openOnNewChat();
 
-      expect(await effortShown()).toHaveTextContent('low');
+      expect(await effortShown()).toHaveTextContent('Low');
     });
 
     it('says nothing of effort for a Model that takes none', async () => {

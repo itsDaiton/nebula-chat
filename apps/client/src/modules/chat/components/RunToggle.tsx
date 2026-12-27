@@ -12,7 +12,7 @@ const { run, clarify } = resources.chat;
 
 const blockText = { answering: clarify.answerHint, locked: run.locked };
 
-/** Picks a new chat's Reply mode, then shows the Session's; disabled for a Guest, in a Session and while a Run waits, with why. */
+/** An icon that spells out Run while it is on. Picks a new chat's Reply mode, then shows the Session's; disabled for a Guest, in a Session and while a Run waits, with why. */
 export const RunToggle = () => {
   // Not `block`: that also holds while the session loads, when a User must not be told to sign up.
   const { isGuest } = useAuth();
@@ -23,23 +23,33 @@ export const RunToggle = () => {
   const toggle = (
     <Button
       type="button"
-      variant={isRun ? 'default' : 'outline'}
+      variant="ghost"
       size="sm"
+      aria-label={run.label}
       disabled={block !== null}
       focusableWhenDisabled
       aria-pressed={isRun}
       aria-describedby={isGuest ? guestHintId : undefined}
       onClick={toggleRunMode}
       className={cn(
-        'h-7 rounded-full px-2.5 text-sm',
-        !isRun && ['bg-border', block ? 'text-faint' : 'text-muted-foreground'],
+        'h-7 gap-0 rounded-full transition-[color,background-color,padding] duration-200 max-sm:min-w-11',
+        isRun ? 'bg-border-strong px-2.5 text-foreground' : 'px-1.5 text-muted-foreground',
+        !isRun && block && 'text-faint',
       )}
     />
   );
   const label = (
     <>
-      <WorkflowIcon className="size-3.5" />
-      {run.label}
+      <WorkflowIcon className="size-4" />
+      {/* Slides open, so switching it on is seen even at the edge of the eye. */}
+      <span
+        className={cn(
+          'overflow-hidden transition-[max-width,opacity] duration-200',
+          isRun ? 'max-w-10' : 'max-w-0 opacity-0',
+        )}
+      >
+        <span className="pl-1.5">{run.label}</span>
+      </span>
     </>
   );
 

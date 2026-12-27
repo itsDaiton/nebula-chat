@@ -316,6 +316,19 @@ describe('the command palette', () => {
     await waitFor(() => expect(useModelPickerStore.getState().isOpen).toBe(true));
   });
 
+  it('offers no Switch Model while a Run is on, whose Agents pick their own', async () => {
+    useRunModeStore.setState({ isRunMode: true });
+    await renderApp();
+    await openPalette();
+
+    expect(await screen.findByRole('option', { name: toggleRun })).toBeVisible();
+    expect(
+      screen.queryByRole('option', { name: new RegExp(resources.commandPalette.switchModel) }),
+    ).not.toBeInTheDocument();
+    await userEvent.keyboard('{Control>}{Shift>}l{/Shift}{/Control}');
+    expect(useModelPickerStore.getState().isOpen).toBe(false);
+  });
+
   it('toggles the theme', async () => {
     await renderApp();
     await openPalette();
