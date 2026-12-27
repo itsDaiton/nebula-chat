@@ -44,7 +44,8 @@ export type NavigationRowProps = {
   icon: ReactElement;
   label: string;
   isActive?: boolean;
-  target: 'soon' | { open: () => void; shortcut: Shortcut };
+  open: () => void;
+  shortcut: Shortcut;
 };
 
 /** The list cache an archive edits, kept so a failed archive can put it back. */
@@ -63,3 +64,5 @@ export type SessionTitleEditState = {
   startEditing: (sessionId: string) => void;
   stopEditing: () => void;
 };
+
+export type SessionListOptions = { archived?: boolean; enabled?: boolean };

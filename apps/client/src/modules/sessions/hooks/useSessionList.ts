@@ -1,9 +1,10 @@
 import { ListSessionsArchived } from '@/libs/api/generated/model/listSessionsArchived';
 import { useListSessionsInfinite } from '@/libs/api/generated/sessions/sessions';
+import type { SessionListOptions } from '@/modules/sessions/types/types';
 import { paginationConfig } from '@/shared/config/paginationConfig';
 
 /** The caller's Sessions, newest first, a page at a time; `archived` lists the archived ones instead. */
-export const useSessionList = ({ archived = false }: { archived?: boolean } = {}) => {
+export const useSessionList = ({ archived = false, enabled = true }: SessionListOptions = {}) => {
   const { data, isPending, isFetchingNextPage, error, hasNextPage, fetchNextPage } =
     useListSessionsInfinite(
       {
@@ -12,6 +13,7 @@ export const useSessionList = ({ archived = false }: { archived?: boolean } = {}
       },
       {
         query: {
+          enabled,
           initialPageParam: undefined,
           getNextPageParam: (lastPage) =>
             lastPage.hasMore ? (lastPage.nextCursor ?? undefined) : undefined,

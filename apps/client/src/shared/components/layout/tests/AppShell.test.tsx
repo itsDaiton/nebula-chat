@@ -196,7 +196,7 @@ describe('the Inspector on a new chat', () => {
 });
 
 describe('the Inspector while a new chat gets its first reply', () => {
-  it('follows the choice a Session remembers, before the route does', async () => {
+  it('toggles what a Session remembers, before the route does', async () => {
     await renderRoute('/');
     await screen.findByText(resources.sessions.empty);
 

@@ -23,7 +23,7 @@ export const ChatEmptyState = ({ sessionId }: ChatEmptyStateProps) => {
   }
 
   return (
-    <div className="shrink-0 px-5 text-center">
+    <div className="star-clearing mx-auto shrink-0 px-5 text-center [--clearing:var(--panel)] sm:px-20">
       <h1 className="text-2xl leading-[1.1] font-medium tracking-[-0.04em] sm:text-3xl">
         {getGreeting(new Date(now), isGuest ? null : user?.name)}
       </h1>

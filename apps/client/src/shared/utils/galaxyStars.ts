@@ -5,11 +5,13 @@ const STARS = 1500;
 const ARMS = 4;
 const SEED = 11;
 const TILT = (-14 * Math.PI) / 180;
-// Stars fade out between these heights, so none sits against the text below the galaxy.
-const FADE_FROM = 65;
-const FADE_TO = 205;
+// Stars dim to `DIMMED` between these heights, so the text over the lower half stays easy to read.
+const FADE_FROM = 0;
+const FADE_TO = 90;
+const DIMMED = 0.4;
 
-export const GALAXY_VIEW_BOX = '-520 -270 1040 486';
+// The core sits above the middle, where the greeting leaves room for it.
+export const GALAXY_VIEW_BOX = '-470 -225 940 570';
 
 const toneOf = (random: () => number): StarTone => {
   if (random() > 0.88) return 'rose';
@@ -34,7 +36,7 @@ export const createGalaxyStars = (): StarGroup[] => {
 
     const x = flatX * Math.cos(TILT) - flatY * Math.sin(TILT);
     const y = flatX * Math.sin(TILT) + flatY * Math.cos(TILT);
-    const fade = Math.min(1, Math.max(0, (FADE_TO - y) / (FADE_TO - FADE_FROM)));
+    const fade = Math.min(1, Math.max(DIMMED, (FADE_TO - y) / (FADE_TO - FADE_FROM)));
     stars.push({ x, y, radius, tone, opacity: brightness * fade });
   }
 

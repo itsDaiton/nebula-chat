@@ -1,19 +1,11 @@
 import { useSyncExternalStore } from 'react';
-import { useAppearanceStore } from '@/shared/stores/useAppearanceStore';
+import { prefersReducedMotion } from '@/shared/utils/prefersReducedMotion';
 import { pickWaitingPhrase } from '@/modules/chat/utils/pickWaitingPhrase';
 import { WAITING_PHRASES } from '@/waitingPhrases';
 
 const ROTATE_MS = 3000;
 
 let current: string | undefined;
-
-const prefersReducedMotion = () => {
-  const { motion } = useAppearanceStore.getState();
-  return (
-    motion === 'reduced' ||
-    (motion === 'system' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  );
-};
 
 // Re-picking when a wait ends makes the next wait's first frame fresh and different from this one's last.
 const subscribe = (onTick: () => void) => {

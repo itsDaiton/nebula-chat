@@ -49,7 +49,7 @@ export const useShellPanels = ({ isNewChat, hideRight }: ShellPanelsOptions) => 
     isDesktop,
     leftOpen: panels.leftOpen,
     rightOpen,
-    rightFloats: rightOpen && !isWide,
+    rightFloats: !isWide,
     toggleLeft: panels.toggleLeft,
     toggleRight: right.toggleRight,
   };

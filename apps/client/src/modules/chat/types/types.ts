@@ -98,8 +98,6 @@ export type LoadedChat = {
 
 export type ComposerNoticeProps = { className?: string };
 
-export type RunGuestHintProps = { id: string };
-
 export type StoppedReplyNoteProps = {
   onRetry?: () => void;
   /** False when it was stopped before any text, so the note follows the prompt. */
@@ -164,7 +162,8 @@ export type StreamEventResult = {
 export type FollowStreamOptions = {
   streamId: string;
   signal: AbortSignal;
-  onEvent: (frame: SseFrame) => ReplyEnd | null;
+  /** Awaited before the next frame is read. */
+  onEvent: (frame: SseFrame) => ReplyEnd | null | Promise<ReplyEnd | null>;
   onExpired: () => Promise<void>;
 };
 
@@ -422,3 +421,5 @@ export type RetryableQuery = Pick<UseQueryResult, 'error' | 'isError' | 'refetch
 
 /** The Session on screen and why it couldn't load. */
 export type FailedSession = { sessionId: string | undefined; error: Error };
+
+export type ChatStartersSpaceProps = { isEmpty: boolean; hasSession: boolean };

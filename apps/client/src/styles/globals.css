@@ -348,6 +348,11 @@ html[data-motion='reduced'] *::after {
   box-shadow: var(--elevation-popup);
 }
 
+/* Over the galaxy: the surface's own colour, `--clearing`, fades in behind text so no star lowers its contrast. */
+@utility star-clearing {
+  background-image: radial-gradient(closest-side, var(--clearing) 65%, transparent);
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
 }

@@ -19,7 +19,7 @@ export const PasswordSetting = () => {
   const { isPasswordFormOpen, togglePasswordForm, closePasswordForm } = usePasswordChangeStore();
   const now = useNow();
   const queryClient = useQueryClient();
-  const { data: hasPassword } = useHasPassword();
+  const { data: hasPassword, isPending } = useHasPassword();
   const { data: changedAt } = usePasswordChangedAt();
   // The form folds away again whenever Settings leaves the Security section.
   const foldOnLeave = useOnUnmount(closePasswordForm);
@@ -33,9 +33,11 @@ export const PasswordSetting = () => {
   // Unknown (still loading, or the lookup failed) keeps the row; only a known social-only user loses it.
   if (hasPassword === false) return null;
 
-  const description = changedAt
+  const known = changedAt
     ? changePassword.changedAgo(formatLongRelativeTime(changedAt, now))
     : changePassword.description;
+  // While loading, the line keeps its height empty: a sentence there would be swapped for another.
+  const description = isPending ? '\u00A0' : known;
 
   return (
     <div ref={foldOnLeave}>

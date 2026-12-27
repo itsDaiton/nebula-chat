@@ -20,6 +20,7 @@ import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 import { stopReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { syncRoutedChat } from '@/modules/chat/utils/syncRoutedChat';
+import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { mockReplyStream, sseFrame as frame } from '@/test/chat';
 import { server } from '@/test/msw';
@@ -191,6 +192,16 @@ describe('useChatStream — send, then subscribe', () => {
     expect(title).toBe('what is 2+2?');
     expect(sentTo).toBe(NEW_SESSION_ID);
     expect(useChatStreamStore.getState().sessionId).toBe(NEW_SESSION_ID);
+  });
+
+  it.each([true, false])('leaves the Inspector as the new chat had it: open %s', async (isOpen) => {
+    usePanelStore.setState({ rightOpen: !isOpen, newChatPanelOpen: isOpen });
+    streamFrames(frame('end', {}));
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+
+    await sendMessage(result);
+
+    expect(usePanelStore.getState().rightOpen).toBe(isOpen);
   });
 
   it('navigates to the new Session once the reply ends', async () => {

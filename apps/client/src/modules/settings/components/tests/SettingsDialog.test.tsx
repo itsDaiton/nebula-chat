@@ -2,9 +2,10 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
 import { resources } from '@/resources';
 import { API_ROUTE } from '@/test/api';
-import { aSession, holdSession } from '@/test/auth';
+import { aSession, holdSession, mockListAccounts } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 import { describe, expect, it, vi } from 'vitest';
@@ -121,6 +122,22 @@ describe('Settings dialog', () => {
     const found = await section(resources.settings.sections.account);
     expect(found).toHaveAttribute('aria-current', 'page');
     expect(scrollIntoView.mock.contexts.at(-1)).toBe(found);
+  });
+
+  it('has read what the other sections show before one is opened', async () => {
+    await holdSession({ isAnonymous: false });
+    server.use(mockListAccounts(['github']));
+    const { queryClient } = await renderPage('profile');
+    await screen.findByRole('dialog');
+    await waitFor(() => expect(queryClient.getQueryData(authQueryKeys.accounts)).toBeDefined());
+
+    await userEvent.click(
+      screen.getByRole('button', { name: resources.settings.sections.security }),
+    );
+
+    // At once, with no Password row that a late answer would take away.
+    expect(screen.getByText(resources.settings.security.twoFactor.label)).toBeInTheDocument();
+    expect(screen.queryByText(resources.settings.changePassword.title)).not.toBeInTheDocument();
   });
 
   it('says so when nothing matches', async () => {

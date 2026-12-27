@@ -207,8 +207,10 @@ const shoot = async (sessionId) => {
 
       const page = await context.newPage();
       await page.goto(`${APP}/s/${sessionId}`);
-      await page.getByText('Writing the answer').first().waitFor();
       await page.getByText('moving later stays cheap').waitFor();
+      // The Inspector starts closed.
+      await page.keyboard.press('Control+i');
+      await page.getByText('Writing the answer').first().waitFor();
       await page.waitForTimeout(1000);
       await page.screenshot({ path: `media/run-${theme}.png` });
     }),

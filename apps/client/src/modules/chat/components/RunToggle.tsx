@@ -1,7 +1,6 @@
-import { useId } from 'react';
 import { WorkflowIcon } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { RunGuestHint } from '@/modules/chat/components/RunGuestHint';
+import { RunGuestToggle } from '@/modules/chat/components/RunGuestToggle';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
@@ -17,8 +16,9 @@ export const RunToggle = () => {
   // Not `block`: that also holds while the session loads, when a User must not be told to sign up.
   const { isGuest } = useAuth();
   const { replyMode, block, toggleRunMode } = useRunMode();
-  const guestHintId = useId();
   const isRun = replyMode === 'run';
+
+  if (isGuest) return <RunGuestToggle />;
 
   const toggle = (
     <Button
@@ -29,7 +29,6 @@ export const RunToggle = () => {
       disabled={block !== null}
       focusableWhenDisabled
       aria-pressed={isRun}
-      aria-describedby={isGuest ? guestHintId : undefined}
       onClick={toggleRunMode}
       className={cn(
         'h-7 gap-0 rounded-full transition-[color,background-color,padding] duration-200 max-sm:min-w-11',
@@ -56,7 +55,6 @@ export const RunToggle = () => {
   return (
     <Tooltip disabled={block === 'guest'}>
       <TooltipTrigger render={toggle}>{label}</TooltipTrigger>
-      {isGuest && <RunGuestHint id={guestHintId} />}
       {block !== 'guest' && <TooltipContent>{block ? blockText[block] : run.hint}</TooltipContent>}
     </Tooltip>
   );

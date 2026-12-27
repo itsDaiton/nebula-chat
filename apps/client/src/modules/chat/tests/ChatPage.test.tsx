@@ -569,7 +569,7 @@ describe('ChatPage', () => {
 
       expect(runToggle()).toHaveAttribute('aria-disabled', 'true');
       await userEvent.hover(runToggle());
-      expect(await screen.findByText(text.guest)).toBeInTheDocument();
+      expect(await screen.findByRole('dialog')).toHaveTextContent(text.guest);
 
       await userEvent.type(composer(), 'hello{Enter}');
 

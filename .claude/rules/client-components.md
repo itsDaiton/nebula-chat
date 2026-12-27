@@ -42,9 +42,9 @@ paths:
   Message carries (Model, tokens, estimated cost, Run) and nothing while a field is null.
 - **A long Session opens on its newest 30 Messages.** `ChatThread` draws `history` from `firstDrawn` on; `drawOlderNearTop` adds older ones as the
   thread rests near its top, or all at once for find in page, select all and Home. Anything that jumps to one Message must draw it first (`drawOlder`).
-- **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed. It is a flex item
-  that takes only the height the text leaves, down to none, so place it above the text in a flex column, never absolutely.
-  On a new chat equal space above and below keeps the composer in the middle (`ChatContainer`), so what is above it never pushes it down.
+- **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed, filling the surface behind its content,
+  which needs `relative isolate`. Text on it sits in `star-clearing` with `--clearing` set to the surface's colour, so no star lowers its contrast.
+  On a new chat equal space above and below keeps the composer in the middle (`ChatContainer`); the space below shrinks away as a thread opens, which slides the composer down.
 - **Sign-in pages and the CLI approval share `Nebula`** (`shared/components/Nebula.tsx`), drawn by `AuthLayout` behind its card from the
   same star helper (`shared/utils/starField.ts`). Text outside the card sits on a `bg-canvas` fill, so no star lowers its contrast.
 - **The composer's place.** `ComposerBar` is the one bar for an archived Session, a spent allowance and the verify-email reminder.
@@ -56,7 +56,7 @@ paths:
   Both list the Steps with `RunSteps` from `modules/runs`; the Inspector passes `renderDetail`, which makes each Step open in place on what
   its line leaves out, and its full input and output open in a dialog. Both read the Run through `useRun`.
 - **Run toggle and Step progress (NEB-652).** `RunToggle` picks a new chat's Reply mode for a Registered
-  user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, with `RunGuestHint` beside it leading to sign-up; it is an icon that spells out Run while on, and the new chat's hint toggles it too. While a Run is drafted or a
+  user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, where `RunGuestToggle` opens a popover on hover, tap or Enter that leads to sign-up; it is an icon that spells out Run while on, and the new chat's hint toggles it too. While a Run is drafted or a
   Run Session is open, the composer shows no Model or effort. An assistant Message with a `runId` shows `RunCard` above its answer: live Steps from `message.run`
   while it streams, otherwise the saved Run through `useRun` (`utils/mapSavedRun.ts`), so a reload or route change keeps it.
   It is open while the Run streams and collapsed once it ends; `useRunCardStore` keeps only the User's choice per Run id.
@@ -88,5 +88,9 @@ paths:
   Up to 1180px the right panel floats over the sheet (`rightFloats` in `useShellPanels`) and stays closed until it is asked for; Escape closes it through `useEscape`, which leaves an Escape to an open popup.
 - **The shell's header belongs to the sheet.** `AppHeader` holds the page's title and the toggles, `MobileHeader` is the small layout's. A page puts its own title there through
   `useHeaderSlotStore`, as `AdminPageTitle` does.
-- **The Inspector beside a new chat** has its own transient flag (`newChatPanelOpen` in `usePanelStore`), so opening it never changes what a Session remembers.
+- **The Inspector is closed until someone opens it or a Run starts.** Beside a new chat it has its own transient flag (`newChatPanelOpen` in `usePanelStore`), and
+  `keepNewChatPanel` carries that over as the first Message makes it a Session, so the panel never opens by itself.
+- **Nothing pops in.** The side panels slide through `Collapsible` (`LeftPanel`, `RightPanel`), their content at full width throughout. Anything new that appears
+  or leaves on its own moves or fades with CSS, which the motion rules in `globals.css` cover; script-driven motion asks `prefersReducedMotion`.
+- **Settings reads its sections' data as it opens** (`useSettingsPreload`); a section that fetches joins it, so its first visit shows no loading state.
 - **All static text must live in `resources.ts`.** If it is a string shown in the UI — button labels, placeholders, error messages, hints, empty states, tooltips — it goes in `resources.ts`. Never hardcode UI strings inline in components or utilities. The exception is the decorative Waiting phrases, which live in `src/waitingPhrases.ts` so the list doesn't bloat `resources.ts`.
