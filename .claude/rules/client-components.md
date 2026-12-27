@@ -76,7 +76,8 @@ paths:
   `useRegisterPaletteActions([...])` (`{ id, group, label, keywords, icon, shortcut?, perform, visible? }`),
   called from a component that is always mounted (see `useSessionPaletteActions`, called by `AppShell`); they
   are listed while it stays mounted, and `visible: false` hides one (Open admin). Sessions come from the
-  search API, not the registry.
+  search API, not the registry. The highlight stays on the first row until the User moves it (`pickedRow`), since
+  Sessions arrive after the actions and go above them.
 - **Shortcuts.** Every Ctrl/⌘ shortcut is one entry in `shared/config/shortcuts.ts` (`SHORTCUTS`). Bind it with
   `useShortcut(SHORTCUTS.x, …)` where its action lives, pass the same entry as a palette action's `shortcut`, and
   print it with `<ShortcutKeys>` or `useShortcutLabel`; never type a key letter or `⇧` twice.

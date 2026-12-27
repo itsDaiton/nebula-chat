@@ -19,7 +19,6 @@ export const useAdminPaletteActions = () => {
       label: resources.commandPalette.openAdmin,
       keywords: ['dashboard', 'users'],
       icon: <LayoutDashboardIcon />,
-      badge: resources.account.admin,
       shortcut: SHORTCUTS.openAdmin,
       visible: isAdmin,
       perform: openAdmin,

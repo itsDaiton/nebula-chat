@@ -33,6 +33,8 @@ UI text lives in `apps/client/src/resources.ts`.
   layout: icon, title, one line, and an action when there is one.
 - **Narrow windows.** Below 1180 px the right panel floats over the sheet. Tables hide their least important
   columns instead of being cut off.
+- **A list is as tall as its results.** The command palette and the pickers grow and shrink with what they hold, up to a cap; no empty box.
+- **Key caps.** A filled mark without a border, the same everywhere.
 - **Phones.** Buttons and rows are at least 44 px, and keyboard shortcuts are not shown.
 - **"tokens", never "tok".** Write the full word in every label, tooltip and table.
 - **Account in one place.** The left panel's footer is the account menu (Settings, Admin, sign
