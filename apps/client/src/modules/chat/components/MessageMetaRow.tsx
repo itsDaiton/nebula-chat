@@ -20,14 +20,16 @@ export const MessageMetaRow = ({ message, onRegenerate }: ChatMessageProps) => {
       data-slot="message-meta-row"
       className="-ml-1.5 mt-0.5 flex max-sm:-ml-2.5 h-[26px] items-center gap-0.5 text-xs whitespace-nowrap text-faint opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100"
     >
-      <IconButton
-        variant="ghost"
-        size="icon-xs"
-        label={resources.common.copy}
-        onClick={() => void copy(message.content)}
-      >
-        {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
-      </IconButton>
+      {message.content && (
+        <IconButton
+          variant="ghost"
+          size="icon-xs"
+          label={resources.common.copy}
+          onClick={() => void copy(message.content)}
+        >
+          {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
+        </IconButton>
+      )}
       {onRegenerate && (
         <IconButton
           variant="ghost"

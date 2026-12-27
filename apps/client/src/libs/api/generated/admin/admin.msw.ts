@@ -429,6 +429,7 @@ export const getReadSessionResponseMock = (
         faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
         null,
       ]),
+      unansweredRunId: faker.helpers.arrayElement([faker.string.uuid(), null]),
       createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
     }),
   ),

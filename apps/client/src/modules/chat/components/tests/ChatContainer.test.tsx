@@ -35,6 +35,7 @@ const aMessage = (id: string, role: string, content: string) => ({
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
   createdAt: '2026-06-15T11:00:00.000Z',
 });
 

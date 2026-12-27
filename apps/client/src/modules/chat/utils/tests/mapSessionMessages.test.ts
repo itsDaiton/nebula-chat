@@ -13,6 +13,7 @@ const aMessage = (id: string, role: string, content: string) => ({
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
   createdAt: '2026-01-01T00:00:00.000Z',
 });
 
@@ -61,6 +62,19 @@ describe('mapSessionMessages', () => {
     ]);
 
     expect(mapped.map((m) => m.id)).toEqual(['a', 'b']);
+  });
+
+  it('follows a prompt with the Run that ended without answering it', () => {
+    const mapped = mapSessionMessages([
+      { ...aMessage('a', 'user', 'first'), unansweredRunId: 'run-1' },
+      aMessage('b', 'user', 'second'),
+    ]);
+
+    expect(mapped.map(({ id, role, content, runId }) => ({ id, role, content, runId }))).toEqual([
+      { id: 'a', role: 'user', content: 'first', runId: null },
+      { id: 'run-1', role: 'assistant', content: '', runId: 'run-1' },
+      { id: 'b', role: 'user', content: 'second', runId: null },
+    ]);
   });
 
   it('drops a message whose role the chat view cannot render', () => {

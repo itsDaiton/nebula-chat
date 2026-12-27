@@ -239,6 +239,24 @@ describe('Session transcript', () => {
     expect(within(panel).getByText(text.panel.archived)).toBeInTheDocument();
   });
 
+  it('adds nothing for a Run that ended without an answer', async () => {
+    server.use(
+      getReadSessionMockHandler({
+        ...detail,
+        messages: detail.messages.slice(0, 1).map((prompt) => ({
+          ...prompt,
+          unansweredRunId: 'run-1',
+        })),
+      }),
+      getGetUserMockHandler(anna),
+    );
+
+    await renderRoute(`/admin/sessions/${SESSION_ID}`);
+    await screen.findByText('Plan me a 4-day hiking trip');
+
+    expect(screen.queryByText(resources.chat.meta.run)).not.toBeInTheDocument();
+  });
+
   it('reads the Session once per visit, however often the window regains focus', async () => {
     const reads = serveTranscript();
 
