@@ -144,19 +144,49 @@ jobs:
             turbo-checks-
       - name: Install dependencies
         run: pnpm install --ignore-scripts
-      - name: Format check
-        env:
-          DIRS: ${{ needs.changes.outputs.dirs }}
-        run: |
-          read -ra dirs <<<"$DIRS"
-          pnpm exec prettier --check "${dirs[@]}"
       - name: TypeScript check and build
         env:
           FILTERS: ${{ needs.changes.outputs.filters }}
         run: |
           read -ra filters <<<"$FILTERS"
           pnpm turbo run typecheck build --continue "${filters[@]}"
-      # After the build of the workspace libraries: the type-aware rules read their dist types.
+
+  # Beside `checks`, not after it: one after the other they outlasted every test job on a full build.
+  lint:
+    name: lint
+    needs: changes
+    if: ${{ needs.changes.outputs.has_changes == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          node-version-file: '.nvmrc'
+          install: false
+      - name: Cache turbo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .turbo
+          key: turbo-lint-${{ github.sha }}
+          restore-keys: |
+            turbo-lint-
+      - name: Install dependencies
+        run: pnpm install --ignore-scripts
+      - name: Format check
+        env:
+          DIRS: ${{ needs.changes.outputs.dirs }}
+        run: |
+          read -ra dirs <<<"$DIRS"
+          pnpm exec prettier --check "${dirs[@]}"
+      # The type-aware rules read the workspace libraries' dist types.
+      - name: Build libraries
+        run: pnpm turbo run build --filter='./libs/*'
       - name: Lint
         env:
           DIRS: ${{ needs.changes.outputs.dirs }}
@@ -397,7 +427,7 @@ jobs:
   # touch it.
   build-result:
     name: build-result
-    needs: [changes, checks, test, bundle, scripts]
+    needs: [changes, checks, lint, test, bundle, scripts]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
@@ -405,17 +435,19 @@ jobs:
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
           TEST_RESULT: ${{ needs.test.result }}
           BUNDLE_RESULT: ${{ needs.bundle.result }}
           SCRIPTS_RESULT: ${{ needs.scripts.result }}
         run: |
           echo "changes result: ${CHANGES_RESULT}"
           echo "checks result: ${CHECKS_RESULT}"
+          echo "lint result: ${LINT_RESULT}"
           echo "test result: ${TEST_RESULT}"
           echo "bundle result: ${BUNDLE_RESULT}"
           echo "scripts result: ${SCRIPTS_RESULT}"
           # 'skipped' means nothing in that job's scope changed -> pass.
-          for result in "${CHANGES_RESULT}" "${CHECKS_RESULT}" "${TEST_RESULT}" "${BUNDLE_RESULT}" "${SCRIPTS_RESULT}"; do
+          for result in "${CHANGES_RESULT}" "${CHECKS_RESULT}" "${LINT_RESULT}" "${TEST_RESULT}" "${BUNDLE_RESULT}" "${SCRIPTS_RESULT}"; do
             if [ "${result}" = "failure" ] || [ "${result}" = "cancelled" ]; then
               exit 1
             fi
