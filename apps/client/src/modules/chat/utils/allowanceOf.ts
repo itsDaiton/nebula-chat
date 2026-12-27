@@ -1,7 +1,11 @@
 import type { Allowance, AllowanceKind, AllowanceRead } from '@/modules/chat/types/types';
 
-// The cap is configurable, so the warning scales with it: 30% left, but never below one message.
+// The cap is configurable, so the warning scales with it: 30% left.
 const LOW_SHARE = 0.3;
+
+// Messages are whole, so their line rounds down but never below one. Dollars are not: a $1 allowance is low at 30 cents.
+const lowFrom = ({ kind, limit }: AllowanceRead) =>
+  kind === 'message' ? Math.max(1, Math.floor(limit * LOW_SHARE)) : limit * LOW_SHARE;
 
 /** Where the user's allowance stands; a refused send counts as spent, so the wall shows even on a stale read. */
 export const allowanceOf = (
@@ -18,6 +22,5 @@ export const allowanceOf = (
     };
   }
   if (!read) return null;
-  const isLow = read.remaining <= Math.max(1, Math.floor(read.limit * LOW_SHARE));
-  return { status: 'left', isLow, read };
+  return { status: 'left', isLow: read.remaining <= lowFrom(read), read };
 };
