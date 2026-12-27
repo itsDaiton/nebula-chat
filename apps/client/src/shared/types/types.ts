@@ -40,7 +40,13 @@ export type ClosedPanelActionsProps = {
   toggleRef?: Ref<HTMLButtonElement>;
 };
 
+export type LeftPanelProps = {
+  open: boolean;
+  children: ReactNode;
+};
+
 export type RightPanelProps = {
+  open: boolean;
   floats: boolean;
   children: ReactNode;
 };
@@ -51,7 +57,7 @@ export type PanelTopProps = {
 };
 
 export type ShellPanelsOptions = {
-  /** Beside a new chat the right panel starts closed, whatever a Session remembers. */
+  /** Beside a new chat the right panel starts closed, however it was left before. */
   isNewChat: boolean;
   hideRight: boolean;
 };
@@ -108,6 +114,8 @@ export type PanelState = {
   toggleLeft: () => void;
   toggleRight: () => void;
   toggleNewChatPanel: () => void;
+  /** Its first Message made the new chat a Session: the panel stays as it is on screen. */
+  keepNewChatPanel: () => void;
   closeNewChatPanel: () => void;
   /** Opens the Inspector in whichever form the layout shows it; `sheet: false` leaves the mobile sheet down. */
   openRight: (options?: { sheet?: boolean }) => void;

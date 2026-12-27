@@ -13,6 +13,7 @@ import { SettingsDialog } from '@/modules/settings/components/SettingsDialog';
 import { useSettingsPaletteActions } from '@/modules/settings/hooks/useSettingsPaletteActions';
 import { AppHeader } from '@/shared/components/layout/AppHeader';
 import { MobileHeader } from '@/shared/components/layout/MobileHeader';
+import { LeftPanel } from '@/shared/components/layout/LeftPanel';
 import { RightPanel } from '@/shared/components/layout/RightPanel';
 import { PanelTop } from '@/shared/components/layout/PanelTop';
 import { ShellSheets } from '@/shared/components/layout/ShellSheets';
@@ -66,7 +67,7 @@ export const AppShell = ({
   useShortcut(SHORTCUTS.toggleLeftPanel, toggleLeft);
   useShortcut(SHORTCUTS.toggleRightPanel, toggleRight);
   useShortcut(SHORTCUTS.search, openSearch);
-  useEscape(rightFloats, closeRight);
+  useEscape(rightOpen && rightFloats, closeRight);
   useSessionPaletteActions();
   useChatPaletteActions();
   useDefaultPaletteActions();
@@ -80,12 +81,12 @@ export const AppShell = ({
     >
       <CommandPalette />
       <SettingsDialog />
-      {isDesktop && leftOpen && (
-        <aside className="-ml-2.5 flex min-h-0 w-60 shrink-0 flex-col px-3 pt-1.5 min-[1181px]:w-64">
+      {isDesktop && (
+        <LeftPanel open={leftOpen}>
           <PanelTop onToggle={clickLeftToggle} toggleRef={leftToggleRef} />
           {renderLeftPanel()}
           <AccountFooter />
-        </aside>
+        </LeftPanel>
       )}
       <main className={cn('flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-panel', page)}>
         <Header
@@ -100,8 +101,10 @@ export const AppShell = ({
         />
         {children}
       </main>
-      {isDesktop && rightOpen && (
-        <RightPanel floats={rightFloats}>{renderRightPanel(closeRight)}</RightPanel>
+      {isDesktop && (
+        <RightPanel open={rightOpen} floats={rightFloats}>
+          {renderRightPanel(closeRight)}
+        </RightPanel>
       )}
       {!isDesktop && (
         <ShellSheets

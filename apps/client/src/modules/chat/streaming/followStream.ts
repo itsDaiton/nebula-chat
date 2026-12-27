@@ -101,7 +101,7 @@ const readReply = async (
         cursor.lastEventId = frame.id;
         cursor.retries = 0;
       }
-      const end = onEvent(frame);
+      const end = await onEvent(frame);
       if (end) return end;
     }
   } catch {

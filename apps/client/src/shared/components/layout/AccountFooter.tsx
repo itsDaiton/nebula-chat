@@ -26,6 +26,9 @@ import {
 import { cn } from '@/shared/utils/cn';
 import { initialsOf } from '@/shared/utils/initialsOf';
 
+// Alike on purpose: filling only one reads as that one being selected.
+const GUEST_LINK = cn(buttonVariants({ variant: 'outline' }), 'h-9 bg-hover');
+
 /** The left panel's account area: a Guest's Sign in and Sign up, or a Registered user's name, status and menu. */
 export const AccountFooter = () => {
   const { user, isGuest, isRegistered, isAdmin, hasTwoFactor } = useAuth();
@@ -48,10 +51,10 @@ export const AccountFooter = () => {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <Link to="/auth" className={cn(buttonVariants({ variant: 'outline' }), 'h-9 bg-hover')}>
+          <Link to="/auth" className={GUEST_LINK}>
             {resources.auth.actions.signIn}
           </Link>
-          <Link to="/auth" className={cn(buttonVariants(), 'h-9')}>
+          <Link to="/auth" className={GUEST_LINK}>
             {resources.account.signUp}
           </Link>
         </div>

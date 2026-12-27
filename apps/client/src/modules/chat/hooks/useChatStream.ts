@@ -30,6 +30,7 @@ import {
   returnLeftSend,
 } from '@/modules/chat/streaming/sendErrors';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
+import { usePanelStore } from '@/shared/stores/usePanelStore';
 
 const chat = useChatStreamStore.getState;
 
@@ -97,7 +98,10 @@ export const useChatStream = () => {
         newSessionId = await createChatSession(queryClient, content, mode);
         sessionId = newSessionId;
         // Left meanwhile, the message is still sent, but the Session now on screen stays.
-        if (!signal.aborted) chat().setSessionId(sessionId);
+        if (!signal.aborted) {
+          usePanelStore.getState().keepNewChatPanel();
+          chat().setSessionId(sessionId);
+        }
         // The sidebar can show it now, before its first reply.
         invalidateSessionList(queryClient);
       }

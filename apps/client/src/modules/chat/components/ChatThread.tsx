@@ -5,7 +5,6 @@ import { ChatScroller } from '@/modules/chat/components/chat-scroller';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import type { ChatThreadProps } from '@/modules/chat/types/types';
 import { drawOlderNearTop } from '@/modules/chat/utils/drawOlderNearTop';
-import { Galaxy } from '@/shared/components/Galaxy';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 
 /** What sits above the composer: the empty state, a loading Session's skeleton, or the Messages. */
@@ -22,7 +21,6 @@ export const ChatThread = ({
   if (isEmpty) {
     return (
       <div className="flex grow basis-0 flex-col justify-end">
-        {!sessionId && <Galaxy />}
         <ChatEmptyState sessionId={sessionId} />
       </div>
     );

@@ -7,7 +7,7 @@ export const ChatWaitingIndicator = () => {
   return (
     <output
       aria-label={resources.chat.waitingForReply}
-      className="mb-[26px] flex items-center gap-2 py-1 text-muted-foreground"
+      className="mb-[26px] flex animate-in fade-in duration-300 items-center gap-2 py-1 text-muted-foreground"
     >
       <LoaderCircleIcon className="size-4 animate-spin" aria-hidden />
       <span className="waiting-phrase" aria-hidden>

@@ -1,5 +1,5 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router';
-import { FolderIcon, SearchIcon, SparklesIcon, SquarePenIcon } from 'lucide-react';
+import { SearchIcon, SquarePenIcon } from 'lucide-react';
 import { useInfiniteScroll } from '@/modules/sessions/hooks/useInfiniteScroll';
 import { useSessionArchiving } from '@/modules/sessions/hooks/useSessionArchiving';
 import { useSessionList } from '@/modules/sessions/hooks/useSessionList';
@@ -42,15 +42,15 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
           icon={<SquarePenIcon />}
           label={sidebar.newChat}
           isActive={isNewChat}
-          target={{ open: startNewChat, shortcut: SHORTCUTS.newChat }}
+          open={startNewChat}
+          shortcut={SHORTCUTS.newChat}
         />
         <NavigationRow
           icon={<SearchIcon />}
           label={sidebar.searchChats}
-          target={{ open: search, shortcut: SHORTCUTS.search }}
+          open={search}
+          shortcut={SHORTCUTS.search}
         />
-        <NavigationRow icon={<FolderIcon />} label={sidebar.files} target="soon" />
-        <NavigationRow icon={<SparklesIcon />} label={sidebar.aiStudio} target="soon" />
       </nav>
       <section
         aria-label={sidebar.sessions}

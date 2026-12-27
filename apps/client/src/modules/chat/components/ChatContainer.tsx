@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { useParams } from '@tanstack/react-router';
 import { ChatComposer } from '@/modules/chat/components/ChatComposer';
-import { ChatStarters } from '@/modules/chat/components/ChatStarters';
+import { ChatStartersSpace } from '@/modules/chat/components/ChatStartersSpace';
 import { ChatThread } from '@/modules/chat/components/ChatThread';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
 import { useModel } from '@/modules/chat/hooks/useModel';
@@ -11,13 +11,13 @@ import { useRunMode } from '@/modules/chat/hooks/useRunMode';
 import { useChatSession } from '@/modules/chat/hooks/useChatSession';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import { Galaxy } from '@/shared/components/Galaxy';
 import { ErrorState } from '@/shared/components/ErrorState';
-import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 import { scrollToBottom } from '@/modules/chat/utils/scrollUtils';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 
-const BOX = 'relative flex h-full w-full flex-col overflow-hidden';
+const BOX = 'relative isolate flex h-full w-full flex-col overflow-hidden';
 
 export const ChatContainer = () => {
   const { id: sessionId } = useParams({ strict: false });
@@ -65,11 +65,13 @@ export const ChatContainer = () => {
   }
 
   const isEmpty = history.length === 0 && !isOpening;
+  const isNewChat = isEmpty && !sessionId;
 
   // One composer slot in every layout: remounting it mid-send unsubscribes the allowance footer
   // and cancels the check the send awaits.
   return (
     <div className={cn(BOX, isEmpty && 'overflow-y-auto')}>
+      <Galaxy className={cn('transition-opacity duration-500', !isNewChat && 'opacity-0')} />
       <ChatThread
         sessionId={sessionId}
         isEmpty={isEmpty}
@@ -83,12 +85,7 @@ export const ChatContainer = () => {
         onSend={isOpening ? null : sendMessage}
         isLoading={isStreaming}
       />
-      {/* As tall as what is above the composer, so the composer sits in the middle; on a phone it stays low. */}
-      {isEmpty && (
-        <TranscriptColumn className="shrink-0 pb-5 sm:grow sm:basis-0">
-          {!sessionId && <ChatStarters />}
-        </TranscriptColumn>
-      )}
+      <ChatStartersSpace isEmpty={isEmpty} hasSession={sessionId !== undefined} />
     </div>
   );
 };

@@ -33,7 +33,12 @@ export const ChatAssistantMessage = ({ message, onRegenerate, isStreaming }: Cha
       {message.runId && !isStreaming && (
         <PartialAnswerNotice runId={message.runId} live={message.run} />
       )}
-      {!isStreaming && <MessageMetaRow message={message} onRegenerate={onRegenerate} />}
+      {isStreaming ? (
+        // The meta row's height, so the text does not jump as the reply ends.
+        <div aria-hidden className="mt-0.5 h-[26px]" />
+      ) : (
+        <MessageMetaRow message={message} onRegenerate={onRegenerate} />
+      )}
     </div>
   );
 };

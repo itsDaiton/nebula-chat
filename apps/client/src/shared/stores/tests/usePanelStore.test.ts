@@ -28,9 +28,21 @@ describe('usePanelStore', () => {
   });
 
   it('restores the saved panels on rehydrate', async () => {
+    usePanelStore.setState({ rightOpen: false });
     localStorage.setItem(
       'nebula-panels',
-      JSON.stringify({ state: { leftOpen: false, rightOpen: false }, version: 0 }),
+      JSON.stringify({ state: { leftOpen: false, rightOpen: true }, version: 1 }),
+    );
+
+    await usePanelStore.persist.rehydrate();
+
+    expect(state()).toMatchObject({ leftOpen: false, rightOpen: true });
+  });
+
+  it('closes the right panel an older version saved as open by default, and keeps the left one', async () => {
+    localStorage.setItem(
+      'nebula-panels',
+      JSON.stringify({ state: { leftOpen: false, rightOpen: true }, version: 0 }),
     );
 
     await usePanelStore.persist.rehydrate();

@@ -4,8 +4,12 @@ import { authClient } from '@/libs/auth/client';
 import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
 import { resources } from '@/resources';
 
-const useCredentialAccount = <T>(select: (credential: { updatedAt: string } | null) => T) =>
+const useCredentialAccount = <T>(
+  select: (credential: { updatedAt: string } | null) => T,
+  enabled = true,
+) =>
   useQuery({
+    enabled,
     queryKey: authQueryKeys.accounts,
     queryFn: async () => {
       const { data, error } = await authClient.listAccounts();
@@ -21,7 +25,8 @@ const useCredentialAccount = <T>(select: (credential: { updatedAt: string } | nu
   });
 
 /** Whether the user signs in with a password, as opposed to only Google or GitHub. */
-export const useHasPassword = () => useCredentialAccount((credential) => credential !== null);
+export const useHasPassword = ({ enabled }: { enabled?: boolean } = {}) =>
+  useCredentialAccount((credential) => credential !== null, enabled);
 
 /** When the password was last set or changed; undefined while unknown or without a password. */
 export const usePasswordChangedAt = () =>

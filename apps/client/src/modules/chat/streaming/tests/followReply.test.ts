@@ -9,6 +9,7 @@ import { getGetRunQueryKey } from '@/libs/api/generated/runs/runs';
 import type { ChatMessage } from '@/modules/chat/types/types';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { followReply } from '@/modules/chat/streaming/followReply';
+import { useAppearanceStore } from '@/shared/stores/useAppearanceStore';
 import { API_ROUTE } from '@/test/api';
 import { mockOpenReplyStream, mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
 import { server } from '@/test/msw';
@@ -81,6 +82,40 @@ describe('followReply', () => {
         model: 'gpt-4.1',
         estimatedCostUsd: 0.002,
       });
+  });
+
+  it('types out a reply that arrives all at once, and settles only when all of it shows', async () => {
+    const answer = 'One reply in a single burst. '.repeat(5);
+    server.use(
+      mockReplyStream(sseFrame('token', { token: answer }, '1-0') + sseFrame('end', {}, '1-1')),
+    );
+    const shown: string[] = [];
+    const stop = useChatStreamStore.subscribe(() => shown.push(history().at(-1)?.content ?? ''));
+
+    await follow();
+    stop();
+
+    expect(shown.length).toBeGreaterThan(5);
+    expect(shown[0]?.length).toBeLessThan(answer.length / 2);
+    expect(history().at(-1)?.content).toBe(answer);
+  });
+
+  it('shows the rest at once when the User stopped the reply', async () => {
+    const answer = 'word '.repeat(200);
+    server.use(
+      mockReplyStream(
+        sseFrame('token', { token: answer }, '1-0') +
+          sseFrame('end', { reason: 'cancelled' }, '1-1'),
+      ),
+    );
+    const write = vi.fn();
+    const stop = useChatStreamStore.subscribe(write);
+
+    await expect(follow()).resolves.toEqual({ status: 'stopped' });
+    stop();
+
+    expect(history().at(-1)?.content).toBe(answer);
+    expect(write.mock.calls.length).toBeLessThan(5);
   });
 
   it('refreshes the saved Messages once the reply completes', async () => {
@@ -217,18 +252,21 @@ describe('followReply — tokens between two painted frames', () => {
   };
   const token = (text: string, id: string) => sseFrame('token', { token: text }, id);
 
-  // No frame comes until `paint`, which is also how a hidden tab behaves.
+  // No frame comes until `paint`. A hidden tab gets none either, so it is one unless a test says otherwise.
   beforeEach(() => {
     frames = [];
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
       frames.push(callback),
     );
   });
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it('reach the chat in one write, however many they are', async () => {
+  it('reach the chat in one write under reduced motion, however many they are', async () => {
+    useAppearanceStore.setState({ motion: 'reduced' });
     const reader = new AbortController();
     server.use(
       mockOpenReplyStream(token('2', '1-0') + token('+2', '1-1') + token(' is 4', '1-2')).handler,
@@ -245,6 +283,7 @@ describe('followReply — tokens between two painted frames', () => {
     expect(write).toHaveBeenCalledOnce();
     reader.abort();
     await following;
+    useAppearanceStore.setState({ motion: 'system' });
   });
 
   it('complete the reply in a hidden tab, which paints no frame', async () => {

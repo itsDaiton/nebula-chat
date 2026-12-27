@@ -4,6 +4,7 @@ import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { SettingsNav } from '@/modules/settings/components/SettingsNav';
 import { SettingsSearchResults } from '@/modules/settings/components/SettingsSearchResults';
 import { SettingsSectionContent } from '@/modules/settings/components/SettingsSectionContent';
+import { useSettingsPreload } from '@/modules/settings/hooks/useSettingsPreload';
 import type { SettingsSectionId } from '@/modules/settings/types/types';
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { searchSettings } from '@/modules/settings/utils/searchSettings';
@@ -28,6 +29,7 @@ export const SettingsDialog = () => {
     node?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, []);
   const { isRegistered, isPending } = useAuth();
+  useSettingsPreload(isOpen);
 
   const sections = SETTINGS_SECTIONS.filter(({ guest }) => isRegistered || guest);
   const active = sections.find(({ id }) => id === section) ?? sections[0];

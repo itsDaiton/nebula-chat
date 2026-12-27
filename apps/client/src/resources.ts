@@ -1026,9 +1026,6 @@ export const resources = {
   sidebar: {
     newChat: 'New chat',
     searchChats: 'Search',
-    files: 'Files',
-    aiStudio: 'AI Studio',
-    soon: 'Soon',
     sessions: 'Sessions',
     groups: { today: 'Today', thisWeek: 'This week', earlier: 'Earlier' },
   },

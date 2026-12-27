@@ -42,20 +42,21 @@ describe('RunToggle', () => {
     refreshSession();
     await waitFor(() => expect(toggle()).toHaveAttribute('aria-disabled', 'true'));
 
-    await userEvent.tab();
-    expect(toggle()).toHaveFocus();
-    expect(await screen.findByText(resources.chat.run.guest)).toBeInTheDocument();
     expect(toggle()).toHaveAccessibleDescription(resources.chat.run.guest);
+    expect(screen.queryByRole('link', { name: resources.account.signUp })).not.toBeInTheDocument();
 
     await userEvent.click(toggle());
+    expect(await screen.findByRole('dialog')).toHaveTextContent(resources.chat.run.guest);
     expect(toggle()).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('leads a Guest to sign-up from beside the toggle', async () => {
+  it('leads a Guest to sign-up from the hint that opens on hover', async () => {
     server.use(mockGetSession(aSession()));
     const { router } = await renderInRouter(<RunToggle />);
     refreshSession();
+    await waitFor(() => expect(toggle()).toHaveAttribute('aria-disabled', 'true'));
 
+    await userEvent.hover(toggle());
     await userEvent.click(await screen.findByRole('link', { name: resources.account.signUp }));
 
     expect(router.state.location.pathname).toBe('/auth');
