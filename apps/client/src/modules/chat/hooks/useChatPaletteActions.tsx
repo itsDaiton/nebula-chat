@@ -8,8 +8,12 @@ import { useShortcut } from '@/shared/hooks/useShortcut';
 
 export const useChatPaletteActions = () => {
   const setPickerOpen = useModelPickerStore((state) => state.setOpen);
-  const { block, toggleRunMode } = useRunMode();
-  useShortcut(SHORTCUTS.switchModel, () => setPickerOpen(true));
+  const { replyMode, block, toggleRunMode } = useRunMode();
+  // A Run's Agents pick their own Models, so its composer has no picker to open.
+  const hasPicker = replyMode === 'direct';
+  useShortcut(SHORTCUTS.switchModel, () => {
+    if (hasPicker) setPickerOpen(true);
+  });
 
   useRegisterPaletteActions([
     {
@@ -29,6 +33,7 @@ export const useChatPaletteActions = () => {
       keywords: ['model', 'gpt', 'claude', 'provider'],
       icon: <ChevronsUpDownIcon />,
       shortcut: SHORTCUTS.switchModel,
+      visible: hasPicker,
       perform: () => setPickerOpen(true),
     },
   ]);

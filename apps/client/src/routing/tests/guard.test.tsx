@@ -198,7 +198,7 @@ describe('the chat before the session is known', () => {
 
   it.each([
     ['a Guest', aSession(), resources.chat.guestHint, 0],
-    ['a Registered user', aSession({ isAnonymous: false }), resources.chat.hint, 4],
+    ['a Registered user', aSession({ isAnonymous: false }), resources.chat.runHint.off.rest, 4],
   ])('shows nothing meant for either kind of User, then what %s gets', async (...args) => {
     const [, session, hint, starterCount] = args;
     const release = holdSessionRead(session);
@@ -212,7 +212,7 @@ describe('the chat before the session is known', () => {
     await visit('/');
 
     expect(await composer()).toHaveFocus();
-    for (const text of [resources.chat.hint, resources.chat.guestHint]) {
+    for (const text of [resources.chat.runHint.off.rest, resources.chat.guestHint]) {
       const line = screen.queryByText(text);
       if (line) expect(line).not.toBeVisible();
     }

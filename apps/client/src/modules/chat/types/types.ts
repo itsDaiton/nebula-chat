@@ -12,17 +12,11 @@ import type {
   SetStateAction,
 } from 'react';
 import type { ExtraProps } from 'react-markdown';
-import type {
-  Effort,
-  ModelParameters,
-  ReplyStreamEvent,
-  RunEndStatus,
-} from '@nebula-chat/contracts';
+import type { ModelParameters, ReplyStreamEvent, RunEndStatus } from '@nebula-chat/contracts';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import type { CappedSpendAllowance } from '@/libs/api/generated/model/cappedSpendAllowance';
 import type { MeteredMessageAllowance } from '@/libs/api/generated/model/meteredMessageAllowance';
 import type { Model } from '@/libs/api/generated/model/model';
-import type { EffortScale } from '@/shared/types/types';
 import type { RunStep } from '@/modules/runs/types/types';
 
 export type ChatMessage = {
@@ -252,21 +246,12 @@ export type ModelOptionRowProps = {
 export type ModelSelectProps = {
   selectedModel: string;
   onModelChange: (model: string) => void;
-  /** The pick applies to no reply here (a Run's Agents choose their own Models). */
-  disabled?: boolean;
 };
 
-/** The picked Model with the effort it offers this User. */
-export type OfferedEffort = { model: Model; scale: EffortScale };
-
-export type EffortSliderProps = Pick<EffortScale, 'levels' | 'openLevels'> & {
-  /** Where the thumb stands: the level set, or the one an unset effort comes to. */
-  level: Effort;
-  onLevelChange: (level: Effort) => void;
-  describedBy?: string;
+export type LockedEffortItemsProps = {
+  /** What the locked levels are described by. */
+  noteId: string;
 };
-
-export type LockedEffortNoteProps = { id: string };
 
 export type ChatMessageListProps = {
   history: ChatMessage[];

@@ -21,8 +21,6 @@ import {
 } from '@/shared/components/ui/command';
 import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
-import { cn } from '@/shared/utils/cn';
 
 const groupClass =
   'p-0 **:[[cmdk-group-heading]]:px-2 **:[[cmdk-group-heading]]:pt-2 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:text-xs **:[[cmdk-group-heading]]:text-muted-foreground';
@@ -32,7 +30,7 @@ const FAVORITE_VALUE_PREFIX = '★';
 
 const { modelPicker: text } = resources.chat;
 
-export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSelectProps) => {
+export const ModelSelect = ({ selectedModel, onModelChange }: ModelSelectProps) => {
   const { isOpen, search, setOpen, setSearch } = useModelPickerStore();
   const { models, isPending, isError, refetch } = useModelCatalog();
   const { favorites, toggleFavorite } = useFavoriteModelsStore();
@@ -57,38 +55,19 @@ export const ModelSelect = ({ selectedModel, onModelChange, disabled }: ModelSel
     />
   );
 
-  const triggerClass =
-    'group h-7 min-w-0 shrink gap-1.5 rounded-full px-2.5 text-sm text-foreground-secondary max-sm:px-2';
-  const triggerContent = <SelectedModelLabel modelId={selectedModel} />;
-
-  if (disabled) {
-    return (
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              disabled
-              focusableWhenDisabled
-              className={cn(triggerClass, 'text-faint')}
-            />
-          }
-        >
-          {triggerContent}
-        </TooltipTrigger>
-        <TooltipContent>{resources.chat.run.modelUnused}</TooltipContent>
-      </Tooltip>
-    );
-  }
-
   return (
     <Popover open={isOpen} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button type="button" variant="ghost" size="sm" className={triggerClass} />}
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 min-w-0 shrink gap-1.5 rounded-full px-2 text-foreground-secondary max-sm:px-1"
+          />
+        }
       >
-        {triggerContent}
+        <SelectedModelLabel modelId={selectedModel} />
       </PopoverTrigger>
       <PopoverContent
         side="top"

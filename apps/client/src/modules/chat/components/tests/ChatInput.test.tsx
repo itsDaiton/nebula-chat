@@ -4,7 +4,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatInput } from '@/modules/chat/components/ChatInput';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useModelStore } from '@/modules/chat/stores/useModelStore';
+import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
+import { resources } from '@/resources';
+import { holdSession } from '@/test/auth';
 import { renderInRouter } from '@/test/renderRoute';
 
 const baseProps = {
@@ -16,6 +20,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   useMessageStore.setState({ message: '' });
   useChatStreamStore.setState({ reply: IDLE_REPLY });
+  useRunModeStore.setState({ isRunMode: false });
 });
 
 describe('ChatInput', () => {
@@ -73,6 +78,17 @@ describe('ChatInput', () => {
     expect(useChatStreamStore.getState().reply).toEqual({ status: 'sending', stopRequested: true });
     expect(baseProps.onSend).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: /send message/i })).not.toBeInTheDocument();
+  });
+
+  it('offers the Model for a Direct reply, and none for a Run, whose Agents pick their own', async () => {
+    await holdSession({ isAnonymous: false });
+    useModelStore.setState({ selectedModel: 'gpt-6-luna', parameters: {} });
+    await renderInRouter(<ChatInput {...baseProps} />);
+    expect(await screen.findByRole('button', { name: /gpt-6.luna/i })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: resources.chat.run.label }));
+
+    expect(screen.queryByRole('button', { name: /gpt-6.luna/i })).not.toBeInTheDocument();
   });
 
   it('offers no stop button when no reply is streaming', async () => {

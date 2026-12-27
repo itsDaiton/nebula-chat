@@ -466,7 +466,7 @@ describe('ChatPage', () => {
     const runToggle = () =>
       within(composer().closest('form')!).getByRole('button', { name: text.label });
     const modelPicker = () =>
-      within(composer().closest('form')!).getByRole('button', { name: /gpt-4o.mini/i });
+      within(composer().closest('form')!).queryByRole('button', { name: /gpt-4o.mini/i });
 
     // The Run's stream events refetch it, and an unhandled request would fail whichever test is running.
     const serveRunReads = () =>
@@ -507,10 +507,10 @@ describe('ChatPage', () => {
       await renderPage();
       await screen.findByRole('textbox', { name: resources.chat.composer.label });
 
-      expect(modelPicker()).not.toHaveAttribute('aria-disabled', 'true');
+      expect(modelPicker()).toBeInTheDocument();
       await userEvent.click(runToggle());
       expect(runToggle()).toHaveAttribute('aria-pressed', 'true');
-      expect(modelPicker()).toHaveAttribute('aria-disabled', 'true');
+      expect(modelPicker()).not.toBeInTheDocument();
 
       await userEvent.type(composer(), 'keep BullMQ?{Enter}');
 
@@ -533,7 +533,7 @@ describe('ChatPage', () => {
       ).toBeInTheDocument();
       expect(runToggle()).toHaveAttribute('aria-pressed', 'true');
       expect(runToggle()).toHaveAttribute('aria-disabled', 'true');
-      expect(modelPicker()).toHaveAttribute('aria-disabled', 'true');
+      expect(modelPicker()).not.toBeInTheDocument();
       await userEvent.hover(runToggle());
       expect(await screen.findByText(text.locked)).toBeInTheDocument();
 
@@ -852,13 +852,13 @@ describe('ChatPage', () => {
       expect(screen.getByText(clarify.answerHint)).toBeInTheDocument();
     });
 
-    it('takes the next message as the answer: no Run toggle, and the picker is disabled', async () => {
+    it('takes the next message as the answer: no Run toggle, and no Model to pick', async () => {
       await openWaitingSession();
 
       expect(runToggle()).toHaveAttribute('aria-disabled', 'true');
       expect(
-        within(composer().closest('form')!).getByRole('button', { name: /gpt-4o.mini/i }),
-      ).toHaveAttribute('aria-disabled', 'true');
+        within(composer().closest('form')!).queryByRole('button', { name: /gpt-4o.mini/i }),
+      ).not.toBeInTheDocument();
     });
 
     it('cancels the waiting Run on its question stream, and stops asking', async () => {
@@ -978,7 +978,9 @@ describe('ChatPage', () => {
     expect(await screen.findByText(reason)).toBeInTheDocument();
     expect(composer()).toHaveValue('think hard');
     expect(
-      screen.getByRole('button', { name: resources.parameters.chip('max') }),
+      screen.getByRole('button', {
+        name: resources.parameters.effortNow(resources.parameters.levels.max),
+      }),
     ).toBeInTheDocument();
   });
 

@@ -55,22 +55,23 @@ paths:
   Both list the Steps with `RunSteps` from `modules/runs`; the Inspector passes `renderDetail`, which makes each Step open in place on what
   its line leaves out, and its full input and output open in a dialog. Both read the Run through `useRun`.
 - **Run toggle and Step progress (NEB-652).** `RunToggle` picks a new chat's Reply mode for a Registered
-  user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, with `RunGuestHint` beside it leading to sign-up; while a Run is drafted or a
-  Run Session is open, `ModelSelect` is disabled with a tooltip. An assistant Message with a `runId` shows `RunCard` above its answer: live Steps from `message.run`
+  user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, with `RunGuestHint` beside it leading to sign-up; it is an icon that spells out Run while on, and the new chat's hint toggles it too. While a Run is drafted or a
+  Run Session is open, the composer shows no Model or effort. An assistant Message with a `runId` shows `RunCard` above its answer: live Steps from `message.run`
   while it streams, otherwise the saved Run through `useRun` (`utils/mapSavedRun.ts`), so a reload or route change keeps it.
   It is open while the Run streams and collapsed once it ends; `useRunCardStore` keeps only the User's choice per Run id.
   A streamed Step carries no times, so `runCardView` takes them, and the Brief, from the saved Run as it refetches.
   `RunEndNotice` (from `modules/runs`, as in the Inspector) states a `failed` or `cancelled` end inside the card, open or collapsed;
   a `partial` one sits under the answer it qualifies (`PartialAnswerNotice`).
-- **Parameters chip (NEB-1288).** `ParametersChip` sits before `ModelSelect` while the next reply is a Direct one on a Model that takes effort
-  (`useEffortScale`): a popover, or a bottom sheet on a phone, around `ParametersPanel`. `EffortSlider` steps over the Model's levels and stops at the last one
-  open to a Metered user. What a Model offers is `effortScale` and how an effort reads is `effortLabel` (`shared/utils/`), which the Inspector shares.
+- **Model and effort line (NEB-1288).** While the next reply is a Direct one, `ModelSelect` and `ParametersMenu` read as one line, each word its own trigger, with no icon or chevron.
+  `ParametersMenu` shows only on a Model that takes effort (`useEffortScale`) and lists its levels; picking the default unsets it. A Metered user sees the levels above
+  the cap locked, with `LockedEffortItems` leading past it. A further Parameter is a section of this menu, never another button. What a Model offers is `effortScale` and how
+  an effort reads is `effortLabel` (`shared/utils/`), which the Inspector shares.
 - **Orchestrator turns (NEB-662).** Once a Run has an Orchestrator turn, `RunSteps` groups them:
   Intake, one per turn with its delegate Steps railed under the turn's Step, then the answer. A Run with no turn
   keeps the flat list. A failed Step reads "Failed" in place of its time. `RunEndNotice` names each failed Agent and its turn under a partial answer.
 - **Clarifying question.** The assistant Message of a waiting Run (`useWaitingRun`) shows its `RunCard` with `stepsDone`, a
   "Clarifying question" label and `ClarifyingQuestionNote`, with no meta row. `AnswerHintRow` sits above the
-  composer with Cancel Run; `RunToggle` is disabled and `ModelSelect` disabled, as in any Run Session.
+  composer with Cancel Run; `RunToggle` is disabled and there is no Model to pick, as in any Run Session.
 - **Command palette.** `Ctrl/⌘ K` opens `modules/commandPalette`. A module adds its actions with
   `useRegisterPaletteActions([...])` (`{ id, group, label, keywords, icon, shortcut?, perform, visible? }`),
   called from a component that is always mounted (see `useSessionPaletteActions`, called by `AppShell`); they
