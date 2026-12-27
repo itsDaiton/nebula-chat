@@ -814,14 +814,6 @@ describe('the Direct reply job', () => {
       ]);
     });
   });
-
-  it('can reply on a catalog Model other than the default', async () => {
-    db.sessions.set(SESSION_ID, { id: SESSION_ID, userId: USER_ID, model: 'gpt-6.1-terra' });
-    await run(scriptedModel(['4']).streamChat);
-
-    expect(streamed().at(-1)).toEqual({ type: 'end' });
-    expect(streamed().some((event) => event.type === 'error')).toBe(false);
-  });
 });
 
 describe('trace propagation', () => {

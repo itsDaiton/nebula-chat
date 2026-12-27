@@ -48,6 +48,8 @@ pnpm backend test:coverage
   `@nebula-chat/redis`).
 - **No database, no Redis, no network.** The CI `DATABASE_URL` secret points at a shared database and is
   off-limits to tests.
+- **Load shedding is off in tests.** `src/test/setup.ts` mocks `@fastify/under-pressure`, which reads the real event loop and
+  turned route tests into 503s on a busy machine. Only `underPressure.plugin.test.ts` unmocks it.
 - **Test each layer at its seam**: `.validation` (Zod schemas — accept and reject cases), `.service`
   (business logic with the repository mocked), and the route (via `app.inject()`). Cover the error paths
   too: validation failure, not-found, and rate-limited.

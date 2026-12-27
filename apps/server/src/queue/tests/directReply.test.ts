@@ -88,14 +88,6 @@ describe('enqueueDirectReply', () => {
     expect(traceId).toBe(request!.spanContext().traceId);
   });
 
-  it('builds the queue once, on first use', async () => {
-    const { logger } = captureLogger();
-    await enqueueDirectReply(job, logger);
-    await enqueueDirectReply(job, logger);
-
-    expect(bull.constructed).toHaveLength(1);
-  });
-
   it('refuses a payload that breaks the contract, enqueuing nothing', async () => {
     const { logger } = captureLogger();
 

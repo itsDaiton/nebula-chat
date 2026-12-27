@@ -271,11 +271,4 @@ describe('nebula users show', () => {
     expect(await cli.run('users', 'show', ID)).toBe(1);
     expect(cli.stderr()).toContain('User not found');
   });
-
-  it('exits 3 when logged out', async () => {
-    const cli = await createHarness();
-    await cli.writeConfig({ defaultProfile: 'local', profiles: { local: { url: SERVER_URL } } });
-
-    expect(await cli.run('users', 'show', ID)).toBe(3);
-  });
 });

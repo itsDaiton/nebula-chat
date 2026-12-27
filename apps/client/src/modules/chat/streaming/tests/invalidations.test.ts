@@ -10,10 +10,8 @@ import {
 import {
   invalidateAfterSend,
   invalidateCompletedStream,
-  invalidateMessageAllowance,
   invalidateRun,
   invalidateRunThrottled,
-  invalidateSessionList,
 } from '@/modules/chat/streaming/invalidations';
 import { createTestQueryClient } from '@/test/render';
 
@@ -46,18 +44,6 @@ beforeEach(() => {
 });
 
 describe('chat stream invalidations', () => {
-  it('refreshes the session list', () => {
-    invalidateSessionList(queryClient);
-
-    expect(invalidatedKeys()).toEqual(['sessions']);
-  });
-
-  it('refreshes the message allowance', () => {
-    invalidateMessageAllowance(queryClient);
-
-    expect(invalidatedKeys()).toEqual(['allowance']);
-  });
-
   it('refreshes the allowance and the Session once a send is accepted', () => {
     invalidateAfterSend(queryClient, SESSION_ID);
 

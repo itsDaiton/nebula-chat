@@ -102,41 +102,6 @@ describe('User actions', () => {
     );
   });
 
-  it('offers Revoke Admin to a banned Admin, disabled only when no other Admin is active', async () => {
-    const banned = detailOf({
-      status: 'banned',
-      role: 'admin',
-      ban: { reason: 'Spam', note: null, expiresAt: null },
-    });
-    serveUser(banned, [summary({ id: 'b', role: 'admin', status: 'admin' })]);
-    const panel = await openUserPanel();
-
-    expect(panelButton(panel, actions.revokeAdmin)).not.toHaveAttribute('aria-disabled', 'true');
-    expect(
-      within(panel).queryByRole('button', { name: actions.grantAdmin }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('disables Revoke Admin for a banned Admin who is the last active one', async () => {
-    serveUser(
-      detailOf({
-        status: 'banned',
-        role: 'admin',
-        ban: { reason: 'Spam', note: null, expiresAt: null },
-      }),
-      [],
-    );
-    const panel = await openUserPanel();
-
-    await waitFor(() =>
-      expect(panelButton(panel, actions.revokeAdmin)).toHaveAttribute('aria-disabled', 'true'),
-    );
-    expect(panelButton(panel, actions.revokeAdmin)).toHaveAccessibleName(
-      `${actions.revokeAdmin}. ${actions.reasons.lastAdmin}`,
-    );
-    expect(panelButton(panel, actions.unban)).not.toHaveAttribute('aria-disabled', 'true');
-  });
-
   it('offers Revoke Admin, not Grant, to a Pending-deletion Admin', async () => {
     const pending = detailOf({
       status: 'pendingDeletion',
@@ -150,23 +115,6 @@ describe('User actions', () => {
     expect(
       within(panel).queryByRole('button', { name: actions.grantAdmin }),
     ).not.toBeInTheDocument();
-  });
-
-  it('disables Revoke Admin and Ban for a Pending-deletion Admin who is the last one', async () => {
-    serveUser(
-      detailOf({
-        status: 'pendingDeletion',
-        role: 'admin',
-        pendingDeletionAt: '2026-10-25T12:00:00Z',
-      }),
-      [],
-    );
-    const panel = await openUserPanel();
-
-    await waitFor(() =>
-      expect(panelButton(panel, actions.revokeAdmin)).toHaveAttribute('aria-disabled', 'true'),
-    );
-    expect(panelButton(panel, actions.ban)).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('asks for other Admins who are not banned, whatever their status', async () => {

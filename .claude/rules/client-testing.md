@@ -23,6 +23,9 @@ pnpm frontend test:coverage
   a VM realm, so an object Node built fails `instanceof` against the page's global (assert its shape instead), and a
   Node global that jsdom lacks has to be added, as `@/test/webStreams` does for msw. Coverage is `istanbul`, because
   v8's cost grows with every file a VM worker runs.
+- **A table of codes or rules is tested in its own unit test, never row by row through a page.** A page render costs up to a
+  second; the page keeps one wiring test (`runAuthRequest.test.ts` owns the codes, `PasswordSetting` shows one).
+- **Paste long values** (`userEvent.paste`) unless typing is the behavior: each typed character is a render.
 - **React Testing Library for components.** Query by role and accessible name, never by test id or class.
   If a component is hard to query by role, that is usually an accessibility bug worth fixing rather than a
   reason to reach for `container.querySelector`.

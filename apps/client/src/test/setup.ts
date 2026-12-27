@@ -1,13 +1,16 @@
 // First: msw reads the stream globals as it loads.
 import '@/test/webStreams';
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { cleanStores } from 'nanostores';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
 import { server } from '@/test/msw';
 import { stubViewport } from '@/test/viewport';
 
 // ADR-0008: the API is mocked at the network layer so the Orval-generated client stays under test.
+// A busy CI runner misses the default 1 s, which failed tests on pull requests that touched nothing near them.
+configure({ asyncUtilTimeout: 5_000 });
+
 // Listens at load, not in beforeAll, so `fetch` is patched before better-auth captures it.
 server.listen({ onUnhandledFrame: 'error' });
 

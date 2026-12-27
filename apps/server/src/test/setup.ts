@@ -1,6 +1,10 @@
 // The Zod-validated env module parses at import time, so every value the server
 // needs must exist before any module under test is loaded.
+import { vi } from 'vitest';
 import { fillEnvPlaceholders } from '@server/env/placeholders';
+
+// Load shedding reads the real event loop, so a busy machine turned any route test into a 503; its own test unmocks it.
+vi.mock('@fastify/under-pressure', () => ({ default: async () => undefined }));
 
 fillEnvPlaceholders();
 process.env['NODE_ENV'] ??= 'test';

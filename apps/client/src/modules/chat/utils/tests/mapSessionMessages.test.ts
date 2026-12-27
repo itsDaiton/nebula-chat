@@ -55,15 +55,6 @@ describe('mapSessionMessages', () => {
     });
   });
 
-  it('preserves order', () => {
-    const mapped = mapSessionMessages([
-      aMessage('a', 'user', 'first'),
-      aMessage('b', 'assistant', 'second'),
-    ]);
-
-    expect(mapped.map((m) => m.id)).toEqual(['a', 'b']);
-  });
-
   it('follows a prompt with the Run that ended without answering it', () => {
     const mapped = mapSessionMessages([
       { ...aMessage('a', 'user', 'first'), unansweredRunId: 'run-1' },

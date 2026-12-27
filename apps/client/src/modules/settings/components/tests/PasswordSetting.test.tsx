@@ -24,9 +24,13 @@ const fillForm = async ({
   next = 'a-new-long-passphrase',
   confirmation = next,
 }: { current?: string; next?: string; confirmation?: string } = {}) => {
-  await userEvent.type(currentPasswordField(), current);
-  await userEvent.type(newPasswordField(), next);
-  await userEvent.type(confirmPasswordField(), confirmation);
+  // Pasted, not typed: a keystroke per character was most of this file's run time.
+  await userEvent.click(currentPasswordField());
+  await userEvent.paste(current);
+  await userEvent.click(newPasswordField());
+  await userEvent.paste(next);
+  await userEvent.click(confirmPasswordField());
+  await userEvent.paste(confirmation);
 };
 
 const openPasswordForm = () =>
@@ -182,20 +186,19 @@ describe('PasswordSetting', () => {
     expect(newPasswordField()).not.toBeInvalid();
   });
 
-  it.each([
-    ['PASSWORD_REUSED', resources.auth.errors.passwordReused],
-    ['PASSWORD_COMPROMISED', resources.auth.errors.passwordCompromised],
-    ['PASSWORD_TOO_SHORT', resources.auth.validation.passwordTooShort],
-    ['PASSWORD_TOO_LONG', resources.auth.validation.passwordTooLong],
-  ])('shows %s under the new-password field', async (code, message) => {
-    server.use(mockApiError('post', API_ROUTE.authChangePassword, 400, { code }));
+  it('shows a refused new password under its field', async () => {
+    server.use(
+      mockApiError('post', API_ROUTE.authChangePassword, 400, { code: 'PASSWORD_REUSED' }),
+    );
     await renderPage('security');
     await openPasswordForm();
 
     await fillForm();
     await submit();
 
-    await waitFor(() => expect(newPasswordField()).toHaveAccessibleErrorMessage(message));
+    await waitFor(() =>
+      expect(newPasswordField()).toHaveAccessibleErrorMessage(resources.auth.errors.passwordReused),
+    );
   });
 
   it('says when there have been too many attempts', async () => {

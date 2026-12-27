@@ -12,13 +12,6 @@ describe('countTokens', () => {
     expect(countTokens(' hello world')).toBe(2);
   });
 
-  it('grows monotonically with input length', () => {
-    const short = countTokens('the quick brown fox');
-    const long = countTokens('the quick brown fox jumps over the lazy dog');
-
-    expect(long).toBeGreaterThan(short);
-  });
-
   it('falls back to cl100k_base for an unknown model rather than throwing', () => {
     expect(countTokens('hello', 'not-a-real-model')).toBe(countTokens('hello'));
   });

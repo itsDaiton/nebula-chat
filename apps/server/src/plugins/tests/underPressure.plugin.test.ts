@@ -10,6 +10,8 @@ vi.hoisted(() => {
   process.env['MAX_EVENT_LOOP_DELAY_MS'] = '1';
 });
 
+// setup.ts turns load shedding off for every other test.
+vi.unmock('@fastify/under-pressure');
 vi.mock('@server/db', () => ({ db: {}, closeDb: vi.fn(async () => undefined) }));
 vi.mock('@server/auth', () => ({
   auth: { api: { getSession: vi.fn() }, handler: vi.fn() },

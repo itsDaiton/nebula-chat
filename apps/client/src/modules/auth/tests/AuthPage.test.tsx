@@ -561,15 +561,10 @@ describe('AuthPage', () => {
       expect(socialButton(social.github)).toBeEnabled();
     });
 
-    it.each([
-      ['access_denied', social.errors.cancelled],
-      ['account_not_linked', social.errors.accountNotLinked],
-      ['email_not_found', social.errors.emailNotFound],
-      ['state_not_found', social.errors.failed],
-    ])('explains a %s returned by the provider callback', async (error, message) => {
-      await renderAuthFlow(`/auth?error=${error}`);
+    it('explains the error the provider callback returned', async () => {
+      await renderAuthFlow('/auth?error=access_denied');
 
-      expect(await screen.findByRole('alert')).toHaveTextContent(message);
+      expect(await screen.findByRole('alert')).toHaveTextContent(social.errors.cancelled);
     });
 
     it('explains a malformed error param as a generic failure', async () => {
