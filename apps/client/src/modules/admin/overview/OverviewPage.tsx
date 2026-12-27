@@ -2,7 +2,7 @@ import { GetAdminOverviewRange } from '@/libs/api/generated/model/getAdminOvervi
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { LatestAuditEntries } from '@/modules/admin/overview/components/LatestAuditEntries';
-import { AdminSegmented } from '@/modules/admin/shared/components/AdminSegmented';
+import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { ADMIN_DEFAULT_RANGE } from '@/modules/admin/shared/utils/adminDefaults';
 import { AdminFigure } from '@/modules/admin/shared/components/AdminFigure';
@@ -37,7 +37,7 @@ export const OverviewPage = () => {
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <AdminPageTitle
         actions={
-          <AdminSegmented
+          <SegmentedControl
             label={text.rangeLabel}
             value={range}
             options={rangeOptions}

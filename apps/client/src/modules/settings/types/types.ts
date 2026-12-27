@@ -145,13 +145,6 @@ export type BackupCodesProps = {
   children?: ReactNode;
 };
 
-export type SegmentedControlProps<Value extends string> = {
-  label: string;
-  value: Value;
-  options: { value: Value; label: string }[];
-  onChange: (value: Value) => void;
-};
-
 export type TwoFactorSetupHeaderProps = {
   step?: number;
   text?: string;

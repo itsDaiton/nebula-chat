@@ -44,11 +44,11 @@ export const ProfileNameForm = ({ name }: ProfileNameFormProps) => {
     <form onSubmit={(event) => void handleSubmit(onSubmit)(event)} noValidate>
       <SettingsRow label={text.label} stacked>
         <div className="flex flex-col gap-1">
-          <div className="flex items-end justify-between gap-2">
+          <div className="flex items-center gap-2">
             <Input
               aria-label={text.label}
               autoComplete="name"
-              className="max-w-80"
+              className="flex-1"
               {...fieldProps}
               {...register('name')}
             />
