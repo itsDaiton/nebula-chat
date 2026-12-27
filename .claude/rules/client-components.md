@@ -43,7 +43,8 @@ paths:
 - **A long Session opens on its newest 30 Messages.** `ChatThread` draws `history` from `firstDrawn` on; `drawOlderNearTop` adds older ones as the
   thread rests near its top, or all at once for find in page, select all and Home. Anything that jumps to one Message must draw it first (`drawOlder`).
 - **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed. It is a flex item
-  that shrinks to nothing before the text does, so place it above the text in a flex column, never absolutely.
+  that takes only the height the text leaves, down to none, so place it above the text in a flex column, never absolutely.
+  On a new chat equal space above and below keeps the composer in the middle (`ChatContainer`), so what is above it never pushes it down.
 - **Sign-in pages and the CLI approval share `Nebula`** (`shared/components/Nebula.tsx`), drawn by `AuthLayout` behind its card from the
   same star helper (`shared/utils/starField.ts`). Text outside the card sits on a `bg-canvas` fill, so no star lowers its contrast.
 - **The composer's place.** `ComposerBar` is the one bar for an archived Session, a spent allowance and the verify-email reminder.

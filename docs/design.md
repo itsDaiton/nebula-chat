@@ -36,6 +36,8 @@ UI text lives in `apps/client/src/resources.ts`.
 - **"tokens", never "tok".** Write the full word in every label, tooltip and table.
 - **Account in one place.** The left panel's footer is the account menu (Settings, Admin, sign
   out). Guests get Sign in and Sign up there.
+- **New chat is centred.** The composer sits in the middle of the sheet, as in any chat app, with the greeting above it and the starters
+  below. The galaxy fits the space left above the greeting and never pushes the composer down. On a phone the composer stays within reach of the thumb.
 - **Avatars are neutral.** Initials sit on a raised neutral circle until the User uploads an image.
 - **Settings is a modal** over the app, with no route of its own.
 - **The Inspector shows one view per Reply mode**, without tabs. Its Session view never shows the system prompt.
