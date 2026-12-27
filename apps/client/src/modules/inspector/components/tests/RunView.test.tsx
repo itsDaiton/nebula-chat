@@ -22,7 +22,7 @@ describe('RunView', () => {
   it("shows the Run's end status, Steps, duration and tokens against the Run budget", async () => {
     renderRun();
 
-    expect(await screen.findByText('partial')).toBeInTheDocument();
+    expect(await screen.findByText('Partial')).toBeInTheDocument();
     expect(screen.getByText('41.2s')).toBeInTheDocument();
     expect(screen.getByText(/^27 Oct, \d\d:\d\d$/)).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(9);
@@ -157,7 +157,7 @@ describe('RunView', () => {
   it('adds no explanation to a completed Run, and shows plain tokens before a budget is set', async () => {
     renderRun(aRun({ status: 'completed', tokenBudget: null, steps: [] }));
 
-    expect(await screen.findByText('completed')).toBeInTheDocument();
+    expect(await screen.findByText('Completed')).toBeInTheDocument();
     expect(screen.getByText('38,410 tokens')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     expect(screen.queryByText(resources.runs.end.partialTitle)).not.toBeInTheDocument();

@@ -20,6 +20,8 @@ UI text lives in `apps/client/src/resources.ts`.
 - **Status colours only for status.** Green, amber and red mark state. Provider logos and the teal and rose stars
   of the galaxy (new chat, 404) and nebula (sign-in) are the only other colours.
 - **Readable text.** At least 4.5:1 contrast in both themes; disabled controls are exempt.
+- **One casing.** Labels, badges and buttons are in sentence case (`Queued`, `Page not found`), with the product's own words such as Session
+  and Run capitalised. A stopped Run is stated in words, not struck through.
 - **One type scale.** 11, 12, 13, 14, 16, 20 and 44 px, plus 32 px for the greeting on a phone and the CLI sign-in code. Geist for text and
   figures; Geist Mono only for code and content shown verbatim.
 - **One corner scale.** 6 (small marks), 10 (controls and rows), 14 (cards inside a surface), 20 (sheet, dialogs,

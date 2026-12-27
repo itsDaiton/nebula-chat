@@ -204,7 +204,7 @@ describe('Audit log page', () => {
       from: '2026-10-20T00:00:00Z',
       to: '2026-10-28T00:00:00Z',
     });
-    expect(screen.getByRole('button', { name: 'Actor: operator' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Actor: Operator' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Action: user.banned' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Target: spam' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '20 Oct – 27 Oct' })).toBeInTheDocument();
@@ -332,7 +332,7 @@ describe('Audit log page', () => {
     expect(within(panel).queryByText(resources.admin.detail.empty)).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Actor: any' }));
-    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'operator' }));
+    await userEvent.click(await screen.findByRole('menuitemradio', { name: 'Operator' }));
 
     await waitFor(() =>
       expect(within(panel).getByText(resources.admin.detail.empty)).toBeInTheDocument(),
