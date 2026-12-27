@@ -1,6 +1,6 @@
 {
-  ".": "10.9.3",
-  "apps/client": "6.8.2",
+  ".": "10.9.4",
+  "apps/client": "6.8.3",
   "apps/server": "6.2.1",
   "libs/db": "2.2.2",
   "openapi": "6.1.2",
@@ -9,6 +9,6 @@
   "libs/auth": "4.1.0",
   "libs/errors": "0.3.1",
   "apps/cli": "3.1.0",
-  "libs/contracts": "2.2.1",
+  "libs/contracts": "2.2.2",
   "apps/worker": "3.3.0"
 }
