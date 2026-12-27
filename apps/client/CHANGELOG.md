@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.8.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.2...nebula-chat-client-v6.8.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **client:** stop the interface popping and flickering ([#1444](https://github.com/itsDaiton/nebula-chat/issues/1444)) ([dac821c](https://github.com/itsDaiton/nebula-chat/commit/dac821c7e7d1977a7e4a51b84a5724b22c829cdd))
+
 ## [6.8.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.1...nebula-chat-client-v6.8.2) (2026-12-27)
 
 

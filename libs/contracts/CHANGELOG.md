@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.2.1...nebula-chat-contracts-v2.2.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **client:** stop the interface popping and flickering ([#1444](https://github.com/itsDaiton/nebula-chat/issues/1444)) ([dac821c](https://github.com/itsDaiton/nebula-chat/commit/dac821c7e7d1977a7e4a51b84a5724b22c829cdd))
+
 ## [2.2.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.2.0...nebula-chat-contracts-v2.2.1) (2026-12-26)
 
 
