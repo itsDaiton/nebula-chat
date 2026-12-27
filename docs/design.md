@@ -31,7 +31,7 @@ UI text lives in `apps/client/src/resources.ts`.
   colour, and a selected row wears the same shade. Keyboard focus is a 2 px foreground outline, offset 2 px.
 - **Loading, empty, error.** Loading is grey blocks in the shape of the content. Empty and error share one centred
   layout: icon, title, one line, and an action when there is one.
-- **Narrow windows.** Below 1180 px the right panel floats over the sheet. Tables hide their least important
+- **Narrow windows.** Below 1180 px the right panel floats over the sheet, closed until it is asked for. Tables hide their least important
   columns instead of being cut off.
 - **A list is as tall as its results.** The command palette and the pickers grow and shrink with what they hold, up to a cap; no empty box.
 - **Key caps.** A filled mark without a border, the same everywhere.
