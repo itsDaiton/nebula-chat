@@ -58,15 +58,17 @@ export const ChatInput = ({ onSend, isLoading }: ChatInputProps) => {
       <PromptInputActions>
         <AttachButton />
         <RunToggle />
-        <span className="flex-1" />
-        <ContextUsagePopover />
-        <ParametersChip />
-        <ModelSelect
-          selectedModel={selectedModel}
-          onModelChange={setSelectedModel}
-          disabled={replyMode === 'run'}
-        />
-        {isLoading && onSend ? <StopButton /> : sendControl}
+        {/* One item that shrinks, so a long Model name is cut before Send drops to a row of its own. */}
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 max-sm:gap-0.5">
+          <ContextUsagePopover />
+          <ParametersChip />
+          <ModelSelect
+            selectedModel={selectedModel}
+            onModelChange={setSelectedModel}
+            disabled={replyMode === 'run'}
+          />
+          {isLoading && onSend ? <StopButton /> : sendControl}
+        </div>
       </PromptInputActions>
     </PromptInput>
   );

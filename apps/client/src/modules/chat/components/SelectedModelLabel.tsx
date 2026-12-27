@@ -14,9 +14,9 @@ export const SelectedModelLabel = ({ modelId }: SelectedModelLabelProps) => {
   return (
     <>
       {model && <ProviderLogo provider={model.provider} className="size-3.5" />}
-      {model?.label ?? modelId}
+      <span className="truncate">{model?.label ?? modelId}</span>
       {blockOf(modelId) === 'retired' && <RetiredBadge />}
-      <ChevronDownIcon className="size-3.5 transition-transform group-aria-expanded:rotate-180" />
+      <ChevronDownIcon className="size-3.5 max-sm:hidden transition-transform group-aria-expanded:rotate-180" />
     </>
   );
 };

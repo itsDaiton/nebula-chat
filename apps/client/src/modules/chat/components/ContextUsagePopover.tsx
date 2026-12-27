@@ -32,7 +32,8 @@ export const ContextUsagePopover = () => {
                   variant="ghost"
                   size="icon-sm"
                   aria-label={text.label(percent)}
-                  className="rounded-full"
+                  // A phone's composer has no room for it until the context fills up.
+                  className={cn('rounded-full', level === 'normal' && 'max-sm:hidden')}
                 />
               }
             />
