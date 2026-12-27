@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.9.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.2...nebula-chat-v10.9.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **client:** make the composer one quiet line ([#1440](https://github.com/itsDaiton/nebula-chat/issues/1440)) ([6d36b45](https://github.com/itsDaiton/nebula-chat/commit/6d36b45b5e085f6f090598430986e02fa6bcf678))
+* **client:** retake the README pictures on the tidied design ([#1429](https://github.com/itsDaiton/nebula-chat/issues/1429)) ([70a0b11](https://github.com/itsDaiton/nebula-chat/commit/70a0b11a583ee000f1ff238135ec638c4f7ebf9d))
+
 ## [10.9.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.1...nebula-chat-v10.9.2) (2026-12-27)
 
 

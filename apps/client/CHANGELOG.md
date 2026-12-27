@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.8.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.1...nebula-chat-client-v6.8.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **client:** make the composer one quiet line ([#1440](https://github.com/itsDaiton/nebula-chat/issues/1440)) ([6d36b45](https://github.com/itsDaiton/nebula-chat/commit/6d36b45b5e085f6f090598430986e02fa6bcf678))
+
 ## [6.8.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.0...nebula-chat-client-v6.8.1) (2026-12-27)
 
 
