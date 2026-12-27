@@ -1,5 +1,25 @@
 # Changelog
 
+## [10.9.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.1...nebula-chat-v10.9.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **client:** draw one segmented control and one selected look ([#1437](https://github.com/itsDaiton/nebula-chat/issues/1437)) ([cf0c021](https://github.com/itsDaiton/nebula-chat/commit/cf0c021c86535033c01964e4da7c82d3f8951bd0))
+* **client:** drop the glow behind menus, dialogs and panels ([#1425](https://github.com/itsDaiton/nebula-chat/issues/1425)) ([8ee9b14](https://github.com/itsDaiton/nebula-chat/commit/8ee9b14f40e473f6d8e89b38e3e3d3abb475042d))
+* **client:** fade the Retired badge in the Model picker ([#1430](https://github.com/itsDaiton/nebula-chat/issues/1430)) ([85669f5](https://github.com/itsDaiton/nebula-chat/commit/85669f550facf7da9978e03d2784ad4e84502009))
+* **client:** fit the command palette to its results ([#1433](https://github.com/itsDaiton/nebula-chat/issues/1433)) ([4de2bcd](https://github.com/itsDaiton/nebula-chat/commit/4de2bcd4c09f8740afaca10fdded128ba3e8a6c0))
+* **client:** keep the floating panel closed until asked for ([#1435](https://github.com/itsDaiton/nebula-chat/issues/1435)) ([bbe83ef](https://github.com/itsDaiton/nebula-chat/commit/bbe83efeab99638db2b8a6a2d61356a668e834c9))
+* **client:** keep the phone composer on one row ([#1432](https://github.com/itsDaiton/nebula-chat/issues/1432)) ([4e06e80](https://github.com/itsDaiton/nebula-chat/commit/4e06e80916751b44f94a2c333fbc6313bf4a9c49))
+* **client:** put the composer in the middle of a new chat ([#1428](https://github.com/itsDaiton/nebula-chat/issues/1428)) ([3632a44](https://github.com/itsDaiton/nebula-chat/commit/3632a4468c088f74c6c2dce65224bea85ec1ff32))
+* **client:** show one empty state and one close button ([#1434](https://github.com/itsDaiton/nebula-chat/issues/1434)) ([1f3e143](https://github.com/itsDaiton/nebula-chat/commit/1f3e1439df3d180b4430acee32e5aed3efce2ab3))
+* **client:** stop the code highlighting test from timing out ([#1439](https://github.com/itsDaiton/nebula-chat/issues/1439)) ([f020595](https://github.com/itsDaiton/nebula-chat/commit/f020595dbb7e7fa8ab457c74a2bdc7449de44cbe))
+* **client:** take stray outlines off the composer and notices ([#1426](https://github.com/itsDaiton/nebula-chat/issues/1426)) ([a87d0b9](https://github.com/itsDaiton/nebula-chat/commit/a87d0b905657b2159ebaafd761b1d4bed5058445))
+* **client:** use one pointer and one hover on every control ([#1427](https://github.com/itsDaiton/nebula-chat/issues/1427)) ([8184595](https://github.com/itsDaiton/nebula-chat/commit/818459533de58febfb53aaab7f3bd52ceeea83b7))
+* **client:** warn about the allowance only when it is low ([#1431](https://github.com/itsDaiton/nebula-chat/issues/1431)) ([014573d](https://github.com/itsDaiton/nebula-chat/commit/014573da620d5bd004019d437efc60315441d302))
+* **client:** write labels and status badges one way ([#1436](https://github.com/itsDaiton/nebula-chat/issues/1436)) ([7340991](https://github.com/itsDaiton/nebula-chat/commit/73409915828bb42e7c3c9f9663889157a90a5cfe))
+* **server,client:** show failed Runs after a reload ([#1424](https://github.com/itsDaiton/nebula-chat/issues/1424)) ([fa9652b](https://github.com/itsDaiton/nebula-chat/commit/fa9652b275bd2a1223db6d28f1fb9b9e1de097e2))
+
 ## [10.9.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.0...nebula-chat-v10.9.1) (2026-12-26)
 
 
