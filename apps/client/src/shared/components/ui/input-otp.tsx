@@ -14,7 +14,7 @@ const InputOTP = ({
     data-slot="input-otp"
     containerClassName={cn('flex items-center has-disabled:opacity-50', containerClassName)}
     spellCheck={false}
-    className={cn('disabled:cursor-not-allowed', className)}
+    className={className}
     {...props}
   />
 );

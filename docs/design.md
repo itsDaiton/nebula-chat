@@ -23,7 +23,11 @@ UI text lives in `apps/client/src/resources.ts`.
   figures; Geist Mono only for code and content shown verbatim.
 - **One corner scale.** 6 (small marks), 10 (controls and rows), 14 (cards inside a surface), 20 (sheet, dialogs,
   menus, composer) and fully round.
-- **Hover and focus.** Hover is one step of shade. Keyboard focus is a 2 px foreground outline, offset 2 px.
+- **Cursor.** Everything that takes a click shows the pointer: buttons, menu and list rows, chips, radios, checkboxes. A disabled
+  control keeps the arrow, never the "not allowed" sign. The rule is in the base layer, so no component sets its own.
+- **Hover and focus.** Hover is one step of shade, the same 6% on every surface: `--hover` over a bare row, `--raised-hover` for
+  a control with its own fill. It fades in 150 ms (menu and palette rows follow the pointer at once), quiet text on it turns to the foreground
+  colour, and a selected row wears the same shade. Keyboard focus is a 2 px foreground outline, offset 2 px.
 - **Loading, empty, error.** Loading is grey blocks in the shape of the content. Empty and error share one centred
   layout: icon, title, one line, and an action when there is one.
 - **Narrow windows.** Below 1180 px the right panel floats over the sheet. Tables hide their least important
@@ -46,7 +50,7 @@ They live in `apps/client/src/styles/globals.css`.
 | `--panel`            | `#ffffff` | `#161616` |
 | `--popover`          | `#ffffff` | `#1f1f1f` |
 | `--raised`           | `#f4f4f4` | `#202020` |
-| `--hover`            | `#e0e0e0` | `#1c1c1c` |
+| `--hover`            | black 6%  | white 6%  |
 | `--border`           | `#ececec` | `#242424` |
 | `--border-strong`    | `#d8d8d8` | `#333333` |
 | `--foreground`       | `#0a0a0a` | `#f5f5f5` |

@@ -15,7 +15,7 @@ const PromptInputTextarea = ({ className, ref, ...props }: React.ComponentProps<
     data-slot="prompt-input-textarea"
     rows={1}
     className={cn(
-      'max-h-[200px] min-h-11 w-full resize-none bg-transparent pt-0.5 text-base text-foreground outline-none placeholder:text-faint disabled:cursor-not-allowed disabled:opacity-70',
+      'max-h-[200px] min-h-11 w-full resize-none bg-transparent pt-0.5 text-base text-foreground outline-none placeholder:text-faint disabled:opacity-70',
       className,
     )}
     {...props}

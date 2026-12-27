@@ -60,7 +60,7 @@ export const ParametersChip = () => {
             variant="ghost"
             size="sm"
             aria-label={text.chip(label)}
-            className="group h-7 gap-1.5 rounded-full px-2.5 text-sm text-foreground-secondary aria-expanded:bg-border-strong aria-expanded:text-foreground"
+            className="group h-7 gap-1.5 rounded-full px-2.5 text-sm text-foreground-secondary"
           />
         }
       >

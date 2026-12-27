@@ -10,7 +10,7 @@ const InputGroup = ({ className, ...props }: React.ComponentProps<'div'>) => (
     data-slot="input-group"
     role="group"
     className={cn(
-      'group/input-group relative flex h-[34px] w-full min-w-0 items-center rounded-md border border-transparent bg-raised transition-colors hover:border-border-strong has-disabled:opacity-50 has-[[data-slot=input-group-control]:focus-visible]:focus-outline has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto max-sm:min-h-11 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5',
+      'group/input-group relative flex h-[34px] w-full min-w-0 items-center rounded-md border border-transparent bg-raised transition-colors hover:bg-raised-hover has-disabled:opacity-50 has-[[data-slot=input-group-control]:focus-visible]:focus-outline has-[[data-slot][aria-invalid=true]]:border-destructive has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto max-sm:min-h-11 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5',
       className,
     )}
     {...props}
@@ -85,7 +85,10 @@ const InputGroupButton = ({
 const InputGroupInput = ({ className, ...props }: React.ComponentProps<'input'>) => (
   <Input
     data-slot="input-group-control"
-    className={cn('h-full flex-1 rounded-none border-0 bg-transparent outline-none', className)}
+    className={cn(
+      'h-full flex-1 rounded-none border-0 bg-transparent outline-none hover:bg-transparent',
+      className,
+    )}
     {...props}
   />
 );

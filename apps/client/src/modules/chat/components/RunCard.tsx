@@ -26,7 +26,7 @@ export const RunCard = ({ runId, live, isStreaming = false, stepsDone }: RunCard
       aria-label={resources.chat.run.progress}
       className={cn(
         'mb-[18px] rounded-xl bg-raised px-4 py-3 max-sm:px-3.5',
-        isSelected && 'ring-[1.5px] ring-border-strong',
+        isSelected && 'bg-raised-hover',
       )}
     >
       <div className="flex items-center gap-1">

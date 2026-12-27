@@ -14,7 +14,12 @@
   --popover: #fff;
   --hint: var(--popover);
   --raised: #f4f4f4;
-  --hover: #e0e0e0;
+
+  /* One step of shade over whatever is underneath, so a row reads the same on every surface. */
+  --hover: rgb(0 0 0 / 6%);
+
+  /* The same step for a control that has the raised fill of its own. */
+  --raised-hover: color-mix(in srgb, var(--foreground) 6%, var(--raised));
   --border: #ececec;
   --border-strong: #d8d8d8;
   --foreground: #0a0a0a;
@@ -74,7 +79,7 @@
   --popover: #1f1f1f;
   --hint: #262626;
   --raised: #202020;
-  --hover: #1c1c1c;
+  --hover: rgb(255 255 255 / 6%);
   --border: #242424;
   --border-strong: #333;
   --foreground: #f5f5f5;
@@ -130,6 +135,7 @@
   --color-panel: var(--panel);
   --color-raised: var(--raised);
   --color-hover: var(--hover);
+  --color-raised-hover: var(--raised-hover);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-foreground-secondary: var(--foreground-secondary);
@@ -266,6 +272,35 @@ html[data-motion='reduced'] *::after {
     border-color: var(--border);
   }
 
+  /* Tailwind leaves a button on the arrow, which reads as dead beside a link. */
+  button,
+  summary,
+  [role='menuitem'],
+  [role='menuitemradio'],
+  [role='menuitemcheckbox'],
+  [role='option'],
+  [role='radio'],
+  [role='checkbox'],
+  [data-slot='slider-control'],
+  input[type='range'],
+  label:has([role='checkbox']) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: default;
+  }
+
+  /* Rows and buttons fade alike. Menu and palette rows are left out: their highlight must keep up with the pointer. */
+  a,
+  button,
+  td {
+    transition-property: color, background-color;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
+  }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -295,14 +330,13 @@ html[data-motion='reduced'] *::after {
   /* In dark mode a popup sits lighter than the sheet, so the shades drawn on it step up too. */
   @variant dark {
     --raised: #2a2a2a;
-    --hover: #2c2c2c;
     --border: #2c2c2c;
     --border-strong: #3b3b3b;
 
     /* shadcn's names resolve on <html>, so they are mapped again here. */
     --secondary: var(--raised);
     --muted: var(--raised);
-    --accent: var(--hover);
+    --raised-hover: color-mix(in srgb, var(--foreground) 6%, var(--raised));
     --input: var(--border-strong);
   }
 }
