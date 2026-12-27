@@ -1,14 +1,9 @@
 import { WorkflowIcon } from 'lucide-react';
 import { resources } from '@/resources';
+import { StateMessage } from '@/shared/components/StateMessage';
+
+const { run: text } = resources.inspector;
 
 export const RunEmptyState = () => (
-  <div className="flex flex-1 flex-col items-center justify-center gap-2.5 p-6 text-center text-sm text-muted-foreground">
-    <div className="flex size-10 items-center justify-center rounded-lg border border-dashed border-border-strong text-faint">
-      <WorkflowIcon className="size-[18px]" />
-    </div>
-    <p className="text-sm font-medium text-foreground-secondary">
-      {resources.inspector.run.emptyTitle}
-    </p>
-    <p>{resources.inspector.run.emptyHint}</p>
-  </div>
+  <StateMessage icon={WorkflowIcon} title={text.emptyTitle} description={text.emptyHint} />
 );

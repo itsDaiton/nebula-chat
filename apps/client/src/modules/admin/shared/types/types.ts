@@ -226,4 +226,6 @@ export type AdminSegmentedProps<T extends string | number> = {
 
 export type AdminPanelProps = { onClose: () => void };
 
+export type AdminDetailEmptyProps = { hint: string };
+
 export type RetirableChoice = { value: string; label: string };
