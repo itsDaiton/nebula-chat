@@ -311,8 +311,8 @@ describe('premium', () => {
     expect(modelCatalogSchema.parse(aCatalog()).models[0]!.premium).toBe(false);
   });
 
-  it('flags Claude Fable 5.2', () => {
-    expect(getModel('claude-fable-5-2').premium).toBe(true);
+  it.each(['claude-fable-5-2', 'gpt-6.3-astra'] as const)('flags %s', (id) => {
+    expect(getModel(id).premium).toBe(true);
   });
 });
 
