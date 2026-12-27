@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v6.1.1...nebula-chat-openapi-v6.1.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **server,client:** show failed Runs after a reload ([#1424](https://github.com/itsDaiton/nebula-chat/issues/1424)) ([fa9652b](https://github.com/itsDaiton/nebula-chat/commit/fa9652b275bd2a1223db6d28f1fb9b9e1de097e2))
+
 ## [6.1.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-openapi-v6.1.0...nebula-chat-openapi-v6.1.1) (2026-12-26)
 
 
