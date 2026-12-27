@@ -223,8 +223,6 @@ export type SkeletonListProps = { count: number; className?: string };
 export type OutcomeIconProps = {
   icon: LucideIcon;
   className?: string;
-  /** Plain on a result card, in a rounded frame on a sign-in that stopped short. */
-  framed?: boolean;
 };
 
 export type CardSkeletonProps = { label: string };

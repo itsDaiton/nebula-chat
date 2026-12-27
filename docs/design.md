@@ -12,6 +12,8 @@ UI text lives in `apps/client/src/resources.ts`.
   has the same hairline and a short shadow that stays within a few pixels. A wide, dark shadow reads as a glow.
 - **Logo.** The new chat galaxy, as four arms around a star. In the app it is one colour beside the "nebula chat" wordmark (`NebulaLogo`); the coloured
   version (`apps/client/public/icon.svg`) is for the favicon and pages outside the app.
+- **No outlines on content.** The composer, notices and alerts are a fill alone. A notice or alert carries its state in a tint and
+  its icon, and its text stays neutral so it is easy to read.
 - **No solid-white surfaces in dark mode.** The send button is the only element filled with the
   foreground colour; primary buttons use a raised neutral. Light mode keeps the near-black primary.
 - **Status colours only for status.** Green, amber and red mark state. Provider logos and the teal and rose stars

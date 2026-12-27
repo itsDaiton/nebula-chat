@@ -12,7 +12,7 @@ const { banned } = resources.auth;
 /** A banned User's sign-in: why, and until when. The browser keeps its Guest session. */
 export const BannedNotice = ({ reason, until }: BannedNoticeProps) => (
   <div className="flex flex-col">
-    <OutcomeIcon icon={BanIcon} framed className="text-destructive" />
+    <OutcomeIcon icon={BanIcon} className="text-destructive" />
     <CardHeading
       title={banned.title}
       description={
