@@ -12,8 +12,6 @@ const LONGEST_FRAME_MS = 100;
 // Past this the rest is written at once, as a tab that paints no frame would otherwise never finish.
 const DRAIN_LIMIT_MS = 5_000;
 
-const isHighSurrogate = (code: number) => code >= 0xd800 && code <= 0xdbff;
-
 /** Writes streamed text as a steady flow, once per painted frame, however unevenly it arrives. */
 export const paceTokens = (write: (text: string) => void) => {
   let backlog = '';
@@ -23,7 +21,7 @@ export const paceTokens = (write: (text: string) => void) => {
 
   const take = (count: number) => {
     // Never half of an emoji.
-    const end = isHighSurrogate(backlog.charCodeAt(count - 1)) ? count + 1 : count;
+    const end = (backlog.codePointAt(count - 1) ?? 0) > 0xffff ? count + 1 : count;
     const text = backlog.slice(0, end);
     backlog = backlog.slice(end);
     if (text) write(text);
