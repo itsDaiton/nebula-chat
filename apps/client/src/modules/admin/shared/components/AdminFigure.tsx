@@ -6,7 +6,7 @@ import { cn } from '@/shared/utils/cn';
 export const AdminFigure = ({ label, value, delta, active, onSelect }: AdminFigureProps) => {
   const className = cn(
     'flex min-w-0 flex-col items-start gap-[3px] rounded-lg px-3.5 py-2.5 text-left',
-    active && 'bg-raised',
+    active && 'bg-hover',
   );
   const content = (
     <>

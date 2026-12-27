@@ -29,7 +29,7 @@ import { resources } from '@/resources';
 import { renderRoute } from '@/test/renderRoute';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { aMeteredAllowance } from '@/test/allowance';
-import { aRun } from '@/test/runs';
+import { aRun, aStep } from '@/test/runs';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';
 import { effortCatalog } from '@/test/models';
 import { mockOpenReplyStream, mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
@@ -67,6 +67,7 @@ const aMessage = (id: string, role: string, content: string) => ({
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
   createdAt: '2026-06-15T11:00:00.000Z',
 });
 
@@ -525,7 +526,7 @@ describe('ChatPage', () => {
         ['Summarising the Session', 'Completed'],
         ['Writing the answeroutput', 'Completed'],
       ]);
-      expect(within(expanded).getByText('partial')).toBeInTheDocument();
+      expect(within(expanded).getByText('Partial')).toBeInTheDocument();
       expect(
         screen.getByText(resources.runs.end.agentFailed('Detecting the language', 'language'), {
           exact: false,
@@ -718,7 +719,7 @@ describe('ChatPage', () => {
         'Run cancelled. It was stopped before it finished. The Steps it had completed are kept.',
       );
       expect(screen.getByText('Keep BullMQ')).toBeInTheDocument();
-      expect(within(stopped).getByText('cancelled')).toBeInTheDocument();
+      expect(within(stopped).getByText('Cancelled')).toBeInTheDocument();
       expect(groupRows(stopped, 'Turn 1')).toHaveLength(3);
       expect(groupRows(stopped, 'Answer')).toEqual([
         ['Writing the answeroutput', resources.runs.stepUnfinished],
@@ -736,7 +737,7 @@ describe('ChatPage', () => {
       );
       const { router } = await renderPage(`/s/${SESSION_ID}`);
       const card = () =>
-        screen.findByRole('button', { name: /^Run\s*partial\s*9 Steps in 41\.2s$/ });
+        screen.findByRole('button', { name: /^Run\s*Partial\s*9 Steps in 41\.2s$/ });
       await card();
 
       await router.navigate({ to: '/' });
@@ -746,6 +747,34 @@ describe('ChatPage', () => {
       expect(
         within(screen.getByRole('region', { name: text.progress })).queryByRole('listitem'),
       ).not.toBeInTheDocument();
+    });
+
+    it('shows a Run that failed before it answered as its card with the reason, after a reload', async () => {
+      server.use(
+        getGetRunMockHandler(
+          aRun({
+            id: RUN_ID,
+            status: 'failed',
+            steps: [
+              aStep('plan-1', 'orchestrator', 'orchestrator', 3, {
+                status: 'failed',
+                error: { success: false, error: 'Unavailable', message: 'The provider timed out.' },
+              }),
+            ],
+          }),
+        ),
+        getListMessagesMockHandler([
+          { ...aMessage('m1', 'user', 'keep BullMQ?'), unansweredRunId: RUN_ID },
+        ]),
+      );
+
+      await renderPage(`/s/${SESSION_ID}`);
+
+      const card = await screen.findByRole('region', { name: text.progress });
+      expect(await within(card).findByText('The provider timed out.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: resources.chat.meta.regenerate })).toBeVisible();
+      // There is no answer to copy.
+      expect(screen.queryByRole('button', { name: resources.common.copy })).not.toBeInTheDocument();
     });
 
     it('replays the Steps of a Run still in flight when its Session is opened into its card', async () => {

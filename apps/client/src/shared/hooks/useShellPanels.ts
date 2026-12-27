@@ -9,16 +9,17 @@ import type { ShellPanelsOptions } from '@/shared/types/types';
 /** The side panels of the layout on screen: around the page on desktop, a drawer and a sheet over it below that. */
 export const useShellPanels = ({ isNewChat, hideRight }: ShellPanelsOptions) => {
   const isDesktop = useIsDesktop();
-  // Up to here a docked right panel would leave the page too narrow, so it floats over the sheet.
+  // Up to here a docked right panel would leave the page too narrow, so it floats over the sheet and opens only when asked for.
   const isWide = useMediaQuery('(min-width: 1181px)');
   const panels = usePanelStore();
   const drawer = useDrawerStore();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
-  // The overlays belong to the small layout and to the page they opened over (guarded render-time write, no effect).
-  const frame = useRef({ pathname, isDesktop });
-  if (frame.current.pathname !== pathname || frame.current.isDesktop !== isDesktop) {
-    frame.current = { pathname, isDesktop };
+  // The overlays belong to their layout and to the page they opened over (guarded render-time write, no effect).
+  const layout = `${isDesktop}-${isWide}`;
+  const frame = useRef({ pathname, layout });
+  if (frame.current.pathname !== pathname || frame.current.layout !== layout) {
+    frame.current = { pathname, layout };
     // Deferred: a store write during render warns about updating subscribers mid-render.
     queueMicrotask(() => {
       drawer.close();
@@ -37,13 +38,19 @@ export const useShellPanels = ({ isNewChat, hideRight }: ShellPanelsOptions) => 
     };
   }
 
-  const rightOpen = (isNewChat ? panels.newChatPanelOpen : panels.rightOpen) && !hideRight;
+  const session = isWide
+    ? { rightOpen: panels.rightOpen, toggleRight: panels.toggleRight }
+    : { rightOpen: panels.sheetOpen, toggleRight: panels.toggleSheet };
+  const right = isNewChat
+    ? { rightOpen: panels.newChatPanelOpen, toggleRight: panels.toggleNewChatPanel }
+    : session;
+  const rightOpen = right.rightOpen && !hideRight;
   return {
     isDesktop,
     leftOpen: panels.leftOpen,
     rightOpen,
     rightFloats: rightOpen && !isWide,
     toggleLeft: panels.toggleLeft,
-    toggleRight: isNewChat ? panels.toggleNewChatPanel : panels.toggleRight,
+    toggleRight: right.toggleRight,
   };
 };

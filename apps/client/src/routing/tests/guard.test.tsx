@@ -171,7 +171,7 @@ describe('session guard', () => {
 
     await visit('/auth');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(resources.auth.sessionFailed);
+    expect(await screen.findByRole('alert')).toHaveTextContent(resources.auth.sessionFailed.title);
     expect(
       screen.queryByRole('heading', { name: resources.auth.signIn.title }),
     ).not.toBeInTheDocument();
@@ -182,7 +182,7 @@ describe('session guard', () => {
 
     await visit('/auth');
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(resources.auth.sessionFailed);
+    expect(await screen.findByRole('alert')).toHaveTextContent(resources.auth.sessionFailed.title);
     // What the chat says is not true here.
     expect(screen.queryByText(resources.auth.chatSessionFailed)).not.toBeInTheDocument();
   });
@@ -290,7 +290,7 @@ describe('the chat before the session is known', () => {
     await userEvent.type(await composer(), 'my draft');
 
     expect((await screen.findAllByText(resources.auth.chatSessionFailed))[0]).toBeInTheDocument();
-    expect(screen.queryByText(resources.auth.sessionFailed)).not.toBeInTheDocument();
+    expect(screen.queryByText(resources.auth.sessionFailed.title)).not.toBeInTheDocument();
     expect(await composer()).toHaveValue('my draft');
 
     let sends = 0;

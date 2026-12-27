@@ -4,12 +4,11 @@ import { resources } from '@/resources';
 import { BADGE_TONE } from '@/shared/utils/badgeTone';
 import { cn } from '@/shared/utils/cn';
 
-// Status colours only for status: an ended Run takes one, a Run still going stays neutral.
+// Status colours only for status: a Run still going, or stopped by its User, stays neutral.
 const tone: Partial<Record<RunStatus, string>> = {
   completed: BADGE_TONE.success,
   partial: BADGE_TONE.warning,
   failed: BADGE_TONE.destructive,
-  cancelled: 'border-dashed text-faint line-through',
 };
 
 export const RunStatusBadge = ({ status, withDot = false, className }: RunStatusBadgeProps) => (

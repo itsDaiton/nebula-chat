@@ -26,6 +26,7 @@ import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';
 import { aRun, RUN_ID } from '@/test/runs';
 import { TICK_MARGIN_MS } from '@/test/time';
+import { stubViewport } from '@/test/viewport';
 
 const layout = vi.hoisted(() => ({ isDesktop: true }));
 vi.mock('@/shared/hooks/useIsDesktop', () => ({ useIsDesktop: () => layout.isDesktop }));
@@ -47,6 +48,7 @@ const message = (id: string, createdAt: string) => ({
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
 });
 
 const inspector = () => screen.findByRole('complementary', { name: resources.shell.inspector });
@@ -70,6 +72,7 @@ const serveSession = (replyMode: 'run' | 'direct', parameters: Parameters = {}) 
 beforeEach(() => {
   localStorage.clear();
   layout.isDesktop = true;
+  stubViewport(true);
   usePanelStore.setState({ leftOpen: true, rightOpen: true, sheetOpen: false });
   useInspectorStore.setState({ selectedRunId: null });
   useRunModeStore.setState({ isRunMode: false });

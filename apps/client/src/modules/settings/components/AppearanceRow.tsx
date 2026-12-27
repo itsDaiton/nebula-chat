@@ -1,4 +1,4 @@
-import { SegmentedControl } from '@/modules/settings/components/SegmentedControl';
+import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
 import type { AppearanceRowProps } from '@/modules/settings/types/types';
 import { useAppearanceStore } from '@/shared/stores/useAppearanceStore';
@@ -16,6 +16,7 @@ export const AppearanceRow = <Key extends keyof AppearanceValues>({
   return (
     <SettingsRow label={copy.label} description={copy.description}>
       <SegmentedControl
+        className="max-sm:flex"
         label={copy.label}
         value={value}
         onChange={(next) => setAppearance(setting, next)}

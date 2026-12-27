@@ -42,7 +42,7 @@ export const ModelOptionRow = ({
             isFavorite={isFavorite}
             onToggleFavorite={onToggleFavorite}
           />
-          <span className="text-2xs text-muted-foreground tabular-nums">
+          <span className="w-8 shrink-0 text-right text-2xs text-muted-foreground tabular-nums">
             {formatCompactTokens(model.contextWindow)}
           </span>
         </>
@@ -61,7 +61,7 @@ export const ModelOptionRow = ({
       onSelect={() => {
         if (!block) onSelect(model.id);
       }}
-      className="h-[42px] gap-2.5 rounded-md px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:text-faint data-[locked=true]:data-[selected=true]:text-faint"
+      className="h-[42px] gap-2.5 rounded-md px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:cursor-default data-[locked=true]:text-faint data-[locked=true]:data-[selected=true]:text-faint"
     >
       {isLocked ? (
         <Tooltip>

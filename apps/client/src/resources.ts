@@ -29,8 +29,8 @@ export const resources = {
       on: { action: 'Turn off Run', rest: 'to pick the Model yourself.' },
     },
     guestHint: 'Ask anything. Sign up to keep your Sessions and unlock Runs.',
-    emptySession: 'This session has no messages yet.',
-    emptySessionHint: 'Start the session by asking Nebula Chat something!',
+    emptySession: 'This Session has no Messages yet',
+    emptySessionHint: 'Ask anything to start it.',
     // A pool: each new chat shows four picked at random (`pickStarters`).
     starters: [
       { icon: 'pen', prompt: 'Write a friendly email asking my landlord to fix the heating' },
@@ -130,7 +130,7 @@ export const resources = {
     scrollToBottom: 'Scroll to bottom',
     messageAllowance: {
       title: "You've reached the free message limit",
-      description: 'Register or sign in to keep chatting. Your sessions come with you.',
+      description: 'Register or sign in to keep chatting. Your Sessions come with you.',
       action: 'Register or sign in',
       counterAction: 'Sign up',
       toKeepChatting: 'to keep chatting',
@@ -148,11 +148,11 @@ export const resources = {
     },
   },
   sessions: {
-    loading: 'Loading sessions...',
-    loadingMore: 'Loading more...',
+    loading: 'Loading Sessions',
+    loadingMore: 'Loading more…',
     loadFailed: "Your Sessions couldn't be loaded.",
-    empty: 'No sessions yet',
-    emptyHint: 'Start a new chat to create your first session',
+    empty: 'No Sessions yet',
+    emptyHint: 'Start a new chat to create your first one.',
     archive: 'Archive',
     archivedMark: 'Archived',
     undo: 'Undo',
@@ -164,7 +164,7 @@ export const resources = {
     },
     archived: 'Session archived',
     single: {
-      error: 'Error loading session',
+      error: 'This Session could not be loaded',
     },
   },
   device: {
@@ -196,8 +196,12 @@ export const resources = {
     failed: "We couldn't record your decision. Try again.",
   },
   auth: {
-    loading: 'Getting things ready...',
-    sessionFailed: "We couldn't connect you right now. Refresh the page to try again.",
+    loading: 'Getting things ready…',
+    sessionFailed: {
+      title: "We couldn't connect you right now",
+      hint: 'Refresh the page to try again.',
+      refresh: 'Refresh',
+    },
     chatSessionFailed:
       "We couldn't connect you right now. Anything you typed is still here. Send it or try again to reconnect.",
     page: {
@@ -278,7 +282,7 @@ export const resources = {
     },
     signUp: {
       title: 'Create an account',
-      description: "Chat as much as you like, and keep the sessions you've already started.",
+      description: "Chat as much as you like, and keep the Sessions you've already started.",
       haveAccount: 'Have an account?',
     },
     social: {
@@ -372,7 +376,11 @@ export const resources = {
       next: 'Next',
       showing: (count: number) => `Showing ${count} ${plural(count, 'entry', 'entries')}`,
     },
-    detail: { close: 'Close details', empty: 'Select an entry to see its detail.' },
+    detail: {
+      close: 'Close details',
+      emptyTitle: 'Nothing selected',
+      empty: 'Select an entry to see its detail.',
+    },
     sort: (column: string, direction?: 'asc' | 'desc') => {
       if (!direction) return `Sort by ${column}`;
       return `${column}, sorted ${direction === 'asc' ? 'ascending' : 'descending'}`;
@@ -576,7 +584,7 @@ export const resources = {
         untilDay: (day: string) => `Until ${day}`,
         clear: (filter: string) => `Clear ${filter} filter`,
       },
-      actors: { admin: 'Admin', operator: 'operator', system: 'system' },
+      actors: { admin: 'Admin', operator: 'Operator', system: 'System' },
       detail: {
         when: 'When',
         actor: 'Actor',
@@ -594,9 +602,9 @@ export const resources = {
       showGuests: 'Show Guests',
       statuses: {
         registered: 'Registered',
-        unverified: 'unverified',
+        unverified: 'Unverified',
         admin: 'Admin',
-        banned: 'banned',
+        banned: 'Banned',
         pendingDeletion: 'Pending deletion',
         guest: 'Guest',
       },
@@ -971,7 +979,7 @@ export const resources = {
     close: 'Close',
     commandPalette: {
       title: 'Command Palette',
-      description: 'Search for a command to run...',
+      description: 'Search for a command to run…',
     },
   },
   passwordInput: {
@@ -985,9 +993,9 @@ export const resources = {
       'Unable to connect to the server. Please check your internet connection and try again.',
   },
   notFound: {
-    title: 'Page Not Found',
+    title: 'Page not found',
     message: "The page you're looking for doesn't exist or has been moved.",
-    action: 'Go Home',
+    action: 'Go home',
   },
   routing: { loading: 'Loading page' },
   commandPalette: {
@@ -1008,7 +1016,7 @@ export const resources = {
     openAdmin: 'Admin',
   },
   shell: {
-    togglePanel: { left: 'Toggle sessions panel', right: 'Toggle inspector' },
+    togglePanel: { left: 'Toggle Sessions panel', right: 'Toggle Inspector' },
     menu: 'Menu',
     inspector: 'Inspector',
     search: 'Search Sessions',
@@ -1020,7 +1028,7 @@ export const resources = {
     searchChats: 'Search',
     files: 'Files',
     aiStudio: 'AI Studio',
-    soon: 'soon',
+    soon: 'Soon',
     sessions: 'Sessions',
     groups: { today: 'Today', thisWeek: 'This week', earlier: 'Earlier' },
   },
@@ -1101,13 +1109,13 @@ export const resources = {
   },
   runs: {
     status: {
-      queued: 'queued',
-      running: 'running',
-      waiting: 'waiting',
-      completed: 'completed',
-      partial: 'partial',
-      failed: 'failed',
-      cancelled: 'cancelled',
+      queued: 'Queued',
+      running: 'Running',
+      waiting: 'Waiting',
+      completed: 'Completed',
+      partial: 'Partial',
+      failed: 'Failed',
+      cancelled: 'Cancelled',
     },
     steps: (count: number) => `${count} ${plural(count, 'Step', 'Steps')}`,
     // To the User it waits on; an Admin reads the plain status.

@@ -1,12 +1,14 @@
 import { getRouteApi, useSearch } from '@tanstack/react-router';
-import { EyeIcon, XIcon } from 'lucide-react';
+import { EyeIcon } from 'lucide-react';
 import type { RunDetailPanelProps, RunsSearch } from '@/modules/admin/runs/types/types';
 import { RunFacts } from '@/modules/admin/runs/components/RunFacts';
+import { AdminDetailEmpty } from '@/modules/admin/shared/components/AdminDetailEmpty';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import { RunView } from '@/modules/inspector/components/RunView';
 import { resources } from '@/resources';
-import { IconButton } from '@/shared/components/ui/icon-button';
+import { Notice } from '@/shared/components/Notice';
+import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
 
 const route = getRouteApi('/_app/admin/runs');
 const text = resources.admin.runs.detail;
@@ -24,21 +26,16 @@ export const RunDetailPanel = ({ onClose }: RunDetailPanelProps) => {
 
   return (
     <div data-view="audited-run" className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <header className="mt-3 mr-3.5 mb-1.5 ml-1.5 flex shrink-0 items-center gap-2.5 rounded-lg bg-raised px-3.5 py-[9px] text-sm text-foreground-secondary">
-        <EyeIcon className="size-3.5 shrink-0" />
-        <p>{selected ? text.notice : resources.admin.detail.empty}</p>
-        <IconButton
-          variant="ghost"
-          size="icon"
-          label={resources.admin.detail.close}
-          className="ml-auto size-7 max-sm:size-11 text-muted-foreground"
-          onClick={close}
-        >
-          <XIcon />
-        </IconButton>
-      </header>
+      <div className="flex shrink-0 items-center gap-2 px-3.5 pt-3.5">
+        <h2 className="truncate text-base font-medium">{resources.inspector.views.run}</h2>
+        <PanelCloseButton label={resources.admin.detail.close} onClick={close} />
+      </div>
+      {!selected && <AdminDetailEmpty hint={resources.admin.detail.empty} />}
       {selected && (
         <>
+          <Notice icon={EyeIcon} className="mx-3.5 mt-3.5 shrink-0">
+            {text.notice}
+          </Notice>
           <RunFacts runId={selected} />
           <RunView runId={selected} audited />
         </>

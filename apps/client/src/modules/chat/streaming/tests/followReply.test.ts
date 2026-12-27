@@ -35,6 +35,7 @@ const saved = (
   runId: null,
   contextTokens: null,
   contextMessages: null,
+  unansweredRunId: null,
   createdAt: '2026-11-17T00:00:00.000Z',
   ...patch,
 });

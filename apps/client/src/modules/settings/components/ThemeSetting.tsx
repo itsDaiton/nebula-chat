@@ -1,6 +1,6 @@
 import { CheckIcon } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { SegmentedControl } from '@/modules/settings/components/SegmentedControl';
+import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
 import { ThemePreview } from '@/modules/settings/components/ThemePreview';
 import { resources } from '@/resources';
@@ -19,29 +19,31 @@ export const ThemeSetting = () => {
   return (
     <SettingsRow label={theme.label} description={theme.description} stacked>
       {hasRoom ? (
-        <div role="radiogroup" aria-label={theme.label} className="flex gap-3">
+        <fieldset aria-label={theme.label} className="flex gap-2">
           {THEMES.map((mode) => (
             <button
               key={mode}
               type="button"
-              role="radio"
-              aria-checked={active === mode}
+              aria-pressed={active === mode}
               onClick={() => setTheme(mode)}
               className={cn(
-                'w-[120px] overflow-hidden rounded-md border border-border-strong text-left text-xs focus-visible:outline-offset-4',
-                active === mode && 'ring-2 ring-foreground ring-offset-2 ring-offset-popover',
+                'w-[120px] rounded-md p-1 text-left text-xs',
+                active === mode
+                  ? 'bg-border-strong'
+                  : 'bg-raised text-muted-foreground hover:bg-raised-hover hover:text-foreground',
               )}
             >
               <ThemePreview mode={mode} />
-              <span className="flex items-center gap-1.5 px-2 py-1.5">
+              <span className="flex items-center gap-1.5 px-1.5 pt-1.5 pb-1">
                 {active === mode && <CheckIcon className="size-3.5" />}
                 {theme[mode]}
               </span>
             </button>
           ))}
-        </div>
+        </fieldset>
       ) : (
         <SegmentedControl
+          className="flex"
           label={theme.label}
           value={active}
           onChange={setTheme}

@@ -51,7 +51,7 @@ export const ChatStarters = () => {
           <button
             key={prompt}
             type="button"
-            className="flex min-h-11.5 items-center gap-3 rounded-lg bg-raised px-3.5 py-3 text-left text-sm leading-[1.4] text-foreground-secondary transition-colors hover:bg-border-strong"
+            className="flex min-h-11.5 items-center gap-3 rounded-lg bg-raised px-3.5 py-3 text-left text-sm leading-[1.4] text-foreground-secondary transition-colors hover:bg-raised-hover"
             onClick={() => fill(prompt)}
           >
             <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />

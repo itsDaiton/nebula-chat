@@ -43,7 +43,8 @@ paths:
 - **A long Session opens on its newest 30 Messages.** `ChatThread` draws `history` from `firstDrawn` on; `drawOlderNearTop` adds older ones as the
   thread rests near its top, or all at once for find in page, select all and Home. Anything that jumps to one Message must draw it first (`drawOlder`).
 - **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed. It is a flex item
-  that shrinks to nothing before the text does, so place it above the text in a flex column, never absolutely.
+  that takes only the height the text leaves, down to none, so place it above the text in a flex column, never absolutely.
+  On a new chat equal space above and below keeps the composer in the middle (`ChatContainer`), so what is above it never pushes it down.
 - **Sign-in pages and the CLI approval share `Nebula`** (`shared/components/Nebula.tsx`), drawn by `AuthLayout` behind its card from the
   same star helper (`shared/utils/starField.ts`). Text outside the card sits on a `bg-canvas` fill, so no star lowers its contrast.
 - **The composer's place.** `ComposerBar` is the one bar for an archived Session, a spent allowance and the verify-email reminder.
@@ -76,14 +77,15 @@ paths:
   `useRegisterPaletteActions([...])` (`{ id, group, label, keywords, icon, shortcut?, perform, visible? }`),
   called from a component that is always mounted (see `useSessionPaletteActions`, called by `AppShell`); they
   are listed while it stays mounted, and `visible: false` hides one (Open admin). Sessions come from the
-  search API, not the registry.
+  search API, not the registry. The highlight stays on the first row until the User moves it (`pickedRow`), since
+  Sessions arrive after the actions and go above them.
 - **Shortcuts.** Every Ctrl/⌘ shortcut is one entry in `shared/config/shortcuts.ts` (`SHORTCUTS`). Bind it with
   `useShortcut(SHORTCUTS.x, …)` where its action lives, pass the same entry as a palette action's `shortcut`, and
   print it with `<ShortcutKeys>` or `useShortcutLabel`; never type a key letter or `⇧` twice.
 - **A surface that fetches shows its loading and refetch states** per [client-data-states](client-data-states.md).
 - **A control that fires a mutation passes `loading`** per [client-loading-states](client-loading-states.md).
 - Responsive layout decisions come from `useIsDesktop`: from 62em the side panels sit around the raised sheet, below it they are a drawer and a sheet.
-  Up to 1180px the right panel floats over the sheet (`rightFloats` in `useShellPanels`); Escape closes it through `useEscape`, which leaves an Escape to an open popup.
+  Up to 1180px the right panel floats over the sheet (`rightFloats` in `useShellPanels`) and stays closed until it is asked for; Escape closes it through `useEscape`, which leaves an Escape to an open popup.
 - **The shell's header belongs to the sheet.** `AppHeader` holds the page's title and the toggles, `MobileHeader` is the small layout's. A page puts its own title there through
   `useHeaderSlotStore`, as `AdminPageTitle` does.
 - **The Inspector beside a new chat** has its own transient flag (`newChatPanelOpen` in `usePanelStore`), so opening it never changes what a Session remembers.

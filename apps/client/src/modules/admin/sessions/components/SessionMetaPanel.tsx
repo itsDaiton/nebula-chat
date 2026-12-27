@@ -1,12 +1,12 @@
 import { Link, useParams } from '@tanstack/react-router';
-import { ChevronRightIcon, XIcon } from 'lucide-react';
+import { ChevronRightIcon } from 'lucide-react';
 import { useAdminUser } from '@/modules/admin/shared/hooks/useAdminUser';
 import { SessionFacts } from '@/modules/admin/sessions/components/SessionFacts';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
 import type { SessionMetaPanelProps } from '@/modules/admin/sessions/types/types';
 import { resources } from '@/resources';
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
-import { IconButton } from '@/shared/components/ui/icon-button';
+import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { initialsOf } from '@/shared/utils/initialsOf';
 
@@ -24,23 +24,16 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-[22px] overflow-y-auto p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-medium text-muted-foreground">{text.owner}</h2>
-        <IconButton
-          variant="ghost"
-          size="icon"
-          className="size-7 max-sm:size-11 text-muted-foreground"
-          label={resources.admin.detail.close}
-          onClick={onClose}
-        >
-          <XIcon />
-        </IconButton>
+        <h2 className="truncate text-base font-medium">{resources.inspector.views.session}</h2>
+        <PanelCloseButton label={resources.admin.detail.close} onClick={onClose} />
       </div>
+      <h3 className="text-xs font-medium text-muted-foreground">{text.owner}</h3>
       {owner && (
         <Link
           to="/admin/users"
           search={{ selected: owner.id }}
           aria-label={text.openOwner(owner.name)}
-          className="flex items-center gap-3 -mt-3 rounded-md bg-hover p-3 hover:bg-border-strong"
+          className="flex items-center gap-3 -mt-3 rounded-md bg-raised p-3 hover:bg-raised-hover"
         >
           <Avatar className="size-7">
             <AvatarFallback>{initialsOf(owner.name)}</AvatarFallback>

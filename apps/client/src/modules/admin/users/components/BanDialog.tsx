@@ -2,7 +2,7 @@ import { format, parse } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { AdminSegmented } from '@/modules/admin/shared/components/AdminSegmented';
+import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { useUserActions } from '@/modules/admin/users/hooks/useUserActions';
 import type { BanDialogProps, BanValues } from '@/modules/admin/users/types/types';
 import { banSchema } from '@/modules/admin/users/utils/banSchema';
@@ -93,7 +93,7 @@ export const BanDialog = ({ user, open, onClose }: BanDialogProps) => {
           <FieldSet>
             <FieldLegend variant="label">{text.duration}</FieldLegend>
             <div>
-              <AdminSegmented
+              <SegmentedControl
                 label={text.duration}
                 value={duration}
                 options={[
@@ -112,7 +112,7 @@ export const BanDialog = ({ user, open, onClose }: BanDialogProps) => {
                       aria-label={text.date}
                       aria-invalid={Boolean(errors.until)}
                       aria-errormessage={errors.until && 'ban-until-error'}
-                      className="flex h-[34px] max-sm:min-h-11 w-48 items-center gap-2 rounded-md border border-transparent bg-raised px-3 hover:border-border-strong text-sm aria-invalid:border-destructive"
+                      className="flex h-[34px] max-sm:min-h-11 w-48 items-center gap-2 rounded-md border border-transparent bg-raised px-3 hover:bg-raised-hover text-sm aria-invalid:border-destructive"
                     >
                       <CalendarIcon className="size-4 text-muted-foreground" />
                       {selected ? format(selected, 'd MMM yyyy') : text.pickDate}

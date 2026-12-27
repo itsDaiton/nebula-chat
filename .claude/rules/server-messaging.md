@@ -39,6 +39,8 @@ reply for the worker, and relays the reply stream (ADR-0014). Specifics worth kn
   timeout job settle it once. The timeout job of the Run's current question (its latest assistant Message) is removed
   and a resume job enqueued. Cancelling the last stream of a waiting Run (or Archive, Ban) raises the Run's cancel flag
   and promotes its current question's timeout job.
+- A Run that failed, or was cancelled before it wrote anything, saves no assistant Message, so the Message reads name it on its
+  prompt: `unansweredRunId` is the prompt's newest Run (or the one it answered) once that Run ended with no later Message.
 - SSE events are `ReplyStreamEvent` in `@nebula-chat/contracts`: `token`, `usage`, `error` (the error
   envelope), the Run events (`step-started`, `step-finished`, `run-finished`, and `run-waiting` when a Run
   pauses on a Clarifying question, after which the stream ends), and `end` (always last). An entry the server cannot parse is skipped, so the contract can grow.

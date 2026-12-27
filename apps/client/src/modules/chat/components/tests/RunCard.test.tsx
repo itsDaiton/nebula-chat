@@ -66,7 +66,7 @@ describe('RunCard', () => {
     renderCard({ live: aRun(null), isStreaming: true });
 
     expect(stepStates()).toEqual(['Completed', 'Running']);
-    expect(screen.getByText('running')).toBeInTheDocument();
+    expect(screen.getByText('Running')).toBeInTheDocument();
     expect(screen.getByText('analyst')).toBeInTheDocument();
     expect(screen.queryByText('language')).not.toBeInTheDocument();
   });
@@ -76,19 +76,19 @@ describe('RunCard', () => {
     await userEvent.click(await toggle());
 
     expect(stepStates()).toEqual(['Completed', stepUnfinished]);
-    expect(screen.getByText('cancelled')).toBeInTheDocument();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
   });
 
   it('names no status for a Run whose stream ended without one', () => {
     renderCard({ live: aRun(null) });
 
-    expect(screen.queryByText('running')).not.toBeInTheDocument();
+    expect(screen.queryByText('Running')).not.toBeInTheDocument();
   });
 
   it('draws a saved Run collapsed to its status, Step count and duration', async () => {
     renderCard();
 
-    const card = await screen.findByRole('button', { name: /^Run\s*partial\s*9 Steps in 41\.2s$/ });
+    const card = await screen.findByRole('button', { name: /^Run\s*Partial\s*9 Steps in 41\.2s$/ });
     expect(card).toHaveAttribute('aria-pressed', 'false');
     expect(screen.queryByRole('region', { name: 'Intake' })).not.toBeInTheDocument();
   });
@@ -148,7 +148,7 @@ describe('RunCard', () => {
     rerender(<RunCard runId={RUN_ID} live={aRun('completed')} />);
 
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
-    expect(screen.getByText('completed')).toBeInTheDocument();
+    expect(screen.getByText('Completed')).toBeInTheDocument();
   });
 
   it('keeps a choice the User made while the Run streams', async () => {
@@ -165,7 +165,7 @@ describe('RunCard', () => {
     renderCard({ live: { status: 'cancelled', steps: [] } });
     await userEvent.click(await toggle());
 
-    expect(screen.getByText('cancelled')).toBeInTheDocument();
+    expect(screen.getByText('Cancelled')).toBeInTheDocument();
     expect(screen.getByRole('note')).toHaveTextContent(end.cancelledReason);
   });
 
@@ -198,7 +198,7 @@ describe('RunCard', () => {
     );
     renderCard({ live: aRun(null), isStreaming: true });
 
-    expect(await screen.findByRole('button', { name: /^Run\s*running\s*Turn 1$/ })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /^Run\s*Running\s*Turn 1$/ })).toBeVisible();
     expect(await screen.findByText(/^, 0:2\d$/)).toBeInTheDocument();
     expect(rowsOf('Intake')).toEqual(['Detecting the language0.8s: Completed']);
     expect(rowsOf('Turn 1')).toEqual(['Analysinganalyst: Running']);

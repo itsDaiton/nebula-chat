@@ -51,6 +51,7 @@ beforeEach(() => {
   toggleThemeMode.mockClear();
   localStorage.clear();
   setDesktop(true);
+  stubViewport(true);
   usePanelStore.setState({
     leftOpen: true,
     rightOpen: true,
@@ -213,9 +214,19 @@ describe('the Inspector while a new chat gets its first reply', () => {
 describe('the floating right panel of a narrow desktop window', () => {
   beforeEach(() => stubViewport(false));
 
+  it('stays closed until it is asked for, so it never covers the page it floats over', async () => {
+    await renderRoute(`/s/${SESSION_ID}`);
+    await screen.findByRole('heading', { name: session.title });
+    expect(inspector()).not.toBeInTheDocument();
+
+    await userEvent.click(toggleRight());
+    expect(inspector()).toBeInTheDocument();
+  });
+
   it('closes with Escape and gives the focus back to its toggle', async () => {
     await renderRoute(`/s/${SESSION_ID}`);
     await screen.findByRole('heading', { name: session.title });
+    await userEvent.click(toggleRight());
     expect(inspector()).toBeInTheDocument();
 
     await userEvent.keyboard('{Escape}');
@@ -227,6 +238,7 @@ describe('the floating right panel of a narrow desktop window', () => {
   it('closes with its close button and gives the focus back to its toggle', async () => {
     await renderRoute(`/s/${SESSION_ID}`);
     await screen.findByRole('heading', { name: session.title });
+    await userEvent.click(toggleRight());
 
     await userEvent.click(screen.getByRole('button', { name: resources.inspector.close }));
 
@@ -237,6 +249,7 @@ describe('the floating right panel of a narrow desktop window', () => {
   it('leaves an Escape to the title being renamed and to an open dialog', async () => {
     await renderRoute(`/s/${SESSION_ID}`);
     await screen.findByRole('heading', { name: session.title });
+    await userEvent.click(toggleRight());
 
     await userEvent.click(await screen.findByRole('button', { name: session.title }));
     await userEvent.keyboard('{Escape}');

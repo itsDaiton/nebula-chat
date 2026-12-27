@@ -17,7 +17,7 @@ export const PendingDeletionPrompt = ({ purgeDate, restoreToken }: PendingDeleti
 
   return (
     <div className="flex flex-col">
-      <OutcomeIcon icon={CalendarIcon} framed className="text-warning" />
+      <OutcomeIcon icon={CalendarIcon} className="text-warning" />
       <CardHeading
         title={pendingDeletion.title}
         description={

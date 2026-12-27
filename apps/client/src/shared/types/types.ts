@@ -184,8 +184,6 @@ export type Shortcut = {
 
 export type ShortcutKeysProps = {
   shortcut: Shortcut;
-  /** Classes for each key cap. */
-  kbdClassName?: string;
 };
 
 type AlertStatus = 'error' | 'success';
@@ -210,6 +208,14 @@ export type StateMessageProps = {
   role?: 'alert';
 };
 
+export type SegmentedControlProps<T extends string | number> = {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+  className?: string;
+};
+
 export type ErrorStateProps = {
   title: string;
   error: Error;
@@ -218,13 +224,13 @@ export type ErrorStateProps = {
   isRetrying?: boolean;
 };
 
+export type PanelCloseButtonProps = { label: string; onClick: () => void };
+
 export type SkeletonListProps = { count: number; className?: string };
 
 export type OutcomeIconProps = {
   icon: LucideIcon;
   className?: string;
-  /** Plain on a result card, in a rounded frame on a sign-in that stopped short. */
-  framed?: boolean;
 };
 
 export type CardSkeletonProps = { label: string };

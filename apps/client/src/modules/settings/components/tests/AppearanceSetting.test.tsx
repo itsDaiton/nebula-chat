@@ -33,9 +33,14 @@ describe('AppearanceSetting', () => {
     await holdSession({ isAnonymous: false });
     await renderRoute('/');
 
-    await userEvent.click(await screen.findByRole('radio', { name: new RegExp(theme.dark) }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: new RegExp(`^${theme.dark}`) }),
+    );
 
-    expect(screen.getByRole('radio', { name: new RegExp(theme.dark) })).toBeChecked();
+    expect(screen.getByRole('button', { name: new RegExp(`^${theme.dark}`) })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(document.documentElement).toHaveClass('dark');
   });
 
@@ -43,8 +48,8 @@ describe('AppearanceSetting', () => {
     await holdSession({ isAnonymous: false });
     await renderRoute('/');
 
-    const fonts = await screen.findByRole('radiogroup', { name: font.label });
-    await userEvent.click(within(fonts).getByRole('radio', { name: font.system }));
+    const fonts = await screen.findByRole('group', { name: font.label });
+    await userEvent.click(within(fonts).getByRole('button', { name: font.system }));
 
     expect(document.documentElement.dataset.font).toBe('system');
     expect(localStorage.getItem(APPEARANCE_STORAGE_KEY)).toContain('"system"');
@@ -54,7 +59,9 @@ describe('AppearanceSetting', () => {
     await holdSession({ isAnonymous: false });
     await renderRoute('/');
 
-    await userEvent.click(await screen.findByRole('radio', { name: new RegExp(theme.dark) }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: new RegExp(`^${theme.dark}`) }),
+    );
 
     expect(screen.getByText(theme.description)).toBeInTheDocument();
   });
@@ -64,7 +71,7 @@ describe('AppearanceSetting', () => {
     await renderRoute('/');
     const choose = async (group: string, name: string) =>
       userEvent.click(
-        within(await screen.findByRole('radiogroup', { name: group })).getByRole('radio', { name }),
+        within(await screen.findByRole('group', { name: group })).getByRole('button', { name }),
       );
 
     await choose(responseFont.label, responseFont.system);
@@ -88,6 +95,6 @@ describe('AppearanceSetting', () => {
     const nav = await screen.findByRole('navigation', { name: resources.settings.nav });
     expect(nav).toHaveTextContent(resources.settings.sections.appearance);
     expect(nav).not.toHaveTextContent(resources.settings.sections.security);
-    expect(screen.getByRole('radiogroup', { name: theme.label })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: theme.label })).toBeInTheDocument();
   });
 });

@@ -65,7 +65,8 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   `RetiredModelNotice` sits above a Direct composer and `ChooseModelButton` replaces send; its picker row is greyed out, not picked.
   `useAllowance` is the one read of either allowance (`left` or `spent`, messages for a Metered user, spend for a verified one); a send refused
   at one sets `allowanceReached`, so the wall shows on a stale read. The wall takes the composer's place (`useComposerWall`).
-  `useChatSession` selects the newest Run of the Session on screen (or none) when it changes.
+  `useChatSession` selects the newest Run of the Session on screen (or none) when it changes. A Run that failed, or was cancelled
+  before it wrote anything, saved no Message: its prompt carries `unansweredRunId`, which `mapSessionMessages` turns into an empty reply for its card.
   A `run-waiting` frame puts the Clarifying question on the trailing assistant Message, under the saved
   question Message's id. Whether a Run is waiting is server state: `useWaitingRun` reads the Session's
   `waitingRun` and hides it while a reply is in flight; `AnswerHintRow` cancels it on its question stream (`cancelledRunId`

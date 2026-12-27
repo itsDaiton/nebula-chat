@@ -19,4 +19,5 @@ export type MessageWithMetaRow = MessageRow & {
   estimatedCostUsd: number | null;
   contextTokens: number | null;
   contextMessages: number | null;
+  unansweredRunId: string | null;
 };

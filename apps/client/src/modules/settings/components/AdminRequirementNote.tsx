@@ -14,11 +14,7 @@ export const AdminRequirementNote = ({ requirement }: AdminRequirementNoteProps)
   const notice = NOTICES[requirement];
 
   return (
-    <Notice
-      icon={ShieldIcon}
-      tone="warning"
-      className="border-transparent px-3.5 py-3 text-foreground-secondary [&>svg]:text-warning"
-    >
+    <Notice icon={ShieldIcon} tone="warning">
       <strong className="font-medium">{notice.title}</strong> {notice.body}
     </Notice>
   );

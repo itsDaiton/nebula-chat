@@ -1,7 +1,7 @@
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
@@ -218,6 +218,42 @@ describe('the command palette', () => {
     await userEvent.click(await screen.findByRole('option', { name: /Run events/ }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`/s/${FIRST}`));
+  });
+
+  it('highlights the first result once it arrives, so Enter opens what is on top', async () => {
+    const { router } = await renderApp();
+    server.use(http.get('*/api/sessions/search', () => HttpResponse.json(found)));
+
+    // Until the Sessions arrive, the action matching "run" is the first row.
+    await userEvent.type(await openPalette(), 'run');
+    expect(screen.getByRole('option', { name: new RegExp(toggleRun) })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+
+    const first = await screen.findByRole('option', { name: /Zone 2 plan for October/ });
+    expect(first).toHaveAttribute('aria-selected', 'true');
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/s/${SECOND}`));
+    expect(useRunModeStore.getState().isRunMode).toBe(false);
+  });
+
+  it('keeps the row picked with the arrow keys when results arrive', async () => {
+    await renderApp();
+    server.use(
+      http.get('*/api/sessions/search', async () => {
+        await delay(100);
+        return HttpResponse.json(found);
+      }),
+    );
+
+    await userEvent.type(await openPalette(), 't');
+    await userEvent.keyboard('{ArrowDown}');
+    const picked = screen.getByRole('option', { selected: true }).textContent;
+
+    await screen.findByRole('option', { name: /Zone 2 plan for October/ });
+    expect(screen.getByRole('option', { selected: true })).toHaveTextContent(picked);
   });
 
   it('starts a new chat', async () => {

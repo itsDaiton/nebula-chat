@@ -2,8 +2,10 @@ import { useRef } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { HighlightedText } from '@/shared/components/HighlightedText';
 import { PaletteSessionsGroup } from '@/modules/commandPalette/components/PaletteSessionsGroup';
+import { usePaletteSessions } from '@/modules/commandPalette/hooks/usePaletteSessions';
 import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
 import { groupClass, itemClass } from '@/modules/commandPalette/utils/paletteClasses';
+import { actionRow, sessionRow } from '@/modules/commandPalette/utils/paletteRows';
 import { matchesQuery } from '@/modules/commandPalette/utils/matchesQuery';
 import { resources } from '@/resources';
 import { ShortcutKeys } from '@/shared/components/ShortcutKeys';
@@ -17,16 +19,15 @@ import {
   CommandShortcut,
   Command,
 } from '@/shared/components/ui/command';
-import { Badge } from '@/shared/components/ui/badge';
 import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
-import { KEY_HINT_CLASS } from '@/shared/utils/keyHintClass';
 import { Kbd } from '@/shared/components/ui/kbd';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 
 /** The Ctrl/⌘ K dialog: Sessions found through the API, then every action the modules registered. */
 export const CommandPalette = () => {
   const { isOpen: isSearchOpen, close: closeSearch } = useSearchStore();
-  const { actions, query, setQuery, clearQuery } = useCommandPaletteStore();
+  const { actions, query, pickedRow, setQuery, clearQuery, pickRow } = useCommandPaletteStore();
+  const sessions = usePaletteSessions();
   const navigate = useNavigate();
 
   // The element focused when the palette opens; the render that sees the flag flip runs before the dialog takes focus.
@@ -42,10 +43,18 @@ export const CommandPalette = () => {
     clearQuery();
   };
 
-  const groups = [...new Set(actions.map((action) => action.group))].map((group) => ({
-    group,
-    items: actions.filter((action) => action.group === group && matchesQuery(action, query)),
-  }));
+  const groups = [...new Set(actions.map((action) => action.group))]
+    .map((group) => ({
+      group,
+      items: actions.filter((action) => action.group === group && matchesQuery(action, query)),
+    }))
+    .filter(({ items }) => items.length > 0);
+  // Sessions arrive after the actions and go above them, so the highlight follows the first row until the User moves it.
+  const rows = [
+    ...sessions.map(sessionRow),
+    ...groups.flatMap(({ items }) => items.map(actionRow)),
+  ];
+  const firstRow = rows[0] ?? '';
 
   return (
     <CommandDialog
@@ -53,56 +62,56 @@ export const CommandPalette = () => {
       onOpenChange={(open) => !open && close()}
       finalFocus={openerRef}
       className="top-24 sm:max-w-[620px]"
-      overlayClassName="supports-backdrop-filter:backdrop-blur-none"
     >
-      <Command shouldFilter={false} loop className="rounded-none p-0">
+      <Command
+        shouldFilter={false}
+        loop
+        value={pickedRow ?? firstRow}
+        onValueChange={(row) => pickRow(row === firstRow ? null : row)}
+        className="rounded-none p-0"
+      >
         <CommandInput
           autoFocus
           value={query}
           onValueChange={setQuery}
           placeholder={resources.commandPalette.placeholder}
-          adornment={<Kbd className={KEY_HINT_CLASS}>{resources.commandPalette.escapeKey}</Kbd>}
+          adornment={<Kbd className="max-sm:hidden">{resources.commandPalette.escapeKey}</Kbd>}
         />
-        <CommandList className="h-[30rem] max-h-[55dvh] p-1.5">
+        {/* As tall as its results, plus its own padding, so four actions leave no empty box under them. */}
+        <CommandList className="h-[calc(var(--cmdk-list-height)+0.75rem)] max-h-[min(30rem,55dvh)] p-1.5 transition-[height]">
           <CommandEmpty className="text-faint">{resources.commandPalette.empty}</CommandEmpty>
           <PaletteSessionsGroup
+            sessions={sessions}
             onSelect={(id) => {
               close();
               void navigate({ to: '/s/$id', params: { id } });
             }}
           />
-          {groups
-            .filter(({ items }) => items.length > 0)
-            .map(({ group, items }) => (
-              <CommandGroup key={group} heading={group} className={groupClass}>
-                {items.map((action) => (
-                  <CommandItem
-                    key={action.id}
-                    value={`action:${action.id}`}
-                    onSelect={() => {
-                      close();
-                      action.perform();
-                    }}
-                    className={itemClass}
-                  >
-                    {action.icon}
-                    <span className="min-w-0 flex-1 truncate">
-                      <HighlightedText text={action.label} query={query} />
-                    </span>
-                    {action.badge && (
-                      <Badge variant="outline" className="px-1.5">
-                        {action.badge}
-                      </Badge>
-                    )}
-                    {action.shortcut && (
-                      <CommandShortcut className="tracking-normal">
-                        <ShortcutKeys shortcut={action.shortcut} kbdClassName={KEY_HINT_CLASS} />
-                      </CommandShortcut>
-                    )}
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            ))}
+          {groups.map(({ group, items }) => (
+            <CommandGroup key={group} heading={group} className={groupClass}>
+              {items.map((action) => (
+                <CommandItem
+                  key={action.id}
+                  value={actionRow(action)}
+                  onSelect={() => {
+                    close();
+                    action.perform();
+                  }}
+                  className={itemClass}
+                >
+                  {action.icon}
+                  <span className="min-w-0 flex-1 truncate">
+                    <HighlightedText text={action.label} query={query} />
+                  </span>
+                  {action.shortcut && (
+                    <CommandShortcut className="tracking-normal max-sm:hidden">
+                      <ShortcutKeys shortcut={action.shortcut} />
+                    </CommandShortcut>
+                  )}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ))}
         </CommandList>
         <KeyHintsFooter
           hints={[

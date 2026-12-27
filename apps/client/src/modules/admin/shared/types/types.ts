@@ -215,15 +215,8 @@ export type AdminFigureProps = {
   onSelect?: () => void;
 };
 
-type AdminSegmentOption<T extends string | number> = { value: T; label: string };
-
-export type AdminSegmentedProps<T extends string | number> = {
-  label: string;
-  value: T;
-  options: AdminSegmentOption<T>[];
-  onChange: (value: T) => void;
-};
-
 export type AdminPanelProps = { onClose: () => void };
+
+export type AdminDetailEmptyProps = { hint: string };
 
 export type RetirableChoice = { value: string; label: string };

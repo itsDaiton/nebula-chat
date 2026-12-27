@@ -1,20 +1,19 @@
 import { MessageSquareIcon } from 'lucide-react';
 import { HighlightedText } from '@/shared/components/HighlightedText';
-import { usePaletteSessions } from '@/modules/commandPalette/hooks/usePaletteSessions';
 import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
 import type { PaletteSessionsGroupProps } from '@/modules/commandPalette/types/types';
 import { resources } from '@/resources';
 import { CommandGroup, CommandItem } from '@/shared/components/ui/command';
 import { windowAround } from '@/modules/commandPalette/utils/windowAround';
 import { groupClass, itemClass } from '@/modules/commandPalette/utils/paletteClasses';
+import { sessionRow } from '@/modules/commandPalette/utils/paletteRows';
 import { cn } from '@/shared/utils/cn';
 import { useNow } from '@/shared/hooks/useNow';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 
 /** The palette's Sessions group: recent ones, or the matches for what is typed. */
-export const PaletteSessionsGroup = ({ onSelect }: PaletteSessionsGroupProps) => {
+export const PaletteSessionsGroup = ({ sessions, onSelect }: PaletteSessionsGroupProps) => {
   const { query } = useCommandPaletteStore();
-  const sessions = usePaletteSessions();
   const now = useNow();
 
   if (sessions.length === 0) return null;
@@ -24,7 +23,7 @@ export const PaletteSessionsGroup = ({ onSelect }: PaletteSessionsGroupProps) =>
       {sessions.map((session) => (
         <CommandItem
           key={session.id}
-          value={`session:${session.id}`}
+          value={sessionRow(session)}
           onSelect={() => onSelect(session.id)}
           className={itemClass}
         >
