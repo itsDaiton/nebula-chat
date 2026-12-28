@@ -40,7 +40,7 @@ export type DirectReplyDeps = {
   prompts: Prompts;
   keys: KeyResolverFactory;
   logger: Logger;
-  /** How often the model call checks for a cancel request. Default 250 ms. */
+  /** How often the model call checks for a cancel request. Default 1 s. */
   cancelPollMs?: number;
 };
 

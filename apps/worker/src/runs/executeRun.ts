@@ -35,7 +35,7 @@ export type RunDeps = Pick<
     questionMessageId: string,
     keyRefs: RunJob['keyRefs'],
   ) => Promise<void>;
-  /** How often a Run checks for a cancel request. Default 250 ms. */
+  /** How often a Run checks for a cancel request. Default 1 s. */
   cancelPollMs?: number;
 };
 
