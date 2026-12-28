@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.3.2...nebula-chat-redis-v0.3.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* stop flaky test failures and drop tests that guard nothing ([#1446](https://github.com/itsDaiton/nebula-chat/issues/1446)) ([4db0ac0](https://github.com/itsDaiton/nebula-chat/commit/4db0ac0a5025730fbd101536fcee9b58b735c86e))
+
 ## [0.3.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.3.1...nebula-chat-redis-v0.3.2) (2026-12-26)
 
 
