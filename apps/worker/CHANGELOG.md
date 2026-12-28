@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.3.0...nebula-chat-worker-v3.3.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* stop flaky test failures and drop tests that guard nothing ([#1446](https://github.com/itsDaiton/nebula-chat/issues/1446)) ([4db0ac0](https://github.com/itsDaiton/nebula-chat/commit/4db0ac0a5025730fbd101536fcee9b58b735c86e))
+
 ## [3.3.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.2.4...nebula-chat-worker-v3.3.0) (2026-12-26)
 
 

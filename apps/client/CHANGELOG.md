@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.8.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.3...nebula-chat-client-v6.8.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* stop flaky test failures and drop tests that guard nothing ([#1446](https://github.com/itsDaiton/nebula-chat/issues/1446)) ([4db0ac0](https://github.com/itsDaiton/nebula-chat/commit/4db0ac0a5025730fbd101536fcee9b58b735c86e))
+
 ## [6.8.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.2...nebula-chat-client-v6.8.3) (2026-12-27)
 
 
