@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.3.2...nebula-chat-worker-v3.3.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* **worker:** send a fifth of the Redis commands while a reply streams ([#1456](https://github.com/itsDaiton/nebula-chat/issues/1456)) ([3fe549d](https://github.com/itsDaiton/nebula-chat/commit/3fe549df7d86e21a292df7eed6d5790256d82e99))
+
 ## [3.3.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.3.1...nebula-chat-worker-v3.3.2) (2026-12-28)
 
 
