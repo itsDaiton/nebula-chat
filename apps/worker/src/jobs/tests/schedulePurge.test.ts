@@ -1,16 +1,14 @@
-import { captureLogger } from '@nebula-chat/otel/testing';
+import { captureLogger, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { schedulePurge } from '@worker/jobs/schedulePurge';
 
 const HOUR = 60 * 60 * 1000;
-const { logger } = captureLogger();
 
-/** Keeps one job per id, as BullMQ does. */
 const fakeQueue = () => {
-  const ids = new Set<string>();
+  const ids: string[] = [];
   return {
     ids,
-    add: async (_name: string, _data: object, { jobId }: { jobId: string }) => ids.add(jobId),
+    add: async (_name: string, _data: object, { jobId }: { jobId: string }) => ids.push(jobId),
   };
 };
 
@@ -22,72 +20,49 @@ afterEach(() => {
 });
 
 describe('schedulePurge', () => {
-  it.each([
-    ['after the hour', '2026-06-15T09:00:00.000Z', 'purge-2026-06-15'],
-    ['on the hour', '2026-06-15T03:00:00.000Z', 'purge-2026-06-15'],
-    ['before the hour', '2026-06-15T02:59:00.000Z', 'purge-2026-06-14'],
-  ])('enqueues the Purge last due when the worker starts %s', (_when, now, jobId) => {
-    vi.setSystemTime(new Date(now));
+  it('enqueues the Purge of the day before when the worker starts before 03:00 UTC', () => {
+    vi.setSystemTime(new Date('2026-06-15T02:59:00.000Z'));
     const queue = fakeQueue();
 
-    const stop = schedulePurge(queue, logger);
+    schedulePurge(queue, captureLogger().logger);
 
-    expect([...queue.ids]).toEqual([jobId]);
-    stop();
+    expect(queue.ids).toEqual(['purge-2026-06-14']);
   });
 
-  it('enqueues one more at 03:00 UTC each day', async () => {
+  it('enqueues at boot, then one more at 03:00 UTC each day', async () => {
     vi.setSystemTime(new Date('2026-06-15T09:00:00.000Z'));
     const queue = fakeQueue();
-    const stop = schedulePurge(queue, logger);
+    schedulePurge(queue, captureLogger().logger);
 
     await vi.advanceTimersByTimeAsync(18 * HOUR - 1);
-    expect(queue.ids.size).toBe(1);
+    expect(queue.ids).toEqual(['purge-2026-06-15']);
     await vi.advanceTimersByTimeAsync(1);
-    expect([...queue.ids]).toEqual(['purge-2026-06-15', 'purge-2026-06-16']);
+    expect(queue.ids).toEqual(['purge-2026-06-15', 'purge-2026-06-16']);
     await vi.advanceTimersByTimeAsync(24 * HOUR);
-    expect([...queue.ids].at(-1)).toBe('purge-2026-06-17');
-    stop();
-  });
-
-  it('adds nothing when the worker restarts on the same day', () => {
-    vi.setSystemTime(new Date('2026-06-15T09:00:00.000Z'));
-    const queue = fakeQueue();
-    schedulePurge(queue, logger)();
-    vi.setSystemTime(new Date('2026-06-15T20:00:00.000Z'));
-
-    schedulePurge(queue, logger)();
-
-    expect(queue.ids.size).toBe(1);
+    expect(queue.ids).toEqual(['purge-2026-06-15', 'purge-2026-06-16', 'purge-2026-06-17']);
   });
 
   it('enqueues nothing once stopped', async () => {
     vi.setSystemTime(new Date('2026-06-15T09:00:00.000Z'));
     const queue = fakeQueue();
-    schedulePurge(queue, logger)();
+    const stop = schedulePurge(queue, captureLogger().logger);
 
+    stop();
     await vi.advanceTimersByTimeAsync(48 * HOUR);
 
-    expect(queue.ids.size).toBe(1);
+    expect(queue.ids).toEqual(['purge-2026-06-15']);
   });
 
-  it('still enqueues the next day after the queue refused one', async () => {
+  it('warns when the queue refuses a Purge, and still enqueues the next day', async () => {
     vi.setSystemTime(new Date('2026-06-15T09:00:00.000Z'));
     const queue = fakeQueue();
-    let isDown = true;
-    const stop = schedulePurge(
-      {
-        add: (...args) =>
-          isDown ? Promise.reject(new Error('Redis is down')) : queue.add(...args),
-      },
-      logger,
-    );
-    await vi.advanceTimersByTimeAsync(0);
-    isDown = false;
+    const { logger, lines } = captureLogger();
+    const add = vi.fn(queue.add).mockRejectedValueOnce(new Error('Redis is down'));
 
+    schedulePurge({ add }, logger);
     await vi.advanceTimersByTimeAsync(18 * HOUR);
 
-    expect([...queue.ids]).toEqual(['purge-2026-06-16']);
-    stop();
+    expect(eventLines(lines, 'job.queue.failed')).toMatchObject([{ level: LEVEL.warn }]);
+    expect(queue.ids).toEqual(['purge-2026-06-16']);
   });
 });

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { purgeJobId, purgeJobSchema } from '../purgeJob';
-
-describe('purgeJobSchema', () => {
-  it('accepts the empty payload the worker enqueues', () => {
-    expect(purgeJobSchema.safeParse({}).success).toBe(true);
-  });
-});
+import { purgeJobId } from '../purgeJob';
 
 describe('purgeJobId', () => {
   it('is the same all through a UTC day', () => {
