@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.8.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.4...nebula-chat-client-v6.8.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **client:** tidy the new chat screen on phones ([#1450](https://github.com/itsDaiton/nebula-chat/issues/1450)) ([702c26b](https://github.com/itsDaiton/nebula-chat/commit/702c26b0992a9575e10b1bc2731a91d2b8ea42c7))
+
 ## [6.8.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.3...nebula-chat-client-v6.8.4) (2026-12-28)
 
 
