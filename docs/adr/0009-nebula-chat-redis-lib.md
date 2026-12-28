@@ -84,6 +84,9 @@ across a restart is not confirmed. In practice the binding limit is the **comman
 not memory: an idle BullMQ worker polls Redis, and at BullMQ's default settings that exhausted the month's commands
 while storage held 67 KB. Every worker therefore polls less often (`drainDelay` 60 s, `stalledInterval` 5 minutes).
 
+**Amended 2026-12-28.** `drainDelay` is now 5 minutes. At 60 s, six idle queues still sent about 12 commands a minute, 518,000 a month, over the monthly allowance on
+their own. A new job wakes the blocked fetch at once whatever the delay, and TCP keep-alive (ioredis' default, after 30 s) notices a dead connection long before it ends.
+
 ## Consequences
 
 - One way the app talks to Redis; future tickets extend a toolkit instead of opening new clients.
