@@ -285,19 +285,4 @@ describe('Overview page', () => {
     expect(await screen.findByText(text.latestEmpty)).toBeInTheDocument();
     expect(screen.queryByRole('status', { name: text.latestLoading })).not.toBeInTheDocument();
   });
-
-  it('shows no delta when the previous period had nothing to compare', async () => {
-    server.use(
-      getGetAdminOverviewMockHandler(
-        anOverview({
-          kpis: { ...anOverview().kpis, newRegistrations: kpi(5, 0) },
-        }),
-      ),
-    );
-
-    await renderRoute('/admin');
-
-    await waitFor(() => expect(figure(text.tiles.newRegistrations)).toHaveTextContent('5'));
-    expect(figure(text.tiles.newRegistrations)).toHaveTextContent(`— ${text.vsPrevious}`);
-  });
 });

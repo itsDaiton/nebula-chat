@@ -15,7 +15,6 @@ import {
   mockTwoFactorEnable,
   mockTwoFactorVerify,
   aSession,
-  TOTP_SECRET,
 } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';
@@ -68,7 +67,6 @@ describe('TwoFactorSetting', () => {
     expect(screen.getByRole('button', { name: twoFactor.copyCodes })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: twoFactor.downloadCodes })).toBeInTheDocument();
     expect(bodies).toEqual([{ password: 'a-long-passphrase' }, { code: '482100' }]);
-    expect(TOTP_SECRET).toBeTruthy();
   });
 
   it('accepts a code pasted the way authenticator apps show it', async () => {

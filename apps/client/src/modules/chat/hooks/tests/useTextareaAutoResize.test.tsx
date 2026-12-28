@@ -25,15 +25,14 @@ describe('useTextareaAutoResize', () => {
 
   it('recomputes on input', () => {
     const textarea = document.createElement('textarea');
-    document.body.appendChild(textarea);
     renderHook(() => useTextareaAutoResize({ current: textarea }, ''));
+    textarea.style.height = '999px';
 
     act(() => {
       textarea.dispatchEvent(new Event('input'));
     });
 
-    expect(textarea.style.height).toMatch(/px$/);
-    textarea.remove();
+    expect(textarea.style.height).not.toBe('999px');
   });
 
   it('recomputes when the value changes without an input event', () => {

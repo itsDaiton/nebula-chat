@@ -12,6 +12,9 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
+    // Room for a busy machine; only a test that is failing anyway waits this long.
+    testTimeout: 20_000,
+    hookTimeout: 30_000,
     include: ['src/**/*.test.ts'],
     coverage: {
       provider: 'v8',

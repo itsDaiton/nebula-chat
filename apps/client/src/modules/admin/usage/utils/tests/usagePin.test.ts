@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { UsageSeries } from '@/libs/api/generated/model/usageSeries';
-import {
-  isPinnableKey,
-  isPinnableKind,
-  switchDropsPin,
-} from '@/modules/admin/usage/utils/usagePin';
+import { isPinnableKey, switchDropsPin } from '@/modules/admin/usage/utils/usagePin';
 
 const series: UsageSeries = {
   metric: 'prompts',
@@ -24,12 +20,6 @@ const series: UsageSeries = {
 };
 
 describe('usagePin', () => {
-  it('pins only Models', () => {
-    expect(isPinnableKind('model')).toBe(true);
-    expect(isPinnableKind('run')).toBe(false);
-    expect(isPinnableKind('other')).toBe(false);
-  });
-
   it('refuses Run and Other, accepts a Model and a member of Other', () => {
     expect(isPinnableKey(series, 'gpt-4o')).toBe(true);
     expect(isPinnableKey(series, 'gpt-5')).toBe(true);

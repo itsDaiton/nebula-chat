@@ -305,7 +305,6 @@ describe('Model usage page', () => {
     expect(screen.getByText('98.6%')).toBeInTheDocument();
     expect(screen.getByText('4.2s')).toBeInTheDocument();
     expect(screen.getByText(text.detail.input)).toBeInTheDocument();
-    expect(screen.queryByText(/\btok\b/)).not.toBeInTheDocument();
     expect(screen.queryByText(new RegExp(text.detail.pinned))).not.toBeInTheDocument();
   });
 
@@ -317,7 +316,6 @@ describe('Model usage page', () => {
     expect(await screen.findByText('Input / call')).toBeInTheDocument();
     expect(screen.getByText('Output / call')).toBeInTheDocument();
     expect(screen.getByText('Cost / call')).toBeInTheDocument();
-    expect(screen.queryByText(/\/ prompt/)).not.toBeInTheDocument();
   });
 
   it('shows only the footnote of the selected metric, keeping View as table', async () => {

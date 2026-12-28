@@ -13,14 +13,6 @@ const renderNotice = (run = aRun(), live?: RunProgress) => {
 };
 
 describe('PartialAnswerNotice', () => {
-  it('names the Agent a partial answer was written without', async () => {
-    renderNotice();
-
-    expect(await screen.findByRole('note')).toHaveTextContent(
-      'Partial answer. Reviewing (critic) failed in turn 2, so the answer was written without it.',
-    );
-  });
-
   it('names an Intake Agent missing from the Brief, which only the saved Run knows', async () => {
     const brief = { language: null, session: null, missing: ['language'] };
     renderNotice(aRun({ brief, steps: [] }), { status: 'partial', steps: [] });

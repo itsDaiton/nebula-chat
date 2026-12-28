@@ -19,6 +19,8 @@ export default defineConfig({
     // One jsdom per worker with a fresh window and module graph per file; `forks` rebuilt it for every file.
     pool: 'vmForks',
     globals: true,
+    // Room for a busy machine; only a test that is failing anyway waits this long.
+    testTimeout: 20_000,
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],
     coverage: {

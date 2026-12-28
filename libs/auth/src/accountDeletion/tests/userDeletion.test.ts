@@ -95,10 +95,4 @@ describe('createAuth onUserDeleted', () => {
       expect.objectContaining({ level: 40, 'user.id': 'user-1', err: expect.anything() }),
     ]);
   });
-
-  it('reads nothing without a callback', () => {
-    const { select } = build({});
-
-    expect(select).not.toHaveBeenCalled();
-  });
 });

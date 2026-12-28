@@ -200,10 +200,11 @@ jobs:
       # exercised as their published dist artifact rather than as source (ADR-0008).
       # Vitest's own coverage thresholds fail this step below 80%, which is the
       # gate: the `sonar` job reports after the merge gate and never runs without SONAR_TOKEN.
+      # Vitest leaves a core idle by default. `sonar` must pass the same arguments to replay this from the cache.
       - name: Test
         env:
           MATRIX_FILTER: ${{ matrix.filter }}
-        run: pnpm turbo run test --filter="$MATRIX_FILTER" -- --coverage
+        run: pnpm turbo run test --filter="$MATRIX_FILTER" -- --coverage --maxWorkers=100%
 
   # Render starts the bundles, which no other job loads: boot both and stop them.
   bundle:
@@ -287,7 +288,7 @@ jobs:
       - name: Restore coverage
         env:
           MATRIX_FILTER: ${{ matrix.filter }}
-        run: pnpm turbo run test --filter="$MATRIX_FILTER" -- --coverage
+        run: pnpm turbo run test --filter="$MATRIX_FILTER" -- --coverage --maxWorkers=100%
       # Sonar steps are guarded on SONAR_TOKEN: dependabot/fork PRs do not
       # receive the secret, so Sonar is skipped (not failed) there while
       # lint/typecheck/build still gate the PR.

@@ -1,3 +1,5 @@
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, it, expect, vi } from 'vitest';
 import { sessions } from '@nebula-chat/db';
 import type { DbClient } from '@nebula-chat/db';
@@ -9,7 +11,7 @@ import { claimSessions } from '../claim';
  * so the test asserts the reassignment without a real database (ADR-0008).
  */
 const makeDb = () => {
-  const where = vi.fn().mockResolvedValue(undefined);
+  const where = vi.fn<(condition: SQL) => Promise<void>>().mockResolvedValue();
   const set = vi.fn(() => ({ where }));
   const update = vi.fn(() => ({ set }));
   return { db: { update } as unknown as DbClient, update, set, where };
@@ -29,7 +31,10 @@ describe('claimSessions', () => {
     // ...sets the owner to the newly linked user...
     expect(set).toHaveBeenCalledWith({ userId: 'user-456' });
     // ...and filters to exactly the rows currently owned by the Guest.
-    expect(where).toHaveBeenCalledOnce();
+    expect(new PgDialect().sqlToQuery(where.mock.calls[0]![0])).toMatchObject({
+      sql: '"sessions"."user_id" = $1',
+      params: ['guest-123'],
+    });
   });
 
   it('awaits the underlying update (propagates a db error)', async () => {

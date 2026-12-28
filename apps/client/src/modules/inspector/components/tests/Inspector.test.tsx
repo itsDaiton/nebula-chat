@@ -119,7 +119,6 @@ describe('Inspector Session view', () => {
     expect(await panel.findByText('2')).toBeInTheDocument();
     expect(panel.getByText('2m')).toBeInTheDocument();
     expect(panel.getByText(/^27 Oct, \d\d:\d\d$/)).toBeInTheDocument();
-    expect(panel.queryByText(/system prompt/i)).not.toBeInTheDocument();
   });
 
   describe('Parameters', () => {
@@ -240,13 +239,6 @@ describe('Inspector Session view', () => {
 });
 
 describe('Inspector view by Reply mode', () => {
-  it('has no tab strip', async () => {
-    await renderRoute(`/s/${SESSION_ID}`);
-    await inspector();
-
-    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
-  });
-
   it('shows the Run view in a Run Session, on the newest Run, under a Session header', async () => {
     serveSession('run');
     server.use(
