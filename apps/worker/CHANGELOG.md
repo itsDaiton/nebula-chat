@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.3.1...nebula-chat-worker-v3.3.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **worker:** stop the Purge from polling Redis every 10 seconds ([#1453](https://github.com/itsDaiton/nebula-chat/issues/1453)) ([e89469a](https://github.com/itsDaiton/nebula-chat/commit/e89469a4719a93b5c935742b20db69377126474b))
+
 ## [3.3.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.3.0...nebula-chat-worker-v3.3.1) (2026-12-28)
 
 

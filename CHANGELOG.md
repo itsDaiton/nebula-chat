@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.9.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.7...nebula-chat-v10.9.8) (2026-12-28)
+
+
+### Bug Fixes
+
+* **worker:** stop the Purge from polling Redis every 10 seconds ([#1453](https://github.com/itsDaiton/nebula-chat/issues/1453)) ([e89469a](https://github.com/itsDaiton/nebula-chat/commit/e89469a4719a93b5c935742b20db69377126474b))
+
 ## [10.9.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.6...nebula-chat-v10.9.7) (2026-12-28)
 
 
