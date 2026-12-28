@@ -12,8 +12,7 @@ export const SelectedModelLabel = ({ modelId }: SelectedModelLabelProps) => {
 
   return (
     <>
-      {/* A phone keeps the room for the name, whose end tells two versions apart. */}
-      {model && <ProviderLogo provider={model.provider} className="size-3.5 max-sm:hidden" />}
+      {model && <ProviderLogo provider={model.provider} className="size-3.5" />}
       <span className="truncate">{model?.label ?? modelId}</span>
       {blockOf(modelId) === 'retired' && <RetiredBadge />}
     </>

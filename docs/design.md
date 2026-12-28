@@ -40,12 +40,13 @@ UI text lives in `apps/client/src/resources.ts`.
 - **Key caps.** A filled mark without a border, the same everywhere.
 - **Nothing pops in.** Side panels slide, the composer glides down as a chat starts, and a reply is typed out however it arrives. Settings opens each
   section with its data already there. Motion is short (200 to 300 ms) and follows the Motion setting.
-- **Phones.** Buttons and rows are at least 44 px, and keyboard shortcuts are not shown.
+- **Phones.** Buttons and rows are at least 44 px, and keyboard shortcuts are not shown. Send and Stop keep their 32 px circle inside that
+  target. The Model picker is as wide as the composer.
 - **"tokens", never "tok".** Write the full word in every label, tooltip and table.
 - **Account in one place.** The left panel's footer is the account menu (Settings, Admin, sign
   out). Guests get Sign in and Sign up there, styled alike so neither reads as selected.
 - **New chat is centred.** The composer sits in the middle of the sheet, as in any chat app, with the greeting above it and the starters
-  below. The galaxy fills the sheet behind them, dimmer in its lower half and clear behind the text. On a phone the composer stays within reach of the thumb.
+  below. The galaxy fills the sheet behind them, dimmer in its lower half and clear behind the text. On a phone the composer stays within reach of the thumb, and the whole galaxy sits at the top of the sheet.
 - **Avatars are neutral.** Initials sit on a raised neutral circle until the User uploads an image.
 - **Settings is a modal** over the app, with no route of its own.
 - **The Inspector shows one view per Reply mode**, without tabs. It stays closed until it is opened or a Run starts. Its Session view never shows the system prompt.

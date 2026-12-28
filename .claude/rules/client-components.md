@@ -43,7 +43,7 @@ paths:
 - **A long Session opens on its newest 30 Messages.** `ChatThread` draws `history` from `firstDrawn` on; `drawOlderNearTop` adds older ones as the
   thread rests near its top, or all at once for find in page, select all and Home. Anything that jumps to one Message must draw it first (`drawOlder`).
 - **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed, filling the surface behind its content,
-  which needs `relative isolate`. Text on it sits in `star-clearing` with `--clearing` set to the surface's colour, so no star lowers its contrast.
+  which needs `relative isolate`; on a phone the whole spiral sits at the top instead. Text on it sits in `star-clearing` with `--clearing` set to the surface's colour, so no star lowers its contrast.
   On a new chat equal space above and below keeps the composer in the middle (`ChatContainer`); the space below shrinks away as a thread opens, which slides the composer down.
 - **Sign-in pages and the CLI approval share `Nebula`** (`shared/components/Nebula.tsx`), drawn by `AuthLayout` behind its card from the
   same star helper (`shared/utils/starField.ts`). Text outside the card sits on a `bg-canvas` fill, so no star lowers its contrast.
