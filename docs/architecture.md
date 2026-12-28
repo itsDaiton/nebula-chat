@@ -482,7 +482,7 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  pr[Pull request] --> build["build.yml<br/>changed packages: typecheck and build,<br/>beside format and lint,<br/>beside one test + coverage leg each"]
+  pr[Pull request] --> build["build.yml<br/>changed packages: format, typecheck, build, lint<br/>beside one test + coverage leg each"]
   pr --> mega[mega-linter.yml]
   build --> result{build-result}
   build -->|"after the tests, not gating"| sonar[SonarCloud quality gate]
