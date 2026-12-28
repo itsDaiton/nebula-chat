@@ -4,11 +4,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { getGetSpendAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { getListOwnKeysQueryKey } from '@/libs/api/generated/own-keys/own-keys';
 import { getListOwnKeysMockHandler } from '@/libs/api/generated/own-keys/own-keys.msw';
+import { sessionBootstrapOptions } from '@/modules/auth/utils/sessionBootstrap';
 import { ChatStarters } from '@/modules/chat/components/ChatStarters';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { resources } from '@/resources';
 import { aCappedSpendAllowance } from '@/test/allowance';
-import { holdSession } from '@/test/auth';
+import { API_ROUTE, mockApiError } from '@/test/api';
+import { holdSession, resetSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
 
@@ -33,6 +35,18 @@ describe('ChatStarters', () => {
     renderWithProviders(<ChatStarters />);
 
     expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('keeps no unseen place for them once no session can be had', async () => {
+    resetSession();
+    server.use(mockApiError('get', API_ROUTE.authSession, 500));
+    const queryClient = createTestQueryClient();
+    renderWithProviders(<ChatStarters />, { queryClient });
+    expect(screen.getAllByRole('button', { hidden: true })).toHaveLength(4);
+
+    await queryClient.query(sessionBootstrapOptions).catch(() => undefined);
+
+    await waitFor(() => expect(screen.queryAllByRole('button', { hidden: true })).toHaveLength(0));
   });
 
   it('offers none once the allowance is spent, as there is no composer to fill', async () => {

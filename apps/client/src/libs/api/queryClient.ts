@@ -5,7 +5,8 @@ import { resources } from '@/resources';
 
 /** Toasts a failed query or mutation; its message is safe to show (see toAppError). */
 const notifyError = (error: Error) => {
-  toast.error(resources.errors.title, { description: error.message });
+  // The message is the id, so several queries failing for one reason show one toast.
+  toast.error(resources.errors.title, { id: error.message, description: error.message });
 };
 
 // The single place a failure is reported; components read `query.error` for inline states.

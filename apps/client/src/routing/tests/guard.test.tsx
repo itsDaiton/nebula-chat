@@ -1,4 +1,4 @@
-import { renderHook, screen, waitFor } from '@testing-library/react';
+import { renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, delay, http } from 'msw';
 import { toast } from 'sonner';
@@ -281,6 +281,22 @@ describe('the chat before the session is known', () => {
       await screen.findByRole('button', { name: /GPT-4o mini/ }, { timeout: 3_000 }),
     ).toBeInTheDocument();
     expect(screen.queryByText(resources.auth.chatSessionFailed)).not.toBeInTheDocument();
+  });
+
+  it('says once why no session can be had, and connects again from there', async () => {
+    server.use(mockApiError('get', API_ROUTE.authSession, 500));
+    // The app's own client, which toasts each failed query as well.
+    await renderRoute('/', { seedSession: false, queryClient: createQueryClient() });
+
+    const message = await screen.findByText(resources.auth.chatSessionFailed);
+    await delay(500);
+    expect(screen.getAllByText(resources.auth.chatSessionFailed)).toHaveLength(1);
+
+    server.use(mockGetSession(aSession()));
+    const toastItem = within(message.closest('li')!);
+    await userEvent.click(toastItem.getByRole('button', { name: resources.common.retry }));
+
+    await waitFor(() => expect(screen.getByText(resources.chat.guestHint)).toBeVisible());
   });
 
   it('says why no session can be had, keeps the draft, and sends it once the API is back', async () => {

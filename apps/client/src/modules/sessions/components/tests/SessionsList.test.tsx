@@ -100,6 +100,29 @@ describe('SessionsList data states', () => {
     expect(screen.queryByText(/database exploded/)).not.toBeInTheDocument();
   });
 
+  it('loads the list again from its retry button', async () => {
+    let isDown = true;
+    server.use(
+      http.get(API_ROUTE.sessions, () =>
+        isDown
+          ? HttpResponse.json({}, { status: 500 })
+          : HttpResponse.json({
+              sessions: [aListed('s1', 'Index strategy')],
+              nextCursor: null,
+              hasMore: false,
+            }),
+      ),
+    );
+    await renderRoute('/');
+    await screen.findByText(copy.loadFailed);
+
+    isDown = false;
+    await userEvent.click(screen.getByRole('button', { name: resources.common.retry }));
+
+    expect(await screen.findByText('Index strategy')).toBeInTheDocument();
+    expect(screen.queryByText(copy.loadFailed)).not.toBeInTheDocument();
+  });
+
   it('shows named skeleton rows while the next page loads', async () => {
     vi.stubGlobal('IntersectionObserver', VisibleObserver);
     const { held, release } = hold();

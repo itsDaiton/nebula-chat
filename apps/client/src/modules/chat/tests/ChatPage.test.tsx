@@ -205,6 +205,7 @@ describe('ChatPage', () => {
     expect(screen.getByText('Session not found', { selector: 'p' })).toBeInTheDocument();
     expect(toast).toHaveBeenCalledTimes(1);
     expect(toast).toHaveBeenCalledWith(resources.errors.title, {
+      id: 'Session not found',
       description: 'Session not found',
     });
   });

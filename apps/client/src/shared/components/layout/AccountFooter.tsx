@@ -8,9 +8,11 @@ import {
   UserIcon,
 } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
+import { useReconnect } from '@/modules/auth/hooks/useReconnect';
 import { useSignOut } from '@/modules/auth/hooks/useSignOut';
 import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
 import { resources } from '@/resources';
+import { AccountUnavailable } from '@/shared/components/layout/AccountUnavailable';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
 import { Badge } from '@/shared/components/ui/badge';
 import { buttonVariants } from '@/shared/components/ui/button';
@@ -29,9 +31,10 @@ import { initialsOf } from '@/shared/utils/initialsOf';
 // Alike on purpose: filling only one reads as that one being selected.
 const GUEST_LINK = cn(buttonVariants({ variant: 'outline' }), 'h-9 bg-hover');
 
-/** The left panel's account area: a Guest's Sign in and Sign up, or a Registered user's name, status and menu. */
+/** The left panel's account area: a Guest's Sign in and Sign up, a Registered user's name, status and menu, or a retry while no session can be had. */
 export const AccountFooter = () => {
   const { user, isGuest, isRegistered, isAdmin, hasTwoFactor } = useAuth();
+  const { hasNoSession } = useReconnect();
   const { mutate: signOut, isPending } = useSignOut();
   const openSettings = useSettingsDialogStore((state) => state.openSettings);
   const navigate = useNavigate();
@@ -62,7 +65,7 @@ export const AccountFooter = () => {
     );
   }
 
-  if (!isRegistered || !user) return null;
+  if (!isRegistered || !user) return hasNoSession ? <AccountUnavailable /> : null;
 
   const name = user.name;
 
