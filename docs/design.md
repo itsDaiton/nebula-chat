@@ -37,11 +37,11 @@ UI text lives in `apps/client/src/resources.ts`.
 - **Narrow windows.** Below 1180 px the right panel floats over the sheet, closed until it is asked for. Tables hide their least important
   columns instead of being cut off.
 - **A list is as tall as its results.** The command palette and the pickers grow and shrink with what they hold, up to a cap; no empty box.
+  On a phone the Model picker is as wide as the composer, and Send and Stop keep a 32 px circle inside their 44 px target.
 - **Key caps.** A filled mark without a border, the same everywhere.
 - **Nothing pops in.** Side panels slide, the composer glides down as a chat starts, and a reply is typed out however it arrives. Settings opens each
   section with its data already there. Motion is short (200 to 300 ms) and follows the Motion setting.
-- **Phones.** Buttons and rows are at least 44 px, and keyboard shortcuts are not shown. Send and Stop keep their 32 px circle inside that
-  target. The Model picker is as wide as the composer.
+- **Phones.** Buttons and rows are at least 44 px, and keyboard shortcuts are not shown.
 - **"tokens", never "tok".** Write the full word in every label, tooltip and table.
 - **Account in one place.** The left panel's footer is the account menu (Settings, Admin, sign
   out). Guests get Sign in and Sign up there, styled alike so neither reads as selected.
