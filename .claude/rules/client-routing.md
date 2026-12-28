@@ -29,6 +29,8 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   clients await `sessionReady()` first; only `ensureSession` and the catalog's first try go past it. In the shell the User
   can be unknown (`useAuth().user` is null, neither Guest nor Registered): show nothing meant for either. While nothing answers, the bootstrap
   keeps trying for about two minutes; if it gives up, a toast says so and the shell and its draft stay.
+  The toast, the account area and the Sessions list each offer a retry through `reconnect` (`useReconnect` in a component), which
+  tries for a session and then reloads every query that failed.
 - **Admin guard.** `routes/_app/admin/route.tsx` (`/admin`) runs `requireTwoFactorAdmin`
   (`modules/admin/shared/utils/adminGuard.ts`) in `beforeLoad`: an Admin whose auth session passed 2FA gets `AdminLayout`; an
   Admin without it is redirected to `/` with Settings open on Security; everyone else gets `notFound()`. `/admin` is the Overview (`range` and `figure` in the URL, no right panel). A new admin

@@ -21,6 +21,7 @@ describe('createQueryClient', () => {
       .catch(() => {});
 
     expect(toast).toHaveBeenCalledWith(resources.errors.title, {
+      id: 'Session with id "x" not found',
       description: 'Session with id "x" not found',
     });
   });
@@ -35,7 +36,7 @@ describe('createQueryClient', () => {
       .execute(undefined)
       .catch(() => {});
 
-    expect(toast).toHaveBeenCalledWith(resources.errors.title, { description: 'boom' });
+    expect(toast).toHaveBeenCalledWith(resources.errors.title, { id: 'boom', description: 'boom' });
   });
 
   it('leaves a mutation that renders its own error inline untoasted', async () => {

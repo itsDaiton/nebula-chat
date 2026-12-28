@@ -11,6 +11,7 @@ import {
   WalletIcon,
 } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
+import { useReconnect } from '@/modules/auth/hooks/useReconnect';
 import { pickStarters } from '@/modules/chat/utils/pickStarters';
 import { useComposerWall } from '@/modules/chat/hooks/useComposerWall';
 import { useStarterFill } from '@/modules/chat/hooks/useStarterFill';
@@ -31,12 +32,13 @@ const ICONS = {
 /** Four random starter prompts for a new chat: picking one fills the composer, ready to send or edit. A Guest sees none, so a capped allowance is not spent on a throwaway prompt. */
 export const ChatStarters = () => {
   const { user, isGuest } = useAuth();
+  const { hasNoSession } = useReconnect();
   const isWalled = useComposerWall();
   const starters = useMemo(() => pickStarters(resources.chat.starters), []);
   const { fill, clearOnLeave } = useStarterFill();
 
-  // Behind the wall there is no composer to fill.
-  if (isGuest || isWalled) return null;
+  // Behind the wall there is no composer to fill; without a session their unseen place would be a gap.
+  if (isGuest || isWalled || (!user && hasNoSession)) return null;
 
   return (
     <div

@@ -1,16 +1,27 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { toast } from 'sonner';
 import { holdRequestsUntil } from '@/libs/auth/utils/sessionGate';
 import { SessionError } from '@/modules/auth/components/SessionError';
 import { SessionOutlet } from '@/modules/auth/components/SessionOutlet';
 import { SessionPending } from '@/modules/auth/components/SessionPending';
+import { reconnect } from '@/modules/auth/utils/reconnect';
 import { sessionBootstrapOptions } from '@/modules/auth/utils/sessionBootstrap';
 import { resources } from '@/resources';
 import { modelCatalogQueryOptions } from '@/shared/hooks/useModelCatalog';
 
-// One toast, however many navigations were waiting on the same attempt.
-const toastNoSession = ({ message }: Error) =>
-  toast.error(resources.errors.title, { id: 'no-session', description: message });
+// The message is the id, as in `createQueryClient`: one toast, however many requests were waiting on the same attempt.
+const toastNoSession =
+  (queryClient: QueryClient) =>
+  ({ message }: Error) =>
+    toast.error(resources.errors.title, {
+      id: message,
+      description: message,
+      action: {
+        label: resources.common.retry,
+        onClick: () => void reconnect(queryClient).catch(toastNoSession(queryClient)),
+      },
+    });
 
 // The session guard: every API route 401s without a session, so requests wait until one exists (a Guest is minted
 // when there is none), and so does every page but the chat. Pathless, so it adds no segment to any URL.
@@ -24,7 +35,7 @@ export const Route = createFileRoute('/_app')({
 
     const isChat = matches.some(({ routeId }) => routeId === '/_app/_chat');
     if (!isChat) return ensureSession();
-    void ensureSession().catch(toastNoSession);
+    void ensureSession().catch(toastNoSession(queryClient));
     return undefined;
   },
   // Show the spinner at once, as the old gate did, rather than after TanStack's default 1s.

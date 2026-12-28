@@ -1033,6 +1033,8 @@ export const resources = {
     guest: 'Guest',
     signUp: 'Sign up',
     guestHint: 'Your Sessions live on this device',
+    unavailable: "Couldn't connect",
+    unavailableHint: "Your account can't be reached right now.",
     registered: 'Registered',
     admin: 'Admin',
     twoFactor: '2FA',
