@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.9.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.9...nebula-chat-v10.9.10) (2026-12-28)
+
+
+### Bug Fixes
+
+* **worker:** send a fifth of the Redis commands while a reply streams ([#1456](https://github.com/itsDaiton/nebula-chat/issues/1456)) ([3fe549d](https://github.com/itsDaiton/nebula-chat/commit/3fe549df7d86e21a292df7eed6d5790256d82e99))
+
 ## [10.9.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.8...nebula-chat-v10.9.9) (2026-12-28)
 
 
