@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.9.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.8...nebula-chat-v10.9.9) (2026-12-28)
+
+
+### Bug Fixes
+
+* **client:** offer a way back when no session can be had ([#1449](https://github.com/itsDaiton/nebula-chat/issues/1449)) ([afec648](https://github.com/itsDaiton/nebula-chat/commit/afec6485531caa09d46a2084dbea0ceddf5ea69f))
+
 ## [10.9.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.7...nebula-chat-v10.9.8) (2026-12-28)
 
 
