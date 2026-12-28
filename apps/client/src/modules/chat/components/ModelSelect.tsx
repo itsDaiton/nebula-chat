@@ -73,7 +73,9 @@ export const ModelSelect = ({ selectedModel, onModelChange }: ModelSelectProps) 
         side="top"
         align="end"
         sideOffset={8}
-        className="w-95 max-w-[calc(100vw-2rem)]"
+        // On a phone, as wide as the composer: the transcript column's own 12 px from each edge.
+        collisionPadding={12}
+        className="w-95 max-sm:w-[calc(100vw-1.5rem)]"
       >
         {models.length === 0 && isPending && (
           <p className="px-3.5 py-4 text-sm text-faint">{text.loading}</p>
