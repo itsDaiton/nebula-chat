@@ -22,7 +22,7 @@ export {
   clarifyingQuestionTimeoutJobSchema,
 } from './clarifyingQuestionTimeoutJob';
 export type { ClarifyingQuestionTimeoutJob } from './clarifyingQuestionTimeoutJob';
-export { PURGE_QUEUE, PURGE_SCHEDULER_ID, purgeJobSchema } from './purgeJob';
+export { PURGE_QUEUE, PURGE_SCHEDULER_ID, purgeJobId, purgeJobSchema } from './purgeJob';
 export type { OwnKeyRefs } from './ownKeyRefs';
 export { RUN_PROVIDERS } from './runProviders';
 export { OWN_KEY_VALIDATION_QUEUE, ownKeyValidationJobSchema } from './ownKeyValidationJob';

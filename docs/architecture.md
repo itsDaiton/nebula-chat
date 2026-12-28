@@ -291,8 +291,9 @@ erDiagram
 | `worker-presence` (pub/sub)                | server      | every worker | message                     | Its subscriber count is how many workers are awake, for the Operations page       |
 
 Production Redis bills per command, and an idle BullMQ worker keeps polling. Every worker therefore
-waits 60 s per idle fetch and checks for stalled jobs every 5 minutes ([ADR-0009](./adr/0009-nebula-chat-redis-lib.md)).
-The Purge worker still wakes every 10 s, since its queue always holds the next run as a delayed job.
+waits 5 minutes per idle fetch and checks for stalled jobs every 5 minutes ([ADR-0009](./adr/0009-nebula-chat-redis-lib.md)).
+A new job still wakes the fetch at once. While a queue holds a delayed job, its worker wakes every 10 s instead, so the daily Purge is not one
+([ADR-0031](./adr/0031-worker-runs-all-background-jobs.md)).
 
 ## Direct reply
 

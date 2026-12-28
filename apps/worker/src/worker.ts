@@ -31,6 +31,7 @@ import { createOwnKeyRewrapProcessor } from '@worker/jobs/ownKeyRewrap';
 import { createOwnKeyValidationProcessor } from '@worker/jobs/ownKeyValidation';
 import { createPurgeProcessor } from '@worker/jobs/purge';
 import { createRunProcessor } from '@worker/jobs/run';
+import { schedulePurge } from '@worker/jobs/schedulePurge';
 import { createLLM } from '@worker/llm/createLLM';
 import { createKeyResolver, operatorKeysFrom } from '@worker/ownKeys/keyResolver';
 import { loadPrompts } from '@worker/llm/prompts';
@@ -45,9 +46,6 @@ import { createCheckpointer } from '@worker/runs/checkpointer';
 import { runRepository } from '@worker/runs/runRepository';
 import { stepRepository } from '@worker/runs/stepRepository';
 import { waitingRunRepository } from '@worker/runs/waitingRunRepository';
-
-// Fixed, off-peak UTC; the Purge window is days wide, so the hour carries no meaning (ADR-0031).
-const PURGE_CRON = '0 3 * * *';
 
 const start = async (): Promise<void> => {
   llmConcurrencyLimiter.concurrency = env.LLM_MAX_CONCURRENT_CALLS;
@@ -161,8 +159,9 @@ const start = async (): Promise<void> => {
       logger,
     }),
   });
-  // A scheduler with a fixed id: every instance upserts the same one, so the Purge fires once a day.
-  await purgeQueue.upsertJobScheduler(PURGE_SCHEDULER_ID, { pattern: PURGE_CRON, tz: 'UTC' });
+  // Not a BullMQ scheduler: its delayed job makes an idle worker poll Redis every 10 s (ADR-0031).
+  await purgeQueue.removeJobScheduler(PURGE_SCHEDULER_ID);
+  const stopPurgeSchedule = schedulePurge(purgeQueue, logger);
 
   const closeHealth = await startHealthServer(env.PORT);
   logEvent(
@@ -191,6 +190,7 @@ const start = async (): Promise<void> => {
     failedEvent: 'worker.shutdown.failed',
     // The worker finishes the replies and Runs in flight before Redis and Postgres go.
     close: async () => {
+      stopPurgeSchedule();
       await Promise.all([boot.closeAll(), closeHealth()]);
       await Promise.all([redis.close(), closeDb(), shutdownTelemetry()]);
     },

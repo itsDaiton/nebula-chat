@@ -6,7 +6,7 @@ import { redis } from '@worker/redis';
 
 // Production Redis bills per command: a new job still wakes the blocked fetch at once, and a crashed job is
 // retried within 5 minutes instead of 30 seconds (NEB-987).
-const idlePolling = { drainDelay: 60, stalledInterval: 5 * 60_000 };
+const idlePolling = { drainDelay: 5 * 60, stalledInterval: 5 * 60_000 };
 
 // Every worker and queue is registered for its error log and for shutdown here, so a new job is one entry.
 export const createBootRegistry = (logger: Logger) => {
