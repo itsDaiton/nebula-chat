@@ -11,8 +11,8 @@ export type ReplyStreamWriter = {
   markEnded: (streamId: string) => Promise<void>;
 };
 
-/** The least time between two `token` events: each costs Redis commands, and 25 updates a second still read as live. */
-const TOKEN_INTERVAL_MS = 40;
+/** The least time between two `token` events: each costs Redis commands, and the client paces the text it draws. */
+const TOKEN_INTERVAL_MS = 200;
 
 type TokenEvent = Extract<ReplyStreamEvent, { type: 'token' }>;
 
@@ -75,8 +75,8 @@ export const createEventQueue = (stream: ReplyStreamWriter, streamId: string) =>
   };
 };
 
-/** How often a streaming reply checks whether its User asked it to stop. */
-const DEFAULT_CANCEL_POLL_MS = 250;
+/** How often a streaming reply checks whether its User asked it to stop: each check is a Redis command. */
+const DEFAULT_CANCEL_POLL_MS = 1_000;
 
 type EndEvent = Extract<ReplyStreamEvent, { type: 'end' }>;
 
