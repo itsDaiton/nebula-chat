@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.9.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.4...nebula-chat-v10.9.5) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump grafana/otel-lgtm from 0.43.0 to 0.44.0 in the docker-compose-dependencies group ([#1422](https://github.com/itsDaiton/nebula-chat/issues/1422)) ([b9b2966](https://github.com/itsDaiton/nebula-chat/commit/b9b2966cb45d642a0669b141b65a1bc679161d4f))
+
 ## [10.9.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.3...nebula-chat-v10.9.4) (2026-12-27)
 
 
