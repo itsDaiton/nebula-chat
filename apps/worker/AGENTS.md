@@ -75,8 +75,8 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   model-list endpoint, and `rewrapOwnKeys.ts` moves every key to the current version. `keyResolver.ts` is the key resolver: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other. Both are jobs (`own-key-validation`,
   `own-key-rewrap`) the server enqueues; the worker only consumes them.
 - `purge/` — the daily Purge (ADR-0028): `executePurge.ts` picks the Users and Guests past their thresholds, erases each in
-  its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `purgeStore.ts`) sits beside it. `worker.ts`
-  upserts the job scheduler (fixed id, `0 3 * * *` UTC) so every instance shares one schedule.
+  its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `purgeStore.ts`) sits beside it. `jobs/schedulePurge.ts`
+  adds it at boot and at 03:00 UTC, one job id per day, so instances and restarts share one Purge a day.
 - `modelCalls/` — the Model call ledger (ADR-0030): `recordModelCall.ts` is the only writer (a Direct reply passes `save`, which links its Message; a Step does not); the port is `modelCallLedger.ts` and the Drizzle `ModelCallLedger` sits beside it. `scrubError.ts` cleans a caught model error of any key it echoes before it is stored, streamed or logged.
 - `resources/prompts/` — one static Markdown system prompt per file, no template variables: dynamic
   content goes in the human message. `llm/prompts.ts` reads them once at boot and a missing one fails
