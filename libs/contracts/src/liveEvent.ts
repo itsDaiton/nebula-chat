@@ -1,0 +1,30 @@
+import { z } from 'zod';
+
+const sessionChangedEventSchema = z.object({
+  type: z.literal('session.changed'),
+  sessionId: z.uuid(),
+});
+
+// One Live channel message (ADR-0040). It names the entity that changed, never the action or its state: the tab refetches.
+const liveEventSchema = z.discriminatedUnion('type', [sessionChangedEventSchema]);
+
+export type LiveEvent = z.infer<typeof liveEventSchema>;
+
+/** The server's close code for a socket at its maximum lifetime: the tab reconnects at once, which re-checks auth. */
+export const LIVE_CLOSE_MAX_LIFETIME = 4000;
+
+/** The string sent to the browser. */
+export const serializeLiveEvent = (event: LiveEvent): string =>
+  JSON.stringify(liveEventSchema.parse(event));
+
+/** The event a message holds, or `null` when it is not valid JSON or not an event. */
+export const parseLiveEvent = (raw: string): LiveEvent | null => {
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  const result = liveEventSchema.safeParse(value);
+  return result.success ? result.data : null;
+};

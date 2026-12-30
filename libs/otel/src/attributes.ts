@@ -65,6 +65,8 @@ type LogAttributeValues = {
   'nebula.own_key.status': Exclude<OwnKeyStatus, 'pending'>;
   'nebula.own_key.rewrapped': number;
   'nebula.own_key.failed': number;
+  /** The WebSocket close code a Live channel socket ended with. */
+  'nebula.live.close_code': number;
   // Outcome
   'nebula.duration_ms': number;
   'nebula.outcome': RunEndStatus | 'rate_limited';

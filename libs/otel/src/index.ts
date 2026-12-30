@@ -18,4 +18,4 @@ export { createShutdown } from './shutdown';
 // Tracing
 export { initTelemetry, shutdownTelemetry } from './tracing';
 export { injectTraceContext, withJobSpan, withSpan } from './propagation';
-export { SpanKind } from '@opentelemetry/api';
+export { metrics, SpanKind } from '@opentelemetry/api';
