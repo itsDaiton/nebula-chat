@@ -5,8 +5,14 @@ const sessionChangedEventSchema = z.object({
   sessionId: z.uuid(),
 });
 
+// No id: a User has few Own keys, so the tab refetches them all.
+const ownKeyChangedEventSchema = z.object({ type: z.literal('ownKey.changed') });
+
 // One Live channel message (ADR-0040). It names the entity that changed, never the action or its state: the tab refetches.
-const liveEventSchema = z.discriminatedUnion('type', [sessionChangedEventSchema]);
+const liveEventSchema = z.discriminatedUnion('type', [
+  sessionChangedEventSchema,
+  ownKeyChangedEventSchema,
+]);
 
 export type LiveEvent = z.infer<typeof liveEventSchema>;
 

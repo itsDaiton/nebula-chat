@@ -147,6 +147,7 @@ const start = async (): Promise<void> => {
       store: ownKeyRepository,
       crypto: ownKeyCrypto,
       check: checkProviderKey(globalThis.fetch, env.OWN_KEY_CHECK_TIMEOUT_MS),
+      pubsub: redis.pubsub,
       logger,
     }),
   });

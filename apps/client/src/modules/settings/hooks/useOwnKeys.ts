@@ -1,19 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { OwnKeyStatus } from '@/libs/api/generated/model/ownKeyStatus';
 import { getListOwnKeysQueryKey, useListOwnKeys } from '@/libs/api/generated/own-keys/own-keys';
 import type { OwnKeysOptions } from '@/modules/settings/types/types';
 
-const CHECK_INTERVAL_MS = 3_000;
-
-/** The stored Own keys; refetched while one is still being checked by the worker. */
+/** The stored Own keys; the Live channel refreshes them once the worker has checked one. */
 export const useOwnKeys = ({ enabled = true }: OwnKeysOptions = {}) =>
   useListOwnKeys({
     query: {
       enabled,
-      refetchInterval: ({ state }) =>
-        state.data?.keys.some((key) => key.status === OwnKeyStatus.pending)
-          ? CHECK_INTERVAL_MS
-          : false,
       meta: { inlineError: true },
     },
   });

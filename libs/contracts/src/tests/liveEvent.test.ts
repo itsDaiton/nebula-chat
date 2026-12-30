@@ -4,9 +4,10 @@ import { parseLiveEvent, serializeLiveEvent } from '../liveEvent';
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 
 describe('live events', () => {
-  it('reads back the event it wrote', () => {
-    const event = { type: 'session.changed', sessionId: SESSION_ID } as const;
-
+  it.each([
+    { type: 'session.changed', sessionId: SESSION_ID },
+    { type: 'ownKey.changed' },
+  ] as const)('reads back the $type event it wrote', (event) => {
     expect(parseLiveEvent(serializeLiveEvent(event))).toEqual(event);
   });
 

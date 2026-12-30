@@ -32,7 +32,7 @@ Locally, run it next to the server: both read the same Postgres and Redis. Its `
 ## Boundaries
 
 - **It never imports server code**, and the server never imports worker code. The two share only
-  `@nebula-chat/contracts` (job payloads and reply stream events) and `@nebula-chat/db`.
+  `@nebula-chat/contracts` (job payloads, reply stream events and Live events) and `@nebula-chat/db`.
 - **Job payloads carry IDs, and a Direct reply's resolved Parameters, never Message content.** The processor validates each payload against the contract and loads
   everything else from Postgres.
 - **It holds the LLM keys**; the server holds none. Model calls go through `llm/`, on `@langchain/core`
@@ -74,6 +74,7 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   (`node:crypto` only), the Drizzle `OwnKeyStore` (port in `ownKeyStore.ts`) sits beside it, `validateOwnKey.ts` checks a stored key against its provider's
   model-list endpoint, and `rewrapOwnKeys.ts` moves every key to the current version. `keyResolver.ts` is the key resolver: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other. Both are jobs (`own-key-validation`,
   `own-key-rewrap`) the server enqueues; the worker only consumes them.
+- `live/` — `publishLiveEvent.ts` tells every open tab of a User what changed, over the Live channel (ADR-0040): call it after the write commits; a failed publish is a `warn`, never a failed job.
 - `purge/` — the daily Purge (ADR-0028): `executePurge.ts` picks the Users and Guests past their thresholds, erases each in
   its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `purgeStore.ts`) sits beside it. `jobs/schedulePurge.ts`
   adds it at boot and at 03:00 UTC, one job id per day, so instances and restarts share one Purge a day.

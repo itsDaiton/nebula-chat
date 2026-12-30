@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
+import { liveChannel, parseLiveMessage } from '@nebula-chat/redis';
 import { createOwnKeyValidationProcessor } from '@worker/jobs/ownKeyValidation';
 import type { ProviderKeyCheck } from '@worker/ownKeys/checkProviderKey';
 import {
@@ -17,6 +18,8 @@ const pair = generateKeyPair();
 let own: ReturnType<typeof memoryOwnKeys>;
 let log: ReturnType<typeof captureLogger>;
 let seen: { provider: string; apiKey: string }[];
+let published: { channel: string; event: unknown; status: string | undefined }[];
+let publishError: Error | null;
 
 const processor = (answer: 'valid' | 'invalid' | Error) =>
   createOwnKeyValidationProcessor({
@@ -27,6 +30,14 @@ const processor = (answer: 'valid' | 'invalid' | Error) =>
       if (answer instanceof Error) throw answer;
       return answer;
     }) satisfies ProviderKeyCheck,
+    pubsub: {
+      publish: async (channel, message) => {
+        if (publishError) throw publishError;
+        const event: unknown = JSON.parse(parseLiveMessage(message)?.event ?? 'null');
+        published.push({ channel, event, status: own.rows.get(ID)?.status });
+        return 1;
+      },
+    },
     logger: log.logger,
   });
 
@@ -42,6 +53,8 @@ beforeEach(() => {
   own = memoryOwnKeys();
   log = captureLogger();
   seen = [];
+  published = [];
+  publishError = null;
 });
 
 describe('the Own key validation job', () => {
@@ -81,6 +94,30 @@ describe('the Own key validation job', () => {
       '503',
     );
     expect(own.rows.get(ID)?.status).toBe('pending');
+    expect(published).toEqual([]);
+  });
+
+  it.each(['valid', 'invalid'] as const)(
+    "tells the owner's tabs once the key is stored as %s",
+    async (status) => {
+      stored();
+
+      await processor(status)({ id: 'j', data: { ownKeyId: ID } });
+
+      expect(published).toEqual([
+        { channel: liveChannel(USER), event: { type: 'ownKey.changed' }, status },
+      ]);
+    },
+  );
+
+  it('still validates the key when its event cannot be published', async () => {
+    stored();
+    publishError = new Error('Redis is down');
+
+    await processor('valid')({ id: 'j', data: { ownKeyId: ID } });
+
+    expect(own.rows.get(ID)?.status).toBe('valid');
+    expect(eventLines(log.lines, 'live.publish.failed')).toHaveLength(1);
   });
 
   it('does nothing for a key removed since the job was enqueued', async () => {
