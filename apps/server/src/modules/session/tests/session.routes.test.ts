@@ -1,4 +1,5 @@
-import { SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
+import { SESSION_TITLE_MAX_LENGTH, parseLiveEvent } from '@nebula-chat/contracts';
+import { liveChannel, parseLiveMessage } from '@nebula-chat/redis';
 import { fromPartial } from '@total-typescript/shoehorn';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -31,7 +32,7 @@ vi.mock('@server/auth', () => ({
 
 // @server/redis is the boundary to Redis: each Session's in-flight reply stream lives in memory.
 vi.mock('@server/redis', () => ({
-  redis: { connection: {}, close: vi.fn(async () => undefined) },
+  redis: { connection: {}, pubsub: { publish: vi.fn(async () => 1) } },
   closeRedis: vi.fn(async () => undefined),
 }));
 
@@ -57,6 +58,7 @@ import { runRepository } from '@server/modules/run/run.repository';
 import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
 import { auth } from '@server/auth';
 import { env } from '@server/env';
+import { redis } from '@server/redis';
 import { replyStreams } from '@server/test/memoryReplyStreams';
 import { sessionRepository } from '@server/modules/session/session.repository';
 
@@ -663,5 +665,48 @@ describe('PATCH /api/sessions/:sessionId', () => {
 
     expect(res.statusCode).toBe(401);
     expect(repo.rename).not.toHaveBeenCalled();
+  });
+});
+
+describe('telling the User’s other tabs', () => {
+  const publish = vi.mocked(redis.pubsub.publish);
+
+  const session = `/api/sessions/${SESSION_ID}`;
+  const changes = [
+    { action: 'create', method: 'POST', url: '/api/sessions', payload: { title: 'New' } },
+    { action: 'rename', method: 'PATCH', url: session, payload: { title: 'New' } },
+    { action: 'archive', method: 'POST', url: `${session}/archive` },
+    { action: 'restore', method: 'POST', url: `${session}/restore` },
+  ] as const;
+
+  it.each(changes)('publishes session.changed to the owner on $action', async (change) => {
+    const { action, ...request } = change;
+    repo[action].mockResolvedValue(fromPartial(aSession()));
+
+    await app.inject(request);
+
+    expect(publish).toHaveBeenCalledOnce();
+    const [channel, message] = publish.mock.calls[0] ?? [];
+    expect(channel).toBe(liveChannel(REGISTERED_USER_ID));
+    expect(parseLiveEvent(parseLiveMessage(message ?? '')?.event ?? '')).toEqual({
+      type: 'session.changed',
+      sessionId: SESSION_ID,
+    });
+  });
+
+  it.each(changes)('still answers a $action when Redis is down', async (change) => {
+    const { action, ...request } = change;
+    repo[action].mockResolvedValue(fromPartial(aSession()));
+    publish.mockRejectedValueOnce(new Error('Connection is closed.'));
+
+    expect((await app.inject(request)).statusCode).toBeLessThan(300);
+  });
+
+  it('publishes nothing for a Session that is not the caller’s', async () => {
+    repo.rename.mockResolvedValue(undefined as never);
+
+    await app.inject({ method: 'PATCH', url: session, payload: { title: 'New' } });
+
+    expect(publish).not.toHaveBeenCalled();
   });
 });

@@ -25,6 +25,9 @@ export const streamCancelKey = (streamId: string): string => buildKey('stream-ca
 /** The flag that cancels a Run waiting on a Clarifying question, which has no stream to poll. */
 export const runCancelKey = (runId: string): string => buildKey('run-cancel', runId);
 
+/** The pub/sub channel every server instance holding one of a User's Live channel sockets listens on (ADR-0040). */
+export const liveChannel = (userId: string): string => buildKey('live', userId);
+
 /**
  * The flag the worker raises once a reply stream has its terminal event. It outlives the stream,
  * so a reader can tell a stream that has expired from one whose job is still queued.

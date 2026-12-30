@@ -6,10 +6,15 @@ import type {
   ListSessionsQuery,
   SessionOwner,
 } from '@server/modules/session/session.types';
+import { liveService } from '@server/modules/live/live.service';
 import { runService } from '@server/modules/run/run.service';
 import { streamService } from '@server/modules/stream/stream.service';
 import { orNotFound } from '@server/utils/orNotFound';
 import type { RequestLogger } from '@server/utils/requestLogger';
+
+// Every open tab of the User refetches it, this one included.
+const publishChanged = (userId: string, sessionId: string, logger: RequestLogger) =>
+  liveService.publish(userId, { type: 'session.changed', sessionId }, logger);
 
 export const sessionService = {
   /** The whole row of a Session its user owns, or null; pass the transaction to read inside one. */
@@ -17,14 +22,16 @@ export const sessionService = {
   setModelTx: sessionRepository.updateModelTx,
   setParametersTx: sessionRepository.updateParametersTx,
 
-  async createSession(data: CreateSessionDTO, user: SessionOwner) {
+  async createSession(data: CreateSessionDTO, user: SessionOwner, logger: RequestLogger) {
     // Runs are Registered-only (GLOSSARY.md); a Guest's Session is always Direct.
     if (data.replyMode === 'run' && user.isAnonymous) {
       throw new ForbiddenError('A Run requires a registered account.');
     }
     // sessions.userId is NOT NULL (ADR-0010 §2): the owner is the auth
     // session's user, resolved in the route handler — never trusted from the request body.
-    return sessionRepository.create(data, user.id);
+    const session = await sessionRepository.create(data, user.id);
+    publishChanged(user.id, session.id, logger);
+    return session;
   },
   async getSession(sessionId: string, userId: string) {
     const session = orNotFound(
@@ -62,18 +69,27 @@ export const sessionService = {
       'Session',
       sessionId,
     );
+    publishChanged(userId, sessionId, logger);
     // An archived Session stays unchanged, so a Run waiting in it must not resume or time out into it.
     await runService.cancelWaitingRuns({ sessionId, userId }, logger);
     return session;
   },
-  async restoreSession(sessionId: string, userId: string) {
-    return orNotFound(await sessionRepository.restore(sessionId, userId), 'Session', sessionId);
+  async restoreSession(sessionId: string, userId: string, logger: RequestLogger) {
+    const session = orNotFound(
+      await sessionRepository.restore(sessionId, userId),
+      'Session',
+      sessionId,
+    );
+    publishChanged(userId, sessionId, logger);
+    return session;
   },
-  async renameSession(sessionId: string, userId: string, title: string) {
-    return orNotFound(
+  async renameSession(sessionId: string, userId: string, title: string, logger: RequestLogger) {
+    const session = orNotFound(
       await sessionRepository.rename(sessionId, userId, title),
       'Session',
       sessionId,
     );
+    publishChanged(userId, sessionId, logger);
+    return session;
   },
 };

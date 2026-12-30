@@ -12,4 +12,6 @@ The numbers live in code: `rateLimit` options and `privilegedRoutes.plugin.ts` i
 - **better-auth answers `429` with its own body and `X-Retry-After`,** not our error envelope.
 - **Guest creation is limited because a fresh Guest is a fresh Message allowance.** Saving an Own key is limited because each save
   asks the provider whether the key works.
+- **Opening a Live channel (`GET /api/live`, 60 a minute) is limited loosely:** a deploy drops every tab behind one address at once. The
+  browser hides the `429`, so a refused tab sees an ordinary drop and tries again with backoff.
 - The Message and Spend allowances are quotas, not rate limits: they answer `403`. Chat has no per-User rate limit.

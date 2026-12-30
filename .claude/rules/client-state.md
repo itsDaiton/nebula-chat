@@ -3,6 +3,7 @@ paths:
   - 'apps/client/src/**/stores/**'
   - 'apps/client/src/**/hooks/**'
   - 'apps/client/src/modules/chat/streaming/**'
+  - 'apps/client/src/modules/live/**'
   - 'apps/client/src/libs/**'
   - 'apps/client/src/App.tsx'
 ---
@@ -73,6 +74,10 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   `waitingRun` and hides it while a reply is in flight; `AnswerHintRow` cancels it on its question stream (`cancelledRunId`
   hides it until the worker has settled the Run). An accepted send invalidates the Session, since it may have
   been the answer.
+
+- **The Live channel** (`modules/live/`, ADR-0040) is one WebSocket per tab, opened by `useLiveChannel` in `RootLayout` while an auth
+  session exists. An event only invalidates queries. What each event makes stale, and what a reconnect resyncs, is one entry per event in
+  `liveInvalidations.ts`; never put state in an event or read one anywhere else.
 
 ## Server state — the generated hooks
 

@@ -34,6 +34,13 @@ export type LogEventName =
   // LLM
   | 'llm.stream.started'
   | 'llm.stream.finished'
+  // Live channel (the server, ADR-0040)
+  | 'live.socket.opened'
+  | 'live.socket.closed'
+  | 'live.socket.failed'
+  | 'live.publish.failed'
+  | 'live.subscribe.failed'
+  | 'live.unsubscribe.failed'
   // Cache
   | 'cache.read.failed'
   | 'cache.write.failed'

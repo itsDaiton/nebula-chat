@@ -35,6 +35,7 @@ flowchart LR
 
   browser -->|loads| client
   browser -->|"/api/* and SSE<br/>auth cookie"| server
+  browser <-->|"/api/live WebSocket<br/>auth cookie"| server
   browser <-->|social sign-in redirect| oauth
   operator -->|"/api/internal/*<br/>bearer token"| server
   server --> pg
@@ -52,12 +53,12 @@ flowchart LR
 ```
 
 - **The server** is the only thing a browser or the CLI talks to: auth, reads, persisting user
-  input, and relaying replies over SSE. It holds no LLM keys.
+  input, relaying replies over SSE, and telling open tabs what changed over the [Live channel](#live-channel). It holds no LLM keys.
 - **The worker** owns every model call ([ADR-0013](./adr/0013-worker-app-owns-all-llm-execution.md)).
   It takes jobs off Redis, not HTTP. Its `/health` route exists because Render's free plan runs
   it as a web service that sleeps. The browser's ping on page load and before a send wakes it; the
   server's ping on every enqueue is a backup, since Render's edge can answer it with a bot challenge.
-- **Redis** carries auth state, the job queue, per-reply streams and worker presence; see
+- **Redis** carries auth state, the job queue, per-reply streams, Live channel events and worker presence; see
   [Redis keyspace](#redis-keyspace).
 - **Telemetry** goes straight from each process to Grafana Cloud over OTLP, with no collector
   ([logging.md](./logging.md#exporting-logs)).
@@ -129,7 +130,7 @@ flowchart TD
   which -->|"/api/auth/admin/*"| nf["authGate → 404 NotFound<br/>never reaches better-auth"]
   which -->|"/api/auth/*"| ba["authGate → better-auth handler<br/>reply hijacked"]
   which -->|"/, /health, /docs"| public[Public handler]
-  which -->|"/api/..."| gates["Route gates<br/>Access level gate (onRequest):<br/>user / registered / admin / operator ·<br/>rate limit (internal, admin, Session create, send)"]
+  which -->|"/api/..."| gates["Route gates<br/>Access level gate (onRequest):<br/>user / registered / admin / operator ·<br/>rate limit (internal, admin, Session create, send, Live channel)"]
   gates --> pre["Route preHandlers<br/>e.g. messageAllowanceHook,<br/>spendAllowanceHook"]
   pre --> handler["route handler → service → repository"]
   handler --> pg[(Postgres)]
@@ -288,12 +289,49 @@ erDiagram
 | `session-stream:<sessionId>`               | server      | server       | 24 hours                    | The Session's latest reply stream, for a reloaded page to re-attach to            |
 | `stream-ended:<streamId>`                  | worker      | server       | 24 hours                    | The stream has its terminal event: tells an expired stream from a queued one      |
 | `stream-cancel:<streamId>`                 | server      | worker       | `STREAM_CANCEL_TTL_SECONDS` | The User asked to stop the reply                                                  |
+| `live:<userId>` (pub/sub)                  | server      | every server | message                     | What changed for a User; an instance listens while it holds one of their sockets  |
 | `worker-presence` (pub/sub)                | server      | every worker | message                     | Its subscriber count is how many workers are awake, for the Operations page       |
 
 Production Redis bills per command, and an idle BullMQ worker keeps polling. Every worker therefore
 waits 5 minutes per idle fetch and checks for stalled jobs every 5 minutes ([ADR-0009](./adr/0009-nebula-chat-redis-lib.md)).
 A new job still wakes the fetch at once. While a queue holds a delayed job, its worker wakes every 10 s instead, so the daily Purge is not one
 ([ADR-0031](./adr/0031-worker-runs-all-background-jobs.md)).
+
+## Live channel
+
+One WebSocket per open tab tells it which of its User's things changed elsewhere
+([ADR-0040](./adr/0040-live-channel-over-websocket-beside-sse.md)). An event names the entity and carries no state: the tab
+refetches it over HTTP. Replies never travel here; they stay on SSE.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant A as Tab A
+  participant S1 as Server 1
+  participant PG as Postgres
+  participant R as Redis
+  participant S2 as Server 2
+  participant B as Tab B<br/>useLiveChannel
+
+  B->>S2: GET /api/live (upgrade, auth cookie)
+  Note over S2: Access level gate · liveOriginHook · rate limit
+  S2-->>B: 101
+  S2->>R: SUBSCRIBE live:{userId} (the User's first socket here)
+  A->>S1: PATCH /api/sessions/:sessionId
+  S1->>PG: rename
+  S1->>R: PUBLISH live:{userId}
+  S1-->>A: 200
+  R->>S2: message
+  S2-->>B: session.changed {sessionId}
+  B->>S2: GET /api/sessions, GET /api/sessions/:sessionId
+```
+
+- **Events.** Creating, renaming, archiving and restoring a Session send `session.changed`. The tab that made the change gets it too.
+- **Lost events.** Pub/sub reaches only whoever listens at that moment, so every open after the first is a resync: the tab
+  invalidates every query the channel keeps fresh (`liveInvalidations.ts`). A publish that fails is logged and never fails the write.
+- **Staying alive.** The server pings every 30 s, under Cloudflare's 100 s idle limit, and terminates a socket that left the last ping unanswered.
+- **Closing.** After an hour the server closes with 4000 and the tab reconnects at once, which checks its auth session again. A
+  shutdown closes with 1001. On any other drop the tab waits a random time up to 0.5 s, doubling to 30 s, or until it is online or visible again.
 
 ## Direct reply
 
@@ -462,12 +500,15 @@ flowchart TD
   pages --> stores["Zustand stores<br/>UI state only"]
   pages --> authc["better-auth client<br/>/api/auth/*"]
   pages --> chat["useChatStream"]
+  root --> live["useLiveChannel<br/>openLiveChannel"]
+  live -->|invalidates| query
   query --> axios["axios mutator<br/>withCredentials"]
   chat --> axios
   chat --> streaming["chat/streaming<br/>sendReply, followReply,<br/>followStream, applyStreamEvent"]
   streaming --> fetch["fetch stream mutator<br/>parseSseStream"]
   axios --> api([Server API])
   fetch --> api
+  live <-->|WebSocket| api
   authc --> api
 ```
 

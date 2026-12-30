@@ -1,6 +1,6 @@
 import { env } from '@server/env';
 
-// The one allow-list: CORS and the mutation Origin check (`originCheck.plugin.ts`) both read it.
+// The one allow-list: CORS, the mutation Origin check (`originCheck.plugin.ts`) and the Live channel's (`live.hook.ts`) read it.
 export const allowedOrigins = new Set(
   // SERVER_URL is there only so Swagger UI on the API origin can call the API.
   [env.CLIENT_URL, env.API_DOCS_ENABLED ? env.SERVER_URL : undefined].filter((v): v is string =>

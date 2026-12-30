@@ -55,6 +55,9 @@ pnpm frontend test:coverage
   A test that needs another catalog, a slow one or a failure overrides it with `server.use(...)`
   (`mockApiError('get', API_ROUTE.models, 500)`).
 
+- **The Live channel is served by default too**, by a handler that never sends. A test that plays the server stubs the socket with
+  `stubWebSocket` (`@/test/webSocket`).
+
 - **Upload a file with `aSendableFile` (`@/test/files`)**, not `new File(...)`: vitest's bridge from jsdom's
   Blob to Node's fetch fails on this jsdom (and on Node 26 even Node's own Blob goes through it), so a Blob
   body never reaches an MSW handler. It is a byte array carrying a File's `name`, `type` and `size`.

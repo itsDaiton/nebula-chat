@@ -10,6 +10,7 @@ export const API_ROUTE = {
   adminSession: '*/api/admin/sessions/:id',
   sessions: '*/api/sessions',
   sessionsSearch: '*/api/sessions/search',
+  live: '*/api/live',
   models: '*/api/models',
   session: '*/api/sessions/:sessionId',
   messages: '*/api/messages',

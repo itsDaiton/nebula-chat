@@ -6,6 +6,7 @@ import { errorHandler } from '@server/errors/error.handler';
 import { logger } from '@server/logger';
 import healthRoutes from '@server/modules/health/health.routes';
 import chatRoutes from '@server/modules/chat/chat.routes';
+import liveRoutes from '@server/modules/live/live.routes';
 import runRoutes from '@server/modules/run/run.routes';
 import sessionRoutes from '@server/modules/session/session.routes';
 import streamRoutes from '@server/modules/stream/stream.routes';
@@ -57,6 +58,7 @@ export const buildApp = async (options?: BuildAppOptions): Promise<FastifyInstan
   await app.register(streamRoutes, { prefix: '/api/streams' });
   await app.register(profileImageRoutes, { prefix: '/api/profile-image' });
   await app.register(ownKeyRoutes, { prefix: '/api/own-keys' });
+  await app.register(liveRoutes, { prefix: '/api/live' });
   await app.register(privilegedRoutes);
 
   return app;

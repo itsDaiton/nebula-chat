@@ -1,6 +1,6 @@
 # ADR-0040: A WebSocket Live channel tells each tab what changed, beside SSE for replies
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-15
 - **Deciders:** @itsDaiton
 - **Related:** [ADR-0014](./0014-redis-streams-delivery-and-split-send-stream-api.md) (replies over SSE from Redis Streams),
