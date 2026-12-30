@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stubWebSocket } from '@/modules/live/tests/fakeWebSocket';
+import { stubWebSocket } from '@/test/webSocket';
 import { openLiveChannel } from '@/modules/live/utils/openLiveChannel';
 
 const EVENT = { type: 'session.changed', sessionId: '11111111-1111-4111-8111-111111111111' };

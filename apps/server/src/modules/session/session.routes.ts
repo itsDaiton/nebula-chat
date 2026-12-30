@@ -34,7 +34,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
     handler: async (req, reply) =>
       reply
         .status(201)
-        .send(await sessionService.createSession(req.body, getSessionData(req).user)),
+        .send(await sessionService.createSession(req.body, getSessionData(req).user, req.log)),
   });
 
   app.get('/search', {
@@ -89,7 +89,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
     },
     config: { access: 'user' },
     handler: async (req) =>
-      sessionService.restoreSession(req.params.sessionId, getSessionData(req).user.id),
+      sessionService.restoreSession(req.params.sessionId, getSessionData(req).user.id, req.log),
   });
 
   app.patch('/:sessionId', {
@@ -113,6 +113,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
         req.params.sessionId,
         getSessionData(req).user.id,
         req.body.title,
+        req.log,
       ),
   });
 

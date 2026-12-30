@@ -7,7 +7,7 @@ import {
 } from '@/libs/api/generated/sessions/sessions';
 import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages';
 import { useLiveChannel } from '@/modules/live/hooks/useLiveChannel';
-import { stubWebSocket } from '@/modules/live/tests/fakeWebSocket';
+import { stubWebSocket } from '@/test/webSocket';
 import { holdSession, mockGetSession, refreshSession } from '@/test/auth';
 import { server as api } from '@/test/msw';
 import { createTestQueryClient, renderHookWithQueryClient } from '@/test/render';

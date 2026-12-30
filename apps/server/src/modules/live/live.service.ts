@@ -4,11 +4,11 @@ import type { LiveEvent } from '@nebula-chat/contracts';
 import { logEvent } from '@nebula-chat/otel';
 import type { EventLogger } from '@nebula-chat/otel';
 import { liveChannel, serializeLiveMessage } from '@nebula-chat/redis';
-import { logger } from '@server/logger';
 import { startHeartbeat } from '@server/modules/live/live.heartbeat';
 import { createLiveHub } from '@server/modules/live/live.hub';
 import { openLiveSockets } from '@server/modules/live/live.metrics';
 import { redis } from '@server/redis';
+import type { RequestLogger } from '@server/utils/requestLogger';
 
 // The next handshake re-checks auth (ADR-0040).
 const MAX_LIFETIME_MS = 60 * 60 * 1000;
@@ -23,15 +23,9 @@ const sendToUser = async (userId: string, event: LiveEvent): Promise<void> => {
 
 export const liveService = {
   /** Tells every open tab of a User what changed; call it after the write commits. Never fails the write: a lost event is repaired by a resync. */
-  publish(userId: string, event: LiveEvent): void {
+  publish(userId: string, event: LiveEvent, log: RequestLogger): void {
     sendToUser(userId, event).catch((err: unknown) => {
-      logEvent(
-        logger,
-        'warn',
-        'live.publish.failed',
-        { err, 'user.id': userId },
-        `Could not publish ${event.type}`,
-      );
+      logEvent(log, 'warn', 'live.publish.failed', { err }, `Could not publish ${event.type}`);
     });
   },
 

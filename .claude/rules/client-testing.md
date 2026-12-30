@@ -56,7 +56,7 @@ pnpm frontend test:coverage
   (`mockApiError('get', API_ROUTE.models, 500)`).
 
 - **The Live channel is served by default too**, by a handler that never sends. A test that plays the server stubs the socket with
-  `stubWebSocket` (`modules/live/tests/fakeWebSocket.ts`).
+  `stubWebSocket` (`@/test/webSocket`).
 
 - **Upload a file with `aSendableFile` (`@/test/files`)**, not `new File(...)`: vitest's bridge from jsdom's
   Blob to Node's fetch fails on this jsdom (and on Node 26 even Node's own Blob goes through it), so a Blob
