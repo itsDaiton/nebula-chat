@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.3.3...nebula-chat-redis-v0.3.4) (2026-12-30)
+
+
+### Features
+
+* **server,client:** NEB-1264 Live channel with session.changed ([#1458](https://github.com/itsDaiton/nebula-chat/issues/1458)) ([8950840](https://github.com/itsDaiton/nebula-chat/commit/89508408f24d5637164c870be611bd0f85a0b00a))
+
 ## [0.3.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.3.2...nebula-chat-redis-v0.3.3) (2026-12-28)
 
 

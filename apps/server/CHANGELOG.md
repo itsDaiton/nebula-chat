@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.3.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.2.2...nebula-chat-server-v6.3.0) (2026-12-30)
+
+
+### Features
+
+* **server,client:** NEB-1264 Live channel with session.changed ([#1458](https://github.com/itsDaiton/nebula-chat/issues/1458)) ([8950840](https://github.com/itsDaiton/nebula-chat/commit/89508408f24d5637164c870be611bd0f85a0b00a))
+
 ## [6.2.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.2.1...nebula-chat-server-v6.2.2) (2026-12-28)
 
 
