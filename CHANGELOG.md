@@ -1,5 +1,17 @@
 # Changelog
 
+## [10.11.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.10.0...nebula-chat-v10.11.0) (2026-12-31)
+
+
+### Features
+
+* **worker,client:** NEB-1265 ownKey.changed replaces Own key polling ([#1462](https://github.com/itsDaiton/nebula-chat/issues/1462)) ([ab0ac54](https://github.com/itsDaiton/nebula-chat/commit/ab0ac542f3bce7392d4e2e3787eae06c735a6c0b))
+
+
+### Bug Fixes
+
+* **deps:** bump @grpc/grpc-js from 1.14.5 to 1.14.7 ([#1459](https://github.com/itsDaiton/nebula-chat/issues/1459)) ([066e8e1](https://github.com/itsDaiton/nebula-chat/commit/066e8e1eeadac0ed6951ae94799c822861d0ff1c))
+
 ## [10.10.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.9.10...nebula-chat-v10.10.0) (2026-12-30)
 
 

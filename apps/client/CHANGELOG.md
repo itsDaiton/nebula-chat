@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.10.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.9.0...nebula-chat-client-v6.10.0) (2026-12-31)
+
+
+### Features
+
+* **worker,client:** NEB-1265 ownKey.changed replaces Own key polling ([#1462](https://github.com/itsDaiton/nebula-chat/issues/1462)) ([ab0ac54](https://github.com/itsDaiton/nebula-chat/commit/ab0ac542f3bce7392d4e2e3787eae06c735a6c0b))
+
 ## [6.9.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.8.6...nebula-chat-client-v6.9.0) (2026-12-30)
 
 
