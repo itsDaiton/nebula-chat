@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { GENERIC_ERROR_MESSAGE } from '@nebula-chat/errors';
 import { estimateCost } from '@nebula-chat/contracts';
+import { liveChannel } from '@nebula-chat/redis';
 import { createKeyResolver } from '@worker/ownKeys/keyResolver';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
@@ -13,6 +14,7 @@ import type { OperatorKeys } from '@worker/ownKeys/keyResolver';
 import type { StreamChat } from '@worker/directReplies/streamChat';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
+import { memoryPublisher } from '@worker/live/tests/liveFakes';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
 import type { CallUsage } from '@worker/llm/callUsage';
 import type { ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
@@ -47,6 +49,7 @@ afterAll(() => spans.stop());
 let operations: string[];
 let db: ReturnType<typeof memoryStore>;
 let redis: ReturnType<typeof memoryStream>;
+let live: ReturnType<typeof memoryPublisher>;
 let log: ReturnType<typeof captureLogger>;
 let responses: ReturnType<typeof memoryCache>;
 let ledger: ReturnType<typeof memoryLedger>;
@@ -60,6 +63,7 @@ const processorWith = (
   createDirectReplyProcessor({
     store: db.store,
     stream: redis.stream,
+    pubsub: live.pubsub,
     cache,
     ledger: modelCalls,
     streamChat,
@@ -88,6 +92,7 @@ beforeEach(() => {
   operations = [];
   db = memoryStore();
   redis = memoryStream(operations);
+  live = memoryPublisher();
   log = captureLogger();
   responses = memoryCache();
   ledger = memoryLedger();
@@ -105,6 +110,14 @@ beforeEach(() => {
 });
 
 describe('the Direct reply job', () => {
+  it('tells the owner’s tabs that the Session’s reply ended', async () => {
+    await run(scriptedModel(['4']).streamChat);
+
+    expect(live.published).toEqual([
+      { channel: liveChannel(USER_ID), event: { type: 'reply.changed', sessionId: SESSION_ID } },
+    ]);
+  });
+
   it('streams every token in order, those produced together as one event, then usage, then end', async () => {
     await run(scriptedModel(['2', '+2', ' is 4']).streamChat);
 
@@ -428,14 +441,14 @@ describe('the Direct reply job', () => {
 
     it('replays a repeated prompt from the cache without calling the model, with the events of a live reply', async () => {
       await run(scriptedModel(['2', '+2', ' is 4']).streamChat);
-      const live = [...streamed()];
+      const liveReply = [...streamed()];
       redis.events.clear();
       const model = scriptedModel(['never used']);
 
       await run(model.streamChat);
 
       expect(model.calls).toHaveLength(0);
-      expect(streamed()).toEqual(live);
+      expect(streamed()).toEqual(liveReply);
     });
 
     it('replays a cached reply even when the provider key is missing', async () => {
@@ -868,6 +881,7 @@ describe('the Direct reply job on an Own key', () => {
     createDirectReplyProcessor({
       store: db.store,
       stream: redis.stream,
+      pubsub: live.pubsub,
       cache: responses.cache,
       ledger: ledger.ledger,
       streamChat,

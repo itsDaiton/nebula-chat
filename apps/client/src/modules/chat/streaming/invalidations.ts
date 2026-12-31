@@ -1,4 +1,4 @@
-import type { QueryClient } from '@tanstack/react-query';
+import type { QueryClient, QueryFilters } from '@tanstack/react-query';
 import {
   getGetMessageAllowanceQueryKey,
   getGetSpendAllowanceQueryKey,
@@ -77,13 +77,15 @@ export const invalidateRunThrottled = (queryClient: QueryClient, runId: string) 
 const isRunQueryKey = (queryKey: readonly unknown[]) =>
   String(queryKey[0]).startsWith(getGetRunQueryKey('')[0]);
 
+// A Run cached before it ended (one waiting on a Clarifying question) has moved on; ended Runs never change.
+export const UNFINISHED_RUNS: QueryFilters = {
+  predicate: ({ queryKey, state }) =>
+    isRunQueryKey(queryKey) && !(state.data as Run | undefined)?.finishedAt,
+};
+
 export const invalidateCompletedStream = (queryClient: QueryClient, sessionId: string) => {
   invalidateSpendAllowance(queryClient);
   invalidateSession(queryClient, sessionId);
   void queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey() });
-  // A Run cached before it ended (one waiting on a Clarifying question) has moved on; ended Runs never change.
-  void queryClient.invalidateQueries({
-    predicate: ({ queryKey, state }) =>
-      isRunQueryKey(queryKey) && !(state.data as Run | undefined)?.finishedAt,
-  });
+  void queryClient.invalidateQueries(UNFINISHED_RUNS);
 };

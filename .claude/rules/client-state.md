@@ -77,7 +77,9 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
 
 - **The Live channel** (`modules/live/`, ADR-0040) is one WebSocket per tab, opened by `useLiveChannel` in `RootLayout` while an auth
   session exists. An event only invalidates queries. What each event makes stale (`changedBy`), and what a reconnect resyncs (`KEPT_FRESH`), is listed per event in
-  `liveInvalidations.ts`; never put state in an event or read one anywhere else.
+  `liveInvalidations.ts`; never put state in an event or read one anywhere else. `reply.changed` refetches a Session with its Messages: `syncRoutedChat` takes
+  the saved Messages into the open thread when they hold a prompt or a newer reply it never got (`savedId` names the rows this tab sent
+  or streamed), then `resume` joins the reply in flight after its prompt.
 
 ## Server state — the generated hooks
 

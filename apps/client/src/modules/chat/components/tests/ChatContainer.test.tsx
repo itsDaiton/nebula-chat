@@ -71,13 +71,16 @@ describe('ChatContainer regenerate', () => {
           activeRunId: null,
           waitingRun: null,
         }),
-        getListMessagesMockHandler([
+        // The server deletes the old reply on the send and saves the new one under its stream's id.
+        getListMessagesMockHandler(() => [
           aMessage('m1', 'user', 'keep BullMQ?'),
-          aMessage('m2', 'assistant', 'Keep BullMQ.'),
+          sent.length === 0
+            ? aMessage('m2', 'assistant', 'Keep BullMQ.')
+            : aMessage(STREAM_ID, 'assistant', 'Again.'),
         ]),
         getSendMessageMockHandler(async ({ request }) => {
           sent.push(await request.json());
-          return { messageId: '22222222-2222-4222-8222-222222222222', streamId: STREAM_ID };
+          return { messageId: 'm1', streamId: STREAM_ID };
         }),
         mockReplyStream(sseFrame('token', { token: 'Again.' }), sseFrame('end', {})),
         http.get(API_ROUTE.run, () => new HttpResponse(null, { status: 404 })),

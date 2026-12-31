@@ -1,18 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BadRequestError, InvalidOwnKeyError } from '@nebula-chat/errors';
 import { captureLogger, eventLines, LEVEL } from '@nebula-chat/otel/testing';
+import { liveChannel } from '@nebula-chat/redis';
 import { memoryStream } from '@worker/jobs/tests/replyFakes';
+import { memoryPublisher } from '@worker/live/tests/liveFakes';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import { executeReply, findAppError } from '@worker/replies/executeReply';
 import type { ReplyContext, ReplySpec } from '@worker/replies/executeReply';
 
+const USER_ID = '11111111-1111-4111-8111-111111111111';
+const SESSION_ID = '22222222-2222-4222-8222-222222222222';
+
 const setup = (overrides: Partial<ReplySpec> = {}) => {
-  const redis = memoryStream();
+  const operations: string[] = [];
+  const redis = memoryStream(operations);
+  const live = memoryPublisher(operations);
   const log = captureLogger();
   const spec: ReplySpec = {
     stream: redis.stream,
     logger: log.logger,
-    streamId: 's1',
+    pubsub: live.pubsub,
+    reply: { streamId: 's1', sessionId: SESSION_ID, userId: USER_ID },
     keys: operatorKeyResolver({})({ userId: 'u' }),
     cancelPollMs: 1,
     label: 'Run',
@@ -26,7 +34,7 @@ const setup = (overrides: Partial<ReplySpec> = {}) => {
     executeReply(spec, produce);
   const types = () => redis.events.get('s1')?.map((e) => e.type) ?? [];
   const summaries = () => eventLines(log.lines, 'chat.run.completed');
-  return { redis, log, execute, types, summaries };
+  return { redis, live, operations, log, execute, types, summaries };
 };
 
 const throws = (error: Error) => async () => {
@@ -169,6 +177,61 @@ describe('executeReply', () => {
       expect(types()).toEqual(['error', 'end']);
       expect(summaries()).toMatchObject([{ level: LEVEL.error, 'nebula.outcome': 'failed' }]);
     });
+  });
+});
+
+describe('telling the User’s tabs that the reply ended', () => {
+  const endings = {
+    finished: { produce: ({ complete }: ReplyContext) => complete('completed', 'completed') },
+    failed: { produce: throws(new Error('boom')) },
+    'was cancelled': {
+      cancelled: true,
+      produce: ({ checkCancelled }: ReplyContext) => checkCancelled(),
+    },
+    'failed, with no record of it': {
+      produce: throws(new Error('boom')),
+      recordFailure: throws(new Error('postgres down')),
+    },
+  };
+
+  it.each(Object.entries(endings))(
+    'publishes reply.changed once, after the stream ended, for a reply that %s',
+    async (_name, { produce, ...ending }) => {
+      const { redis, live, operations, execute } = setup(
+        'recordFailure' in ending ? { recordFailure: ending.recordFailure } : {},
+      );
+      if ('cancelled' in ending) redis.cancelled.add('s1');
+
+      await execute(produce);
+
+      expect(live.published).toEqual([
+        {
+          channel: liveChannel(USER_ID),
+          event: { type: 'reply.changed', sessionId: SESSION_ID },
+        },
+      ]);
+      expect(operations.at(-1)).toBe('publish:reply.changed');
+    },
+  );
+
+  it('publishes nothing for an attempt that will be retried: its stream is still open', async () => {
+    const { live, execute } = setup({ canRetry: true });
+
+    await expect(execute(throws(new Error('boom')))).rejects.toThrow('boom');
+
+    expect(live.published).toEqual([]);
+  });
+
+  it('leaves the reply completed when the publish fails', async () => {
+    const { log, execute, types, summaries } = setup({
+      pubsub: { publish: throws(new Error('redis down')) },
+    });
+
+    await execute(({ complete }) => complete('completed', 'completed'));
+
+    expect(types()).toEqual(['end']);
+    expect(summaries()).toMatchObject([{ 'nebula.outcome': 'completed' }]);
+    expect(eventLines(log.lines, 'live.publish.failed')).toMatchObject([{ level: LEVEL.warn }]);
   });
 });
 

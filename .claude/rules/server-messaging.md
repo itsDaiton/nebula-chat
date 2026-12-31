@@ -15,7 +15,7 @@ reply for the worker, and relays the reply stream (ADR-0014). Specifics worth kn
   (403 `MessageAllowanceReached` before anything is persisted) → `chatService.sendMessage`.
 - `sendMessage` holds the Message to **2 000** prompt tokens (413), persists it in a transaction, records the
   stream owner in Redis, enqueues IDs and a Direct reply's Parameters, never Message content (checked against `@nebula-chat/contracts`), and pings the worker's
-  `/health` unawaited. Limits and prices are in the model catalog in `@nebula-chat/contracts` (ADR-0030).
+  `/health` unawaited. Once the job is enqueued it publishes `reply.changed` over the Live channel. Limits and prices are in the model catalog in `@nebula-chat/contracts` (ADR-0030).
 - `regenerateMessageId` reopens the latest user Message (`messageService.reopenPromptTx`): its old reply is deleted, no Message is
   stored and its `regenerations` grows by one, which the Message allowance counts. Both allowance hooks still run, and an id or
   text other than that Message's, or an answer to a waiting Run, is stored as usual.

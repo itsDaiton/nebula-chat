@@ -1,4 +1,7 @@
-import type { ReplyStreamEvent } from '@nebula-chat/contracts';
+import type { DirectReplyJob, ReplyStreamEvent } from '@nebula-chat/contracts';
+import type { Logger } from '@nebula-chat/otel';
+import { publishLiveEvent } from '@worker/live/publishLiveEvent';
+import type { LivePublisher } from '@worker/live/publishLiveEvent';
 
 /** The reply stream the server relays: a Redis Stream in production. */
 export type ReplyStreamWriter = {
@@ -10,6 +13,12 @@ export type ReplyStreamWriter = {
   /** Records that the stream has its terminal event, so the server stops naming it in flight. */
   markEnded: (streamId: string) => Promise<void>;
 };
+
+/** The reply a job writes: its stream, the Session it lands in and the User who reads it. */
+export type ReplyIds = Pick<DirectReplyJob, 'streamId' | 'sessionId' | 'userId'>;
+
+/** Where a reply's end is told: its stream, and the Live channel of its User. */
+export type ReplyEndDeps = { stream: ReplyStreamWriter; pubsub: LivePublisher; logger: Logger };
 
 /** The least time between two `token` events: each costs Redis commands, and the client paces the text it draws. */
 const TOKEN_INTERVAL_MS = 200;
@@ -80,15 +89,16 @@ const DEFAULT_CANCEL_POLL_MS = 1_000;
 
 type EndEvent = Extract<ReplyStreamEvent, { type: 'end' }>;
 
-/** Appends the terminal event: marked ended first, so a Session read after `end` never re-attaches. */
+/** Appends the terminal event: marked ended first, so a Session read after `end` never re-attaches. The User's open tabs hear of it last. */
 export const endStream = async (
-  streamId: string,
+  { streamId, sessionId, userId }: ReplyIds,
   end: EndEvent,
-  stream: ReplyStreamWriter,
+  { stream, pubsub, logger }: ReplyEndDeps,
 ): Promise<void> => {
   await stream.markEnded(streamId);
   await stream.append(streamId, end);
   await stream.expire(streamId);
+  await publishLiveEvent(pubsub, userId, { type: 'reply.changed', sessionId }, logger);
 };
 
 /** Calls `onCancel` once the reply's cancel flag is raised; a check still in flight when watching stops is ignored. */

@@ -14,7 +14,6 @@ import {
   NotFoundError,
 } from '@nebula-chat/errors';
 import { componentLogger } from '@nebula-chat/otel';
-import type { Logger } from '@nebula-chat/otel';
 import { replyCacheKey } from '@nebula-chat/redis';
 import { readCachedReply } from '@worker/directReplies/replyCache';
 import type { ReplyCache } from '@worker/directReplies/replyCache';
@@ -28,18 +27,16 @@ import { recordCachedModelCall, recordModelCall } from '@worker/modelCalls/recor
 import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import { executeReply } from '@worker/replies/executeReply';
 import { EMPTY_REPLY_MESSAGE } from '@worker/replies/replyCopy';
-import type { ReplyStreamWriter } from '@worker/replies/replyStream';
+import type { ReplyEndDeps } from '@worker/replies/replyStream';
 
-export type DirectReplyDeps = {
+export type DirectReplyDeps = ReplyEndDeps & {
   store: DirectReplyStore;
-  stream: ReplyStreamWriter;
   cache: ReplyCache;
   ledger: ModelCallLedger;
   /** The model call: `directReplies/streamChat` in production. */
   streamChat: StreamChat;
   prompts: Prompts;
   keys: KeyResolverFactory;
-  logger: Logger;
   /** How often the model call checks for a cancel request. Default 1 s. */
   cancelPollMs?: number;
 };
@@ -79,7 +76,7 @@ export const executeDirectReply = async (
   await executeReply(
     {
       ...deps,
-      streamId,
+      reply: job,
       keys,
       label: 'Direct reply',
       event: 'chat.reply.completed',

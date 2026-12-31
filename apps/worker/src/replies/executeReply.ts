@@ -1,17 +1,15 @@
 import { causeChain, isAppError, toErrorEnvelope } from '@nebula-chat/errors';
 import type { ErrorEnvelope } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
-import type { LogAttributes, Logger } from '@nebula-chat/otel';
+import type { LogAttributes } from '@nebula-chat/otel';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { KeyResolver } from '@worker/ownKeys/keyResolver';
 import { createEventQueue, endStream, watchForCancel } from '@worker/replies/replyStream';
-import type { ReplyStreamWriter } from '@worker/replies/replyStream';
+import type { ReplyEndDeps, ReplyIds } from '@worker/replies/replyStream';
 
 /** What one kind of reply adds to the shared lifecycle. */
-export type ReplySpec = {
-  stream: ReplyStreamWriter;
-  logger: Logger;
-  streamId: string;
+export type ReplySpec = ReplyEndDeps & {
+  reply: ReplyIds;
   keys: KeyResolver;
   cancelPollMs?: number | undefined;
   label: 'Direct reply' | 'Run';
@@ -51,7 +49,8 @@ export const executeReply = async (
   spec: ReplySpec,
   produce: (context: ReplyContext) => Promise<void>,
 ): Promise<void> => {
-  const { stream, streamId, label } = spec;
+  const { stream, reply, label } = spec;
+  const { streamId } = reply;
   const startMs = Date.now();
   const controller = new AbortController();
   const { signal } = controller;
@@ -69,7 +68,7 @@ export const executeReply = async (
   });
 
   const complete: ReplyContext['complete'] = async (outcome, text, extra) => {
-    await endStream(streamId, { type: 'end' }, stream);
+    await endStream(reply, { type: 'end' }, spec);
     const seconds = ((Date.now() - startMs) / 1000).toFixed(1);
     const line = `${label} ${text} · ${spec.detail()} · ${seconds} s`;
     logEvent(logger, 'info', spec.event, attributes(outcome, extra), line);
@@ -77,7 +76,7 @@ export const executeReply = async (
 
   const cancel = async (): Promise<void> => {
     await spec.keepPartial();
-    await endStream(streamId, { type: 'end', reason: 'cancelled' }, stream);
+    await endStream(reply, { type: 'end', reason: 'cancelled' }, spec);
     const line = `${label} cancelled by its User · ${spec.detail()}`;
     logEvent(logger, 'info', spec.event, attributes('cancelled'), line);
   };
@@ -102,7 +101,7 @@ export const executeReply = async (
         await stream.append(streamId, { type: 'error', ...envelope });
         await spec.recordFailure?.(envelope);
       } finally {
-        await endStream(streamId, { type: 'end' }, stream);
+        await endStream(reply, { type: 'end' }, spec);
       }
     } catch (err) {
       // The reply's own failure is already logged; this is the stream or record it could not be told on.

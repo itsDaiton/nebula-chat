@@ -500,7 +500,12 @@ describe('useChatStream — re-attaching', () => {
     expect(resumedAfter).toBeNull();
     expect(history()).toEqual([
       { id: MESSAGE_ID, role: 'user', content: 'what is 2+2?' },
-      { id: expect.any(String), role: 'assistant', content: 'Two plus two' },
+      {
+        id: expect.any(String),
+        savedId: STREAM_ID,
+        role: 'assistant',
+        content: 'Two plus two',
+      },
     ]);
     expect(useChatStreamStore.getState()).toMatchObject({
       reply: IDLE_REPLY,
@@ -526,6 +531,24 @@ describe('useChatStream — re-attaching', () => {
     });
 
     expect(history().map((m) => m.content)).toEqual(['what is 2+2?', '4']);
+  });
+
+  it('joins a regeneration from another tab in place of the reply it replaces', async () => {
+    streamFrames(frame('token', { token: '4, again' }, '1-1'), frame('end', {}, '1-2'));
+    useChatStreamStore.setState({
+      sessionId: EXISTING_ID,
+      history: [
+        { id: MESSAGE_ID, role: 'user', content: 'what is 2+2?' },
+        { id: 'old-reply', role: 'assistant', content: '4' },
+      ],
+    });
+    const { result } = renderHookWithQueryClient(() => useChatStream());
+
+    await act(async () => {
+      await result.current.resume({ sessionId: EXISTING_ID, streamId: STREAM_ID, runId: null });
+    });
+
+    expect(history().map((m) => m.content)).toEqual(['what is 2+2?', '4, again']);
   });
 
   it('leaves a stream it is already following alone', async () => {

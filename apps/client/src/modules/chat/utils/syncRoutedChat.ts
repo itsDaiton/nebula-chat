@@ -2,8 +2,8 @@ import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useModelStore } from '@/modules/chat/stores/useModelStore';
 import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { leaveReply } from '@/modules/chat/streaming/replyControls';
-import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
-import type { LoadedChat } from '@/modules/chat/types/types';
+import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import type { ChatMessage, ChatStreamState, LoadedChat } from '@/modules/chat/types/types';
 import { findLastModel } from '@/modules/chat/utils/findLastModel';
 import { focusComposer } from '@/modules/chat/utils/focusComposer';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
@@ -32,7 +32,30 @@ const openChat = (sessionId: string, { history, parameters }: LoadedChat) => {
   pickModel(lastModel ?? selectedModel, parameters ?? {});
 };
 
-/** Points the chat stores at the routed Session once it has `loaded`, or clears them for a new chat. */
+// Whether another tab moved the open Session on: the saved Messages hold a prompt this thread never got, or a newer reply.
+const isBehind = ({ history, reply }: ChatStreamState, saved: ChatMessage[]): boolean => {
+  if (isReplyInFlight(reply)) return false;
+  const known = new Set(history.flatMap(({ id, savedId, runId }) => [id, savedId, runId]));
+  const savedPrompt = saved.findLast(({ role }) => role === 'user');
+  // A send that failed before it was answered may have stored its prompt; its error stays under it.
+  const prompt = history.findLast(({ role }) => role === 'user');
+  const isUnconfirmed =
+    reply.status === 'failed' && !prompt?.savedId && prompt?.content === savedPrompt?.content;
+  const isNew = (message: ChatMessage | undefined) =>
+    message !== undefined && !known.has(message.id);
+  if (isNew(savedPrompt) && !isUnconfirmed) return true;
+  // An error shows only here, so an older saved reply never replaces it.
+  return reply.status !== 'failed' && isNew(saved.at(-1));
+};
+
+const catchUp = ({ history }: LoadedChat) => {
+  const { setHistory, setReply } = useChatStreamStore.getState();
+  setHistory(history);
+  // How the last reply rested here says nothing of the one now newest.
+  setReply(IDLE_REPLY);
+};
+
+/** Points the chat stores at the routed Session once it has `loaded`, catches an open one up with what another tab did, or clears them for a new chat. */
 export const syncRoutedChat = (sessionId: string | undefined, loaded: LoadedChat | null) => {
   const chat = useChatStreamStore.getState();
   // Deferred: a store write during render warns about updating subscribers mid-render.
@@ -40,5 +63,7 @@ export const syncRoutedChat = (sessionId: string | undefined, loaded: LoadedChat
     if (!isReplyInFlight(chat.reply) && chat.sessionId !== undefined) queueMicrotask(clearChat);
   } else if (loaded && chat.sessionId !== sessionId) {
     queueMicrotask(() => openChat(sessionId, loaded));
+  } else if (loaded && isBehind(chat, loaded.history)) {
+    queueMicrotask(() => catchUp(loaded));
   }
 };

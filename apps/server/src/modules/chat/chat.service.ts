@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { getModel } from '@nebula-chat/contracts';
-import type { ResolvedParameters } from '@nebula-chat/contracts';
+import type { DirectReplyJob, ResolvedParameters } from '@nebula-chat/contracts';
 import { ConflictError, ModelRetiredError, PayloadTooLargeError } from '@nebula-chat/errors';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { isMetered } from '@server/modules/chat/chat.messageAllowance.service';
 import { parametersForReply } from '@server/modules/chat/chat.parameters';
 import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat/chat.types';
+import { liveService } from '@server/modules/live/live.service';
 import { messageService } from '@server/modules/message/message.service';
 import { replyProvidersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
 import { runService } from '@server/modules/run/run.service';
@@ -106,6 +107,34 @@ const persistMessage = (
     return { messageId: message.id, reply: await planReply(), providers };
   });
 
+/** Enqueues the job that writes the planned reply. */
+const enqueueReply = async (
+  reply: ReplyPlan,
+  job: Omit<DirectReplyJob, 'parameters' | 'regenerate'>,
+  regenerate: boolean,
+  logger: RequestLogger,
+): Promise<SentMessage> => {
+  const { messageId, streamId } = job;
+  switch (reply.kind) {
+    case 'direct':
+      await enqueueDirectReply(
+        { ...job, parameters: reply.parameters, ...(regenerate && { regenerate }) },
+        logger,
+      );
+      return { messageId, streamId };
+    case 'run':
+      await enqueueRun({ ...job, runId: reply.runId }, logger);
+      return { messageId, streamId, runId: reply.runId };
+    case 'resume': {
+      const { id: runId, messageId: triggerId, questionMessageId } = reply.run;
+      if (questionMessageId) await removeClarifyingQuestionTimeout(questionMessageId, logger);
+      const resume = { answerMessageId: messageId };
+      await enqueueRun({ ...job, messageId: triggerId, runId, resume }, logger);
+      return { messageId, streamId, runId };
+    }
+  }
+};
+
 export const chatService = {
   /** Persists a user Message (or reopens the one a regeneration answers), records who may read the reply stream and enqueues the job; the worker does the LLM work (ADR-0013, ADR-0014). */
   async sendMessage(
@@ -133,28 +162,14 @@ export const chatService = {
     const refs = keyRefs && { keyRefs };
     await streamService.register(streamId, sessionId, userId);
 
-    const job = { userId, sessionId, messageId, streamId, ...refs };
-    switch (reply.kind) {
-      case 'direct':
-        await enqueueDirectReply(
-          {
-            ...job,
-            parameters: reply.parameters,
-            ...(input.regenerateMessageId && { regenerate: true }),
-          },
-          logger,
-        );
-        return { messageId, streamId };
-      case 'run':
-        await enqueueRun({ ...job, runId: reply.runId }, logger);
-        return { messageId, streamId, runId: reply.runId };
-      case 'resume': {
-        const { id: runId, messageId: triggerId, questionMessageId } = reply.run;
-        if (questionMessageId) await removeClarifyingQuestionTimeout(questionMessageId, logger);
-        const resume = { answerMessageId: messageId };
-        await enqueueRun({ ...job, messageId: triggerId, runId, resume }, logger);
-        return { messageId, streamId, runId };
-      }
-    }
+    const sent = await enqueueReply(
+      reply,
+      { userId, sessionId, messageId, streamId, ...refs },
+      input.regenerateMessageId !== undefined,
+      logger,
+    );
+    // The User's other tabs refetch the Session, which now names the stream to join.
+    liveService.publish(userId, { type: 'reply.changed', sessionId }, logger);
+    return sent;
   },
 };
