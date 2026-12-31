@@ -5,6 +5,7 @@ import {
   getListSessionsInfiniteQueryKey,
   getListSessionsQueryKey,
 } from '@/libs/api/generated/sessions/sessions';
+import { getListOwnKeysQueryKey } from '@/libs/api/generated/own-keys/own-keys';
 import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages';
 import { useLiveChannel } from '@/modules/live/hooks/useLiveChannel';
 import { stubWebSocket } from '@/test/webSocket';
@@ -20,6 +21,7 @@ const KEYS = {
   infiniteList: getListSessionsInfiniteQueryKey({ limit: 10 }),
   session: getGetSessionQueryKey(SESSION_ID),
   otherSession: getGetSessionQueryKey(OTHER_SESSION_ID),
+  ownKeys: getListOwnKeysQueryKey(),
   messages: getListMessagesQueryKey({ sessionId: SESSION_ID }),
 };
 
@@ -58,14 +60,23 @@ describe('useLiveChannel', () => {
     expect(stale()).toEqual(['list', 'infiniteList', 'session']);
   });
 
-  it('refreshes every Session query when the channel reopens', () => {
+  it('refreshes the Own keys on their event', () => {
+    const { stale } = renderLiveChannel();
+    live.latest().open();
+
+    live.latest().receive(JSON.stringify({ type: 'ownKey.changed' }));
+
+    expect(stale()).toEqual(['ownKeys']);
+  });
+
+  it('refreshes everything it keeps fresh when the channel reopens', () => {
     const { stale } = renderLiveChannel();
     live.latest().open();
 
     live.latest().drop(4000);
     live.latest().open();
 
-    expect(stale()).toEqual(['list', 'infiniteList', 'session', 'otherSession']);
+    expect(stale()).toEqual(['list', 'infiniteList', 'session', 'otherSession', 'ownKeys']);
   });
 
   it('changes nothing on a message it cannot read', () => {

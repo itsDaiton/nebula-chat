@@ -76,7 +76,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   been the answer.
 
 - **The Live channel** (`modules/live/`, ADR-0040) is one WebSocket per tab, opened by `useLiveChannel` in `RootLayout` while an auth
-  session exists. An event only invalidates queries. What each event makes stale, and what a reconnect resyncs, is one entry per event in
+  session exists. An event only invalidates queries. What each event makes stale (`changedBy`), and what a reconnect resyncs (`KEPT_FRESH`), is listed per event in
   `liveInvalidations.ts`; never put state in an event or read one anywhere else.
 
 ## Server state — the generated hooks

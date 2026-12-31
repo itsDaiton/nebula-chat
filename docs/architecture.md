@@ -277,20 +277,20 @@ erDiagram
 
 ## Redis keyspace
 
-| Key or channel                             | Written by  | Read by      | Lifetime                    | Purpose                                                                           |
-| ------------------------------------------ | ----------- | ------------ | --------------------------- | --------------------------------------------------------------------------------- |
-| `auth:*`                                   | better-auth | better-auth  | set by better-auth          | Sign-in sessions, verification tokens, auth rate-limit counters                   |
-| `auth:profile-image-uploads:<userId>`      | server      | server       | 1 hour window               | Profile image upload limit                                                        |
-| BullMQ queue `direct-replies`              | server      | worker       | last 1000 kept              | Direct reply jobs, IDs and resolved Parameters (`@nebula-chat/contracts`)         |
-| BullMQ queue `clarifying-question-timeout` | worker      | worker       | removed when it completes   | One delayed job per Clarifying question (Run, question IDs); fires on no answer   |
-| BullMQ queue `runs`                        | server      | worker       | last 1000 kept              | Run jobs, IDs only (`@nebula-chat/contracts`)                                     |
-| `stream:<streamId>` (Redis Stream)         | worker      | server       | 1 hour after the reply ends | One reply's events: tokens, usage, a Run's Step events and status, `error`, `end` |
-| `stream-owner:<streamId>`                  | server      | server       | 24 hours                    | Who may read a reply stream; the assistant Message does not exist yet             |
-| `session-stream:<sessionId>`               | server      | server       | 24 hours                    | The Session's latest reply stream, for a reloaded page to re-attach to            |
-| `stream-ended:<streamId>`                  | worker      | server       | 24 hours                    | The stream has its terminal event: tells an expired stream from a queued one      |
-| `stream-cancel:<streamId>`                 | server      | worker       | `STREAM_CANCEL_TTL_SECONDS` | The User asked to stop the reply                                                  |
-| `live:<userId>` (pub/sub)                  | server      | every server | message                     | What changed for a User; an instance listens while it holds one of their sockets  |
-| `worker-presence` (pub/sub)                | server      | every worker | message                     | Its subscriber count is how many workers are awake, for the Operations page       |
+| Key or channel                             | Written by     | Read by      | Lifetime                    | Purpose                                                                           |
+| ------------------------------------------ | -------------- | ------------ | --------------------------- | --------------------------------------------------------------------------------- |
+| `auth:*`                                   | better-auth    | better-auth  | set by better-auth          | Sign-in sessions, verification tokens, auth rate-limit counters                   |
+| `auth:profile-image-uploads:<userId>`      | server         | server       | 1 hour window               | Profile image upload limit                                                        |
+| BullMQ queue `direct-replies`              | server         | worker       | last 1000 kept              | Direct reply jobs, IDs and resolved Parameters (`@nebula-chat/contracts`)         |
+| BullMQ queue `clarifying-question-timeout` | worker         | worker       | removed when it completes   | One delayed job per Clarifying question (Run, question IDs); fires on no answer   |
+| BullMQ queue `runs`                        | server         | worker       | last 1000 kept              | Run jobs, IDs only (`@nebula-chat/contracts`)                                     |
+| `stream:<streamId>` (Redis Stream)         | worker         | server       | 1 hour after the reply ends | One reply's events: tokens, usage, a Run's Step events and status, `error`, `end` |
+| `stream-owner:<streamId>`                  | server         | server       | 24 hours                    | Who may read a reply stream; the assistant Message does not exist yet             |
+| `session-stream:<sessionId>`               | server         | server       | 24 hours                    | The Session's latest reply stream, for a reloaded page to re-attach to            |
+| `stream-ended:<streamId>`                  | worker         | server       | 24 hours                    | The stream has its terminal event: tells an expired stream from a queued one      |
+| `stream-cancel:<streamId>`                 | server         | worker       | `STREAM_CANCEL_TTL_SECONDS` | The User asked to stop the reply                                                  |
+| `live:<userId>` (pub/sub)                  | server, worker | every server | message                     | What changed for a User; an instance listens while it holds one of their sockets  |
+| `worker-presence` (pub/sub)                | server         | every worker | message                     | Its subscriber count is how many workers are awake, for the Operations page       |
 
 Production Redis bills per command, and an idle BullMQ worker keeps polling. Every worker therefore
 waits 5 minutes per idle fetch and checks for stalled jobs every 5 minutes ([ADR-0009](./adr/0009-nebula-chat-redis-lib.md)).
@@ -327,6 +327,7 @@ sequenceDiagram
 ```
 
 - **Events.** Creating, renaming, archiving and restoring a Session send `session.changed`. The tab that made the change gets it too.
+  When the worker has checked an Own key it sends `ownKey.changed`, and the tab refetches the User's Own keys.
 - **Lost events.** Pub/sub reaches only whoever listens at that moment, so every open after the first is a resync: the tab
   invalidates every query the channel keeps fresh (`liveInvalidations.ts`). A publish that fails is logged and never fails the write.
 - **Staying alive.** The server pings every 30 s, under Cloudflare's 100 s idle limit, and terminates a socket that left the last ping unanswered.
