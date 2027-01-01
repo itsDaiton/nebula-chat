@@ -18,7 +18,8 @@ UI text lives in `apps/client/src/resources.ts`.
   foreground colour; primary buttons use a raised neutral. Light mode keeps the near-black primary.
 - **Disabled is quieter, never louder.** What cannot be picked, such as a Retired Model, is dimmed, its badge included.
 - **Status colours only for status.** Green, amber and red mark state. Provider logos and the teal and rose stars
-  of the galaxy (new chat, 404) and nebula (sign-in) are the only other colours.
+  of the galaxy (new chat, 404) and nebula (sign-in) are the only other colours. A figure that went up or down is neither good nor
+  bad: more spend is not a success, so its change is an arrow in plain text.
 - **Readable text.** At least 4.5:1 contrast in both themes; disabled controls are exempt.
 - **One casing.** Labels, badges and buttons are in sentence case (`Queued`, `Page not found`), with the product's own words such as Session
   and Run capitalised. A stopped Run is stated in words, not struck through.
