@@ -1,6 +1,6 @@
 # ADR-0033: Runs execute as a LangGraph graph, tool-using Agents are LangChain agents, and the checkpointer owns resume
 
-- **Status:** Proposed — to be implemented by the nebula-chat 2.0 epic (NEB-349) from NEB-359; checked by a throwaway spike (see Consequences)
+- **Status:** Proposed — implemented by the nebula-chat 2.0 epic (NEB-349) from NEB-359, except that an Account deletion does not yet cancel a waiting Run (§6)
 - **Date:** 2026-10-18
 - **Deciders:** @itsDaiton
 - **Related:** [ADR-0015](./0015-run-model-intake-orchestrator-loop-output.md) — amended: the
@@ -29,8 +29,10 @@ decided to build Runs on it.
    tools is a LangChain `createAgent` agent nested in the graph, and delegates are exposed to the
    Orchestrator as tools. Our middleware records Steps and Model calls around each model and tool
    call, enforces the Run budget's forced handoff, the turn cap and the per-delegate tool-call cap,
-   and checks the cancel flag. Intake and Output are plain model calls with structured output. The
-   model layer stays `@langchain/core` with the provider packages; the LCEL chain is dropped.
+   and checks the cancel flag. A delegate's tool loop is one Step and one Model call, its calls' usage
+   summed, with a Step for each tool call. Intake is a plain model call with structured output, and
+   Output a plain streamed one. The model layer stays `@langchain/core` with the provider packages; the
+   LCEL chain is dropped.
 4. **The checkpointer owns resume.** `PostgresSaver` keeps checkpoints in a `langgraph` Postgres
    schema that it creates and migrates itself, outside Drizzle. The thread is the Run (`thread_id`
    is the Run ID), never the Session. Checkpoints are resume state, not storage: they are deleted
