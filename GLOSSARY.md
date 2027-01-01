@@ -9,12 +9,24 @@ A titled thread between a user and the assistant, holding its Messages and the R
 _Avoid_: Conversation, chat, thread, workflow.
 
 **Archived Session**:
-A Session its owner has put away: hidden from their Session list and kept unchanged until they restore it. Archiving is the only way a User removes a Session themselves; nothing a User does to a single Session erases it. Admins still see archived Sessions, marked as such.
+A Session its owner has put away: hidden from their Session list and kept unchanged until they restore it. Archiving is the only way a User removes a Session themselves; nothing a User does to a single Session erases it, though deleting a File takes it out of every Session. Admins still see archived Sessions, marked as such.
 _Avoid_: Deleted session, hidden session.
 
 **Message**:
 One thing said in a Session, authored by a `role` of `user` (the input) or `assistant` (the answer text). An assistant Message produced by a Run links to it: the Message is what was said, the Run is how it was made. A Run's Clarifying question and the user Message that answers it link to the Run too.
 _Avoid_: Turn.
+
+**File**:
+An image or document a verified Registered user has stored. It belongs to the User, not to a Session, so it can be used in any of their Sessions. Deleting one erases it everywhere; the Messages that used it stay and say that it was removed.
+_Avoid_: Upload, document (a File can be an image), asset, Artifact.
+
+**Attachment**:
+A File's use in one Message. One File can be attached to many Messages. An Attachment is **in view** when the next reply's Model will be given it: the newest ones are, up to a fixed amount, and older ones no longer are.
+_Avoid_: File (that is the thing stored, not its use), upload.
+
+**Storage limit**:
+The total size of the Files one User may keep. At the limit nothing more can be uploaded until they delete some.
+_Avoid_: Quota, disk space.
 
 **Model**:
 The specific LLM (e.g. `gpt-6-luna`) a Session is bound to, used for its Direct replies. Set per-Session, not per-message. Runs ignore it — every Agent's model is fixed by the application.
@@ -125,7 +137,7 @@ The 30 days between Account deletion and the Purge. The User is hidden and canno
 _Avoid_: Archived account, soft-deleted, deactivated.
 
 **Purge**:
-The irreversible end of Pending deletion: the User's Sessions and Messages are erased and their Model calls are kept only without anything that identifies them, so past usage totals don't change.
+The irreversible end of Pending deletion: the User's Sessions, Messages and Files are erased and their Model calls are kept only without anything that identifies them, so past usage totals don't change.
 _Avoid_: Hard delete, wipe, cleanup.
 
 **Ban**:
@@ -145,7 +157,7 @@ A verified Registered user who also holds the admin role: sees and acts on every
 _Avoid_: Operator (an Operator holds the operator token and is not a User), superuser, moderator.
 
 **Audit log**:
-The permanent, append-only record of every Admin action (changing a role, banning, archiving), every time an Admin reads a User's Sessions or Runs, and every Admin an Operator grants or revokes.
+The permanent, append-only record of every Admin action (changing a role, banning, archiving), every time an Admin reads a User's Sessions or Runs or opens a File, and every Admin an Operator grants or revokes.
 _Avoid_: Activity log, history.
 
 **Operator**:
@@ -204,7 +216,7 @@ The Agent that directs a Run: working from the Brief, it decides which other Age
 _Avoid_: Planner, main model, router.
 
 **Delegate Agent**:
-An Agent the Orchestrator hands one self-contained task to, as one of its tools (e.g. `analyst`, `critic`, `researcher`). It sees only that task, never the Brief or the conversation, and can never delegate in turn. Only a Delegate Agent is granted tools, which it calls in its own capped loop. One that fails or times out is reported back to the Orchestrator, and the Run ends `partial`.
+An Agent the Orchestrator hands one self-contained task to, as one of its tools (e.g. `analyst`, `critic`, `researcher`). It sees only that task, never the Brief or the conversation (the `reader` is also given the Files it is asked about), and can never delegate in turn. Only a Delegate Agent is granted tools, which it calls in its own capped loop. One that fails or times out is reported back to the Orchestrator, and the Run ends `partial`.
 _Avoid_: Sub-agent, worker, helper, tool (it is exposed as one, but it is an Agent).
 
 **Findings**:

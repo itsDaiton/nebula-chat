@@ -3,6 +3,7 @@
 - **Status:** Proposed — implemented by the roles and accounts epic (NEB-529), except that nothing yet stops the last Admin from deleting their own account (§1)
 - **Date:** 2026-10-18
 - **Deciders:** @itsDaiton
+- **Amended by (proposed):** [ADR-0047](./0047-files-belong-to-a-user-in-a-private-bucket.md) — an Admin opens a File only from a Session they are reading
 - **Related:** [ADR-0010](./0010-better-auth-for-auth.md) — better-auth as the auth substrate (extended here); [ADR-0020](./0020-runtime-log-level-switching.md) — the operator token (that ADR is superseded by [ADR-0044](./0044-log-levels-change-by-restart.md); the token stays)
 
 ## Context

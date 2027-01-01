@@ -3,6 +3,7 @@
 - **Status:** Accepted — implemented by NEB-471, NEB-472 and NEB-473 (epic NEB-470)
 - **Date:** 2026-10-05
 - **Deciders:** @itsDaiton
+- **Extended by (proposed):** [ADR-0047](./0047-files-belong-to-a-user-in-a-private-bucket.md) — a second, private bucket for Files, which the worker reads too
 - **Related:** [ADR-0010](./0010-better-auth-for-auth.md) — better-auth owns the `users` table and its `image` field
 
 ## Context
