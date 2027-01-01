@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.12.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.1...nebula-chat-client-v6.12.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** bump 52 npm packages and regenerate the API client ([#1479](https://github.com/itsDaiton/nebula-chat/issues/1479)) ([5af1707](https://github.com/itsDaiton/nebula-chat/commit/5af170725fa61205c46cf6edd0d203a3c567b829))
+
 ## [6.12.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.0...nebula-chat-client-v6.12.1) (2027-01-01)
 
 
