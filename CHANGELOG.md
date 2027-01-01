@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.13.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.7...nebula-chat-v10.13.8) (2027-01-01)
+
+
+### Bug Fixes
+
+* clean up the grype and trivy scans ([#1490](https://github.com/itsDaiton/nebula-chat/issues/1490)) ([3da2ccd](https://github.com/itsDaiton/nebula-chat/commit/3da2ccdbf73d0cae1a2ceec31f5224c8446ea316))
+
 ## [10.13.7](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.6...nebula-chat-v10.13.7) (2027-01-01)
 
 
