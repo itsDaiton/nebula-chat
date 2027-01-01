@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.12.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.2...nebula-chat-client-v6.12.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **client:** use readable wording on the admin Operations page ([#1484](https://github.com/itsDaiton/nebula-chat/issues/1484)) ([0f86143](https://github.com/itsDaiton/nebula-chat/commit/0f8614375fa056e3fd0a5177147bbc30491c12bd))
+
 ## [6.12.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.1...nebula-chat-client-v6.12.2) (2027-01-01)
 
 
