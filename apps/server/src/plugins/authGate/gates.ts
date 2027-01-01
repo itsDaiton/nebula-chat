@@ -15,7 +15,7 @@ import { attachSessionData } from '@server/plugins/authGate/sessionData';
 const resolveSession = async (
   req: FastifyRequest,
   reply: FastifyReply,
-  { fresh = false } = {},
+  { fresh = req.routeOptions.config.freshSession ?? false } = {},
 ): Promise<SessionData> => {
   const headers = fromNodeHeaders(req.headers);
   const sessionData: SessionData | null = await auth.api.getSession(
