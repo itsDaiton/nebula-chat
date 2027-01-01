@@ -50,7 +50,12 @@ export const getApiRoot = (options?: SecondParameter<typeof axiosClient>, signal
 };
 
 export const getGetApiRootQueryKey = () => {
-  return [`/`] as const;
+  const queryKey = [`/`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getApiRoot>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getGetApiRootQueryOptions = <
@@ -71,7 +76,7 @@ export const getGetApiRootQueryOptions = <
     Awaited<ReturnType<typeof getApiRoot>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiRoot>>, TError> };
 };
 
 export type GetApiRootQueryResult = NonNullable<Awaited<ReturnType<typeof getApiRoot>>>;
@@ -100,7 +105,9 @@ export function useGetApiRoot<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiRoot>>, TError>;
+};
 /**
  * Welcome endpoint — confirms the API is reachable.
  *
@@ -124,7 +131,9 @@ export function useGetApiRoot<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiRoot>>, TError>;
+};
 /**
  * Welcome endpoint — confirms the API is reachable.
  *
@@ -140,7 +149,9 @@ export function useGetApiRoot<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiRoot>>, TError>;
+};
 /**
  * Welcome endpoint — confirms the API is reachable.
  *
@@ -156,11 +167,13 @@ export function useGetApiRoot<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiRoot>>, TError>;
+} {
   const queryOptions = getGetApiRootQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiRoot>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -177,7 +190,12 @@ export const getHealth = (options?: SecondParameter<typeof axiosClient>, signal?
 };
 
 export const getGetHealthQueryKey = () => {
-  return [`/health`] as const;
+  const queryKey = [`/health`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getHealth>>,
+    ErrorType<unknown>
+  >;
 };
 
 export const getGetHealthQueryOptions = <
@@ -198,7 +216,7 @@ export const getGetHealthQueryOptions = <
     Awaited<ReturnType<typeof getHealth>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError> };
 };
 
 export type GetHealthQueryResult = NonNullable<Awaited<ReturnType<typeof getHealth>>>;
@@ -227,7 +245,9 @@ export function useGetHealth<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
+};
 /**
  * Returns server liveness status and current UTC timestamp.
  *
@@ -251,7 +271,9 @@ export function useGetHealth<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
+};
 /**
  * Returns server liveness status and current UTC timestamp.
  *
@@ -267,7 +289,9 @@ export function useGetHealth<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
+};
 /**
  * Returns server liveness status and current UTC timestamp.
  *
@@ -283,11 +307,13 @@ export function useGetHealth<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
+} {
   const queryOptions = getGetHealthQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getHealth>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

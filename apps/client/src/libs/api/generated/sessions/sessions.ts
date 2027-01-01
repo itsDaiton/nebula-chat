@@ -162,11 +162,21 @@ export const listSessions = (
 };
 
 export const getListSessionsInfiniteQueryKey = (params?: ListSessionsParams) => {
-  return ['infinite', `/api/sessions`, ...(params ? [params] : [])] as const;
+  const queryKey = ['infinite', `/api/sessions`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    InfiniteData<Awaited<ReturnType<typeof listSessions>>, ListSessionsParams['cursor']>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListSessionsQueryKey = (params?: ListSessionsParams) => {
-  return [`/api/sessions`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/sessions`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listSessions>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListSessionsInfiniteQueryOptions = <
@@ -204,7 +214,13 @@ export const getListSessionsInfiniteQueryOptions = <
     TData,
     QueryKey,
     ListSessionsParams['cursor']
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      InfiniteData<Awaited<ReturnType<typeof listSessions>>, ListSessionsParams['cursor']>,
+      TError
+    >;
+  };
 };
 
 export type ListSessionsInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof listSessions>>>;
@@ -243,7 +259,13 @@ export function useListSessionsInfinite<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseInfiniteQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    InfiniteData<Awaited<ReturnType<typeof listSessions>>, ListSessionsParams['cursor']>,
+    TError
+  >;
+};
 /**
  * Retrieve the caller’s own sessions with cursor-based pagination. Returns up to 10 sessions by default; archived sessions are excluded unless `archived=true`.
  *
@@ -277,7 +299,13 @@ export function useListSessionsInfinite<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseInfiniteQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    InfiniteData<Awaited<ReturnType<typeof listSessions>>, ListSessionsParams['cursor']>,
+    TError
+  >;
+};
 /**
  * Retrieve the caller’s own sessions with cursor-based pagination. Returns up to 10 sessions by default; archived sessions are excluded unless `archived=true`.
  *
@@ -302,7 +330,13 @@ export function useListSessionsInfinite<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseInfiniteQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    InfiniteData<Awaited<ReturnType<typeof listSessions>>, ListSessionsParams['cursor']>,
+    TError
+  >;
+};
 /**
  * Retrieve the caller’s own sessions with cursor-based pagination. Returns up to 10 sessions by default; archived sessions are excluded unless `archived=true`.
  *
@@ -327,13 +361,25 @@ export function useListSessionsInfinite<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseInfiniteQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    InfiniteData<Awaited<ReturnType<typeof listSessions>>, ListSessionsParams['cursor']>,
+    TError
+  >;
+} {
   const queryOptions = getListSessionsInfiniteQueryOptions(params, options);
 
   const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
     TData,
     TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      InfiniteData<Awaited<ReturnType<typeof listSessions>>, ListSessionsParams['cursor']>,
+      TError
+    >;
+  };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -359,7 +405,7 @@ export const getListSessionsQueryOptions = <
     Awaited<ReturnType<typeof listSessions>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSessions>>, TError> };
 };
 
 export type ListSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof listSessions>>>;
@@ -389,7 +435,9 @@ export function useListSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSessions>>, TError>;
+};
 /**
  * Retrieve the caller’s own sessions with cursor-based pagination. Returns up to 10 sessions by default; archived sessions are excluded unless `archived=true`.
  *
@@ -414,7 +462,9 @@ export function useListSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSessions>>, TError>;
+};
 /**
  * Retrieve the caller’s own sessions with cursor-based pagination. Returns up to 10 sessions by default; archived sessions are excluded unless `archived=true`.
  *
@@ -431,7 +481,9 @@ export function useListSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSessions>>, TError>;
+};
 /**
  * Retrieve the caller’s own sessions with cursor-based pagination. Returns up to 10 sessions by default; archived sessions are excluded unless `archived=true`.
  *
@@ -448,11 +500,13 @@ export function useListSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSessions>>, TError>;
+} {
   const queryOptions = getListSessionsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listSessions>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -476,7 +530,12 @@ export const searchSessions = (
 };
 
 export const getSearchSessionsQueryKey = (params?: SearchSessionsParams) => {
-  return [`/api/sessions/search`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/sessions/search`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof searchSessions>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getSearchSessionsQueryOptions = <
@@ -500,7 +559,7 @@ export const getSearchSessionsQueryOptions = <
     Awaited<ReturnType<typeof searchSessions>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchSessions>>, TError> };
 };
 
 export type SearchSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof searchSessions>>>;
@@ -530,7 +589,9 @@ export function useSearchSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchSessions>>, TError>;
+};
 /**
  * Search the caller’s own sessions by title or Message content, ordered by creation date. A match inside a Message adds a `snippet` around it. Archived sessions are excluded unless `archived=true`.
  *
@@ -555,7 +616,9 @@ export function useSearchSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchSessions>>, TError>;
+};
 /**
  * Search the caller’s own sessions by title or Message content, ordered by creation date. A match inside a Message adds a `snippet` around it. Archived sessions are excluded unless `archived=true`.
  *
@@ -572,7 +635,9 @@ export function useSearchSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchSessions>>, TError>;
+};
 /**
  * Search the caller’s own sessions by title or Message content, ordered by creation date. A match inside a Message adds a `snippet` around it. Archived sessions are excluded unless `archived=true`.
  *
@@ -589,11 +654,13 @@ export function useSearchSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchSessions>>, TError>;
+} {
   const queryOptions = getSearchSessionsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof searchSessions>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -882,7 +949,12 @@ export const getSession = (
 };
 
 export const getGetSessionQueryKey = (sessionId: string) => {
-  return [`/api/sessions/${sessionId}`] as const;
+  const queryKey = [`/api/sessions/${sessionId}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getSession>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetSessionQueryOptions = <
@@ -908,7 +980,7 @@ export const getGetSessionQueryOptions = <
     enabled: sessionId !== null && sessionId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
   };
 };
 
@@ -939,7 +1011,9 @@ export function useGetSession<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own sessions by ID
  *
@@ -964,7 +1038,9 @@ export function useGetSession<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own sessions by ID
  *
@@ -981,7 +1057,9 @@ export function useGetSession<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own sessions by ID
  *
@@ -998,11 +1076,13 @@ export function useGetSession<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+} {
   const queryOptions = getGetSessionQueryOptions(sessionId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

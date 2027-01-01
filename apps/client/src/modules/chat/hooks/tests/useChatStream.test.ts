@@ -21,6 +21,7 @@ import { stopReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { syncRoutedChat } from '@/modules/chat/utils/syncRoutedChat';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { aMeteredAllowance } from '@/test/allowance';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { mockReplyStream, sseFrame as frame } from '@/test/chat';
 import { server } from '@/test/msw';
@@ -253,7 +254,7 @@ describe('useChatStream — send, then subscribe', () => {
       }),
     );
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(getListSessionsInfiniteQueryKey(), []);
+    queryClient.setQueryData(getListSessionsInfiniteQueryKey(), { pages: [], pageParams: [] });
     const { result } = renderHookWithQueryClient(() => useChatStream(), { queryClient });
 
     let sending: Promise<void> = Promise.resolve();
@@ -894,7 +895,7 @@ describe('useChatStream — message allowance', () => {
   it('refreshes the message allowance after a send refused at it', async () => {
     server.use(mockApiError('post', API_ROUTE.sendMessage, 403, allowanceEnvelope));
     const queryClient = createTestQueryClient();
-    queryClient.setQueryData(getGetMessageAllowanceQueryKey(), {});
+    queryClient.setQueryData(getGetMessageAllowanceQueryKey(), aMeteredAllowance(1));
     const { result } = renderHookWithQueryClient(() => useChatStream(), { queryClient });
 
     await sendMessage(result);

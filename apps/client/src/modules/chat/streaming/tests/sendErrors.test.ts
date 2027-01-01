@@ -34,7 +34,7 @@ describe('handleRefusal', () => {
     [ErrorCode.MessageAllowanceReached, 'message', getGetMessageAllowanceQueryKey()],
     [ErrorCode.SpendAllowanceReached, 'spend', getGetSpendAllowanceQueryKey()],
   ] as const)('raises the wall and resyncs the read on %s, in either mode', (code, kind, key) => {
-    queryClient.setQueryData(key, {});
+    queryClient.setQueryData<unknown>(key, {});
 
     expect(refuse(code)).toBe(true);
     expect(refuse(code, 'run')).toBe(true);

@@ -14,6 +14,7 @@ import {
   invalidateRunThrottled,
 } from '@/modules/chat/streaming/invalidations';
 import { createTestQueryClient } from '@/test/render';
+import { aRun } from '@/test/runs';
 
 const SESSION_ID = 's1';
 const OTHER_SESSION_ID = 's2';
@@ -38,9 +39,9 @@ const invalidatedKeys = () =>
 
 beforeEach(() => {
   queryClient = createTestQueryClient();
-  for (const key of Object.values(keys)) queryClient.setQueryData(key, {});
-  queryClient.setQueryData(keys.openRun, { finishedAt: null });
-  queryClient.setQueryData(keys.endedRun, { finishedAt: '2026-11-16T00:00:00.000Z' });
+  for (const key of Object.values<QueryKey>(keys)) queryClient.setQueryData(key, {});
+  queryClient.setQueryData(keys.openRun, aRun({ finishedAt: null }));
+  queryClient.setQueryData(keys.endedRun, aRun());
 });
 
 describe('chat stream invalidations', () => {

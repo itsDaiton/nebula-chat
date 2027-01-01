@@ -54,7 +54,12 @@ export const getRun = (
 };
 
 export const getGetRunQueryKey = (runId: string) => {
-  return [`/api/runs/${runId}`] as const;
+  const queryKey = [`/api/runs/${runId}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRun>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetRunQueryOptions = <
@@ -80,7 +85,7 @@ export const getGetRunQueryOptions = <
     enabled: runId !== null && runId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getRun>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRun>>, TError>;
   };
 };
 
@@ -111,7 +116,9 @@ export function useGetRun<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRun>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own Runs with its Brief and every Step, in execution order, each with its full input and output. An Admin whose auth session passed two-factor authentication may read any Run; that read is recorded in the Audit log, and fails if the entry cannot be written.
  *
@@ -136,7 +143,9 @@ export function useGetRun<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRun>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own Runs with its Brief and every Step, in execution order, each with its full input and output. An Admin whose auth session passed two-factor authentication may read any Run; that read is recorded in the Audit log, and fails if the entry cannot be written.
  *
@@ -153,7 +162,9 @@ export function useGetRun<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRun>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own Runs with its Brief and every Step, in execution order, each with its full input and output. An Admin whose auth session passed two-factor authentication may read any Run; that read is recorded in the Audit log, and fails if the entry cannot be written.
  *
@@ -170,11 +181,13 @@ export function useGetRun<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRun>>, TError>;
+} {
   const queryOptions = getGetRunQueryOptions(runId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRun>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

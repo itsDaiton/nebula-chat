@@ -14,6 +14,7 @@ import { API_ROUTE } from '@/test/api';
 import { mockOpenReplyStream, mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
 import { server } from '@/test/msw';
 import { createTestQueryClient } from '@/test/render';
+import { aRun } from '@/test/runs';
 
 const SESSION_ID = 's1';
 const user: ChatMessage = { id: 'u1', role: 'user', content: 'what is 2+2?' };
@@ -166,7 +167,7 @@ describe('followReply', () => {
     useChatStreamStore.setState({
       history: [user, { ...reply, run: { steps: [], status: null } }],
     });
-    queryClient.setQueryData(getGetRunQueryKey(RUN_ID), { finishedAt: '2026-11-17T00:00:00.000Z' });
+    queryClient.setQueryData(getGetRunQueryKey(RUN_ID), aRun());
 
     await follow();
 
