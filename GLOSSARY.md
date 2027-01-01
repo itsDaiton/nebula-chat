@@ -170,6 +170,10 @@ How every assistant Message in a Session is produced: by Direct reply or by Run.
 _Avoid_: Deep mode, chat mode, per-message mode.
 _Avoid_: Plain chat, completion, simple mode.
 
+**Mock Session**:
+A Session whose replies come from scripted scenarios instead of an LLM, so they cost nothing. Chosen when the Session starts and fixed for its life, in either Reply mode. Its Model calls are recorded and marked as mock, and left out of Model usage.
+_Avoid_: Mock mode (the setting that allows one), test chat, demo chat, sandbox.
+
 **Run**:
 One orchestrated response to one user Message in a Session whose Reply mode is Run (only a Registered user's can be): the
 durable record of every Step taken to produce the assistant's answer. Proceeds in three phases —
