@@ -30,6 +30,8 @@ but Anthropic takes no Office files, and OpenAI reads only their text, and only 
 8. **In a Run, one Delegate Agent reads Files: the `reader`.** The Orchestrator knows their names, types and sizes and asks it questions. Such Runs
    have a larger Run budget, set from measurements.
 9. **An Admin opens a File only from a Session they are reading,** and each open is audited.
+10. **Mock work and end-to-end tests use Supabase's own storage service in a container,** replaced at its address like the providers in
+    [ADR-0046](./0046-mock-sessions-and-containerised-end-to-end-tests.md). A mock scenario answers with the Files that reached the Model.
 
 ## Considered options
 
@@ -42,6 +44,8 @@ but Anthropic takes no Office files, and OpenAI reads only their text, and only 
 - **Retrieval over chunks of a File.** The way to handle long documents. Rejected for now: it needs an index and embeddings, and the limits keep every File small
   enough to send whole.
 - **Giving Files to the Orchestrator.** Rejected: it would pay for them again on each turn.
+- **A second File store of our own for tests and local work.** Kept for unit tests. Rejected for the running app: the server and worker are separate processes,
+  and it would skip the code that talks to Supabase.
 - **Cutting a long document to fit.** Rejected: the answer would look complete and not be.
 
 ## Consequences
