@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.13.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.8...nebula-chat-v10.13.9) (2027-01-01)
+
+
+### Bug Fixes
+
+* keep app-only changes out of the root version ([#1506](https://github.com/itsDaiton/nebula-chat/issues/1506)) ([1768d45](https://github.com/itsDaiton/nebula-chat/commit/1768d457b40e9b65a84ba194088387149a0b77cb))
+
 ## [10.13.8](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.7...nebula-chat-v10.13.8) (2027-01-01)
 
 
