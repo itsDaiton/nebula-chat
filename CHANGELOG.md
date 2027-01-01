@@ -1,5 +1,13 @@
 # Changelog
 
+## [10.13.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.1...nebula-chat-v10.13.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** bump js-yaml from 4.3.2 to 4.3.3 ([#1466](https://github.com/itsDaiton/nebula-chat/issues/1466)) ([6847e47](https://github.com/itsDaiton/nebula-chat/commit/6847e47b5f070bcb80df50a1358e074658bdd823))
+* **deps:** bump ws from 8.23.0 to 8.23.4 ([#1465](https://github.com/itsDaiton/nebula-chat/issues/1465)) ([1d355a6](https://github.com/itsDaiton/nebula-chat/commit/1d355a69045c852fa0ebdc19bf798f9d6bce440e))
+
 ## [10.13.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.0...nebula-chat-v10.13.1) (2027-01-01)
 
 
