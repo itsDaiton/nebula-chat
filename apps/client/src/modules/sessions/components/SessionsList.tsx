@@ -10,6 +10,7 @@ import { SessionSkeletons } from '@/modules/sessions/components/SessionSkeletons
 import type { SessionsListProps } from '@/modules/sessions/types/types';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
+import { FieldError } from '@/shared/components/ui/field';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 
@@ -61,9 +62,7 @@ export const SessionsList = ({ onNavigate }: SessionsListProps = {}) => {
       >
         {error && (
           <div className="flex flex-col items-center gap-2 p-4 text-center text-sm">
-            <p role="alert" className="break-words text-destructive">
-              {text.loadFailed}
-            </p>
+            <FieldError className="break-words">{text.loadFailed}</FieldError>
             <Button variant="secondary" size="sm" loading={isRetrying} onClick={retry}>
               {resources.common.retry}
             </Button>

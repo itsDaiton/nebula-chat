@@ -5,7 +5,7 @@ import type { PasswordPromptProps, PasswordPromptValues } from '@/modules/settin
 import { passwordPromptSchema } from '@/modules/settings/utils/settingsSchemas';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
-import { FieldError } from '@/shared/components/ui/field';
+import { FieldError, FieldLabel } from '@/shared/components/ui/field';
 import { PasswordInput } from '@/shared/components/ui/password-input';
 import { useFieldIds } from '@/shared/hooks/useFieldIds';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
@@ -36,9 +36,9 @@ export const PasswordPrompt = ({
       onSubmit={(event) => void handleSubmit(({ password }) => onSubmit(password))(event)}
       className="flex max-w-sm flex-col gap-2"
     >
-      <label htmlFor={id} className="text-sm font-medium">
+      <FieldLabel htmlFor={id} className="leading-normal">
         {prompt}
-      </label>
+      </FieldLabel>
       <PasswordInput
         autoComplete="current-password"
         visible={Boolean(visibleFields[field.name])}

@@ -12,6 +12,7 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
 import { useFieldIds } from '@/shared/hooks/useFieldIds';
 import { setServerError } from '@/shared/utils/setServerError';
 
@@ -60,9 +61,9 @@ export const TwoFactorCodeForm = ({
     >
       <FormAlert message={errors.root?.server?.message} />
       <div className="flex flex-col gap-2">
-        <label htmlFor={codeId} className="sr-only">
+        <Label htmlFor={codeId} className="sr-only">
           {method === 'totp' ? twoFactor.code : twoFactor.backupCode}
-        </label>
+        </Label>
         {method === 'totp' ? (
           <Controller
             control={control}
@@ -91,7 +92,7 @@ export const TwoFactorCodeForm = ({
         <AuthFieldError id={errorId} message={codeError} />
       </div>
       {canTrustDevice && (
-        <label className="flex items-center gap-2 text-sm text-foreground-secondary max-sm:min-h-11">
+        <Label className="leading-normal font-normal text-foreground-secondary max-sm:min-h-11">
           <Controller
             control={control}
             name="trustDevice"
@@ -100,7 +101,7 @@ export const TwoFactorCodeForm = ({
             )}
           />
           {twoFactor.trustDevice}
-        </label>
+        </Label>
       )}
       <Button type="submit" size="lg" className="w-full" loading={isPending}>
         {isPending ? twoFactor.verifying : twoFactor.verify}

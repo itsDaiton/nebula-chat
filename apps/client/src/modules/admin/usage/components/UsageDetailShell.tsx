@@ -4,6 +4,7 @@ import { useUnpin } from '@/modules/admin/usage/hooks/useUnpin';
 import type { UsageDetailShellProps } from '@/modules/admin/usage/types/types';
 import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { FieldError } from '@/shared/components/ui/field';
 import { formatUtcDate } from '@/shared/utils/format/date';
 
 /** What the Model and the Agent detail share: the header with its unpin, the day, and the states of the read. */
@@ -40,11 +41,7 @@ export const UsageDetailShell = ({
           <Skeleton className="h-14" />
         </output>
       )}
-      {isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {text.loadFailed}
-        </p>
-      )}
+      {isError && <FieldError>{text.loadFailed}</FieldError>}
       {detail && (
         <UsageDetailBody
           detail={detail}
