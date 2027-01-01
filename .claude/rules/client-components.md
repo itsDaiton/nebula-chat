@@ -32,6 +32,8 @@ paths:
   `Toaster` is mounted in `RootLayout`. Icons come from `lucide-react`; a brand mark it lacks is an inline SVG.
 - **Icon-only buttons use `IconButton`** (`shared/components/ui/icon-button.tsx`): it takes a `label` that is both the
   accessible name and the tooltip, so no icon is unnamed on hover. A bare `Button` with just an icon is a bug.
+- **A dialog that confirms an action is `AlertDialog`** (`shared/components/ui/alert-dialog.tsx`): a click outside leaves it open, so only Cancel,
+  Escape or the action itself closes it. Anything else is `Dialog`.
 - **A note beside content is `Notice`** (`shared/components/Notice.tsx`: icon, text, `tone` neutral, warning or
   destructive), not a hand-styled bordered box. A Run's end (`RunEndNotice`) is a plain line instead: it already sits in a card or under its answer.
 - **Chat surfaces (NEB-549)** are Tailwind over the same tokens. Assistant markdown goes through

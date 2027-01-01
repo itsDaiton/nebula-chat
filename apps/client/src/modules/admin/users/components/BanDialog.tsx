@@ -10,13 +10,13 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Calendar } from '@/shared/components/ui/calendar';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/shared/components/ui/dialog';
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/shared/components/ui/alert-dialog';
 import { Field, FieldError, FieldLabel, FieldLegend, FieldSet } from '@/shared/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { Textarea } from '@/shared/components/ui/textarea';
@@ -61,17 +61,17 @@ export const BanDialog = ({ user, open, onClose }: BanDialogProps) => {
     );
 
   return (
-    <Dialog open={open} onOpenChange={close}>
-      <DialogContent showCloseButton={false} className="sm:max-w-md">
+    <AlertDialog open={open} onOpenChange={close}>
+      <AlertDialogContent className="sm:max-w-md">
         <form
           noValidate
           className="grid gap-4"
           onSubmit={(event) => void handleSubmit(onSubmit)(event)}
         >
-          <DialogHeader>
-            <DialogTitle>{text.title(user.email)}</DialogTitle>
-            <DialogDescription>{text.description}</DialogDescription>
-          </DialogHeader>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{text.title(user.email)}</AlertDialogTitle>
+            <AlertDialogDescription>{text.description}</AlertDialogDescription>
+          </AlertDialogHeader>
           {(['reason', 'note'] as const).map((name) => {
             const error = errors[name];
             return (
@@ -137,16 +137,16 @@ export const BanDialog = ({ user, open, onClose }: BanDialogProps) => {
               </Field>
             )}
           </FieldSet>
-          <DialogFooter>
+          <AlertDialogFooter>
             <Button type="button" variant="outline" onClick={close}>
               {resources.admin.users.actions.cancel}
             </Button>
             <Button type="submit" variant="destructive-solid" loading={ban.isPending}>
               {ban.isPending ? text.confirming : text.confirm}
             </Button>
-          </DialogFooter>
+          </AlertDialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };

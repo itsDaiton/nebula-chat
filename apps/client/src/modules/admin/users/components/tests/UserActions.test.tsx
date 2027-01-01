@@ -32,7 +32,7 @@ describe('User actions', () => {
 
     await userEvent.click(panelButton(panel, actions.grantAdmin));
     expect(bodies).toEqual([]);
-    const dialog = await screen.findByRole('dialog', {
+    const dialog = await screen.findByRole('alertdialog', {
       name: actions.grantTitle('anna@example.com'),
     });
     await userEvent.click(within(dialog).getByRole('button', { name: actions.grantAdmin }));
@@ -40,7 +40,7 @@ describe('User actions', () => {
     await waitFor(() => expect(bodies).toEqual([{ role: 'admin' }]));
     expect(await screen.findByText(actions.granted('anna@example.com'))).toBeInTheDocument();
     await waitFor(() => expect(fetches.detail).toBe(2));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
   it('revokes Admin from an Admin who is not the last', async () => {
@@ -59,7 +59,9 @@ describe('User actions', () => {
 
     await userEvent.click(panelButton(panel, actions.revokeAdmin));
     await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: actions.revokeAdmin }),
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: actions.revokeAdmin,
+      }),
     );
 
     await waitFor(() => expect(bodies).toEqual([{ role: 'user' }]));
@@ -73,7 +75,7 @@ describe('User actions', () => {
     expect(grant).toHaveAttribute('aria-disabled', 'true');
     expect(grant).toHaveAccessibleName(`${actions.grantAdmin}. ${actions.reasons.guest}`);
     await userEvent.click(grant);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
   it('tells the Admin to unban a banned User before granting Admin', async () => {
@@ -180,13 +182,15 @@ describe('User actions', () => {
 
     await userEvent.click(panelButton(panel, actions.revokeAdmin));
     await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: actions.revokeAdmin }),
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: actions.revokeAdmin,
+      }),
     );
 
     expect(
       await screen.findByText('The last Admin cannot be demoted or banned.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
   });
 
   it('unbans a banned User after a confirmation', async () => {
@@ -202,7 +206,7 @@ describe('User actions', () => {
 
     await userEvent.click(panelButton(panel, actions.unban));
     await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: actions.unban }),
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: actions.unban }),
     );
 
     await waitFor(() => expect(unbanned).toBe(1));
@@ -222,7 +226,7 @@ describe('User actions', () => {
 
     await userEvent.click(panelButton(panel, actions.restore));
     await userEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: actions.restore }),
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: actions.restore }),
     );
 
     await waitFor(() => expect(restored).toBe(1));
