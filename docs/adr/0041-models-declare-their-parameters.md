@@ -1,6 +1,6 @@
 # ADR-0041: Models declare their Parameters; Nebula refuses the rest
 
-- **Status:** Proposed
+- **Status:** Accepted — implemented by epic NEB-1277. The app lets a User set effort only (NEB-1289 not planned)
 - **Date:** 2026-12-15
 - **Deciders:** @itsDaiton
 - **Related:** [ADR-0030](./0030-model-catalog-in-contracts-and-model-call-ledger.md) — extended: the catalog now declares what each Model accepts
