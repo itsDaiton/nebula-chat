@@ -5,7 +5,7 @@
       "release-type": "node",
       "component": "nebula-chat",
       "include-component-in-tag": true,
-      "exclude-paths": ["apps/**", "libs/**", "openapi/**"]
+      "exclude-paths": ["apps", "libs", "openapi"]
     },
     "apps/client": {
       "release-type": "node",
