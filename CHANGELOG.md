@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.13.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.4...nebula-chat-v10.13.5) (2027-01-01)
+
+
+### Bug Fixes
+
+* **client:** use readable wording on the admin Operations page ([#1484](https://github.com/itsDaiton/nebula-chat/issues/1484)) ([0f86143](https://github.com/itsDaiton/nebula-chat/commit/0f8614375fa056e3fd0a5177147bbc30491c12bd))
+
 ## [10.13.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.3...nebula-chat-v10.13.4) (2027-01-01)
 
 
