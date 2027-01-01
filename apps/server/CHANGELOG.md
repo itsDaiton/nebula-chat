@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.5.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.4.0...nebula-chat-server-v6.5.0) (2027-01-01)
+
+
+### Features
+
+* **server,client:** NEB-1267 revoke Live sockets and cap them per User ([#1471](https://github.com/itsDaiton/nebula-chat/issues/1471)) ([446b50d](https://github.com/itsDaiton/nebula-chat/commit/446b50df6ecb1dac5835e6d8f5b5dad24602f279))
+
 ## [6.4.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.3.0...nebula-chat-server-v6.4.0) (2027-01-01)
 
 
