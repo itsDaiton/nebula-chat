@@ -3,7 +3,7 @@ import type { QueuesTableProps } from '@/modules/admin/operations/types/types';
 import { resources } from '@/resources';
 import { formatCount } from '@/shared/utils/format/number';
 
-const text = resources.admin.operations.queues;
+const { queues: text, queueNames } = resources.admin.operations;
 const counts = ['waiting', 'active', 'delayed', 'failed'] as const;
 const columns = [
   { key: 'queue', label: text.columns.queue },
@@ -21,7 +21,7 @@ export const QueuesTable = ({ queues }: QueuesTableProps) => (
     <OperationsTable label={text.title} columns={columns}>
       {queues.map((queue) => (
         <tr key={queue.name}>
-          <td className="text-foreground">{queue.name}</td>
+          <td className="text-foreground">{queueNames[queue.name]}</td>
           {counts.map((count) => (
             <td key={count} className="text-right">
               {formatCount(queue[count])}

@@ -1,4 +1,5 @@
 import type { Effort } from '@nebula-chat/contracts';
+import type { OperationsQueueName } from '@/libs/api/generated/model/operationsQueueName';
 import { formatCount } from '@/shared/utils/format/number';
 import { plural } from '@/shared/utils/format/plural';
 import { formatShortId } from '@/shared/utils/format/id';
@@ -530,7 +531,7 @@ export const resources = {
       loading: 'Loading worker health and queues',
       tiles: { worker: 'Worker', waiting: 'Waiting jobs', failed: 'Failed jobs' },
       worker: {
-        answering: 'Answering',
+        healthy: 'Healthy',
         notAnswering: 'Not answering',
         instances: (count: number) => `${count} ${plural(count, 'instance', 'instances')}`,
       },
@@ -538,6 +539,11 @@ export const resources = {
         queue: (count: string, queue: string) => `${count} ${queue}`,
         none: 'None in any queue',
       },
+      queueNames: {
+        'direct-replies': 'Direct Replies',
+        runs: 'Runs',
+        'clarifying-question-timeout': 'Clarifying Question Timeout',
+      } satisfies Record<OperationsQueueName, string>,
       queues: {
         title: 'Queues',
         note: 'Counts are what Redis holds right now; a Redis restart empties them',

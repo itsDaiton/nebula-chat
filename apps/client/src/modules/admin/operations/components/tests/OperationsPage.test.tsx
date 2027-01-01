@@ -71,7 +71,7 @@ describe('Operations page', () => {
     await renderRoute('/admin/operations');
 
     const workerTile = await tile(text.tiles.worker);
-    expect(within(workerTile).getByText(text.worker.answering)).toBeInTheDocument();
+    expect(within(workerTile).getByText(text.worker.healthy)).toBeInTheDocument();
     expect(within(workerTile).getByText(text.worker.instances(1))).toBeInTheDocument();
     expect(within(await tile(text.tiles.waiting)).getByText('3')).toBeInTheDocument();
     expect(within(await tile(text.tiles.failed)).getByText('7')).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('Operations page', () => {
     await renderRoute('/admin/operations');
 
     expect(
-      within(await tile(text.tiles.failed)).getByText('3 direct-replies, 4 runs'),
+      within(await tile(text.tiles.failed)).getByText('3 Direct Replies, 4 Runs'),
     ).toBeInTheDocument();
     expect(
       within(await tile(text.tiles.waiting)).getByText(text.breakdown.none),
@@ -102,7 +102,7 @@ describe('Operations page', () => {
         .getAllByRole('row')
         .slice(1)
         .map((row) => row.textContent),
-    ).toEqual(['direct-replies2103', 'runs1104', 'clarifying-question-timeout0010']);
+    ).toEqual(['Direct Replies2103', 'Runs1104', 'Clarifying Question Timeout0010']);
     expect(screen.getByText(text.queues.note)).toBeInTheDocument();
   });
 
@@ -121,12 +121,12 @@ describe('Operations page', () => {
 
     const failed = await screen.findByRole('table', { name: text.failedJobs.title });
     const [runJob, replyJob] = within(failed).getAllByRole('row').slice(1);
-    expect(runJob).toHaveTextContent(/runs.*3.*ModelTimeout: the Orchestrator did not answer/);
+    expect(runJob).toHaveTextContent(/Runs.*3.*ModelTimeout: the Orchestrator did not answer/);
     expect(within(runJob!).getByRole('link', { name: text.failedJobs.openRun })).toHaveAttribute(
       'href',
       `/admin/runs?selected=${RUN_ID}`,
     );
-    expect(replyJob).toHaveTextContent(/direct-replies.*3.*ProviderRateLimited.*—/);
+    expect(replyJob).toHaveTextContent(/Direct Replies.*3.*ProviderRateLimited.*—/);
     expect(within(replyJob!).queryByRole('link')).not.toBeInTheDocument();
   });
 
