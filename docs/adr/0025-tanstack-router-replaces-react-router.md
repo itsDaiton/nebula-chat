@@ -1,6 +1,6 @@
 # ADR-0025: Migrate the client from react-router to file-based TanStack Router, before the redesign
 
-- **Status:** Proposed — to be implemented by the router migration epic
+- **Status:** Accepted — implemented by the router migration epic (NEB-528)
 - **Date:** 2026-10-18
 - **Deciders:** @itsDaiton
 - **Related:** [ADR-0012](./0012-adopt-tanstack-query-for-server-state.md) — TanStack Query for server state; [ADR-0024](./0024-shadcn-tailwind-base-ui-replace-chakra.md) — the redesign this precedes
