@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.12.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.4...nebula-chat-client-v6.12.5) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-dependencies group across 1 directory with 11 updates ([#1486](https://github.com/itsDaiton/nebula-chat/issues/1486)) ([c0dd84b](https://github.com/itsDaiton/nebula-chat/commit/c0dd84b5f914fbf9e0ec44d906ee56ad5664fe50))
+
 ## [6.12.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.3...nebula-chat-client-v6.12.4) (2027-01-01)
 
 
