@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.12.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.11.0...nebula-chat-v10.12.0) (2027-01-01)
+
+
+### Features
+
+* **server,worker,client:** NEB-1266 join a reply from another tab ([#1468](https://github.com/itsDaiton/nebula-chat/issues/1468)) ([cc81343](https://github.com/itsDaiton/nebula-chat/commit/cc81343f6f5b77174457e7f46c957a9f0d4eb772))
+
 ## [10.11.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.10.0...nebula-chat-v10.11.0) (2026-12-31)
 
 
