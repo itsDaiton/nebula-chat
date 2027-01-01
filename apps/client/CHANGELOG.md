@@ -1,5 +1,16 @@
 # Changelog
 
+## [7.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.5...nebula-chat-client-v7.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **client:** redesign every screen of the client ([#1507](https://github.com/itsDaiton/nebula-chat/issues/1507))
+
+### Features
+
+* **client:** redesign every screen of the client ([#1507](https://github.com/itsDaiton/nebula-chat/issues/1507)) ([557884f](https://github.com/itsDaiton/nebula-chat/commit/557884f7b86b1e327c4a6b203462e0de91760a01))
+
 ## [6.12.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.4...nebula-chat-client-v6.12.5) (2027-01-01)
 
 
