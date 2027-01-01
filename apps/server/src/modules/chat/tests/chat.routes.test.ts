@@ -1,7 +1,7 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { fromPartial } from '@total-typescript/shoehorn';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MODEL_CATALOG, serializeLiveEvent } from '@nebula-chat/contracts';
+import { MODEL_CATALOG } from '@nebula-chat/contracts';
 import type { DirectReplyJob, RunJob } from '@nebula-chat/contracts';
 import { liveChannel, parseLiveMessage } from '@nebula-chat/redis';
 import { env } from '@server/env';
@@ -1169,7 +1169,7 @@ describe('telling the User’s other tabs that a reply started', () => {
     expect(channel).toBe(liveChannel(REGISTERED_USER_ID));
     expect(parseLiveMessage(message ?? '')).toEqual({
       kind: 'event',
-      event: serializeLiveEvent({
+      event: JSON.stringify({
         type: 'reply.changed',
         sessionId: SESSION_ID,
       }),

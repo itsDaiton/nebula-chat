@@ -1,4 +1,4 @@
-import { SESSION_TITLE_MAX_LENGTH, serializeLiveEvent } from '@nebula-chat/contracts';
+import { SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
 import { liveChannel, parseLiveMessage } from '@nebula-chat/redis';
 import { fromPartial } from '@total-typescript/shoehorn';
 import type { FastifyInstance } from 'fastify';
@@ -690,7 +690,7 @@ describe('telling the User’s other tabs', () => {
     expect(channel).toBe(liveChannel(REGISTERED_USER_ID));
     expect(parseLiveMessage(message ?? '')).toEqual({
       kind: 'event',
-      event: serializeLiveEvent({
+      event: JSON.stringify({
         type: 'session.changed',
         sessionId: SESSION_ID,
       }),
