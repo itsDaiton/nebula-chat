@@ -9,6 +9,7 @@ import { resources } from '@/resources';
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
 import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { FieldError } from '@/shared/components/ui/field';
 import { initialsOf } from '@/shared/utils/initialsOf';
 
 const route = getRouteApi('/_app/admin/users');
@@ -49,11 +50,7 @@ export const UserDetailPanel = ({ onClose }: UserDetailPanelProps) => {
           <Skeleton className="h-24" />
         </output>
       )}
-      {selected && isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {text.loadFailed}
-        </p>
-      )}
+      {selected && isError && <FieldError>{text.loadFailed}</FieldError>}
       {user && <UserDetail user={user} />}
     </div>
   );

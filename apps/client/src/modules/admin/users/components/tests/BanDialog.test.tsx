@@ -33,7 +33,7 @@ describe('Ban dialog', () => {
     const panel = await openUserPanel();
 
     await userEvent.click(panelButton(panel, actions.ban));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('alertdialog');
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.untilDate }));
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.date }));
 
@@ -55,7 +55,9 @@ describe('Ban dialog', () => {
     const panel = await openUserPanel();
 
     await userEvent.click(panelButton(panel, actions.ban));
-    const dialog = await screen.findByRole('dialog', { name: text.ban.title('anna@example.com') });
+    const dialog = await screen.findByRole('alertdialog', {
+      name: text.ban.title('anna@example.com'),
+    });
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.confirm }));
     expect(await within(dialog).findByText(text.ban.reasonRequired)).toBeInTheDocument();
     expect(bodies).toEqual([]);
@@ -79,7 +81,7 @@ describe('Ban dialog', () => {
     const panel = await openUserPanel();
 
     await userEvent.click(panelButton(panel, actions.ban));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('alertdialog');
     expect(within(dialog).getByText(text.ban.reasonHint)).toBeInTheDocument();
     expect(within(dialog).getByText(text.ban.noteHint)).toBeInTheDocument();
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Spam');
@@ -104,7 +106,7 @@ describe('Ban dialog', () => {
     const panel = await openUserPanel();
 
     await userEvent.click(panelButton(panel, actions.ban));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('alertdialog');
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Spam');
     await userEvent.click(within(dialog).getByRole('textbox', { name: /Internal note/ }));
     await userEvent.paste('x'.repeat(2001));
@@ -126,7 +128,7 @@ describe('Ban dialog', () => {
     const panel = await openUserPanel();
 
     await userEvent.click(panelButton(panel, actions.ban));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('alertdialog');
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Spam');
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.untilDate }));
 
@@ -158,7 +160,7 @@ describe('Ban dialog', () => {
     const panel = await openUserPanel();
 
     await userEvent.click(panelButton(panel, actions.ban));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = await screen.findByRole('alertdialog');
     await userEvent.type(within(dialog).getByRole('textbox', { name: /Reason/ }), 'Spam');
     await userEvent.click(within(dialog).getByRole('button', { name: text.ban.confirm }));
 

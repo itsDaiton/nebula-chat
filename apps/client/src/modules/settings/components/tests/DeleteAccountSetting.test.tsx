@@ -191,26 +191,21 @@ describe('DeleteAccountSetting', () => {
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
     });
 
-    it('closes without deleting when the user clicks outside it', async () => {
-      const deletions = { requests: 0 };
-      server.use(
-        mockListAccounts(['credential']),
-        mockDeleteUser(() => {
-          deletions.requests += 1;
-        }),
-      );
+    it('stays open when the user clicks outside it, and closes on Escape', async () => {
+      server.use(mockListAccounts(['credential']));
       await renderPage('account');
 
-      await openDeleteDialog();
+      const dialog = await openDeleteDialog();
       // The open dialog makes the page behind it inert, the way a backdrop click reaches it.
       const user = userEvent.setup({ pointerEventsCheck: PointerEventsCheckLevel.Never });
+      // A dialog listens for outside clicks only a frame after it opens.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      await user.click(document.body);
+      expect(dialog).toBeVisible();
 
-      // The dialog listens for outside clicks only a frame after it opens, so click until it does.
-      await waitFor(async () => {
-        await user.click(document.body);
-        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-      });
-      expect(deletions.requests).toBe(0);
+      await user.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect(screen.getByRole('dialog', { name: resources.settings.title })).toBeInTheDocument();
     });
   });
 });

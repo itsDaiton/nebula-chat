@@ -8,6 +8,7 @@ import { resources } from '@/resources';
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
 import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
 import { Skeleton } from '@/shared/components/ui/skeleton';
+import { FieldError } from '@/shared/components/ui/field';
 import { initialsOf } from '@/shared/utils/initialsOf';
 
 const text = resources.admin.sessions.panel;
@@ -50,11 +51,7 @@ export const SessionMetaPanel = ({ onClose }: SessionMetaPanelProps) => {
           <Skeleton className="h-16" />
         </output>
       )}
-      {isError && (
-        <p role="alert" className="text-sm text-destructive">
-          {text.ownerFailed}
-        </p>
-      )}
+      {isError && <FieldError>{text.ownerFailed}</FieldError>}
       {session && <SessionFacts session={session} />}
     </div>
   );

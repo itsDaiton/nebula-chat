@@ -11,6 +11,7 @@ import { resolveUsageSearch } from '@/modules/admin/usage/utils/usageParams';
 import { switchDropsPin } from '@/modules/admin/usage/utils/usagePin';
 import { resources } from '@/resources';
 import { SkeletonList } from '@/shared/components/SkeletonList';
+import { FieldError } from '@/shared/components/ui/field';
 import { usePanelStore } from '@/shared/stores/usePanelStore';
 import { cn } from '@/shared/utils/cn';
 
@@ -53,11 +54,7 @@ export const UsagePage = () => {
         aria-busy={totalsStale}
         className={cn('px-4 pb-3.5 transition-opacity sm:px-6', totalsStale && 'opacity-60')}
       >
-        {totalsFailed && (
-          <p role="alert" className="text-base text-destructive">
-            {text.tilesFailed}
-          </p>
-        )}
+        {totalsFailed && <FieldError className="text-base">{text.tilesFailed}</FieldError>}
         {!totalsFailed &&
           (totalsPending ? (
             <output aria-label={text.tilesLoading}>

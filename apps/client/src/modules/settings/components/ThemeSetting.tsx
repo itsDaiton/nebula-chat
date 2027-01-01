@@ -4,6 +4,7 @@ import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { SettingsRow } from '@/modules/settings/components/SettingsRow';
 import { ThemePreview } from '@/modules/settings/components/ThemePreview';
 import { resources } from '@/resources';
+import { ToggleGroup, ToggleGroupItem } from '@/shared/components/ui/toggle-group';
 import { useIsDesktop } from '@/shared/hooks/useIsDesktop';
 import { cn } from '@/shared/utils/cn';
 
@@ -19,13 +20,16 @@ export const ThemeSetting = () => {
   return (
     <SettingsRow label={theme.label} description={theme.description} stacked>
       {hasRoom ? (
-        <fieldset aria-label={theme.label} className="flex gap-2">
+        <ToggleGroup
+          aria-label={theme.label}
+          value={[active]}
+          onValueChange={([next]) => next && setTheme(next)}
+          className="flex gap-2"
+        >
           {THEMES.map((mode) => (
-            <button
+            <ToggleGroupItem
               key={mode}
-              type="button"
-              aria-pressed={active === mode}
-              onClick={() => setTheme(mode)}
+              value={mode}
               className={cn(
                 'w-[120px] rounded-md p-1 text-left text-xs',
                 active === mode
@@ -38,9 +42,9 @@ export const ThemeSetting = () => {
                 {active === mode && <CheckIcon className="size-3.5" />}
                 {theme[mode]}
               </span>
-            </button>
+            </ToggleGroupItem>
           ))}
-        </fieldset>
+        </ToggleGroup>
       ) : (
         <SegmentedControl
           className="flex"
