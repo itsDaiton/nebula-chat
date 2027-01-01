@@ -6,7 +6,7 @@ import { resources } from '@/resources';
 import { formatTimestamp } from '@/shared/utils/format/date';
 import { formatCount } from '@/shared/utils/format/number';
 
-const text = resources.admin.operations.failedJobs;
+const { failedJobs: text, queueNames } = resources.admin.operations;
 const columns = (['failed', 'queue', 'attempts', 'error', 'run'] as const).map((key) => ({
   key,
   label: text.columns[key],
@@ -25,7 +25,7 @@ export const FailedJobsTable = ({ jobs }: FailedJobsTableProps) => (
         {jobs.map((job) => (
           <tr key={`${job.queue}|${job.id}`}>
             <td className="whitespace-nowrap">{formatTimestamp(job.failedAt)}</td>
-            <td className="whitespace-nowrap">{job.queue}</td>
+            <td className="whitespace-nowrap">{queueNames[job.queue]}</td>
             <td className="text-right">{formatCount(job.attemptsMade)}</td>
             {/* max-w-0 makes the cell take the leftover width and truncate; min-w keeps it readable on a phone. */}
             <td className="w-full max-w-0 min-w-48 truncate" title={job.error}>

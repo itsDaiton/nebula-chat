@@ -27,7 +27,7 @@ export const OperationsTiles = ({ operations }: OperationsTilesProps) => {
             aria-hidden
             className={cn('size-2.5 shrink-0 rounded-full', answering ? 'bg-success' : 'bg-faint')}
           />
-          {answering ? text.worker.answering : text.worker.notAnswering}
+          {answering ? text.worker.healthy : text.worker.notAnswering}
         </OperationsTile>
         <OperationsTile label={text.tiles.waiting} note={waiting.note}>
           {formatCount(waiting.total)}
