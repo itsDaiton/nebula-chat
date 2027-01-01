@@ -1,4 +1,5 @@
 import { fromPartial } from '@total-typescript/shoehorn';
+import { liveChannel, parseLiveMessage } from '@nebula-chat/redis';
 import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '@server/test/app';
@@ -43,7 +44,11 @@ vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
 vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 vi.mock('@server/redis', () => ({
-  redis: { connection: {}, close: vi.fn(async () => undefined) },
+  redis: {
+    connection: {},
+    pubsub: { publish: vi.fn(async () => 1) },
+    close: vi.fn(async () => undefined),
+  },
   closeRedis: vi.fn(async () => undefined),
 }));
 
@@ -55,6 +60,7 @@ vi.mock('@server/modules/stream/stream.repository', () => ({
 }));
 
 import { auth } from '@server/auth';
+import { redis } from '@server/redis';
 import { adminModerationRepository } from '@server/modules/admin/moderation/moderation.repository';
 import { auditRepository } from '@server/modules/audit/audit.repository';
 import { runRepository } from '@server/modules/run/run.repository';
@@ -336,6 +342,25 @@ describe('POST /api/admin/users/:id/ban', () => {
     );
   });
 
+  it('revokes the banned User’s Live channel once the ban is stored', async () => {
+    await send({ reason: 'spam' });
+
+    const publish = vi.mocked(redis.pubsub.publish);
+    expect(publish).toHaveBeenCalledOnce();
+    const [channel, message] = publish.mock.calls[0] ?? [];
+    expect(channel).toBe(liveChannel(USER_ID));
+    expect(parseLiveMessage(message ?? '')).toEqual({ kind: 'revoked' });
+    expect(mockedBanUser.mock.invocationCallOrder[0]).toBeLessThan(
+      publish.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it('bans even when the revoke cannot be published', async () => {
+    vi.mocked(redis.pubsub.publish).mockRejectedValueOnce(new Error('Connection is closed.'));
+
+    expect((await send({ reason: 'spam' })).statusCode).toBe(204);
+  });
+
   it('cancels the banned User’s waiting Runs', async () => {
     const RUN = '44444444-4444-4444-8444-444444444444';
     const QUESTION = '88888888-8888-4888-8888-888888888888';
@@ -393,6 +418,7 @@ describe('POST /api/admin/users/:id/ban', () => {
 
     expect(res.statusCode).toBe(400);
     expect(mockedBanUser).not.toHaveBeenCalled();
+    expect(redis.pubsub.publish).not.toHaveBeenCalled();
   });
 
   it('answers a typed conflict for a User who is already banned', async () => {

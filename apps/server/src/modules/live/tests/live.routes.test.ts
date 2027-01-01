@@ -1,4 +1,4 @@
-import { LIVE_CLOSE_MAX_LIFETIME } from '@nebula-chat/contracts';
+import { LIVE_CLOSE_MAX_LIFETIME, LIVE_CLOSE_REVOKED } from '@nebula-chat/contracts';
 import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
 import { liveChannel, serializeLiveMessage } from '@nebula-chat/redis';
 import type { FastifyInstance } from 'fastify';
@@ -20,6 +20,7 @@ vi.mock('@server/redis', async () => {
 import { auth } from '@server/auth';
 import { env } from '@server/env';
 import { openLiveSockets } from '@server/modules/live/live.metrics';
+import { liveService } from '@server/modules/live/live.service';
 import { redis } from '@server/redis';
 
 const mockedGetSession = vi.mocked(auth.api.getSession);
@@ -142,6 +143,15 @@ describe('GET /api/live', () => {
 
     await closeTab(tab);
     await vi.waitFor(() => expect(subscribers()).toBe(0));
+  });
+
+  it('closes a revoked User’s socket with 4401 and tells it nothing else', async () => {
+    const { closed, received } = await open();
+
+    liveService.revoke(REGISTERED_USER_ID, capture.logger);
+
+    await vi.waitFor(() => expect(closed).toHaveBeenCalledWith(LIVE_CLOSE_REVOKED));
+    expect(received).toEqual([]);
   });
 
   it('closes a socket whose channel could not be subscribed, so the tab tries again', async () => {

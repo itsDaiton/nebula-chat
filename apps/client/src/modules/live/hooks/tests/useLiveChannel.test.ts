@@ -10,7 +10,7 @@ import { getGetRunQueryKey } from '@/libs/api/generated/runs/runs';
 import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages';
 import { useLiveChannel } from '@/modules/live/hooks/useLiveChannel';
 import { stubWebSocket } from '@/test/webSocket';
-import { holdSession, mockGetSession, refreshSession } from '@/test/auth';
+import { aSession, holdSession, mockGetSession, refreshSession } from '@/test/auth';
 import { server as api } from '@/test/msw';
 import { createTestQueryClient, renderHookWithQueryClient } from '@/test/render';
 
@@ -110,6 +110,18 @@ describe('useLiveChannel', () => {
     unmount();
 
     expect(live.latest().closedWith).toBe(1000);
+  });
+
+  it('opens a new channel after a revoke once the same User signs in again', async () => {
+    renderLiveChannel();
+    live.latest().open();
+    live.latest().drop(4401);
+    const { session, user } = aSession();
+    api.use(mockGetSession({ user, session: { ...session, id: 'session-2' } }));
+
+    refreshSession();
+
+    await waitFor(() => expect(live.sockets).toHaveLength(2));
   });
 
   it('closes the socket with 1000 once the auth session ends', async () => {

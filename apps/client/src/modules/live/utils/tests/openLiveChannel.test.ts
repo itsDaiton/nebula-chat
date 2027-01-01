@@ -107,6 +107,36 @@ describe('openLiveChannel', () => {
     expect(server.sockets).toHaveLength(1);
   });
 
+  it('never reconnects once its User is revoked', () => {
+    server.latest().open();
+    server.latest().drop(4401);
+
+    vi.advanceTimersByTime(60_000);
+    window.dispatchEvent(new Event('online'));
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(server.sockets).toHaveLength(1);
+  });
+
+  it('waits to be visible again once evicted, then reconnects once and resyncs', () => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    server.latest().open();
+    server.latest().drop(4008);
+
+    vi.advanceTimersByTime(60_000);
+    window.dispatchEvent(new Event('online'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(server.sockets).toHaveLength(1);
+
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    server.latest().open();
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(server.sockets).toHaveLength(2);
+    expect(onReopen).toHaveBeenCalledOnce();
+  });
+
   it('opens no second socket when the tab becomes visible with one open', () => {
     server.latest().open();
 

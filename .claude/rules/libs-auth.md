@@ -13,6 +13,8 @@ paths:
   credential-account lookup) live in `betterAuthInternals.ts`. A hook never spells `'/sign-in/email'` itself.
 - **Who may act as an Admin** is `findAdminRefusal` (`adminRefusal.ts`). The CLI device approval and the server's
   `/api/admin/*` gate both call it; a second copy of those conditions is a bug waiting to disagree.
+- **Sign out everywhere and the start of an Account deletion** call `onAuthSessionsRevoked` (`revocation/`), on which the server closes the
+  User's Live channel sockets. A password reset or change revokes auth sessions without it.
 - **Building an error** that more than one hook throws (Pending deletion's 403) is one function; hooks never rebuild it.
 - A hook's logic is a named, exported function with a test. Only the thin `createAuthMiddleware` wrapper stays
   untested, so `auth.ts` is the only file left out of coverage.

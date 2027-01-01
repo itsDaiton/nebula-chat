@@ -10,6 +10,7 @@ import type { BanUserDTO, SetRoleDTO } from '@server/modules/admin/moderation/mo
 import { adminBlock } from '@server/modules/admin/users/users.eligibility';
 import { isBannedNow } from '@server/modules/admin/users/users.status';
 import { auditService } from '@server/modules/audit/audit.service';
+import { liveService } from '@server/modules/live/live.service';
 import { runService } from '@server/modules/run/run.service';
 import type { RequestLogger } from '@server/utils/requestLogger';
 import { orNotFound } from '@server/utils/orNotFound';
@@ -89,6 +90,7 @@ export const adminModerationService = {
       body: { userId, ...(reason && { banReason: reason }), ...(banExpiresIn && { banExpiresIn }) },
       headers,
     });
+    liveService.revoke(userId, logger);
     await auditService.append({
       actorType: 'admin',
       actorUserId: adminId,

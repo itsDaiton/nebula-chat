@@ -33,7 +33,8 @@ const processor = (answer: 'valid' | 'invalid' | Error) =>
     pubsub: {
       publish: async (channel, message) => {
         if (publishError) throw publishError;
-        const event: unknown = JSON.parse(parseLiveMessage(message)?.event ?? 'null');
+        const live = parseLiveMessage(message);
+        const event: unknown = live?.kind === 'event' ? JSON.parse(live.event) : null;
         published.push({ channel, event, status: own.rows.get(ID)?.status });
         return 1;
       },

@@ -39,5 +39,5 @@ the browser over SSE, resumable from a Redis Stream (ADR-0014), and that transpo
 ## Consequences
 
 - Own key polling is deleted; a pending key is refreshed by its event or the next reconnect.
-- Two realtime transports: one per kind of traffic. The upgrade route is rate limited and caps a User at 10 sockets (`docs/rate-limits.md`).
+- Two realtime transports: one per kind of traffic. The upgrade route is rate limited and caps a User at 10 sockets per server instance (`docs/rate-limits.md`).
 - An 11th socket closes the User's oldest with 4008, and that tab reconnects only when it is next visible, so evicted tabs can't evict each other in a loop.

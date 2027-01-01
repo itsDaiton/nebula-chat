@@ -5,7 +5,13 @@ import { createMemoryPubSub } from '@server/test/memoryPubSub';
 
 const fakeSocket = () => {
   const sent: string[] = [];
-  return { sent, send: (data: string) => void sent.push(data) };
+  const closed: number[] = [];
+  return {
+    sent,
+    closed,
+    send: (data: string) => void sent.push(data),
+    close: (code: number) => void closed.push(code),
+  };
 };
 
 const ADA = liveChannel('ada');
@@ -70,6 +76,45 @@ describe('createLiveHub', () => {
 
     expect(before.sent).toEqual([]);
     expect(after.sent).toEqual(['changed']);
+  });
+
+  it('closes every socket of a revoked User with 4401, on every instance, and sends nothing', async () => {
+    const [here, there, stranger] = [fakeSocket(), fakeSocket(), fakeSocket()];
+    await hub.join('ada', here);
+    await createLiveHub(redis.pubsub).join('ada', there);
+    await hub.join('grace', stranger);
+
+    await redis.pubsub.publish(ADA, serializeLiveMessage({ kind: 'revoked' }));
+
+    expect([here.closed, there.closed]).toEqual([[4401], [4401]]);
+    expect([here.sent, there.sent]).toEqual([[], []]);
+    expect(stranger.closed).toEqual([]);
+  });
+
+  it('closes a User’s oldest socket with 4008 to make room for their 11th', async () => {
+    const stranger = fakeSocket();
+    await hub.join('grace', stranger);
+    const sockets = Array.from({ length: 12 }, fakeSocket);
+    for (const socket of sockets.slice(0, 10)) await hub.join('ada', socket);
+    expect(sockets.flatMap(({ closed }) => closed)).toEqual([]);
+
+    // The evicted one has not finished closing when the next joins: it must not be picked twice.
+    for (const socket of sockets.slice(10)) await hub.join('ada', socket);
+
+    const [first, second, ...kept] = sockets;
+    expect([first?.closed, second?.closed]).toEqual([[4008], [4008]]);
+    expect(kept.flatMap(({ closed }) => closed)).toEqual([]);
+    expect(stranger.closed).toEqual([]);
+  });
+
+  it('keeps listening when an evicted socket leaves', async () => {
+    const sockets = Array.from({ length: 11 }, fakeSocket);
+    for (const socket of sockets) await hub.join('ada', socket);
+
+    await hub.leave('ada', sockets[0] ?? fakeSocket());
+    await publish(ADA, 'changed');
+
+    expect(sockets.map(({ sent }) => sent.length)).toEqual([0, ...Array<number>(10).fill(1)]);
   });
 
   it('forwards nothing it cannot read', async () => {

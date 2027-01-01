@@ -37,7 +37,13 @@ export {
 export { replyUsageSchema } from './replyStreamEvent';
 export type { ReplyStreamEvent, ReplyUsage } from './replyStreamEvent';
 // Live channel: what the server tells an open tab has changed (ADR-0040)
-export { LIVE_CLOSE_MAX_LIFETIME, parseLiveEvent, serializeLiveEvent } from './liveEvent';
+export {
+  LIVE_CLOSE_MAX_LIFETIME,
+  LIVE_CLOSE_OVER_CAP,
+  LIVE_CLOSE_REVOKED,
+  parseLiveEvent,
+  serializeLiveEvent,
+} from './liveEvent';
 export type { LiveEvent } from './liveEvent';
 
 // The model catalog: the Models a Session may be bound to, with their limits and prices (ADR-0030)

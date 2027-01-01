@@ -8,7 +8,8 @@ export const memoryPublisher = (operations: string[] = []) => {
   const published: { channel: string; event: LiveEvent | null }[] = [];
   const pubsub: LivePublisher = {
     publish: async (channel, message) => {
-      const event = parseLiveEvent(parseLiveMessage(message)?.event ?? '');
+      const live = parseLiveMessage(message);
+      const event = live?.kind === 'event' ? parseLiveEvent(live.event) : null;
       published.push({ channel, event });
       operations.push(`publish:${event?.type}`);
       return 1;

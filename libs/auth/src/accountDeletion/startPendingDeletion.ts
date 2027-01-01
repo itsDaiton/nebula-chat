@@ -4,6 +4,7 @@ import { deleteSessionCookie } from 'better-auth/cookies';
 import type { DbClient } from '@nebula-chat/db';
 import { findCredentialAccount } from '../betterAuthInternals';
 import type { HookContext } from '../betterAuthInternals';
+import type { OnAuthSessionsRevoked } from '../revocation/authSessionsRevoked';
 import {
   DELETE_ACCOUNT_REJECTION_MESSAGES,
   findDeleteAccountRejection,
@@ -31,7 +32,11 @@ const assertConfirmed = async (
 };
 
 /** Confirms an Account deletion, then starts its Pending deletion in place of better-auth's hard delete. */
-export const startPendingDeletion = async (db: DbClient, ctx: HookContext) => {
+export const startPendingDeletion = async (
+  db: DbClient,
+  ctx: HookContext,
+  onAuthSessionsRevoked: OnAuthSessionsRevoked,
+) => {
   const authSession = await getSessionFromCtx(ctx);
   // No session is better-auth's own 401.
   if (!authSession) return;
@@ -55,6 +60,7 @@ export const startPendingDeletion = async (db: DbClient, ctx: HookContext) => {
   await assertConfirmed(ctx, authSession, body?.password, credential?.password);
   await markPendingDeletion(db, authSession.user.id, new Date());
   await internalAdapter.deleteUserSessions(authSession.user.id);
+  onAuthSessionsRevoked(authSession.user.id);
   deleteSessionCookie(ctx);
   // The shape better-auth answers a delete with, so the client sees no change.
   return ctx.json({ success: true, message: 'User deleted' });

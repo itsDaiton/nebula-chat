@@ -1,8 +1,5 @@
-/**
- * What travels on a User's Live channel between server instances (ADR-0040). An `event` carries the string to forward
- * to the browser as it is: the lib knows payload strings, not `@nebula-chat/contracts` events.
- */
-export type LiveMessage = { kind: 'event'; event: string };
+/** What travels on a User's Live channel: `event` is a payload string a browser gets as it is; `revoked` stays on the instances, which close the User's sockets. */
+export type LiveMessage = { kind: 'event'; event: string } | { kind: 'revoked' };
 
 export const serializeLiveMessage = (message: LiveMessage): string => JSON.stringify(message);
 
@@ -16,5 +13,6 @@ export const parseLiveMessage = (raw: string): LiveMessage | null => {
   }
   if (typeof value !== 'object' || value === null) return null;
   const { kind, event } = value as { kind?: unknown; event?: unknown };
+  if (kind === 'revoked') return { kind };
   return kind === 'event' && typeof event === 'string' ? { kind, event } : null;
 };

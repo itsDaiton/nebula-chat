@@ -14,4 +14,6 @@ The numbers live in code: `rateLimit` options and `privilegedRoutes.plugin.ts` i
   asks the provider whether the key works.
 - **Opening a Live channel (`GET /api/live`, 60 a minute) is limited loosely:** a deploy drops every tab behind one address at once. The
   browser hides the `429`, so a refused tab sees an ordinary drop and tries again with backoff.
+- **A User holds at most 10 Live channel sockets per server instance.** An 11th closes their oldest with 4008, and that tab reconnects only
+  when it is next visible. This bounds what one Guest can hold, as the upgrade limit bounds only how fast they open.
 - The Message and Spend allowances are quotas, not rate limits: they answer `403`. Chat has no per-User rate limit.

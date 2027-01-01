@@ -34,6 +34,7 @@ const buildAuth = (
     baseURL: 'http://localhost:3000',
     trustedOrigins: ['http://localhost:5173'],
     sendEmail: vi.fn(),
+    onAuthSessionsRevoked: vi.fn(),
     errorURL: 'http://localhost:5173/auth',
     deviceVerificationURL: 'http://localhost:5173/device',
     socialProviders,
@@ -218,6 +219,7 @@ describe('createAuth rate limiting', () => {
         baseURL: 'http://localhost:3000',
         trustedOrigins: ['http://localhost:5173'],
         sendEmail: vi.fn(),
+        onAuthSessionsRevoked: vi.fn(),
       });
       await signIn(auth, headers).catch(() => undefined);
     } finally {
@@ -467,6 +469,7 @@ describe('createAuth CLI session lifetime', () => {
       secret: 'test-secret-that-is-long-enough-for-better-auth',
       baseURL: 'http://localhost:3000',
       sendEmail: vi.fn(),
+      onAuthSessionsRevoked: vi.fn(),
     });
     const before = auth.options.databaseHooks!.session!.create!.before as SessionBefore;
 

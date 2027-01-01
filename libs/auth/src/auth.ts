@@ -1,7 +1,6 @@
 import { betterAuth } from 'better-auth';
 import type { Auth, User as BetterAuthUser, Session as BetterAuthSession } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { createAuthMiddleware } from 'better-auth/api';
 import {
   admin,
   anonymous,
@@ -34,6 +33,7 @@ import { pendingDeletionSignInPlugin } from './accountDeletion/pendingDeletionSi
 import { restoreAccountPlugin } from './accountDeletion/restoreAccount';
 import type { OnUserDeleted } from './accountDeletion/userDeletion';
 import { userDeletionHooks } from './accountDeletion/userDeletion';
+import { createAfterHook } from './afterHook';
 import { adminTrustDevicePlugin } from './adminTrustDevice';
 import { ADMIN_ROLES } from './adminRoles';
 import { passwordResetEmail, verificationEmail } from './authEmails';
@@ -43,10 +43,10 @@ import { cliBearerPlugin, cliLoginPlugin } from './cliLogin';
 import { toBetterAuthLogHandler } from './logger';
 import { markEmailVerified } from './markEmailVerified';
 import type { EmailSender } from './resend';
+import type { OnAuthSessionsRevoked } from './revocation/authSessionsRevoked';
 import { withProviderImageKept } from './socialProviders';
 import type { SocialProviderCredentials } from './socialProviders';
 import { APP_NAME, EMAIL_LINK_TTL_SECONDS } from './emailLink';
-import { markTwoFactorVerifiedSession } from './twoFactorSession';
 
 // Per client IP, keyed by path; `window` is in seconds. A custom rule replaces better-auth's default for that path.
 const AUTH_RATE_LIMIT_RULES = {
@@ -84,6 +84,8 @@ export type CreateAuthConfig = {
   socialProviders?: SocialProviderCredentials;
   /** Deletes what a deleted User kept outside Postgres, once the row is gone; a rejection is only logged. */
   onUserDeleted?: OnUserDeleted;
+  /** Hears that a User's auth sessions were all revoked, by Sign out everywhere or the start of an Account deletion. */
+  onAuthSessionsRevoked: OnAuthSessionsRevoked;
 };
 
 /**
@@ -103,6 +105,7 @@ export const createAuth = ({
   deviceVerificationURL,
   socialProviders = {},
   onUserDeleted,
+  onAuthSessionsRevoked,
 }: CreateAuthConfig): Auth =>
   // Safe since only the options generic differs from the base `Auth` we expose.
   // eslint-disable-next-line no-restricted-syntax -- better-auth 1.7 made `Auth` invariant, so it cannot widen
@@ -173,8 +176,8 @@ export const createAuth = ({
         sendEmail(await verificationEmail({ user, url })),
     },
     hooks: {
-      before: createBeforeHook(db),
-      after: createAuthMiddleware(markTwoFactorVerifiedSession),
+      before: createBeforeHook(db, onAuthSessionsRevoked),
+      after: createAfterHook(onAuthSessionsRevoked),
     },
     databaseHooks: {
       session: { create: { before: createPendingDeletionSessionHook(db, errorURL) } },

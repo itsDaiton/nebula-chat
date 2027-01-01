@@ -12,6 +12,7 @@ export type { StreamEntry } from './streams';
 
 // Live channel: the envelope between server instances (ADR-0040)
 export { parseLiveMessage, serializeLiveMessage } from './liveMessage';
+export type { LiveMessage } from './liveMessage';
 
 // Key helpers (the lib owns the key/hash scheme)
 export { liveChannel, replyCacheKey, REPLY_STREAM_RECORD_TTL_SECONDS } from './keys';
