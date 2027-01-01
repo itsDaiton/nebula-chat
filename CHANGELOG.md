@@ -1,5 +1,14 @@
 # Changelog
 
+## [10.13.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.2...nebula-chat-v10.13.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **client:** stop colouring admin changes as good or bad ([#1438](https://github.com/itsDaiton/nebula-chat/issues/1438)) ([e345778](https://github.com/itsDaiton/nebula-chat/commit/e345778573cc7141062045b32ea25bee1b17c8b8))
+* correct the status of ADRs 0025, 0027, 0029 and 0033 ([#1477](https://github.com/itsDaiton/nebula-chat/issues/1477)) ([645ed78](https://github.com/itsDaiton/nebula-chat/commit/645ed78144cf9a54b5eb2fe9c07085824122e04c))
+* NEB-1277 accept ADR-0041 on Model Parameters ([#1476](https://github.com/itsDaiton/nebula-chat/issues/1476)) ([f3fa49c](https://github.com/itsDaiton/nebula-chat/commit/f3fa49c512f73f629e69bec5df6de46e8305729e))
+
 ## [10.13.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.1...nebula-chat-v10.13.2) (2027-01-01)
 
 

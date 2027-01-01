@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.12.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.0...nebula-chat-client-v6.12.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **client:** stop colouring admin changes as good or bad ([#1438](https://github.com/itsDaiton/nebula-chat/issues/1438)) ([e345778](https://github.com/itsDaiton/nebula-chat/commit/e345778573cc7141062045b32ea25bee1b17c8b8))
+
 ## [6.12.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.11.0...nebula-chat-client-v6.12.0) (2027-01-01)
 
 
