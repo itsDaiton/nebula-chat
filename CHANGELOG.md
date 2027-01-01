@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.13.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.5...nebula-chat-v10.13.6) (2027-01-01)
+
+
+### Bug Fixes
+
+* **client:** use shadcn for the last hand-written controls ([#1483](https://github.com/itsDaiton/nebula-chat/issues/1483)) ([c0ef646](https://github.com/itsDaiton/nebula-chat/commit/c0ef646004bf5fbb1b2ae8ac9316bebf413be8a8))
+
 ## [10.13.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.4...nebula-chat-v10.13.5) (2027-01-01)
 
 
