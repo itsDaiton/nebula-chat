@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.12.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.12.0...nebula-chat-v10.12.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** bump glob from 14.0.6 to 14.0.9 ([#1464](https://github.com/itsDaiton/nebula-chat/issues/1464)) ([df94524](https://github.com/itsDaiton/nebula-chat/commit/df945241581303b5a31edab9aec78e4409d30478))
+
 ## [10.12.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.11.0...nebula-chat-v10.12.0) (2027-01-01)
 
 
