@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.5.0...nebula-chat-contracts-v2.6.0) (2027-01-01)
+
+
+### Features
+
+* **server,client:** NEB-1267 revoke Live sockets and cap them per User ([#1471](https://github.com/itsDaiton/nebula-chat/issues/1471)) ([446b50d](https://github.com/itsDaiton/nebula-chat/commit/446b50df6ecb1dac5835e6d8f5b5dad24602f279))
+
 ## [2.5.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.4.0...nebula-chat-contracts-v2.5.0) (2027-01-01)
 
 
