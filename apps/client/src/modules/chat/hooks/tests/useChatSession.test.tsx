@@ -195,7 +195,7 @@ describe('useChatSession', () => {
     // Post-stream navigation arrives with the reply already streamed; reloading it would flash.
     useChatStreamStore.setState({
       sessionId: SESSION_ID,
-      history: [{ id: 'live', role: 'assistant', content: 'streamed' }],
+      history: [{ id: 'live', savedId: 'm1', role: 'assistant', content: 'streamed' }],
     });
     serveSession([aMessage('m1', SESSION_ID, 'assistant', 'streamed')]);
 
@@ -203,6 +203,117 @@ describe('useChatSession', () => {
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(chat().history.map((m) => m.id)).toEqual(['live']);
+  });
+
+  describe('once another tab has moved the open Session on', () => {
+    const asked = { id: 'row-1', savedId: 'm1', role: 'user' as const, content: 'q1' };
+    const answered = { id: 'row-2', savedId: 'm2', role: 'assistant' as const, content: 'a1' };
+    const FAILED = { status: 'failed', error: 'boom' } as const;
+    const saved = [
+      aMessage('m1', SESSION_ID, 'user', 'q1'),
+      aMessage('m2', SESSION_ID, 'assistant', 'a1'),
+      aMessage('m3', SESSION_ID, 'user', 'q2'),
+      aMessage('m4', SESSION_ID, 'assistant', 'a2'),
+    ];
+    const contents = () => chat().history.map(({ content }) => content);
+
+    it('takes in a prompt and its reply this thread never saw', async () => {
+      useChatStreamStore.setState({ sessionId: SESSION_ID, history: [asked, answered] });
+      serveSession(saved);
+
+      renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+      await waitFor(() => expect(contents()).toEqual(['q1', 'a1', 'q2', 'a2']));
+    });
+
+    it('takes in a reply regenerated under a prompt it has', async () => {
+      useChatStreamStore.setState({ sessionId: SESSION_ID, history: [asked, answered] });
+      serveSession([
+        aMessage('m1', SESSION_ID, 'user', 'q1'),
+        aMessage('m5', SESSION_ID, 'assistant', 'a1, again'),
+      ]);
+
+      renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+      await waitFor(() => expect(contents()).toEqual(['q1', 'a1, again']));
+    });
+
+    it('takes in a new prompt over a reply that failed here', async () => {
+      const error = { id: 'row-2', role: 'assistant' as const, content: 'boom' };
+      useChatStreamStore.setState({
+        sessionId: SESSION_ID,
+        history: [asked, error],
+        reply: FAILED,
+      });
+      serveSession(saved);
+
+      renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+      await waitFor(() => expect(contents()).toEqual(['q1', 'a1', 'q2', 'a2']));
+      expect(chat().reply).toEqual(IDLE_REPLY);
+    });
+
+    it('takes in a newer reply over one that was stopped here', async () => {
+      useChatStreamStore.setState({
+        sessionId: SESSION_ID,
+        history: [asked, answered],
+        reply: { status: 'stopped' },
+      });
+      serveSession([
+        aMessage('m1', SESSION_ID, 'user', 'q1'),
+        aMessage('m5', SESSION_ID, 'assistant', 'a1, again'),
+      ]);
+
+      renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+      await waitFor(() => expect(contents()).toEqual(['q1', 'a1, again']));
+      expect(chat().reply).toEqual(IDLE_REPLY);
+    });
+
+    it('keeps the error of a regeneration that failed here over the older reply it still has cached', async () => {
+      const error = { id: 'row-3', role: 'assistant' as const, content: 'boom' };
+      useChatStreamStore.setState({
+        sessionId: SESSION_ID,
+        history: [asked, error],
+        reply: FAILED,
+      });
+      serveSession(saved.slice(0, 2));
+
+      const { result } = renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(contents()).toEqual(['q1', 'boom']);
+    });
+
+    it('keeps the error of a send that failed after its prompt was stored', async () => {
+      const unconfirmed = { id: 'row-3', role: 'user' as const, content: 'q2' };
+      const error = { id: 'row-4', role: 'assistant' as const, content: 'boom' };
+      useChatStreamStore.setState({
+        sessionId: SESSION_ID,
+        history: [asked, answered, unconfirmed, error],
+        reply: FAILED,
+      });
+      serveSession(saved.slice(0, 3));
+
+      const { result } = renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(contents()).toEqual(['q1', 'a1', 'q2', 'boom']);
+    });
+
+    it('keeps the thread while a reply streams into it', async () => {
+      useChatStreamStore.setState({
+        sessionId: SESSION_ID,
+        history: [asked, answered],
+        reply: { status: 'streaming' },
+      });
+      serveSession(saved);
+
+      const { result } = renderHookWithQueryClient(() => useChatSession(SESSION_ID));
+
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      expect(contents()).toEqual(['q1', 'a1']);
+    });
   });
 
   it('clears the chat when the route leaves the session', async () => {

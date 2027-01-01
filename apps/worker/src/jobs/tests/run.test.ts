@@ -6,6 +6,7 @@ import { getModel } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
 import { TooManyRequestsError } from '@nebula-chat/errors';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
+import { liveChannel } from '@nebula-chat/redis';
 import { createKeyResolver } from '@worker/ownKeys/keyResolver';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
@@ -14,6 +15,7 @@ import {
   generateKeyPair,
   memoryOwnKeys,
 } from '@worker/ownKeys/tests/ownKeyFakes';
+import { memoryPublisher } from '@worker/live/tests/liveFakes';
 import { createRunProcessor } from '@worker/jobs/run';
 import { memoryLedger, memoryStream } from '@worker/jobs/tests/replyFakes';
 import {
@@ -122,6 +124,7 @@ let db: ReturnType<typeof memoryRuns>;
 let stepRows: ReturnType<typeof memorySteps>;
 let redis: ReturnType<typeof memoryStream>;
 let ledger: ReturnType<typeof memoryLedger>;
+let live: ReturnType<typeof memoryPublisher>;
 let log: ReturnType<typeof captureLogger>;
 let checkpointer: MemorySaver;
 let searches: string[];
@@ -143,6 +146,7 @@ const run = (
     runs: db.store,
     steps: stepRows.store,
     stream: redis.stream,
+    pubsub: live.pubsub,
     ledger: ledger.ledger,
     checkpointer,
     models,
@@ -191,6 +195,7 @@ const reset = () => {
   db = memoryRuns();
   stepRows = memorySteps();
   redis = memoryStream();
+  live = memoryPublisher();
   ledger = memoryLedger();
   log = captureLogger();
   checkpointer = new MemorySaver();
@@ -212,6 +217,14 @@ const reset = () => {
 beforeEach(reset);
 
 describe('the Run job', () => {
+  it('tells the owner’s tabs that the Session’s reply ended', async () => {
+    await run(happyModels().models);
+
+    expect(live.published).toEqual([
+      { channel: liveChannel(USER_ID), event: { type: 'reply.changed', sessionId: SESSION_ID } },
+    ]);
+  });
+
   it('ends completed, its answer persisted as an assistant Message linked to the Run', async () => {
     await run(happyModels().models);
 
@@ -1320,6 +1333,22 @@ describe('a Clarifying question', () => {
     expect(eventLines(log.lines, 'chat.run.waiting')).toMatchObject([
       { 'nebula.duration_ms': expect.any(Number) },
     ]);
+  });
+
+  it('tells the owner’s tabs once the Run waits', async () => {
+    let statusWhenTold: string | undefined;
+    const { publish } = live.pubsub;
+    live.pubsub.publish = async (channel, message) => {
+      statusWhenTold = db.runs.get(RUN_ID)?.status;
+      return publish(channel, message);
+    };
+
+    await run(askingModels().models);
+
+    expect(live.published).toEqual([
+      { channel: liveChannel(USER_ID), event: { type: 'reply.changed', sessionId: SESSION_ID } },
+    ]);
+    expect(statusWhenTold).toBe('waiting');
   });
 
   it('resumes with the answer without repeating earlier Steps or the asking turn, and ends completed', async () => {

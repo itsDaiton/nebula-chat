@@ -6,6 +6,7 @@ const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 describe('live events', () => {
   it.each([
     { type: 'session.changed', sessionId: SESSION_ID },
+    { type: 'reply.changed', sessionId: SESSION_ID },
     { type: 'ownKey.changed' },
   ] as const)('reads back the $type event it wrote', (event) => {
     expect(parseLiveEvent(serializeLiveEvent(event))).toEqual(event);

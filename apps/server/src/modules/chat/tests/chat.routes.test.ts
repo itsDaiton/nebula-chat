@@ -1,8 +1,9 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { fromPartial } from '@total-typescript/shoehorn';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MODEL_CATALOG } from '@nebula-chat/contracts';
+import { MODEL_CATALOG, parseLiveEvent } from '@nebula-chat/contracts';
 import type { DirectReplyJob, RunJob } from '@nebula-chat/contracts';
+import { liveChannel, parseLiveMessage } from '@nebula-chat/redis';
 import { env } from '@server/env';
 import { createTestApp } from '@server/test/app';
 import { replyStreams } from '@server/test/memoryReplyStreams';
@@ -58,7 +59,11 @@ vi.mock('@server/modules/user/user.repository', () => ({
 
 // @server/redis is the boundary to Redis: stream owners live in memory.
 vi.mock('@server/redis', () => ({
-  redis: { connection: {}, close: vi.fn(async () => undefined) },
+  redis: {
+    connection: {},
+    pubsub: { publish: vi.fn(async () => 1) },
+    close: vi.fn(async () => undefined),
+  },
   closeRedis: vi.fn(async () => undefined),
 }));
 
@@ -88,6 +93,9 @@ vi.mock('@server/queue/clarifyingQuestionTimeout', () => ({
 vi.mock('@server/queue/queues', () => ({ closeQueue: vi.fn(async () => undefined) }));
 
 import { removeClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
+import { enqueueDirectReply } from '@server/queue/directReply';
+import { enqueueRun } from '@server/queue/run';
+import { redis } from '@server/redis';
 import { auth } from '@server/auth';
 import { messageRepository } from '@server/modules/message/message.repository';
 import { modelCallRepository } from '@server/modules/modelCall/modelCall.repository';
@@ -503,7 +511,6 @@ describe('POST /api/sessions/:sessionId/messages', () => {
   });
 
   it('answers 500 when the job cannot be enqueued', async () => {
-    const { enqueueDirectReply } = await import('@server/queue/directReply.js');
     vi.mocked(enqueueDirectReply).mockRejectedValueOnce(new Error('redis down'));
 
     const res = await send(validBody);
@@ -1118,5 +1125,69 @@ describe('GET /api/chat/spend-allowance', () => {
     const res = await getAllowance();
 
     expect(res.json()).toEqual({ capped: false });
+  });
+});
+
+describe('telling the User’s other tabs that a reply started', () => {
+  const publish = vi.mocked(redis.pubsub.publish);
+
+  const replies = [
+    { kind: 'a Direct reply', enqueue: vi.mocked(enqueueDirectReply), plan: () => undefined },
+    {
+      kind: 'a Run',
+      enqueue: vi.mocked(enqueueRun),
+      plan: () =>
+        sessionRepo.findOwned.mockResolvedValue(
+          fromPartial({
+            id: SESSION_ID,
+            userId: REGISTERED_USER_ID,
+            model: 'gpt-6-luna',
+            parameters: {},
+            replyMode: 'run',
+          }),
+        ),
+    },
+    {
+      kind: 'a waiting Run’s answer',
+      enqueue: vi.mocked(enqueueRun),
+      plan: () =>
+        runRepo.claimWaitingTx.mockResolvedValue({
+          id: RUN_ID,
+          messageId: MESSAGE_ID,
+          questionMessageId: null,
+        }),
+    },
+  ];
+
+  it.each(replies)('publishes reply.changed to the owner once $kind is enqueued', async (reply) => {
+    reply.plan();
+
+    expect((await send(validBody)).statusCode).toBe(202);
+
+    expect(publish).toHaveBeenCalledOnce();
+    const [channel, message] = publish.mock.calls[0] ?? [];
+    expect(channel).toBe(liveChannel(REGISTERED_USER_ID));
+    expect(parseLiveEvent(parseLiveMessage(message ?? '')?.event ?? '')).toEqual({
+      type: 'reply.changed',
+      sessionId: SESSION_ID,
+    });
+    expect(reply.enqueue.mock.invocationCallOrder[0]).toBeLessThan(
+      publish.mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it.each(replies)('publishes nothing when $kind cannot be enqueued', async (reply) => {
+    reply.plan();
+    reply.enqueue.mockRejectedValueOnce(new Error('Connection is closed.'));
+
+    expect((await send(validBody)).statusCode).toBe(500);
+
+    expect(publish).not.toHaveBeenCalled();
+  });
+
+  it('still answers 202 when the publish fails', async () => {
+    publish.mockRejectedValueOnce(new Error('Connection is closed.'));
+
+    expect((await send(validBody)).statusCode).toBe(202);
   });
 });

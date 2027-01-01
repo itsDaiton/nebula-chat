@@ -2,7 +2,9 @@ import { MemorySaver } from '@langchain/langgraph';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { RunJob } from '@nebula-chat/contracts';
 import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
+import { liveChannel } from '@nebula-chat/redis';
 import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/clarifyingQuestionTimeout';
+import { memoryPublisher } from '@worker/live/tests/liveFakes';
 import type { WaitingRun, WaitingRunStore } from '@worker/runs/waitingRunStore';
 
 const RUN_ID = '55555555-5555-4555-8555-555555555555';
@@ -16,6 +18,7 @@ const IDS: WaitingRun = {
 
 let status: string;
 let currentQuestionId: string;
+let live: ReturnType<typeof memoryPublisher>;
 let log: ReturnType<typeof captureLogger>;
 let cancelled: boolean;
 let enqueued: RunJob[];
@@ -39,12 +42,14 @@ const fire = (data: unknown = { runId: RUN_ID, questionMessageId: QUESTION_ID })
     enqueueRun: async (job) => {
       enqueued.push(job);
     },
+    pubsub: live.pubsub,
     logger: log.logger,
   })({ id: 'job-1', data });
 
 beforeEach(() => {
   status = 'waiting';
   currentQuestionId = QUESTION_ID;
+  live = memoryPublisher();
   log = captureLogger();
   cancelled = false;
   enqueued = [];
@@ -73,6 +78,19 @@ describe('the Clarifying question timeout job', () => {
     expect(status).toBe('cancelled');
     expect(deleted).toEqual([RUN_ID]);
     expect(enqueued).toEqual([]);
+  });
+
+  it('tells the owner’s tabs that a waiting Run was cancelled', async () => {
+    cancelled = true;
+
+    await fire();
+
+    expect(live.published).toEqual([
+      {
+        channel: liveChannel(IDS.userId),
+        event: { type: 'reply.changed', sessionId: IDS.sessionId },
+      },
+    ]);
   });
 
   it('does nothing when an answer settled the Run first', async () => {

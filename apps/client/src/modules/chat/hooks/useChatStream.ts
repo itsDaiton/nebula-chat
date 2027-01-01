@@ -20,8 +20,10 @@ import {
   savedPromptId,
   startRun,
   withEmptyReply,
+  withJoinedReply,
   withPrompt,
   withSavedPrompt,
+  withSavedReply,
 } from '@/modules/chat/streaming/replyHistory';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import {
@@ -75,7 +77,7 @@ export const useChatStream = () => {
   const acceptSend = ({ messageId, streamId, runId }: SentMessage) => {
     const { reply: sent, markStreaming, setHistory } = chat();
     markStreaming(streamId);
-    setHistory((prev) => withSavedPrompt(prev, messageId));
+    setHistory((prev) => withSavedReply(withSavedPrompt(prev, messageId), streamId));
     if (runId) {
       setHistory((prev) => startRun(prev, runId));
       useInspectorStore.getState().showRun(runId);
@@ -130,15 +132,14 @@ export const useChatStream = () => {
     }
   };
 
-  // Re-attaches to a reply still in flight, say after a page reload: the stream replays from its
+  // Re-attaches to a reply still in flight, say after a page reload or when another tab sent it: the stream replays from its
   // start into a fresh assistant Message after the saved ones, so nothing is missing or doubled.
   const resume = async ({ sessionId, streamId, runId }: ResumeStreamOptions) => {
     const { reply, streamId: followed, history, beginResume } = chat();
     // Already following it, or this tab just did and the Session read is not yet refreshed.
     if (isReplyInFlight(reply) || followed === streamId) return;
     const signal = beginReply();
-    // A reload just after the worker persisted the reply already lists it; the replay replaces it.
-    beginResume(sessionId, streamId, withEmptyReply(history.filter(({ id }) => id !== streamId)));
+    beginResume(sessionId, streamId, withJoinedReply(history, streamId));
     if (runId) {
       // The stream names its Run only once it ends, and the card needs it from the start.
       chat().setHistory((prev) => startRun(prev, runId));

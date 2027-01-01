@@ -34,6 +34,7 @@ import { aSession, holdSession, mockGetSession } from '@/test/auth';
 import { effortCatalog } from '@/test/models';
 import { mockOpenReplyStream, mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
 import { server } from '@/test/msw';
+import { stubWebSocket } from '@/test/webSocket';
 
 vi.mock('@/shared/hooks/useThemeMode', () => ({
   useThemeMode: () => ({ themeMode: 'light', toggleThemeMode: vi.fn() }),
@@ -307,7 +308,10 @@ describe('ChatPage', () => {
       mockReplyStream(sseFrame('token', { token: 'hi there' }), sseFrame('end', {})),
       getListMessagesMockHandler(async () => {
         await held;
-        return [aMessage('m1', 'user', 'hello'), aMessage('m2', 'assistant', 'hi there')];
+        return [
+          aMessage('22222222-2222-4222-8222-222222222222', 'user', 'hello'),
+          aMessage('33333333-3333-4333-8333-333333333333', 'assistant', 'hi there'),
+        ];
       }),
     );
     const { router } = await renderPage();
@@ -1051,7 +1055,11 @@ describe('ChatPage', () => {
 
     it('keeps the error once the Session it created has loaded', async () => {
       serveFailedFirstReply();
-      server.use(getListMessagesMockHandler([aMessage('m1', 'user', 'hello')]));
+      server.use(
+        getListMessagesMockHandler([
+          aMessage('22222222-2222-4222-8222-222222222222', 'user', 'hello'),
+        ]),
+      );
       await renderPage();
 
       await userEvent.type(
@@ -1138,5 +1146,126 @@ describe('ChatPage', () => {
       expect(await screen.findByLabelText(resources.chat.composer.label)).toBeInTheDocument();
       expect(screen.queryByText(resources.settings.archived.bar)).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('a reply sent from another tab', () => {
+  const STREAM_ID = '33333333-3333-4333-8333-333333333333';
+  const OTHER_ID = '44444444-4444-4444-8444-444444444444';
+  const realWebSocket = globalThis.WebSocket;
+  // Only this one: `unstubAllGlobals` would drop the stubs the test setup installs.
+  afterEach(() => vi.stubGlobal('WebSocket', realWebSocket));
+
+  const serveSession = (
+    activeStreamId: string | null,
+    ...messages: ReturnType<typeof aMessage>[]
+  ) =>
+    server.use(
+      getGetSessionMockHandler({
+        ...aChatSession(SESSION_ID, 'Chat'),
+        activeStreamId,
+        activeRunId: null,
+        waitingRun: null,
+      }),
+      getListMessagesMockHandler(messages),
+    );
+
+  const asked = aMessage('m1', 'user', 'a question');
+  const answered = aMessage('m2', 'assistant', 'an answer');
+  const askedThere = aMessage('m3', 'user', 'asked in the other tab');
+
+  const openSession = async () => {
+    const live = stubWebSocket();
+    serveSession(null, asked, answered);
+    await renderPage(`/s/${SESSION_ID}`);
+    await screen.findByText('an answer', {}, { timeout: 3000 });
+    live.latest().open();
+    const tell = (sessionId = SESSION_ID) =>
+      live.latest().receive(JSON.stringify({ type: 'reply.changed', sessionId }));
+    return { tell };
+  };
+
+  it('streams live into this one, once, and stays when it ends', async () => {
+    const { tell } = await openSession();
+    const stream = mockOpenReplyStream(sseFrame('token', { token: 'Written' }, '1-1'));
+    const opened: string[] = [];
+    server.use(
+      http.get(API_ROUTE.replyStream, ({ params }) => void opened.push(String(params.streamId))),
+      stream.handler,
+    );
+    serveSession(STREAM_ID, asked, answered, askedThere);
+
+    tell();
+
+    expect(await screen.findByText('Written')).toBeInTheDocument();
+    expect(screen.getByText('asked in the other tab')).toBeInTheDocument();
+    expect(screen.getByText('an answer')).toBeInTheDocument();
+
+    const reply = aMessage(STREAM_ID, 'assistant', 'Written live');
+    serveSession(null, asked, answered, askedThere, reply);
+    stream.finish(sseFrame('token', { token: ' live' }, '1-2'), sseFrame('end', {}, '1-3'));
+    tell();
+
+    expect(await screen.findByText('Written live')).toBeInTheDocument();
+    await waitFor(() => expect(isReplyInFlight(useChatStreamStore.getState().reply)).toBe(false));
+    expect(screen.getAllByText('asked in the other tab')).toHaveLength(1);
+    expect(opened).toEqual([STREAM_ID]);
+  });
+
+  it('shows as saved when it ended before this tab could join', async () => {
+    const { tell } = await openSession();
+    serveSession(null, asked, answered, askedThere, aMessage('m4', 'assistant', 'already done'));
+
+    tell();
+
+    expect(await screen.findByText('already done')).toBeInTheDocument();
+    expect(screen.getByText('asked in the other tab')).toBeInTheDocument();
+  });
+
+  it('changes nothing here when it belongs to another Session', async () => {
+    const { tell } = await openSession();
+    let lists = 0;
+    server.use(
+      getListSessionsMockHandler(() => {
+        lists += 1;
+        return { sessions: [], nextCursor: null, hasMore: false };
+      }),
+    );
+    // Served, but never asked for: this Session is not the one that changed.
+    serveSession(STREAM_ID, asked, answered, askedThere);
+
+    tell(OTHER_ID);
+
+    await waitFor(() => expect(lists).toBeGreaterThan(0));
+    expect(screen.queryByText('asked in the other tab')).not.toBeInTheDocument();
+    expect(useChatStreamStore.getState().reply).toEqual(IDLE_REPLY);
+  });
+
+  it('is not joined by the tab that sent it, which hears of it too', async () => {
+    const { tell } = await openSession();
+    const stream = mockOpenReplyStream(sseFrame('token', { token: 'Mine' }, '1-1'));
+    let opened = 0;
+    server.use(
+      http.get(API_ROUTE.replyStream, () => void (opened += 1)),
+      stream.handler,
+      getSendMessageMockHandler({ messageId: 'm3', streamId: STREAM_ID }),
+    );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: resources.chat.composer.label }),
+      'asked here{Enter}',
+    );
+    await screen.findByText('Mine');
+    serveSession(STREAM_ID, asked, answered, aMessage('m3', 'user', 'asked here'));
+
+    tell();
+    // The Session still names the stream for a moment after it ended here.
+    stream.finish(sseFrame('end', {}, '1-2'));
+    await waitFor(() => expect(isReplyInFlight(useChatStreamStore.getState().reply)).toBe(false));
+    tell();
+    await delay(50);
+
+    expect(opened).toBe(1);
+    expect(screen.getAllByText('asked here')).toHaveLength(1);
+    expect(screen.getByText('Mine')).toBeInTheDocument();
   });
 });

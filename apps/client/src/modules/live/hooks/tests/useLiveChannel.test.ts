@@ -6,6 +6,7 @@ import {
   getListSessionsQueryKey,
 } from '@/libs/api/generated/sessions/sessions';
 import { getListOwnKeysQueryKey } from '@/libs/api/generated/own-keys/own-keys';
+import { getGetRunQueryKey } from '@/libs/api/generated/runs/runs';
 import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages';
 import { useLiveChannel } from '@/modules/live/hooks/useLiveChannel';
 import { stubWebSocket } from '@/test/webSocket';
@@ -23,6 +24,9 @@ const KEYS = {
   otherSession: getGetSessionQueryKey(OTHER_SESSION_ID),
   ownKeys: getListOwnKeysQueryKey(),
   messages: getListMessagesQueryKey({ sessionId: SESSION_ID }),
+  otherMessages: getListMessagesQueryKey({ sessionId: OTHER_SESSION_ID }),
+  openRun: getGetRunQueryKey('open'),
+  endedRun: getGetRunQueryKey('ended'),
 };
 
 let live: ReturnType<typeof stubWebSocket>;
@@ -30,6 +34,7 @@ let live: ReturnType<typeof stubWebSocket>;
 const renderLiveChannel = () => {
   const queryClient = createTestQueryClient();
   for (const key of Object.values(KEYS)) queryClient.setQueryData(key, {});
+  queryClient.setQueryData(KEYS.endedRun, { finishedAt: '2026-11-16T00:00:00.000Z' });
   const stale = () =>
     Object.entries(KEYS)
       .filter(([, key]) => queryClient.getQueryState(key)?.isInvalidated)
@@ -60,6 +65,15 @@ describe('useLiveChannel', () => {
     expect(stale()).toEqual(['list', 'infiniteList', 'session']);
   });
 
+  it('refreshes the Session, its Messages, the lists and any open Run when a reply starts or ends', () => {
+    const { stale } = renderLiveChannel();
+    live.latest().open();
+
+    live.latest().receive(JSON.stringify({ type: 'reply.changed', sessionId: SESSION_ID }));
+
+    expect(stale()).toEqual(['list', 'infiniteList', 'session', 'messages', 'openRun']);
+  });
+
   it('refreshes the Own keys on their event', () => {
     const { stale } = renderLiveChannel();
     live.latest().open();
@@ -76,7 +90,7 @@ describe('useLiveChannel', () => {
     live.latest().drop(4000);
     live.latest().open();
 
-    expect(stale()).toEqual(['list', 'infiniteList', 'session', 'otherSession', 'ownKeys']);
+    expect(stale()).toEqual(Object.keys(KEYS).filter((name) => name !== 'endedRun'));
   });
 
   it('changes nothing on a message it cannot read', () => {

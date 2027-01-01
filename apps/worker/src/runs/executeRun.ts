@@ -1,6 +1,7 @@
 import type { BaseCheckpointSaver, StateSnapshot } from '@langchain/langgraph';
 import type { RunJob } from '@nebula-chat/contracts';
 import { NotFoundError } from '@nebula-chat/errors';
+import type { LivePublisher } from '@worker/live/publishLiveEvent';
 import { loadConversation } from '@worker/messages/loadConversation';
 import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import { executeReply } from '@worker/replies/executeReply';
@@ -26,6 +27,7 @@ export type RunDeps = Pick<
   keys: KeyResolverFactory;
   runs: RunStore;
   stream: ReplyStreamWriter;
+  pubsub: LivePublisher;
   /** Postgres in production, in memory in tests; the Run's id is the thread. */
   checkpointer: BaseCheckpointSaver;
   runTimeoutMs: number;
@@ -75,7 +77,7 @@ export const executeRun = async (
   await executeReply(
     {
       ...deps,
-      streamId: job.streamId,
+      reply: job,
       keys,
       label: 'Run',
       event: 'chat.run.completed',

@@ -15,13 +15,13 @@ export const useChatSession = (sessionId: string | undefined) => {
   const detail = useSessionDetail(sessionId);
   const messages = useSessionMessages(sessionId, mapSessionMessages);
 
-  // Opening waits for a fresh Session, whose Parameters go to the composer; once open, its refetches change nothing here.
+  // Opening waits for a fresh Session, whose Parameters go to the composer; once open, a refetch leaves the composer alone.
   const isOpen = useChatStreamStore((chat) => chat.sessionId === sessionId);
   const isDetailReady = detail.isSuccess && (isOpen || !detail.isFetching);
   // A refetch in flight means the cached messages are stale (a stream just ended).
   const isSettled = isDetailReady && messages.isSuccess && !messages.isFetching;
 
-  // Guarded render-time sync (no effect): the chat history follows the route.
+  // Guarded render-time sync (no effect): the chat history follows the route, and what other tabs add to it.
   syncRoutedChat(
     sessionId,
     isSettled ? { history: messages.data, parameters: detail.data.parameters } : null,

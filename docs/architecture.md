@@ -327,6 +327,9 @@ sequenceDiagram
 ```
 
 - **Events.** Creating, renaming, archiving and restoring a Session send `session.changed`. The tab that made the change gets it too.
+  `reply.changed` goes out when a reply is enqueued and when it ends for any reason, a Run that starts waiting on its question included. A tab
+  showing that Session refetches it with its Messages, and joins the stream it names over SSE, from the start
+  (`useReplyResume`); the tab that sent it is already following. Once the reply ended, the refetch shows what was saved.
   When the worker has checked an Own key it sends `ownKey.changed`, and the tab refetches the User's Own keys.
 - **Lost events.** Pub/sub reaches only whoever listens at that moment, so every open after the first is a resync: the tab
   invalidates every query the channel keeps fresh (`liveInvalidations.ts`). A publish that fails is logged and never fails the write.
@@ -395,7 +398,7 @@ sequenceDiagram
   entry, and the client skips any entry at or before it, so no token is lost or doubled. Once the
   stream has expired the relay answers 404 and the client shows the persisted Message instead.
 - **Re-attach.** `GET /api/sessions/:sessionId` names the Session's reply still in flight as
-  `activeStreamId`, and the Run producing it as `activeRunId`; a page reloaded mid-reply, or a Session opened again after leaving it mid-reply,
+  `activeStreamId`, and the Run producing it as `activeRunId`; a page reloaded mid-reply, or a Session opened again after leaving it mid-reply, or open in another tab,
   follows it from its start.
 - **Cancel.** `POST /api/streams/:streamId/cancel` (owner-checked; a no-op once the reply has
   ended) raises `stream-cancel:{streamId}`. The worker polls it while streaming, aborts the

@@ -1,15 +1,12 @@
 import type { RunJob } from '@nebula-chat/contracts';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
-import type { Logger } from '@nebula-chat/otel';
 import { endStream } from '@worker/replies/replyStream';
-import type { ReplyStreamWriter } from '@worker/replies/replyStream';
+import type { ReplyEndDeps } from '@worker/replies/replyStream';
 import type { ClarifyingQuestion } from '@worker/runs/askUserTool';
 import type { RunStore } from '@worker/runs/runStore';
 
-type PauseDeps = {
+type PauseDeps = ReplyEndDeps & {
   runs: RunStore;
-  stream: ReplyStreamWriter;
-  logger: Logger;
   /** Schedules the delayed job that ends the Run's wait for an answer. */
   scheduleQuestionTimeout: (
     runId: string,
@@ -23,9 +20,10 @@ export const pauseForAnswer = async (
   job: RunJob,
   { questionMessageId, question }: ClarifyingQuestion,
   tokensUsed: number,
-  { runs, stream, logger, scheduleQuestionTimeout }: PauseDeps,
+  deps: PauseDeps,
   startMs: number,
 ): Promise<void> => {
+  const { runs, stream, logger, scheduleQuestionTimeout } = deps;
   // Scheduled either way: the job id names the question, and a job that finds the Run settled does nothing.
   await runs.markWaiting(job.runId, tokensUsed);
   await stream.append(job.streamId, {
@@ -34,7 +32,7 @@ export const pauseForAnswer = async (
     questionMessageId,
     question,
   });
-  await endStream(job.streamId, { type: 'end' }, stream);
+  await endStream(job, { type: 'end' }, deps);
   await scheduleQuestionTimeout(job.runId, questionMessageId, job.keyRefs);
   logEvent(
     componentLogger(logger, 'chat'),

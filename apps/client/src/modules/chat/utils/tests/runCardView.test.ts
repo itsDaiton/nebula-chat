@@ -15,6 +15,16 @@ describe('runCardView', () => {
     expect(view.summary).toBe('');
   });
 
+  it('takes the end of a Run cancelled while it waited from the saved Run', () => {
+    const view = runCardView({
+      live: { status: null, steps: [] },
+      saved: { ...aRun(), status: 'cancelled' },
+      isStreaming: false,
+    });
+
+    expect(view.status).toBe('cancelled');
+  });
+
   it('summarises a saved Run by its Step count and duration', () => {
     const view = runCardView({ saved: aRun(), isStreaming: false });
 

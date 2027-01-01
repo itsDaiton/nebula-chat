@@ -19,9 +19,13 @@ const withSaved = (live: RunProgress, saved: Run): RunProgress => ({
   }),
 });
 
-const toRun = (live: RunProgress | undefined, saved: Run | undefined) => {
+const toRun = ({ live, saved, isStreaming }: RunCardInput) => {
   if (!saved) return live ?? null;
-  return live ? withSaved(live, saved) : mapSavedRun(saved);
+  if (!live) return mapSavedRun(saved);
+  const run = withSaved(live, saved);
+  // A Run that ended while it waited had no stream left to say so.
+  const hasEndedUnseen = !isStreaming && live.status === null && saved.finishedAt !== null;
+  return hasEndedUnseen ? { ...run, status: mapSavedRun(saved).status } : run;
 };
 
 // How many Steps an ended Run took, and for how long once it is saved.
@@ -33,8 +37,9 @@ const endedSummary = (run: RunProgress | null, saved: Run | undefined) => {
 };
 
 /** What the card draws: the live Run, filled in from the saved one, else the saved one alone, with its status and summary line. */
-export const runCardView = ({ live, saved, isStreaming, stepsDone }: RunCardInput): RunCardView => {
-  const run = toRun(live, saved);
+export const runCardView = (input: RunCardInput): RunCardView => {
+  const { saved, isStreaming, stepsDone } = input;
+  const run = toRun(input);
   if (stepsDone !== undefined) {
     return { run, status: 'waiting', summary: text.stepsDone(stepsDone), turn: 0 };
   }

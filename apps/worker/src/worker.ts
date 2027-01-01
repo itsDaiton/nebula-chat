@@ -81,6 +81,7 @@ const start = async (): Promise<void> => {
     processor: createDirectReplyProcessor({
       store: directReplyRepository,
       stream,
+      pubsub: redis.pubsub,
       cache: redis.cache,
       ledger: modelCallRepository,
       streamChat,
@@ -107,6 +108,7 @@ const start = async (): Promise<void> => {
       runs: runRepository,
       steps: stepRepository,
       stream,
+      pubsub: redis.pubsub,
       ledger: modelCallRepository,
       checkpointer,
       models: { structured: (request) => invokeStructured(request), chat: createLLM },
@@ -126,6 +128,7 @@ const start = async (): Promise<void> => {
       checkpointer,
       isCancelled: (runId) => redis.replyStreams.isRunCancelled(runId),
       enqueueRun: (job) => enqueueRun(runQueue, job, retry),
+      pubsub: redis.pubsub,
       logger,
     }),
   });
