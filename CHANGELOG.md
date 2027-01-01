@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.13.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.0...nebula-chat-v10.13.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **server:** check auth fresh when a Live channel opens ([#1474](https://github.com/itsDaiton/nebula-chat/issues/1474)) ([5b2d381](https://github.com/itsDaiton/nebula-chat/commit/5b2d381d863aabec651d8a13f0a9ad95fcf118a8))
+
 ## [10.13.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.12.1...nebula-chat-v10.13.0) (2027-01-01)
 
 
