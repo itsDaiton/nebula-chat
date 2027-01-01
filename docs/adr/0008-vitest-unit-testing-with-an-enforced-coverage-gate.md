@@ -33,6 +33,9 @@ Adopt **Vitest as the single test runner for every package**, with one test file
 
 ### Unit tests only — no testcontainers, no live database
 
+**Amendment proposed 2027-01-02.** [ADR-0046](./0046-mock-sessions-and-containerised-end-to-end-tests.md) adds end-to-end tests with
+Testcontainers in `apps/tests`, outside the merge gate. Every other package stays unit tests only.
+
 The first testing ticket deliberately ships **unit tests only**. Database-backed integration tests, testcontainers, and autocannon load testing are all out of scope.
 
 Route handlers are still tested, through **Fastify's built-in `app.inject()`** against a real `buildApp()`
