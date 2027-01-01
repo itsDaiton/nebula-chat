@@ -37,6 +37,8 @@ const makeDb = (selectRows: unknown[][] = []) => {
   return { db: db as unknown as DbClient, update: db.update, set };
 };
 
+const onAuthSessionsRevoked = vi.fn();
+
 const build = (db: DbClient) =>
   createAuth({
     db,
@@ -45,6 +47,7 @@ const build = (db: DbClient) =>
     secret: 'test-secret-that-is-long-enough-for-better-auth',
     baseURL: 'http://localhost:3000',
     sendEmail: vi.fn(),
+    onAuthSessionsRevoked,
     errorURL: 'http://localhost:5173/auth',
   });
 
@@ -86,7 +89,10 @@ const hookContext = ({
   return { ctx: ctx as unknown as HookContext, deleteUserSessions, verifyPassword };
 };
 
-beforeEach(() => vi.mocked(deleteSessionCookie).mockClear());
+beforeEach(() => {
+  vi.mocked(deleteSessionCookie).mockClear();
+  onAuthSessionsRevoked.mockClear();
+});
 
 const PASSWORD_ACCOUNT = { providerId: 'credential', password: 'hash' };
 
@@ -104,6 +110,7 @@ describe('createAuth Account deletion', () => {
 
     expect(set).toHaveBeenCalledWith({ pendingDeletionAt: NOW });
     expect(deleteUserSessions).toHaveBeenCalledWith('user-1');
+    expect(onAuthSessionsRevoked).toHaveBeenCalledExactlyOnceWith('user-1');
     expect(deleteSessionCookie).toHaveBeenCalledOnce();
     // The response the client got when the delete was immediate.
     expect(result).toEqual({ success: true, message: 'User deleted' });
@@ -125,6 +132,7 @@ describe('createAuth Account deletion', () => {
 
     expect(set).not.toHaveBeenCalled();
     expect(deleteUserSessions).not.toHaveBeenCalled();
+    expect(onAuthSessionsRevoked).not.toHaveBeenCalled();
   });
 
   it('still requires the password of a User who has one', async () => {

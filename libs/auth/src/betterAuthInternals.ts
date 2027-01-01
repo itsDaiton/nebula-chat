@@ -8,6 +8,7 @@ export const AUTH_PATHS = {
   signInEmail: '/sign-in/email',
   signUpEmail: '/sign-up/email',
   deviceToken: '/device/token',
+  revokeSessions: '/revoke-sessions',
   twoFactorVerify: ['/two-factor/verify-totp', '/two-factor/verify-backup-code'],
 } as const;
 

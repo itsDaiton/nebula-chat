@@ -1,4 +1,4 @@
-import { SESSION_TITLE_MAX_LENGTH, parseLiveEvent } from '@nebula-chat/contracts';
+import { SESSION_TITLE_MAX_LENGTH, serializeLiveEvent } from '@nebula-chat/contracts';
 import { liveChannel, parseLiveMessage } from '@nebula-chat/redis';
 import { fromPartial } from '@total-typescript/shoehorn';
 import type { FastifyInstance } from 'fastify';
@@ -688,9 +688,12 @@ describe('telling the User’s other tabs', () => {
     expect(publish).toHaveBeenCalledOnce();
     const [channel, message] = publish.mock.calls[0] ?? [];
     expect(channel).toBe(liveChannel(REGISTERED_USER_ID));
-    expect(parseLiveEvent(parseLiveMessage(message ?? '')?.event ?? '')).toEqual({
-      type: 'session.changed',
-      sessionId: SESSION_ID,
+    expect(parseLiveMessage(message ?? '')).toEqual({
+      kind: 'event',
+      event: serializeLiveEvent({
+        type: 'session.changed',
+        sessionId: SESSION_ID,
+      }),
     });
   });
 

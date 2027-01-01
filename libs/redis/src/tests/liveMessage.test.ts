@@ -8,6 +8,12 @@ describe('live messages', () => {
     expect(parseLiveMessage(serializeLiveMessage(message))).toEqual(message);
   });
 
+  it('reads back a revoke', () => {
+    expect(parseLiveMessage(serializeLiveMessage({ kind: 'revoked' }))).toEqual({
+      kind: 'revoked',
+    });
+  });
+
   it.each([
     ['not JSON', 'nope'],
     ['null', 'null'],

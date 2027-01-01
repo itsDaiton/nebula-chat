@@ -335,7 +335,9 @@ sequenceDiagram
   invalidates every query the channel keeps fresh (`liveInvalidations.ts`). A publish that fails is logged and never fails the write.
 - **Staying alive.** The server pings every 30 s, under Cloudflare's 100 s idle limit, and terminates a socket that left the last ping unanswered.
 - **Closing.** After an hour the server closes with 4000 and the tab reconnects at once, which checks its auth session again. A
-  shutdown closes with 1001. On any other drop the tab waits a random time up to 0.5 s, doubling to 30 s, or until it is online or visible again.
+  shutdown closes with 1001. Ban, the start of an Account deletion and Sign out everywhere publish a revoke on the User's channel, which every instance
+  keeps to itself: it closes that User's sockets with 4401, and the tab never reconnects. A User's 11th socket on an instance closes their oldest with 4008;
+  that tab waits until it is next visible. On any other drop the tab waits a random time up to 0.5 s, doubling to 30 s, or until it is online or visible again.
 
 ## Direct reply
 

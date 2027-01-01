@@ -26,6 +26,12 @@ export type LiveEvent = z.infer<typeof liveEventSchema>;
 /** The server's close code for a socket at its maximum lifetime: the tab reconnects at once, which re-checks auth. */
 export const LIVE_CLOSE_MAX_LIFETIME = 4000;
 
+/** The server's close code once a User's auth sessions are revoked: the tab never reconnects. */
+export const LIVE_CLOSE_REVOKED = 4401;
+
+/** The server's close code for a User's oldest socket over the cap: the tab waits until it is next visible, or evicted tabs would evict each other in a loop. */
+export const LIVE_CLOSE_OVER_CAP = 4008;
+
 /** The string sent to the browser. */
 export const serializeLiveEvent = (event: LiveEvent): string =>
   JSON.stringify(liveEventSchema.parse(event));

@@ -30,6 +30,7 @@ const build = ({
     secret: 'test-secret-that-is-long-enough-for-better-auth',
     baseURL: 'http://localhost:3000',
     sendEmail: vi.fn(),
+    onAuthSessionsRevoked: vi.fn(),
     onUserDeleted,
   });
   const deleteUser = auth.options.user!.deleteUser!;

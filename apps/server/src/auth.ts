@@ -3,6 +3,7 @@ import type { AuthInstance } from '@nebula-chat/auth';
 import { db } from '@server/db';
 import { env } from '@server/env';
 import { logger } from '@server/logger';
+import { liveService } from '@server/modules/live/live.service';
 import { deleteProfileImageOfDeletedUser } from '@server/modules/profileImage/profileImage.fileDeletion';
 import { profileImageStore } from '@server/profileImageStore';
 import { redis } from '@server/redis';
@@ -25,4 +26,5 @@ export const auth: AuthInstance = createAuth({
   socialProviders: socialProvidersFromEnv(env),
   // A deleted User's uploaded Profile image goes with them; a failed delete is only logged.
   onUserDeleted: deleteProfileImageOfDeletedUser(profileImageStore, logger),
+  onAuthSessionsRevoked: (userId) => liveService.revoke(userId, logger),
 });

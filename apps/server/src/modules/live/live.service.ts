@@ -4,6 +4,7 @@ import type { LiveEvent } from '@nebula-chat/contracts';
 import { logEvent } from '@nebula-chat/otel';
 import type { EventLogger } from '@nebula-chat/otel';
 import { liveChannel, serializeLiveMessage } from '@nebula-chat/redis';
+import type { LiveMessage } from '@nebula-chat/redis';
 import { startHeartbeat } from '@server/modules/live/live.heartbeat';
 import { createLiveHub } from '@server/modules/live/live.hub';
 import { openLiveSockets } from '@server/modules/live/live.metrics';
@@ -16,17 +17,26 @@ const CLOSE_INTERNAL_ERROR = 1011;
 
 const hub = createLiveHub(redis.pubsub);
 
-const sendToUser = async (userId: string, event: LiveEvent): Promise<void> => {
-  const message = serializeLiveMessage({ kind: 'event', event: serializeLiveEvent(event) });
-  await redis.pubsub.publish(liveChannel(userId), message);
+const sendToUser = (
+  userId: string,
+  message: LiveMessage,
+  what: string,
+  log: RequestLogger,
+): void => {
+  redis.pubsub.publish(liveChannel(userId), serializeLiveMessage(message)).catch((err: unknown) => {
+    logEvent(log, 'warn', 'live.publish.failed', { err }, `Could not publish ${what}`);
+  });
 };
 
 export const liveService = {
   /** Tells every open tab of a User what changed; call it after the write commits. Never fails the write: a lost event is repaired by a resync. */
   publish(userId: string, event: LiveEvent, log: RequestLogger): void {
-    sendToUser(userId, event).catch((err: unknown) => {
-      logEvent(log, 'warn', 'live.publish.failed', { err }, `Could not publish ${event.type}`);
-    });
+    sendToUser(userId, { kind: 'event', event: serializeLiveEvent(event) }, event.type, log);
+  },
+
+  /** Closes every socket of a User, on every instance, once their auth sessions are revoked. A lost one still ends at its maximum lifetime. */
+  revoke(userId: string, log: RequestLogger): void {
+    sendToUser(userId, { kind: 'revoked' }, 'the revoke', log);
   },
 
   /** Runs one open socket until it closes. */

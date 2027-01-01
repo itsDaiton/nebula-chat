@@ -19,7 +19,8 @@ Redis access is provided by the **`@nebula-chat/redis`** lib, registered by
 
 - **better-auth's secondary storage** (`authStore`, ADR-0010) and **worker presence** (`pubsub`, ADR-0044): every worker subscribes to `WORKER_PRESENCE_CHANNEL`, and Operations counts the subscribers.
 - **The Live channel** (`pubsub`, ADR-0040): `liveService.publish`, and the worker's `publishLiveEvent`, send on the User's `liveChannel`, in the lib's `LiveMessage` envelope, and
-  each instance's hub (`modules/live/live.hub.ts`) listens while it holds one of that User's sockets. Only the envelope's `event` reaches a browser.
+  each instance's hub (`modules/live/live.hub.ts`) listens while it holds one of that User's sockets. Only the envelope's `event` reaches a browser;
+  `liveService.revoke` sends `revoked`, on which the hub closes the User's sockets.
 - **Reply streams** (`replyStreams`, ADR-0014): the lib owns the whole protocol, both halves, and every key it uses
   (`stream`, `stream-ended`, `stream-cancel`, `run-cancel`, `stream-owner`, `session-stream`). No app builds a key or
   a flag by hand; the worker appends, ends and polls through `redis.replyStreams`, the server through

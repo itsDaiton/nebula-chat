@@ -1,4 +1,9 @@
-import { LIVE_CLOSE_MAX_LIFETIME, parseLiveEvent } from '@nebula-chat/contracts';
+import {
+  LIVE_CLOSE_MAX_LIFETIME,
+  LIVE_CLOSE_OVER_CAP,
+  LIVE_CLOSE_REVOKED,
+  parseLiveEvent,
+} from '@nebula-chat/contracts';
 import type { LiveChannelHandlers } from '@/modules/live/types/types';
 import { SERVER_CONFIG } from '@/shared/config/serverConfig';
 
@@ -10,16 +15,18 @@ const MAX_BACKOFF_MS = 30_000;
 const backoffMs = (attempt: number) =>
   Math.random() * Math.min(MAX_BACKOFF_MS, FIRST_BACKOFF_MS * 2 ** attempt);
 
-/** Keeps one socket to the server open, reconnecting whenever it drops, until the returned function closes it. */
+/** Keeps one socket to the server open, reconnecting whenever it drops, until the returned function closes it or the server revokes it. */
 export const openLiveChannel = ({ onEvent, onReopen }: LiveChannelHandlers): (() => void) => {
   let socket: WebSocket;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let attempt = 0;
   let hasOpened = false;
+  let isEvicted = false;
 
   const connect = () => {
     clearTimeout(retry);
     retry = undefined;
+    isEvicted = false;
     // `http` becomes `ws` and `https` becomes `wss`.
     socket = new WebSocket(SERVER_CONFIG.getApiEndpoint('/api/live').replace(/^http/, 'ws'));
 
@@ -38,6 +45,11 @@ export const openLiveChannel = ({ onEvent, onReopen }: LiveChannelHandlers): (()
         connect();
         return;
       }
+      if (code === LIVE_CLOSE_REVOKED) return;
+      if (code === LIVE_CLOSE_OVER_CAP) {
+        isEvicted = true;
+        return;
+      }
       retry = setTimeout(connect, backoffMs(attempt));
       attempt += 1;
     };
@@ -47,7 +59,9 @@ export const openLiveChannel = ({ onEvent, onReopen }: LiveChannelHandlers): (()
     if (retry !== undefined) connect();
   };
   const onVisibilityChange = () => {
-    if (document.visibilityState === 'visible') connectIfWaiting();
+    if (document.visibilityState !== 'visible') return;
+    if (isEvicted) connect();
+    else connectIfWaiting();
   };
 
   window.addEventListener('online', connectIfWaiting);
