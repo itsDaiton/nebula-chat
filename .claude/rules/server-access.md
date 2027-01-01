@@ -19,6 +19,7 @@ Every route declares exactly one level in `config: { access: '…' }` ([ADR-0036
 | `operator`   | the holder of the operator token                                             | `requireOperator`       |
 
 - **Deny by default.** Never attach a gate by hand: no `preHandler: requireX`, no `onRequest: requireX`. A condition on top of a level (a verified email) is a level, not a hook on the route.
+- **`freshSession: true`** beside `access` makes a session gate read past better-auth's cookie cache, which outlives a revoked auth session by up to five minutes. Set it where one request opens something long-lived (the Live channel); `admin` always does it.
 - **`plugins/authGate/` is split by job.** `sessionData` is what a handler or hook imports to read the session (`getSessionData`), `gates` and `operatorGate` hold the gates, `accessLevel` the level table, `accessHook` the `onRoute` hook and `authRoutes` the better-auth mount. A handler never imports the plugin.
 - **`onRequest` only.** A gate runs before the body is parsed, so an anonymous caller gets 401, not a 400 describing the schema. A hook that needs the body (`messageAllowanceHook`) stays `preHandler` and runs after the gate; a hook that needs the session but not the body goes in `onRequest`, which the gate precedes.
 - **`public` is an allowlist,** each entry with a one-line reason: `/` and `/health` (probes), `/api/auth/*` (better-auth checks itself), `/docs` and `/openapi.json` (the docs), and CORS preflights.

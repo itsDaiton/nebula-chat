@@ -112,6 +112,13 @@ describe('GET /api/live', () => {
     await expect(open()).rejects.toThrow('Unexpected server response: 401');
   });
 
+  it('refuses a revoked auth session with 401, even while the cookie cache still holds it', async () => {
+    mockedGetSession.mockImplementation((async ({ query }: { query?: object }) =>
+      query && 'disableCookieCache' in query ? null : registeredSession()) as never);
+
+    await expect(open()).rejects.toThrow('Unexpected server response: 401');
+  });
+
   it.each([
     ['a foreign Origin', 'https://evil.example'],
     ['no Origin', ''],

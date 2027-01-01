@@ -72,12 +72,16 @@ import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 const mockedGetSession = vi.mocked(auth.api.getSession);
 
-// The gates read `req.headers` and rebind `req.log`/`reply.log`; downstream reads
+// The gates read `req.headers` and the route's config, and rebind `req.log`/`reply.log`; downstream reads
 // happen via `getSessionData`. Both loggers write to one in-memory capture, as
 // Fastify's request and reply loggers share one destination.
 const makeRequest = () => {
   const { logger, lines } = captureLogger();
-  const req = { headers: {}, log: logger } as unknown as FastifyRequest;
+  const req = {
+    headers: {},
+    log: logger,
+    routeOptions: { config: {} },
+  } as unknown as FastifyRequest;
   const reply = { log: logger } as unknown as FastifyReply;
   return { req, reply, lines };
 };
@@ -105,6 +109,16 @@ describe('requireAuthentication', () => {
     await run(requireAuthentication, req);
 
     expect(getSessionData(req).user.isAnonymous).toBe(false);
+  });
+
+  it('may answer from the cookie cache', async () => {
+    mockedGetSession.mockResolvedValue(registeredSession() as never);
+
+    await run(requireAuthentication, makeReq());
+
+    expect(mockedGetSession).toHaveBeenCalledExactlyOnceWith({
+      headers: expect.anything() as Headers,
+    });
   });
 });
 

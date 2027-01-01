@@ -20,6 +20,8 @@ declare module 'fastify' {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- module augmentation merges only into an interface
   interface FastifyContextConfig {
     access?: AccessLevel;
+    /** Reads the auth session past the cookie cache, which outlives a revoked one by up to five minutes. */
+    freshSession?: boolean;
   }
 }
 

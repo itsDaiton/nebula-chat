@@ -10,7 +10,12 @@ const liveRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
     websocket: true,
     // OpenAPI cannot describe a WebSocket; its messages are `LiveEvent` in `@nebula-chat/contracts`.
     schema: { hide: true },
-    config: { access: 'user', rateLimit: { max: 60, timeWindow: '1 minute' } },
+    // Fresh, or a revoked User reloading the tab would get a socket that outlives the revoke by an hour.
+    config: {
+      access: 'user',
+      freshSession: true,
+      rateLimit: { max: 60, timeWindow: '1 minute' },
+    },
     onRequest: liveOriginHook,
     handler: (socket, req) => liveService.connect(socket, getSessionData(req).user.id, req.log),
   });
