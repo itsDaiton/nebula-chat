@@ -3,6 +3,7 @@
 - **Status:** Accepted — Pending deletion, restore and sign-in handling are implemented (NEB-544); the daily Purge runs in the worker (NEB-545)
 - **Date:** 2026-10-18
 - **Deciders:** @itsDaiton
+- **Amended by (proposed):** [ADR-0047](./0047-files-belong-to-a-user-in-a-private-bucket.md) — a User can erase a File before the Purge, which erases the rest
 - **Related:** [ADR-0010](./0010-better-auth-for-auth.md) — account deletion through better-auth; [ADR-0031](./0031-worker-runs-all-background-jobs.md) — where the Purge runs
 
 ## Context
