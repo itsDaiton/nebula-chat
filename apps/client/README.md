@@ -2,6 +2,9 @@
 
 The web app: React 19 and Vite, with TanStack Router and Query, Zustand, and shadcn/ui on Tailwind.
 
+Version 7 is the redesign: one raised sheet over a quiet canvas, with a new chat, Run card, Inspector, Settings, sign-in
+pages and admin dashboard.
+
 [Getting started](../../docs/getting-started.md) runs it together with the server and worker. To start only the client, on
 <http://localhost:5173>:
 
