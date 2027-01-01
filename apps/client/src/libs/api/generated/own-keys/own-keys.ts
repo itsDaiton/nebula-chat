@@ -56,7 +56,12 @@ export const listOwnKeys = (
 };
 
 export const getListOwnKeysQueryKey = () => {
-  return [`/api/own-keys`] as const;
+  const queryKey = [`/api/own-keys`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listOwnKeys>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListOwnKeysQueryOptions = <
@@ -77,7 +82,7 @@ export const getListOwnKeysQueryOptions = <
     Awaited<ReturnType<typeof listOwnKeys>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOwnKeys>>, TError> };
 };
 
 export type ListOwnKeysQueryResult = NonNullable<Awaited<ReturnType<typeof listOwnKeys>>>;
@@ -106,7 +111,9 @@ export function useListOwnKeys<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOwnKeys>>, TError>;
+};
 /**
  * The caller's stored Own keys: provider, last four characters and validation status. The key itself is never returned.
  *
@@ -130,7 +137,9 @@ export function useListOwnKeys<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOwnKeys>>, TError>;
+};
 /**
  * The caller's stored Own keys: provider, last four characters and validation status. The key itself is never returned.
  *
@@ -146,7 +155,9 @@ export function useListOwnKeys<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOwnKeys>>, TError>;
+};
 /**
  * The caller's stored Own keys: provider, last four characters and validation status. The key itself is never returned.
  *
@@ -162,11 +173,13 @@ export function useListOwnKeys<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOwnKeys>>, TError>;
+} {
   const queryOptions = getListOwnKeysQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listOwnKeys>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

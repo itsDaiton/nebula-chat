@@ -1,3 +1,4 @@
+import type { QueryKey } from '@tanstack/react-query';
 import { waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -13,6 +14,7 @@ import { stubWebSocket } from '@/test/webSocket';
 import { aSession, holdSession, mockGetSession, refreshSession } from '@/test/auth';
 import { server as api } from '@/test/msw';
 import { createTestQueryClient, renderHookWithQueryClient } from '@/test/render';
+import { aRun } from '@/test/runs';
 
 const SESSION_ID = '11111111-1111-4111-8111-111111111111';
 const OTHER_SESSION_ID = '22222222-2222-4222-8222-222222222222';
@@ -33,8 +35,8 @@ let live: ReturnType<typeof stubWebSocket>;
 
 const renderLiveChannel = () => {
   const queryClient = createTestQueryClient();
-  for (const key of Object.values(KEYS)) queryClient.setQueryData(key, {});
-  queryClient.setQueryData(KEYS.endedRun, { finishedAt: '2026-11-16T00:00:00.000Z' });
+  for (const key of Object.values<QueryKey>(KEYS)) queryClient.setQueryData(key, {});
+  queryClient.setQueryData(KEYS.endedRun, aRun());
   const stale = () =>
     Object.entries(KEYS)
       .filter(([, key]) => queryClient.getQueryState(key)?.isInvalidated)

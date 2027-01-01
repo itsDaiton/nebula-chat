@@ -59,7 +59,12 @@ export const getProfileImageSettings = (
 };
 
 export const getGetProfileImageSettingsQueryKey = () => {
-  return [`/api/profile-image/settings`] as const;
+  const queryKey = [`/api/profile-image/settings`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getProfileImageSettings>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetProfileImageSettingsQueryOptions = <
@@ -83,7 +88,7 @@ export const getGetProfileImageSettingsQueryOptions = <
     Awaited<ReturnType<typeof getProfileImageSettings>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfileImageSettings>>, TError> };
 };
 
 export type GetProfileImageSettingsQueryResult = NonNullable<
@@ -116,7 +121,9 @@ export function useGetProfileImageSettings<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfileImageSettings>>, TError>;
+};
 /**
  * Whether this server can store Profile image uploads.
  *
@@ -142,7 +149,9 @@ export function useGetProfileImageSettings<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfileImageSettings>>, TError>;
+};
 /**
  * Whether this server can store Profile image uploads.
  *
@@ -160,7 +169,9 @@ export function useGetProfileImageSettings<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfileImageSettings>>, TError>;
+};
 /**
  * Whether this server can store Profile image uploads.
  *
@@ -178,11 +189,13 @@ export function useGetProfileImageSettings<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfileImageSettings>>, TError>;
+} {
   const queryOptions = getGetProfileImageSettingsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getProfileImageSettings>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

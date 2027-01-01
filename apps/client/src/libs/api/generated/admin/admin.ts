@@ -89,7 +89,12 @@ export const getAdminOverview = (
 };
 
 export const getGetAdminOverviewQueryKey = (params?: GetAdminOverviewParams) => {
-  return [`/api/admin/overview`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/overview`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAdminOverview>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetAdminOverviewQueryOptions = <
@@ -113,7 +118,7 @@ export const getGetAdminOverviewQueryOptions = <
     Awaited<ReturnType<typeof getAdminOverview>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOverview>>, TError> };
 };
 
 export type GetAdminOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminOverview>>>;
@@ -143,7 +148,9 @@ export function useGetAdminOverview<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOverview>>, TError>;
+};
 /**
  * Activity KPIs for the last 7, 14, 30 or 90 UTC days (today included) with the totals of the period just before, for deltas. An active User is a User with a `user` Message on that UTC day; weekly active counts the 7 days ending on each day. A registration is a non-Guest account by creation day. Estimated spend sums the Model call ledger per day. A conversion is a Registered account whose Sessions predate it (a Claim leaves no timestamp, so the account creation day stands in), and the rate is conversions over conversions plus Guests created in the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -168,7 +175,9 @@ export function useGetAdminOverview<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOverview>>, TError>;
+};
 /**
  * Activity KPIs for the last 7, 14, 30 or 90 UTC days (today included) with the totals of the period just before, for deltas. An active User is a User with a `user` Message on that UTC day; weekly active counts the 7 days ending on each day. A registration is a non-Guest account by creation day. Estimated spend sums the Model call ledger per day. A conversion is a Registered account whose Sessions predate it (a Claim leaves no timestamp, so the account creation day stands in), and the rate is conversions over conversions plus Guests created in the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -185,7 +194,9 @@ export function useGetAdminOverview<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOverview>>, TError>;
+};
 /**
  * Activity KPIs for the last 7, 14, 30 or 90 UTC days (today included) with the totals of the period just before, for deltas. An active User is a User with a `user` Message on that UTC day; weekly active counts the 7 days ending on each day. A registration is a non-Guest account by creation day. Estimated spend sums the Model call ledger per day. A conversion is a Registered account whose Sessions predate it (a Claim leaves no timestamp, so the account creation day stands in), and the rate is conversions over conversions plus Guests created in the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -202,11 +213,13 @@ export function useGetAdminOverview<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOverview>>, TError>;
+} {
   const queryOptions = getGetAdminOverviewQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOverview>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -230,7 +243,12 @@ export const getModelUsageSeries = (
 };
 
 export const getGetModelUsageSeriesQueryKey = (params?: GetModelUsageSeriesParams) => {
-  return [`/api/admin/usage/series`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/usage/series`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getModelUsageSeries>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetModelUsageSeriesQueryOptions = <
@@ -256,7 +274,7 @@ export const getGetModelUsageSeriesQueryOptions = <
     Awaited<ReturnType<typeof getModelUsageSeries>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageSeries>>, TError> };
 };
 
 export type GetModelUsageSeriesQueryResult = NonNullable<
@@ -290,7 +308,9 @@ export function useGetModelUsageSeries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageSeries>>, TError>;
+};
 /**
  * One value per UTC day (today included, zeros filled in) for each Model, for the last 7, 14, 30 or 90 days. `prompts` counts user Messages: a reply is attributed to its Session’s Model and a Message that started a Run counts once, in the `run` series. `tokens` and `spend` sum Model calls per Model that served them. Only the top 8 Models are listed; the rest are grouped as `other`. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -317,7 +337,9 @@ export function useGetModelUsageSeries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageSeries>>, TError>;
+};
 /**
  * One value per UTC day (today included, zeros filled in) for each Model, for the last 7, 14, 30 or 90 days. `prompts` counts user Messages: a reply is attributed to its Session’s Model and a Message that started a Run counts once, in the `run` series. `tokens` and `spend` sum Model calls per Model that served them. Only the top 8 Models are listed; the rest are grouped as `other`. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -336,7 +358,9 @@ export function useGetModelUsageSeries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageSeries>>, TError>;
+};
 /**
  * One value per UTC day (today included, zeros filled in) for each Model, for the last 7, 14, 30 or 90 days. `prompts` counts user Messages: a reply is attributed to its Session’s Model and a Message that started a Run counts once, in the `run` series. `tokens` and `spend` sum Model calls per Model that served them. Only the top 8 Models are listed; the rest are grouped as `other`. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -355,11 +379,13 @@ export function useGetModelUsageSeries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageSeries>>, TError>;
+} {
   const queryOptions = getGetModelUsageSeriesQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageSeries>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -383,7 +409,12 @@ export const getModelUsageDetail = (
 };
 
 export const getGetModelUsageDetailQueryKey = (params?: GetModelUsageDetailParams) => {
-  return [`/api/admin/usage/detail`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/usage/detail`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getModelUsageDetail>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetModelUsageDetailQueryOptions = <
@@ -409,7 +440,7 @@ export const getGetModelUsageDetailQueryOptions = <
     Awaited<ReturnType<typeof getModelUsageDetail>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageDetail>>, TError> };
 };
 
 export type GetModelUsageDetailQueryResult = NonNullable<
@@ -443,7 +474,9 @@ export function useGetModelUsageDetail<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageDetail>>, TError>;
+};
 /**
  * One Model on one UTC day: averages per Model call, cache replays, completion rate and duration, with its Prompts trend over the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -470,7 +503,9 @@ export function useGetModelUsageDetail<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageDetail>>, TError>;
+};
 /**
  * One Model on one UTC day: averages per Model call, cache replays, completion rate and duration, with its Prompts trend over the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -489,7 +524,9 @@ export function useGetModelUsageDetail<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageDetail>>, TError>;
+};
 /**
  * One Model on one UTC day: averages per Model call, cache replays, completion rate and duration, with its Prompts trend over the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -508,11 +545,13 @@ export function useGetModelUsageDetail<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageDetail>>, TError>;
+} {
   const queryOptions = getGetModelUsageDetailQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageDetail>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -536,7 +575,12 @@ export const getRunUsageSeries = (
 };
 
 export const getGetRunUsageSeriesQueryKey = (params?: GetRunUsageSeriesParams) => {
-  return [`/api/admin/usage/runs/series`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/usage/runs/series`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRunUsageSeries>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetRunUsageSeriesQueryOptions = <
@@ -560,7 +604,7 @@ export const getGetRunUsageSeriesQueryOptions = <
     Awaited<ReturnType<typeof getRunUsageSeries>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageSeries>>, TError> };
 };
 
 export type GetRunUsageSeriesQueryResult = NonNullable<
@@ -592,7 +636,9 @@ export function useGetRunUsageSeries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageSeries>>, TError>;
+};
 /**
  * One value per UTC day (today included, zeros filled in) for the last 7, 14, 30 or 90 days: Runs started that day by outcome, and the estimated spend and tokens of the Model calls Steps made, per Agent. Runs still queued, running or waiting are not counted by outcome. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -617,7 +663,9 @@ export function useGetRunUsageSeries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageSeries>>, TError>;
+};
 /**
  * One value per UTC day (today included, zeros filled in) for the last 7, 14, 30 or 90 days: Runs started that day by outcome, and the estimated spend and tokens of the Model calls Steps made, per Agent. Runs still queued, running or waiting are not counted by outcome. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -634,7 +682,9 @@ export function useGetRunUsageSeries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageSeries>>, TError>;
+};
 /**
  * One value per UTC day (today included, zeros filled in) for the last 7, 14, 30 or 90 days: Runs started that day by outcome, and the estimated spend and tokens of the Model calls Steps made, per Agent. Runs still queued, running or waiting are not counted by outcome. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -651,11 +701,13 @@ export function useGetRunUsageSeries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageSeries>>, TError>;
+} {
   const queryOptions = getGetRunUsageSeriesQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageSeries>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -679,7 +731,12 @@ export const getRunUsageAgentDetail = (
 };
 
 export const getGetRunUsageAgentDetailQueryKey = (params?: GetRunUsageAgentDetailParams) => {
-  return [`/api/admin/usage/runs/detail`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/usage/runs/detail`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getRunUsageAgentDetail>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetRunUsageAgentDetailQueryOptions = <
@@ -705,7 +762,7 @@ export const getGetRunUsageAgentDetailQueryOptions = <
     Awaited<ReturnType<typeof getRunUsageAgentDetail>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageAgentDetail>>, TError> };
 };
 
 export type GetRunUsageAgentDetailQueryResult = NonNullable<
@@ -739,7 +796,9 @@ export function useGetRunUsageAgentDetail<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageAgentDetail>>, TError>;
+};
 /**
  * One Agent on one UTC day: averages per Model call, cache replays, completion rate and duration, with its Model calls per day over the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -766,7 +825,9 @@ export function useGetRunUsageAgentDetail<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageAgentDetail>>, TError>;
+};
 /**
  * One Agent on one UTC day: averages per Model call, cache replays, completion rate and duration, with its Model calls per day over the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -785,7 +846,9 @@ export function useGetRunUsageAgentDetail<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageAgentDetail>>, TError>;
+};
 /**
  * One Agent on one UTC day: averages per Model call, cache replays, completion rate and duration, with its Model calls per day over the range. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -804,11 +867,13 @@ export function useGetRunUsageAgentDetail<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageAgentDetail>>, TError>;
+} {
   const queryOptions = getGetRunUsageAgentDetailQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getRunUsageAgentDetail>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -832,7 +897,12 @@ export const getModelUsageTotals = (
 };
 
 export const getGetModelUsageTotalsQueryKey = (params?: GetModelUsageTotalsParams) => {
-  return [`/api/admin/usage/totals`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/usage/totals`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getModelUsageTotals>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetModelUsageTotalsQueryOptions = <
@@ -858,7 +928,7 @@ export const getGetModelUsageTotalsQueryOptions = <
     Awaited<ReturnType<typeof getModelUsageTotals>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageTotals>>, TError> };
 };
 
 export type GetModelUsageTotalsQueryResult = NonNullable<
@@ -892,7 +962,9 @@ export function useGetModelUsageTotals<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageTotals>>, TError>;
+};
 /**
  * Totals over the range with those of the period just before it, for deltas. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -919,7 +991,9 @@ export function useGetModelUsageTotals<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageTotals>>, TError>;
+};
 /**
  * Totals over the range with those of the period just before it, for deltas. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -938,7 +1012,9 @@ export function useGetModelUsageTotals<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageTotals>>, TError>;
+};
 /**
  * Totals over the range with those of the period just before it, for deltas. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -957,11 +1033,13 @@ export function useGetModelUsageTotals<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageTotals>>, TError>;
+} {
   const queryOptions = getGetModelUsageTotalsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelUsageTotals>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -985,7 +1063,12 @@ export const listUsers = (
 };
 
 export const getListUsersQueryKey = (params?: ListUsersParams) => {
-  return [`/api/admin/users`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/users`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listUsers>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListUsersQueryOptions = <
@@ -1009,7 +1092,7 @@ export const getListUsersQueryOptions = <
     Awaited<ReturnType<typeof listUsers>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError> };
 };
 
 export type ListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof listUsers>>>;
@@ -1039,7 +1122,9 @@ export function useListUsers<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>;
+};
 /**
  * List Users, newest first by default, filtered by one or more statuses and a name or email search, a page at a time. Guests are left out unless `status` names `guest`. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -1064,7 +1149,9 @@ export function useListUsers<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>;
+};
 /**
  * List Users, newest first by default, filtered by one or more statuses and a name or email search, a page at a time. Guests are left out unless `status` names `guest`. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -1081,7 +1168,9 @@ export function useListUsers<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>;
+};
 /**
  * List Users, newest first by default, filtered by one or more statuses and a name or email search, a page at a time. Guests are left out unless `status` names `guest`. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -1098,11 +1187,13 @@ export function useListUsers<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>;
+} {
   const queryOptions = getListUsersQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUsers>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -1113,6 +1204,7 @@ export function useListUsers<
  *
  * Access: admin
  * @summary Get a User
+ * @param id The User id
  */
 export const getUser = (
   id: string,
@@ -1126,7 +1218,12 @@ export const getUser = (
 };
 
 export const getGetUserQueryKey = (id: string) => {
-  return [`/api/admin/users/${id}`] as const;
+  const queryKey = [`/api/admin/users/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getUser>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetUserQueryOptions = <
@@ -1152,7 +1249,7 @@ export const getGetUserQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getUser>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError>;
   };
 };
 
@@ -1164,6 +1261,7 @@ export type GetUserQueryError = ErrorType<ErrorEnvelope>;
  *
  * Access: admin
  * @summary Get a User
+ * @param id The User id
  */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
@@ -1183,12 +1281,15 @@ export function useGetUser<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError>;
+};
 /**
  * Read one User: status, two-factor state, ban, Sessions and messages sent, and timestamps. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary Get a User
+ * @param id The User id
  */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
@@ -1208,12 +1309,15 @@ export function useGetUser<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError>;
+};
 /**
  * Read one User: status, two-factor state, ban, Sessions and messages sent, and timestamps. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary Get a User
+ * @param id The User id
  */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
@@ -1225,12 +1329,15 @@ export function useGetUser<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError>;
+};
 /**
  * Read one User: status, two-factor state, ban, Sessions and messages sent, and timestamps. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary Get a User
+ * @param id The User id
  */
 export function useGetUser<
   TData = Awaited<ReturnType<typeof getUser>>,
@@ -1242,11 +1349,13 @@ export function useGetUser<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError>;
+} {
   const queryOptions = getGetUserQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getUser>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -1257,6 +1366,7 @@ export function useGetUser<
  *
  * Access: admin
  * @summary List a User's Sessions
+ * @param id The User id
  */
 export const listUserSessions = (
   id: string,
@@ -1271,7 +1381,12 @@ export const listUserSessions = (
 };
 
 export const getListUserSessionsQueryKey = (id: string, params?: ListUserSessionsParams) => {
-  return [`/api/admin/users/${id}/sessions`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/users/${id}/sessions`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listUserSessions>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListUserSessionsQueryOptions = <
@@ -1298,7 +1413,7 @@ export const getListUserSessionsQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof listUserSessions>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUserSessions>>, TError>;
   };
 };
 
@@ -1310,6 +1425,7 @@ export type ListUserSessionsQueryError = ErrorType<ErrorEnvelope>;
  *
  * Access: admin
  * @summary List a User's Sessions
+ * @param id The User id
  */
 export function useListUserSessions<
   TData = Awaited<ReturnType<typeof listUserSessions>>,
@@ -1330,12 +1446,15 @@ export function useListUserSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUserSessions>>, TError>;
+};
 /**
  * List a User's Sessions, archived ones included and marked, newest first, a page at a time. Listing is not a content read, so it writes no Audit entry. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary List a User's Sessions
+ * @param id The User id
  */
 export function useListUserSessions<
   TData = Awaited<ReturnType<typeof listUserSessions>>,
@@ -1356,12 +1475,15 @@ export function useListUserSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUserSessions>>, TError>;
+};
 /**
  * List a User's Sessions, archived ones included and marked, newest first, a page at a time. Listing is not a content read, so it writes no Audit entry. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary List a User's Sessions
+ * @param id The User id
  */
 export function useListUserSessions<
   TData = Awaited<ReturnType<typeof listUserSessions>>,
@@ -1374,12 +1496,15 @@ export function useListUserSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUserSessions>>, TError>;
+};
 /**
  * List a User's Sessions, archived ones included and marked, newest first, a page at a time. Listing is not a content read, so it writes no Audit entry. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary List a User's Sessions
+ * @param id The User id
  */
 export function useListUserSessions<
   TData = Awaited<ReturnType<typeof listUserSessions>>,
@@ -1392,11 +1517,13 @@ export function useListUserSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUserSessions>>, TError>;
+} {
   const queryOptions = getListUserSessionsQueryOptions(id, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listUserSessions>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -1407,6 +1534,7 @@ export function useListUserSessions<
  *
  * Access: admin
  * @summary Restore a User
+ * @param id The User id
  */
 export const restoreUser = (
   id: string,
@@ -1460,7 +1588,10 @@ export const getRestoreUserMutationOptions = <
 export type RestoreUserMutationResult = NonNullable<Awaited<ReturnType<typeof restoreUser>>>;
 
 export type RestoreUserMutationError = ErrorType<ErrorEnvelope>;
-export type RestoreUserMutationVariables = { id: string };
+export type RestoreUserMutationVariables = {
+  /** The User id */
+  id: string;
+};
 
 /**
  * Restore a User in Pending deletion in full, and record it in the Audit log. Requires an Admin whose auth session passed two-factor authentication.
@@ -1492,6 +1623,7 @@ export const useRestoreUser = <TError = ErrorType<ErrorEnvelope>, TContext = unk
  *
  * Access: admin
  * @summary Grant or revoke Admin
+ * @param id The User id
  */
 export const setUserRole = (
   id: string,
@@ -1552,7 +1684,11 @@ export const getSetUserRoleMutationOptions = <
 export type SetUserRoleMutationResult = NonNullable<Awaited<ReturnType<typeof setUserRole>>>;
 export type SetUserRoleMutationBody = BodyType<SetUserRoleBody>;
 export type SetUserRoleMutationError = ErrorType<ErrorEnvelope>;
-export type SetUserRoleMutationVariables = { id: string; data: BodyType<SetUserRoleBody> };
+export type SetUserRoleMutationVariables = {
+  /** The User id */
+  id: string;
+  data: BodyType<SetUserRoleBody>;
+};
 
 /**
  * Grant or revoke the Admin role, and record it in the Audit log. A Guest, an unverified or a banned user cannot become an Admin (`NotEligibleForAdmin`), and the last Admin cannot be revoked (`LastAdmin`). Requires an Admin whose auth session passed two-factor authentication.
@@ -1584,6 +1720,7 @@ export const useSetUserRole = <TError = ErrorType<ErrorEnvelope>, TContext = unk
  *
  * Access: admin
  * @summary Ban a User
+ * @param id The User id
  */
 export const banUser = (
   id: string,
@@ -1644,7 +1781,11 @@ export const getBanUserMutationOptions = <
 export type BanUserMutationResult = NonNullable<Awaited<ReturnType<typeof banUser>>>;
 export type BanUserMutationBody = BodyType<BanUserBody>;
 export type BanUserMutationError = ErrorType<ErrorEnvelope>;
-export type BanUserMutationVariables = { id: string; data: BodyType<BanUserBody> };
+export type BanUserMutationVariables = {
+  /** The User id */
+  id: string;
+  data: BodyType<BanUserBody>;
+};
 
 /**
  * Ban a User with an optional reason (shown to them), an optional internal note (Admins only) and an optional end time, revoke every auth session of theirs, and record it in the Audit log. Their sign-in then fails with the reason (never the note) and end time until the ban ends or is lifted. The last Admin cannot be banned (`LastAdmin`). Sessions are revoked through Redis secondary storage; a cookie-cache holder may stay signed in for up to five minutes, as with Sign out everywhere. Requires an Admin whose auth session passed two-factor authentication.
@@ -1676,6 +1817,7 @@ export const useBanUser = <TError = ErrorType<ErrorEnvelope>, TContext = unknown
  *
  * Access: admin
  * @summary Unban a User
+ * @param id The User id
  */
 export const unbanUser = (
   id: string,
@@ -1729,7 +1871,10 @@ export const getUnbanUserMutationOptions = <
 export type UnbanUserMutationResult = NonNullable<Awaited<ReturnType<typeof unbanUser>>>;
 
 export type UnbanUserMutationError = ErrorType<ErrorEnvelope>;
-export type UnbanUserMutationVariables = { id: string };
+export type UnbanUserMutationVariables = {
+  /** The User id */
+  id: string;
+};
 
 /**
  * Lift a ban, and record it in the Audit log. Requires an Admin whose auth session passed two-factor authentication.
@@ -1774,7 +1919,12 @@ export const listAllRuns = (
 };
 
 export const getListAllRunsQueryKey = (params?: ListAllRunsParams) => {
-  return [`/api/admin/runs`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/runs`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAllRuns>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListAllRunsQueryOptions = <
@@ -1798,7 +1948,7 @@ export const getListAllRunsQueryOptions = <
     Awaited<ReturnType<typeof listAllRuns>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRuns>>, TError> };
 };
 
 export type ListAllRunsQueryResult = NonNullable<Awaited<ReturnType<typeof listAllRuns>>>;
@@ -1828,7 +1978,9 @@ export function useListAllRuns<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRuns>>, TError>;
+};
 /**
  * List Runs across all Users, newest first by default, filtered by status, owner and start time, and sorted by start, duration, tokens or cost, a page at a time. Listing is not a content read, so nothing is audited; opening a Run is (`GET /api/runs/{runId}`). Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -1853,7 +2005,9 @@ export function useListAllRuns<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRuns>>, TError>;
+};
 /**
  * List Runs across all Users, newest first by default, filtered by status, owner and start time, and sorted by start, duration, tokens or cost, a page at a time. Listing is not a content read, so nothing is audited; opening a Run is (`GET /api/runs/{runId}`). Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -1870,7 +2024,9 @@ export function useListAllRuns<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRuns>>, TError>;
+};
 /**
  * List Runs across all Users, newest first by default, filtered by status, owner and start time, and sorted by start, duration, tokens or cost, a page at a time. Listing is not a content read, so nothing is audited; opening a Run is (`GET /api/runs/{runId}`). Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -1887,11 +2043,13 @@ export function useListAllRuns<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRuns>>, TError>;
+} {
   const queryOptions = getListAllRunsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllRuns>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -1915,7 +2073,12 @@ export const listAllSessions = (
 };
 
 export const getListAllSessionsQueryKey = (params?: ListAllSessionsParams) => {
-  return [`/api/admin/sessions`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/sessions`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAllSessions>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListAllSessionsQueryOptions = <
@@ -1939,7 +2102,7 @@ export const getListAllSessionsQueryOptions = <
     Awaited<ReturnType<typeof listAllSessions>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllSessions>>, TError> };
 };
 
 export type ListAllSessionsQueryResult = NonNullable<Awaited<ReturnType<typeof listAllSessions>>>;
@@ -1969,7 +2132,9 @@ export function useListAllSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllSessions>>, TError>;
+};
 /**
  * List Sessions across all Users, most recently active first by default, filtered by a title search, owner, Model and archived state, a page at a time. Listing is not a content read, so nothing is audited. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -1994,7 +2159,9 @@ export function useListAllSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllSessions>>, TError>;
+};
 /**
  * List Sessions across all Users, most recently active first by default, filtered by a title search, owner, Model and archived state, a page at a time. Listing is not a content read, so nothing is audited. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -2011,7 +2178,9 @@ export function useListAllSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllSessions>>, TError>;
+};
 /**
  * List Sessions across all Users, most recently active first by default, filtered by a title search, owner, Model and archived state, a page at a time. Listing is not a content read, so nothing is audited. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -2028,11 +2197,13 @@ export function useListAllSessions<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllSessions>>, TError>;
+} {
   const queryOptions = getListAllSessionsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAllSessions>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -2043,6 +2214,7 @@ export function useListAllSessions<
  *
  * Access: admin
  * @summary Read a Session
+ * @param id The Session id
  */
 export const readSession = (
   id: string,
@@ -2056,7 +2228,12 @@ export const readSession = (
 };
 
 export const getReadSessionQueryKey = (id: string) => {
-  return [`/api/admin/sessions/${id}`] as const;
+  const queryKey = [`/api/admin/sessions/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof readSession>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getReadSessionQueryOptions = <
@@ -2082,7 +2259,7 @@ export const getReadSessionQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof readSession>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readSession>>, TError>;
   };
 };
 
@@ -2094,6 +2271,7 @@ export type ReadSessionQueryError = ErrorType<ErrorEnvelope>;
  *
  * Access: admin
  * @summary Read a Session
+ * @param id The Session id
  */
 export function useReadSession<
   TData = Awaited<ReturnType<typeof readSession>>,
@@ -2113,12 +2291,15 @@ export function useReadSession<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readSession>>, TError>;
+};
 /**
  * Read any Session with all its Messages, oldest first, and record the read in the Audit log. If the Audit entry cannot be written the request fails. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary Read a Session
+ * @param id The Session id
  */
 export function useReadSession<
   TData = Awaited<ReturnType<typeof readSession>>,
@@ -2138,12 +2319,15 @@ export function useReadSession<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readSession>>, TError>;
+};
 /**
  * Read any Session with all its Messages, oldest first, and record the read in the Audit log. If the Audit entry cannot be written the request fails. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary Read a Session
+ * @param id The Session id
  */
 export function useReadSession<
   TData = Awaited<ReturnType<typeof readSession>>,
@@ -2155,12 +2339,15 @@ export function useReadSession<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readSession>>, TError>;
+};
 /**
  * Read any Session with all its Messages, oldest first, and record the read in the Audit log. If the Audit entry cannot be written the request fails. Requires an Admin whose auth session passed two-factor authentication.
  *
  * Access: admin
  * @summary Read a Session
+ * @param id The Session id
  */
 export function useReadSession<
   TData = Awaited<ReturnType<typeof readSession>>,
@@ -2172,11 +2359,13 @@ export function useReadSession<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readSession>>, TError>;
+} {
   const queryOptions = getReadSessionQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readSession>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -2200,7 +2389,12 @@ export const listAuditEntries = (
 };
 
 export const getListAuditEntriesQueryKey = (params?: ListAuditEntriesParams) => {
-  return [`/api/admin/audit`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/admin/audit`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listAuditEntries>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListAuditEntriesQueryOptions = <
@@ -2224,7 +2418,7 @@ export const getListAuditEntriesQueryOptions = <
     Awaited<ReturnType<typeof listAuditEntries>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuditEntries>>, TError> };
 };
 
 export type ListAuditEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof listAuditEntries>>>;
@@ -2254,7 +2448,9 @@ export function useListAuditEntries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuditEntries>>, TError>;
+};
 /**
  * List Audit log entries, newest first, filtered by actor, action, target and time range, a page at a time. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -2279,7 +2475,9 @@ export function useListAuditEntries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuditEntries>>, TError>;
+};
 /**
  * List Audit log entries, newest first, filtered by actor, action, target and time range, a page at a time. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -2296,7 +2494,9 @@ export function useListAuditEntries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuditEntries>>, TError>;
+};
 /**
  * List Audit log entries, newest first, filtered by actor, action, target and time range, a page at a time. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -2313,11 +2513,13 @@ export function useListAuditEntries<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuditEntries>>, TError>;
+} {
   const queryOptions = getListAuditEntriesQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuditEntries>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -2337,7 +2539,12 @@ export const getAdminOperations = (
 };
 
 export const getGetAdminOperationsQueryKey = () => {
-  return [`/api/admin/operations`] as const;
+  const queryKey = [`/api/admin/operations`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getAdminOperations>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetAdminOperationsQueryOptions = <
@@ -2358,7 +2565,7 @@ export const getGetAdminOperationsQueryOptions = <
     Awaited<ReturnType<typeof getAdminOperations>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOperations>>, TError> };
 };
 
 export type GetAdminOperationsQueryResult = NonNullable<
@@ -2389,7 +2596,9 @@ export function useGetAdminOperations<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOperations>>, TError>;
+};
 /**
  * Report whether the worker is answering, each job queue's counts and the latest failed jobs, as Redis holds them now. Worker liveness counts the instances subscribed to the presence channel, so reading never wakes a sleeping worker, and nothing is enqueued. A failed job carries only its id, queue, time, attempts, error and Run id, never its payload. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -2415,7 +2624,9 @@ export function useGetAdminOperations<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOperations>>, TError>;
+};
 /**
  * Report whether the worker is answering, each job queue's counts and the latest failed jobs, as Redis holds them now. Worker liveness counts the instances subscribed to the presence channel, so reading never wakes a sleeping worker, and nothing is enqueued. A failed job carries only its id, queue, time, attempts, error and Run id, never its payload. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -2431,7 +2642,9 @@ export function useGetAdminOperations<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOperations>>, TError>;
+};
 /**
  * Report whether the worker is answering, each job queue's counts and the latest failed jobs, as Redis holds them now. Worker liveness counts the instances subscribed to the presence channel, so reading never wakes a sleeping worker, and nothing is enqueued. A failed job carries only its id, queue, time, attempts, error and Run id, never its payload. Requires an Admin whose auth session passed two-factor authentication.
  *
@@ -2447,11 +2660,13 @@ export function useGetAdminOperations<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOperations>>, TError>;
+} {
   const queryOptions = getGetAdminOperationsQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAdminOperations>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

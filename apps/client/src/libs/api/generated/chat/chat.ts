@@ -157,7 +157,12 @@ export const getMessageAllowance = (
 };
 
 export const getGetMessageAllowanceQueryKey = () => {
-  return [`/api/chat/message-allowance`] as const;
+  const queryKey = [`/api/chat/message-allowance`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMessageAllowance>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetMessageAllowanceQueryOptions = <
@@ -178,7 +183,7 @@ export const getGetMessageAllowanceQueryOptions = <
     Awaited<ReturnType<typeof getMessageAllowance>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessageAllowance>>, TError> };
 };
 
 export type GetMessageAllowanceQueryResult = NonNullable<
@@ -211,7 +216,9 @@ export function useGetMessageAllowance<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessageAllowance>>, TError>;
+};
 /**
  * How much of the caller's message allowance is left. Metered users (Guests and unverified Registered users) get their limit, live count and remaining sends; verified Registered users get `metered: false`.
  *
@@ -237,7 +244,9 @@ export function useGetMessageAllowance<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessageAllowance>>, TError>;
+};
 /**
  * How much of the caller's message allowance is left. Metered users (Guests and unverified Registered users) get their limit, live count and remaining sends; verified Registered users get `metered: false`.
  *
@@ -255,7 +264,9 @@ export function useGetMessageAllowance<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessageAllowance>>, TError>;
+};
 /**
  * How much of the caller's message allowance is left. Metered users (Guests and unverified Registered users) get their limit, live count and remaining sends; verified Registered users get `metered: false`.
  *
@@ -273,11 +284,13 @@ export function useGetMessageAllowance<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessageAllowance>>, TError>;
+} {
   const queryOptions = getGetMessageAllowanceQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessageAllowance>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -300,7 +313,12 @@ export const getSpendAllowance = (
 };
 
 export const getGetSpendAllowanceQueryKey = () => {
-  return [`/api/chat/spend-allowance`] as const;
+  const queryKey = [`/api/chat/spend-allowance`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getSpendAllowance>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetSpendAllowanceQueryOptions = <
@@ -321,7 +339,7 @@ export const getGetSpendAllowanceQueryOptions = <
     Awaited<ReturnType<typeof getSpendAllowance>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSpendAllowance>>, TError> };
 };
 
 export type GetSpendAllowanceQueryResult = NonNullable<
@@ -352,7 +370,9 @@ export function useGetSpendAllowance<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSpendAllowance>>, TError>;
+};
 /**
  * How much of the caller's monthly spend allowance is left, in USD, and when it resets (the first instant of the next UTC month). Metered users get `capped: false`.
  *
@@ -376,7 +396,9 @@ export function useGetSpendAllowance<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSpendAllowance>>, TError>;
+};
 /**
  * How much of the caller's monthly spend allowance is left, in USD, and when it resets (the first instant of the next UTC month). Metered users get `capped: false`.
  *
@@ -392,7 +414,9 @@ export function useGetSpendAllowance<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSpendAllowance>>, TError>;
+};
 /**
  * How much of the caller's monthly spend allowance is left, in USD, and when it resets (the first instant of the next UTC month). Metered users get `capped: false`.
  *
@@ -408,11 +432,13 @@ export function useGetSpendAllowance<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSpendAllowance>>, TError>;
+} {
   const queryOptions = getGetSpendAllowanceQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSpendAllowance>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

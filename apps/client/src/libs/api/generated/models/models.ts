@@ -53,7 +53,12 @@ export const getModelCatalog = (
 };
 
 export const getGetModelCatalogQueryKey = () => {
-  return [`/api/models`] as const;
+  const queryKey = [`/api/models`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getModelCatalog>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetModelCatalogQueryOptions = <
@@ -74,7 +79,7 @@ export const getGetModelCatalogQueryOptions = <
     Awaited<ReturnType<typeof getModelCatalog>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelCatalog>>, TError> };
 };
 
 export type GetModelCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getModelCatalog>>>;
@@ -103,7 +108,9 @@ export function useGetModelCatalog<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelCatalog>>, TError>;
+};
 /**
  * The model catalog: the Models a Session can be bound to, with their labels, limits and list prices (USD per million tokens), plus the catalog version and content hash
  *
@@ -127,7 +134,9 @@ export function useGetModelCatalog<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelCatalog>>, TError>;
+};
 /**
  * The model catalog: the Models a Session can be bound to, with their labels, limits and list prices (USD per million tokens), plus the catalog version and content hash
  *
@@ -143,7 +152,9 @@ export function useGetModelCatalog<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelCatalog>>, TError>;
+};
 /**
  * The model catalog: the Models a Session can be bound to, with their labels, limits and list prices (USD per million tokens), plus the catalog version and content hash
  *
@@ -159,11 +170,13 @@ export function useGetModelCatalog<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelCatalog>>, TError>;
+} {
   const queryOptions = getGetModelCatalogQueryOptions(options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getModelCatalog>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

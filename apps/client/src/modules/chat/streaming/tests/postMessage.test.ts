@@ -96,8 +96,8 @@ describe('createChatSession', () => {
 describe('postMessage', () => {
   it('wakes the worker, sends, and refreshes the allowance and Session', async () => {
     server.use(getSendMessageMockHandler({ messageId: 'm1', streamId: 'st1', runId: 'r1' }));
-    queryClient.setQueryData(getGetMessageAllowanceQueryKey(), {});
-    queryClient.setQueryData(getGetSessionQueryKey(SESSION_ID), {});
+    queryClient.setQueryData(getGetMessageAllowanceQueryKey(), aMeteredAllowance(1));
+    queryClient.setQueryData<unknown>(getGetSessionQueryKey(SESSION_ID), {});
 
     const sent = await postMessage(queryClient, SESSION_ID, {
       content: 'hi',

@@ -57,7 +57,12 @@ export const getMessage = (
 };
 
 export const getGetMessageQueryKey = (messageId: string) => {
-  return [`/api/messages/${messageId}`] as const;
+  const queryKey = [`/api/messages/${messageId}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMessage>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getGetMessageQueryOptions = <
@@ -83,7 +88,7 @@ export const getGetMessageQueryOptions = <
     enabled: messageId !== null && messageId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof getMessage>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessage>>, TError>;
   };
 };
 
@@ -114,7 +119,9 @@ export function useGetMessage<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessage>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own messages by ID
  *
@@ -139,7 +146,9 @@ export function useGetMessage<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessage>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own messages by ID
  *
@@ -156,7 +165,9 @@ export function useGetMessage<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessage>>, TError>;
+};
 /**
  * Retrieve one of the caller’s own messages by ID
  *
@@ -173,11 +184,13 @@ export function useGetMessage<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessage>>, TError>;
+} {
   const queryOptions = getGetMessageQueryOptions(messageId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMessage>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
@@ -198,7 +211,12 @@ export const listMessages = (
 };
 
 export const getListMessagesQueryKey = (params?: ListMessagesParams) => {
-  return [`/api/messages`, ...(params ? [params] : [])] as const;
+  const queryKey = [`/api/messages`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listMessages>>,
+    ErrorType<ErrorEnvelope>
+  >;
 };
 
 export const getListMessagesQueryOptions = <
@@ -222,7 +240,7 @@ export const getListMessagesQueryOptions = <
     Awaited<ReturnType<typeof listMessages>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> };
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMessages>>, TError> };
 };
 
 export type ListMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof listMessages>>>;
@@ -252,7 +270,9 @@ export function useListMessages<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMessages>>, TError>;
+};
 /**
  * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.
  *
@@ -277,7 +297,9 @@ export function useListMessages<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMessages>>, TError>;
+};
 /**
  * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.
  *
@@ -294,7 +316,9 @@ export function useListMessages<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMessages>>, TError>;
+};
 /**
  * Retrieve the messages across the caller’s own sessions, newest first. Pass `sessionId` to list one session’s messages, oldest first; a session the caller does not own, or that does not exist, is a 404. At most the newest 10,000 are returned.
  *
@@ -311,11 +335,13 @@ export function useListMessages<
     request?: SecondParameter<typeof axiosClient>;
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMessages>>, TError>;
+} {
   const queryOptions = getListMessagesQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>;
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listMessages>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);
