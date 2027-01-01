@@ -1,6 +1,6 @@
 # ADR-0041: Models declare their Parameters; Nebula refuses the rest
 
-- **Status:** Proposed
+- **Status:** Accepted — implemented by epic NEB-1277. The app lets a User set effort only (NEB-1289 not planned)
 - **Date:** 2026-12-15
 - **Deciders:** @itsDaiton
 - **Related:** [ADR-0030](./0030-model-catalog-in-contracts-and-model-call-ledger.md) — extended: the catalog now declares what each Model accepts
@@ -24,6 +24,8 @@ dropped what a Model did not take.
    fails at catalog load. An unset Parameter takes the Model's declared default.
 4. **Parameters are one jsonb value** on the Session and on each Model call, its shape owned by
    `@nebula-chat/contracts`, so a new Parameter needs no migration.
+   The app offers a User effort alone: few current Models take a temperature, and one setting keeps the composer
+   simple. The API still accepts temperature and max output, and an Agent can set them in its JSON.
 5. **Models stay in the catalog when they retire.** A Retired model is flagged, cannot be selected, and a send
    on it answers 410 `MODEL_RETIRED`; no Agent may use one. A Premium model is flagged too and refused to
    Metered users with 403 `MODEL_NOT_ALLOWED`.

@@ -65,7 +65,7 @@ paths:
   a `partial` one sits under the answer it qualifies (`PartialAnswerNotice`).
 - **Model and effort line (NEB-1288).** While the next reply is a Direct one, `ModelSelect` and `ParametersMenu` read as one line, each word its own trigger, with no icon or chevron.
   `ParametersMenu` shows only on a Model that takes effort (`useEffortScale`) and lists its levels; picking the default unsets it. A Metered user sees the levels above
-  the cap locked, with `LockedEffortItems` leading past it. A further Parameter is a section of this menu, never another button. What a Model offers is `effortScale` and how
+  the cap locked, with `LockedEffortItems` leading past it. Effort is the only Parameter the app offers (ADR-0041). What a Model offers is `effortScale` and how
   an effort reads is `effortLabel` (`shared/utils/`), which the Inspector shares.
 - **Orchestrator turns (NEB-662).** Once a Run has an Orchestrator turn, `RunSteps` groups them:
   Intake, one per turn with its delegate Steps railed under the turn's Step, then the answer. A Run with no turn
