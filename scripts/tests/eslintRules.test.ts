@@ -6,9 +6,9 @@ import { ESLint } from 'eslint';
 const COMPONENT = 'apps/client/src/modules/chat/components/thread/ChatContainer.tsx';
 const HOOK = 'apps/client/src/modules/chat/hooks/session/useChatStream.ts';
 const CLIENT_TEST = 'apps/client/src/modules/chat/streaming/errors/tests/send.test.ts';
-const SERVICE = 'apps/server/src/modules/session/session.service.ts';
-const SERVER_TEST = 'apps/server/src/modules/session/tests/session.routes.test.ts';
-const WORKER = 'apps/worker/src/runs/settleRun.ts';
+const SERVICE = 'apps/server/src/modules/session/service.ts';
+const SERVER_TEST = 'apps/server/src/modules/session/tests/routes.test.ts';
+const WORKER = 'apps/worker/src/runs/settle.ts';
 const ENV = 'apps/server/src/env.ts';
 
 type Case = { name: string; file: string; bad: string; says: RegExp; good?: string };
@@ -113,9 +113,9 @@ const CASES: Case[] = [
   {
     name: 'a mocked service',
     file: SERVER_TEST,
-    bad: "import { vi } from 'vitest';\nvi.mock('@server/modules/session/session.service');\n",
+    bad: "import { vi } from 'vitest';\nvi.mock('@server/modules/session/service');\n",
     says: /mocked service tests nothing/,
-    good: "import { vi } from 'vitest';\nvi.mock('@server/modules/session/session.repository');\n",
+    good: "import { vi } from 'vitest';\nvi.mock('@server/modules/session/repository');\n",
   },
   {
     name: 'a search pattern built by hand',

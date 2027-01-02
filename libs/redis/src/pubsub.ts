@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import { afterConnect } from './connector';
+import { afterConnect } from './connection/connector';
 import type { Connect } from './types';
 
 /** The subset of the ioredis client the pub/sub primitive publishes with. */

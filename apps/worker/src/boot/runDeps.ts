@@ -1,7 +1,7 @@
 import { env } from '@worker/env';
 import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
-import type { RunDeps } from '@worker/runs/executeRun';
+import type { RunDeps } from '@worker/runs/execute';
 
 export const runToolbox = (): RunDeps['toolbox'] => ({
   web_search: webSearchTool({

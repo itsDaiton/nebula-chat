@@ -1,7 +1,7 @@
 import type { BetterAuthPlugin } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { ADMIN_ROLE } from '@nebula-chat/contracts';
-import { AUTH_COOKIE_NAMES, AUTH_PATHS } from '../betterAuthInternals';
+import { AUTH_COOKIE_NAMES, AUTH_PATHS } from '../internals';
 
 const TRUST_DEVICE_PATHS = new Set<string>(AUTH_PATHS.twoFactorVerify);
 

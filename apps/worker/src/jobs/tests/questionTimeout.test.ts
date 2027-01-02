@@ -5,7 +5,7 @@ import { captureLogger, eventLines } from '@nebula-chat/otel/testing';
 import { liveChannel } from '@nebula-chat/redis';
 import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/questionTimeout';
 import { memoryPublisher } from '@worker/live/tests/liveFakes';
-import type { WaitingRun, WaitingRunStore } from '@worker/runs/stores/waitingStore';
+import type { WaitingRun, WaitingRunStore } from '@worker/runs/stores/waiting/store';
 
 const RUN_ID = '55555555-5555-4555-8555-555555555555';
 const QUESTION_ID = '66666666-6666-4666-8666-666666666666';

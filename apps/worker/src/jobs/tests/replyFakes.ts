@@ -1,11 +1,11 @@
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
-import type { ReplyCache } from '@worker/directReplies/replyCache';
+import type { ReplyCache } from '@worker/directReplies/cache';
 import type { CallUsage } from '@worker/llm/callUsage';
-import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
-import type { DirectReplyStore, StoredSession } from '@worker/directReplies/directReplyStore';
+import type { ModelCall, ModelCallLedger } from '@worker/modelCalls/ledger';
+import type { DirectReplyStore, StoredSession } from '@worker/directReplies/store';
 import { memoryMessages } from '@worker/messages/tests/messageFakes';
 import type { StreamChat } from '@worker/directReplies/streamChat';
-import type { ReplyStreamWriter } from '@worker/replies/replyStream';
+import type { ReplyStreamWriter } from '@worker/replies/stream';
 
 /** Postgres in memory: Sessions keyed by id with their owner, Messages oldest first. */
 export const memoryStore = () => {

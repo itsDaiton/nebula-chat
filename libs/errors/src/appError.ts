@@ -1,6 +1,6 @@
-import { INTERNAL_ERROR_ENVELOPE } from './errorEnvelope';
-import type { ErrorCode, ErrorEnvelope } from './errorEnvelope';
-import { ERROR_STATUS } from './errorStatus';
+import { INTERNAL_ERROR_ENVELOPE } from './envelope';
+import type { ErrorCode, ErrorEnvelope } from './envelope';
+import { ERROR_STATUS } from './status';
 
 /** A classified error: its code decides its HTTP status and `toEnvelope()` what the client sees; anything else thrown is treated as `Internal`. */
 export class AppError extends Error {

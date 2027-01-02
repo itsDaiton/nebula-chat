@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.1.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v3.1.1...nebula-chat-otel-v3.1.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* group lib and CLI files into folders with short names ([#1557](https://github.com/itsDaiton/nebula-chat/issues/1557)) ([3310210](https://github.com/itsDaiton/nebula-chat/commit/3310210be55ffb0ec88d98aa1ba6f70fe1e3e636))
+
 ## [3.1.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-otel-v3.1.0...nebula-chat-otel-v3.1.1) (2027-01-01)
 
 

@@ -6,8 +6,8 @@ import type { z } from 'zod';
 import { callModel } from '@worker/llm/callModel';
 import { reportedUsage, usageOf } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-import { createLLM } from '@worker/llm/createLLM';
-import type { LLMConfig } from '@worker/llm/createLLM';
+import { createLLM } from '@worker/llm/create';
+import type { LLMConfig } from '@worker/llm/create';
 
 export type StructuredRequest<T> = LLMConfig & {
   /** Names the output for the provider's tool call. */

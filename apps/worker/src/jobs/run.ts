@@ -1,8 +1,8 @@
 import { RUN_QUEUE, runJobSchema } from '@nebula-chat/contracts';
 import { defineProcessor } from '@worker/jobs/defineProcessor';
 import { isFinalAttempt } from '@worker/jobs/queuedJob';
-import { executeRun } from '@worker/runs/executeRun';
-import type { RunDeps } from '@worker/runs/executeRun';
+import { executeRun } from '@worker/runs/execute';
+import type { RunDeps } from '@worker/runs/execute';
 
 // Throws only so BullMQ retries a Run that resumes; a payload breaking the contract has no stream, so it is logged and dropped.
 export const createRunProcessor = defineProcessor<typeof runJobSchema, RunDeps>({

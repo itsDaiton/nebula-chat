@@ -1,6 +1,6 @@
 import { CLI_CLIENT_ID } from '@nebula-chat/contracts';
 import { z } from 'zod';
-import { apiFetch, type ApiResponse, type ApiTarget } from '@cli/api/apiFetch';
+import { apiFetch, type ApiResponse, type ApiTarget } from '@cli/api/fetch';
 import { responseError } from '@cli/api/errors';
 
 // better-auth's own routes are not in openapi.yaml, so Orval generates nothing for them.

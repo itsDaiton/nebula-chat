@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import { afterConnect } from './connector';
+import { afterConnect } from './connection/connector';
 import { authKey } from './keys';
 import type { Connect } from './types';
 

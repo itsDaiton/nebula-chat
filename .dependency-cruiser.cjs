@@ -33,9 +33,9 @@ const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
   name: `server-${layer.replace('|', '-')}-not-above`,
   comment: `A ${layer} file must not import a later layer.`,
   severity: 'error',
-  from: { path: `^apps/server/src/modules/.+\\.(${layer})\\.ts$` },
+  from: { path: `^apps/server/src/modules/.+/(${layer})\\.ts$` },
   to: {
-    path: `^apps/server/src/modules/.+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
+    path: `^apps/server/src/modules/.+/(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
   },
 }));
 
@@ -155,19 +155,22 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/server/src/modules/admin/([^/]+)/', pathNot: '/tests/' },
       to: {
-        path: '^apps/server/src/modules/admin/.+\\.(repository|service|routes)\\.ts$',
+        path: '^apps/server/src/modules/admin/.+/(repository|service|routes)\\.ts$',
         pathNot: '^apps/server/src/modules/admin/$1/',
       },
     },
     {
       name: 'worker-repository-implements-a-port',
       comment:
-        'A worker repository implements a port (*Store.ts, modelCallLedger.ts) and never imports a runner.',
+        'A worker repository implements a port (store.ts, modelCalls/ledger.ts) and never imports a runner.',
       severity: 'error',
-      from: { path: '^apps/worker/src/.+Repository\\.ts$', pathNot: '/tests/' },
+      from: { path: '^apps/worker/src/.+/repository\\.ts$', pathNot: '/tests/' },
       to: {
         path: '^apps/worker/src/',
-        pathNot: ['(Store|modelCallLedger|messageRepository)\\.ts$', '^apps/worker/src/db\\.ts$'],
+        pathNot: [
+          '(/store|modelCalls/ledger|messages/repository)\\.ts$',
+          '^apps/worker/src/db\\.ts$',
+        ],
       },
     },
     {
@@ -178,7 +181,7 @@ module.exports = {
       from: { path: '^apps/worker/src/(directReplies|runs)/', pathNot: '/tests/' },
       to: {
         path: '^apps/worker/src/(directReplies|runs)/',
-        pathNot: ['^apps/worker/src/$1/', 'directReplyStore\\.ts$'],
+        pathNot: ['^apps/worker/src/$1/', 'directReplies/store\\.ts$'],
       },
     },
     {
@@ -188,18 +191,18 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/server/src/modules/(?:admin/)?([^/]+)/', pathNot: '/tests/' },
       to: {
-        path: '^apps/server/src/modules/.+\\.repository\\.ts$',
+        path: '^apps/server/src/modules/.+/repository\\.ts$',
         pathNot: '^apps/server/src/modules/(?:admin/)?$1/',
       },
     },
     {
       name: 'server-queries-in-repositories',
       comment:
-        'A query lives in a *.repository.ts. Only the chat send opens a transaction, and it hands `tx` to the services.',
+        'A query lives in a repository.ts. Only the chat send opens a transaction, and it hands `tx` to the services.',
       severity: 'error',
       from: {
-        path: '^apps/server/src/modules/.+\\.(types|validation|service|routes|hook)\\.ts$',
-        pathNot: '^apps/server/src/modules/chat/chat\\.service\\.ts$',
+        path: '^apps/server/src/modules/.+/(types|validation|service|routes|hook)\\.ts$',
+        pathNot: '^apps/server/src/modules/chat/service\\.ts$',
       },
       to: { path: ['^apps/server/src/db\\.ts$', 'node_modules/drizzle-orm/'] },
     },
@@ -223,9 +226,9 @@ module.exports = {
     },
     {
       name: 'worker-queries-in-repositories',
-      comment: 'A Drizzle query lives in the *Repository.ts that implements its port.',
+      comment: 'A Drizzle query lives in the repository.ts that implements its port.',
       severity: 'error',
-      from: { path: '^apps/worker/src/', pathNot: ['Repository\\.ts$', '/tests/'] },
+      from: { path: '^apps/worker/src/', pathNot: ['/repository\\.ts$', '/tests/'] },
       to: { path: 'node_modules/drizzle-orm/' },
     },
     {
@@ -258,7 +261,7 @@ module.exports = {
           '/tests/',
         ],
       },
-      to: { path: '^apps/worker/src/llm/concurrencyLimiter\\.ts$' },
+      to: { path: '^apps/worker/src/llm/limiter\\.ts$' },
     },
     ...layerRules,
     ...libRules,

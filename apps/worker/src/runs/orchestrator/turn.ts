@@ -3,11 +3,11 @@ import type { BaseMessage } from '@langchain/core/messages';
 import { callModel } from '@worker/llm/callModel';
 import { estimateUsage, usageOf } from '@worker/llm/callUsage';
 import { modelTargetOf } from '@worker/runs/catalog/definition';
-import { AGENTS } from '@worker/runs/catalog/catalog';
+import { AGENTS } from '@worker/runs/catalog/agents';
 import type { LoopOutcome, OrchestratorDeps } from '@worker/runs/orchestrator/deps';
-import { nearBudget } from '@worker/runs/runLimits';
-import { turnStepId } from '@worker/runs/steps/stepId';
-import { executeModelStep } from '@worker/runs/steps/steps';
+import { nearBudget } from '@worker/runs/limits';
+import { turnStepId } from '@worker/runs/steps/ids';
+import { executeModelStep } from '@worker/runs/steps/execute';
 import { turnsIn } from '@worker/runs/steps/turns';
 
 const agent = AGENTS.orchestrator;

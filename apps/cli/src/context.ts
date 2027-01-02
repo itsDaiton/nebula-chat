@@ -1,5 +1,5 @@
-import { configFilePath, loadConfig, resolveProfile } from '@cli/config/config';
-import { createCredentialStore, type Keychain } from '@cli/credentials/credentials';
+import { configFilePath, loadConfig, resolveProfile } from '@cli/config/load';
+import { createCredentialStore, type Keychain } from '@cli/credentials/store';
 import { print, type Result } from '@cli/output/print';
 
 type Stream = { write: (chunk: string) => unknown; isTTY?: boolean };

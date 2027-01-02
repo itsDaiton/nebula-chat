@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import { createConnectionManager } from './connection';
+import { createConnectionManager } from './connection/manager';
 import { createCache } from './cache';
 import type { RedisCache } from './cache';
 import { createAuthStore } from './authStore';

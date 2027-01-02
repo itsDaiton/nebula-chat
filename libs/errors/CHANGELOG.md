@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-errors-v0.3.1...nebula-chat-errors-v0.3.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* group lib and CLI files into folders with short names ([#1557](https://github.com/itsDaiton/nebula-chat/issues/1557)) ([3310210](https://github.com/itsDaiton/nebula-chat/commit/3310210be55ffb0ec88d98aa1ba6f70fe1e3e636))
+
 ## [0.3.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-errors-v0.3.0...nebula-chat-errors-v0.3.1) (2026-12-25)
 
 

@@ -13,7 +13,7 @@ in-memory ports and asserts what the world sees: events, persisted rows, ledger 
 
 - **Never recompute what the code derives.** An id, key or hash an assertion needs is read back from the result
   (`stepNamed('researcher').id`), never rebuilt with the implementation's own helper; the helper has its own test
-  (`stepId.test.ts`). A test that calls the code it checks passes whatever the code does.
+  (`ids.test.ts`). A test that calls the code it checks passes whatever the code does.
 - **Never assert a mocked factory's arguments.** Mocking `createLLM` to check it got `{ streaming: true }` tests the
   mock. Script the model's behaviour through the port and assert the reply.
 - **No tests of a library.** A one-line wrapper (`pLimit(10)`) has no behaviour of its own; its caller's test covers it.

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.6](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.3.5...nebula-chat-redis-v0.3.6) (2027-01-02)
+
+
+### Bug Fixes
+
+* group lib and CLI files into folders with short names ([#1557](https://github.com/itsDaiton/nebula-chat/issues/1557)) ([3310210](https://github.com/itsDaiton/nebula-chat/commit/3310210be55ffb0ec88d98aa1ba6f70fe1e3e636))
+
 ## [0.3.5](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-redis-v0.3.4...nebula-chat-redis-v0.3.5) (2027-01-01)
 
 

@@ -1,7 +1,7 @@
 import { asc, desc, sql } from 'drizzle-orm';
 import type { SQL, SQLWrapper } from 'drizzle-orm';
 import { z } from 'zod';
-import { paginationConfig } from '@server/config/pagination.config';
+import { paginationConfig } from '@server/config/pagination';
 
 export type Order = 'asc' | 'desc';
 

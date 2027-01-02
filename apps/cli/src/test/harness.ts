@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach } from 'vitest';
 import type { Deps } from '@cli/context';
-import { configFilePath } from '@cli/config/config';
+import { configFilePath } from '@cli/config/load';
 import { run } from '@cli/run';
 
 export const SERVER_URL = 'http://nebula.test';

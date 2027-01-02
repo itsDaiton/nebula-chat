@@ -1,7 +1,7 @@
 import type { MockMode } from '@nebula-chat/contracts';
 import { ConflictError } from '@nebula-chat/errors';
 import type { MockProvider } from '@worker/mock/provider';
-import type { KeyResolver } from '@worker/ownKeys/keyResolver';
+import type { KeyResolver } from '@worker/ownKeys/resolver';
 
 /** What a runner needs to answer a Mock Session. */
 export type MockReplies = Pick<MockProvider, 'baseUrl'> & { mode: MockMode };

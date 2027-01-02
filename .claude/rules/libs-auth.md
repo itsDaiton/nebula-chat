@@ -10,7 +10,7 @@ paths:
 - **One folder per feature.** Account deletion (`accountDeletion/`) and passwords (`passwords/`) each hold their rule,
   their hook and their tests. A new auth feature gets a folder, not another flat file beside `auth.ts`.
 - **better-auth's unexported strings** (endpoint paths, the two-factor cookie names, the `HookContext` type, the
-  credential-account lookup) live in `betterAuthInternals.ts`. A hook never spells `'/sign-in/email'` itself.
+  credential-account lookup) live in `internals.ts`. A hook never spells `'/sign-in/email'` itself.
 - **Who may act as an Admin** is `findAdminRefusal` (`admin/refusal.ts`). The CLI device approval and the server's
   `/api/admin/*` gate both call it; a second copy of those conditions is a bug waiting to disagree.
 - **Sign out everywhere and the start of an Account deletion** call `onAuthSessionsRevoked` (`revocation/`), on which the server closes the

@@ -2,7 +2,7 @@ import { toNodeHandler } from 'better-auth/node';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { ERROR_STATUS, INTERNAL_ERROR_ENVELOPE, NotFoundError } from '@nebula-chat/errors';
 import { auth } from '@server/auth';
-import { logRequestFailed } from '@server/errors/error.handler';
+import { logRequestFailed } from '@server/errors/handler';
 import { recordErrorType } from '@server/errors/requestErrorType';
 import { forwardReplyHeaders } from '@server/utils/http/replyHeaders';
 

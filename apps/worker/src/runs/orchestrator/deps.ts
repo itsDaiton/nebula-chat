@@ -1,6 +1,6 @@
 import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
 import type { LoopEnding } from '@worker/runs/findings';
-import type { RunLimits } from '@worker/runs/runLimits';
+import type { RunLimits } from '@worker/runs/limits';
 
 export type OrchestratorDeps = Omit<DelegateToolDeps, 'timeoutMs' | 'toolCallCap'> & {
   limits: RunLimits;

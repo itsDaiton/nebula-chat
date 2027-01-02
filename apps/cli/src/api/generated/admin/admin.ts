@@ -12,7 +12,7 @@ import type { ErrorEnvelope } from '../model/errorEnvelope';
 
 import type { ListUsersParams } from '../model/listUsersParams';
 
-import { apiFetch } from '../../apiFetch';
+import { apiFetch } from '../../fetch';
 
 export type listUsersResponse200 = {
   data: AdminUserPage;
