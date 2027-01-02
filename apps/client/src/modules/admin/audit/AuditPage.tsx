@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { ScrollTextIcon } from 'lucide-react';
-import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
-import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
+import { DataTable } from '@/modules/admin/shared/components/table/DataTable';
+import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { AuditFilters } from '@/modules/admin/audit/components/AuditFilters';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
@@ -25,16 +25,16 @@ export const AuditPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <AdminPageTitle>
+      <PageTitle>
         {text.title}
         {data?.total !== undefined && (
           <span className="ml-3 text-sm font-normal tabular-nums text-muted-foreground">
             {text.count(data.total)}
           </span>
         )}
-      </AdminPageTitle>
+      </PageTitle>
       <AuditFilters search={search} onChange={change} />
-      <AdminDataTable
+      <DataTable
         icon={ScrollTextIcon}
         text={text}
         columns={auditColumns}

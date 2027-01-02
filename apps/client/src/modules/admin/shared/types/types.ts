@@ -38,13 +38,13 @@ export type AdminNavGroup = { label?: string; pages: AdminNavPage[] };
 
 export type AdminNavProps = { onNavigate?: () => void };
 
-export type AdminNavItemProps = { page: AdminNavPage; onNavigate?: () => void };
+export type NavItemProps = { page: AdminNavPage; onNavigate?: () => void };
 
-export type AdminPageTitleProps = { children: ReactNode; actions?: ReactNode };
+export type PageTitleProps = { children: ReactNode; actions?: ReactNode };
 
-export type AdminFactsProps = { facts: [term: string, value: ReactNode][] };
+export type FactsProps = { facts: [term: string, value: ReactNode][] };
 
-export type AdminDataTableProps<TRow extends { id: string }, TSearch, TData> = {
+export type DataTableProps<TRow extends { id: string }, TSearch, TData> = {
   columns: AdminColumns<TRow>;
   /** Draws a row on a phone, where the table becomes a list; without it the table stays. */
   renderPhoneRow?: (row: TRow) => ReactNode;
@@ -70,18 +70,18 @@ type AdminRowsProps<TRow> = {
   onSelect: (id: string) => void;
 };
 
-export type AdminTableGridProps<TRow extends { id: string }> = AdminRowsProps<TRow> & {
+export type TableGridProps<TRow extends { id: string }> = AdminRowsProps<TRow> & {
   columns: AdminColumns<TRow>;
 };
 
-export type AdminPhoneListProps<TRow> = AdminRowsProps<TRow> & {
+export type PhoneListProps<TRow> = AdminRowsProps<TRow> & {
   renderPhoneRow: (row: TRow) => ReactNode;
 };
 
 /** The tab's own copy in `resources`: its title names the table. */
 type AdminTableText = { title: string; empty: string; emptyHint: string; loadFailed: string };
 
-export type AdminTableStatusProps = {
+export type TableStatusProps = {
   /** The table's page query; one that already holds rows keeps them when a refetch fails. */
   query: Pick<UseQueryResult<{ rows: unknown[] }>, 'data' | 'isPending' | 'error' | 'refetch'>;
   icon: LucideIcon;
@@ -96,19 +96,19 @@ type AdminPaging = {
   onNext: (cursor: string) => void;
 };
 
-export type AdminTablePagerProps = AdminPaging & {
+export type TablePagerProps = AdminPaging & {
   /** Rows on this page; undefined until the first page loads. */
   shown: number | undefined;
   nextCursor: string | null | undefined;
 };
 
-export type AdminActorCellProps = { entry: AuditEntry };
+export type ActorCellProps = { entry: AuditEntry };
 
-export type AdminTargetCellProps = { entry: AuditEntry };
+export type TargetCellProps = { entry: AuditEntry };
 
 type AdminDateChange = (patch: { from?: string; to?: string }) => void;
 
-export type AdminFilterChipProps = {
+export type FilterChipProps = {
   children: ReactNode;
   /** A filter that holds a value is filled; one that doesn't is a quiet dashed chip. */
   active: boolean;
@@ -118,7 +118,7 @@ export type AdminFilterChipProps = {
   onClear?: () => void;
 };
 
-export type AdminChoiceFilterProps<TValue extends string> = {
+export type ChoiceFilterProps<TValue extends string> = {
   icon: LucideIcon;
   label: string;
   value: TValue | undefined;
@@ -126,20 +126,20 @@ export type AdminChoiceFilterProps<TValue extends string> = {
   onChange: (value: TValue | undefined) => void;
 };
 
-export type AdminDateFilterProps = {
+export type DateFilterProps = {
   from: string | undefined;
   to: string | undefined;
   onChange: AdminDateChange;
 };
 
-export type AdminSearchInputProps = {
+export type SearchInputProps = {
   value: string | undefined;
   onChange: (value: string | undefined) => void;
   label: string;
   placeholder: string;
 };
 
-export type AdminLastActiveProps = { at: string; long?: boolean };
+export type LastActiveProps = { at: string; long?: boolean };
 
 /** The slice of a route the admin table hooks read and write: its search and a navigate that patches it. */
 export type AdminRouteApi<TSearch> = {
@@ -156,10 +156,7 @@ export type AdminSortSearch<TColumn extends string> = {
   cursor?: string;
 };
 
-export type AdminSortHeaderProps<
-  TColumn extends string,
-  TSearch extends AdminSortSearch<TColumn>,
-> = {
+export type SortHeaderProps<TColumn extends string, TSearch extends AdminSortSearch<TColumn>> = {
   route: AdminRouteApi<TSearch>;
   defaults: { sort?: TColumn; dir: 'asc' | 'desc' };
   /** Left out for a table the API orders by one thing only: the header is then always active. */
@@ -168,16 +165,16 @@ export type AdminSortHeaderProps<
   alignRight?: boolean;
 };
 
-export type AdminSortMenuProps<TColumn extends string> = {
+export type SortMenuProps<TColumn extends string> = {
   options: { value: TColumn; label: string }[];
   sort: TColumn;
   dir: 'asc' | 'desc';
   onChange: (order: { sort: TColumn; dir: 'asc' | 'desc' }) => void;
 };
 
-export type AdminOwnerLinkProps = { owner: { id: string; name: string }; className?: string };
+export type OwnerLinkProps = { owner: { id: string; name: string }; className?: string };
 
-export type AdminToggleChipProps = {
+export type ToggleChipProps = {
   active: boolean;
   /** A dashed chip is an opt-in rather than a value. */
   dashed?: boolean;
@@ -193,19 +190,19 @@ export type CursorPagingOptions = {
   onRestart: () => void;
 };
 
-export type AdminOwnerFilterProps = { userId: string; onClear: () => void };
+export type OwnerFilterProps = { userId: string; onClear: () => void };
 
 export type KpiDelta = { direction: 'up' | 'down' | 'flat'; text: string };
 
-export type AdminDeltaProps = {
+export type DeltaProps = {
   delta: KpiDelta | null;
   /** The comparison written out after the change; left out, only a screen reader hears it. */
   versus?: string;
 };
 
-export type AdminFiguresProps = { children: ReactNode };
+export type FiguresProps = { children: ReactNode };
 
-export type AdminFigureProps = {
+export type FigureProps = {
   label: string;
   value: string;
   delta: KpiDelta | null;
@@ -217,6 +214,6 @@ export type AdminFigureProps = {
 
 export type AdminPanelProps = { onClose: () => void };
 
-export type AdminDetailEmptyProps = { hint: string };
+export type DetailEmptyProps = { hint: string };
 
 export type RetirableChoice = { value: string; label: string };

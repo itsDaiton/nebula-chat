@@ -13,7 +13,7 @@ import {
   usageTotalsSchema,
 } from '@server/modules/admin/usage/usage.validation';
 import { usageService } from '@server/modules/admin/usage/usage.service';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const usageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('/series', {

@@ -63,8 +63,8 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
   its `onRoute` hook attaches the gate for each route's Access level, fills in the level's security, error responses and description sentence (`accessLevel.ts`), and fails boot on a route without one).
   Its parts sit in `plugins/authGate/`: `sessionData` (`getSessionData`, what handlers read), `gates` (the session gates and `isActingAdmin`, for a route an Admin may use more widely than a User), `operatorGate`, `accessLevel`, `accessHook` and `authRoutes`.
 - `errors/` — the global error handler. `config/` — CORS allowlist, pagination. Security headers (helmet) and the mutation Origin check are root plugins in `plugins/`. `utils/` — small shared helpers,
-  including `pagination.ts` and `query/*` (the limit, cursor, order, boolean, search, time and id schemas, the page response, keyset cursors and page slicing every list builds from), `utcDays.ts` and `stats.ts` (the UTC-day ranges, day lists, SQL day bound and `sum`/`ratio` that Overview and Usage share),
-  and `perUserLimit.hook.ts` (a route's per-User hourly cap).
+  including `query/*` (the limit, cursor, order, boolean, search, time and id schemas, the page response, keyset cursors and page slicing every list builds from), `time/utcDays.ts` and `stats.ts` (the UTC-day ranges, day lists, SQL day bound and `sum`/`ratio` that Overview and Usage share),
+  and `http/*`, with `userLimit.hook.ts` (a route's per-User hourly cap).
 - `test/` — the shared harness (`createTestApp`, reply streams, pub/sub, profile image store).
 
 Redis lives in the `@nebula-chat/redis` lib ([ADR-0009](../../docs/adr/0009-nebula-chat-redis-lib.md)),

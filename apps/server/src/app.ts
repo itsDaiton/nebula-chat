@@ -18,8 +18,8 @@ import profileImageRoutes from '@server/modules/profileImage/profileImage.routes
 import privilegedRoutes from '@server/plugins/privilegedRoutes.plugin';
 import { registerPlugins } from '@server/plugins';
 import { logController } from '@server/plugins/logController';
-import { lazySerializerCompiler } from '@server/utils/lazySerializerCompiler';
-import { resolveTrustProxy } from '@server/utils/trustProxy';
+import { lazySerializerCompiler } from '@server/utils/http/serializer';
+import { resolveTrustProxy } from '@server/utils/http/trustProxy';
 
 export type BuildAppOptions = {
   /**

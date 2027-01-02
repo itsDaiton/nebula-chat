@@ -2,6 +2,29 @@
 // Import boundaries the AGENTS.md files document. Known violations are baselined in
 // .dependency-cruiser-known-violations.json (`pnpm deps:baseline` after fixing one), so CI fails only on new ones.
 
+// Client module layers, lowest first (.claude/rules/client-modules.md): a module imports only from the layers under its own.
+const CLIENT_LAYERS = [
+  'auth|runs',
+  'sessions',
+  'commandPalette|settings|device|live',
+  'chat',
+  'inspector',
+  'admin',
+];
+
+const clientModuleRules = CLIENT_LAYERS.flatMap((layer, index) =>
+  layer.split('|').map((name) => ({
+    name: `client-${name}-not-above`,
+    comment: `modules/${name} must not import a module of its own layer or a later one; what both need goes to shared/.`,
+    severity: 'error',
+    from: { path: `^apps/client/src/modules/${name}/`, pathNot: '/tests/' },
+    to: {
+      path: `^apps/client/src/modules/(${CLIENT_LAYERS.slice(index).join('|')})/`,
+      pathNot: `^apps/client/src/modules/${name}/`,
+    },
+  })),
+);
+
 // Server module layers, lowest first (apps/server/AGENTS.md → Module Pattern). Types infer from the Zod
 // schemas, so types and validation are one layer.
 const LAYERS = ['types|validation', 'repository', 'service', 'routes'];
@@ -10,11 +33,27 @@ const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
   name: `server-${layer.replace('|', '-')}-not-above`,
   comment: `A ${layer} file must not import a later layer.`,
   severity: 'error',
-  from: { path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${layer})\\.ts$` },
+  from: { path: `^apps/server/src/modules/.+\\.(${layer})\\.ts$` },
   to: {
-    path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
+    path: `^apps/server/src/modules/.+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
   },
 }));
+
+// Lib layers, lowest first (.claude/rules/libs-layers.md): a lib imports only from the layers under its own.
+const LIB_LAYERS = ['errors', 'contracts', 'otel', 'db|redis', 'auth'];
+
+// A built lib resolves to its dist/, an unbuilt one (as in CI) stays `@nebula-chat/<name>`.
+const lib = (names) => `^(?:libs|@nebula-chat)/(?:${names})(?:/|$)`;
+
+const libRules = LIB_LAYERS.flatMap((layer, index) =>
+  layer.split('|').map((name) => ({
+    name: `lib-${name}-not-above`,
+    comment: `libs/${name} must not import a lib of its own layer or a later one.`,
+    severity: 'error',
+    from: { path: `^libs/${name}/` },
+    to: { path: lib(LIB_LAYERS.slice(index).join('|')), pathNot: lib(name) },
+  })),
+);
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -40,6 +79,21 @@ module.exports = {
       to: { path: '^apps/' },
     },
     {
+      name: 'client-cli-libs',
+      comment:
+        'The client and the CLI reach the system over HTTP, so they use only contracts and errors.',
+      severity: 'error',
+      from: { path: '^apps/(client|cli)/' },
+      to: { path: lib('otel|db|redis|auth') },
+    },
+    {
+      name: 'worker-not-auth',
+      comment: 'Only the server signs Users in; a job carries their ids.',
+      severity: 'error',
+      from: { path: '^apps/worker/' },
+      to: { path: lib('auth') },
+    },
+    {
       name: 'client-shared-not-modules',
       comment:
         'shared/ is cross-module, except the app shell in layout/, which composes the modules.',
@@ -50,19 +104,22 @@ module.exports = {
       },
       to: { path: '^apps/client/src/modules/' },
     },
+    ...clientModuleRules,
     {
-      name: 'client-runs-imports-no-module',
-      comment:
-        'Run presentation sits under chat, the Inspector and admin, so it imports none of them.',
+      name: 'client-module-has-a-layer',
+      comment: 'A new module takes its place in CLIENT_LAYERS.',
       severity: 'error',
-      from: { path: '^apps/client/src/modules/runs/' },
-      to: { path: '^apps/client/src/modules/(?!runs/)' },
+      from: {
+        path: '^apps/client/src/modules/',
+        pathNot: `^apps/client/src/modules/(${CLIENT_LAYERS.join('|')})/`,
+      },
+      to: {},
     },
     {
       name: 'client-no-cross-module-utils',
       comment:
         "Another module's utils/ are its internals: `runs` and `auth` publish theirs, anything else a second module needs moves to shared/.",
-      severity: 'warn',
+      severity: 'error',
       from: { path: '^apps/client/src/modules/([^/]+)/' },
       to: {
         path: '^apps/client/src/modules/.*/utils/[^/]+$',
@@ -98,7 +155,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/server/src/modules/admin/([^/]+)/', pathNot: '/tests/' },
       to: {
-        path: '^apps/server/src/modules/admin/[^/]+/[^/]+\\.(repository|service|routes)\\.ts$',
+        path: '^apps/server/src/modules/admin/.+\\.(repository|service|routes)\\.ts$',
         pathNot: '^apps/server/src/modules/admin/$1/',
       },
     },
@@ -131,7 +188,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/server/src/modules/(?:admin/)?([^/]+)/', pathNot: '/tests/' },
       to: {
-        path: '^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.repository\\.ts$',
+        path: '^apps/server/src/modules/.+\\.repository\\.ts$',
         pathNot: '^apps/server/src/modules/(?:admin/)?$1/',
       },
     },
@@ -182,6 +239,13 @@ module.exports = {
       to: { path: 'node_modules/@langchain/(openai|anthropic)/' },
     },
     {
+      name: 'worker-llm-under-replies',
+      comment: 'llm/ is the model layer the runners build on, so it imports none of them.',
+      severity: 'error',
+      from: { path: '^apps/worker/src/llm/', pathNot: '/tests/' },
+      to: { path: '^apps/worker/src/(replies|directReplies|runs)/' },
+    },
+    {
       name: 'worker-one-model-call-wrapper',
       comment:
         'Every model call goes through callModel, which takes the process-wide slot and opens the span.',
@@ -196,19 +260,12 @@ module.exports = {
       },
       to: { path: '^apps/worker/src/llm/concurrencyLimiter\\.ts$' },
     },
-    {
-      name: 'client-auth-imports-no-module',
-      comment:
-        'A per-user store registers its reset with onIdentityChange instead of auth importing it.',
-      severity: 'error',
-      from: { path: '^apps/client/src/modules/auth/', pathNot: '/tests/' },
-      to: { path: '^apps/client/src/modules/(?!auth/)' },
-    },
     ...layerRules,
+    ...libRules,
   ],
   options: {
-    doNotFollow: { path: 'node_modules' },
-    exclude: { path: ['\\.gen\\.ts$', '/generated/', '^(apps|libs)/.*/dist/'] },
+    doNotFollow: { path: ['node_modules', '^(apps|libs)/[^/]+/dist/'] },
+    exclude: { path: ['\\.gen\\.ts$', '/generated/', '^apps/[^/]+/dist/'] },
     tsPreCompilationDeps: true,
     // Holds every app's `paths` alias, so one run covers all of them.
     tsConfig: { fileName: 'tsconfig.depcruise.json' },

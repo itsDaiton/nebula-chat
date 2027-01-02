@@ -8,7 +8,7 @@ import {
 } from '@server/modules/admin/sessions/sessions.validation';
 import { adminSessionsService } from '@server/modules/admin/sessions/sessions.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const adminSessionsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {

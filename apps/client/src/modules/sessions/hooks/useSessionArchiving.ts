@@ -6,7 +6,7 @@ import {
   getListSessionsInfiniteQueryKey,
   useArchiveSession,
 } from '@/libs/api/generated/sessions/sessions';
-import { invalidateSessionList } from '@/modules/chat/streaming/invalidations';
+import { invalidateSessionList } from '@/shared/utils/invalidations';
 import { useSessionRestore } from '@/modules/sessions/hooks/useSessionRestore';
 import type { ArchiveContext } from '@/modules/sessions/types/types';
 import { resources } from '@/resources';

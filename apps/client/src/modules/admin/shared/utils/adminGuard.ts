@@ -3,7 +3,7 @@ import { notFound, redirect } from '@tanstack/react-router';
 import { authClient } from '@/libs/auth/client';
 import { accessFacts, adminRequirement } from '@/modules/auth/utils/accessFacts';
 import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 
 // Short, so a burst of filter changes reads the session once yet a fresh 2FA setup is seen within seconds.
 const SESSION_STALE_TIME = 5_000;

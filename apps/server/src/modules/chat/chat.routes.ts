@@ -1,7 +1,7 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { messageAllowanceHook } from '@server/modules/chat/chat.messageAllowance.hook';
-import { spendAllowanceHook } from '@server/modules/chat/chat.spendAllowance.hook';
+import { messageAllowanceHook } from '@server/modules/chat/allowance/messages.hook';
+import { spendAllowanceHook } from '@server/modules/chat/allowance/spend.hook';
 import {
   messageAllowanceSchema,
   sendMessageParamsSchema,
@@ -9,11 +9,11 @@ import {
   sentMessageSchema,
   spendAllowanceSchema,
 } from '@server/modules/chat/chat.validation';
-import { messageAllowanceService } from '@server/modules/chat/chat.messageAllowance.service';
-import { spendAllowanceService } from '@server/modules/chat/chat.spendAllowance.service';
+import { messageAllowanceService } from '@server/modules/chat/allowance/messages.service';
+import { spendAllowanceService } from '@server/modules/chat/allowance/spend.service';
 import { chatService } from '@server/modules/chat/chat.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 // Mounted at `/api`: sending lives under the Session it goes to (ADR-0014).
 const chatRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {

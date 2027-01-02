@@ -25,7 +25,7 @@ import { closeDb, pool } from '@worker/db';
 import { directReplyRepository } from '@worker/directReplies/directReplyRepository';
 import { streamChat } from '@worker/directReplies/streamChat';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
-import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/clarifyingQuestionTimeout';
+import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/questionTimeout';
 import { enqueueRun } from '@worker/jobs/enqueueRun';
 import { createOwnKeyRewrapProcessor } from '@worker/jobs/ownKeyRewrap';
 import { createOwnKeyValidationProcessor } from '@worker/jobs/ownKeyValidation';
@@ -43,10 +43,10 @@ import { createOwnKeyCrypto } from '@worker/ownKeys/ownKeyCrypto';
 import { ownKeyRepository } from '@worker/ownKeys/ownKeyRepository';
 import { purgeRepository } from '@worker/purge/purgeRepository';
 import { redis } from '@worker/redis';
-import { createCheckpointer } from '@worker/runs/checkpointer';
-import { runRepository } from '@worker/runs/runRepository';
-import { stepRepository } from '@worker/runs/stepRepository';
-import { waitingRunRepository } from '@worker/runs/waitingRunRepository';
+import { createCheckpointer } from '@worker/runs/graph/checkpointer';
+import { runRepository } from '@worker/runs/stores/runRepository';
+import { stepRepository } from '@worker/runs/stores/stepRepository';
+import { waitingRunRepository } from '@worker/runs/stores/waitingRepository';
 
 const start = async (): Promise<void> => {
   llmConcurrencyLimiter.concurrency = env.LLM_MAX_CONCURRENT_CALLS;

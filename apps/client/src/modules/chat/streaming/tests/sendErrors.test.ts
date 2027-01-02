@@ -7,8 +7,8 @@ import {
   getGetSpendAllowanceQueryKey,
 } from '@/libs/api/generated/chat/chat';
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useLearnedBlocksStore } from '@/modules/chat/stores/blocks';
 import { handleRefusal, replyErrorMessage } from '@/modules/chat/streaming/sendErrors';
 import { resources } from '@/resources';
 import { createTestQueryClient } from '@/test/render';

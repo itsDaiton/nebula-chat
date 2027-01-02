@@ -8,11 +8,11 @@ import {
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { resources } from '@/resources';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
-import { useDrawerStore } from '@/shared/stores/useDrawerStore';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { useDrawerStore } from '@/shared/stores/drawer';
+import { useSearchStore } from '@/shared/stores/search';
+import { usePanelStore } from '@/shared/stores/panel';
 import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';

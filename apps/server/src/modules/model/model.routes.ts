@@ -1,7 +1,7 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { modelCatalogResponseSchema } from '@server/modules/model/model.validation';
 import { modelService } from '@server/modules/model/model.service';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 // The catalog only changes with a deploy, so an hour of staleness is harmless.
 // Private: a shared cache would answer a caller with no session.

@@ -2,8 +2,8 @@ import { useRouterState } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { useIsDesktop } from '@/shared/hooks/useIsDesktop';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
-import { useDrawerStore } from '@/shared/stores/useDrawerStore';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { useDrawerStore } from '@/shared/stores/drawer';
+import { usePanelStore } from '@/shared/stores/panel';
 import type { ShellPanelsOptions } from '@/shared/types/types';
 
 /** The side panels of the layout on screen: around the page on desktop, a drawer and a sheet over it below that. */

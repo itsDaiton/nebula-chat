@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { parametersSchema, REPLY_MODES, SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
 import { paginationConfig } from '@server/config/pagination.config';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
-import { pageSchema } from '@server/utils/pagination';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
+import { pageSchema } from '@server/utils/query/pagination';
 import { booleanQuery } from '@server/utils/query/boolean';
 import { idParams } from '@server/utils/query/idParams';
 import { cursorQuery, limitQuery } from '@server/utils/query/limit';

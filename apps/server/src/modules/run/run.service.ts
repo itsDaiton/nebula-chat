@@ -5,7 +5,7 @@ import { runRepository } from '@server/modules/run/run.repository';
 import type { RunReader, RunWithSteps } from '@server/modules/run/run.types';
 import { streamService } from '@server/modules/stream/stream.service';
 import { promoteClarifyingQuestionTimeout } from '@server/queue/clarifyingQuestionTimeout';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 import { orNotFound } from '@server/utils/orNotFound';
 
 // A waiting Run holds no job, so cancelling it is a flag plus making its question's timeout job fire now; the worker ends it.

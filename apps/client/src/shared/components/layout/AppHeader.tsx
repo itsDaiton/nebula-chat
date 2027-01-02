@@ -6,7 +6,7 @@ import { IconAction } from '@/shared/components/layout/IconAction';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcutLabel } from '@/shared/hooks/useShortcutLabel';
 import { useThemeMode } from '@/shared/hooks/useThemeMode';
-import { useHeaderSlotStore } from '@/shared/stores/useHeaderSlotStore';
+import { useHeaderSlotStore } from '@/shared/stores/headerSlot';
 import type { AppHeaderProps } from '@/shared/types/types';
 import { cn } from '@/shared/utils/cn';
 

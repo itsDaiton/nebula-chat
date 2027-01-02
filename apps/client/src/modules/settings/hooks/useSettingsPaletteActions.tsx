@@ -1,6 +1,6 @@
 import { SettingsIcon } from 'lucide-react';
-import { useRegisterPaletteActions } from '@/modules/commandPalette/hooks/useRegisterPaletteActions';
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { useRegisterPaletteActions } from '@/shared/hooks/useRegisterPaletteActions';
+import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 import { resources } from '@/resources';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcut } from '@/shared/hooks/useShortcut';

@@ -1,5 +1,5 @@
 import { RefreshCwIcon, TriangleAlertIcon } from 'lucide-react';
-import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
+import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { FailedJobsTable } from '@/modules/admin/operations/components/FailedJobsTable';
 import { OperationsTiles } from '@/modules/admin/operations/components/OperationsTiles';
 import { QueuesTable } from '@/modules/admin/operations/components/QueuesTable';
@@ -17,7 +17,7 @@ export const OperationsPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <AdminPageTitle
+      <PageTitle
         actions={
           <>
             {dataUpdatedAt > 0 && (
@@ -33,7 +33,7 @@ export const OperationsPage = () => {
         }
       >
         {text.title}
-      </AdminPageTitle>
+      </PageTitle>
       {isPending && (
         <output aria-label={text.loading} className="grid gap-2.5 px-5 pt-2 sm:grid-cols-3 sm:px-6">
           <SkeletonList count={3} className="h-[140px] rounded-xl" />

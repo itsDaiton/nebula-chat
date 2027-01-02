@@ -1,5 +1,20 @@
 # Changelog
 
+## [7.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v7.0.1...nebula-chat-client-v7.0.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **client:** shorten file names and group components ([#1548](https://github.com/itsDaiton/nebula-chat/issues/1548)) ([407162b](https://github.com/itsDaiton/nebula-chat/commit/407162b1458987c805cef601eb951da72c7a6427))
+
+## [7.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v7.0.0...nebula-chat-client-v7.0.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **client:** make module imports run one way ([#1545](https://github.com/itsDaiton/nebula-chat/issues/1545)) ([3940368](https://github.com/itsDaiton/nebula-chat/commit/3940368f404a7451c7bc05275c24c0c74637b692))
+* move misplaced client utils and tests, unhook llm from replies ([#1546](https://github.com/itsDaiton/nebula-chat/issues/1546)) ([28a80fc](https://github.com/itsDaiton/nebula-chat/commit/28a80fc88c5d92f969543c8b5df8c724c76b4fde))
+
 ## [7.0.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v6.12.5...nebula-chat-client-v7.0.0) (2027-01-01)
 
 

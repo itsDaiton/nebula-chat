@@ -97,7 +97,7 @@ export type AuthFormProps<Values extends FieldValues> = {
   labelActions?: Partial<Record<Path<Values>, ReactNode>>;
 };
 
-export type AuthFormSubmitProps = {
+export type AuthSubmitProps = {
   label: string;
   compact: boolean | undefined;
   cancel: ReactNode;
@@ -105,9 +105,9 @@ export type AuthFormSubmitProps = {
   isPending: boolean;
 };
 
-export type AuthFieldErrorProps = { id: string; message: string | undefined };
+export type FieldErrorTextProps = { id: string; message: string | undefined };
 
-export type AuthFormFieldProps = {
+export type AuthFieldProps = {
   label: string;
   type: AuthFieldConfig<FieldValues>['type'];
   autoComplete: string;
@@ -132,12 +132,12 @@ export type AuthOutcome =
 /** The search params /auth carries: a social sign-in's redirect back, or the CLI code a Guest came to approve. */
 export type AuthSearch = z.infer<typeof authSearchSchema>;
 
-export type AuthOutcomeViewProps = { outcome: AuthOutcome };
+export type AuthOutcomeProps = { outcome: AuthOutcome };
 
 /** "No account? Sign up" under the form, and its reverse. */
 export type AuthSwitchProps = { prompt: string; action: string; onSwitch: () => void };
 
-export type PendingDeletionPromptProps = Extract<AuthOutcome, { kind: 'pendingDeletion' }>;
+export type DeletionPromptProps = Extract<AuthOutcome, { kind: 'pendingDeletion' }>;
 
 export type BannedNoticeProps = Extract<AuthOutcome, { kind: 'banned' }>;
 
@@ -147,7 +147,7 @@ export type SecondFactorAttempt = TwoFactorCodeValues & { method: TwoFactorMetho
 
 export type TwoFactorChallengeProps = Omit<Extract<AuthOutcome, { kind: 'twoFactor' }>, 'kind'>;
 
-export type TwoFactorCodeFormProps = {
+export type CodeFormProps = {
   method: TwoFactorMethod;
   /** False for an Admin, who can't trust a device (ADR-0027 §2). */
   canTrustDevice: boolean;
@@ -194,7 +194,7 @@ export type AccessUser = UserPluginFields & {
 
 /** Where a rule comparing two fields reports, and what it says. */
 
-export type ResendVerificationButtonProps = {
+export type ResendButtonProps = {
   variant?: 'default' | 'outline';
   /** The one action of a result card: as wide as the card, and without its icon. */
   block?: boolean;

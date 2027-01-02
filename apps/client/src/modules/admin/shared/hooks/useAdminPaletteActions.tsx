@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { LayoutDashboardIcon } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useRegisterPaletteActions } from '@/modules/commandPalette/hooks/useRegisterPaletteActions';
+import { useRegisterPaletteActions } from '@/shared/hooks/useRegisterPaletteActions';
 import { resources } from '@/resources';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcut } from '@/shared/hooks/useShortcut';

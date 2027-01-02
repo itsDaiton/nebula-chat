@@ -7,7 +7,7 @@ import {
   getListSessionsInfiniteQueryKey,
   getListSessionsQueryKey,
 } from '@/libs/api/generated/sessions/sessions';
-import { UNFINISHED_RUNS } from '@/modules/chat/streaming/invalidations';
+import { UNFINISHED_RUNS } from '@/shared/utils/invalidations';
 
 const SESSION_LISTS: QueryFilters[] = [
   { queryKey: getListSessionsQueryKey() },

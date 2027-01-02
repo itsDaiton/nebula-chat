@@ -1,0 +1,57 @@
+import { ListFilterIcon } from 'lucide-react';
+import { FilterChip } from '@/modules/admin/shared/components/filters/FilterChip';
+import type { ModelFilterProps } from '@/modules/admin/usage/types/types';
+import { toggleChoice } from '@/modules/admin/shared/utils/toggleChoice';
+import { withRetiredChoices } from '@/modules/admin/shared/utils/withRetiredChoices';
+import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
+import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
+import { resources } from '@/resources';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/shared/components/ui/dropdown-menu';
+
+const text = resources.admin.usage;
+
+/** Narrows the page to some Models, and to the Run series in Prompts. */
+export const ModelFilter = ({ selected, metric, onChange }: ModelFilterProps) => {
+  const { models } = useModelCatalog();
+  const choices = withRetiredChoices(
+    [
+      ...(metric === 'prompts' ? [{ value: 'run', label: text.run }] : []),
+      ...models.map(({ id, label }) => ({ value: id, label })),
+    ],
+    selected,
+  );
+
+  return (
+    <FilterChip active={selected !== undefined}>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label={text.modelFilter} className={FILTER_CHIP_TRIGGER}>
+          <ListFilterIcon />
+          {selected ? text.modelsSelected(selected.length) : text.allModels}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="max-h-80 min-w-52 overflow-y-auto">
+          <DropdownMenuItem disabled={!selected} onClick={() => onChange(undefined)}>
+            {text.clearModels}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {choices.map((choice) => (
+            <DropdownMenuCheckboxItem
+              key={choice.value}
+              checked={selected?.includes(choice.value) ?? false}
+              closeOnClick={false}
+              onCheckedChange={() => onChange(toggleChoice(selected ?? [], choice.value))}
+            >
+              {choice.label}
+            </DropdownMenuCheckboxItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </FilterChip>
+  );
+};

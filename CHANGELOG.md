@@ -1,5 +1,30 @@
 # Changelog
 
+## [10.13.13](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.12...nebula-chat-v10.13.13) (2027-01-02)
+
+
+### Bug Fixes
+
+* **client:** shorten file names and group components ([#1548](https://github.com/itsDaiton/nebula-chat/issues/1548)) ([407162b](https://github.com/itsDaiton/nebula-chat/commit/407162b1458987c805cef601eb951da72c7a6427))
+
+## [10.13.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.11...nebula-chat-v10.13.12) (2027-01-02)
+
+
+### Bug Fixes
+
+* group and shorten auth and contracts file names ([#1551](https://github.com/itsDaiton/nebula-chat/issues/1551)) ([b58fe46](https://github.com/itsDaiton/nebula-chat/commit/b58fe4612e66e6d5dff1f900cfdf9272cfb2e64c))
+* **server:** group and shorten helper file names ([#1549](https://github.com/itsDaiton/nebula-chat/issues/1549)) ([8648295](https://github.com/itsDaiton/nebula-chat/commit/8648295cc5ec9ddac33bf9d6467e4c4b93aa9fb9))
+* **worker:** group the Run files into folders ([#1550](https://github.com/itsDaiton/nebula-chat/issues/1550)) ([7f30410](https://github.com/itsDaiton/nebula-chat/commit/7f30410c3a906990c6acd0993c49f4aa079f45d3))
+
+## [10.13.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.10...nebula-chat-v10.13.11) (2027-01-02)
+
+
+### Bug Fixes
+
+* **client:** make module imports run one way ([#1545](https://github.com/itsDaiton/nebula-chat/issues/1545)) ([3940368](https://github.com/itsDaiton/nebula-chat/commit/3940368f404a7451c7bc05275c24c0c74637b692))
+* hold every lib and app to its layer ([#1544](https://github.com/itsDaiton/nebula-chat/issues/1544)) ([9b8058f](https://github.com/itsDaiton/nebula-chat/commit/9b8058f0b1ec9b043c76c6e3611aaebbe2b13a2c))
+* move misplaced client utils and tests, unhook llm from replies ([#1546](https://github.com/itsDaiton/nebula-chat/issues/1546)) ([28a80fc](https://github.com/itsDaiton/nebula-chat/commit/28a80fc88c5d92f969543c8b5df8c724c76b4fde))
+
 ## [10.13.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.9...nebula-chat-v10.13.10) (2027-01-01)
 
 

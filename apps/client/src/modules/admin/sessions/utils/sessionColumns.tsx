@@ -2,10 +2,10 @@ import { getRouteApi } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AdminSessionListItem } from '@/libs/api/generated/model/adminSessionListItem';
 import { DEFAULT_SESSION_ORDER } from '@/modules/admin/sessions/utils/sessionQueryOptions';
-import { AdminOwnerLink } from '@/modules/admin/shared/components/AdminOwnerLink';
-import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
+import { OwnerLink } from '@/modules/admin/shared/components/table/OwnerLink';
+import { SortHeader } from '@/modules/admin/shared/components/table/SortHeader';
 import { LINK_CELL, RIGHT_CELL } from '@/modules/admin/shared/utils/tableCells';
-import { AdminLastActive } from '@/modules/admin/shared/components/AdminLastActive';
+import { LastActive } from '@/modules/admin/shared/components/table/LastActive';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import type { SessionsSearch } from '@/modules/admin/sessions/types/types';
@@ -25,7 +25,7 @@ export const sessionColumns = column.columns([
   column.accessor('owner', {
     meta: { share: 'w-[18%] @max-[40rem]/table:w-[26%]' },
     header: text.owner,
-    cell: (info) => <AdminOwnerLink owner={info.getValue()} className={LINK_CELL} />,
+    cell: (info) => <OwnerLink owner={info.getValue()} className={LINK_CELL} />,
   }),
   column.accessor('model', {
     meta: { priority: 'medium', share: 'w-[18%]' },
@@ -40,13 +40,13 @@ export const sessionColumns = column.columns([
   column.accessor('updatedAt', {
     id: 'lastActivity',
     header: () => (
-      <AdminSortHeader
+      <SortHeader
         route={adminRoute<SessionsSearch>(route)}
         defaults={{ dir: DEFAULT_SESSION_ORDER }}
         label={text.lastActivity}
       />
     ),
-    cell: (info) => <AdminLastActive at={info.getValue()} />,
+    cell: (info) => <LastActive at={info.getValue()} />,
   }),
   column.accessor('archived', {
     meta: { priority: 'low' },

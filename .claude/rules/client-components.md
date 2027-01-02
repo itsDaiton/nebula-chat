@@ -7,11 +7,12 @@ paths:
 
 # Components
 
-- Components live in `modules/<module>/components/` or `shared/components/`.
+- Components live in `modules/<module>/components/` or `shared/components/`, grouped into subfolders by the part of the screen
+  they draw (`chat/components/composer/`) once a folder holds more than about ten.
 - **Types live in `types/`, never beside the code.** A `type` alias in a component, hook, store or util is a lint error:
   declare it in the module's `types/types.ts` (the shadcn `ui/` files and a form schema's helper types in `utils/*Schemas.ts` are the exceptions).
   A component takes a schema's type with `import type`; a Zod value (`import { z }`) in a component or hook is a lint error, so the schema lives in `utils/`.
-- **One component per file** (not lint-enforced: `react/no-multi-comp` crashes on ESLint 10, so check it in review). Never define multiple components, hooks, or significant logic in a single file. No co-located sub-components, no local helper components at the bottom of a file — every component gets its own file.
+- **One component per file** (`nebula/one-component-per-file`). Never define multiple components, hooks, or significant logic in a single file. No co-located sub-components, no local helper components at the bottom of a file — every component gets its own file.
 - Components read from stores and hooks — they do not own significant state themselves.
 - **Base components.** Surfaces build on the shadcn/ui components in `shared/components/ui/`
   (Base UI primitives, `components.json` style `base-nova`; add one with `pnpm dlx shadcn add <name>`, then
@@ -51,29 +52,29 @@ paths:
   same star helper (`shared/utils/starField.ts`). Text outside the card sits on a `bg-canvas` fill, so no star lowers its contrast.
 - **The composer's place.** `ComposerBar` is the one bar for an archived Session, a spent allowance and the verify-email reminder.
   `useComposerWall` says when a spent allowance hides the composer: once the read is at zero (a refused send alone is not enough),
-  unless the server would still take a send (a waiting Run's answer, or a valid Own key). `ChatInputBar` keeps it while a reply streams, for Stop.
+  unless the server would still take a send (a waiting Run's answer, or a valid Own key). `InputBar` keeps it while a reply streams, for Stop.
 - **Run inspection (NEB-362).** An assistant Message with a `runId` shows one `RunCard` above its answer: its header
   (`RunCardHeader`: status, Step count, duration) calls `selectRun(runId)` and its chevron expands the Steps in place. The Inspector has no tabs: a Run Session shows `RunView` (opened on its newest Run, over short Session facts), a Direct one the Session view, and a new chat follows the Run toggle. `RunView` renders: the end
   status and why, tokens against the Run budget, the Brief, and the Steps grouped by Intake, turn and answer.
   Both list the Steps with `RunSteps` from `modules/runs`; the Inspector passes `renderDetail`, which makes each Step open in place on what
   its line leaves out, and its full input and output open in a dialog. Both read the Run through `useRun`.
 - **Run toggle and Step progress (NEB-652).** `RunToggle` picks a new chat's Reply mode for a Registered
-  user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, where `RunGuestToggle` opens a popover on hover, tap or Enter that leads to sign-up; it is an icon that spells out Run while on, and the new chat's hint toggles it too. While a Run is drafted or a
+  user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, where `GuestToggle` opens a popover on hover, tap or Enter that leads to sign-up; it is an icon that spells out Run while on, and the new chat's hint toggles it too. While a Run is drafted or a
   Run Session is open, the composer shows no Model or effort. An assistant Message with a `runId` shows `RunCard` above its answer: live Steps from `message.run`
   while it streams, otherwise the saved Run through `useRun` (`utils/mapSavedRun.ts`), so a reload or route change keeps it.
   It is open while the Run streams and collapsed once it ends; `useRunCardStore` keeps only the User's choice per Run id.
   A streamed Step carries no times, so `runCardView` takes them, and the Brief, from the saved Run as it refetches.
   `RunEndNotice` (from `modules/runs`, as in the Inspector) states a `failed` or `cancelled` end inside the card, open or collapsed;
-  a `partial` one sits under the answer it qualifies (`PartialAnswerNotice`).
+  a `partial` one sits under the answer it qualifies (`PartialNotice`).
 - **Model and effort line (NEB-1288).** While the next reply is a Direct one, `ModelSelect` and `ParametersMenu` read as one line, each word its own trigger, with no icon or chevron.
   `ParametersMenu` shows only on a Model that takes effort (`useEffortScale`) and lists its levels; picking the default unsets it. A Metered user sees the levels above
-  the cap locked, with `LockedEffortItems` leading past it. Effort is the only Parameter the app offers (ADR-0041). What a Model offers is `effortScale` and how
-  an effort reads is `effortLabel` (`shared/utils/`), which the Inspector shares.
+  the cap locked, with `LockedEfforts` leading past it. Effort is the only Parameter the app offers (ADR-0041). What a Model offers is `effortScale`
+  (`shared/utils/`), which the Inspector shares; how it reads an effort is its own `effortLabel`.
 - **Orchestrator turns (NEB-662).** Once a Run has an Orchestrator turn, `RunSteps` groups them:
   Intake, one per turn with its delegate Steps railed under the turn's Step, then the answer. A Run with no turn
   keeps the flat list. A failed Step reads "Failed" in place of its time. `RunEndNotice` names each failed Agent and its turn under a partial answer.
 - **Clarifying question.** The assistant Message of a waiting Run (`useWaitingRun`) shows its `RunCard` with `stepsDone`, a
-  "Clarifying question" label and `ClarifyingQuestionNote`, with no meta row. `AnswerHintRow` sits above the
+  "Clarifying question" label and `QuestionNote`, with no meta row. `AnswerHint` sits above the
   composer with Cancel Run; `RunToggle` is disabled and there is no Model to pick, as in any Run Session.
 - **Command palette.** `Ctrl/⌘ K` opens `modules/commandPalette`. A module adds its actions with
   `useRegisterPaletteActions([...])` (`{ id, group, label, keywords, icon, shortcut?, perform, visible? }`),
@@ -89,10 +90,10 @@ paths:
 - Responsive layout decisions come from `useIsDesktop`: from 62em the side panels sit around the raised sheet, below it they are a drawer and a sheet.
   Up to 1180px the right panel floats over the sheet (`rightFloats` in `useShellPanels`) and stays closed until it is asked for; Escape closes it through `useEscape`, which leaves an Escape to an open popup.
 - **The shell's header belongs to the sheet.** `AppHeader` holds the page's title and the toggles, `MobileHeader` is the small layout's. A page puts its own title there through
-  `useHeaderSlotStore`, as `AdminPageTitle` does.
+  `useHeaderSlotStore`, as `PageTitle` does.
 - **The Inspector is closed until someone opens it or a Run starts.** Beside a new chat it has its own transient flag (`newChatPanelOpen` in `usePanelStore`), and
   `keepNewChatPanel` carries that over as the first Message makes it a Session, so the panel never opens by itself.
 - **Nothing pops in.** The side panels slide through `Collapsible` (`LeftPanel`, `RightPanel`), their content at full width throughout. Anything new that appears
-  or leaves on its own moves or fades with CSS, which the motion rules in `globals.css` cover; script-driven motion asks `prefersReducedMotion`.
+  or leaves on its own moves or fades with CSS, which the motion rules in `globals.css` cover; script-driven motion asks `prefersReducedMotion` (`modules/chat/utils/`).
 - **Settings reads its sections' data as it opens** (`useSettingsPreload`); a section that fetches joins it, so its first visit shows no loading state.
 - **All static text must live in `resources.ts`.** If it is a string shown in the UI — button labels, placeholders, error messages, hints, empty states, tooltips — it goes in `resources.ts`. Never hardcode UI strings inline in components or utilities. The exception is the decorative Waiting phrases, which live in `src/waitingPhrases.ts` so the list doesn't bloat `resources.ts`.

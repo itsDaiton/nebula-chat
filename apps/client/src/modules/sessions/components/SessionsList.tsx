@@ -12,7 +12,7 @@ import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { FieldError } from '@/shared/components/ui/field';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
+import { useSearchStore } from '@/shared/stores/search';
 
 const { sidebar, sessions: text } = resources;
 

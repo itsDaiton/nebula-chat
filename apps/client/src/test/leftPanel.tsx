@@ -8,8 +8,8 @@ import {
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { resources } from '@/resources';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { useSearchStore } from '@/shared/stores/search';
+import { usePanelStore } from '@/shared/stores/panel';
 import { aSession, mockGetSession, refreshSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';

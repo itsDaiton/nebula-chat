@@ -1,5 +1,5 @@
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 export const ACCESS_LEVELS = [
   'public',

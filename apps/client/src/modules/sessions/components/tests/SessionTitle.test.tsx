@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRenameSessionResponseMock } from '@/libs/api/generated/sessions/sessions.msw';
 import { SessionTitle } from '@/modules/sessions/components/SessionTitle';
-import { useSessionTitleEditStore } from '@/modules/sessions/stores/useSessionTitleEditStore';
+import { useSessionTitleEditStore } from '@/modules/sessions/stores/titleEdit';
 import { resources } from '@/resources';
 import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';

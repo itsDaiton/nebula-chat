@@ -7,7 +7,7 @@ vi.mock('@server/auth', () => ({
   auth: { api: { getSession: vi.fn() }, handler: vi.fn() },
 }));
 // The eager compiler, so a schema that cannot be serialized fails here and not on a route's first response.
-vi.mock('@server/utils/lazySerializerCompiler', () => ({
+vi.mock('@server/utils/http/serializer', () => ({
   lazySerializerCompiler: serializerCompiler,
 }));
 

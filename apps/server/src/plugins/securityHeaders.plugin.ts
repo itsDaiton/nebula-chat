@@ -1,7 +1,7 @@
 import helmet from '@fastify/helmet';
 import fp from 'fastify-plugin';
 import { env } from '@server/env';
-import { requestPath } from '@server/utils/requestPath';
+import { requestPath } from '@server/utils/http/requestPath';
 
 // The better-auth Scalar page (docs only) runs an inline script and loads Scalar from jsDelivr.
 const AUTH_REFERENCE_PATH = '/api/auth/reference';

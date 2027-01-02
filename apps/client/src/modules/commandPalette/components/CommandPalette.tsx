@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { HighlightedText } from '@/shared/components/HighlightedText';
 import { PaletteSessionsGroup } from '@/modules/commandPalette/components/PaletteSessionsGroup';
 import { usePaletteSessions } from '@/modules/commandPalette/hooks/usePaletteSessions';
-import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
+import { useCommandPaletteStore } from '@/modules/commandPalette/stores/search';
 import { groupClass, itemClass } from '@/modules/commandPalette/utils/paletteClasses';
 import { actionRow, sessionRow } from '@/modules/commandPalette/utils/paletteRows';
 import { matchesQuery } from '@/modules/commandPalette/utils/matchesQuery';
@@ -21,12 +21,14 @@ import {
 } from '@/shared/components/ui/command';
 import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
 import { Kbd } from '@/shared/components/ui/kbd';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
+import { usePaletteStore } from '@/shared/stores/palette';
+import { useSearchStore } from '@/shared/stores/search';
 
 /** The Ctrl/⌘ K dialog: Sessions found through the API, then every action the modules registered. */
 export const CommandPalette = () => {
   const { isOpen: isSearchOpen, close: closeSearch } = useSearchStore();
-  const { actions, query, pickedRow, setQuery, clearQuery, pickRow } = useCommandPaletteStore();
+  const { actions } = usePaletteStore();
+  const { query, pickedRow, setQuery, clearQuery, pickRow } = useCommandPaletteStore();
   const sessions = usePaletteSessions();
   const navigate = useNavigate();
 

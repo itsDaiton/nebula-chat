@@ -1,9 +1,9 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
 import { toast } from 'sonner';
-import { AuthForm } from '@/modules/auth/components/AuthForm';
-import { AuthLayout } from '@/modules/auth/components/AuthLayout';
+import { AuthForm } from '@/modules/auth/components/form/AuthForm';
+import { AuthLayout } from '@/modules/auth/components/page/AuthLayout';
 import { CardStatus } from '@/shared/components/form/CardStatus';
-import { BackToSignIn } from '@/modules/auth/components/BackToSignIn';
+import { BackLink } from '@/modules/auth/components/page/BackLink';
 import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
 import { resetPasswordForm } from '@/modules/auth/utils/authForms';
 import { resources } from '@/resources';
@@ -52,7 +52,7 @@ export const ResetPasswordPage = () => {
           </Link>
         </CardStatus>
       )}
-      <BackToSignIn />
+      <BackLink />
     </AuthLayout>
   );
 };

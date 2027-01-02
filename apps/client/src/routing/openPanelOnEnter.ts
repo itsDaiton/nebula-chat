@@ -1,4 +1,4 @@
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 
 /** A route's `onEnter` for a link that names a row in `key`: it opens the right panel even if it was left closed. */
 export const openPanelOnEnter =

@@ -1,6 +1,6 @@
 import type { SessionSearchResult } from '@/libs/api/generated/model/sessionSearchResult';
 import { useSearchSessions } from '@/libs/api/generated/sessions/sessions';
-import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
+import { useCommandPaletteStore } from '@/modules/commandPalette/stores/search';
 import { useSessionList } from '@/modules/sessions/hooks/useSessionList';
 
 const RECENT_COUNT = 5;

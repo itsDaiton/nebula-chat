@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { messagesArraySchema } from '@server/modules/message/message.validation';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
-import { pageSchema } from '@server/utils/pagination';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
+import { pageSchema } from '@server/utils/query/pagination';
 import { booleanQuery } from '@server/utils/query/boolean';
 import { idParams } from '@server/utils/query/idParams';
 import { cursorQuery, limitQuery } from '@server/utils/query/limit';

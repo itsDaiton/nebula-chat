@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/offerSettingsForInvalidKey';
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 

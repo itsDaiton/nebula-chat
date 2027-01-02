@@ -7,18 +7,18 @@ import { isMockReply } from '@worker/mock/mockReply';
 import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import { executeReply } from '@worker/replies/executeReply';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
-import type { ClarifyingQuestion } from '@worker/runs/askUserTool';
+import type { ClarifyingQuestion } from '@worker/runs/question/askUser';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
-import { pauseForAnswer } from '@worker/runs/pauseForAnswer';
-import { resumeInput } from '@worker/runs/resumeInput';
-import type { ResumeCommand } from '@worker/runs/resumeInput';
-import { createRunGraph } from '@worker/runs/runGraph';
-import type { RunStateValues } from '@worker/runs/runState';
+import { pauseForAnswer } from '@worker/runs/question/pause';
+import { resumeInput } from '@worker/runs/question/resume';
+import type { ResumeCommand } from '@worker/runs/question/resume';
+import { createRunGraph } from '@worker/runs/graph/graph';
+import type { RunStateValues } from '@worker/runs/graph/state';
 import { endStatusOf } from '@worker/runs/runStatus';
-import type { RunStore } from '@worker/runs/runStore';
+import type { RunStore } from '@worker/runs/stores/runStore';
 import { settleRun } from '@worker/runs/settleRun';
-import { toReplyStreamEvents } from '@worker/runs/streamEvents';
-import type { RunStreamChunk } from '@worker/runs/streamEvents';
+import { toReplyStreamEvents } from '@worker/runs/steps/streamEvents';
+import type { RunStreamChunk } from '@worker/runs/steps/streamEvents';
 import { createTokenTally } from '@worker/runs/tokenTally';
 
 export type RunDeps = Pick<

@@ -14,7 +14,7 @@ import {
 import { sessionService } from '@server/modules/session/session.service';
 import { isActingAdmin } from '@server/plugins/authGate/gates';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.post('', {

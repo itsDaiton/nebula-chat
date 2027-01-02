@@ -8,7 +8,7 @@ import { userIdParamsSchema } from '@server/modules/admin/users/users.validation
 import { fromNodeHeaders } from 'better-auth/node';
 import { adminModerationService } from '@server/modules/admin/moderation/moderation.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 // Under `/api/admin/users`, beside the reads in `users/`.
 const adminModerationRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {

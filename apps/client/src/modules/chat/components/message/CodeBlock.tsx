@@ -1,0 +1,48 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { CheckIcon, CopyIcon } from 'lucide-react';
+import { resources } from '@/resources';
+import { Button } from '@/shared/components/ui/button';
+import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
+import { highlightCode } from '@/modules/chat/utils/highlightCode';
+import type { CodeBlockProps } from '@/modules/chat/types/types';
+
+const CodeBlock = ({ code, language }: CodeBlockProps) => {
+  const { copy, copied } = useCopyToClipboard();
+  // Highlighting is async and pure, so it rides the query cache; the plain code shows until it lands.
+  const { data: html } = useQuery({
+    queryKey: ['highlight', language, code],
+    queryFn: () => highlightCode(code, language),
+    placeholderData: keepPreviousData,
+    staleTime: Infinity,
+    meta: { inlineError: true },
+  });
+
+  return (
+    <div
+      data-slot="code-block"
+      className="code-block my-1 mb-3.5 overflow-hidden rounded-md bg-raised"
+    >
+      <div className="flex h-8 max-sm:h-13 items-center justify-between pr-1.5 pl-3 font-mono text-2xs text-muted-foreground">
+        <span>{language}</span>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="text-xs text-muted-foreground"
+          onClick={() => void copy(code)}
+        >
+          {copied ? <CheckIcon /> : <CopyIcon />}
+          {copied ? resources.common.copied : resources.common.copy}
+        </Button>
+      </div>
+      {html ? (
+        <div dangerouslySetInnerHTML={{ __html: html }} />
+      ) : (
+        <pre>
+          <code>{code}</code>
+        </pre>
+      )}
+    </div>
+  );
+};
+
+export { CodeBlock };

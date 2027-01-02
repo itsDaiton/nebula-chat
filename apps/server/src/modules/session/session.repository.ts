@@ -4,7 +4,7 @@ import type { ModelParameters } from '@nebula-chat/contracts';
 import type { DbClient, DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { paginationConfig } from '@server/config/pagination.config';
-import { keysetAfter, slicePage } from '@server/utils/pagination';
+import { keysetAfter, slicePage } from '@server/utils/query/pagination';
 import { containsPattern } from '@server/utils/query/search';
 import type { CreateSessionDTO, SessionIdParams } from '@server/modules/session/session.types';
 

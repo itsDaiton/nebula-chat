@@ -1,6 +1,6 @@
 import { useGetMessageAllowance, useGetSpendAllowance } from '@/libs/api/generated/chat/chat';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import type { AllowanceRead } from '@/modules/chat/types/types';
 import { allowanceOf } from '@/modules/chat/utils/allowanceOf';
 

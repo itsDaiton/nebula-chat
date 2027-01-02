@@ -4,7 +4,7 @@ import { db } from '@server/db';
 import { env } from '@server/env';
 import { logger } from '@server/logger';
 import { liveService } from '@server/modules/live/live.service';
-import { deleteProfileImageOfDeletedUser } from '@server/modules/profileImage/profileImage.fileDeletion';
+import { deleteProfileImageOfDeletedUser } from '@server/modules/profileImage/files/files.deletion';
 import { profileImageStore } from '@server/profileImageStore';
 import { redis } from '@server/redis';
 import { socialProvidersFromEnv } from '@server/env/socialProviders';

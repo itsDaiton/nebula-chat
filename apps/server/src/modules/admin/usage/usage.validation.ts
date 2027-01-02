@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { RUN_END_STATUSES } from '@nebula-chat/contracts';
 import { repeatedQuery } from '@server/utils/query/repeated';
-import { MAX_RANGE_DAYS, RANGES, dayQuery, rangeQuery } from '@server/utils/utcDays';
+import { MAX_RANGE_DAYS, RANGES, dayQuery, rangeQuery } from '@server/utils/time/utcDays';
 
 const AUDIENCES = ['all', 'guests', 'registered'] as const;
 const METRICS = ['prompts', 'tokens', 'spend'] as const;

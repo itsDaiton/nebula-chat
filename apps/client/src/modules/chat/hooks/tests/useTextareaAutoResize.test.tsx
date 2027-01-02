@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useTextareaAutoResize } from '@/modules/chat/hooks/useTextareaAutoResize';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
+import { useSearchStore } from '@/shared/stores/search';
 
 beforeEach(() => {
   vi.clearAllMocks();

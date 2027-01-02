@@ -2,11 +2,11 @@
 paths:
   - 'apps/server/src/**/*.validation.ts'
   - 'apps/server/src/**/*.routes.ts'
-  - 'apps/server/src/utils/jsonResponse.ts'
-  - 'apps/server/src/utils/isoDateTimeSchema.ts'
+  - 'apps/server/src/utils/http/jsonResponse.ts'
+  - 'apps/server/src/utils/time/isoDate.ts'
   - 'apps/server/src/utils/query/**'
-  - 'apps/server/src/utils/pagination.ts'
-  - 'apps/server/src/utils/utcDays.ts'
+  - 'apps/server/src/utils/query/pagination.ts'
+  - 'apps/server/src/utils/time/utcDays.ts'
 ---
 
 # Validation
@@ -27,7 +27,7 @@ import {
   sessionResponseSchema,
   createSessionSchema,
 } from '@server/modules/session/session.validation';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.post('/', {
@@ -74,7 +74,7 @@ export const sessionResponseSchema = z
   .meta({ id: 'Session' });
 ```
 
-A response timestamp the handler holds as a `Date` is `isoDateTimeSchema` (`@server/utils/isoDateTimeSchema`), never `z.date().transform(...)`. The handler returns the row's `Date`, the reply holds its ISO string, and the spec shows a `date-time` string. A bare `.transform` has no output type for the spec to render.
+A response timestamp the handler holds as a `Date` is `isoDateTimeSchema` (`@server/utils/time/isoDate`), never `z.date().transform(...)`. The handler returns the row's `Date`, the reply holds its ISO string, and the spec shows a `date-time` string. A bare `.transform` has no output type for the spec to render.
 
 **Rule — every route needs a `schema:` block.** Routes without one produce "Default Response" entries. Use `{ schema: { hide: true } }` to explicitly exclude infrastructure routes (e.g. `/openapi.json`) from the spec rather than leaving them undocumented.
 
@@ -84,11 +84,11 @@ RequestValidationError` and answers `400` with the `Validation` code. A reply th
 answers `500` `Internal`. Define schemas in `*.validation.ts` using plain Zod — no registry extensions needed.
 Use `.describe()` on schema fields for Swagger docs.
 
-**Rule — list endpoints build from `utils/query` and `utils/pagination`.** The `limit`, `cursor`, `order`,
+**Rule — list endpoints build from `utils/query` and `utils/query/pagination`.** The `limit`, `cursor`, `order`,
 boolean, repeated-key, search, ISO-time and id-param schemas (`limitQuery`, `cursorQuery`, `orderQuery`,
 `booleanQuery`, `repeatedQuery`, `searchQuery`, `isoTimeQuery`, `idParams`) and the page response
 (`pageSchema`) come from there; a module never re-declares one. Describe a schema at the call site, after any
 `.optional()` or `.default()`, since a description set inside a wrapped schema drops out of the spec.
 
 **Rule — a UTC-day range or day is `rangeQuery` or `dayQuery`, and its length bound `MAX_RANGE_DAYS`**
-(`utils/utcDays`), never a literal `7d`/`90` list or `.max(90)`.
+(`utils/time/utcDays`), never a literal `7d`/`90` list or `.max(90)`.

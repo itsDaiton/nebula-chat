@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.5.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.5.2...nebula-chat-server-v6.5.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **server:** group and shorten helper file names ([#1549](https://github.com/itsDaiton/nebula-chat/issues/1549)) ([8648295](https://github.com/itsDaiton/nebula-chat/commit/8648295cc5ec9ddac33bf9d6467e4c4b93aa9fb9))
+
 ## [6.5.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.5.1...nebula-chat-server-v6.5.2) (2027-01-01)
 
 

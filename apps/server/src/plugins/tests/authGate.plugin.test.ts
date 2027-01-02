@@ -21,7 +21,7 @@ import {
 } from '@nebula-chat/errors';
 import { errorHandler } from '@server/errors/error.handler';
 import { createTestApp } from '@server/test/app';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 import { captureLogger, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import {
   adminSession,

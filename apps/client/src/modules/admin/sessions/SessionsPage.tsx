@@ -1,7 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { MessageSquareIcon } from 'lucide-react';
-import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
-import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
+import { DataTable } from '@/modules/admin/shared/components/table/DataTable';
+import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { SessionFilters } from '@/modules/admin/sessions/components/SessionFilters';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
 import { sessionColumns } from '@/modules/admin/sessions/utils/sessionColumns';
@@ -20,9 +20,9 @@ export const SessionsPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <AdminPageTitle>{text.title}</AdminPageTitle>
+      <PageTitle>{text.title}</PageTitle>
       <SessionFilters search={search} onChange={change} />
-      <AdminDataTable
+      <DataTable
         icon={MessageSquareIcon}
         text={text}
         columns={sessionColumns}

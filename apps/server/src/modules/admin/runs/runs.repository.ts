@@ -4,7 +4,7 @@ import { modelCalls, runs, sessions, steps, users } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { RunFilters } from '@server/modules/admin/runs/runs.types';
 import { operatorSpend } from '@server/modules/modelCall/modelCall.spend';
-import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
+import { directionOf, keysetAfter, slicePage } from '@server/utils/query/pagination';
 import { inTimeRange } from '@server/utils/query/time';
 
 // Steps and Model calls are summed in their own derived tables before the join, so neither multiplies the other.

@@ -2,10 +2,10 @@ import { getRouteApi, useSearch } from '@tanstack/react-router';
 import { EyeIcon } from 'lucide-react';
 import type { RunDetailPanelProps, RunsSearch } from '@/modules/admin/runs/types/types';
 import { RunFacts } from '@/modules/admin/runs/components/RunFacts';
-import { AdminDetailEmpty } from '@/modules/admin/shared/components/AdminDetailEmpty';
+import { DetailEmpty } from '@/modules/admin/shared/components/page/DetailEmpty';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
-import { RunView } from '@/modules/inspector/components/RunView';
+import { RunView } from '@/modules/inspector/components/run/RunView';
 import { resources } from '@/resources';
 import { Notice } from '@/shared/components/Notice';
 import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
@@ -30,7 +30,7 @@ export const RunDetailPanel = ({ onClose }: RunDetailPanelProps) => {
         <h2 className="truncate text-base font-medium">{resources.inspector.views.run}</h2>
         <PanelCloseButton label={resources.admin.detail.close} onClick={close} />
       </div>
-      {!selected && <AdminDetailEmpty hint={resources.admin.detail.empty} />}
+      {!selected && <DetailEmpty hint={resources.admin.detail.empty} />}
       {selected && (
         <>
           <Notice icon={EyeIcon} className="mx-3.5 mt-3.5 shrink-0">

@@ -1,4 +1,4 @@
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
@@ -9,14 +9,14 @@ import {
   getGetSessionMockHandler,
   getListSessionsMockHandler,
 } from '@/libs/api/generated/sessions/sessions.msw';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
-import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useModelPickerStore } from '@/modules/chat/stores/picker';
+import { useRunModeStore } from '@/modules/chat/stores/runMode';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
-import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
+import { useCommandPaletteStore } from '@/modules/commandPalette/stores/search';
 import { resources } from '@/resources';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
+import { usePanelStore } from '@/shared/stores/panel';
+import { useSearchStore } from '@/shared/stores/search';
 import { aSession, mockGetSession, refreshSession } from '@/test/auth';
 import { server } from '@/test/msw';
 import { renderRoute } from '@/test/renderRoute';

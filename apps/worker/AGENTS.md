@@ -87,13 +87,13 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   content goes in the human message. `llm/prompts.ts` reads them once at boot and a missing one fails
   boot; `build` copies the folder into `dist/`, since `tsc` does not.
 - `runs/` — the Run (ADR-0033), one file per job: the runner (`executeRun.ts`) and what it hands off (`settleRun.ts` records how the
-  Run ended, `runStatus.ts` decides `completed` or `partial`, `pauseForAnswer.ts`, `resumeInput.ts`); the graph (`runGraph.ts` wiring,
-  `runState.ts`, `nodes/` one file per node); the Orchestrator's `createAgent` loop (`orchestrator/`: its turns, its delegate calls);
-  the delegate Agent as a tool (`delegates/`: the adapter, its own tool loop); Step persistence (`steps.ts`) and the ids that name them
-  (`stepId.ts`); `runLimits.ts`, `tokenTally.ts`, `runModels.ts`, `runErrors.ts` (`isRunFatal`), `toolResults.ts`, `turns.ts`, `ownFailure.ts`; the Brief, the findings the Output
+  Run ended, `runStatus.ts` decides `completed` or `partial`, `question/` parks a Run on a Clarifying question and resumes it); the graph (`graph/graph.ts` wiring,
+  `graph/state.ts`, `nodes/` one file per node); the Orchestrator's `createAgent` loop (`orchestrator/`: its turns, its delegate calls);
+  the delegate Agent as a tool (`delegates/`: the adapter, its own tool loop); Step persistence (`steps/steps.ts`) and the ids that name them
+  (`steps/stepId.ts`); `runLimits.ts`, `tokenTally.ts`, `runModels.ts`, `runErrors.ts` (`isRunFatal`), `toolResults.ts`, `steps/turns.ts`, `ownFailure.ts`; the Brief, the findings the Output
   Agent reads, the mapping from the graph's stream to reply stream events, the Postgres checkpointer (its own `langgraph` schema, set
-  up at boot), the Agent catalog loader (`agentCatalog.ts`: schema, `AGENTS` and `DELEGATES`; `agentHash.ts`: the hash, `node:crypto`
-  only so the root stamp script can load it), the `AgentDefinition` types inferred from it, and the Run and Step repositories.
+  up at boot), the Agent catalog loader (`catalog/catalog.ts`: schema, `AGENTS` and `DELEGATES`; `catalog/hash.ts`: the hash, `node:crypto`
+  only so the root stamp script can load it), the `AgentDefinition` types inferred from it, and the Run, Step and waiting-Run ports with their repositories (`stores/`).
 - `agents/` — the Agent catalog data only: one `<name>.json` per Agent (Model, prompt, tool grants, parameters; a
   delegate also its `description`). The Session's Model never applies to an Agent.
 - `agentIo/` — what an Intake, Output or Orchestrator Agent takes in and gives back: its output schema and
@@ -113,9 +113,9 @@ assistant Message: its error event is the explanation.
 
 A Run may pause on each Clarifying question it asks, one at a time (ADR-0038). The Orchestrator's middleware runs only
 the first `askUser` call of a turn and refuses every call after an unanswered one, deciding from the messages so a re-run
-after resume passes. The `askUser` tool (`runs/askUserTool.ts`) upserts the question Message, then interrupts. `executeRun` reads the interrupt from the root graph's pending task, sets the
+after resume passes. The `askUser` tool (`runs/question/askUser.ts`) upserts the question Message, then interrupts. `executeRun` reads the interrupt from the root graph's pending task, sets the
 Run `waiting`, appends `run-waiting`, ends the stream, schedules the delayed `clarifying-question-timeout` job
-(`jobs/clarifyingQuestionTimeout.ts`, `CLARIFYING_QUESTION_TIMEOUT_MS`) and completes: a waiting Run holds no job. A Run job
+(`jobs/questionTimeout.ts`, `CLARIFYING_QUESTION_TIMEOUT_MS`) and completes: a waiting Run holds no job. A Run job
 whose payload has `resume` continues from the checkpoint with `Command({ resume })`; `answerMessageId: null` is the timeout and
 ends the Run `partial`. The timeout job is keyed by the question Message id (ADR-0038 §4) and settles the Run with a
 conditional update on `status = waiting` and, when its payload names the question, on that question still being the Run's
@@ -123,11 +123,11 @@ latest assistant Message, so it and a server-side answer settle once: it enqueue
 
 ### The Agent catalog
 
-Each Agent's definition is static JSON in `agents/<name>.json`, parsed when `runs/agentCatalog.ts` loads: an unknown Model,
+Each Agent's definition is static JSON in `agents/<name>.json`, parsed when `runs/catalog/catalog.ts` loads: an unknown Model,
 tool or prompt, a name that does not match its file, a missing or extra Agent, or a Parameter its Model does not accept fails boot. The
 set is fixed (four Agents, three delegates), which keeps `AGENTS.output` and the like literally typed; `kind` decides the
 registry. Each file carries a `version` and a `hash` over its definition and its prompt's Markdown text. Edit an Agent or a
-prompt, then run `pnpm catalog:stamp` from the root: it re-stamps only stale files, and `runs/tests/agentCatalog.test.ts`
+prompt, then run `pnpm catalog:stamp` from the root: it re-stamps only stale files, and `runs/catalog/tests/catalog.test.ts`
 fails until you do. Intake Agents run on cheap Models and the Output Agent on a mid-tier one; the Orchestrator is on a strong
 Model because it decides what the Run does, and its only tools are the delegates, none of which is given another Agent. The
 `researcher` is the one Agent with the web. The hash only detects drift; nothing records it on a Run (ADR-0030 has the convention; [docs/catalogs.md](../../docs/catalogs.md) covers both catalogs and adding an Agent). Adding, changing or removing an Agent

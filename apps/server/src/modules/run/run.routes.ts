@@ -4,7 +4,7 @@ import { runIdParamsSchema, runResponseSchema } from '@server/modules/run/run.va
 import { runService } from '@server/modules/run/run.service';
 import { isActingAdmin } from '@server/plugins/authGate/gates';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const runRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('/:runId', {

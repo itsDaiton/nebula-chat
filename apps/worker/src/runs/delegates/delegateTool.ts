@@ -8,8 +8,8 @@ import { agentReturnedNothing } from '@worker/replies/replyCopy';
 import { withTimeoutSignal } from '@worker/web/deadline';
 import { estimateUsage, usageOf } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-import { llmConfigFor, modelTargetOf } from '@worker/runs/agentDefinition';
-import type { DelegateDefinition } from '@worker/runs/agentDefinition';
+import { llmConfigFor, modelTargetOf } from '@worker/runs/catalog/definition';
+import type { DelegateDefinition } from '@worker/runs/catalog/definition';
 import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
 import { executeToolLoop } from '@worker/runs/delegates/toolLoop';
 

@@ -3,12 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 import { LatestAuditEntries } from '@/modules/admin/overview/components/LatestAuditEntries';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
-import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
+import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { ADMIN_DEFAULT_RANGE } from '@/modules/admin/shared/utils/adminDefaults';
-import { AdminFigure } from '@/modules/admin/shared/components/AdminFigure';
-import { AdminFigures } from '@/modules/admin/shared/components/AdminFigures';
+import { Figure } from '@/modules/admin/shared/components/figures/Figure';
+import { Figures } from '@/modules/admin/shared/components/figures/Figures';
 import { OverviewHero } from '@/modules/admin/overview/components/OverviewHero';
-import { AdminOverviewSkeleton } from '@/modules/admin/shared/components/AdminOverviewSkeleton';
+import { OverviewSkeleton } from '@/modules/admin/shared/components/page/OverviewSkeleton';
 import type { OverviewFigureId } from '@/modules/admin/overview/types/types';
 import { overviewFigures } from '@/modules/admin/overview/utils/overviewKpis';
 import { OVERVIEW_FIGURES } from '@/modules/admin/overview/utils/overviewSearch';
@@ -35,7 +35,7 @@ export const OverviewPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <AdminPageTitle
+      <PageTitle
         actions={
           <SegmentedControl
             label={text.rangeLabel}
@@ -48,13 +48,13 @@ export const OverviewPage = () => {
         }
       >
         {text.title}
-      </AdminPageTitle>
+      </PageTitle>
       {error && !data && (
         <ErrorState title={text.loadFailed} error={error} onRetry={() => void refetch()} />
       )}
       {isPending && (
         <output aria-label={text.loading} className="px-4 pt-1.5 sm:px-6">
-          <AdminOverviewSkeleton />
+          <OverviewSkeleton />
         </output>
       )}
       {data && selected && (
@@ -67,9 +67,9 @@ export const OverviewPage = () => {
           )}
         >
           <OverviewHero figure={selected} overview={data} />
-          <AdminFigures>
+          <Figures>
             {figures.map(({ id, value, delta }) => (
-              <AdminFigure
+              <Figure
                 key={id}
                 label={text.tiles[id]}
                 value={value}
@@ -78,7 +78,7 @@ export const OverviewPage = () => {
                 onSelect={() => select(id)}
               />
             ))}
-          </AdminFigures>
+          </Figures>
         </section>
       )}
       <LatestAuditEntries />

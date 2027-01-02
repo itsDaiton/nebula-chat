@@ -1,6 +1,6 @@
 import { logEvent } from '@nebula-chat/otel';
 import { env } from '@server/env';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 
 // A cold start on Render's free plan takes up to a minute; the ping only has to start it.
 const WORKER_PING_TIMEOUT_MS = 90_000;

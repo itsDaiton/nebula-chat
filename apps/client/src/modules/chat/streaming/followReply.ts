@@ -1,13 +1,13 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { FollowReplyOptions, ReplyEnd, SseFrame } from '@/modules/chat/types/types';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { applyStreamEvent } from '@/modules/chat/streaming/applyStreamEvent';
 import { followStream } from '@/modules/chat/streaming/followStream';
 import {
   invalidateCompletedStream,
   invalidateRun,
   invalidateRunThrottled,
-} from '@/modules/chat/streaming/invalidations';
+} from '@/shared/utils/invalidations';
 import { paceTokens } from '@/modules/chat/streaming/paceTokens';
 import { parseFrame } from '@/modules/chat/streaming/parseFrame';
 import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/offerSettingsForInvalidKey';

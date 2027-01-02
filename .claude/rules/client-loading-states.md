@@ -18,7 +18,7 @@ separate concern: see [client-data-states](client-data-states.md).
 - **Grouped controls compete for one pending action** (Approve/Deny, per-row Restore, social providers): only
   the clicked control gets `loading`, found from the mutation's `variables`; its siblings are `disabled`.
 - **State over two mutations needs the combined flag**, or each control its own mutation's flag when the user
-  can tell which one they used (`ProfileImageSetting`).
+  can tell which one they used (`ProfileImage`).
 - **Not covered:** `SendButton` (the transcript shows the stream), instant local actions such as copy, and
   optimistic updates that remove the control at once (archive).
 - **Tests** assert `aria-busy="true"` on the control while the request is held, as `client-data-states` does for

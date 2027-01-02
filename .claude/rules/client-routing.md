@@ -36,7 +36,7 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   Admin without it is redirected to `/` with Settings open on Security; everyone else gets `notFound()`. `/admin` is the Overview (`range` and `figure` in the URL, no right panel). A new admin
   page is a child route here, listed in `modules/admin/shared/utils/adminNavigation.ts`; the `panels` map in `AdminLayout.tsx` decides whether
   a page has a right panel and its toggle. `/admin/users` holds its search, `status` list, sort, cursor and the open
-  User (`selected`) in the URL; `UserDetailPanel` reads `selected`, so a link opens the same detail.
+  User (`selected`) in the URL; `UserPanel` reads `selected`, so a link opens the same detail.
 - **Device guard.** `routes/_app/device.tsx` (`/device?user_code=…`) runs `requireSignedIn`
   (`modules/device/utils/deviceGuard.ts`): a Guest is redirected to `/auth?device=<code>`, and `useIdentityChange`
   returns a sign-in made there to `/device` with the code. The page itself explains why a non-Admin, or an Admin

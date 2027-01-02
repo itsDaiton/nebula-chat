@@ -2,7 +2,7 @@ import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
 import { operationsResponseSchema } from '@server/modules/admin/operations/operations.validation';
 import { adminOperationsService } from '@server/modules/admin/operations/operations.service';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const adminOperationsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {

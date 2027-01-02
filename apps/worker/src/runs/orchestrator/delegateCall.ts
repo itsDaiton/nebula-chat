@@ -3,15 +3,15 @@ import type { ToolCall } from '@langchain/core/messages/tool';
 import pLimit from 'p-limit';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { CallUsage } from '@worker/llm/callUsage';
-import type { DelegateDefinition } from '@worker/runs/agentDefinition';
+import type { DelegateDefinition } from '@worker/runs/catalog/definition';
 import type { LoopOutcome, OrchestratorDeps } from '@worker/runs/orchestrator/deps';
 import { trackOwnFailure } from '@worker/runs/ownFailure';
 import { isRunFatal } from '@worker/runs/runErrors';
 import { nearBudget } from '@worker/runs/runLimits';
-import { delegateStepId, turnStepId } from '@worker/runs/stepId';
-import { executeModelStep } from '@worker/runs/steps';
+import { delegateStepId, turnStepId } from '@worker/runs/steps/stepId';
+import { executeModelStep } from '@worker/runs/steps/steps';
 import { errorToolMessage } from '@worker/runs/toolResults';
-import { turnsIn } from '@worker/runs/turns';
+import { turnsIn } from '@worker/runs/steps/turns';
 
 // The call's arguments come from the model, so `task` may be anything.
 const taskOf = ({ args }: ToolCall): string =>

@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { getListMessagesQueryOptions } from '@/libs/api/generated/messages/messages';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { withReply } from '@/modules/chat/streaming/replyHistory';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 

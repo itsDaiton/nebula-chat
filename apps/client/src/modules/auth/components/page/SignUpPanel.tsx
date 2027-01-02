@@ -1,0 +1,48 @@
+import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
+import { AuthForm } from '@/modules/auth/components/form/AuthForm';
+import { CardHeading } from '@/shared/components/form/CardHeading';
+import { AuthSwitch } from '@/modules/auth/components/page/AuthSwitch';
+import { OrDivider } from '@/modules/auth/components/form/OrDivider';
+import { SocialSignIn } from '@/modules/auth/components/social/SocialSignIn';
+import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
+import { useAuthPageStore } from '@/modules/auth/stores/page';
+import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
+import { SIGN_UP_FORM } from '@/modules/auth/utils/authForms';
+import { resources } from '@/resources';
+import { Button } from '@/shared/components/ui/button';
+
+const { signUp, forms, page } = resources.auth;
+
+export const SignUpPanel = () => {
+  const { showSignIn, emailPendingDeletion, markEmailPendingDeletion } = useAuthPageStore();
+  // The server claims a current Guest's sessions into the new account.
+  const onIdentityChange = useIdentityChange();
+
+  return (
+    <>
+      <CardHeading title={signUp.title} description={signUp.description} />
+      <SocialSignIn />
+      <OrDivider />
+      <AuthForm
+        config={SIGN_UP_FORM}
+        header="none"
+        onSuccess={() => onIdentityChange()}
+        onError={(error) => {
+          if (
+            error instanceof AuthRequestError &&
+            error.authCode === AUTH_ERROR_CODES.emailPendingDeletion
+          ) {
+            markEmailPendingDeletion();
+          }
+        }}
+      />
+      {/* That account can only come back by signing in to it, which offers the restore. */}
+      {emailPendingDeletion && (
+        <Button variant="outline" size="lg" className="mt-3 w-full" onClick={showSignIn}>
+          {page.goToSignIn}
+        </Button>
+      )}
+      <AuthSwitch prompt={signUp.haveAccount} action={forms.signIn} onSwitch={showSignIn} />
+    </>
+  );
+};

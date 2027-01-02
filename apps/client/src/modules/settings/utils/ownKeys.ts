@@ -1,5 +1,5 @@
 import { resources } from '@/resources';
-import { messageForCode } from '@/shared/utils/messageForCode';
+import { messageForCode } from '@/modules/settings/utils/messageForCode';
 
 const { errors } = resources.settings.ownKeys;
 

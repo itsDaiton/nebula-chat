@@ -1,4 +1,3 @@
-import type { LanguageRegistration } from 'shiki/core';
 import type { Effort, ModelProvider } from '@nebula-chat/contracts';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode, Ref } from 'react';
@@ -290,13 +289,6 @@ export type CopiedState = {
   setCopiedId: (copiedId: string | null) => void;
 };
 
-export type AllowedLanguage = {
-  names: string[];
-  load: () => Promise<{ default: LanguageRegistration[] }>;
-  /** Code that embeds other languages, which Shiki colours only if their grammars are loaded too. */
-  embeds?: RegExp;
-};
-
 export type StarTone = 'plain' | 'teal' | 'rose';
 
 export type Star = { x: number; y: number; radius: number; tone: StarTone; opacity: number };
@@ -311,4 +303,27 @@ export type GalaxyProps = { className?: string };
 export type HighlightedTextProps = {
   text: string;
   query: string;
+};
+
+/** A refetch held back until its window ends. */
+export type RunThrottle = { timer: ReturnType<typeof setTimeout>; queued: boolean };
+
+export type PaletteAction = {
+  id: string;
+  group: string;
+  label: string;
+  keywords?: string[];
+  icon: ReactNode;
+  /** Listed as the action's hint; the owner binds the same shortcut. */
+  shortcut?: Shortcut;
+  /** A tag at the end of the row, e.g. `Admin`. */
+  perform: () => void;
+  /** Hidden from the palette while false. */
+  visible?: boolean;
+};
+
+export type PaletteState = {
+  actions: PaletteAction[];
+  /** Adds the actions and returns the function that removes them again. */
+  register: (actions: PaletteAction[]) => () => void;
 };

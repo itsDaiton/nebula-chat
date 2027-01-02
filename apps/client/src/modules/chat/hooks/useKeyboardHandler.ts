@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { UseKeyboardHandlerProps } from '@/modules/chat/types/types';
 import { useEventListener } from '@/shared/hooks/useEventListener';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
+import { useSearchStore } from '@/shared/stores/search';
 
 const isOn = (target: EventTarget | null, selector: string) =>
   target instanceof Element && target.matches(selector);

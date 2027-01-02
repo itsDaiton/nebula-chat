@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { prefersReducedMotion } from '@/shared/utils/prefersReducedMotion';
+import { prefersReducedMotion } from '@/modules/chat/utils/prefersReducedMotion';
 import { pickWaitingPhrase } from '@/modules/chat/utils/pickWaitingPhrase';
 import { WAITING_PHRASES } from '@/waitingPhrases';
 

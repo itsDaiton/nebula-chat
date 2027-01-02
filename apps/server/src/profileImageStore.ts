@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { env } from '@server/env';
-import { createSupabaseProfileImageStore } from '@server/modules/profileImage/profileImage.supabaseStore';
+import { createSupabaseProfileImageStore } from '@server/modules/profileImage/files/files.supabase';
 import type { ProfileImageStore } from '@server/modules/profileImage/profileImage.types';
 
 const { SUPABASE_URL, SUPABASE_SECRET_KEY, PROFILE_IMAGE_BUCKET } = env;

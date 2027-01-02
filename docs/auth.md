@@ -229,7 +229,7 @@ _streaming_; a capped Guest can still read their own sessions and messages.
 
 The allowance is application logic, not better-auth's rate limiter. It is enforced in
 the chat-send `preHandler`
-[`chat.messageAllowance.hook.ts`](../apps/server/src/modules/chat/chat.messageAllowance.hook.ts),
+[`messages.hook.ts`](../apps/server/src/modules/chat/allowance/messages.hook.ts),
 which runs after `requireAuthentication` (so the session is attached) and before the
 handler, so a capped Guest is rejected before the Message is stored or a reply is queued:
 
@@ -256,7 +256,7 @@ flowchart TD
 ```
 
 The metered decision and the count live in one function,
-[`getMessageAllowance`](../apps/server/src/modules/chat/chat.messageAllowance.service.ts),
+[`getMessageAllowance`](../apps/server/src/modules/chat/allowance/messages.service.ts),
 which both the hook and the read endpoint below call, so what the client displays and what
 the server enforces cannot drift.
 
@@ -287,7 +287,7 @@ override and runs none of the send-path hooks, so it never spends the allowance.
 ### Spend allowance
 
 A verified Registered user is not Metered, so a second hook,
-[`chat.spendAllowance.hook.ts`](../apps/server/src/modules/chat/chat.spendAllowance.hook.ts),
+[`spend.hook.ts`](../apps/server/src/modules/chat/allowance/spend.hook.ts),
 runs after the Message allowance one. `getSpendAllowance` sums the User's ledger
 `cost_usd` over the current UTC month and compares it with `SPEND_ALLOWANCE_USD`; at the
 budget the send is refused with 403 `SpendAllowanceReached`, whose message names the reset
@@ -317,7 +317,7 @@ the generated `ErrorCode`. A new chat also reads the allowance before it creates
 a capped Guest never leaves an empty Session behind.
 
 A Metered user (a Guest, or an unverified Registered user) sees the allowance before the
-wall: `MessageAllowanceCounter`, directly above the chat input, reads "N of M messages
+wall: `AllowanceCounter`, directly above the chat input, reads "N of M messages
 left" from `useAllowance`, which reads `useGetMessageAllowance`. The query runs only
 for a Metered user, so a verified Registered user makes no request and sees nothing. While it
 loads, or if it fails, the counter renders nothing and is not toasted (`meta.inlineError`):
@@ -342,12 +342,12 @@ change removes every query, so the next identity's allowance is read afresh.
 
 Verification and password-reset emails go through **Resend** (ADR-0021). The lib builds
 each message from one [React Email](https://react.email) layout
-([`libs/auth/src/authEmailLayout.tsx`](../libs/auth/src/authEmailLayout.tsx)), configured per email in
-[`libs/auth/src/authEmails.tsx`](../libs/auth/src/authEmails.tsx) and rendered to HTML plus a
+([`libs/auth/src/email/layout.tsx`](../libs/auth/src/email/layout.tsx)), configured per email in
+[`libs/auth/src/email/emails.tsx`](../libs/auth/src/email/emails.tsx) and rendered to HTML plus a
 plain-text part. The logo travels as an inline attachment (`cid:`) rather than a remote
 image, so it shows without a hosted asset. The message goes to the
 injected `sendEmail` (`EmailSender`); `createResendEmailSender`
-([`libs/auth/src/resend.ts`](../libs/auth/src/resend.ts)) is the Resend implementation the
+([`libs/auth/src/email/resend.ts`](../libs/auth/src/email/resend.ts)) is the Resend implementation the
 server passes in. Sends run as better-auth background tasks, so a response never waits on
 Resend (no timing signal about which emails have accounts) and a failed send is logged as
 `auth.library.log` rather than failing the request. Both links expire after an hour.
@@ -459,7 +459,7 @@ email as verified **and** the local user's `emailVerified` is true. `createAuth`
 not required to sign in ([ADR-0021](./adr/0021-resend-for-transactional-auth-email.md)),
 an unverified email/password Registered user hits `account_not_linked`. Their way through:
 sign in with the password, verify the email (the verification banner's
-`ResendVerificationButton` resends the link if needed), then continue with Google or GitHub.
+`ResendButton` resends the link if needed), then continue with Google or GitHub.
 The next social sign-in links automatically; there is no separate linking step.
 
 A test runs the social callback's linking step against an unverified
@@ -500,7 +500,7 @@ a credential password must send it — the `before` hook answers `400 PASSWORD_R
 don't (better-auth alone would accept a sign-in under a day old), and better-auth `400
 INVALID_PASSWORD` when it's wrong. A user without one (Google/GitHub only) sends nothing and
 needs an auth session younger than a day (`400 SESSION_EXPIRED` otherwise). The guard is
-[`libs/auth/src/accountDeletion/deleteAccountRejection.ts`](../libs/auth/src/accountDeletion/deleteAccountRejection.ts). The `before` hook then ends the request itself
+[`libs/auth/src/accountDeletion/rejection.ts`](../libs/auth/src/accountDeletion/rejection.ts). The `before` hook then ends the request itself
 (ADR-0028): it repeats better-auth's password or freshness check, sets `users.pending_deletion_at`, revokes every auth
 session, clears the cookie and answers `{ success: true, message: "User deleted" }`, the shape the client always got.
 Nothing is deleted: the User, their Sessions and Messages stay for the 30 days before the Purge. A `token` in the body is
