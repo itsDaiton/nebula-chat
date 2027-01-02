@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { passwordResetEmail, verificationEmail } from '../authEmails';
+import { passwordResetEmail, verificationEmail } from '../emails';
 import { LOGO } from '../logo';
 
 const URL_WITH_QUERY =

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pendingDeletionError } from '../pendingDeletionError';
+import { pendingDeletionError } from '../pendingError';
 
 describe('pendingDeletionError', () => {
   it('carries the Purge date alone when no restore token was minted', () => {

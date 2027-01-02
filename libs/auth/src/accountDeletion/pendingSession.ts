@@ -7,8 +7,8 @@ import {
   findPendingUser,
   purgeDateOf,
   restoreTokenIdentifier,
-} from './pendingDeletion';
-import { pendingDeletionError } from './pendingDeletionError';
+} from './pending';
+import { pendingDeletionError } from './pendingError';
 
 type SessionCreateContext = {
   path: string;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { resolvedParametersSchema } from './models/parameters';
-import { replyJobBaseSchema } from './replyJobBase';
+import { resolvedParametersSchema } from '../models/parameters';
+import { replyJobBaseSchema } from './base';
 
 /** The BullMQ queue the server enqueues Direct replies on and the worker consumes. */
 export const DIRECT_REPLY_QUEUE = 'direct-replies';

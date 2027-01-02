@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runJobSchema } from '../runJob';
+import { runJobSchema } from '../run';
 
 const job = {
   userId: '11111111-1111-4111-8111-111111111111',

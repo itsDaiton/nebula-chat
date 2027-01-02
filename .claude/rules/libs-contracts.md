@@ -10,7 +10,7 @@ paths:
 `@nebula-chat/contracts` owns every value two processes must agree on. Apps and libs import it; none re-spells it.
 
 - **One owner per value.** A role, status, phase, provider, limit, error code, job name or job option that more than
-  one process reads is defined once in `libs/contracts/src` (`roles`, `statuses`, `limits`, `authCodes`, `runJob`).
+  one process reads is defined once in `libs/contracts/src` (`roles`, `statuses`, `limits`, `authCodes`, `jobs/`).
   A copy in the client, CLI, server, worker or another lib is a bug, even when the two spellings agree today.
 - **db builds from contracts.** A column's `enum` is the contracts tuple, and its check constraint is
   `oneOf(column, TUPLE)` from `libs/db/src/oneOf.ts`, never a hand-written `in ('a', 'b')`: a new value then cannot

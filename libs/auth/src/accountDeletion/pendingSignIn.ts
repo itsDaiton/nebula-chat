@@ -3,8 +3,8 @@ import { deleteSessionCookie } from 'better-auth/cookies';
 import type { BetterAuthPlugin } from 'better-auth';
 import type { DbClient } from '@nebula-chat/db';
 import { AUTH_COOKIE_NAMES, AUTH_PATHS } from '../betterAuthInternals';
-import { findPendingUser, findPendingUserByEmail, purgeDateOf } from './pendingDeletion';
-import { pendingDeletionError } from './pendingDeletionError';
+import { findPendingUser, findPendingUserByEmail, purgeDateOf } from './pending';
+import { pendingDeletionError } from './pendingError';
 
 const isPasswordSignIn = (ctx: { path?: string }) => ctx.path === AUTH_PATHS.signInEmail;
 

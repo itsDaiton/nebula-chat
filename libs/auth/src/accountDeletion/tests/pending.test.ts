@@ -7,7 +7,7 @@ import {
   isSessionFresh,
   markPendingDeletion,
   purgeDateOf,
-} from '../pendingDeletion';
+} from '../pending';
 
 const NOW = new Date('2026-10-20T10:00:00.000Z');
 

@@ -342,12 +342,12 @@ change removes every query, so the next identity's allowance is read afresh.
 
 Verification and password-reset emails go through **Resend** (ADR-0021). The lib builds
 each message from one [React Email](https://react.email) layout
-([`libs/auth/src/authEmailLayout.tsx`](../libs/auth/src/authEmailLayout.tsx)), configured per email in
-[`libs/auth/src/authEmails.tsx`](../libs/auth/src/authEmails.tsx) and rendered to HTML plus a
+([`libs/auth/src/email/layout.tsx`](../libs/auth/src/email/layout.tsx)), configured per email in
+[`libs/auth/src/email/emails.tsx`](../libs/auth/src/email/emails.tsx) and rendered to HTML plus a
 plain-text part. The logo travels as an inline attachment (`cid:`) rather than a remote
 image, so it shows without a hosted asset. The message goes to the
 injected `sendEmail` (`EmailSender`); `createResendEmailSender`
-([`libs/auth/src/resend.ts`](../libs/auth/src/resend.ts)) is the Resend implementation the
+([`libs/auth/src/email/resend.ts`](../libs/auth/src/email/resend.ts)) is the Resend implementation the
 server passes in. Sends run as better-auth background tasks, so a response never waits on
 Resend (no timing signal about which emails have accounts) and a failed send is logged as
 `auth.library.log` rather than failing the request. Both links expire after an hour.
@@ -500,7 +500,7 @@ a credential password must send it — the `before` hook answers `400 PASSWORD_R
 don't (better-auth alone would accept a sign-in under a day old), and better-auth `400
 INVALID_PASSWORD` when it's wrong. A user without one (Google/GitHub only) sends nothing and
 needs an auth session younger than a day (`400 SESSION_EXPIRED` otherwise). The guard is
-[`libs/auth/src/accountDeletion/deleteAccountRejection.ts`](../libs/auth/src/accountDeletion/deleteAccountRejection.ts). The `before` hook then ends the request itself
+[`libs/auth/src/accountDeletion/rejection.ts`](../libs/auth/src/accountDeletion/rejection.ts). The `before` hook then ends the request itself
 (ADR-0028): it repeats better-auth's password or freshness check, sets `users.pending_deletion_at`, revokes every auth
 session, clears the cookie and answers `{ success: true, message: "User deleted" }`, the shape the client always got.
 Nothing is deleted: the User, their Sessions and Messages stay for the 30 days before the Purge. A `token` in the body is

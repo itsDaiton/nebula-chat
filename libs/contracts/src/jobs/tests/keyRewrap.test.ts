@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ownKeyRewrapJobSchema } from '../ownKeyRewrapJob';
+import { ownKeyRewrapJobSchema } from '../keyRewrap';
 
 describe('ownKeyRewrapJobSchema', () => {
   it('accepts the empty payload', () => {

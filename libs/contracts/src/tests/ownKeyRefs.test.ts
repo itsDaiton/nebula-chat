@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { directReplyJobSchema } from '../directReplyJob';
+import { directReplyJobSchema } from '../jobs/directReply';
 import { ownKeyRefsSchema } from '../ownKeyRefs';
-import { runJobSchema } from '../runJob';
+import { runJobSchema } from '../jobs/run';
 
 const REF = '66666666-6666-4666-8666-666666666666';
 const ids = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runJobOptions } from '../runJob';
+import { runJobOptions } from '../run';
 
 describe('runJobOptions', () => {
   it('has BullMQ retry with exponential backoff, so a crashed Run resumes', () => {

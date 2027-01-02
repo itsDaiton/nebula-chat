@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { directReplyJobSchema } from '../directReplyJob';
+import { directReplyJobSchema } from '../directReply';
 
 const job = {
   userId: '11111111-1111-4111-8111-111111111111',

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { replyJobBaseSchema } from './replyJobBase';
+import { replyJobBaseSchema } from './base';
 
 /** The BullMQ queue the server enqueues Runs on and the worker consumes. */
 export const RUN_QUEUE = 'runs';

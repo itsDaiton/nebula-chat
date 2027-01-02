@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ownKeyRefsSchema } from './ownKeyRefs';
+import { ownKeyRefsSchema } from '../ownKeyRefs';
 
 /** The fields every reply job carries: IDs only (ADR-0013) plus the W3C trace context, never Message content. */
 export const replyJobBaseSchema = z.object({

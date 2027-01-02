@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ownKeyRefsSchema } from './ownKeyRefs';
+import { ownKeyRefsSchema } from '../ownKeyRefs';
 
 /** The delayed jobs that end a Clarifying question's wait (ADR-0033 §6); the worker schedules and consumes them. */
 export const CLARIFYING_QUESTION_TIMEOUT_QUEUE = 'clarifying-question-timeout';

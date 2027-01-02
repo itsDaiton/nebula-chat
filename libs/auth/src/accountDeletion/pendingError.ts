@@ -1,5 +1,5 @@
 import { APIError } from 'better-auth/api';
-import { PENDING_DELETION_CODE, PENDING_DELETION_MESSAGES } from './pendingDeletion';
+import { PENDING_DELETION_CODE, PENDING_DELETION_MESSAGES } from './pending';
 
 /** The refusal a User in Pending deletion gets instead of a session; the restore token is added when one was minted. */
 export const pendingDeletionError = (purgeDate: string, restoreToken?: string) =>
