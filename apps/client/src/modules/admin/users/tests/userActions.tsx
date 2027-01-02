@@ -7,7 +7,7 @@ import {
 } from '@/libs/api/generated/admin/admin.msw';
 import type { AdminUserDetail } from '@/libs/api/generated/model/adminUserDetail';
 import type { AdminUserSummary } from '@/libs/api/generated/model/adminUserSummary';
-import { useUserActionStore } from '@/modules/admin/users/stores/useUserActionStore';
+import { useUserActionStore } from '@/modules/admin/users/stores/action';
 import { resources } from '@/resources';
 import { setUpAdminPageTests } from '@/modules/admin/shared/tests/adminPage';
 import { server } from '@/test/msw';

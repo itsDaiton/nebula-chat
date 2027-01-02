@@ -1,7 +1,7 @@
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { useWaitingRun } from '@/modules/chat/hooks/useWaitingRun';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useRunModeStore } from '@/modules/chat/stores/runMode';
 import type { RunModeBlock } from '@/modules/chat/types/types';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 

@@ -1,9 +1,9 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
-import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell';
-import { AdminTargetCell } from '@/modules/admin/shared/components/AdminTargetCell';
-import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
+import { ActorCell } from '@/modules/admin/shared/components/table/ActorCell';
+import { TargetCell } from '@/modules/admin/shared/components/table/TargetCell';
+import { SortHeader } from '@/modules/admin/shared/components/table/SortHeader';
 import { DEFAULT_AUDIT_ORDER } from '@/modules/admin/audit/utils/auditQueryOptions';
 import type { AdminTableFeatures } from '@/modules/admin/shared/types/types';
 import { formatTimestamp } from '@/shared/utils/format/date';
@@ -19,7 +19,7 @@ export const auditColumns = column.columns([
   column.accessor('createdAt', {
     id: 'time',
     header: () => (
-      <AdminSortHeader
+      <SortHeader
         route={adminRoute<AuditSearch>(route)}
         defaults={{ dir: DEFAULT_AUDIT_ORDER }}
         label={text.time}
@@ -33,7 +33,7 @@ export const auditColumns = column.columns([
     header: text.actor,
     cell: ({ row }) => (
       <span className="block">
-        <AdminActorCell entry={row.original} />
+        <ActorCell entry={row.original} />
       </span>
     ),
   }),
@@ -47,7 +47,7 @@ export const auditColumns = column.columns([
     header: text.target,
     cell: ({ row }) => (
       <span className="block truncate">
-        <AdminTargetCell entry={row.original} />
+        <TargetCell entry={row.original} />
       </span>
     ),
   }),

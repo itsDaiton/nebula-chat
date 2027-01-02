@@ -1,5 +1,5 @@
 import { beforeEach } from 'vitest';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { aSession, mockGetSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';

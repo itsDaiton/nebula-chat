@@ -11,10 +11,10 @@ import {
 } from '@/libs/api/generated/sessions/sessions.msw';
 import { createQueryClient } from '@/libs/api/queryClient';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useMessageStore } from '@/modules/chat/stores/message';
 import { resources } from '@/resources';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import {
   aSession,

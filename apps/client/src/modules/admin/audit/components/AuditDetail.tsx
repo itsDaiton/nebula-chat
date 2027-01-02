@@ -1,6 +1,6 @@
-import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
-import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell';
-import { AdminTargetCell } from '@/modules/admin/shared/components/AdminTargetCell';
+import { Facts } from '@/modules/admin/shared/components/page/Facts';
+import { ActorCell } from '@/modules/admin/shared/components/table/ActorCell';
+import { TargetCell } from '@/modules/admin/shared/components/table/TargetCell';
 import type { AuditDetailProps } from '@/modules/admin/audit/types/types';
 import { auditDetailText } from '@/modules/admin/audit/utils/auditDetailText';
 import { formatTimestampFull } from '@/shared/utils/format/date';
@@ -12,15 +12,15 @@ const { detail: text } = resources.admin.audit;
 export const AuditDetail = ({ entry }: AuditDetailProps) => {
   const facts: [string, React.ReactNode][] = [
     [text.when, formatTimestampFull(entry.createdAt)],
-    [text.actor, <AdminActorCell key="actor" entry={entry} />],
-    [text.target, <AdminTargetCell key="target" entry={entry} />],
+    [text.actor, <ActorCell key="actor" entry={entry} />],
+    [text.target, <TargetCell key="target" entry={entry} />],
     [text.entry, entry.id],
   ];
   const fields = Object.entries(entry.detail);
 
   return (
     <div className="flex flex-col gap-[22px]">
-      <AdminFacts facts={facts} />
+      <Facts facts={facts} />
       <section aria-label={text.detail}>
         <h3 className="mb-2.5 text-xs font-medium text-muted-foreground">{text.detail}</h3>
         {fields.length > 0 ? (

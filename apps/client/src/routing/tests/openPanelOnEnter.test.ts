@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openPanelOnEnter } from '@/routing/openPanelOnEnter';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 
 describe('openPanelOnEnter', () => {
   beforeEach(() => {

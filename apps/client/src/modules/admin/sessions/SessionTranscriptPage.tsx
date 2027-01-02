@@ -1,9 +1,9 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
 import { ArrowLeftIcon, EyeIcon, MessageSquareIcon } from 'lucide-react';
-import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
-import { SavedThread } from '@/modules/chat/components/SavedThread';
+import { MessageSkeletons } from '@/modules/chat/components/thread/MessageSkeletons';
+import { SavedThread } from '@/modules/chat/components/thread/SavedThread';
 import { useSessionRetry } from '@/modules/chat/hooks/useSessionRetry';
-import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
+import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
 import { resources } from '@/resources';
 import { ErrorState } from '@/shared/components/ErrorState';
@@ -22,7 +22,7 @@ export const SessionTranscriptPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {session && <AdminPageTitle>{session.title}</AdminPageTitle>}
+      {session && <PageTitle>{session.title}</PageTitle>}
       <div className="mx-3.5 flex shrink-0 flex-wrap items-center gap-x-2.5 rounded-lg bg-raised px-3.5 py-[9px] text-sm text-foreground-secondary">
         {session && (
           <>
@@ -54,7 +54,7 @@ export const SessionTranscriptPage = () => {
         {isPending && !isRetrying && (
           <output aria-label={text.loading}>
             <TranscriptColumn className="pt-7">
-              <ChatMessageSkeletons />
+              <MessageSkeletons />
             </TranscriptColumn>
           </output>
         )}

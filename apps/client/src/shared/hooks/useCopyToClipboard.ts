@@ -1,7 +1,7 @@
 import { useCallback, useId } from 'react';
 import { toast } from 'sonner';
 import { resources } from '@/resources';
-import { useCopiedStore } from '@/shared/stores/useCopiedStore';
+import { useCopiedStore } from '@/shared/stores/copied';
 
 const COPIED_MS = 2000;
 let resetTimer: ReturnType<typeof setTimeout> | undefined;

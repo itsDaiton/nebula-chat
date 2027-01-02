@@ -69,7 +69,7 @@ pnpm frontend test:coverage
   `limit` (10 by default) left, with `used` derived, for the generated `getGetMessageAllowanceMockHandler`.
 
 - **One test file per source file, in a `tests/` folder beside it**: `ChatInput.tsx` is tested by
-  `components/tests/ChatInput.test.tsx`. Never group several modules into one file.
+  `composer/tests/ChatInput.test.tsx`. Never group several modules into one file.
 - **`tsconfig.app.json` declares the Vitest and testing-library types.** The build runs `tsc -b` over
   `include: ["src"]`, so tests are typechecked — without those `types` entries the build fails
   on `describe` and `expect`.

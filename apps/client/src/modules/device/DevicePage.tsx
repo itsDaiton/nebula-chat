@@ -1,6 +1,6 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { CardSkeleton } from '@/shared/components/form/CardSkeleton';
-import { AuthLayout } from '@/modules/auth/components/AuthLayout';
+import { AuthLayout } from '@/modules/auth/components/page/AuthLayout';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { DeviceReview } from '@/modules/device/components/DeviceReview';
 import { DeviceUnavailable } from '@/modules/device/components/DeviceUnavailable';

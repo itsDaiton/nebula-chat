@@ -1,9 +1,9 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
-import { AuthLayout } from '@/modules/auth/components/AuthLayout';
-import { AuthOutcomeView } from '@/modules/auth/components/AuthOutcomeView';
-import { SignInPanel } from '@/modules/auth/components/SignInPanel';
-import { SignUpPanel } from '@/modules/auth/components/SignUpPanel';
-import { useAuthPageStore } from '@/modules/auth/stores/useAuthPageStore';
+import { AuthLayout } from '@/modules/auth/components/page/AuthLayout';
+import { AuthOutcome } from '@/modules/auth/components/page/AuthOutcome';
+import { SignInPanel } from '@/modules/auth/components/page/SignInPanel';
+import { SignUpPanel } from '@/modules/auth/components/page/SignUpPanel';
+import { useAuthPageStore } from '@/modules/auth/stores/page';
 import { socialSignInOutcome } from '@/modules/auth/utils/authOutcome';
 import { resources } from '@/resources';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
@@ -31,7 +31,7 @@ export const AuthPage = () => {
         )
       }
     >
-      <div ref={resetOnLeave}>{shown ? <AuthOutcomeView outcome={shown} /> : panel}</div>
+      <div ref={resetOnLeave}>{shown ? <AuthOutcome outcome={shown} /> : panel}</div>
     </AuthLayout>
   );
 };

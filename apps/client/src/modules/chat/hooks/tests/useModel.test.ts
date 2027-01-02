@@ -3,7 +3,7 @@ import type { ModelParameters } from '@nebula-chat/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getGetModelCatalogMockHandler } from '@/libs/api/generated/models/models.msw';
 import { useModel } from '@/modules/chat/hooks/useModel';
-import { useModelStore } from '@/modules/chat/stores/useModelStore';
+import { useModelStore } from '@/modules/chat/stores/model';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { effortCatalog } from '@/test/models';
 import { server } from '@/test/msw';

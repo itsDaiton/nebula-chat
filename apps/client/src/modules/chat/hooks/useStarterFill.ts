@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useMessageStore } from '@/modules/chat/stores/message';
 import { focusComposer } from '@/modules/chat/utils/focusComposer';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 

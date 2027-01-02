@@ -1,8 +1,8 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { AdminRunListItem } from '@/libs/api/generated/model/adminRunListItem';
-import { AdminOwnerLink } from '@/modules/admin/shared/components/AdminOwnerLink';
-import { AdminSortHeader } from '@/modules/admin/shared/components/AdminSortHeader';
+import { OwnerLink } from '@/modules/admin/shared/components/table/OwnerLink';
+import { SortHeader } from '@/modules/admin/shared/components/table/SortHeader';
 import { DEFAULT_RUN_ORDER, DEFAULT_RUN_SORT } from '@/modules/admin/runs/utils/runQueryOptions';
 import { LINK_CELL, RIGHT_CELL } from '@/modules/admin/shared/utils/tableCells';
 import type { ListAllRunsSortBy } from '@/libs/api/generated/model/listAllRunsSortBy';
@@ -22,7 +22,7 @@ const { columns: text } = resources.admin.runs;
 const column = createColumnHelper<AdminTableFeatures, AdminRunListItem>();
 
 const sortHeader = (sortBy: ListAllRunsSortBy, label: string, alignRight?: boolean) => (
-  <AdminSortHeader
+  <SortHeader
     route={adminRoute<RunsSearch>(route)}
     defaults={{ sort: DEFAULT_RUN_SORT, dir: DEFAULT_RUN_ORDER }}
     column={sortBy}
@@ -42,7 +42,7 @@ export const runColumns = column.columns([
     meta: { priority: 'medium', share: 'w-[14%] @max-[50rem]/table:w-[17%]' },
     header: text.owner,
     cell: (info) => (
-      <AdminOwnerLink owner={info.getValue()} className={`${LINK_CELL} text-foreground`} />
+      <OwnerLink owner={info.getValue()} className={`${LINK_CELL} text-foreground`} />
     ),
   }),
   column.accessor('session', {

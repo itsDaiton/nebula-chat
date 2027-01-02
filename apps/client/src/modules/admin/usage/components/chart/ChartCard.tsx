@@ -1,0 +1,42 @@
+import { useMemo } from 'react';
+import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
+import type { ChartCardProps } from '@/modules/admin/usage/types/types';
+import { toChartData, toChartSeries } from '@/modules/admin/usage/utils/usageData';
+import { formatSeriesValue } from '@/modules/admin/usage/utils/usageFormat';
+import { formatUtcDay } from '@/shared/utils/format/date';
+import { resources } from '@/resources';
+import { StackedAreaChart } from '@/shared/components/charts/StackedAreaChart';
+
+const text = resources.admin.usage;
+
+export const ChartCard = ({
+  params,
+  series,
+  hoverIndex,
+  onHoverIndexChange,
+  onPin,
+  highlighted,
+}: ChartCardProps) => {
+  const { getModelLabel } = useModelCatalog();
+  const { metric, view } = params;
+  const data = useMemo(() => toChartData(series, view), [series, view]);
+  const chartSeries = useMemo(() => toChartSeries(series, getModelLabel), [series, getModelLabel]);
+  const formatValue = useMemo(
+    () => (value: number) => formatSeriesValue(metric, view, value),
+    [metric, view],
+  );
+
+  return (
+    <StackedAreaChart
+      data={data}
+      series={chartSeries}
+      activeSeries={highlighted}
+      onActiveSeriesChange={onPin}
+      hoverIndex={hoverIndex}
+      onHoverIndexChange={onHoverIndexChange}
+      ariaLabel={text.chartLabel(text.metrics[metric])}
+      formatValue={formatValue}
+      formatDate={formatUtcDay}
+    />
+  );
+};

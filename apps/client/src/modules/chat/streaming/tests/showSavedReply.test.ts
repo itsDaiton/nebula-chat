@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Message } from '@/libs/api/generated/model/message';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import type { ChatMessage } from '@/modules/chat/types/types';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { showSavedReply, showSavedReplyMeta } from '@/modules/chat/streaming/showSavedReply';
 import { server } from '@/test/msw';
 import { createTestQueryClient } from '@/test/render';

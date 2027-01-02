@@ -1,8 +1,8 @@
 import { ArchiveIcon, CpuIcon } from 'lucide-react';
-import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
-import { AdminChoiceFilter } from '@/modules/admin/shared/components/AdminChoiceFilter';
-import { AdminOwnerFilter } from '@/modules/admin/shared/components/AdminOwnerFilter';
-import { AdminSearchInput } from '@/modules/admin/shared/components/AdminSearchInput';
+import { Toolbar } from '@/modules/admin/shared/components/filters/Toolbar';
+import { ChoiceFilter } from '@/modules/admin/shared/components/filters/ChoiceFilter';
+import { OwnerFilter } from '@/modules/admin/shared/components/filters/OwnerFilter';
+import { SearchInput } from '@/modules/admin/shared/components/filters/SearchInput';
 import type { SessionFiltersProps, SessionsSearch } from '@/modules/admin/sessions/types/types';
 import { withRetiredChoices } from '@/modules/admin/shared/utils/withRetiredChoices';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
@@ -24,30 +24,30 @@ export const SessionFilters = ({ search, onChange }: SessionFiltersProps) => {
   );
 
   return (
-    <AdminToolbar label={text.filters}>
-      <AdminSearchInput
+    <Toolbar label={text.filters}>
+      <SearchInput
         value={search.q}
         onChange={(q) => onChange({ q }, true)}
         label={text.search}
         placeholder={text.searchPlaceholder}
       />
       {search.user && (
-        <AdminOwnerFilter userId={search.user} onClear={() => onChange({ user: undefined })} />
+        <OwnerFilter userId={search.user} onClear={() => onChange({ user: undefined })} />
       )}
-      <AdminChoiceFilter
+      <ChoiceFilter
         icon={CpuIcon}
         label={text.filter.model}
         value={search.model}
         options={modelOptions}
         onChange={(model) => onChange({ model })}
       />
-      <AdminChoiceFilter
+      <ChoiceFilter
         icon={ArchiveIcon}
         label={text.filter.archived}
         value={search.archived}
         options={archivedOptions}
         onChange={(archived) => onChange({ archived })}
       />
-    </AdminToolbar>
+    </Toolbar>
   );
 };

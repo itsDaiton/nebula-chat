@@ -1,12 +1,12 @@
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useModelStore } from '@/modules/chat/stores/useModelStore';
-import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useModelStore } from '@/modules/chat/stores/model';
+import { useRunModeStore } from '@/modules/chat/stores/runMode';
 import { leaveReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import type { ChatMessage, ChatStreamState, LoadedChat } from '@/modules/chat/types/types';
 import { findLastModel } from '@/shared/utils/findLastModel';
 import { focusComposer } from '@/modules/chat/utils/focusComposer';
-import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
+import { useInspectorStore } from '@/modules/runs/stores/inspector';
 
 const clearChat = () => {
   useChatStreamStore.getState().clearSession();

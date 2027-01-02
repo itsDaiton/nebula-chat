@@ -1,10 +1,10 @@
 import { useParams } from '@tanstack/react-router';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
-import { RunSessionFacts } from '@/modules/inspector/components/RunSessionFacts';
-import { RunEmptyState } from '@/modules/inspector/components/RunEmptyState';
-import { RunView } from '@/modules/inspector/components/RunView';
-import { SessionView } from '@/modules/inspector/components/SessionView';
-import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
+import { RunSessionFacts } from '@/modules/inspector/components/run/RunSessionFacts';
+import { RunEmpty } from '@/modules/inspector/components/run/RunEmpty';
+import { RunView } from '@/modules/inspector/components/run/RunView';
+import { SessionView } from '@/modules/inspector/components/session/SessionView';
+import { useInspectorStore } from '@/modules/runs/stores/inspector';
 import type { InspectorProps } from '@/modules/inspector/types/types';
 import { resources } from '@/resources';
 import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
@@ -40,7 +40,7 @@ export const Inspector = ({ onClose }: InspectorProps) => {
         )}
         {isRun ? (
           <>
-            {selectedRunId === null ? <RunEmptyState /> : <RunView runId={selectedRunId} />}
+            {selectedRunId === null ? <RunEmpty /> : <RunView runId={selectedRunId} />}
             {id && <RunSessionFacts />}
           </>
         ) : (

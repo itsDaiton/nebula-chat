@@ -1,7 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { WorkflowIcon } from 'lucide-react';
-import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
-import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
+import { DataTable } from '@/modules/admin/shared/components/table/DataTable';
+import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { RunFilters } from '@/modules/admin/runs/components/RunFilters';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
@@ -21,9 +21,9 @@ export const RunsPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <AdminPageTitle>{text.title}</AdminPageTitle>
+      <PageTitle>{text.title}</PageTitle>
       <RunFilters search={search} onChange={change} />
-      <AdminDataTable
+      <DataTable
         icon={WorkflowIcon}
         text={text}
         columns={runColumns}

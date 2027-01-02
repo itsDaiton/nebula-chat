@@ -1,0 +1,51 @@
+import { Link } from '@tanstack/react-router';
+import { CalendarIcon } from 'lucide-react';
+import { FormAlert } from '@/shared/components/form/FormAlert';
+import { CardHeading } from '@/shared/components/form/CardHeading';
+import { OutcomeIcon } from '@/shared/components/form/OutcomeIcon';
+import { useRestoreAccount } from '@/modules/auth/hooks/useRestoreAccount';
+import type { DeletionPromptProps } from '@/modules/auth/types/types';
+import { formatUtcDate } from '@/shared/utils/format/date';
+import { resources } from '@/resources';
+import { Button, buttonVariants } from '@/shared/components/ui/button';
+
+const { pendingDeletion } = resources.auth;
+
+/** A sign-in found the account in Pending deletion: restore it, or leave it to be purged. */
+export const DeletionPrompt = ({ purgeDate, restoreToken }: DeletionPromptProps) => {
+  const { mutate: restore, isPending, error } = useRestoreAccount();
+
+  return (
+    <div className="flex flex-col">
+      <OutcomeIcon icon={CalendarIcon} className="text-warning" />
+      <CardHeading
+        title={pendingDeletion.title}
+        description={
+          <>
+            {pendingDeletion.scheduledOn}
+            <b className="font-medium text-foreground">{formatUtcDate(purgeDate)}</b>
+            {pendingDeletion.restoreOrSignOut}
+          </>
+        }
+      />
+      <div className="mt-[22px] flex flex-col gap-1.5">
+        <FormAlert message={error?.message} />
+        <Button
+          size="lg"
+          className="w-full"
+          loading={isPending}
+          onClick={() => restore(restoreToken)}
+        >
+          {isPending ? pendingDeletion.restoring : pendingDeletion.restore}
+        </Button>
+        {/* No session was made, so signing out only leaves: the browser keeps its Guest session. */}
+        <Link
+          to="/"
+          className={buttonVariants({ variant: 'ghost', size: 'lg', className: 'w-full' })}
+        >
+          {pendingDeletion.signOut}
+        </Link>
+      </div>
+    </div>
+  );
+};

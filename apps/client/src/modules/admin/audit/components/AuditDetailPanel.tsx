@@ -3,7 +3,7 @@ import { getRouteApi, useSearch } from '@tanstack/react-router';
 import { AuditDetail } from '@/modules/admin/audit/components/AuditDetail';
 import type { AuditDetailPanelProps, AuditSearch } from '@/modules/admin/audit/types/types';
 import { auditQueryOptions } from '@/modules/admin/audit/utils/auditQueryOptions';
-import { AdminDetailEmpty } from '@/modules/admin/shared/components/AdminDetailEmpty';
+import { DetailEmpty } from '@/modules/admin/shared/components/page/DetailEmpty';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
 import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
 import { resources } from '@/resources';
@@ -30,11 +30,7 @@ export const AuditDetailPanel = ({ onClose }: AuditDetailPanelProps) => {
         <h2 className="truncate text-base font-medium">{entry?.action}</h2>
         <PanelCloseButton label={resources.admin.detail.close} onClick={close} />
       </div>
-      {entry ? (
-        <AuditDetail entry={entry} />
-      ) : (
-        <AdminDetailEmpty hint={resources.admin.detail.empty} />
-      )}
+      {entry ? <AuditDetail entry={entry} /> : <DetailEmpty hint={resources.admin.detail.empty} />}
     </div>
   );
 };

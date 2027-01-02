@@ -1,9 +1,9 @@
 import { ListFilterIcon, UserIcon } from 'lucide-react';
 import { ListAuditEntriesAction } from '@/libs/api/generated/model/listAuditEntriesAction';
 import { ListAuditEntriesActorType } from '@/libs/api/generated/model/listAuditEntriesActorType';
-import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
-import { AdminChoiceFilter } from '@/modules/admin/shared/components/AdminChoiceFilter';
-import { AdminDateFilter } from '@/modules/admin/shared/components/AdminDateFilter';
+import { Toolbar } from '@/modules/admin/shared/components/filters/Toolbar';
+import { ChoiceFilter } from '@/modules/admin/shared/components/filters/ChoiceFilter';
+import { DateFilter } from '@/modules/admin/shared/components/filters/DateFilter';
 import { AuditTargetFilter } from '@/modules/admin/audit/components/AuditTargetFilter';
 import type { AuditFiltersProps } from '@/modules/admin/audit/types/types';
 import { resources } from '@/resources';
@@ -21,15 +21,15 @@ const actionOptions = Object.values(ListAuditEntriesAction).map((action) => ({
 
 /** The Audit log's filter chips; each choice goes to the URL through `onChange`. */
 export const AuditFilters = ({ search, onChange }: AuditFiltersProps) => (
-  <AdminToolbar label={resources.admin.audit.filters}>
-    <AdminChoiceFilter
+  <Toolbar label={resources.admin.audit.filters}>
+    <ChoiceFilter
       icon={UserIcon}
       label={text.actor}
       value={search.actor}
       options={actorOptions}
       onChange={(actor) => onChange({ actor })}
     />
-    <AdminChoiceFilter
+    <ChoiceFilter
       icon={ListFilterIcon}
       label={text.action}
       value={search.action}
@@ -37,6 +37,6 @@ export const AuditFilters = ({ search, onChange }: AuditFiltersProps) => (
       onChange={(action) => onChange({ action })}
     />
     <AuditTargetFilter value={search.target} onChange={(target) => onChange({ target })} />
-    <AdminDateFilter from={search.from} to={search.to} onChange={onChange} />
-  </AdminToolbar>
+    <DateFilter from={search.from} to={search.to} onChange={onChange} />
+  </Toolbar>
 );

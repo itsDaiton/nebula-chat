@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { drawOlderNearTop } from '@/modules/chat/utils/drawOlderNearTop';
 
 const ROW_PX = 100;

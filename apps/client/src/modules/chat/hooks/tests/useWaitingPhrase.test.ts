@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useWaitingPhrase } from '@/modules/chat/hooks/useWaitingPhrase';
-import { useAppearanceStore } from '@/shared/stores/useAppearanceStore';
+import { useAppearanceStore } from '@/shared/stores/appearance';
 import { WAITING_PHRASES } from '@/waitingPhrases';
 
 describe('useWaitingPhrase', () => {

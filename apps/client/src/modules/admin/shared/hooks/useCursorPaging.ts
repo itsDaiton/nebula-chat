@@ -1,7 +1,7 @@
 import { useRouter } from '@tanstack/react-router';
 import type { CursorPagingOptions } from '@/modules/admin/shared/types/types';
 
-/** What an `AdminDataTable` needs to page: each page is a history entry, so Previous goes back one. */
+/** What an `DataTable` needs to page: each page is a history entry, so Previous goes back one. */
 export const useCursorPaging = ({ cursor, onCursor, onRestart }: CursorPagingOptions) => {
   const router = useRouter();
 

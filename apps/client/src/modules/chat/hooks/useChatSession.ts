@@ -1,5 +1,5 @@
 import { useSessionRetry } from '@/modules/chat/hooks/useSessionRetry';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 import { syncRoutedChat } from '@/modules/chat/utils/syncRoutedChat';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';

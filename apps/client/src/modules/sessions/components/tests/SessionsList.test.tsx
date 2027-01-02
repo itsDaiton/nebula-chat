@@ -8,7 +8,7 @@ import {
 } from '@/libs/api/generated/sessions/sessions.msw';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { resources } from '@/resources';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { API_ROUTE } from '@/test/api';
 import { aSession, mockGetSession } from '@/test/auth';
 import { server } from '@/test/msw';

@@ -40,7 +40,7 @@ export type SettingsNavProps = {
   onPick: (id: SettingsSectionId) => void;
 };
 
-export type SettingsSearchResultsProps = {
+export type SearchResultsProps = {
   results: SettingsIndexEntry[];
   sections: SettingsSection[];
   onPick: (id: SettingsSectionId) => void;
@@ -73,17 +73,17 @@ export type SettingsRowProps = {
   children?: ReactNode;
 };
 
-export type ProfileNameFormProps = {
+export type NameFormProps = {
   name: string;
 };
 
-export type ProfileImageSettingProps = {
+export type ProfileImageProps = {
   /** The Registered user's name, for the initials shown without a Profile image. */
   name: string;
   image: string | null;
 };
 
-export type OwnKeySettingProps = {
+export type KeySettingProps = {
   provider: OwnKeyProvider;
   /** The stored key's readable facts, or `undefined` when none is saved. */
   stored: OwnKey | undefined;
@@ -97,7 +97,7 @@ export type OwnKeyEditState = {
 
 export type OwnKeyValues = z.infer<typeof ownKeySchema>;
 
-export type AccountIdSettingProps = {
+export type AccountIdProps = {
   /** The user's id, a UUID. */
   id: string;
 };
@@ -133,7 +133,7 @@ export type TwoFactorSetupState = {
   reset: () => void;
 };
 
-export type TwoFactorCodeFieldProps = {
+export type CodeFieldProps = {
   control: Control<SetupCodeValues>;
   isPending: boolean;
   error?: string;
@@ -145,23 +145,23 @@ export type BackupCodesProps = {
   children?: ReactNode;
 };
 
-export type TwoFactorSetupHeaderProps = {
+export type SetupHeaderProps = {
   step?: number;
   text?: string;
   onCancel?: () => void;
 };
 
-export type TwoFactorScanStepProps = {
+export type ScanStepProps = {
   /** The `otpauth://` URI the QR code and the manual key come from. */
   totpURI: string;
   backupCodes: string[];
 };
 
-export type TwoFactorBackupStepProps = {
+export type BackupStepProps = {
   backupCodes: string[];
 };
 
-export type TwoFactorConfirmStepProps = {
+export type ConfirmStepProps = {
   action: 'disable' | 'regenerate';
 };
 
@@ -169,11 +169,11 @@ export type ThemePreviewProps = {
   mode: 'system' | 'light' | 'dark';
 };
 
-export type ThemePreviewHalfProps = {
+export type PreviewHalfProps = {
   dark: boolean;
 };
 
-export type AdminRequirementNoteProps = { requirement: AdminRequirement | null };
+export type AdminNoteProps = { requirement: AdminRequirement | null };
 
 export type ChangePasswordValues = z.infer<typeof changePasswordSchema>;
 
@@ -188,13 +188,13 @@ export type AppearanceRowProps<Key extends keyof AppearanceValues> = {
   values: readonly AppearanceValues[Key][];
 };
 
-export type StoredKeyFactsProps = { stored: OwnKey };
+export type KeyFactsProps = { stored: OwnKey };
 
-export type TwoFactorIdleStepProps = {
+export type IdleStepProps = {
   /** Undefined until the user's accounts load. */
   hasPassword: boolean | undefined;
 };
 
 export type OwnKeysOptions = { enabled?: boolean };
 
-export type DeleteAccountFormProps = { cancel: ReactNode };
+export type DeleteFormProps = { cancel: ReactNode };

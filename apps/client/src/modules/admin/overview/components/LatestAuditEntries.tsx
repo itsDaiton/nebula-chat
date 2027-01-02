@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ChevronRightIcon } from 'lucide-react';
 import { getListAuditEntriesQueryOptions } from '@/libs/api/generated/admin/admin';
-import { AdminActorCell } from '@/modules/admin/shared/components/AdminActorCell';
-import { AdminTargetCell } from '@/modules/admin/shared/components/AdminTargetCell';
+import { ActorCell } from '@/modules/admin/shared/components/table/ActorCell';
+import { TargetCell } from '@/modules/admin/shared/components/table/TargetCell';
 import { resources } from '@/resources';
 import { SkeletonList } from '@/shared/components/SkeletonList';
 import { formatLongRelativeTime } from '@/shared/utils/format/relativeTime';
@@ -65,14 +65,14 @@ export const LatestAuditEntries = () => {
                   {entry.action}
                   {/* A phone has no room for the Actor column, and these rows open no detail. */}
                   <span className="block truncate font-normal text-muted-foreground sm:hidden">
-                    <AdminActorCell entry={entry} />
+                    <ActorCell entry={entry} />
                   </span>
                 </td>
                 <td className="truncate pr-3 max-sm:hidden">
-                  <AdminActorCell entry={entry} />
+                  <ActorCell entry={entry} />
                 </td>
                 <td className="truncate pr-3">
-                  <AdminTargetCell entry={entry} />
+                  <TargetCell entry={entry} />
                 </td>
                 <td className="truncate text-right text-muted-foreground tabular-nums">
                   {formatLongRelativeTime(entry.createdAt, now)}

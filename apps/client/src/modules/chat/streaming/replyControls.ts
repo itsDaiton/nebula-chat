@@ -1,5 +1,5 @@
 import { cancelReplyStream } from '@/libs/api/generated/streams/streams';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 
 // One reply is read at a time, so a new one ends the last; a new chat's outlives the page that sent it.
 let controller = new AbortController();

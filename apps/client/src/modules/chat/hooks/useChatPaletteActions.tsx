@@ -1,6 +1,6 @@
 import { ChevronsUpDownIcon, WorkflowIcon } from 'lucide-react';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
-import { useModelPickerStore } from '@/modules/chat/stores/useModelPickerStore';
+import { useModelPickerStore } from '@/modules/chat/stores/picker';
 import { useRegisterPaletteActions } from '@/shared/hooks/useRegisterPaletteActions';
 import { resources } from '@/resources';
 import { SHORTCUTS } from '@/shared/config/shortcuts';

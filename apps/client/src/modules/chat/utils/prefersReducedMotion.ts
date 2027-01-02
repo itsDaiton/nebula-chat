@@ -1,4 +1,4 @@
-import { useAppearanceStore } from '@/shared/stores/useAppearanceStore';
+import { useAppearanceStore } from '@/shared/stores/appearance';
 
 /** For motion that script drives; CSS follows the rules in `globals.css`. */
 export const prefersReducedMotion = () => {

@@ -1,4 +1,4 @@
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { useSessionDetail } from '@/shared/hooks/useSessionDetail';
 

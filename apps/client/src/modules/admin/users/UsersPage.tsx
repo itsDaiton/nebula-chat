@@ -1,9 +1,9 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { UsersIcon } from 'lucide-react';
-import { AdminDataTable } from '@/modules/admin/shared/components/AdminDataTable';
-import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
-import { UserFilters } from '@/modules/admin/users/components/UserFilters';
-import { UserPhoneRow } from '@/modules/admin/users/components/UserPhoneRow';
+import { DataTable } from '@/modules/admin/shared/components/table/DataTable';
+import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
+import { UserFilters } from '@/modules/admin/users/components/table/UserFilters';
+import { UserPhoneRow } from '@/modules/admin/users/components/table/UserPhoneRow';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
 import { userColumns } from '@/modules/admin/users/utils/userColumns';
@@ -22,9 +22,9 @@ export const UsersPage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <AdminPageTitle>{text.title}</AdminPageTitle>
+      <PageTitle>{text.title}</PageTitle>
       <UserFilters search={search} onChange={change} />
-      <AdminDataTable
+      <DataTable
         icon={UsersIcon}
         text={text}
         columns={userColumns}

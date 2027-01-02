@@ -1,5 +1,5 @@
 import { flushSync } from 'react-dom';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { needsWholeThread } from '@/modules/chat/utils/needsWholeThread';
 
 const STEP = 20;

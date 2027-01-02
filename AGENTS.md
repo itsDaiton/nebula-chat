@@ -79,6 +79,8 @@ records the rest.
 
 - `type`, never `interface`.
 - `const` arrow functions, never `function` declarations.
+- Short file names, one or two words where possible: a folder carries the context, so a name never repeats it (`twoFactor/BackupStep.tsx`).
+  Group related files in a folder rather than lengthening names. Components are PascalCase, server files `name.layer.ts`, everything else camelCase; kebab-case only in shadcn `ui/` files, client routes and scripts.
 - No barrel `index.ts` in apps. The only exceptions are generated files and the single `src/index.ts`
   public surface of each `libs/*` package.
 - No relative imports: `@/*` in the client, `@server/*` in the server, `@worker/*` in the worker.

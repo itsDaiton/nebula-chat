@@ -11,7 +11,7 @@ import type { AdminSessionDetail } from '@/libs/api/generated/model/adminSession
 import type { AdminSessionListItem } from '@/libs/api/generated/model/adminSessionListItem';
 import type { AdminUserDetail } from '@/libs/api/generated/model/adminUserDetail';
 import { resources } from '@/resources';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { aSession, mockGetSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { API_ROUTE, mockApiError } from '@/test/api';
