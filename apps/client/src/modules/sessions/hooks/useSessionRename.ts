@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useRenameSession } from '@/libs/api/generated/sessions/sessions';
-import { invalidateSession } from '@/modules/chat/streaming/invalidations';
+import { invalidateSession } from '@/shared/utils/invalidations';
 import { resources } from '@/resources';
 
 /** Renames a Session; the header and the left panel's list refetch, and a failure leaves the old title showing. */

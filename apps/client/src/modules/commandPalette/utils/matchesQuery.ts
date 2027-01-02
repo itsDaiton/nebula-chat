@@ -1,4 +1,4 @@
-import type { PaletteAction } from '@/modules/commandPalette/types/types';
+import type { PaletteAction } from '@/shared/types/types';
 import { normalizeQuery } from '@/shared/utils/normalizeQuery';
 
 export const matchesQuery = (action: PaletteAction, query: string) => {

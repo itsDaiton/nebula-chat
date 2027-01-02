@@ -5,7 +5,7 @@ import { InspectorSection } from '@/modules/inspector/components/InspectorSectio
 import { SessionActivity } from '@/modules/inspector/components/SessionActivity';
 import { SessionParameters } from '@/modules/inspector/components/SessionParameters';
 import { useModel } from '@/modules/chat/hooks/useModel';
-import { findLastModel } from '@/modules/chat/utils/findLastModel';
+import { findLastModel } from '@/shared/utils/findLastModel';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { Notice } from '@/shared/components/Notice';
 import { resources } from '@/resources';

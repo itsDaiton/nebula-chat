@@ -1,8 +1,8 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useRegisterPaletteActions } from '@/modules/commandPalette/hooks/useRegisterPaletteActions';
-import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
-import type { PaletteAction } from '@/modules/commandPalette/types/types';
+import { useRegisterPaletteActions } from '@/shared/hooks/useRegisterPaletteActions';
+import { usePaletteStore } from '@/shared/stores/usePaletteStore';
+import type { PaletteAction } from '@/shared/types/types';
 
 const anAction = (overrides: Partial<PaletteAction> = {}): PaletteAction => ({
   id: 'a',
@@ -13,10 +13,10 @@ const anAction = (overrides: Partial<PaletteAction> = {}): PaletteAction => ({
   ...overrides,
 });
 
-const registeredIds = () => useCommandPaletteStore.getState().actions.map((action) => action.id);
+const registeredIds = () => usePaletteStore.getState().actions.map((action) => action.id);
 
 beforeEach(() => {
-  useCommandPaletteStore.setState({ actions: [] });
+  usePaletteStore.setState({ actions: [] });
 });
 
 describe('useRegisterPaletteActions', () => {
@@ -52,7 +52,7 @@ describe('useRegisterPaletteActions', () => {
     );
 
     rerender({ perform: second });
-    useCommandPaletteStore.getState().actions[0]!.perform();
+    usePaletteStore.getState().actions[0]!.perform();
 
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledOnce();

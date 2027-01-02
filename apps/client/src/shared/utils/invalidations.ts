@@ -10,7 +10,7 @@ import {
   getGetSessionQueryKey,
   getListSessionsInfiniteQueryKey,
 } from '@/libs/api/generated/sessions/sessions';
-import type { RunThrottle } from '@/modules/chat/types/types';
+import type { RunThrottle } from '@/shared/types/types';
 
 // SSE isn't a query, so the cache is invalidated rather than seeded (ADR-0012).
 export const invalidateSessionList = (queryClient: QueryClient) =>

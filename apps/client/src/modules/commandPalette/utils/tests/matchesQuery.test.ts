@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PaletteAction } from '@/modules/commandPalette/types/types';
+import type { PaletteAction } from '@/shared/types/types';
 import { matchesQuery } from '@/modules/commandPalette/utils/matchesQuery';
 
 const action: PaletteAction = {

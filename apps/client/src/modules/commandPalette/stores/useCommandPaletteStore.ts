@@ -6,18 +6,11 @@ const SEARCH_DEBOUNCE_MS = 300;
 // Module-level timer, outside React and the store state.
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-// Whether the palette is open lives in `useSearchStore`; this holds its registry and typed text.
+// Whether the palette is open lives in `useSearchStore`; its actions live in `usePaletteStore`.
 export const useCommandPaletteStore = create<CommandPaletteState>((set) => ({
-  actions: [],
   query: '',
   debouncedQuery: '',
   pickedRow: null,
-
-  register: (added) => {
-    const ids = new Set(added.map((action) => action.id));
-    set((state) => ({ actions: [...state.actions.filter((a) => !ids.has(a.id)), ...added] }));
-    return () => set((state) => ({ actions: state.actions.filter((a) => !ids.has(a.id)) }));
-  },
 
   setQuery: (query) => {
     set({ query, pickedRow: null });

@@ -3,10 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
-import {
-  invalidateMessageAllowance,
-  invalidateSpendAllowance,
-} from '@/modules/chat/streaming/invalidations';
+import { invalidateMessageAllowance, invalidateSpendAllowance } from '@/shared/utils/invalidations';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';

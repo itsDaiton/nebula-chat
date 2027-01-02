@@ -1,9 +1,8 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
 import { ArrowLeftIcon, EyeIcon, MessageSquareIcon } from 'lucide-react';
-import { ChatMessageList } from '@/modules/chat/components/ChatMessageList';
 import { ChatMessageSkeletons } from '@/modules/chat/components/ChatMessageSkeletons';
+import { SavedThread } from '@/modules/chat/components/SavedThread';
 import { useSessionRetry } from '@/modules/chat/hooks/useSessionRetry';
-import { mapSessionMessages } from '@/modules/chat/utils/mapSessionMessages';
 import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
 import { resources } from '@/resources';
@@ -61,11 +60,7 @@ export const SessionTranscriptPage = () => {
         )}
         {session && (
           <TranscriptColumn className="pt-7 pb-2">
-            <ChatMessageList
-              history={mapSessionMessages(session.messages)}
-              isStreaming={false}
-              readOnly
-            />
+            <SavedThread messages={session.messages} />
           </TranscriptColumn>
         )}
       </div>

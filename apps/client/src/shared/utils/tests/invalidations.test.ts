@@ -12,7 +12,7 @@ import {
   invalidateCompletedStream,
   invalidateRun,
   invalidateRunThrottled,
-} from '@/modules/chat/streaming/invalidations';
+} from '@/shared/utils/invalidations';
 import { createTestQueryClient } from '@/test/render';
 import { aRun } from '@/test/runs';
 

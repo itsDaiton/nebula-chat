@@ -12,7 +12,7 @@ import type {
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
 import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
 import { followReply } from '@/modules/chat/streaming/followReply';
-import { invalidateLeftReply, invalidateSessionList } from '@/modules/chat/streaming/invalidations';
+import { invalidateLeftReply, invalidateSessionList } from '@/shared/utils/invalidations';
 import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
 import { beginReply, cancelReply, isLatestReader } from '@/modules/chat/streaming/replyControls';
 import {

@@ -3,7 +3,7 @@ import { CornerDownLeftIcon, XIcon } from 'lucide-react';
 import { useCancelReplyStream } from '@/libs/api/generated/streams/streams';
 import { useWaitingRun } from '@/modules/chat/hooks/useWaitingRun';
 import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { invalidateRun, invalidateSession } from '@/modules/chat/streaming/invalidations';
+import { invalidateRun, invalidateSession } from '@/shared/utils/invalidations';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 
