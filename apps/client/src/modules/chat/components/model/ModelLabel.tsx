@@ -1,7 +1,7 @@
 import { RetiredBadge } from '@/modules/chat/components/model/RetiredBadge';
-import { useModelBlock } from '@/modules/chat/hooks/useModelBlock';
+import { useModelBlock } from '@/modules/chat/hooks/model/useModelBlock';
 import type { ModelLabelProps } from '@/modules/chat/types/types';
-import { ProviderLogo } from '@/shared/components/ProviderLogo';
+import { ProviderLogo } from '@/shared/components/brand/ProviderLogo';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 
 /** What the picker's button says: the picked Model, by its id while the catalog does not list it. */

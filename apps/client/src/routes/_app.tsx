@@ -5,8 +5,8 @@ import { holdRequestsUntil } from '@/libs/auth/utils/sessionGate';
 import { SessionError } from '@/modules/auth/components/session/SessionError';
 import { SessionOutlet } from '@/modules/auth/components/session/SessionOutlet';
 import { SessionPending } from '@/modules/auth/components/session/SessionPending';
-import { reconnect } from '@/modules/auth/utils/reconnect';
-import { sessionBootstrapOptions } from '@/modules/auth/utils/sessionBootstrap';
+import { reconnect } from '@/modules/auth/utils/session/reconnect';
+import { sessionBootstrapOptions } from '@/modules/auth/utils/session/bootstrap';
 import { resources } from '@/resources';
 import { modelCatalogQueryOptions } from '@/shared/hooks/useModelCatalog';
 

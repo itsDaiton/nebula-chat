@@ -1,6 +1,6 @@
 import { WorkflowIcon } from 'lucide-react';
 import { resources } from '@/resources';
-import { StateMessage } from '@/shared/components/StateMessage';
+import { StateMessage } from '@/shared/components/states/StateMessage';
 
 const { run: text } = resources.inspector;
 

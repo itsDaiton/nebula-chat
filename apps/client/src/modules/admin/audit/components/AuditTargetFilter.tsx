@@ -3,7 +3,7 @@ import type { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { useRef } from 'react';
 import { FilterChip } from '@/modules/admin/shared/components/filters/FilterChip';
 import type { AuditTargetFilterProps } from '@/modules/admin/audit/types/types';
-import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
+import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filters/chipTrigger';
 import { resources } from '@/resources';
 import { Input } from '@/shared/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';

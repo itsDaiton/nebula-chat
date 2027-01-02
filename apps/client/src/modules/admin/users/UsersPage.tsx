@@ -6,9 +6,9 @@ import { UserFilters } from '@/modules/admin/users/components/table/UserFilters'
 import { UserPhoneRow } from '@/modules/admin/users/components/table/UserPhoneRow';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
-import { userColumns } from '@/modules/admin/users/utils/userColumns';
-import { userQueryOptions } from '@/modules/admin/users/utils/userQueryOptions';
-import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import { userColumns } from '@/modules/admin/users/utils/columns';
+import { userQueryOptions } from '@/modules/admin/users/utils/queries';
+import { adminRoute } from '@/modules/admin/shared/utils/route';
 import type { UsersSearch } from '@/modules/admin/users/types/types';
 import { resources } from '@/resources';
 

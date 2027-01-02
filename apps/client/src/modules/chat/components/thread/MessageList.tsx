@@ -1,8 +1,8 @@
 import { ChatMessage } from '@/modules/chat/components/message/ChatMessage';
 import { StoppedNote } from '@/modules/chat/components/message/StoppedNote';
 import { WaitingIndicator } from '@/modules/chat/components/message/WaitingIndicator';
-import { answeredPrompt } from '@/modules/chat/utils/answeredPrompt';
-import { isEmptyReply } from '@/modules/chat/utils/isEmptyReply';
+import { answeredPrompt } from '@/modules/chat/utils/composer/answeredPrompt';
+import { isEmptyReply } from '@/modules/chat/utils/session/isEmptyReply';
 import type { MessageListProps } from '@/modules/chat/types/types';
 
 export const MessageList = ({

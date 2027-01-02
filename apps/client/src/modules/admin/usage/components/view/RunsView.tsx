@@ -5,7 +5,7 @@ import { ViewShell } from '@/modules/admin/usage/components/chart/ViewShell';
 import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries';
 import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import type { RunsViewProps, UsageViewContent } from '@/modules/admin/usage/types/types';
-import { hasRuns, highlightedAgent, rankAgentRows } from '@/modules/admin/usage/utils/usageRunData';
+import { hasRuns, highlightedAgent, rankAgentRows } from '@/modules/admin/usage/utils/runData';
 import { formatUtcDay } from '@/shared/utils/format/date';
 import { formatUsd } from '@/shared/utils/format/money';
 import { resources } from '@/resources';

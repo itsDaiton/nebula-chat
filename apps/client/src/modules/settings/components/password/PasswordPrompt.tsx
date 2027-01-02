@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { usePasswordVisibilityStore } from '@/modules/auth/stores/visibility';
 import type { PasswordPromptProps, PasswordPromptValues } from '@/modules/settings/types/types';
-import { passwordPromptSchema } from '@/modules/settings/utils/settingsSchemas';
+import { passwordPromptSchema } from '@/modules/settings/utils/schemas';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { FieldError, FieldLabel } from '@/shared/components/ui/field';

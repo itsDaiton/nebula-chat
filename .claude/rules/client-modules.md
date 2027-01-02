@@ -22,13 +22,13 @@ A concept has one owning place. A piece a second module needs moves to `shared/`
   `inspector`; `admin`. A module imports only from the layers under its own, never from its own layer, and `deps:check` fails otherwise
   (`CLIENT_LAYERS` in `.dependency-cruiser.cjs`, where a new module takes its place). Every module lists its palette actions through
   `shared/hooks/useRegisterPaletteActions.ts` and names what a write makes stale in `shared/utils/invalidations.ts`. `auth` imports no other module: a per-user store registers its reset with
-  `onIdentityChange` (`auth/utils/identityReset.ts`) instead of `useIdentityChange` importing it, and a feature that
-  belongs to Settings, chat or Admin lives there (`settings/utils/settingsForms.ts`, chat's `VerifyEmailPrompt`,
+  `onIdentityChange` (`auth/utils/session/identityReset.ts`) instead of `useIdentityChange` importing it, and a feature that
+  belongs to Settings, chat or Admin lives there (`settings/utils/forms.ts`, chat's `VerifyEmailPrompt`,
   `useAdminPaletteActions`). Card-page pieces (`FormAlert`, `CardHeading`, `CardStatus` (the one result card), `OutcomeIcon`, `CardSkeleton`) are in
   `shared/components/form/`.
 - **Another module's `utils/` is its internals.** Only `runs` and `auth` publish theirs; a util a second module needs moves to `shared/`. `deps:check` fails on a cross-module `utils/` import (`client-no-cross-module-utils`).
 - **Run presentation is `modules/runs/`**, which imports no other module: `RunStep` (a saved Step and a streamed one are the same
-  shape), `groupSteps` (Intake, each turn, the answer), `RunSteps` (the one Step list), `explainRunEnd` and `RunEndNotice`, `RunStatusBadge`, `RunStatusText`, `StepStatusIcon`,
+  shape), `groupSteps` (Intake, each turn, the answer), `RunSteps` (the one Step list), `explainRunEnd` and `RunEndNotice`, `RunStatusBadge`, `RunStatusText`, `StepIcon`,
   `stepLabel`, `runDurationMs`, `isRunEnded`, `useRun` and the selected-Run `useInspectorStore`. Run copy (status, Step counts, group titles,
   Step labels, end reasons) is `resources.runs`; the chat card and the Inspector read it, never their own copy. Chat and
   Inspector import `runs`, not each other's Run code.

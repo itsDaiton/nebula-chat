@@ -1,14 +1,14 @@
 import { useRef } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { HighlightedText } from '@/shared/components/HighlightedText';
-import { PaletteSessionsGroup } from '@/modules/commandPalette/components/PaletteSessionsGroup';
+import { PaletteSessionsGroup } from '@/modules/commandPalette/components/SessionsGroup';
 import { usePaletteSessions } from '@/modules/commandPalette/hooks/usePaletteSessions';
 import { useCommandPaletteStore } from '@/modules/commandPalette/stores/search';
-import { groupClass, itemClass } from '@/modules/commandPalette/utils/paletteClasses';
-import { actionRow, sessionRow } from '@/modules/commandPalette/utils/paletteRows';
+import { groupClass, itemClass } from '@/modules/commandPalette/utils/classes';
+import { actionRow, sessionRow } from '@/modules/commandPalette/utils/rows';
 import { matchesQuery } from '@/modules/commandPalette/utils/matchesQuery';
 import { resources } from '@/resources';
-import { ShortcutKeys } from '@/shared/components/ShortcutKeys';
+import { ShortcutKeys } from '@/shared/components/shortcuts/ShortcutKeys';
 import {
   CommandDialog,
   CommandEmpty,
@@ -19,7 +19,7 @@ import {
   CommandShortcut,
   Command,
 } from '@/shared/components/ui/command';
-import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
+import { KeyHintsFooter } from '@/shared/components/shortcuts/KeyHintsFooter';
 import { Kbd } from '@/shared/components/ui/kbd';
 import { usePaletteStore } from '@/shared/stores/palette';
 import { useSearchStore } from '@/shared/stores/search';

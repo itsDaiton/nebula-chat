@@ -6,7 +6,7 @@ import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { useMessageStore } from '@/modules/chat/stores/message';
 import { useModelStore } from '@/modules/chat/stores/model';
 import { useRunModeStore } from '@/modules/chat/stores/runMode';
-import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/reply/state';
 import { resources } from '@/resources';
 import { holdSession } from '@/test/auth';
 import { renderInRouter } from '@/test/renderRoute';

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import type { RunsChartCardProps } from '@/modules/admin/usage/types/types';
-import { toRunChartData, toRunChartSeries } from '@/modules/admin/usage/utils/usageRunData';
+import { toRunChartData, toRunChartSeries } from '@/modules/admin/usage/utils/runData';
 import { formatUtcDay } from '@/shared/utils/format/date';
 import { formatCount } from '@/shared/utils/format/number';
 import { resources } from '@/resources';

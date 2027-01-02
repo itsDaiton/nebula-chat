@@ -4,7 +4,7 @@ import { MessageSkeletons } from '@/modules/chat/components/thread/MessageSkelet
 import { ChatScroller } from '@/modules/chat/components/thread/ChatScroller';
 import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import type { ChatThreadProps } from '@/modules/chat/types/types';
-import { drawOlderNearTop } from '@/modules/chat/utils/drawOlderNearTop';
+import { drawOlderNearTop } from '@/modules/chat/utils/scroll/drawOlder';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 
 /** What sits above the composer: the empty state, a loading Session's skeleton, or the Messages. */

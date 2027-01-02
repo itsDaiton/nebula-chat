@@ -1,7 +1,7 @@
 import { ResendButton } from '@/modules/auth/components/page/ResendButton';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { ComposerBar } from '@/modules/chat/components/composer/ComposerBar';
-import { useAllowance } from '@/modules/chat/hooks/useAllowance';
+import { useAllowance } from '@/modules/chat/hooks/composer/useAllowance';
 import type { ComposerNoticeProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 

@@ -1,5 +1,5 @@
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useModel } from '@/modules/chat/hooks/useModel';
+import { useModel } from '@/modules/chat/hooks/model/useModel';
 import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { InspectorSection } from '@/modules/inspector/components/InspectorSection';
 import type { SessionParametersProps } from '@/modules/inspector/types/types';

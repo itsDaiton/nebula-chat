@@ -1,8 +1,8 @@
 import { FlexRender, useTable } from '@tanstack/react-table';
 import { useVirtualRows } from '@/modules/admin/shared/hooks/useVirtualRows';
 import type { TableGridProps } from '@/modules/admin/shared/types/types';
-import { adminTableFeatures } from '@/modules/admin/shared/utils/adminTableFeatures';
-import { columnClass } from '@/modules/admin/shared/utils/columnClass';
+import { adminTableFeatures } from '@/modules/admin/shared/utils/table/features';
+import { columnClass } from '@/modules/admin/shared/utils/table/columnClass';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { cn } from '@/shared/utils/cn';
 

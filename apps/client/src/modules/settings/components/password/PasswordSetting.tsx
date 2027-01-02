@@ -1,8 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
+import { authQueryKeys } from '@/libs/auth/utils/queryKeys';
 import { AuthForm } from '@/modules/auth/components/form/AuthForm';
-import { CHANGE_PASSWORD_FORM } from '@/modules/settings/utils/settingsForms';
+import { CHANGE_PASSWORD_FORM } from '@/modules/settings/utils/forms';
 import { useHasPassword, usePasswordChangedAt } from '@/modules/settings/hooks/useHasPassword';
 import { SettingsRow } from '@/modules/settings/components/dialog/SettingsRow';
 import { usePasswordChangeStore } from '@/modules/settings/stores/password';

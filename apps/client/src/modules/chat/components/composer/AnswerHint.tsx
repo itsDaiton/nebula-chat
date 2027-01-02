@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { CornerDownLeftIcon, XIcon } from 'lucide-react';
 import { useCancelReplyStream } from '@/libs/api/generated/streams/streams';
-import { useWaitingRun } from '@/modules/chat/hooks/useWaitingRun';
+import { useWaitingRun } from '@/modules/chat/hooks/run/useWaitingRun';
 import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { invalidateRun, invalidateSession } from '@/shared/utils/invalidations';
 import { resources } from '@/resources';

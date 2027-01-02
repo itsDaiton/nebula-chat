@@ -3,7 +3,7 @@ import { getGetModelUsageDetailQueryOptions } from '@/libs/api/generated/admin/a
 import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import { useUsageSeries } from '@/modules/admin/usage/hooks/useUsageSeries';
 import type { UsageModelParams } from '@/modules/admin/usage/types/types';
-import { highlightedKey } from '@/modules/admin/usage/utils/usageData';
+import { highlightedKey } from '@/modules/admin/usage/utils/data';
 
 /** The pinned (else top) Model's usage on the hovered day; `model` is empty while the series names none. */
 export const useModelUsageDetail = (params: UsageModelParams) => {

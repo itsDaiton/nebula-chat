@@ -1,5 +1,5 @@
 import { AllowanceCounter } from '@/modules/chat/components/composer/AllowanceCounter';
-import { useAllowance } from '@/modules/chat/hooks/useAllowance';
+import { useAllowance } from '@/modules/chat/hooks/composer/useAllowance';
 import { resources } from '@/resources';
 
 /** The line under the composer: what is left of an allowance, otherwise the usual disclaimer. */

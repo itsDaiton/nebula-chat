@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { resources } from '@/resources';
-import { Galaxy } from '@/shared/components/Galaxy';
+import { Galaxy } from '@/shared/components/brand/Galaxy';
 import { Button } from '@/shared/components/ui/button';
 
 export const NotFound = () => {

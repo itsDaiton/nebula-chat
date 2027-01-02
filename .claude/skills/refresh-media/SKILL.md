@@ -23,7 +23,7 @@ If the README's alt text no longer describes the picture, update it too.
 `apps/client/public/icon.svg` is the source. After changing it:
 
 1. Run `node .claude/skills/refresh-media/scripts/icon.mjs`. It renders `apps/client/public/icon.png` (favicon fallback, home screen) and the email logo in `libs/auth/src/email/logo.ts`.
-2. Redraw `NebulaLogo` (`apps/client/src/shared/components/NebulaLogo.tsx`) by hand: the same shape in `currentColor`, with slightly heavier arms so it reads at 20 px.
+2. Redraw `NebulaLogo` (`apps/client/src/shared/components/brand/NebulaLogo.tsx`) by hand: the same shape in `currentColor`, with slightly heavier arms so it reads at 20 px.
 3. Update the Logo rule in `docs/design.md` and the icon's alt text in `README.md` if the shape changed.
 4. Retake the screenshots: the logo is in them.
 

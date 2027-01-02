@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
-import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
+import { authQueryKeys } from '@/libs/auth/utils/queryKeys';
 
 /** Once the auth session is gone (signed out, revoked or deleted): the route guard re-mints a Guest, the app returns to chat. */
 export const useAfterSignOut = () => {

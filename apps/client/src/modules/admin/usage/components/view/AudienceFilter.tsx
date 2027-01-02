@@ -1,7 +1,7 @@
 import { UsersIcon } from 'lucide-react';
 import { GetModelUsageSeriesAudience } from '@/libs/api/generated/model/getModelUsageSeriesAudience';
 import { FilterChip } from '@/modules/admin/shared/components/filters/FilterChip';
-import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
+import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filters/chipTrigger';
 import type { AudienceFilterProps } from '@/modules/admin/usage/types/types';
 import { resources } from '@/resources';
 import {

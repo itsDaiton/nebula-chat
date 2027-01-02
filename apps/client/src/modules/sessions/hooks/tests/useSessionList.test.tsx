@@ -3,7 +3,7 @@ import { AppError } from '@nebula-chat/errors';
 import { describe, expect, it } from 'vitest';
 import { getListSessionsMockHandler } from '@/libs/api/generated/sessions/sessions.msw';
 import { useSessionList } from '@/modules/sessions/hooks/useSessionList';
-import { paginationConfig } from '@/shared/config/paginationConfig';
+import { paginationConfig } from '@/shared/config/pagination';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { server } from '@/test/msw';
 import { renderHookWithQueryClient } from '@/test/render';

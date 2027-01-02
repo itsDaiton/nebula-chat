@@ -1,7 +1,7 @@
 import { BanIcon } from 'lucide-react';
 import type { BanNoticeProps } from '@/modules/admin/users/types/types';
 import { resources } from '@/resources';
-import { Notice } from '@/shared/components/Notice';
+import { Notice } from '@/shared/components/states/Notice';
 import { formatUtcDate } from '@/shared/utils/format/date';
 
 const { detail: text } = resources.admin.users;

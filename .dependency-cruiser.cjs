@@ -122,7 +122,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/client/src/modules/([^/]+)/' },
       to: {
-        path: '^apps/client/src/modules/.*/utils/[^/]+$',
+        path: '^apps/client/src/modules/.*/utils/.+$',
         pathNot: ['^apps/client/src/modules/$1/', '^apps/client/src/modules/(runs|auth)/'],
       },
     },

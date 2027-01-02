@@ -8,8 +8,8 @@ import type {
   MarkdownContentProps,
   PreProps,
 } from '@/modules/chat/types/types';
-import { normalizeMarkdown } from '@/modules/chat/utils/normalizeMarkdown';
-import { isSafeUrl } from '@/modules/chat/utils/urlUtils';
+import { normalizeMarkdown } from '@/modules/chat/utils/markdown/normalize';
+import { isSafeUrl } from '@/modules/chat/utils/markdown/urls';
 import type { Components, ExtraProps } from 'react-markdown';
 import type { HTMLAttributes, ReactNode } from 'react';
 

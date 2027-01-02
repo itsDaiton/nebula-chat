@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { searchSettings } from '@/modules/settings/utils/searchSettings';
-import { SETTINGS_SECTIONS } from '@/modules/settings/utils/settingsSections';
+import { SETTINGS_SECTIONS } from '@/modules/settings/utils/sections';
 
 const guestSections = SETTINGS_SECTIONS.filter(({ guest }) => guest);
 

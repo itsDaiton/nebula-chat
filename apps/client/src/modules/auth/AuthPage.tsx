@@ -4,7 +4,7 @@ import { AuthOutcome } from '@/modules/auth/components/page/AuthOutcome';
 import { SignInPanel } from '@/modules/auth/components/page/SignInPanel';
 import { SignUpPanel } from '@/modules/auth/components/page/SignUpPanel';
 import { useAuthPageStore } from '@/modules/auth/stores/page';
-import { socialSignInOutcome } from '@/modules/auth/utils/authOutcome';
+import { socialSignInOutcome } from '@/modules/auth/utils/outcome';
 import { resources } from '@/resources';
 import { useOnUnmount } from '@/shared/hooks/useOnUnmount';
 

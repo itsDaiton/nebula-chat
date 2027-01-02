@@ -5,7 +5,7 @@ import { VerifyEmailPrompt } from '@/modules/chat/components/composer/VerifyEmai
 import { ComposerFooter } from '@/modules/chat/components/composer/ComposerFooter';
 import { ChatInput } from '@/modules/chat/components/composer/ChatInput';
 import { RetiredNotice } from '@/modules/chat/components/composer/RetiredNotice';
-import { useComposerWall } from '@/modules/chat/hooks/useComposerWall';
+import { useComposerWall } from '@/modules/chat/hooks/composer/useComposerWall';
 import type { ChatInputProps } from '@/modules/chat/types/types';
 
 export const InputBar = (props: ChatInputProps) => {

@@ -3,8 +3,8 @@ import { parseErrorEnvelope } from '@nebula-chat/errors';
 // eslint-disable-next-line no-restricted-imports -- the one reader of a reply stream
 import { readReplyStream } from '@/libs/api/generated/streams/streams';
 import type { FollowStreamOptions, ReplyEnd, StreamCursor } from '@/modules/chat/types/types';
-import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
-import { parseSseStream } from '@/modules/chat/streaming/parseSseStream';
+import { IDLE_REPLY } from '@/modules/chat/streaming/reply/state';
+import { parseSseStream } from '@/modules/chat/streaming/parse/sse';
 import { resources } from '@/resources';
 
 // How long to wait before each reconnect of a dropped reply stream; once they run out, the reply fails.

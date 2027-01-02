@@ -2,12 +2,12 @@ import { Link, getRouteApi } from '@tanstack/react-router';
 import { ArrowLeftIcon, EyeIcon, MessageSquareIcon } from 'lucide-react';
 import { MessageSkeletons } from '@/modules/chat/components/thread/MessageSkeletons';
 import { SavedThread } from '@/modules/chat/components/thread/SavedThread';
-import { useSessionRetry } from '@/modules/chat/hooks/useSessionRetry';
+import { useSessionRetry } from '@/modules/chat/hooks/session/useSessionRetry';
 import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { useSessionRead } from '@/modules/admin/sessions/hooks/useSessionRead';
 import { resources } from '@/resources';
-import { ErrorState } from '@/shared/components/ErrorState';
-import { StateMessage } from '@/shared/components/StateMessage';
+import { ErrorState } from '@/shared/components/states/ErrorState';
+import { StateMessage } from '@/shared/components/states/StateMessage';
 import { TranscriptColumn } from '@/shared/components/TranscriptColumn';
 
 const route = getRouteApi('/_app/admin/sessions_/$sessionId');

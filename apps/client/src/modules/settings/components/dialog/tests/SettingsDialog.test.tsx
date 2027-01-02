@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
-import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
+import { authQueryKeys } from '@/libs/auth/utils/queryKeys';
 import { resources } from '@/resources';
 import { API_ROUTE } from '@/test/api';
 import { aSession, holdSession, mockListAccounts } from '@/test/auth';

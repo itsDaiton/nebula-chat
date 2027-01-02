@@ -9,7 +9,7 @@ import {
 } from '@tanstack/react-router';
 import type { RenderResult } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
+import { authQueryKeys } from '@/libs/auth/utils/queryKeys';
 import { createAppRouter, type AppRouter } from '@/routing/router';
 import {
   createTestQueryClient,

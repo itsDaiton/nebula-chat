@@ -12,7 +12,7 @@ import {
 } from '@/libs/api/generated/sessions/sessions.msw';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { useChatStreamStore } from '@/modules/chat/stores/stream';
-import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
+import { IDLE_REPLY } from '@/modules/chat/streaming/reply/state';
 import { useRunModeStore } from '@/modules/chat/stores/runMode';
 import { useModelStore } from '@/modules/chat/stores/model';
 import { useInspectorStore } from '@/modules/runs/stores/inspector';

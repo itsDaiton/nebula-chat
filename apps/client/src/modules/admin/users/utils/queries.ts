@@ -1,0 +1,23 @@
+import { getListUsersQueryOptions } from '@/libs/api/generated/admin/admin';
+import type { AdminUserPage } from '@/libs/api/generated/model/adminUserPage';
+import { pagedQuery } from '@/modules/admin/shared/utils/table/pagedQuery';
+import type { UsersSearch } from '@/modules/admin/users/types/types';
+import { paginationConfig } from '@/shared/config/pagination';
+
+export const DEFAULT_USER_SORT = 'lastActiveAt';
+export const DEFAULT_USER_ORDER = 'desc';
+
+// `selected` is left out, so opening a User never refetches the table.
+export const userQueryOptions = ({ q, status, sort, dir, cursor }: UsersSearch) =>
+  pagedQuery(
+    getListUsersQueryOptions({
+      limit: paginationConfig.adminPageSize,
+      search: q,
+      // Without a status the API lists every User but Guests.
+      status: status?.length ? status : undefined,
+      sortBy: sort ?? DEFAULT_USER_SORT,
+      order: dir ?? DEFAULT_USER_ORDER,
+      cursor,
+    }),
+    ({ users, nextCursor }: AdminUserPage) => ({ rows: users, nextCursor }),
+  );

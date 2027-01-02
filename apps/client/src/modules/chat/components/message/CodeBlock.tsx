@@ -3,7 +3,7 @@ import { CheckIcon, CopyIcon } from 'lucide-react';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
-import { highlightCode } from '@/modules/chat/utils/highlightCode';
+import { highlightCode } from '@/modules/chat/utils/markdown/highlightCode';
 import type { CodeBlockProps } from '@/modules/chat/types/types';
 
 const CodeBlock = ({ code, language }: CodeBlockProps) => {

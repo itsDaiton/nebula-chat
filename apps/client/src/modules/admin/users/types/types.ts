@@ -1,4 +1,4 @@
-import type { usersSearchSchema } from '@/modules/admin/users/utils/usersSearch';
+import type { usersSearchSchema } from '@/modules/admin/users/utils/search';
 import type { z } from 'zod';
 import type { banSchema } from '@/modules/admin/users/utils/banSchema';
 import type { ReactNode } from 'react';

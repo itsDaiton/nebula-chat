@@ -1,7 +1,7 @@
 import { hashKey, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
-import { resetForIdentityChange } from '@/modules/auth/utils/identityReset';
+import { authQueryKeys } from '@/libs/auth/utils/queryKeys';
+import { resetForIdentityChange } from '@/modules/auth/utils/session/identityReset';
 
 /** Drops the previous user's server state and returns to the chat root, or to the CLI code a sign-in was for. */
 export const useIdentityChange = () => {

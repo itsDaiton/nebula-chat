@@ -1,4 +1,4 @@
-import { PendingSpinner } from '@/shared/components/PendingSpinner';
+import { PendingSpinner } from '@/shared/components/states/PendingSpinner';
 import { resources } from '@/resources';
 
 export const SessionPending = () => (

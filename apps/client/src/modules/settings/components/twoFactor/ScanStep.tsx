@@ -7,7 +7,7 @@ import { SetupHeader } from '@/modules/settings/components/twoFactor/SetupHeader
 import { useVerifyTotp } from '@/modules/settings/hooks/useTwoFactor';
 import { useTwoFactorSetupStore } from '@/modules/settings/stores/twoFactor';
 import type { SetupCodeValues, ScanStepProps } from '@/modules/settings/types/types';
-import { setupCodeSchema } from '@/modules/settings/utils/settingsSchemas';
+import { setupCodeSchema } from '@/modules/settings/utils/schemas';
 import { manualKey } from '@/modules/settings/utils/totp';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';

@@ -1,8 +1,8 @@
 import { create } from 'zustand';
-import { onIdentityChange } from '@/modules/auth/utils/identityReset';
+import { onIdentityChange } from '@/modules/auth/utils/session/identityReset';
 import type { ChatStreamState } from '@/modules/chat/types/types';
-import { cancelRun } from '@/modules/chat/streaming/replyHistory';
-import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
+import { cancelRun } from '@/modules/chat/streaming/reply/history';
+import { IDLE_REPLY } from '@/modules/chat/streaming/reply/state';
 
 /** The newest Messages a Session opens on: more than a tall screen holds. */
 const NEWEST = 30;

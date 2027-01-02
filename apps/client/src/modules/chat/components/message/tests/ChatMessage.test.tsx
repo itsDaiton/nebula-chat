@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { ChatMessage } from '@/modules/chat/components/message/ChatMessage';
-import { highlightCode } from '@/modules/chat/utils/highlightCode';
+import { highlightCode } from '@/modules/chat/utils/markdown/highlightCode';
 import { renderWithProviders } from '@/test/render';
 
 describe('ChatMessage', () => {

@@ -6,7 +6,7 @@ import { CodeField } from '@/modules/settings/components/twoFactor/CodeField';
 import { useVerifyTotp } from '@/modules/settings/hooks/useTwoFactor';
 import { useTwoFactorSetupStore } from '@/modules/settings/stores/twoFactor';
 import type { SetupCodeValues } from '@/modules/settings/types/types';
-import { setupCodeSchema } from '@/modules/settings/utils/settingsSchemas';
+import { setupCodeSchema } from '@/modules/settings/utils/schemas';
 import { resources } from '@/resources';
 
 const { twoFactor } = resources.settings.security;

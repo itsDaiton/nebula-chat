@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { onIdentityChange } from '@/modules/auth/utils/identityReset';
+import { onIdentityChange } from '@/modules/auth/utils/session/identityReset';
 import type { SettingsDialogState } from '@/modules/settings/types/types';
 
 export const useSettingsDialogStore = create<SettingsDialogState>((set) => ({

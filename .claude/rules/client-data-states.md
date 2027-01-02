@@ -19,10 +19,10 @@ menu item that fires a mutation) are a separate concern.
   `isPlaceholderData`, dim the region (`opacity-60 transition-opacity`) and set `aria-busy` on it.
 - **Not for a different entity.** A key that names another User or Session drops to its skeleton: showing
   the previous one would be misleading (`UserSessions`, `UserPanel`).
-- **A failed page or table: `ErrorState`** (`shared/components/ErrorState.tsx`), with the surface's `loadFailed` title and
+- **A failed page or table: `ErrorState`** (`shared/components/states/ErrorState.tsx`), with the surface's `loadFailed` title and
   a "Try again" that refetches. A refetch clears the query's error: a page holds it and passes
   `isRetrying` (`useSessionRetry`), a table drops back to its skeleton. A small region inside a panel keeps its inline `loadFailed` line.
-- **Nothing to show: `StateMessage`** (`shared/components/StateMessage.tsx`), an icon, a title and a hint. `TableStatus`
+- **Nothing to show: `StateMessage`** (`shared/components/states/StateMessage.tsx`), an icon, a title and a hint. `TableStatus`
   picks the skeleton, error or empty state for every admin table.
 - **Routes.** The router's defaults (`routing/router.ts`) show `RoutePending` for any loader or `beforeLoad`
   slower than 150 ms and hold it at least 300 ms. A route with chrome of its own sets `pendingComponent`:

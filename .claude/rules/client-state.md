@@ -25,9 +25,9 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   the one abort controller (`beginReply` ends the reader before it, and `leaveReply` ends it when `syncRoutedChat` opens another Session: the store holds one thread, the worker still saves the reply, and going back resumes it) and `stopReply` (one the server never hears aborts the reader, and `useChatStream` settles it), `sendErrors.ts` holds one table from
   error code to what a refused send does (`handleRefusal`), `followReply.ts` follows a reply and runs its completion,
   `followStream.ts` opens and reads the stream
-  (`parseSseStream.ts`) and reconnects by recursion rather than a loop, `applyStreamEvent.ts` folds each event
-  into the history and returns the `ReplyEnd` when one ends the reply, `replyHistory.ts` edits the trailing
-  reply, and `showSavedReply.ts` reads the saved Messages.
+  (`parse/sse.ts`) and reconnects by recursion rather than a loop, `applyEvent.ts` folds each event
+  into the history and returns the `ReplyEnd` when one ends the reply, `reply/history.ts` edits the trailing
+  reply, and `reply/showSaved.ts` reads the saved Messages.
   `readReplyStream` is only called from `followStream.ts`; its generated react-query hook (`useReadReplyStream`) must never be used, because it
   would go through axios and buffer the body. A dropped stream reconnects with backoff, passing the last
   event id as `lastEventId` and skipping any entry at or before it; a 404 (expired) shows the saved
@@ -42,7 +42,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   re-parses the whole reply: a reply that arrives in one burst still forms word by word, and a long backlog goes faster. Any other event waits
   until the text before it is written (`drain`), so a reply settles only once all of it shows. It is written at once (`flush`) on Stop, under reduced motion, in a hidden tab,
   before the saved Messages replace an expired stream, when the read ends and inside `abort()`, so nothing is written after an abort.
-  Every frame is checked once by `streaming/parseFrame.ts` against the contract's `replyStreamEventSchema`, so
+  Every frame is checked once by `streaming/parse/frame.ts` against the contract's `replyStreamEventSchema`, so
   `applyStreamEvent` switches on one typed event; an invalid Own key comes back as `invalidOwnKey`, which
   `offerSettingsForInvalidKey` turns into the toast.
 - **Runs** ride the same stream. A Session's Reply mode (`replyMode`, ADR-0035) is fixed with its first Message:
@@ -77,7 +77,7 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
 
 - **The Live channel** (`modules/live/`, ADR-0040) is one WebSocket per tab, opened by `useLiveChannel` in `RootLayout` while an auth
   session exists. An event only invalidates queries. What each event makes stale (`changedBy`), and what a reconnect resyncs (`KEPT_FRESH`), is listed per event in
-  `liveInvalidations.ts`; never put state in an event or read one anywhere else. `reply.changed` refetches a Session with its Messages: `syncRoutedChat` takes
+  `modules/live/utils/invalidations.ts`; never put state in an event or read one anywhere else. `reply.changed` refetches a Session with its Messages: `syncRoutedChat` takes
   the saved Messages into the open thread when they hold a prompt or a newer reply it never got (`savedId` names the rows this tab sent
   or streamed), then `resume` joins the reply in flight after its prompt.
 

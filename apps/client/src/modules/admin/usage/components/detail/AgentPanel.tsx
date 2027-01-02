@@ -5,7 +5,7 @@ import { DetailShell } from '@/modules/admin/usage/components/detail/DetailShell
 import { useUsageRunSeries } from '@/modules/admin/usage/hooks/useUsageRunSeries';
 import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
 import type { AgentPanelProps } from '@/modules/admin/usage/types/types';
-import { highlightedAgent } from '@/modules/admin/usage/utils/usageRunData';
+import { highlightedAgent } from '@/modules/admin/usage/utils/runData';
 import { resources } from '@/resources';
 
 const { detail: modelText, runs } = resources.admin.usage;

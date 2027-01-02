@@ -3,7 +3,7 @@ import { useModelUsageDetail } from '@/modules/admin/usage/hooks/useModelUsageDe
 import type { ModelPanelProps } from '@/modules/admin/usage/types/types';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
-import { ProviderLogo } from '@/shared/components/ProviderLogo';
+import { ProviderLogo } from '@/shared/components/brand/ProviderLogo';
 
 const text = resources.admin.usage.detail;
 

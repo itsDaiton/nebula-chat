@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useAllowance } from '@/modules/chat/hooks/useAllowance';
-import { allowanceLinkClass } from '@/modules/chat/utils/allowanceLinkClass';
+import { useAllowance } from '@/modules/chat/hooks/composer/useAllowance';
+import { allowanceLinkClass } from '@/modules/chat/utils/allowance/linkClass';
 import { resources } from '@/resources';
 import { cn } from '@/shared/utils/cn';
 import { formatUtcDay } from '@/shared/utils/format/date';

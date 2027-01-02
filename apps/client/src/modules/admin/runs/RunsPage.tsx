@@ -5,9 +5,9 @@ import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { RunFilters } from '@/modules/admin/runs/components/RunFilters';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
-import { runColumns } from '@/modules/admin/runs/utils/runColumns';
-import { runQueryOptions } from '@/modules/admin/runs/utils/runQueryOptions';
-import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import { runColumns } from '@/modules/admin/runs/utils/columns';
+import { runQueryOptions } from '@/modules/admin/runs/utils/queries';
+import { adminRoute } from '@/modules/admin/shared/utils/route';
 import type { RunsSearch } from '@/modules/admin/runs/types/types';
 import { resources } from '@/resources';
 

@@ -1,5 +1,5 @@
 import type { RunEndExplanation, RunSummary } from '@/modules/runs/types/types';
-import { stepLabel } from '@/modules/runs/utils/stepLabel';
+import { stepLabel } from '@/modules/runs/utils/steps/label';
 import { resources } from '@/resources';
 
 const { end } = resources.runs;

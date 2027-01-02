@@ -32,13 +32,13 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   The toast, the account area and the Sessions list each offer a retry through `reconnect` (`useReconnect` in a component), which
   tries for a session and then reloads every query that failed.
 - **Admin guard.** `routes/_app/admin/route.tsx` (`/admin`) runs `requireTwoFactorAdmin`
-  (`modules/admin/shared/utils/adminGuard.ts`) in `beforeLoad`: an Admin whose auth session passed 2FA gets `AdminLayout`; an
+  (`modules/admin/shared/utils/guard.ts`) in `beforeLoad`: an Admin whose auth session passed 2FA gets `AdminLayout`; an
   Admin without it is redirected to `/` with Settings open on Security; everyone else gets `notFound()`. `/admin` is the Overview (`range` and `figure` in the URL, no right panel). A new admin
-  page is a child route here, listed in `modules/admin/shared/utils/adminNavigation.ts`; the `panels` map in `AdminLayout.tsx` decides whether
+  page is a child route here, listed in `modules/admin/shared/utils/navigation.ts`; the `panels` map in `AdminLayout.tsx` decides whether
   a page has a right panel and its toggle. `/admin/users` holds its search, `status` list, sort, cursor and the open
   User (`selected`) in the URL; `UserPanel` reads `selected`, so a link opens the same detail.
 - **Device guard.** `routes/_app/device.tsx` (`/device?user_code=…`) runs `requireSignedIn`
-  (`modules/device/utils/deviceGuard.ts`): a Guest is redirected to `/auth?device=<code>`, and `useIdentityChange`
+  (`modules/device/utils/guard.ts`): a Guest is redirected to `/auth?device=<code>`, and `useIdentityChange`
   returns a sign-in made there to `/device` with the code. The page itself explains why a non-Admin, or an Admin
   whose auth session has not passed 2FA, cannot approve.
 - **Loaders.** No route has one: a page's generated hooks fetch, retry and report their own data, and the page
@@ -48,7 +48,7 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   and `optionalSearchDay` fall back to absent, `optionalSearchError` to an unrecognised code (still an error),
   `optionalSearchEnum(values)` and `optionalSearchEnumList(values)` to absent for a value outside the list. TanStack
   JSON-parses each value (`?token=123` arrives as a number); the text builders turn a scalar back into text. The schema
-  lives in its module (`modules/<module>/utils/<name>Search.ts`), the route file only passes it as `validateSearch`, the
+  lives in its module (`modules/<module>/utils/search.ts`), the route file only passes it as `validateSearch`, the
   page's search type is `z.infer` of it, and an enum list derives from the module's own list (`SETTINGS_SECTIONS`, the
   generated Orval enums), never a hand copy. A page reads them with
   `getRouteApi('<route id>').useSearch()` (and writes them with that API's `useNavigate`), never by

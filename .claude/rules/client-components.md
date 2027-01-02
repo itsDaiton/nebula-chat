@@ -10,7 +10,7 @@ paths:
 - Components live in `modules/<module>/components/` or `shared/components/`, grouped into subfolders by the part of the screen
   they draw (`chat/components/composer/`) once a folder holds more than about ten.
 - **Types live in `types/`, never beside the code.** A `type` alias in a component, hook, store or util is a lint error:
-  declare it in the module's `types/types.ts` (the shadcn `ui/` files and a form schema's helper types in `utils/*Schemas.ts` are the exceptions).
+  declare it in the module's `types/types.ts` (the shadcn `ui/` files and a form schema's helper types in `utils/schemas.ts` are the exceptions).
   A component takes a schema's type with `import type`; a Zod value (`import { z }`) in a component or hook is a lint error, so the schema lives in `utils/`.
 - **One component per file** (`nebula/one-component-per-file`). Never define multiple components, hooks, or significant logic in a single file. No co-located sub-components, no local helper components at the bottom of a file — every component gets its own file.
 - Components read from stores and hooks — they do not own significant state themselves.
@@ -35,21 +35,21 @@ paths:
   accessible name and the tooltip, so no icon is unnamed on hover. A bare `Button` with just an icon is a bug.
 - **A dialog that confirms an action is `AlertDialog`** (`shared/components/ui/alert-dialog.tsx`): a click outside leaves it open, so only Cancel,
   Escape or the action itself closes it. Anything else is `Dialog`.
-- **A note beside content is `Notice`** (`shared/components/Notice.tsx`: icon, text, `tone` neutral, warning or
+- **A note beside content is `Notice`** (`shared/components/states/Notice.tsx`: icon, text, `tone` neutral, warning or
   destructive), not a hand-styled bordered box. A Run's end (`RunEndNotice`) is a plain line instead: it already sits in a card or under its answer.
 - **Chat surfaces (NEB-549)** are Tailwind over the same tokens. Assistant markdown goes through
   `MarkdownContent`: prose styles live in `.chat-prose` (`styles/globals.css`), and a fenced block becomes the
-  `CodeBlock` (language label, copy), highlighted by `utils/highlightCode.ts` with Shiki's `css-variables` theme,
+  `CodeBlock` (language label, copy), highlighted by `utils/markdown/highlightCode.ts` with Shiki's `css-variables` theme,
   so one render serves both modes from the `--shiki-*` variables. A block loads only the grammar it names, and a
-  language missing from `utils/allowedLangs.ts` (aliases included) stays plain text. A Message's meta row shows only what the
+  language missing from `utils/markdown/allowedLangs.ts` (aliases included) stays plain text. A Message's meta row shows only what the
   Message carries (Model, tokens, estimated cost, Run) and nothing while a field is null.
 - **A long Session opens on its newest 30 Messages.** `ChatThread` draws `history` from `firstDrawn` on; `drawOlderNearTop` adds older ones as the
   thread rests near its top, or all at once for find in page, select all and Home. Anything that jumps to one Message must draw it first (`drawOlder`).
-- **New chat and 404 share `Galaxy`** (`shared/components/Galaxy.tsx`): still stars drawn once from a fixed seed, filling the surface behind its content,
+- **New chat and 404 share `Galaxy`** (`shared/components/brand/Galaxy.tsx`): still stars drawn once from a fixed seed, filling the surface behind its content,
   which needs `relative isolate`; on a phone the whole spiral sits at the top instead. Text on it sits in `star-clearing` with `--clearing` set to the surface's colour, so no star lowers its contrast.
   On a new chat equal space above and below keeps the composer in the middle (`ChatContainer`); the space below shrinks away as a thread opens, which slides the composer down.
-- **Sign-in pages and the CLI approval share `Nebula`** (`shared/components/Nebula.tsx`), drawn by `AuthLayout` behind its card from the
-  same star helper (`shared/utils/starField.ts`). Text outside the card sits on a `bg-canvas` fill, so no star lowers its contrast.
+- **Sign-in pages and the CLI approval share `Nebula`** (`shared/components/brand/Nebula.tsx`), drawn by `AuthLayout` behind its card from the
+  same star helper (`shared/utils/stars/field.ts`). Text outside the card sits on a `bg-canvas` fill, so no star lowers its contrast.
 - **The composer's place.** `ComposerBar` is the one bar for an archived Session, a spent allowance and the verify-email reminder.
   `useComposerWall` says when a spent allowance hides the composer: once the read is at zero (a refused send alone is not enough),
   unless the server would still take a send (a waiting Run's answer, or a valid Own key). `InputBar` keeps it while a reply streams, for Stop.
@@ -61,7 +61,7 @@ paths:
 - **Run toggle and Step progress (NEB-652).** `RunToggle` picks a new chat's Reply mode for a Registered
   user, then shows the Session's mode read-only (ADR-0035), and stays disabled for a Guest, where `GuestToggle` opens a popover on hover, tap or Enter that leads to sign-up; it is an icon that spells out Run while on, and the new chat's hint toggles it too. While a Run is drafted or a
   Run Session is open, the composer shows no Model or effort. An assistant Message with a `runId` shows `RunCard` above its answer: live Steps from `message.run`
-  while it streams, otherwise the saved Run through `useRun` (`utils/mapSavedRun.ts`), so a reload or route change keeps it.
+  while it streams, otherwise the saved Run through `useRun` (`utils/run/mapSaved.ts`), so a reload or route change keeps it.
   It is open while the Run streams and collapsed once it ends; `useRunCardStore` keeps only the User's choice per Run id.
   A streamed Step carries no times, so `runCardView` takes them, and the Brief, from the saved Run as it refetches.
   `RunEndNotice` (from `modules/runs`, as in the Inspector) states a `failed` or `cancelled` end inside the card, open or collapsed;
@@ -94,6 +94,6 @@ paths:
 - **The Inspector is closed until someone opens it or a Run starts.** Beside a new chat it has its own transient flag (`newChatPanelOpen` in `usePanelStore`), and
   `keepNewChatPanel` carries that over as the first Message makes it a Session, so the panel never opens by itself.
 - **Nothing pops in.** The side panels slide through `Collapsible` (`LeftPanel`, `RightPanel`), their content at full width throughout. Anything new that appears
-  or leaves on its own moves or fades with CSS, which the motion rules in `globals.css` cover; script-driven motion asks `prefersReducedMotion` (`modules/chat/utils/`).
+  or leaves on its own moves or fades with CSS, which the motion rules in `globals.css` cover; script-driven motion asks `prefersReducedMotion` (`modules/chat/utils/scroll/`).
 - **Settings reads its sections' data as it opens** (`useSettingsPreload`); a section that fetches joins it, so its first visit shows no loading state.
 - **All static text must live in `resources.ts`.** If it is a string shown in the UI — button labels, placeholders, error messages, hints, empty states, tooltips — it goes in `resources.ts`. Never hardcode UI strings inline in components or utilities. The exception is the decorative Waiting phrases, which live in `src/waitingPhrases.ts` so the list doesn't bloat `resources.ts`.

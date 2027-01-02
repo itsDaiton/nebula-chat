@@ -1,9 +1,9 @@
 import { useParams } from '@tanstack/react-router';
 import { ContextRing } from '@/modules/chat/components/composer/ContextRing';
-import { useContextUsage } from '@/modules/chat/hooks/useContextUsage';
-import { levelColor } from '@/modules/chat/utils/contextLevel';
+import { useContextUsage } from '@/modules/chat/hooks/model/useContextUsage';
+import { levelColor } from '@/modules/chat/utils/composer/contextLevel';
 import { resources } from '@/resources';
-import { ProviderLogo } from '@/shared/components/ProviderLogo';
+import { ProviderLogo } from '@/shared/components/brand/ProviderLogo';
 import { Button } from '@/shared/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';

@@ -2,15 +2,15 @@ import { StarIcon } from 'lucide-react';
 import type { Model } from '@/libs/api/generated/model/model';
 import { ModelOption } from '@/modules/chat/components/model/ModelOption';
 import { ModelLabel } from '@/modules/chat/components/model/ModelLabel';
-import { useModelBlock } from '@/modules/chat/hooks/useModelBlock';
+import { useModelBlock } from '@/modules/chat/hooks/model/useModelBlock';
 import { useFavoriteModelsStore } from '@/modules/chat/stores/favorites';
-import { groupByProvider } from '@/modules/chat/utils/groupByProvider';
+import { groupByProvider } from '@/modules/chat/utils/model/groupByProvider';
 import { useModelPickerStore } from '@/modules/chat/stores/picker';
-import { retiredLast } from '@/modules/chat/utils/retiredLast';
+import { retiredLast } from '@/modules/chat/utils/model/retiredLast';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { ModelSelectProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
-import { ProviderLogo, providerNames } from '@/shared/components/ProviderLogo';
+import { ProviderLogo, providerNames } from '@/shared/components/brand/ProviderLogo';
 import { Button } from '@/shared/components/ui/button';
 import {
   Command,
@@ -19,7 +19,7 @@ import {
   CommandInput,
   CommandList,
 } from '@/shared/components/ui/command';
-import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
+import { KeyHintsFooter } from '@/shared/components/shortcuts/KeyHintsFooter';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';
 
 const groupClass =

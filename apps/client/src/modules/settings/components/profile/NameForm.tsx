@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { SettingsRow } from '@/modules/settings/components/dialog/SettingsRow';
 import { useUpdateName } from '@/modules/settings/hooks/useUpdateName';
 import type { NameFormProps, ProfileNameValues } from '@/modules/settings/types/types';
-import { profileNameSchema } from '@/modules/settings/utils/settingsSchemas';
+import { profileNameSchema } from '@/modules/settings/utils/schemas';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { FieldError } from '@/shared/components/ui/field';

@@ -1,5 +1,5 @@
 import { Skeleton } from '@/shared/components/ui/skeleton';
-import { paginationConfig } from '@/shared/config/paginationConfig';
+import { paginationConfig } from '@/shared/config/pagination';
 import type { SessionSkeletonsProps } from '@/modules/sessions/types/types';
 
 export const SessionSkeletons = ({

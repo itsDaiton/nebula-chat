@@ -1,5 +1,5 @@
 import { useParams } from '@tanstack/react-router';
-import { useRunMode } from '@/modules/chat/hooks/useRunMode';
+import { useRunMode } from '@/modules/chat/hooks/run/useRunMode';
 import { RunSessionFacts } from '@/modules/inspector/components/run/RunSessionFacts';
 import { RunEmpty } from '@/modules/inspector/components/run/RunEmpty';
 import { RunView } from '@/modules/inspector/components/run/RunView';

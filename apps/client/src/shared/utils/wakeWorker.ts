@@ -1,4 +1,4 @@
-import { SERVER_CONFIG } from '@/shared/config/serverConfig';
+import { SERVER_CONFIG } from '@/shared/config/server';
 
 // The free-plan worker sleeps after 15 idle minutes; pinging sooner only resets that timer.
 const WAKE_INTERVAL_MS = 5 * 60_000;

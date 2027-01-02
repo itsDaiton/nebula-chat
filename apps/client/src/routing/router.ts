@@ -1,7 +1,7 @@
 import { createRouter } from '@tanstack/react-router';
 import { routeTree } from '@/routeTree.gen';
 import type { AppRouterOptions } from '@/routing/types/types';
-import { RoutePending } from '@/shared/components/RoutePending';
+import { RoutePending } from '@/shared/components/states/RoutePending';
 
 export const createAppRouter = ({ queryClient, history }: AppRouterOptions) =>
   createRouter({

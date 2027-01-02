@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SessionSkeletons } from '@/modules/sessions/components/SessionSkeletons';
-import { paginationConfig } from '@/shared/config/paginationConfig';
+import { paginationConfig } from '@/shared/config/pagination';
 import { render } from '@testing-library/react';
 
 const rowsOf = (container: HTMLElement) => container.firstElementChild?.childElementCount;

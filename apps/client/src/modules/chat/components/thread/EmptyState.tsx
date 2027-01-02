@@ -1,7 +1,7 @@
 import { WorkflowIcon } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useRunMode } from '@/modules/chat/hooks/useRunMode';
-import { getGreeting } from '@/modules/chat/utils/greeting';
+import { useRunMode } from '@/modules/chat/hooks/run/useRunMode';
+import { getGreeting } from '@/modules/chat/utils/empty/greeting';
 import { resources } from '@/resources';
 import type { EmptyStateProps } from '@/modules/chat/types/types';
 import { Button } from '@/shared/components/ui/button';

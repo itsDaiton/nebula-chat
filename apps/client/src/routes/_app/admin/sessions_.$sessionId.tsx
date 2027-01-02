@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { SessionTranscriptPage } from '@/modules/admin/sessions/SessionTranscriptPage';
-import { sessionsSearchSchema } from '@/modules/admin/sessions/utils/sessionsSearch';
+import { sessionsSearchSchema } from '@/modules/admin/sessions/utils/search';
 import { usePanelStore } from '@/shared/stores/panel';
 
 // Not nested under the table, so the table is off this page while the shared search keeps its state.

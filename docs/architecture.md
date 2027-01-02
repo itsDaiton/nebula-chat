@@ -332,7 +332,7 @@ sequenceDiagram
   (`useReplyResume`); the tab that sent it is already following. Once the reply ended, the refetch shows what was saved.
   When the worker has checked an Own key it sends `ownKey.changed`, and the tab refetches the User's Own keys.
 - **Lost events.** Pub/sub reaches only whoever listens at that moment, so every open after the first is a resync: the tab
-  invalidates every query the channel keeps fresh (`liveInvalidations.ts`). A publish that fails is logged and never fails the write.
+  invalidates every query the channel keeps fresh (`modules/live/utils/invalidations.ts`). A publish that fails is logged and never fails the write.
 - **Staying alive.** The server pings every 30 s, under Cloudflare's 100 s idle limit, and terminates a socket that left the last ping unanswered.
 - **Closing.** After an hour the server closes with 4000 and the tab reconnects at once, which checks its auth session again. A
   shutdown closes with 1001. Ban, the start of an Account deletion and Sign out everywhere publish a revoke on the User's channel, which every instance

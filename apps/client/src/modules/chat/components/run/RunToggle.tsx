@@ -1,7 +1,7 @@
 import { WorkflowIcon } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { GuestToggle } from '@/modules/chat/components/run/GuestToggle';
-import { useRunMode } from '@/modules/chat/hooks/useRunMode';
+import { useRunMode } from '@/modules/chat/hooks/run/useRunMode';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';

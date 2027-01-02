@@ -4,7 +4,7 @@ import { AuthLayout } from '@/modules/auth/components/page/AuthLayout';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { DeviceReview } from '@/modules/device/components/DeviceReview';
 import { DeviceUnavailable } from '@/modules/device/components/DeviceUnavailable';
-import { sessionRefusal } from '@/modules/device/utils/deviceRefusal';
+import { sessionRefusal } from '@/modules/device/utils/refusal';
 import { resources } from '@/resources';
 
 const routeApi = getRouteApi('/_app/device');

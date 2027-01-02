@@ -4,11 +4,8 @@ import { Toolbar } from '@/modules/admin/shared/components/filters/Toolbar';
 import { ToggleChip } from '@/modules/admin/shared/components/filters/ToggleChip';
 import { SearchInput } from '@/modules/admin/shared/components/filters/SearchInput';
 import type { UserFiltersProps, UserStatusChip } from '@/modules/admin/users/types/types';
-import {
-  DEFAULT_USER_ORDER,
-  DEFAULT_USER_SORT,
-} from '@/modules/admin/users/utils/userQueryOptions';
-import { toggleChoice } from '@/modules/admin/shared/utils/toggleChoice';
+import { DEFAULT_USER_ORDER, DEFAULT_USER_SORT } from '@/modules/admin/users/utils/queries';
+import { toggleChoice } from '@/modules/admin/shared/utils/filters/toggleChoice';
 import { resources } from '@/resources';
 
 const text = resources.admin.users;

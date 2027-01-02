@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { AppError } from '@nebula-chat/errors';
 import { authClient } from '@/libs/auth/client';
 import { useAfterSignOut } from '@/modules/auth/hooks/useAfterSignOut';
-import { runAuthRequest } from '@/modules/auth/utils/runAuthRequest';
+import { runAuthRequest } from '@/modules/auth/utils/runRequest';
 
 /** Revokes every auth session of the user, then signs this device out, which revoking leaves holding a dead cookie. */
 export const useSignOutEverywhere = () => {

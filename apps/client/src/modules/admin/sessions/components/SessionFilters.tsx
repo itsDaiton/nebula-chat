@@ -4,7 +4,7 @@ import { ChoiceFilter } from '@/modules/admin/shared/components/filters/ChoiceFi
 import { OwnerFilter } from '@/modules/admin/shared/components/filters/OwnerFilter';
 import { SearchInput } from '@/modules/admin/shared/components/filters/SearchInput';
 import type { SessionFiltersProps, SessionsSearch } from '@/modules/admin/sessions/types/types';
-import { withRetiredChoices } from '@/modules/admin/shared/utils/withRetiredChoices';
+import { withRetiredChoices } from '@/modules/admin/shared/utils/filters/retiredChoices';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 

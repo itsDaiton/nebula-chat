@@ -17,7 +17,7 @@ import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { createQueryClient } from '@/libs/api/queryClient';
 import { useChatStreamStore } from '@/modules/chat/stores/stream';
-import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
+import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/reply/state';
 import { useInspectorStore } from '@/modules/runs/stores/inspector';
 import { useMessageStore } from '@/modules/chat/stores/message';
 import { useRunModeStore } from '@/modules/chat/stores/runMode';

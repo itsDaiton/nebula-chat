@@ -2,7 +2,7 @@ import { Facts } from '@/modules/admin/shared/components/page/Facts';
 import { ActorCell } from '@/modules/admin/shared/components/table/ActorCell';
 import { TargetCell } from '@/modules/admin/shared/components/table/TargetCell';
 import type { AuditDetailProps } from '@/modules/admin/audit/types/types';
-import { auditDetailText } from '@/modules/admin/audit/utils/auditDetailText';
+import { auditDetailText } from '@/modules/admin/audit/utils/detailText';
 import { formatTimestampFull } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 

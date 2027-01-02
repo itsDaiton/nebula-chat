@@ -1,6 +1,6 @@
 import type { AxiosRequestConfig } from 'axios';
 import { sessionReady } from '@/libs/auth/utils/sessionGate';
-import { SERVER_CONFIG } from '@/shared/config/serverConfig';
+import { SERVER_CONFIG } from '@/shared/config/server';
 
 // Orval's mutator for the SSE stream: axios buffers the whole body, so this is a fetch that
 // returns the Response unread. It never throws on a non-2xx; the caller reads the error envelope.

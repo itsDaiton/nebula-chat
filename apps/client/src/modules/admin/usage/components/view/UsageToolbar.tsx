@@ -4,7 +4,7 @@ import { AudienceFilter } from '@/modules/admin/usage/components/view/AudienceFi
 import { ModelFilter } from '@/modules/admin/usage/components/view/ModelFilter';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import type { UsageToolbarProps } from '@/modules/admin/usage/types/types';
-import { USAGE_TABS } from '@/modules/admin/usage/utils/usageSearch';
+import { USAGE_TABS } from '@/modules/admin/usage/utils/search';
 import { resources } from '@/resources';
 
 const text = resources.admin.usage;

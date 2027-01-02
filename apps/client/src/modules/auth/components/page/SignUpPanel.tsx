@@ -6,8 +6,8 @@ import { OrDivider } from '@/modules/auth/components/form/OrDivider';
 import { SocialSignIn } from '@/modules/auth/components/social/SocialSignIn';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
 import { useAuthPageStore } from '@/modules/auth/stores/page';
-import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
-import { SIGN_UP_FORM } from '@/modules/auth/utils/authForms';
+import { AuthRequestError } from '@/modules/auth/utils/requestError';
+import { SIGN_UP_FORM } from '@/modules/auth/utils/forms';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 

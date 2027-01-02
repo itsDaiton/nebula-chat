@@ -2,7 +2,7 @@ import { QuestionNote } from '@/modules/chat/components/message/QuestionNote';
 import { MessageMeta } from '@/modules/chat/components/message/MessageMeta';
 import { PartialNotice } from '@/modules/chat/components/message/PartialNotice';
 import { RunCard } from '@/modules/chat/components/run/RunCard';
-import { useWaitingRun } from '@/modules/chat/hooks/useWaitingRun';
+import { useWaitingRun } from '@/modules/chat/hooks/run/useWaitingRun';
 import type { ChatMessageProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 import { MarkdownContent } from '@/modules/chat/components/message/MarkdownContent';

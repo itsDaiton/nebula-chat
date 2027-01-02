@@ -14,7 +14,7 @@ import type {
   passwordPromptSchema,
   profileNameSchema,
   setupCodeSchema,
-} from '@/modules/settings/utils/settingsSchemas';
+} from '@/modules/settings/utils/schemas';
 
 /** The Settings dialog's sections, in nav order. */
 export type SettingsSectionId =
