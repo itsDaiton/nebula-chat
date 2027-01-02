@@ -3,7 +3,7 @@ import { setSessionCookie } from 'better-auth/cookies';
 import type { BetterAuthPlugin } from 'better-auth';
 import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import type { DbClient } from '@nebula-chat/db';
-import { clearPendingDeletion, restoreTokenIdentifier } from './pendingDeletion';
+import { clearPendingDeletion, restoreTokenIdentifier } from './pending';
 
 // Trades a Pending-deletion sign-in's one-time token for a session; declining just lets it expire.
 export const restoreAccountPlugin = (db: DbClient): BetterAuthPlugin => ({

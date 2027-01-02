@@ -1,7 +1,7 @@
 import { setSessionCookie } from 'better-auth/cookies';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DbClient } from '@nebula-chat/db';
-import { restoreAccountPlugin } from '../restoreAccount';
+import { restoreAccountPlugin } from '../restore';
 
 vi.mock('better-auth/cookies', () => ({ setSessionCookie: vi.fn() }));
 

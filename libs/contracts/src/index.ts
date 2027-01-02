@@ -1,14 +1,14 @@
 // Jobs: what the server enqueues and the worker consumes (ADR-0013)
-export { DIRECT_REPLY_QUEUE, directReplyJobSchema } from './directReplyJob';
-export type { DirectReplyJob } from './directReplyJob';
+export { DIRECT_REPLY_QUEUE, directReplyJobSchema } from './jobs/directReply';
+export type { DirectReplyJob } from './jobs/directReply';
 export {
   DEFAULT_RUN_JOB_ATTEMPTS,
   DEFAULT_RUN_JOB_BACKOFF_MS,
   RUN_QUEUE,
   runJobOptions,
   runJobSchema,
-} from './runJob';
-export type { RunJob } from './runJob';
+} from './jobs/run';
+export type { RunJob } from './jobs/run';
 export {
   briefSchema,
   languageOutputSchema,
@@ -20,14 +20,14 @@ export {
   CLARIFYING_QUESTION_TIMEOUT_QUEUE,
   clarifyingQuestionTimeoutJobId,
   clarifyingQuestionTimeoutJobSchema,
-} from './clarifyingQuestionTimeoutJob';
-export type { ClarifyingQuestionTimeoutJob } from './clarifyingQuestionTimeoutJob';
-export { PURGE_QUEUE, PURGE_SCHEDULER_ID, purgeJobId, purgeJobSchema } from './purgeJob';
+} from './jobs/questionTimeout';
+export type { ClarifyingQuestionTimeoutJob } from './jobs/questionTimeout';
+export { PURGE_QUEUE, PURGE_SCHEDULER_ID, purgeJobId, purgeJobSchema } from './jobs/purge';
 export type { OwnKeyRefs } from './ownKeyRefs';
 export { RUN_PROVIDERS } from './runProviders';
-export { OWN_KEY_VALIDATION_QUEUE, ownKeyValidationJobSchema } from './ownKeyValidationJob';
-export type { OwnKeyValidationJob } from './ownKeyValidationJob';
-export { OWN_KEY_REWRAP_QUEUE, ownKeyRewrapJobSchema } from './ownKeyRewrapJob';
+export { OWN_KEY_VALIDATION_QUEUE, ownKeyValidationJobSchema } from './jobs/keyValidation';
+export type { OwnKeyValidationJob } from './jobs/keyValidation';
+export { OWN_KEY_REWRAP_QUEUE, ownKeyRewrapJobSchema } from './jobs/keyRewrap';
 // Reply streams: what the worker appends and the server relays (ADR-0014)
 export {
   replyStreamEventSchema,

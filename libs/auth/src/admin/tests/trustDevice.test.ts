@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { dropAdminTrustDevice, flagCanTrustDevice } from '../adminTrustDevice';
+import { dropAdminTrustDevice, flagCanTrustDevice } from '../trustDevice';
 
 const guardContext = ({
   path = '/two-factor/verify-totp',

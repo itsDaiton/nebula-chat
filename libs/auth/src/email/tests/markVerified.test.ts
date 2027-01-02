@@ -3,7 +3,7 @@ import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it, vi } from 'vitest';
 import { users } from '@nebula-chat/db';
 import type { DbClient } from '@nebula-chat/db';
-import { markEmailVerified } from '../markEmailVerified';
+import { markEmailVerified } from '../markVerified';
 
 /** A chainable fake of Drizzle's `update(table).set(values).where(condition)`. */
 const makeDb = () => {

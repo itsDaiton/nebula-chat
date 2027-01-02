@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { purgeJobId } from '../purgeJob';
+import { purgeJobId } from '../purge';
 
 describe('purgeJobId', () => {
   it('is the same all through a UTC day', () => {

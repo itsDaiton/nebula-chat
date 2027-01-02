@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findDeleteAccountRejection } from '../deleteAccountRejection';
+import { findDeleteAccountRejection } from '../rejection';
 
 describe('findDeleteAccountRejection', () => {
   it('requires the password from a user who has one', () => {

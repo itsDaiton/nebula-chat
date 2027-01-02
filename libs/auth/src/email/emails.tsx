@@ -1,6 +1,6 @@
 import { render } from 'react-email';
-import { AuthEmail } from './authEmailLayout';
-import { APP_NAME, EMAIL_LINK_TTL_HOURS } from './emailLink';
+import { AuthEmail } from './layout';
+import { APP_NAME, EMAIL_LINK_TTL_HOURS } from './link';
 import { LOGO } from './logo';
 import type { EmailMessage } from './resend';
 

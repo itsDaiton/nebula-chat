@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ownKeyValidationJobSchema } from '../ownKeyValidationJob';
+import { ownKeyValidationJobSchema } from '../keyValidation';
 
 describe('ownKeyValidationJobSchema', () => {
   it('accepts the ID of a stored key', () => {

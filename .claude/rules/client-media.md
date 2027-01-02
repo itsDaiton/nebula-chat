@@ -9,7 +9,7 @@ paths:
   - 'apps/client/src/modules/inspector/components/**'
   - 'apps/client/src/modules/runs/components/**'
   - 'apps/client/src/modules/sessions/components/**'
-  - 'libs/auth/src/logo.ts'
+  - 'libs/auth/src/email/logo.ts'
   - 'media/**'
 ---
 
@@ -19,7 +19,7 @@ The README shows the real app, so a design change is not done until its pictures
 
 - **Retake `media/`** in the same PR when a change is visible in it: the sidebar, header, transcript, Run card, composer,
   Inspector, colours, type or corners. Both themes together, never one. A change you can't see there needs no retake.
-- **The icon has one source,** `apps/client/public/icon.svg`. `icon.png` and `libs/auth/src/logo.ts` are rendered from it, and `NebulaLogo` is
+- **The icon has one source,** `apps/client/public/icon.svg`. `icon.png` and `libs/auth/src/email/logo.ts` are rendered from it, and `NebulaLogo` is
   its one-colour twin. Changing one changes all four, then the screenshots.
 - **The icon is the new chat galaxy** (`galaxyStars.ts`) reduced to four arms, in the `--star` and `--rose` colours. If either changes, say so in the PR and ask
   whether the icon should follow.

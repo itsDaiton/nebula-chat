@@ -1,7 +1,7 @@
 import { deleteSessionCookie } from 'better-auth/cookies';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DbClient } from '@nebula-chat/db';
-import { pendingDeletionSignInPlugin } from '../pendingDeletionSignIn';
+import { pendingDeletionSignInPlugin } from '../pendingSignIn';
 
 vi.mock('better-auth/cookies', () => ({ deleteSessionCookie: vi.fn() }));
 

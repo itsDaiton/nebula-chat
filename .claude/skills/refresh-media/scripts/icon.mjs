@@ -7,7 +7,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const SVG = 'apps/client/public/icon.svg';
 const PNG = 'apps/client/public/icon.png';
-const EMAIL_LOGO = 'libs/auth/src/logo.ts';
+const EMAIL_LOGO = 'libs/auth/src/email/logo.ts';
 
 const main = async () => {
   const svg = readFileSync(SVG, 'utf8');

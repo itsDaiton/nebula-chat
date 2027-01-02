@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clarifyingQuestionTimeoutJobId,
   clarifyingQuestionTimeoutJobSchema,
-} from '../clarifyingQuestionTimeoutJob';
+} from '../questionTimeout';
 
 const runId = '55555555-5555-4555-8555-555555555555';
 const questionMessageId = '66666666-6666-4666-8666-666666666666';

@@ -28,25 +28,25 @@ import {
 import type { DbClient } from '@nebula-chat/db';
 import type { AuthStore } from '@nebula-chat/redis';
 import type { Logger } from '@nebula-chat/otel';
-import { createPendingDeletionSessionHook } from './accountDeletion/pendingDeletionSession';
-import { pendingDeletionSignInPlugin } from './accountDeletion/pendingDeletionSignIn';
-import { restoreAccountPlugin } from './accountDeletion/restoreAccount';
+import { createPendingDeletionSessionHook } from './accountDeletion/pendingSession';
+import { pendingDeletionSignInPlugin } from './accountDeletion/pendingSignIn';
+import { restoreAccountPlugin } from './accountDeletion/restore';
 import type { OnUserDeleted } from './accountDeletion/userDeletion';
 import { userDeletionHooks } from './accountDeletion/userDeletion';
 import { createAfterHook } from './afterHook';
-import { adminTrustDevicePlugin } from './adminTrustDevice';
-import { ADMIN_ROLES } from './adminRoles';
-import { passwordResetEmail, verificationEmail } from './authEmails';
+import { adminTrustDevicePlugin } from './admin/trustDevice';
+import { ADMIN_ROLES } from './admin/roles';
+import { passwordResetEmail, verificationEmail } from './email/emails';
 import { createBeforeHook } from './beforeHook';
 import { claimSessions } from './claim';
 import { cliBearerPlugin, cliLoginPlugin } from './cliLogin';
 import { toBetterAuthLogHandler } from './logger';
-import { markEmailVerified } from './markEmailVerified';
-import type { EmailSender } from './resend';
+import { markEmailVerified } from './email/markVerified';
+import type { EmailSender } from './email/resend';
 import type { OnAuthSessionsRevoked } from './revocation/authSessionsRevoked';
 import { withProviderImageKept } from './socialProviders';
 import type { SocialProviderCredentials } from './socialProviders';
-import { APP_NAME, EMAIL_LINK_TTL_SECONDS } from './emailLink';
+import { APP_NAME, EMAIL_LINK_TTL_SECONDS } from './email/link';
 
 // Per client IP, keyed by path; `window` is in seconds. A custom rule replaces better-auth's default for that path.
 const AUTH_RATE_LIMIT_RULES = {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findAdminRefusal } from '../adminRefusal';
+import { findAdminRefusal } from '../refusal';
 
 const ADMIN = {
   user: {

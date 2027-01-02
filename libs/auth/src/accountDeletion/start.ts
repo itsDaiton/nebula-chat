@@ -5,11 +5,8 @@ import type { DbClient } from '@nebula-chat/db';
 import { findCredentialAccount } from '../betterAuthInternals';
 import type { HookContext } from '../betterAuthInternals';
 import type { OnAuthSessionsRevoked } from '../revocation/authSessionsRevoked';
-import {
-  DELETE_ACCOUNT_REJECTION_MESSAGES,
-  findDeleteAccountRejection,
-} from './deleteAccountRejection';
-import { isSessionFresh, markPendingDeletion } from './pendingDeletion';
+import { DELETE_ACCOUNT_REJECTION_MESSAGES, findDeleteAccountRejection } from './rejection';
+import { isSessionFresh, markPendingDeletion } from './pending';
 
 type AuthSession = NonNullable<Awaited<ReturnType<typeof getSessionFromCtx>>>;
 

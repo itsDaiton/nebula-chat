@@ -4,8 +4,8 @@ import {
   PENDING_DELETION_SIGN_UP_CODE,
   PENDING_DELETION_MESSAGES,
   findPendingUserByEmail,
-} from './accountDeletion/pendingDeletion';
-import { startPendingDeletion } from './accountDeletion/startPendingDeletion';
+} from './accountDeletion/pending';
+import { startPendingDeletion } from './accountDeletion/start';
 import { AUTH_PATHS } from './betterAuthInternals';
 import type { HookContext } from './betterAuthInternals';
 import type { OnAuthSessionsRevoked } from './revocation/authSessionsRevoked';
