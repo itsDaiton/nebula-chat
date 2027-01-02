@@ -11,7 +11,7 @@ paths:
 - **Types live in `types/`, never beside the code.** A `type` alias in a component, hook, store or util is a lint error:
   declare it in the module's `types/types.ts` (the shadcn `ui/` files and a form schema's helper types in `utils/*Schemas.ts` are the exceptions).
   A component takes a schema's type with `import type`; a Zod value (`import { z }`) in a component or hook is a lint error, so the schema lives in `utils/`.
-- **One component per file** (not lint-enforced: `react/no-multi-comp` crashes on ESLint 10, so check it in review). Never define multiple components, hooks, or significant logic in a single file. No co-located sub-components, no local helper components at the bottom of a file — every component gets its own file.
+- **One component per file** (`nebula/one-component-per-file`). Never define multiple components, hooks, or significant logic in a single file. No co-located sub-components, no local helper components at the bottom of a file — every component gets its own file.
 - Components read from stores and hooks — they do not own significant state themselves.
 - **Base components.** Surfaces build on the shadcn/ui components in `shared/components/ui/`
   (Base UI primitives, `components.json` style `base-nova`; add one with `pnpm dlx shadcn add <name>`, then
@@ -67,8 +67,8 @@ paths:
   a `partial` one sits under the answer it qualifies (`PartialAnswerNotice`).
 - **Model and effort line (NEB-1288).** While the next reply is a Direct one, `ModelSelect` and `ParametersMenu` read as one line, each word its own trigger, with no icon or chevron.
   `ParametersMenu` shows only on a Model that takes effort (`useEffortScale`) and lists its levels; picking the default unsets it. A Metered user sees the levels above
-  the cap locked, with `LockedEffortItems` leading past it. Effort is the only Parameter the app offers (ADR-0041). What a Model offers is `effortScale` and how
-  an effort reads is `effortLabel` (`shared/utils/`), which the Inspector shares.
+  the cap locked, with `LockedEffortItems` leading past it. Effort is the only Parameter the app offers (ADR-0041). What a Model offers is `effortScale`
+  (`shared/utils/`), which the Inspector shares; how it reads an effort is its own `effortLabel`.
 - **Orchestrator turns (NEB-662).** Once a Run has an Orchestrator turn, `RunSteps` groups them:
   Intake, one per turn with its delegate Steps railed under the turn's Step, then the answer. A Run with no turn
   keeps the flat list. A failed Step reads "Failed" in place of its time. `RunEndNotice` names each failed Agent and its turn under a partial answer.
@@ -93,6 +93,6 @@ paths:
 - **The Inspector is closed until someone opens it or a Run starts.** Beside a new chat it has its own transient flag (`newChatPanelOpen` in `usePanelStore`), and
   `keepNewChatPanel` carries that over as the first Message makes it a Session, so the panel never opens by itself.
 - **Nothing pops in.** The side panels slide through `Collapsible` (`LeftPanel`, `RightPanel`), their content at full width throughout. Anything new that appears
-  or leaves on its own moves or fades with CSS, which the motion rules in `globals.css` cover; script-driven motion asks `prefersReducedMotion`.
+  or leaves on its own moves or fades with CSS, which the motion rules in `globals.css` cover; script-driven motion asks `prefersReducedMotion` (`modules/chat/utils/`).
 - **Settings reads its sections' data as it opens** (`useSettingsPreload`); a section that fetches joins it, so its first visit shows no loading state.
 - **All static text must live in `resources.ts`.** If it is a string shown in the UI — button labels, placeholders, error messages, hints, empty states, tooltips — it goes in `resources.ts`. Never hardcode UI strings inline in components or utilities. The exception is the decorative Waiting phrases, which live in `src/waitingPhrases.ts` so the list doesn't bloat `resources.ts`.

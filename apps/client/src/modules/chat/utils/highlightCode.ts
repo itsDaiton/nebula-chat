@@ -1,5 +1,5 @@
 import type { HighlighterCore } from 'shiki/core';
-import { allowedLangs } from '@/shared/utils/allowedLangs';
+import { allowedLangs } from '@/modules/chat/utils/allowedLangs';
 
 const THEME = 'css-variables';
 

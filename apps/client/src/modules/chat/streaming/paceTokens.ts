@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from '@/shared/utils/prefersReducedMotion';
+import { prefersReducedMotion } from '@/modules/chat/utils/prefersReducedMotion';
 
 // A short reply, or one after long reasoning, arrives in one burst: it is typed out at this pace at least.
 const MIN_CHARS_PER_MS = 0.24;

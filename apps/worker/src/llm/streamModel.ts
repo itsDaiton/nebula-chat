@@ -4,7 +4,9 @@ import type { AIMessageChunk, BaseMessage, UsageMetadata } from '@langchain/core
 import type { RunnableConfig } from '@langchain/core/runnables';
 import { BadRequestError } from '@nebula-chat/errors';
 import { usageOf } from '@worker/llm/callUsage';
-import { REPLY_DECLINED_MESSAGE } from '@worker/replies/replyCopy';
+
+const REPLY_DECLINED_MESSAGE =
+  'The Model declined to answer this message. Rephrase it or choose another Model.';
 
 export type StreamedModel = {
   chunks: string[];
