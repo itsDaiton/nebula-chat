@@ -101,7 +101,7 @@ export {
 } from './limits';
 export type { SocialProvider } from './limits';
 export { MOCK_MODES, MOCK_SCENARIOS } from './mockSession';
-export type { MockMode, MockScenarioId } from './mockSession';
+export type { MockMode, MockScenarioId, MockScenarioIdIn } from './mockSession';
 export { AUTH_ERROR_CODES } from './authCodes';
 export { WORKER_PRESENCE_CHANNEL } from './workerPresence';
 export { formatBanNotice, parseBanNotice } from './banNotice';

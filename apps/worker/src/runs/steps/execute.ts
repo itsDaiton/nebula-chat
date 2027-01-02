@@ -22,6 +22,8 @@ export type StepContext = {
   ledger: ModelCallLedger;
   logger: Logger;
   keys: KeyResolver;
+  /** Answered by a Mock Session's script, so its Model calls are recorded free. */
+  mock: boolean;
   tally: TokenTally;
 };
 
@@ -138,6 +140,7 @@ export const executeModelStep = async <T>(
           agent: agent.name,
           provider,
           ownKey: ctx.keys.isOwn(provider),
+          mock: ctx.mock,
           model: agent.model,
           parameters: agent.parameters,
         },

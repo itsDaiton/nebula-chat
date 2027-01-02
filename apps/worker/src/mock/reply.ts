@@ -17,7 +17,7 @@ export type ReplySource = {
 };
 
 /** Whether a Session's reply is mock; throws for a Mock Session that can no longer be served, as it never turns real. */
-export const isMockReply = (mode: MockMode, session: { mock: boolean }): boolean => {
+const isMockReply = (mode: MockMode, session: { mock: boolean }): boolean => {
   if (mode === 'only') return true;
   if (session.mock && mode === 'off')
     throw new ConflictError('This is a Mock Session, and Mock Sessions are turned off.');

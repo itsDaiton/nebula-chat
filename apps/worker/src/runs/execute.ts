@@ -1,13 +1,15 @@
 import type { BaseCheckpointSaver, StateSnapshot } from '@langchain/langgraph';
-import type { MockMode, RunJob } from '@nebula-chat/contracts';
-import { ForbiddenError, NotFoundError } from '@nebula-chat/errors';
+import type { RunJob } from '@nebula-chat/contracts';
+import { NotFoundError } from '@nebula-chat/errors';
 import type { LivePublisher } from '@worker/live/publish';
 import { loadConversation } from '@worker/messages/conversation';
-import { isMockReply } from '@worker/mock/reply';
+import { replySource } from '@worker/mock/reply';
+import type { MockReplies } from '@worker/mock/reply';
 import type { KeyResolverFactory } from '@worker/ownKeys/resolver';
 import { executeReply } from '@worker/replies/execute';
 import type { ReplyStreamWriter } from '@worker/replies/stream';
 import type { ClarifyingQuestion } from '@worker/runs/question/askUser';
+import { modelsAt } from '@worker/runs/models';
 import type { RunGraphDeps } from '@worker/runs/nodes/deps';
 import { pauseForAnswer } from '@worker/runs/question/pause';
 import { resumeInput } from '@worker/runs/question/resume';
@@ -23,8 +25,10 @@ import { createTokenTally } from '@worker/runs/tokenTally';
 
 export type RunDeps = Pick<
   RunGraphDeps,
-  'steps' | 'ledger' | 'models' | 'prompts' | 'logger' | 'limits' | 'toolbox'
+  'steps' | 'ledger' | 'models' | 'prompts' | 'logger' | 'limits'
 > & {
+  /** The web tools, calling Tavily or the fake at the given address. */
+  toolbox: (mockUrl: string | undefined) => RunGraphDeps['toolbox'];
   keys: KeyResolverFactory;
   runs: RunStore;
   stream: ReplyStreamWriter;
@@ -32,7 +36,7 @@ export type RunDeps = Pick<
   /** Postgres in production, in memory in tests; the Run's id is the thread. */
   checkpointer: BaseCheckpointSaver;
   runTimeoutMs: number;
-  mockMode: MockMode;
+  mock: MockReplies;
   /** Schedules the delayed job that ends the Run's wait for an answer. */
   scheduleQuestionTimeout: (
     runId: string,
@@ -59,13 +63,6 @@ const threadStateOf = (
   return { type: 'pending', input: asking && resume ? resumeInput(resume, recent) : null };
 };
 
-// Runs have no scripts yet (ADR-0046), and a Mock Session must never reach a real provider.
-const assertNotMock = (mode: MockMode, run: { mock: boolean }): void => {
-  if (isMockReply(mode, run)) {
-    throw new ForbiddenError('A Mock Session cannot start a Run yet. Use Direct replies.');
-  }
-};
-
 /** Executes one Run as its graph, streaming Step events and the answer, then ends the stream with the Run's status. */
 export const executeRun = async (
   job: RunJob,
@@ -74,7 +71,7 @@ export const executeRun = async (
 ): Promise<void> => {
   const { runs, checkpointer } = deps;
   const { runId, sessionId, userId } = job;
-  const keys = deps.keys({ userId, keyRefs: job.keyRefs });
+  const jobKeys = deps.keys({ userId, keyRefs: job.keyRefs });
   const thread = { configurable: { thread_id: runId } };
   const tally = createTokenTally();
   const startMs = Date.now();
@@ -87,7 +84,7 @@ export const executeRun = async (
     {
       ...deps,
       reply: job,
-      keys,
+      keys: jobKeys,
       label: 'Run',
       event: 'chat.run.completed',
       attributes: () => ({ 'nebula.run.id': runId }),
@@ -104,12 +101,16 @@ export const executeRun = async (
       const found = await runs.findRun(runId, userId);
       if (!found) throw new NotFoundError('Run', runId);
       isFound = true;
-      assertNotMock(deps.mockMode, found);
+      const { mock, keys, baseUrl } = replySource(deps.mock, found, jobKeys);
+      const mockUrl = await baseUrl();
       const conversation = await loadConversation(runs, sessionId, job.messageId);
       await runs.markRunning(runId, deps.limits.tokenBudget);
       const graph = createRunGraph({
         ...deps,
+        mock,
         keys,
+        models: modelsAt(deps.models, mockUrl),
+        toolbox: deps.toolbox(mockUrl),
         runId,
         userId,
         sessionId,

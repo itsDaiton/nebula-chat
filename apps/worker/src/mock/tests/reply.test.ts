@@ -56,7 +56,7 @@ const realFetch = globalThis.fetch;
 
 // The real provider clients run here; a request to anywhere but loopback is recorded and refused.
 beforeEach(() => {
-  provider = createMockProvider();
+  provider = createMockProvider(prompts);
   baseUrl = vi.fn(() => provider.baseUrl());
   db = memoryStore();
   redis = memoryStream();

@@ -10,6 +10,8 @@ export type WebSearchDeps = {
   /** Whether a missing key may fall back to Tavily's rate-limited keyless access. */
   keyless: boolean;
   fetch: typeof globalThis.fetch;
+  /** Where Tavily is called; its own address when absent. */
+  baseUrl?: string | undefined;
   timeoutMs: number;
   maxResults: number;
 };
