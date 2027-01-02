@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.6.1...nebula-chat-contracts-v2.7.0) (2027-01-02)
+
+
+### Features
+
+* **worker,server,db:** NEB-1493 Mock Sessions for Direct replies ([#1543](https://github.com/itsDaiton/nebula-chat/issues/1543)) ([65d6796](https://github.com/itsDaiton/nebula-chat/commit/65d6796c9b04fc9db273de4a5c26b983d77bff60))
+
 ## [2.6.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.6.0...nebula-chat-contracts-v2.6.1) (2027-01-02)
 
 
