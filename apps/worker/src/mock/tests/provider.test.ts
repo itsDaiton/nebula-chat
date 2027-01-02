@@ -1,6 +1,6 @@
 import { get } from 'node:http';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createMockProvider } from '@worker/mock/mockProvider';
+import { createMockProvider } from '@worker/mock/provider';
 
 const provider = createMockProvider();
 afterEach(() => provider.stop());

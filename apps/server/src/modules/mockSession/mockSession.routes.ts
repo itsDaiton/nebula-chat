@@ -2,7 +2,7 @@ import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { mockSessionService } from '@server/modules/mockSession/mockSession.service';
 import { mockSessionOptionsSchema } from '@server/modules/mockSession/mockSession.validation';
 import { isActingAdmin } from '@server/plugins/authGate/gates';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const mockSessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {

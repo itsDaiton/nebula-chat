@@ -3,7 +3,7 @@ import type { MockMode, RunJob } from '@nebula-chat/contracts';
 import { ForbiddenError, NotFoundError } from '@nebula-chat/errors';
 import type { LivePublisher } from '@worker/live/publishLiveEvent';
 import { loadConversation } from '@worker/messages/loadConversation';
-import { isMockReply } from '@worker/mock/mockReply';
+import { isMockReply } from '@worker/mock/reply';
 import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import { executeReply } from '@worker/replies/executeReply';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';

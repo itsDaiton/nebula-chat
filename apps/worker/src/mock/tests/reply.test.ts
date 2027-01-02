@@ -11,7 +11,7 @@ import {
 } from '@worker/jobs/tests/replyFakes';
 import { memoryPublisher } from '@worker/live/tests/liveFakes';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
-import { createMockProvider } from '@worker/mock/mockProvider';
+import { createMockProvider } from '@worker/mock/provider';
 import { createKeyResolver } from '@worker/ownKeys/keyResolver';
 import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import {

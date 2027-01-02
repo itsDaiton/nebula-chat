@@ -36,7 +36,7 @@ import { createLLM } from '@worker/llm/createLLM';
 import { createKeyResolver, operatorKeysFrom } from '@worker/ownKeys/keyResolver';
 import { loadPrompts } from '@worker/llm/prompts';
 import { invokeStructured } from '@worker/llm/structuredOutput';
-import { createMockProvider } from '@worker/mock/mockProvider';
+import { createMockProvider } from '@worker/mock/provider';
 import { modelCallRepository } from '@worker/modelCalls/modelCallRepository';
 import { checkProviderKey } from '@worker/ownKeys/checkProviderKey';
 import { createOwnKeyCrypto } from '@worker/ownKeys/ownKeyCrypto';
