@@ -2,7 +2,7 @@ import { tool } from '@langchain/core/tools';
 import type { ToolRunnableConfig } from '@langchain/core/tools';
 import { interrupt } from '@langchain/langgraph';
 import { z } from 'zod';
-import { questionMessageId } from '@worker/runs/stepId';
+import { questionMessageId } from '@worker/runs/steps/stepId';
 
 export const ASK_USER = 'askUser';
 

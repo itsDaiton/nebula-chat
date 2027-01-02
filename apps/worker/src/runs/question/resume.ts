@@ -1,7 +1,7 @@
 import { Command } from '@langchain/langgraph';
 import type { RunJob } from '@nebula-chat/contracts';
 import { NotFoundError } from '@nebula-chat/errors';
-import type { ClarifyingAnswer } from '@worker/runs/askUserTool';
+import type { ClarifyingAnswer } from '@worker/runs/question/askUser';
 
 /** Only resumes: it updates no state and names no node. */
 export type ResumeCommand = Command<ClarifyingAnswer, Record<string, never>, never>;

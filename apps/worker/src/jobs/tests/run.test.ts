@@ -29,10 +29,10 @@ import {
 } from '@worker/jobs/tests/runFakes';
 import type { DelegateTurn, OrchestratorScript } from '@worker/jobs/tests/runFakes';
 import type { RunDeps } from '@worker/runs/executeRun';
-import type { RunStore } from '@worker/runs/runStore';
+import type { RunStore } from '@worker/runs/stores/runStore';
 import type { RunLimits } from '@worker/runs/runLimits';
 import type { RunModels } from '@worker/runs/runModels';
-import type { StepStore } from '@worker/runs/stepStore';
+import type { StepStore } from '@worker/runs/stores/stepStore';
 import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
 

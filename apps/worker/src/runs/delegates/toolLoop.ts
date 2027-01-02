@@ -5,15 +5,15 @@ import { createAgent, createMiddleware } from 'langchain';
 import { callModel } from '@worker/llm/callModel';
 import { estimateUsage, sumUsage, usageOf } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-import { llmConfigFor, modelTargetOf, toolLabel } from '@worker/runs/agentDefinition';
-import type { DelegateDefinition } from '@worker/runs/agentDefinition';
+import { llmConfigFor, modelTargetOf, toolLabel } from '@worker/runs/catalog/definition';
+import type { DelegateDefinition } from '@worker/runs/catalog/definition';
 import type { DelegateToolDeps } from '@worker/runs/delegates/deps';
 import { trackOwnFailure } from '@worker/runs/ownFailure';
-import { delegateStepId, toolStepId } from '@worker/runs/stepId';
+import { delegateStepId, toolStepId } from '@worker/runs/steps/stepId';
 import { toolCallLimit } from '@worker/runs/delegates/toolCallLimit';
-import { executeToolStep } from '@worker/runs/steps';
+import { executeToolStep } from '@worker/runs/steps/steps';
 import { errorToolMessage } from '@worker/runs/toolResults';
-import { turnsIn } from '@worker/runs/turns';
+import { turnsIn } from '@worker/runs/steps/turns';
 import { WebToolError } from '@worker/web/webToolError';
 
 // A tool's failure goes back to the delegate as a typed error result; only a stopped Run stops the loop.

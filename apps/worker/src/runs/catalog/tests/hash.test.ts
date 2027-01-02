@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentHash } from '@worker/runs/agentHash';
+import { agentHash } from '@worker/runs/catalog/hash';
 
 const anAgentFile = () => ({
   name: 'analyst',

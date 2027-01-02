@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
-import { llmConfigFor, stepInput, toolLabel } from '@worker/runs/agentDefinition';
-import type { AgentDefinition } from '@worker/runs/agentDefinition';
+import { llmConfigFor, stepInput, toolLabel } from '@worker/runs/catalog/definition';
+import type { AgentDefinition } from '@worker/runs/catalog/definition';
 
 const anAgent = (overrides: Partial<AgentDefinition> = {}): AgentDefinition => ({
   name: 'analyst',

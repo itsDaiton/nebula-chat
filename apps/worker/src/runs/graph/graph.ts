@@ -1,14 +1,14 @@
 import { END, START, StateGraph } from '@langchain/langgraph';
 import { languageSchema } from '@worker/agentIo/language';
 import { sessionInput, sessionSchema } from '@worker/agentIo/session';
-import { AGENTS } from '@worker/runs/agentCatalog';
+import { AGENTS } from '@worker/runs/catalog/catalog';
 import { buildBrief } from '@worker/runs/brief';
 import { intakeNode } from '@worker/runs/nodes/intakeNode';
 import { orchestratorNode } from '@worker/runs/nodes/orchestratorNode';
 import { outputNode } from '@worker/runs/nodes/outputNode';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
-import { OUTPUT_NODE, RunState } from '@worker/runs/runState';
-import type { RunStateValues } from '@worker/runs/runState';
+import { OUTPUT_NODE, RunState } from '@worker/runs/graph/state';
+import type { RunStateValues } from '@worker/runs/graph/state';
 
 // Intake fans out and in to the Brief, the Orchestrator delegates turn by turn, the Output Agent answers.
 export const createRunGraph = (deps: RunGraphDeps) =>

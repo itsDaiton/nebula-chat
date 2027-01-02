@@ -1,7 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { steps, onlyRow } from '@nebula-chat/db';
 import { db } from '@worker/db';
-import type { StepStore } from '@worker/runs/stepStore';
+import type { StepStore } from '@worker/runs/stores/stepStore';
 
 /** The Postgres `StepStore`: a Step started again is a re-run, so its row is reset and its attempt goes up. */
 export const stepRepository: StepStore = {

@@ -2,13 +2,13 @@ import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { z } from 'zod';
-import { llmConfigFor, stepInput } from '@worker/runs/agentDefinition';
-import type { AgentDefinition } from '@worker/runs/agentDefinition';
+import { llmConfigFor, stepInput } from '@worker/runs/catalog/definition';
+import type { AgentDefinition } from '@worker/runs/catalog/definition';
 import type { IntakeOutputs } from '@worker/runs/brief';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
 import { isRunFatal } from '@worker/runs/runErrors';
-import type { RunStateValues } from '@worker/runs/runState';
-import { executeModelStep } from '@worker/runs/steps';
+import type { RunStateValues } from '@worker/runs/graph/state';
+import { executeModelStep } from '@worker/runs/steps/steps';
 
 // A failing Intake Agent must not fail the graph step: its Step is recorded failed and its part of the Brief is missing.
 export const intakeNode =

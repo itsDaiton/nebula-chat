@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { agentHash } from '../apps/worker/src/runs/agentHash';
+import { agentHash } from '../apps/worker/src/runs/catalog/hash';
 import { agentTable, modelTable, writePage } from './catalogPages';
 
 type Catalog = {

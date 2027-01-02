@@ -1,7 +1,7 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { messages, runs } from '@nebula-chat/db';
 import { db } from '@worker/db';
-import type { WaitingRunStore } from '@worker/runs/waitingRunStore';
+import type { WaitingRunStore } from '@worker/runs/stores/waitingStore';
 
 export const waitingRunRepository: WaitingRunStore = {
   async settleWaiting(runId, next, questionMessageId) {

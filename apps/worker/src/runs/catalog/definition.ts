@@ -4,7 +4,7 @@ import { getModel } from '@nebula-chat/contracts';
 import type { ResolvedParameters } from '@nebula-chat/contracts';
 import type { LLMConfig } from '@worker/llm/createLLM';
 import type { KeyResolver } from '@worker/ownKeys/keyResolver';
-import type { agentDefinitionSchema, toolNameSchema } from '@worker/runs/agentCatalog';
+import type { agentDefinitionSchema, toolNameSchema } from '@worker/runs/catalog/catalog';
 
 /** The tools an Agent may be granted; only delegates are, so the Orchestrator never calls one itself. */
 export type ToolName = z.infer<typeof toolNameSchema>;
