@@ -1,6 +1,6 @@
-import type { Message } from '@/libs/api/generated/model/message';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { Run } from '@/libs/api/generated/model/run';
+import type { Message } from '@/libs/api/generated/model/message';
 import type { RunStatus } from '@/libs/api/generated/model/runStatus';
 import type {
   AnchorHTMLAttributes,
