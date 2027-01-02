@@ -2,20 +2,6 @@
 // Import boundaries the AGENTS.md files document. Known violations are baselined in
 // .dependency-cruiser-known-violations.json (`pnpm deps:baseline` after fixing one), so CI fails only on new ones.
 
-// Server module layers, lowest first (apps/server/AGENTS.md → Module Pattern). Types infer from the Zod
-// schemas, so types and validation are one layer.
-const LAYERS = ['types|validation', 'repository', 'service', 'routes'];
-
-const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
-  name: `server-${layer.replace('|', '-')}-not-above`,
-  comment: `A ${layer} file must not import a later layer.`,
-  severity: 'error',
-  from: { path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${layer})\\.ts$` },
-  to: {
-    path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
-  },
-}));
-
 // Client module layers, lowest first (.claude/rules/client-modules.md): a module imports only from the layers under its own.
 const CLIENT_LAYERS = [
   'auth|runs',
@@ -38,6 +24,20 @@ const clientModuleRules = CLIENT_LAYERS.flatMap((layer, index) =>
     },
   })),
 );
+
+// Server module layers, lowest first (apps/server/AGENTS.md → Module Pattern). Types infer from the Zod
+// schemas, so types and validation are one layer.
+const LAYERS = ['types|validation', 'repository', 'service', 'routes'];
+
+const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
+  name: `server-${layer.replace('|', '-')}-not-above`,
+  comment: `A ${layer} file must not import a later layer.`,
+  severity: 'error',
+  from: { path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${layer})\\.ts$` },
+  to: {
+    path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
+  },
+}));
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -73,6 +73,7 @@ module.exports = {
       },
       to: { path: '^apps/client/src/modules/' },
     },
+    ...clientModuleRules,
     {
       name: 'client-module-has-a-layer',
       comment: 'A new module takes its place in CLIENT_LAYERS.',
@@ -222,7 +223,6 @@ module.exports = {
       to: { path: '^apps/worker/src/llm/concurrencyLimiter\\.ts$' },
     },
     ...layerRules,
-    ...clientModuleRules,
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
