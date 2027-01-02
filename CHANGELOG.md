@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.13.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.9...nebula-chat-v10.13.10) (2027-01-01)
+
+
+### Bug Fixes
+
+* record the File attachment decisions ([#1523](https://github.com/itsDaiton/nebula-chat/issues/1523)) ([6f4df97](https://github.com/itsDaiton/nebula-chat/commit/6f4df97a954fc6d1aad0fc37146f28fe3b8918f7))
+
 ## [10.13.9](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.8...nebula-chat-v10.13.9) (2027-01-01)
 
 
