@@ -54,6 +54,8 @@ let log: ReturnType<typeof captureLogger>;
 let responses: ReturnType<typeof memoryCache>;
 let ledger: ReturnType<typeof memoryLedger>;
 
+const noMockProvider = () => Promise.reject(new Error('A real reply started the mock provider'));
+
 const processorWith = (
   streamChat: StreamChat,
   operatorKeys: OperatorKeys = { openai: 'sk-openai', anthropic: 'sk-ant' },
@@ -78,6 +80,7 @@ const processorWith = (
       output: '',
     },
     keys: operatorKeyResolver(operatorKeys),
+    mock: { mode: 'off', baseUrl: noMockProvider },
     logger: log.logger,
     cancelPollMs: 1,
   });
@@ -643,6 +646,7 @@ describe('the Direct reply job', () => {
           outcome: 'completed',
           cached: false,
           ownKey: false,
+          mock: false,
           messageId: STREAM_ID,
           contextMessages: 2,
         },
@@ -732,6 +736,7 @@ describe('the Direct reply job', () => {
         outcome: 'completed',
         cached: true,
         ownKey: false,
+        mock: false,
         messageId: replayId,
         contextMessages: 2,
       });
@@ -890,6 +895,7 @@ describe('the Direct reply job on an Own key', () => {
         { openai: 'sk-operator' },
         { store: own.store, crypto: cryptoFor({ 1: pair }) },
       ),
+      mock: { mode: 'off', baseUrl: noMockProvider },
       logger: log.logger,
       cancelPollMs: 1,
     })({ id: 'job-1', data });

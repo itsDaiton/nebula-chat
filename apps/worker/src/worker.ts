@@ -36,6 +36,7 @@ import { createLLM } from '@worker/llm/createLLM';
 import { createKeyResolver, operatorKeysFrom } from '@worker/ownKeys/keyResolver';
 import { loadPrompts } from '@worker/llm/prompts';
 import { invokeStructured } from '@worker/llm/structuredOutput';
+import { createMockProvider } from '@worker/mock/mockProvider';
 import { modelCallRepository } from '@worker/modelCalls/modelCallRepository';
 import { checkProviderKey } from '@worker/ownKeys/checkProviderKey';
 import { createOwnKeyCrypto } from '@worker/ownKeys/ownKeyCrypto';
@@ -57,6 +58,7 @@ const start = async (): Promise<void> => {
     store: ownKeyRepository,
     crypto: ownKeyCrypto,
   });
+  const mockProvider = createMockProvider();
   const retry = { attempts: env.RUN_JOB_ATTEMPTS, backoffMs: env.RUN_JOB_BACKOFF_MS };
 
   const timeoutQueue = boot.openQueue(CLARIFYING_QUESTION_TIMEOUT_QUEUE, {
@@ -87,6 +89,7 @@ const start = async (): Promise<void> => {
       streamChat,
       prompts,
       keys,
+      mock: { mode: env.MOCK_MODE, baseUrl: mockProvider.baseUrl },
       logger,
     }),
   });
@@ -118,6 +121,7 @@ const start = async (): Promise<void> => {
       toolbox: runToolbox(),
       limits: runLimitsFromEnv(),
       runTimeoutMs: env.RUN_TIMEOUT_MS,
+      mockMode: env.MOCK_MODE,
     }),
   });
   boot.startWorker({
@@ -196,7 +200,7 @@ const start = async (): Promise<void> => {
     close: async () => {
       stopPurgeSchedule();
       await Promise.all([boot.closeAll(), closeHealth()]);
-      await Promise.all([redis.close(), closeDb(), shutdownTelemetry()]);
+      await Promise.all([mockProvider.stop(), redis.close(), closeDb(), shutdownTelemetry()]);
     },
   });
 

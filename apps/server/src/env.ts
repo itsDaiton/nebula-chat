@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { DEFAULT_RUN_JOB_ATTEMPTS, DEFAULT_RUN_JOB_BACKOFF_MS } from '@nebula-chat/contracts';
+import {
+  DEFAULT_RUN_JOB_ATTEMPTS,
+  DEFAULT_RUN_JOB_BACKOFF_MS,
+  MOCK_MODES,
+} from '@nebula-chat/contracts';
 import { telemetryEnvShape } from '@nebula-chat/otel';
 import { blankAsUnset } from '@server/env/blankAsUnset';
 import { operatorTokenSchema } from '@server/env/operatorToken';
@@ -62,6 +66,8 @@ export const envSchema = z
       .default(10),
     // Swagger UI, /openapi.json and better-auth's reference page; unset = on outside production.
     API_DOCS_ENABLED: blankAsUnset(z.stringbool()),
+    // Who may start a Mock Session (ADR-0046); keep it the worker's.
+    MOCK_MODE: z.enum(MOCK_MODES).default('off'),
     // USD of Operator-key spend a verified Registered user may incur per UTC month.
     SPEND_ALLOWANCE_USD: z.coerce.number().nonnegative().default(1),
     // The worker public key a User's Own key is encrypted to, and its version; both or neither, neither turns Own keys off (ADR-0037).
@@ -82,6 +88,14 @@ export const envSchema = z
   .check(checkSocialProviderPairs)
   .check(checkProfileImageStorage)
   .check(checkOwnKeyPair)
+  .refine(
+    ({ MOCK_MODE, NODE_ENV, RENDER }) =>
+      MOCK_MODE !== 'only' || (NODE_ENV !== 'production' && !RENDER),
+    {
+      message:
+        'MOCK_MODE=only answers every User from a script, so it is refused in production. Use off or admin.',
+    },
+  )
   .check((ctx) => {
     const { NODE_ENV, RENDER, BETTER_AUTH_URL } = ctx.value;
     const authUrl = URL.canParse(BETTER_AUTH_URL) ? new URL(BETTER_AUTH_URL) : undefined;

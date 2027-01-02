@@ -15,6 +15,7 @@ paths:
 - `HistoryMessage` and its conversion to LangChain messages live in `llm/history.ts`.
 - Everything the worker knows about one provider (its Operator key variable, its client, its key-check request) is one entry of `PROVIDERS` in `llm/providers.ts`, typed over every `ModelProvider`. Never branch on a provider name elsewhere; add the entry.
 - A call takes resolved Parameters (`resolveParameters`) and sends them all: a Direct reply's come on its job, resolved by the server and checked again against the Session's Model, an Agent's are resolved once at catalog load. The same value goes to `createLLM`, the Step input and the ledger's `parameters`; nothing downstream drops or defaults one.
+- A client calls its provider's own address unless given a `baseUrl`, which only a mock reply passes (`mock/`, ADR-0046). Never set `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL`: they apply to the whole process, where real and mock replies run side by side.
 - Translating Parameters into a provider's own fields happens only in its `PROVIDERS` entry.
 - Every OpenAI Model runs on the Responses API with `store: false` (`zdrEnabled`), so OpenAI keeps no reply; a Model with effort also asks for its reasoning encrypted, which a tool loop sends back.
 - Every Anthropic call streams, as its SDK refuses an unstreamed one at a large max output. An Anthropic Model that fixes its temperature is sent adaptive thinking with its effort: LangChain otherwise assumes thinking is off and refuses Opus's top levels.

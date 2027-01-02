@@ -11,6 +11,7 @@ import runRoutes from '@server/modules/run/run.routes';
 import sessionRoutes from '@server/modules/session/session.routes';
 import streamRoutes from '@server/modules/stream/stream.routes';
 import messageRoutes from '@server/modules/message/message.routes';
+import mockSessionRoutes from '@server/modules/mockSession/mockSession.routes';
 import modelRoutes from '@server/modules/model/model.routes';
 import ownKeyRoutes from '@server/modules/ownKey/ownKey.routes';
 import profileImageRoutes from '@server/modules/profileImage/profileImage.routes';
@@ -53,6 +54,7 @@ export const buildApp = async (options?: BuildAppOptions): Promise<FastifyInstan
   await app.register(chatRoutes, { prefix: '/api' });
   await app.register(sessionRoutes, { prefix: '/api/sessions' });
   await app.register(messageRoutes, { prefix: '/api/messages' });
+  await app.register(mockSessionRoutes, { prefix: '/api/mock-session' });
   await app.register(modelRoutes, { prefix: '/api/models' });
   await app.register(runRoutes, { prefix: '/api/runs' });
   await app.register(streamRoutes, { prefix: '/api/streams' });

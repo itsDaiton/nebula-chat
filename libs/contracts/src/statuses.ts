@@ -1,5 +1,10 @@
 // The statuses and phases the database stores, the worker writes and the server and client read.
 
+/** How every reply in a Session is produced (Reply mode, GLOSSARY.md). */
+export const REPLY_MODES = ['direct', 'run'] as const;
+
+export type ReplyMode = (typeof REPLY_MODES)[number];
+
 export const RUN_STATUSES = [
   'queued',
   'running',

@@ -9,12 +9,17 @@ import type { ReplyStreamWriter } from '@worker/replies/replyStream';
 
 /** Postgres in memory: Sessions keyed by id with their owner, Messages oldest first. */
 export const memoryStore = () => {
-  const sessions = new Map<string, StoredSession & { userId: string }>();
+  const sessions = new Map<
+    string,
+    Omit<StoredSession, 'mock'> & { userId: string; mock?: boolean }
+  >();
   const { store: messageStore, messages, created } = memoryMessages();
   const store: DirectReplyStore = {
     findSession: async (sessionId, userId) => {
       const session = sessions.get(sessionId);
-      return session?.userId === userId ? { id: session.id, model: session.model } : null;
+      return session?.userId === userId
+        ? { id: session.id, model: session.model, mock: session.mock ?? false }
+        : null;
     },
     ...messageStore,
   };

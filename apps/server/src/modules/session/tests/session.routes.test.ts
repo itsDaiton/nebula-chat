@@ -77,6 +77,7 @@ const aSession = (overrides: Record<string, unknown> = {}) => ({
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  mock: false,
   parameters: {},
   ...overrides,
 });
@@ -113,7 +114,7 @@ describe('POST /api/sessions', () => {
     expect(res.statusCode).toBe(201);
     expect(res.json()).toMatchObject({ replyMode: 'run' });
     expect(repo.create).toHaveBeenCalledWith(
-      { title: 'A session', replyMode: 'run' },
+      { title: 'A session', replyMode: 'run', mock: false },
       REGISTERED_USER_ID,
     );
   });
@@ -168,7 +169,7 @@ describe('POST /api/sessions', () => {
     expect(res.json()).toMatchObject({ id: SESSION_ID, title: 'A session' });
     // The owner is taken from the session, never the request body.
     expect(repo.create).toHaveBeenCalledWith(
-      { title: 'A session', replyMode: 'direct' },
+      { title: 'A session', replyMode: 'direct', mock: false },
       REGISTERED_USER_ID,
     );
   });
@@ -204,6 +205,7 @@ describe('POST /api/sessions', () => {
       archivedAt: null,
       messageCount: 0,
       replyMode: 'direct',
+      mock: false,
       parameters: {},
     });
   });
@@ -466,6 +468,7 @@ describe('GET /api/sessions/search', () => {
         archivedAt: null,
         messageCount: 0,
         replyMode: 'direct',
+        mock: false,
         parameters: {},
       },
     ]);
@@ -647,6 +650,14 @@ describe('PATCH /api/sessions/:sessionId', () => {
 
     expect(res.statusCode).toBe(400);
     expect(repo.rename).not.toHaveBeenCalled();
+  });
+
+  it('leaves a Session real or mock as it was created, whatever the body asks', async () => {
+    repo.rename.mockResolvedValue(fromPartial(aSession()));
+
+    await app.inject({ method: 'PATCH', url, payload: { title: 'Same', mock: true } });
+
+    expect(repo.rename).toHaveBeenCalledExactlyOnceWith(SESSION_ID, REGISTERED_USER_ID, 'Same');
   });
 
   it("answers a typed 404 for a Session the caller doesn't own or that doesn't exist", async () => {

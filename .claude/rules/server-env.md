@@ -34,6 +34,7 @@ be wrapped the same way. See [ADR-0019](../../docs/adr/0019-dotenvx-loads-env-fi
 | `EMAIL_FROM`                       | Sender for those emails — `address` or `Name <address>` on a Resend-verified domain (required)                                                                         |
 | `GUEST_MESSAGE_ALLOWANCE`          | Guest `user`-message cap before registration is required (int, 0 or more, default `10`; ADR-0010)                                                                      |
 | `SPEND_ALLOWANCE_USD`              | Monthly Spend allowance of a verified non-Admin user, in USD of estimated Model call cost (default `1`; ADR-0037)                                                      |
+| `MOCK_MODE`                        | Who may start a Mock Session (ADR-0046): `off` (default), `admin` (an acting Admin) or `only` (every Session is one; refused in production). Keep it the worker's      |
 | `OWN_KEY_PUBLIC_KEY`               | The worker's 4096-bit RSA public key (PEM, `\n` for line breaks) a User's Own key is encrypted to. Set with `OWN_KEY_VERSION`, or neither: Own keys are off (ADR-0037) |
 | `OWN_KEY_VERSION`                  | Version of that key, stored beside each ciphertext; the worker holds the matching `OWN_KEY_PRIVATE_KEY_V<n>` ([runbook](../../docs/own-key-rotation.md))               |
 | `GOOGLE_CLIENT_ID`                 | Google OAuth client id for social sign-in. Set with `GOOGLE_CLIENT_SECRET`, or leave both unset to turn Google off                                                     |

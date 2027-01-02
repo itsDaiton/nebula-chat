@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { DEFAULT_RUN_JOB_ATTEMPTS, DEFAULT_RUN_JOB_BACKOFF_MS } from '@nebula-chat/contracts';
+import {
+  DEFAULT_RUN_JOB_ATTEMPTS,
+  DEFAULT_RUN_JOB_BACKOFF_MS,
+  MOCK_MODES,
+} from '@nebula-chat/contracts';
 import { telemetryEnvShape } from '@nebula-chat/otel';
 import { REPLY_STREAM_RECORD_TTL_SECONDS } from '@nebula-chat/redis';
 
@@ -17,6 +21,8 @@ const ownKeyPrivateKeys = (source: NodeJS.ProcessEnv): Map<number, string> =>
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+    // Set by Render on every service; its presence marks a deployment.
+    RENDER: z.string().optional(),
     ...telemetryEnvShape,
     // Only `/health` listens here: Render's free plan runs the worker as a web service (ADR-0013).
     PORT: z.coerce.number().default(3001),
@@ -24,6 +30,8 @@ const envSchema = z
     REDIS_URL: z.url(),
     OPENAI_API_KEY: z.string().min(1).optional(),
     ANTHROPIC_API_KEY: z.string().min(1).optional(),
+    // Who may start a Mock Session (ADR-0046), as the server's. `only` answers every reply from a script, so it needs no key.
+    MOCK_MODE: z.enum(MOCK_MODES).default('off'),
     // The version new Own key ciphertext is written under; defaults to the highest version with a private key.
     OWN_KEY_CURRENT_VERSION: z.coerce.number().int().positive().optional(),
     // How many Direct replies one worker instance produces at once; the primary LLM throttle.
@@ -70,9 +78,21 @@ const envSchema = z
       .max(REPLY_STREAM_RECORD_TTL_SECONDS)
       .default(60 * 60),
   })
-  .refine((data) => data.OPENAI_API_KEY !== undefined || data.ANTHROPIC_API_KEY !== undefined, {
-    message: 'At least one of OPENAI_API_KEY or ANTHROPIC_API_KEY must be set',
-  });
+  .refine(
+    (data) =>
+      data.MOCK_MODE === 'only' ||
+      data.OPENAI_API_KEY !== undefined ||
+      data.ANTHROPIC_API_KEY !== undefined,
+    { message: 'At least one of OPENAI_API_KEY or ANTHROPIC_API_KEY must be set' },
+  )
+  .refine(
+    ({ MOCK_MODE, NODE_ENV, RENDER }) =>
+      MOCK_MODE !== 'only' || (NODE_ENV !== 'production' && !RENDER),
+    {
+      message:
+        'MOCK_MODE=only answers every User from a script, so it is refused in production. Use off or admin.',
+    },
+  );
 
 export type Env = z.infer<typeof envSchema>;
 

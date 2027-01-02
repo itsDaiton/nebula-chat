@@ -41,7 +41,7 @@ const append = async (
       outputTokens: usage.outputTokens,
       reasoningTokens: usage.reasoningTokens,
       tokensEstimated: usage.estimated,
-      costUsd: estimateCost(subject.model, usage),
+      costUsd: subject.mock ? 0 : estimateCost(subject.model, usage),
       ...rest,
     });
   } catch (err) {

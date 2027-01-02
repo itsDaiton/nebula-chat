@@ -14,4 +14,6 @@ export type CreateSessionBody = {
   title: string;
   /** The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation */
   replyMode?: CreateSessionBodyReplyMode;
+  /** Start a Mock Session, whose replies come from a script and cost nothing; fixed at creation. Refused unless `GET /api/mock-session` says the caller may */
+  mock?: boolean;
 };

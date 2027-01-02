@@ -21,6 +21,7 @@ import type { StepStore } from '@worker/runs/stepStore';
 type StoredRun = {
   id: string;
   userId: string;
+  mock?: boolean;
   status: string;
   brief: Brief | null;
   tokensUsed: number;
@@ -34,7 +35,7 @@ export const memoryRuns = () => {
   const store: RunStore = {
     findRun: async (runId, userId) => {
       const run = runs.get(runId);
-      return run?.userId === userId ? { id: run.id } : null;
+      return run?.userId === userId ? { id: run.id, mock: run.mock ?? false } : null;
     },
     ...messageStore,
     // A Run's answer is written once per id, as its repository does on a retry.

@@ -24,6 +24,7 @@ const aSession = (id: string, title: string, isArchived: boolean, messageCount =
     : null,
   messageCount,
   replyMode: 'direct' as const,
+  mock: false,
   parameters: {},
 });
 

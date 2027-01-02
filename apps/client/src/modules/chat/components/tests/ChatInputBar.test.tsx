@@ -265,6 +265,7 @@ describe('ChatInputBar at a spent Spend allowance', () => {
         archivedAt: null,
         messageCount: 2,
         replyMode: 'run',
+        mock: false,
         parameters: {},
         activeStreamId: null,
         activeRunId: null,

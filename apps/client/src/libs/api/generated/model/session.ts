@@ -25,5 +25,7 @@ export interface Session {
   messageCount: number;
   /** The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation */
   replyMode: SessionReplyMode;
+  /** Whether the Session was created as a Mock Session */
+  mock: boolean;
   parameters: Parameters;
 }

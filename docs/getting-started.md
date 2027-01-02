@@ -54,6 +54,11 @@ Run Nebula Chat on your own machine.
 
 Next time you only need `docker compose up -d` and `pnpm dev`. After pulling changes, run `pnpm install` and `pnpm db:migrate` first.
 
+## Without an LLM key
+
+Set `MOCK_MODE=only` in both `apps/server/.env` and `apps/worker/.env`. Every Direct reply then comes from a script, calls no provider and
+costs nothing. Runs have no scripts yet, so they are refused. Production does not start with this setting.
+
 ## Without an email provider
 
 You can sign up locally with any address. The verification email fails and the server logs the error, so mark the account as
@@ -97,7 +102,7 @@ The app runs without any of these. The `.env.example` files describe every setti
 
 ## Troubleshooting
 
-**The worker says at least one LLM key must be set.** Add the key to `apps/worker/.env` and save. The worker restarts by itself.
+**The worker says at least one LLM key must be set.** Add the key to `apps/worker/.env` and save, or go [without one](#without-an-llm-key). The worker restarts by itself.
 
 **Replies never start.** Check that the worker answers on <http://localhost:3001/health>, and read its lines in the `pnpm dev` output. A
 wrong API key or an account without credit shows up there.

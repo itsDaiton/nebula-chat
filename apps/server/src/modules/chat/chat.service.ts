@@ -10,6 +10,7 @@ import { parametersForReply } from '@server/modules/chat/chat.parameters';
 import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat/chat.types';
 import { liveService } from '@server/modules/live/live.service';
 import { messageService } from '@server/modules/message/message.service';
+import { mockSessionService } from '@server/modules/mockSession/mockSession.service';
 import { replyProvidersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
 import { runService } from '@server/modules/run/run.service';
 import { streamService } from '@server/modules/stream/stream.service';
@@ -79,6 +80,7 @@ const persistMessage = (
     if (session.archivedAt) {
       throw new ConflictError('This Session is archived. Restore it before sending a Message.');
     }
+    const mock = mockSessionService.isMockReply(session);
     // The next Message answers a Run waiting on its question, whatever its mode. Claiming the Run and
     // saving the answer share this transaction, so the timeout job and the answer settle it once.
     const waiting = await runService.claimWaitingTx(tx, sessionId, userId);
@@ -104,7 +106,7 @@ const persistMessage = (
       const run = await runService.createTx(tx, { userId, sessionId, messageId: message.id });
       return { kind: 'run', runId: run.id };
     };
-    return { messageId: message.id, reply: await planReply(), providers };
+    return { messageId: message.id, reply: await planReply(), providers, mock };
   });
 
 /** Enqueues the job that writes the planned reply. */
@@ -145,7 +147,7 @@ export const chatService = {
   ): Promise<SentMessage> {
     const userId = user.id;
     assertWithinTokenLimit(input.content);
-    const { messageId, reply, providers } = await persistMessage(
+    const { messageId, reply, providers, mock } = await persistMessage(
       sessionId,
       userId,
       input,
@@ -155,10 +157,9 @@ export const chatService = {
 
     // The assistant Message is persisted under the stream's id, so one id names both.
     const streamId = randomUUID();
-    // A Guest holds no Own key. The reference is looked up again here, from the facts the allowance hook used.
-    const { keyRefs } = user.isAnonymous
-      ? { keyRefs: undefined }
-      : await selectOwnKeys(userId, providers);
+    // A Guest holds no Own key and a mock reply uses none. Looked up again here, from the facts the allowance hook used.
+    const { keyRefs } =
+      user.isAnonymous || mock ? { keyRefs: undefined } : await selectOwnKeys(userId, providers);
     const refs = keyRefs && { keyRefs };
     await streamService.register(streamId, sessionId, userId);
 

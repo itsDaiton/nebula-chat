@@ -26,6 +26,8 @@ export interface SessionDetail {
   messageCount: number;
   /** The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation */
   replyMode: SessionDetailReplyMode;
+  /** Whether the Session was created as a Mock Session */
+  mock: boolean;
   parameters: Parameters;
   /** The reply still being produced for this Session, to re-attach to with `GET /api/streams/{streamId}`; null when none is in flight */
   activeStreamId: string | null;

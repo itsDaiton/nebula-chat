@@ -66,6 +66,7 @@ const aNewSession = {
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  mock: false,
   parameters: {},
   activeStreamId: null,
   activeRunId: null,

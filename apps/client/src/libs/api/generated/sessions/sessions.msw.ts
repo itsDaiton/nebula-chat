@@ -11,6 +11,7 @@ import type { HttpResponseResolver, PathParams, RequestHandlerOptions } from 'ms
 
 import type {
   CreateSessionBody,
+  MockSessionOptions,
   RenameSessionBody,
   Session,
   SessionDetail,
@@ -31,6 +32,7 @@ export const getCreateSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  mock: faker.datatype.boolean(),
   parameters: {
     effort: faker.helpers.arrayElement([
       faker.helpers.arrayElement([
@@ -68,6 +70,7 @@ export const getListSessionsResponseMock = (
       ]),
       messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
       replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+      mock: faker.datatype.boolean(),
       parameters: {
         effort: faker.helpers.arrayElement([
           faker.helpers.arrayElement([
@@ -112,6 +115,7 @@ export const getSearchSessionsResponseMock = (
     ]),
     messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
     replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+    mock: faker.datatype.boolean(),
     parameters: {
       effort: faker.helpers.arrayElement([
         faker.helpers.arrayElement([
@@ -153,6 +157,7 @@ export const getArchiveSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  mock: faker.datatype.boolean(),
   parameters: {
     effort: faker.helpers.arrayElement([
       faker.helpers.arrayElement([
@@ -188,6 +193,7 @@ export const getRestoreSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  mock: faker.datatype.boolean(),
   parameters: {
     effort: faker.helpers.arrayElement([
       faker.helpers.arrayElement([
@@ -223,6 +229,7 @@ export const getRenameSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  mock: faker.datatype.boolean(),
   parameters: {
     effort: faker.helpers.arrayElement([
       faker.helpers.arrayElement([
@@ -258,6 +265,7 @@ export const getGetSessionResponseMock = (
   ]),
   messageCount: faker.number.int({ min: -9007199254740991, max: 9007199254740991 }),
   replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+  mock: faker.datatype.boolean(),
   parameters: {
     effort: faker.helpers.arrayElement([
       faker.helpers.arrayElement([
@@ -287,6 +295,22 @@ export const getGetSessionResponseMock = (
     },
     null,
   ]),
+  ...overrideResponse,
+});
+
+export const getGetMockSessionOptionsResponseMock = (
+  overrideResponse: Partial<Extract<MockSessionOptions, object>> = {},
+): MockSessionOptions => ({
+  allowed: faker.datatype.boolean(),
+  only: faker.datatype.boolean(),
+  scenarios: Array.from({ length: faker.number.int({ min: 1, max: 100 }) }, (_, i) => i + 1).map(
+    () => ({
+      id: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      label: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      replyMode: faker.helpers.arrayElement(['direct', 'run'] as const),
+      prompt: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    }),
+  ),
   ...overrideResponse,
 });
 
@@ -455,6 +479,30 @@ export const getGetSessionMockHandler = (
     options,
   );
 };
+
+export const getGetMockSessionOptionsMockHandler = (
+  overrideResponse?:
+    | MockSessionOptions
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<MockSessionOptions> | MockSessionOptions),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/mock-session',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetMockSessionOptionsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
 export const getSessionsMock = () => [
   getCreateSessionMockHandler(),
   getListSessionsMockHandler(),
@@ -463,4 +511,5 @@ export const getSessionsMock = () => [
   getRestoreSessionMockHandler(),
   getRenameSessionMockHandler(),
   getGetSessionMockHandler(),
+  getGetMockSessionOptionsMockHandler(),
 ];

@@ -22,6 +22,8 @@ import type { StreamChat } from '@worker/directReplies/streamChat';
 import { callModel } from '@worker/llm/callModel';
 import type { Prompts } from '@worker/llm/prompts';
 import { loadConversation } from '@worker/messages/loadConversation';
+import { replySource } from '@worker/mock/mockReply';
+import type { MockReplies } from '@worker/mock/mockReply';
 import type { ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import { recordCachedModelCall, recordModelCall } from '@worker/modelCalls/recordModelCall';
 import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
@@ -37,6 +39,7 @@ export type DirectReplyDeps = ReplyEndDeps & {
   streamChat: StreamChat;
   prompts: Prompts;
   keys: KeyResolverFactory;
+  mock: MockReplies;
   /** How often the model call checks for a cancel request. Default 1 s. */
   cancelPollMs?: number;
 };
@@ -63,7 +66,7 @@ export const executeDirectReply = async (
 ): Promise<void> => {
   const { store, cache, ledger, logger } = deps;
   const { streamId, sessionId, userId } = job;
-  const keys = deps.keys({ userId, keyRefs: job.keyRefs });
+  const jobKeys = deps.keys({ userId, keyRefs: job.keyRefs });
   const startMs = Date.now();
   const tokens: string[] = [];
   let model: string | undefined;
@@ -77,7 +80,7 @@ export const executeDirectReply = async (
     {
       ...deps,
       reply: job,
-      keys,
+      keys: jobKeys,
       label: 'Direct reply',
       event: 'chat.reply.completed',
       attributes: () => ({
@@ -96,6 +99,7 @@ export const executeDirectReply = async (
       const session = await store.findSession(sessionId, userId);
       if (!session) throw new NotFoundError('Session', sessionId);
       model = session.model;
+      const { mock, keys, baseUrl, cacheKeyModel } = replySource(deps.mock, session, jobKeys);
       const { userMessage, history } = await loadConversation(store, sessionId, job.messageId);
       const catalogModel = findModel(session.model);
       if (!catalogModel) throw new BadRequestError(`Unsupported model: ${session.model}`);
@@ -110,6 +114,7 @@ export const executeDirectReply = async (
         userId,
         sessionId,
         ownKey: keys.isOwn(target.provider),
+        mock,
       };
       // A reply stopped while its job waited in the queue never reaches the model.
       await checkCancelled();
@@ -123,7 +128,12 @@ export const executeDirectReply = async (
         events.push({ type: 'usage', ...reported });
       };
 
-      const cacheKey = replyCacheKey(sessionId, session.model, parameters, userMessage.content);
+      const cacheKey = replyCacheKey(
+        sessionId,
+        cacheKeyModel(session.model),
+        parameters,
+        userMessage.content,
+      );
       // Regenerate skips the lookup; its capture below then overwrites the entry (ADR-0009).
       const hit = job.regenerate ? null : await readCachedReply(cache, cacheKey);
       if (hit) {
@@ -143,6 +153,7 @@ export const executeDirectReply = async (
         ...target,
         parameters,
         apiKey,
+        baseUrl: await baseUrl(),
         systemPrompt: deps.prompts.directReply,
         history,
         userMessage: userMessage.content,

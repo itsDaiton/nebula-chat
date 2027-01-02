@@ -232,6 +232,9 @@ components:
           description: >-
             The Session's Reply mode: `direct` for Direct replies or `run` for
             Runs (Registered users only); fixed at creation
+        mock:
+          type: boolean
+          description: Whether the Session was created as a Mock Session
         parameters:
           $ref: '#/components/schemas/Parameters'
       required:
@@ -242,6 +245,7 @@ components:
         - archivedAt
         - messageCount
         - replyMode
+        - mock
         - parameters
       additionalProperties: false
     Parameters:
@@ -306,6 +310,9 @@ components:
           description: >-
             The Session's Reply mode: `direct` for Direct replies or `run` for
             Runs (Registered users only); fixed at creation
+        mock:
+          type: boolean
+          description: Whether the Session was created as a Mock Session
         parameters:
           $ref: '#/components/schemas/Parameters'
         snippet:
@@ -321,6 +328,7 @@ components:
         - archivedAt
         - messageCount
         - replyMode
+        - mock
         - parameters
       additionalProperties: false
     SessionDetail:
@@ -362,6 +370,9 @@ components:
           description: >-
             The Session's Reply mode: `direct` for Direct replies or `run` for
             Runs (Registered users only); fixed at creation
+        mock:
+          type: boolean
+          description: Whether the Session was created as a Mock Session
         parameters:
           $ref: '#/components/schemas/Parameters'
         activeStreamId:
@@ -424,6 +435,7 @@ components:
         - archivedAt
         - messageCount
         - replyMode
+        - mock
         - parameters
         - activeStreamId
         - activeRunId
@@ -537,6 +549,49 @@ components:
         - contextMessages
         - unansweredRunId
         - createdAt
+      additionalProperties: false
+    MockSessionOptions:
+      type: object
+      properties:
+        allowed:
+          type: boolean
+          description: Whether the caller may start a Mock Session
+        only:
+          type: boolean
+          description: Whether every Session is a Mock Session, whatever it was created as
+        scenarios:
+          maxItems: 100
+          type: array
+          items:
+            $ref: '#/components/schemas/MockScenario'
+          description: The scripted replies; empty for a caller who may not start one
+      required:
+        - allowed
+        - only
+        - scenarios
+      additionalProperties: false
+    MockScenario:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+          description: The name people see, e.g. "Normal reply"
+        replyMode:
+          type: string
+          enum:
+            - direct
+            - run
+          description: The Reply mode the scenario plays in
+        prompt:
+          type: string
+          description: The Message that plays it
+      required:
+        - id
+        - label
+        - replyMode
+        - prompt
       additionalProperties: false
     ModelCatalog:
       type: object
@@ -3749,7 +3804,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '409':
-          description: Session is archived — restore it first
+          description: >-
+            Session is archived — restore it first; or a Mock Session while mock
+            is turned off
           content:
             application/json:
               schema:
@@ -3870,6 +3927,13 @@ paths:
                   description: >-
                     The Session's Reply mode: `direct` for Direct replies or
                     `run` for Runs (Registered users only); fixed at creation
+                mock:
+                  default: false
+                  description: >-
+                    Start a Mock Session, whose replies come from a script and
+                    cost nothing; fixed at creation. Refused unless `GET
+                    /api/mock-session` says the caller may
+                  type: boolean
               required:
                 - title
       security:
@@ -3882,7 +3946,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
         '400':
-          description: Invalid request body
+          description: Invalid request body, or a Mock Session with Runs
           content:
             application/json:
               schema:
@@ -3894,7 +3958,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '403':
-          description: A Guest asked for a Run Session
+          description: >-
+            A Guest asked for a Run Session, or the caller may not start a Mock
+            Session
           content:
             application/json:
               schema:
@@ -4370,6 +4436,39 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '404':
           description: Session not found or not owned by the caller
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/mock-session:
+    get:
+      operationId: getMockSessionOptions
+      summary: Get Mock Session options
+      tags:
+        - Sessions
+      description: >-
+        Whether the caller may start a Mock Session, whose replies come from a
+        script and cost nothing, and the scenarios it can play
+
+
+        Access: user
+      security:
+        - cookieAuth: []
+      responses:
+        '200':
+          description: What the caller may start
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MockSessionOptions'
+        '401':
+          description: No auth session
           content:
             application/json:
               schema:

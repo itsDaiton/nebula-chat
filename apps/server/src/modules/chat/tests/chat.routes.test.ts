@@ -1,6 +1,6 @@
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { fromPartial } from '@total-typescript/shoehorn';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MODEL_CATALOG } from '@nebula-chat/contracts';
 import type { DirectReplyJob, RunJob } from '@nebula-chat/contracts';
 import { liveChannel, parseLiveMessage } from '@nebula-chat/redis';
@@ -491,6 +491,59 @@ describe('POST /api/sessions/:sessionId/messages', () => {
     expect(res.json().message).toMatch(/restore/i);
     expect(messageRepo.createTx).not.toHaveBeenCalled();
     expect(enqueued).toEqual([]);
+  });
+
+  describe('to a Mock Session', () => {
+    const MOCK_SESSION = fromPartial<
+      NonNullable<Awaited<ReturnType<typeof sessionRepository.findOwned>>>
+    >({
+      id: SESSION_ID,
+      userId: REGISTERED_USER_ID,
+      model: 'gpt-6-luna',
+      parameters: {},
+      replyMode: 'direct',
+      mock: true,
+    });
+    afterEach(() => {
+      env.MOCK_MODE = 'off';
+    });
+
+    it('is refused with a clear Conflict, and stores nothing, once mock is off', async () => {
+      sessionRepo.findOwned.mockResolvedValue(MOCK_SESSION);
+
+      const res = await send(validBody);
+
+      expect(res.statusCode).toBe(409);
+      expect(res.json()).toMatchObject({
+        error: 'Conflict',
+        message: 'This is a Mock Session, and Mock Sessions are turned off.',
+      });
+      expect(messageRepo.createTx).not.toHaveBeenCalled();
+      expect(enqueued).toEqual([]);
+    });
+
+    it.each([
+      ['admin', MOCK_SESSION],
+      ['only', { ...MOCK_SESSION, mock: false }],
+    ] as const)('is queued without an Own key with MOCK_MODE %s', async (mode, session) => {
+      env.MOCK_MODE = mode;
+      sessionRepo.findOwned.mockResolvedValue(session);
+      ownKeyRepo.findValid.mockResolvedValue([{ id: OPENAI_KEY_ID, provider: 'openai' }]);
+
+      expect((await send(validBody)).statusCode).toBe(202);
+      expect(ownKeyRepo.findValid).not.toHaveBeenCalled();
+      expect(enqueued).toHaveLength(1);
+      expect(enqueued[0]).not.toHaveProperty('keyRefs');
+    });
+
+    it('costs nothing, so a spent allowance never refuses it', async () => {
+      env.MOCK_MODE = 'admin';
+      sessionRepo.findOwned.mockResolvedValue(MOCK_SESSION);
+      modelCallRepo.sumCostUsd.mockResolvedValue(env.SPEND_ALLOWANCE_USD);
+
+      expect((await send(validBody)).statusCode).toBe(202);
+      expect(ownKeyRepo.findValid).not.toHaveBeenCalled();
+    });
   });
 
   it('answers 413 for a Message over the prompt token budget, before persisting it', async () => {

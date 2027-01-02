@@ -22,6 +22,8 @@ reply for the worker, and relays the reply stream (ADR-0014). Specifics worth kn
 - At enqueue `sendMessage` adds `keyRefs` (a stored Own key's id per provider) for each provider the reply calls where the
   User has a `valid` key (`ownKey.selection`); a Direct reply's provider is its Model's, a Run's is `RUN_PROVIDERS`.
   The Spend allowance hook asks the same function, so a reply is exempt exactly when every provider it calls has a `valid` key.
+- A mock reply (`mockSessionService.isMockReply`, ADR-0046) carries no `keyRefs` and is exempt from the Spend allowance, as it costs nothing. A Message to a
+  Mock Session while `MOCK_MODE` is `off` is refused with 409 `Conflict`.
 - The catalog is served as `GET /api/models` (any session, cached privately for an hour) with its `version` and `hash`, and `modelIdSchema` derives from it,
   so a Session can only be bound to a Model in the catalog (400 `Validation` otherwise). A Retired model (`retired` in the
   catalog) is refused with 410 `ModelRetired` when a send would bind the Session to it or a Direct reply would call it;

@@ -28,6 +28,7 @@ import type {
   CreateSessionBody,
   ErrorEnvelope,
   ListSessionsParams,
+  MockSessionOptions,
   RenameSessionBody,
   SearchSessionsParams,
   Session,
@@ -1083,6 +1084,164 @@ export function useGetSession<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+/**
+ * Whether the caller may start a Mock Session, whose replies come from a script and cost nothing, and the scenarios it can play
+ *
+ * Access: user
+ * @summary Get Mock Session options
+ */
+export const getMockSessionOptions = (
+  options?: SecondParameter<typeof axiosClient>,
+  signal?: AbortSignal,
+) => {
+  return axiosClient<MockSessionOptions>(
+    { url: `/api/mock-session`, method: 'GET', signal },
+    options,
+  );
+};
+
+export const getGetMockSessionOptionsQueryKey = () => {
+  const queryKey = [`/api/mock-session`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getMockSessionOptions>>,
+    ErrorType<ErrorEnvelope>
+  >;
+};
+
+export const getGetMockSessionOptionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMockSessionOptions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getMockSessionOptions>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof axiosClient>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMockSessionOptionsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMockSessionOptions>>> = ({ signal }) =>
+    getMockSessionOptions(requestOptions, signal);
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMockSessionOptions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMockSessionOptions>>, TError> };
+};
+
+export type GetMockSessionOptionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMockSessionOptions>>
+>;
+export type GetMockSessionOptionsQueryError = ErrorType<ErrorEnvelope>;
+
+/**
+ * Whether the caller may start a Mock Session, whose replies come from a script and cost nothing, and the scenarios it can play
+ *
+ * Access: user
+ * @summary Get Mock Session options
+ */
+export function useGetMockSessionOptions<
+  TData = Awaited<ReturnType<typeof getMockSessionOptions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMockSessionOptions>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMockSessionOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getMockSessionOptions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof axiosClient>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMockSessionOptions>>, TError>;
+};
+/**
+ * Whether the caller may start a Mock Session, whose replies come from a script and cost nothing, and the scenarios it can play
+ *
+ * Access: user
+ * @summary Get Mock Session options
+ */
+export function useGetMockSessionOptions<
+  TData = Awaited<ReturnType<typeof getMockSessionOptions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMockSessionOptions>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMockSessionOptions>>,
+          TError,
+          Awaited<ReturnType<typeof getMockSessionOptions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof axiosClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMockSessionOptions>>, TError>;
+};
+/**
+ * Whether the caller may start a Mock Session, whose replies come from a script and cost nothing, and the scenarios it can play
+ *
+ * Access: user
+ * @summary Get Mock Session options
+ */
+export function useGetMockSessionOptions<
+  TData = Awaited<ReturnType<typeof getMockSessionOptions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMockSessionOptions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof axiosClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMockSessionOptions>>, TError>;
+};
+/**
+ * Whether the caller may start a Mock Session, whose replies come from a script and cost nothing, and the scenarios it can play
+ *
+ * Access: user
+ * @summary Get Mock Session options
+ */
+export function useGetMockSessionOptions<
+  TData = Awaited<ReturnType<typeof getMockSessionOptions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMockSessionOptions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof axiosClient>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMockSessionOptions>>, TError>;
+} {
+  const queryOptions = getGetMockSessionOptionsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getMockSessionOptions>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

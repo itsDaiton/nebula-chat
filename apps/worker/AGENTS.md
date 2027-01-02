@@ -74,6 +74,10 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
   (`node:crypto` only), the Drizzle `OwnKeyStore` (port in `ownKeyStore.ts`) sits beside it, `validateOwnKey.ts` checks a stored key against its provider's
   model-list endpoint, and `rewrapOwnKeys.ts` moves every key to the current version. `keyResolver.ts` is the key resolver: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other. Both are jobs (`own-key-validation`,
   `own-key-rewrap`) the server enqueues; the worker only consumes them.
+- `mock/` — Mock Sessions (ADR-0046): `mockProvider.ts` starts and stops the in-process fake of the OpenAI and Anthropic APIs (aimock, loopback only, loaded
+  and started by the first mock reply), `scripts.ts` holds what each scenario of the contracts' `MOCK_SCENARIOS` answers, and `mockReply.ts` decides from the
+  stored Session and `MOCK_MODE` whether a reply is mock and hands the runner its address and placeholder keys. A mock reply that cannot be served fails; it
+  never falls back to a real provider. Runs have no scripts yet, so a Run in a Mock Session fails before its first Model call.
 - `live/` — `publishLiveEvent.ts` tells every open tab of a User what changed, over the Live channel (ADR-0040): call it after the write commits; a failed publish is a `warn`, never a failed job.
 - `purge/` — the daily Purge (ADR-0028): `executePurge.ts` picks the Users and Guests past their thresholds, erases each in
   its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `purgeStore.ts`) sits beside it. `jobs/schedulePurge.ts`
