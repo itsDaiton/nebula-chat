@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.4](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.6.3...nebula-chat-worker-v3.6.4) (2027-01-02)
+
+
+### Bug Fixes
+
+* **worker:** group the Run files into folders ([#1550](https://github.com/itsDaiton/nebula-chat/issues/1550)) ([7f30410](https://github.com/itsDaiton/nebula-chat/commit/7f30410c3a906990c6acd0993c49f4aa079f45d3))
+
 ## [3.6.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.6.2...nebula-chat-worker-v3.6.3) (2027-01-02)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.6.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.6.0...nebula-chat-contracts-v2.6.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* group and shorten auth and contracts file names ([#1551](https://github.com/itsDaiton/nebula-chat/issues/1551)) ([b58fe46](https://github.com/itsDaiton/nebula-chat/commit/b58fe4612e66e6d5dff1f900cfdf9272cfb2e64c))
+
 ## [2.6.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.5.0...nebula-chat-contracts-v2.6.0) (2027-01-01)
 
 
