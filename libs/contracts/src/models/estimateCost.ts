@@ -1,4 +1,4 @@
-import { getModel } from './modelCatalog';
+import { getModel } from './load';
 
 export type TokenUsage = {
   /** Input tokens billed at the full input rate: those not served from the provider's prompt cache. */

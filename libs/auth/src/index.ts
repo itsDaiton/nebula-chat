@@ -7,7 +7,7 @@ export type { SocialProviderCredentials } from './socialProviders';
 export { findAdminRefusal } from './admin/refusal';
 
 // Account deletion: what of a deleted User lives outside Postgres
-export type { OnUserDeleted } from './accountDeletion/userDeletion';
+export type { OnUserDeleted } from './accountDeletion/hooks';
 
 // Transactional email (verification + password reset, ADR-0021)
 export { createResendEmailSender } from './email/resend';

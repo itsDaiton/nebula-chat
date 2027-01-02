@@ -506,7 +506,7 @@ session, clears the cookie and answers `{ success: true, message: "User deleted"
 Nothing is deleted: the User, their Sessions and Messages stay for the 30 days before the Purge. A `token` in the body is
 refused, since better-auth would honour one with a hard delete.
 
-`user.deleteUser`'s `beforeDelete`/`afterDelete` hooks ([`userDeletion.ts`](../libs/auth/src/accountDeletion/userDeletion.ts)) and the
+`user.deleteUser`'s `beforeDelete`/`afterDelete` hooks ([`hooks.ts`](../libs/auth/src/accountDeletion/hooks.ts)) and the
 server's `onUserDeleted` callback (the Profile image file) are not reached by this endpoint any more; they stay for the Purge.
 
 ### Pending deletion: sign-in, restore and sign-up

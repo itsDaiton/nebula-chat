@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createConnector } from '../connector';
+import { createConnector } from '../connection/connector';
 import { createFlags } from '../flags';
 import type { FlagConnection } from '../flags';
 

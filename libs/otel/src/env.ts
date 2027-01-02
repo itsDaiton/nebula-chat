@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { DIAG_LEVEL_NAMES } from './diagLevels';
-import { LOG_LEVELS } from './logLevels';
-import type { LogLevel } from './logLevels';
+import { DIAG_LEVEL_NAMES } from './diag/levels';
+import { LOG_LEVELS } from './logging/levels';
+import type { LogLevel } from './logging/levels';
 
 // An override may also mute a component outright.
 const OVERRIDE_LEVELS: readonly string[] = [...LOG_LEVELS, 'silent'];

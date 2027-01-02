@@ -10,7 +10,7 @@ import type { ErrorEnvelope } from '../model/errorEnvelope';
 
 import type { GrantAdminBody } from '../model/grantAdminBody';
 
-import { apiFetch } from '../../apiFetch';
+import { apiFetch } from '../../fetch';
 
 const getHeaders = (
   ...sources: (

@@ -1,4 +1,4 @@
-import type { Model } from './modelCatalog';
+import type { Model } from './load';
 import { EFFORT_LEVELS, withinMeteredCap } from './parameters';
 import type { Effort, ModelParameters, ResolvedParameters } from './parameters';
 

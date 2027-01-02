@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { modelProviderSchema } from './models/modelCatalog';
+import { modelProviderSchema } from './models/load';
 
 /**
  * Which stored Own key each provider's Model calls use: a row id, never a key (ADR-0013, ADR-0037).

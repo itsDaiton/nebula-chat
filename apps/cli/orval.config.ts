@@ -26,7 +26,7 @@ export default defineConfig({
           ...(description ? [description] : []),
         ],
         mutator: {
-          path: './src/api/apiFetch.ts',
+          path: './src/api/fetch.ts',
           name: 'apiFetch',
         },
       },

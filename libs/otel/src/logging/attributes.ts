@@ -1,0 +1,92 @@
+import type { OwnKeyStatus, RunEndStatus } from '@nebula-chat/contracts';
+import type { LogEventName } from './eventNames';
+
+/**
+ * The attribute catalogue: every key a log line may carry. Keys are flat dotted strings (Pino doesn't deep-merge), following OTel semantic conventions or `nebula.*`.
+ * The Session is `nebula.session.id`, never `session.id`, which OTel reserves for a client browsing session.
+ */
+
+/**
+ * The subsystems a line can come from, bound as `nebula.component` by
+ * `componentLogger`. Also the names `levelOverrides` keys on.
+ */
+export type LogComponent = 'auth' | 'chat' | 'http' | 'llm' | 'otel' | 'redis';
+
+type LogAttributeValues = {
+  'event.name': LogEventName;
+  // Service (also stamped as base fields by createLogger)
+  'service.name': string;
+  'service.version': string;
+  'deployment.environment.name': string;
+  // Request
+  'http.request.method': string;
+  'url.path': string;
+  /** The matched route template (`/api/sessions/:sessionId`), not the raw path. */
+  'http.route': string;
+  'http.response.status_code': number;
+  'http.request.id': string;
+  'server.address': string;
+  'server.port': number;
+  // Error
+  err: unknown;
+  /**
+   * The classification the caller was told: the `AppError` code, `Internal` when
+   * unclassified. The class name is already in `err.type`.
+   */
+  'error.type': string;
+  // LLM
+  'gen_ai.provider.name': string;
+  'gen_ai.request.model': string;
+  'gen_ai.usage.input_tokens': number;
+  'gen_ai.usage.output_tokens': number;
+  // User
+  'user.id': string;
+  'nebula.user.kind': 'guest' | 'registered';
+  // Domain
+  'nebula.session.id': string;
+  /** The user Message a unit of work answers. */
+  'nebula.message.id': string;
+  /** The assistant Message a Direct reply produced. */
+  'nebula.reply.message.id': string;
+  'nebula.run.id': string;
+  'nebula.agent.name': string;
+  'nebula.job.id': string;
+  'nebula.cache.key': string;
+  /** A Profile image file's path inside its storage bucket. */
+  'nebula.profile_image.key': string;
+  // Subsystem
+  'nebula.component': LogComponent;
+  // Purge
+  'nebula.purge.pending_users': number;
+  'nebula.purge.guests': number;
+  'nebula.purge.failed': number;
+  // Own keys: ids and outcomes only, never a key or ciphertext
+  'nebula.own_key.id': string;
+  'nebula.own_key.status': Exclude<OwnKeyStatus, 'pending'>;
+  'nebula.own_key.rewrapped': number;
+  'nebula.own_key.failed': number;
+  /** The WebSocket close code a Live channel socket ended with. */
+  'nebula.live.close_code': number;
+  // Outcome
+  'nebula.duration_ms': number;
+  'nebula.outcome': RunEndStatus | 'rate_limited';
+  // Trace (stamped by createLogger's mixin inside an active span)
+  trace_id: string;
+  span_id: string;
+  // Adapters: extra arguments a third-party logger passed alongside its message
+  args: unknown[];
+};
+
+type LogAttributeKey = keyof LogAttributeValues;
+
+/**
+ * What a log call may carry. Every key is optional and may be `undefined`, which
+ * Pino drops from the line — so "when it exists" needs no conditional spread.
+ */
+export type LogAttributes = { [K in LogAttributeKey]?: LogAttributeValues[K] | undefined };
+
+/**
+ * `A` restricted to catalogue keys. An object literal already gets excess
+ * property checks; this also rejects an unknown key held in a variable.
+ */
+export type KnownAttributes<A> = A & Record<Exclude<keyof A, LogAttributeKey>, never>;

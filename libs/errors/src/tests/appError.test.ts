@@ -20,8 +20,8 @@ import {
   UnauthorizedError,
   ValidationError,
 } from '../appError';
-import { GENERIC_ERROR_MESSAGE } from '../errorCodes';
-import { errorEnvelopeSchema } from '../errorEnvelope';
+import { GENERIC_ERROR_MESSAGE } from '../codes';
+import { errorEnvelopeSchema } from '../envelope';
 
 describe('AppError', () => {
   it('is named after its class, so logs say what went wrong', () => {

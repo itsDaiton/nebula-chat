@@ -1,21 +1,21 @@
 // Logger
-export { createLogger } from './logger';
-export { createServiceLogger } from './serviceLogger';
-export type { Logger } from './logger';
+export { createLogger } from './logging/logger';
+export { createServiceLogger } from './logging/service';
+export type { Logger } from './logging/logger';
 // Line conventions: the attribute + event catalogue and the typed writers
-export type { LogAttributes } from './attributes';
-export { logEvent } from './logEvent';
-export type { EventLogger } from './logEvent';
-export { bindAttributes } from './bindAttributes';
-export { logWithArgs } from './logWithArgs';
-export { componentLogger } from './componentLogger';
-export { REDACT_CENSOR } from './redaction';
-export { scrubSecrets } from './scrubSecrets';
+export type { LogAttributes } from './logging/attributes';
+export { logEvent } from './logging/event';
+export type { EventLogger } from './logging/event';
+export { bindAttributes } from './logging/bindAttributes';
+export { logWithArgs } from './logging/withArgs';
+export { componentLogger } from './logging/component';
+export { REDACT_CENSOR } from './redact/paths';
+export { scrubSecrets } from './redact/scrubSecrets';
 
 // Process wiring: env validation and graceful exit
 export { telemetryEnvShape } from './env';
 export { createShutdown } from './shutdown';
 // Tracing
-export { initTelemetry, shutdownTelemetry } from './tracing';
-export { injectTraceContext, withJobSpan, withSpan } from './propagation';
+export { initTelemetry, shutdownTelemetry } from './tracing/setup';
+export { injectTraceContext, withJobSpan, withSpan } from './tracing/propagation';
 export { metrics, SpanKind } from '@opentelemetry/api';

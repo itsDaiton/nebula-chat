@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import { afterConnect } from './connector';
+import { afterConnect } from './connection/connector';
 import type { RedisFlags } from './flags';
 import {
   REPLY_STREAM_RECORD_TTL_SECONDS,

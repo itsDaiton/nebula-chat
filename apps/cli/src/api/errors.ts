@@ -5,7 +5,7 @@ import {
   type ErrorEnvelope,
 } from '@nebula-chat/errors';
 import { z } from 'zod';
-import type { CliProfile } from '@cli/config/config';
+import type { CliProfile } from '@cli/config/load';
 import { AuthError, CliError, UsageError } from '@cli/errors';
 
 type Response = { status: number; data: unknown };
