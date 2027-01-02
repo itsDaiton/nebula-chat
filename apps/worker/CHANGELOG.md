@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.6.3](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.6.2...nebula-chat-worker-v3.6.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* move misplaced client utils and tests, unhook llm from replies ([#1546](https://github.com/itsDaiton/nebula-chat/issues/1546)) ([28a80fc](https://github.com/itsDaiton/nebula-chat/commit/28a80fc88c5d92f969543c8b5df8c724c76b4fde))
+
 ## [3.6.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.6.1...nebula-chat-worker-v3.6.2) (2027-01-01)
 
 

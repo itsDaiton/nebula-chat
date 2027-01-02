@@ -1,5 +1,14 @@
 # Changelog
 
+## [10.13.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.10...nebula-chat-v10.13.11) (2027-01-02)
+
+
+### Bug Fixes
+
+* **client:** make module imports run one way ([#1545](https://github.com/itsDaiton/nebula-chat/issues/1545)) ([3940368](https://github.com/itsDaiton/nebula-chat/commit/3940368f404a7451c7bc05275c24c0c74637b692))
+* hold every lib and app to its layer ([#1544](https://github.com/itsDaiton/nebula-chat/issues/1544)) ([9b8058f](https://github.com/itsDaiton/nebula-chat/commit/9b8058f0b1ec9b043c76c6e3611aaebbe2b13a2c))
+* move misplaced client utils and tests, unhook llm from replies ([#1546](https://github.com/itsDaiton/nebula-chat/issues/1546)) ([28a80fc](https://github.com/itsDaiton/nebula-chat/commit/28a80fc88c5d92f969543c8b5df8c724c76b4fde))
+
 ## [10.13.10](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.9...nebula-chat-v10.13.10) (2027-01-01)
 
 
