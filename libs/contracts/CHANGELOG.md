@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.7.0...nebula-chat-contracts-v2.7.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* group lib and CLI files into folders with short names ([#1557](https://github.com/itsDaiton/nebula-chat/issues/1557)) ([3310210](https://github.com/itsDaiton/nebula-chat/commit/3310210be55ffb0ec88d98aa1ba6f70fe1e3e636))
+
 ## [2.7.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-contracts-v2.6.1...nebula-chat-contracts-v2.7.0) (2027-01-02)
 
 
