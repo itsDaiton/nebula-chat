@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.0.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v7.0.1...nebula-chat-client-v7.0.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **client:** shorten file names and group components ([#1548](https://github.com/itsDaiton/nebula-chat/issues/1548)) ([407162b](https://github.com/itsDaiton/nebula-chat/commit/407162b1458987c805cef601eb951da72c7a6427))
+
 ## [7.0.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v7.0.0...nebula-chat-client-v7.0.1) (2027-01-02)
 
 
