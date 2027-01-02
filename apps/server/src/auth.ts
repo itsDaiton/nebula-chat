@@ -3,9 +3,9 @@ import type { AuthInstance } from '@nebula-chat/auth';
 import { db } from '@server/db';
 import { env } from '@server/env';
 import { logger } from '@server/logger';
-import { liveService } from '@server/modules/live/live.service';
-import { deleteProfileImageOfDeletedUser } from '@server/modules/profileImage/files/files.deletion';
-import { profileImageStore } from '@server/profileImageStore';
+import { liveService } from '@server/modules/live/service';
+import { deleteProfileImageOfDeletedUser } from '@server/modules/profileImage/files/deletion';
+import { profileImageStore } from '@server/imageStore';
 import { redis } from '@server/redis';
 import { socialProvidersFromEnv } from '@server/env/socialProviders';
 

@@ -1,7 +1,7 @@
 ---
 paths:
   - 'apps/server/src/errors/**'
-  - 'apps/server/src/**/*.service.ts'
+  - 'apps/server/src/**/service.ts'
   - 'libs/errors/**'
   - 'apps/cli/src/api/**'
   - 'apps/cli/src/commands/**'
@@ -36,7 +36,7 @@ subclass that matches the situation, imported from `@nebula-chat/errors`:
 
 The code decides the status: `ERROR_CODES` (`libs/errors/src/errorCodes.ts`) holds each code's status and fixed message, and the enum, `ERROR_STATUS` and `ERROR_MESSAGE` derive from it, so they cannot disagree.
 
-Throw from the service layer; the `errorHandler` exported from `errors/error.handler.ts` and registered in
+Throw from the service layer; the `errorHandler` exported from `errors/handler.ts` and registered in
 `buildApp()` catches everything and answers with the shared **error envelope**:
 
 ```json

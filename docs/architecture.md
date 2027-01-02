@@ -110,7 +110,7 @@ The server's Zod route schemas are the single source of the HTTP contract
 
 ```mermaid
 flowchart LR
-  routes["Server route schemas<br/>*.validation.ts"] -->|pnpm generate:openapi| spec["openapi/openapi.yaml"]
+  routes["Server route schemas<br/>validation.ts"] -->|pnpm generate:openapi| spec["openapi/openapi.yaml"]
   spec -->|"pnpm generate:api<br/>Orval, no Operator tag"| clientgen["Client hooks + MSW mocks<br/>apps/client/src/libs/api/generated"]
   spec -->|"pnpm generate:api<br/>Orval, Operator and Admin tags"| cligen["CLI fetch client<br/>apps/cli/src/api/generated"]
 ```

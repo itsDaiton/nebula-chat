@@ -1,0 +1,23 @@
+import type { z } from 'zod';
+import type { MessageRole } from '@nebula-chat/contracts';
+import type { messages } from '@nebula-chat/db';
+import type { messageIdParamsSchema } from '@server/modules/message/validation';
+
+export type CreateMessageDTO = {
+  sessionId: string;
+  role: MessageRole;
+  content: string;
+  tokenCount?: number | null;
+};
+
+export type MessageIdParams = z.infer<typeof messageIdParamsSchema>;
+
+export type MessageRow = typeof messages.$inferSelect;
+
+export type MessageWithMetaRow = MessageRow & {
+  model: string | null;
+  estimatedCostUsd: number | null;
+  contextTokens: number | null;
+  contextMessages: number | null;
+  unansweredRunId: string | null;
+};

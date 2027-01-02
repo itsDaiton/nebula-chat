@@ -6,9 +6,9 @@
   "src/env.ts",
   "src/db.ts",
   "src/auth.ts",
-  "src/profileImageStore.ts",
+  "src/imageStore.ts",
   "src/scripts/**",
   "src/test/**",
-  "src/**/*.types.ts",
-  "src/**/*.repository.ts"
+  "src/**/types.ts",
+  "src/**/repository.ts"
 ]

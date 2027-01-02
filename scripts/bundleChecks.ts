@@ -8,7 +8,7 @@ export type PatchedModule = { name: string; supportedVersions: string[] };
 
 // Packages that name their own path, each read and found harmless in a bundle.
 const HARMLESS_OWN_PATH: Record<string, string> = {
-  '@fastify/swagger': 'only for a default title and version, which openapi.plugin.ts sets',
+  '@fastify/swagger': 'only for a default title and version, which plugins/openapi.ts sets',
   '@grpc/grpc-js': 'only for the channelz and ORCA services, which nothing starts',
   bullmq: 'only for sandboxed processors in their own file',
   'import-in-the-middle': 'only in a comment',

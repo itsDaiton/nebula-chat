@@ -42,7 +42,7 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
 
 - `modules/<name>/` — one 5-layer module each (below): `chat`, `stream`, `session`, `message`,
   `model`, `profileImage`, `health` (the `/` and `/health` probes: validation and routes only, as it has no logic), `admin` (one feature folder per admin surface, each its own 5-layer module,
-  composed by `admin.routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/`
+  composed by `admin/routes.ts` under `/api/admin`: `admins/` (the Operator's `/api/internal/admins`), `users/`
   (`/api/admin/users`: list, read, a User's Sessions), `moderation/` (restore, grant or revoke Admin, ban and unban,
   under the same prefix), `sessions/` (`/api/admin/sessions` and the audited `/api/admin/sessions/:id`), `runs/`
   (every User's Runs, owner email left out; opening one is the audited `GET /api/runs/:runId`), `overview/` (activity
@@ -52,11 +52,11 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
   Messages and the Model call ledger)), `audit` (the Audit log
   writer and `GET /api/admin/audit`),
   `run` (`GET /api/runs/:runId`: a Run with its Brief and Steps for its owner, or for an Admin, whose read is audited; and the service that cancels Runs waiting on a Clarifying question: stop,
-  Archive, Ban), and `user` (a repository and `userService.touchLastActive`, the send path's `lastActiveAt` write), `modelCall` (a repository for the Spend allowance's monthly cost sum, and `modelCall.spend.ts`, the one definition of a Model call's cost: Operator spend with Own-key calls excluded, and a Message's cost with every call),
-  `live` (`GET /api/live`, the Live channel's WebSocket: `live.hub` holds this instance's sockets per User, `live.heartbeat` ends half-open ones, and any service calls `liveService.publish` after its write commits; `liveService.revoke` closes all of a User's sockets),
+  Archive, Ban), and `user` (a repository and `userService.touchLastActive`, the send path's `lastActiveAt` write), `modelCall` (a repository for the Spend allowance's monthly cost sum, and `modelCall/spend.ts`, the one definition of a Model call's cost: Operator spend with Own-key calls excluded, and a Message's cost with every call),
+  `live` (`GET /api/live`, the Live channel's WebSocket: `live/hub.ts` holds this instance's sockets per User, `live/heartbeat.ts` ends half-open ones, and any service calls `liveService.publish` after its write commits; `liveService.revoke` closes all of a User's sockets),
   `mockSession` (`GET /api/mock-session`: whether the caller may start a Mock Session and its scenarios; its service is the one reader of `MOCK_MODE`, which Session creation and the send path ask),
   and `ownKey` (`/api/own-keys`: Own keys encrypted to the worker public key, and the selection that picks the key reference sent at enqueue).
-  A module may add hooks (`<module>.hook.ts`, each exported as `<what>Hook`; see [server-modules](../../.claude/rules/server-modules.md)) and helpers beside its layers.
+  A module may add hooks (`hook.ts`, each exported as `<what>Hook`; see [server-modules](../../.claude/rules/server-modules.md)) and helpers beside its layers.
 - `plugins/` — Fastify plugins: request logging (and `logController`, Fastify's own-log hook), `db`, `redis`, `openapi` (the Swagger config and tag list, Swagger UI and `/openapi.json`; boot fails on a route tag it does not declare),
   `websocket` (`@fastify/websocket`, registered before any route; closes every socket with 1001 on shutdown),
   `rateLimit` (the limiter, keyed on `CF-Connecting-IP`), `privilegedRoutes` (the `/api/internal/*` and `/api/admin/*` scopes with their rate limits), and `authGate` (mounts `/api/auth/*` and answers `/api/auth/admin/*`, dot segments resolved, with NotFound; `@nebula-chat/auth` refuses them too,
@@ -64,27 +64,27 @@ script load through `dotenvx run` — single source of truth (see [server-env](.
   Its parts sit in `plugins/authGate/`: `sessionData` (`getSessionData`, what handlers read), `gates` (the session gates and `isActingAdmin`, for a route an Admin may use more widely than a User), `operatorGate`, `accessLevel`, `accessHook` and `authRoutes`.
 - `errors/` — the global error handler. `config/` — CORS allowlist, pagination. Security headers (helmet) and the mutation Origin check are root plugins in `plugins/`. `utils/` — small shared helpers,
   including `query/*` (the limit, cursor, order, boolean, search, time and id schemas, the page response, keyset cursors and page slicing every list builds from), `time/utcDays.ts` and `stats.ts` (the UTC-day ranges, day lists, SQL day bound and `sum`/`ratio` that Overview and Usage share),
-  and `http/*`, with `userLimit.hook.ts` (a route's per-User hourly cap).
+  and `http/*`, with `userLimit.ts` (a route's per-User hourly cap).
 - `test/` — the shared harness (`createTestApp`, reply streams, pub/sub, profile image store).
 
 Redis lives in the `@nebula-chat/redis` lib ([ADR-0009](../../docs/adr/0009-nebula-chat-redis-lib.md)),
-registered by `plugins/redis.plugin.ts`, which closes the job queue and then the toolkit on shutdown.
+registered by `plugins/redis.ts`, which closes the job queue and then the toolkit on shutdown.
 
 ---
 
 ## Module Pattern
 
-Every feature module follows this strict 5-layer convention. Add files in this order when creating a new module:
+Every feature module follows this strict 5-layer convention. Each file is named for its layer, since the folder already names the module. Add files in this order when creating a new module:
 
 ```text
-1. <module>.types.ts        — TypeScript types / DTOs (no logic)
-2. <module>.validation.ts   — Zod schemas for request body/params/query/response
-3. <module>.repository.ts   — Raw Drizzle queries; no business logic (omit if no DB access)
-4. <module>.service.ts      — Business logic; calls repository; never touches req/res
-5. <module>.routes.ts       — FastifyPluginCallbackZodOpenApi default export; schema blocks, hook chain and the handlers, which only call the service and send
+1. types.ts        — TypeScript types / DTOs (no logic)
+2. validation.ts   — Zod schemas for request body/params/query/response
+3. repository.ts   — Raw Drizzle queries; no business logic (omit if no DB access)
+4. service.ts      — Business logic; calls repository; never touches req/res
+5. routes.ts       — FastifyPluginCallbackZodOpenApi default export; schema blocks, hook chain and the handlers, which only call the service and send
 ```
 
-A module that serves several independent surfaces splits into feature folders (`modules/admin/<feature>/<feature>.<layer>.ts`), each with its own layers, so a change to one feature touches only its folder. The layer rules in `.dependency-cruiser.cjs` cover both depths. A module reads another module's data through that module's service, never its repository (same file).
+A module that serves several independent surfaces splits into feature folders (`modules/admin/<feature>/<layer>.ts`), each with its own layers, so a change to one feature touches only its folder. The layer rules in `.dependency-cruiser.cjs` cover both depths. A module reads another module's data through that module's service, never its repository (same file).
 
 New modules must be mounted in `buildApp()` in `src/app.ts` via `app.register(plugin, { prefix: '/api/<module>' })`.
 The one exception is `chat`, mounted at `/api`: sending lives under the Session it goes to
@@ -119,7 +119,7 @@ The backend uses `@server/*` as a path alias for `src/*`:
 
 ```ts
 import { db } from '@server/db';
-import { errorHandler } from '@server/errors/error.handler';
+import { errorHandler } from '@server/errors/handler';
 ```
 
 Never use relative paths in the backend. Aliases are configured in `tsconfig.json` and resolved at build time by `tsc-alias`.
