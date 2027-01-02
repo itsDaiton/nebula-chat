@@ -1,5 +1,12 @@
 # Changelog
 
+## [7.1.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v7.1.0...nebula-chat-client-v7.1.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **client:** group helpers and drop repeated folder words ([#1558](https://github.com/itsDaiton/nebula-chat/issues/1558)) ([bfa8dbd](https://github.com/itsDaiton/nebula-chat/commit/bfa8dbd68d6e4dd3348ec4253482a8569708aa47))
+
 ## [7.1.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-client-v7.0.2...nebula-chat-client-v7.1.0) (2027-01-02)
 
 
