@@ -3,11 +3,11 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { getModel, RUN_PROVIDERS } from '@nebula-chat/contracts';
 import { loadPrompts } from '@worker/llm/prompts';
-import { AGENTS, DELEGATES } from '@worker/runs/agentCatalog';
-import type * as CatalogModule from '@worker/runs/agentCatalog';
-import { agentHash } from '@worker/runs/agentHash';
+import { AGENTS, DELEGATES } from '@worker/runs/catalog/catalog';
+import type * as CatalogModule from '@worker/runs/catalog/catalog';
+import { agentHash } from '@worker/runs/catalog/hash';
 
-const AGENT_DIR = resolve(__dirname, '../../agents');
+const AGENT_DIR = resolve(__dirname, '../../../agents');
 const FILES = ['language', 'session', 'orchestrator', 'output', 'analyst', 'critic', 'researcher'];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the tests corrupt these fixtures on purpose, so no schema type fits
 type ShippedFiles = Record<string, any>;
@@ -56,7 +56,7 @@ describe('loading the Agent catalog', () => {
     vi.doMock('@worker/agents/analyst.json', () => ({
       default: { ...shippedFiles().analyst, ...edit },
     }));
-    return vi.importActual<typeof CatalogModule>('@worker/runs/agentCatalog');
+    return vi.importActual<typeof CatalogModule>('@worker/runs/catalog/catalog');
   };
 
   it('fails to load with a Model that is not in the catalog', async () => {

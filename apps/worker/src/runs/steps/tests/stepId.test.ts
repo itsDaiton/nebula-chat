@@ -6,7 +6,7 @@ import {
   timeoutStreamId,
   toolStepId,
   turnStepId,
-} from '@worker/runs/stepId';
+} from '@worker/runs/steps/stepId';
 
 const RUN = '11111111-1111-4111-8111-111111111111';
 

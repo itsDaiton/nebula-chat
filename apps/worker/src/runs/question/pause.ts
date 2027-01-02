@@ -2,8 +2,8 @@ import type { RunJob } from '@nebula-chat/contracts';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import { endStream } from '@worker/replies/replyStream';
 import type { ReplyEndDeps } from '@worker/replies/replyStream';
-import type { ClarifyingQuestion } from '@worker/runs/askUserTool';
-import type { RunStore } from '@worker/runs/runStore';
+import type { ClarifyingQuestion } from '@worker/runs/question/askUser';
+import type { RunStore } from '@worker/runs/stores/runStore';
 
 type PauseDeps = ReplyEndDeps & {
   runs: RunStore;

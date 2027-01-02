@@ -1,4 +1,4 @@
-import type { RunStateValues } from '@worker/runs/runState';
+import type { RunStateValues } from '@worker/runs/graph/state';
 
 /** `completed` only when every part of the Run did its work; a forced handoff still answers, from partial findings. */
 export const endStatusOf = (

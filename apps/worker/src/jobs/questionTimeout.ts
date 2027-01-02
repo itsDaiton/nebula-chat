@@ -3,8 +3,8 @@ import {
   clarifyingQuestionTimeoutJobSchema,
 } from '@nebula-chat/contracts';
 import { defineProcessor } from '@worker/jobs/defineProcessor';
-import { endClarifyingWait } from '@worker/runs/endClarifyingWait';
-import type { EndWaitDeps } from '@worker/runs/endClarifyingWait';
+import { endClarifyingWait } from '@worker/runs/question/endWait';
+import type { EndWaitDeps } from '@worker/runs/question/endWait';
 
 export const createClarifyingQuestionTimeoutProcessor = defineProcessor<
   typeof clarifyingQuestionTimeoutJobSchema,

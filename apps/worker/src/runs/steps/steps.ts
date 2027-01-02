@@ -3,15 +3,15 @@ import { getModel } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent, StepPhase } from '@nebula-chat/contracts';
 import { toErrorEnvelope } from '@nebula-chat/errors';
 import type { Logger } from '@nebula-chat/otel';
-import { agentStepId } from '@worker/runs/stepId';
+import { agentStepId } from '@worker/runs/steps/stepId';
 import { scrubError } from '@worker/modelCalls/scrubError';
 import type { KeyResolver } from '@worker/ownKeys/keyResolver';
-import type { AgentDefinition } from '@worker/runs/agentDefinition';
+import type { AgentDefinition } from '@worker/runs/catalog/definition';
 import type { ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
 import { recordModelCall } from '@worker/modelCalls/recordModelCall';
 import { billedTokens } from '@worker/llm/callUsage';
 import type { CallUsage } from '@worker/llm/callUsage';
-import type { StepStore } from '@worker/runs/stepStore';
+import type { StepStore } from '@worker/runs/stores/stepStore';
 import type { TokenTally } from '@worker/runs/tokenTally';
 
 export type StepContext = {

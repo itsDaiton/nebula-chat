@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { briefOf } from '@worker/runs/runState';
-import type { RunStateValues } from '@worker/runs/runState';
+import { briefOf } from '@worker/runs/graph/state';
+import type { RunStateValues } from '@worker/runs/graph/state';
 
 describe('briefOf', () => {
   it('returns the Brief the Brief node saved', () => {

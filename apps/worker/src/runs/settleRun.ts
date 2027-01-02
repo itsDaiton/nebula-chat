@@ -2,7 +2,7 @@ import type { BaseCheckpointSaver } from '@langchain/langgraph';
 import type { RunEndStatus } from '@nebula-chat/contracts';
 import type { ErrorEnvelope } from '@nebula-chat/errors';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
-import type { RunStore } from '@worker/runs/runStore';
+import type { RunStore } from '@worker/runs/stores/runStore';
 
 type UnfailedStatus = Exclude<RunEndStatus, 'failed'>;
 

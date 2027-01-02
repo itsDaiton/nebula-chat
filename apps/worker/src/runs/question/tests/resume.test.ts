@@ -1,7 +1,7 @@
 import { Command } from '@langchain/langgraph';
 import { NotFoundError } from '@nebula-chat/errors';
 import { describe, expect, it } from 'vitest';
-import { resumeInput } from '@worker/runs/resumeInput';
+import { resumeInput } from '@worker/runs/question/resume';
 
 const recent = [{ id: 'answer-1', content: 'Berlin' }];
 

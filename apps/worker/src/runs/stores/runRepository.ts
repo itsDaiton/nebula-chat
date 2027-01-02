@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { runs } from '@nebula-chat/db';
 import { db } from '@worker/db';
 import { messageRepository } from '@worker/messages/messageRepository';
-import type { RunStore } from '@worker/runs/runStore';
+import type { RunStore } from '@worker/runs/stores/runStore';
 
 /** The Postgres `RunStore`. Owner-scoped like the server's reads (ADR-0010 §2). */
 export const runRepository: RunStore = {

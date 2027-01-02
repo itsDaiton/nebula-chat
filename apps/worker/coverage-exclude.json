@@ -6,6 +6,6 @@
   "src/logger.ts",
   "src/db.ts",
   "src/redis.ts",
-  "src/runs/checkpointer.ts",
+  "src/runs/graph/checkpointer.ts",
   "src/**/*Repository.ts"
 ]

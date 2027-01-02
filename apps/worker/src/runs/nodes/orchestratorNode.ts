@@ -3,8 +3,8 @@ import type { LangGraphRunnableConfig } from '@langchain/langgraph';
 import { orchestratorInput } from '@worker/agentIo/orchestrator';
 import { createOrchestrator } from '@worker/runs/orchestrator/createOrchestrator';
 import type { RunGraphDeps } from '@worker/runs/nodes/runNodeDeps';
-import { briefOf } from '@worker/runs/runState';
-import type { RunStateValues } from '@worker/runs/runState';
+import { briefOf } from '@worker/runs/graph/state';
+import type { RunStateValues } from '@worker/runs/graph/state';
 
 // The Orchestrator's agent runs nested in this node, sharing the Run's checkpointer and abort signal.
 export const orchestratorNode =

@@ -4,8 +4,8 @@ import { componentLogger, logEvent } from '@nebula-chat/otel';
 import type { Logger } from '@nebula-chat/otel';
 import { publishLiveEvent } from '@worker/live/publishLiveEvent';
 import type { LivePublisher } from '@worker/live/publishLiveEvent';
-import { timeoutStreamId } from '@worker/runs/stepId';
-import type { WaitingRunStore } from '@worker/runs/waitingRunStore';
+import { timeoutStreamId } from '@worker/runs/steps/stepId';
+import type { WaitingRunStore } from '@worker/runs/stores/waitingStore';
 
 export type EndWaitDeps = {
   runs: WaitingRunStore;

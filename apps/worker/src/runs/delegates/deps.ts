@@ -1,7 +1,7 @@
 import type { Prompts } from '@worker/llm/prompts';
-import type { Toolbox } from '@worker/runs/agentDefinition';
+import type { Toolbox } from '@worker/runs/catalog/definition';
 import type { RunModels } from '@worker/runs/runModels';
-import type { StepContext } from '@worker/runs/steps';
+import type { StepContext } from '@worker/runs/steps/steps';
 
 export type DelegateToolDeps = StepContext & {
   models: RunModels;
