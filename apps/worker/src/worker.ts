@@ -1,6 +1,6 @@
 import { createShutdown, initTelemetry, logEvent, shutdownTelemetry } from '@nebula-chat/otel';
 import { env, ownKeyConfig } from '@worker/env';
-import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
+import { llmConcurrencyLimiter } from '@worker/llm/limiter';
 import { logger, SERVICE_NAME } from '@worker/logger';
 
 initTelemetry(SERVICE_NAME, { logger, telemetryEnv: env });
@@ -17,36 +17,36 @@ import {
   RUN_QUEUE,
   WORKER_PRESENCE_CHANNEL,
 } from '@nebula-chat/contracts';
-import { createBootRegistry } from '@worker/boot/bootRegistry';
-import { startHealthServer } from '@worker/boot/healthServer';
-import { replyStreamWriter as stream } from '@worker/boot/replyStreamWriter';
+import { createBootRegistry } from '@worker/boot/registry';
+import { startHealthServer } from '@worker/boot/health';
+import { replyStreamWriter as stream } from '@worker/boot/streamWriter';
 import { runLimitsFromEnv, runToolbox } from '@worker/boot/runDeps';
 import { closeDb, pool } from '@worker/db';
-import { directReplyRepository } from '@worker/directReplies/directReplyRepository';
+import { directReplyRepository } from '@worker/directReplies/repository';
 import { streamChat } from '@worker/directReplies/streamChat';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { createClarifyingQuestionTimeoutProcessor } from '@worker/jobs/questionTimeout';
 import { enqueueRun } from '@worker/jobs/enqueueRun';
-import { createOwnKeyRewrapProcessor } from '@worker/jobs/ownKeyRewrap';
-import { createOwnKeyValidationProcessor } from '@worker/jobs/ownKeyValidation';
+import { createOwnKeyRewrapProcessor } from '@worker/jobs/keyRewrap';
+import { createOwnKeyValidationProcessor } from '@worker/jobs/keyValidation';
 import { createPurgeProcessor } from '@worker/jobs/purge';
 import { createRunProcessor } from '@worker/jobs/run';
 import { schedulePurge } from '@worker/jobs/schedulePurge';
-import { createLLM } from '@worker/llm/createLLM';
-import { createKeyResolver, operatorKeysFrom } from '@worker/ownKeys/keyResolver';
+import { createLLM } from '@worker/llm/create';
+import { createKeyResolver, operatorKeysFrom } from '@worker/ownKeys/resolver';
 import { loadPrompts } from '@worker/llm/prompts';
 import { invokeStructured } from '@worker/llm/structuredOutput';
 import { createMockProvider } from '@worker/mock/provider';
-import { modelCallRepository } from '@worker/modelCalls/modelCallRepository';
-import { checkProviderKey } from '@worker/ownKeys/checkProviderKey';
-import { createOwnKeyCrypto } from '@worker/ownKeys/ownKeyCrypto';
-import { ownKeyRepository } from '@worker/ownKeys/ownKeyRepository';
-import { purgeRepository } from '@worker/purge/purgeRepository';
+import { modelCallRepository } from '@worker/modelCalls/repository';
+import { checkProviderKey } from '@worker/ownKeys/checkProvider';
+import { createOwnKeyCrypto } from '@worker/ownKeys/crypto';
+import { ownKeyRepository } from '@worker/ownKeys/repository';
+import { purgeRepository } from '@worker/purge/repository';
 import { redis } from '@worker/redis';
 import { createCheckpointer } from '@worker/runs/graph/checkpointer';
-import { runRepository } from '@worker/runs/stores/runRepository';
-import { stepRepository } from '@worker/runs/stores/stepRepository';
-import { waitingRunRepository } from '@worker/runs/stores/waitingRepository';
+import { runRepository } from '@worker/runs/stores/run/repository';
+import { stepRepository } from '@worker/runs/stores/step/repository';
+import { waitingRunRepository } from '@worker/runs/stores/waiting/repository';
 
 const start = async (): Promise<void> => {
   llmConcurrencyLimiter.concurrency = env.LLM_MAX_CONCURRENT_CALLS;

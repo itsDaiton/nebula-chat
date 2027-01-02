@@ -8,7 +8,7 @@ const HOOK = 'apps/client/src/modules/chat/hooks/useChatStream.ts';
 const CLIENT_TEST = 'apps/client/src/modules/chat/streaming/tests/sendErrors.test.ts';
 const SERVICE = 'apps/server/src/modules/session/service.ts';
 const SERVER_TEST = 'apps/server/src/modules/session/tests/routes.test.ts';
-const WORKER = 'apps/worker/src/runs/settleRun.ts';
+const WORKER = 'apps/worker/src/runs/settle.ts';
 const ENV = 'apps/server/src/env.ts';
 
 type Case = { name: string; file: string; bad: string; says: RegExp; good?: string };

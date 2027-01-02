@@ -1,4 +1,4 @@
-import type { MessageStore, StoredMessage } from '@worker/messages/messageStore';
+import type { MessageStore, StoredMessage } from '@worker/messages/store';
 
 type StoredAssistantMessage = Parameters<MessageStore['createAssistantMessage']>[0];
 

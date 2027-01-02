@@ -7,5 +7,5 @@
   "src/db.ts",
   "src/redis.ts",
   "src/runs/graph/checkpointer.ts",
-  "src/**/*Repository.ts"
+  "src/**/repository.ts"
 ]

@@ -1,6 +1,6 @@
 import type { ModelProvider } from '@nebula-chat/contracts';
 import { SpanKind, withSpan } from '@nebula-chat/otel';
-import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
+import { llmConcurrencyLimiter } from '@worker/llm/limiter';
 
 // The span opens inside the slot, so time queued behind other calls is not billed to the call.
 export const callModel = <T>(

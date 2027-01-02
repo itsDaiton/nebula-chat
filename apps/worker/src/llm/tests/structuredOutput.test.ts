@@ -4,7 +4,7 @@ import { RunnableLambda } from '@langchain/core/runnables';
 import { afterAll, describe, expect, it } from 'vitest';
 import { captureSpans } from '@nebula-chat/otel/testing';
 import { z } from 'zod';
-import type { LLMConfig } from '@worker/llm/createLLM';
+import type { LLMConfig } from '@worker/llm/create';
 import { invokeStructured } from '@worker/llm/structuredOutput';
 
 const spans = captureSpans();

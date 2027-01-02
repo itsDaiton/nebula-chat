@@ -47,9 +47,8 @@ Locally, run it next to the server: both read the same Postgres and Redis. Its `
 
 ## Layout
 
-The worker does **not** use the server's `name.layer.ts` file naming. Folders and files are camelCase,
-and the folder says what kind of thing a file is, so a file carries no layer suffix
-(`jobs/directReply.ts`, `agentIo/orchestrator.ts`, `tools/webFetch.ts`). What a job or Run stage does is `execute<X>` (`executeRun`, `executeDirectReply`, `executePurge`), never `run<X>`, which reads as the Run. Test files keep the `.test.ts`
+Folders and files are camelCase, and a file never repeats its folder: the folder says what the file is about
+(`jobs/directReply.ts`, `directReplies/execute.ts`, `runs/stores/waiting/store.ts`). The function that does a job or Run stage is `execute<X>` (`executeRun`, `executeDirectReply`, `executePurge`), never `run<X>`, which reads as the Run. Test files keep the `.test.ts`
 suffix Vitest needs, in a `tests/` folder beside the code. Folders are named after
 [GLOSSARY.md](../../GLOSSARY.md) terms and appear when a ticket first needs them.
 
@@ -57,49 +56,49 @@ suffix Vitest needs, in a `tests/` folder beside the code. Folders are named aft
 `env.ts` (the only `process.env` reader), the `logger.ts`, `db.ts` and
 `redis.ts` singletons, and these folders:
 
-- `boot/` — construction only: the worker and queue registry (`bootRegistry.ts`), the `/health` server, the reply stream writer, the Run's toolbox and limits.
+- `boot/` — construction only: the worker and queue registry (`registry.ts`), the `/health` server, the reply stream writer, the Run's toolbox and limits.
 - `jobs/` — one BullMQ processor per job type, each a `defineProcessor` call (`defineProcessor.ts`: payload check, rejection
   line, logger bound to the job's IDs, consumer span) that calls the feature; `queuedJob.ts` is the shape it reads off a job.
 - `messages/` — a Session's Messages for a reply: `loadConversation` (the triggering Message, history oldest first, `MAX_HISTORY_MESSAGES`), the `MessageStore` port and its one Drizzle repository.
 - `directReplies/` — the Direct reply runner (load Session and history, model call, stream events, persist
   the assistant Message), the streamed model call (`streamChat.ts`), its Drizzle queries, and the response
-  cache (`replyCache.ts`).
-- `replies/` — what a Direct reply and a Run share: the terminal event, cancel poll and ordered event queue (`replyStream.ts`), and the one
-  lifecycle that runs, stops, retries or fails either reply (`executeReply.ts`); the copy both runners share (`replyCopy.ts`).
+  cache (`cache.ts`).
+- `replies/` — what a Direct reply and a Run share: the terminal event, cancel poll and ordered event queue (`stream.ts`), and the one
+  lifecycle that runs, stops, retries or fails either reply (`execute.ts`); the copy both runners share (`copy.ts`).
 - `llm/` — the model layer: the provider table (`providers.ts`: client, key variable and key check per provider), `createLLM`, `callModel` (concurrency slot plus model span for every call),
   `streamModel`, call usage, history types, structured output, token counting, `packHistory`, the
   concurrency limiter and the prompt loader. A Model's provider, limits, prices and each provider's default Model come from the
   catalog in `@nebula-chat/contracts` (ADR-0030); the worker keeps no registry of its own.
-- `ownKeys/` — the Own key (ADR-0037, GLOSSARY.md): `ownKeyCrypto.ts` decrypts and re-wraps RSA-OAEP ciphertext by key version
-  (`node:crypto` only), the Drizzle `OwnKeyStore` (port in `ownKeyStore.ts`) sits beside it, `validateOwnKey.ts` checks a stored key against its provider's
-  model-list endpoint, and `rewrapOwnKeys.ts` moves every key to the current version. `keyResolver.ts` is the key resolver: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other. Both are jobs (`own-key-validation`,
+- `ownKeys/` — the Own key (ADR-0037, GLOSSARY.md): `crypto.ts` decrypts and re-wraps RSA-OAEP ciphertext by key version
+  (`node:crypto` only), the Drizzle `OwnKeyStore` (port in `store.ts`) sits beside it, `validate.ts` checks a stored key against its provider's
+  model-list endpoint, and `rewrap.ts` moves every key to the current version. `resolver.ts` is the key resolver: one per job, every Model call loads its provider key from it afresh, the stored Own key the payload references or else the Operator key, never a fallback from one to the other. Both are jobs (`own-key-validation`,
   `own-key-rewrap`) the server enqueues; the worker only consumes them.
 - `mock/` — Mock Sessions (ADR-0046): `provider.ts` starts and stops the in-process fake of the OpenAI and Anthropic APIs (aimock, loopback only, loaded
   and started by the first mock reply), `scripts.ts` holds what each scenario of the contracts' `MOCK_SCENARIOS` answers, and `reply.ts` decides from the
   stored Session and `MOCK_MODE` whether a reply is mock and hands the runner its address and placeholder keys. A mock reply that cannot be served fails; it
   never falls back to a real provider. Runs have no scripts yet, so a Run in a Mock Session fails before its first Model call.
-- `live/` — `publishLiveEvent.ts` tells every open tab of a User what changed, over the Live channel (ADR-0040): call it after the write commits; a failed publish is a `warn`, never a failed job.
-- `purge/` — the daily Purge (ADR-0028): `executePurge.ts` picks the Users and Guests past their thresholds, erases each in
-  its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `purgeStore.ts`) sits beside it. `jobs/schedulePurge.ts`
+- `live/` — `publish.ts` tells every open tab of a User what changed, over the Live channel (ADR-0040): call it after the write commits; a failed publish is a `warn`, never a failed job.
+- `purge/` — the daily Purge (ADR-0028): `execute.ts` picks the Users and Guests past their thresholds, erases each in
+  its own transaction and appends one system Audit entry of counts; the Drizzle `PurgeStore` (port in `store.ts`) sits beside it. `jobs/schedulePurge.ts`
   adds it at boot and at 03:00 UTC, one job id per day, so instances and restarts share one Purge a day.
-- `modelCalls/` — the Model call ledger (ADR-0030): `recordModelCall.ts` is the only writer (a Direct reply passes `save`, which links its Message; a Step does not); the port is `modelCallLedger.ts` and the Drizzle `ModelCallLedger` sits beside it. `scrubError.ts` cleans a caught model error of any key it echoes before it is stored, streamed or logged.
+- `modelCalls/` — the Model call ledger (ADR-0030): `record.ts` is the only writer (a Direct reply passes `save`, which links its Message; a Step does not); the port is `ledger.ts` and the Drizzle `ModelCallLedger` sits beside it. `scrubError.ts` cleans a caught model error of any key it echoes before it is stored, streamed or logged.
 - `resources/prompts/` — one static Markdown system prompt per file, no template variables: dynamic
   content goes in the human message. `llm/prompts.ts` reads them once at boot and a missing one fails
   boot; `build` copies the folder into `dist/`, since `tsc` does not.
-- `runs/` — the Run (ADR-0033), one file per job: the runner (`executeRun.ts`) and what it hands off (`settleRun.ts` records how the
-  Run ended, `runStatus.ts` decides `completed` or `partial`, `question/` parks a Run on a Clarifying question and resumes it); the graph (`graph/graph.ts` wiring,
+- `runs/` — the Run (ADR-0033), one file per job: the runner (`execute.ts`) and what it hands off (`settle.ts` records how the
+  Run ended, `status.ts` decides `completed` or `partial`, `question/` parks a Run on a Clarifying question and resumes it); the graph (`graph/create.ts` wiring,
   `graph/state.ts`, `nodes/` one file per node); the Orchestrator's `createAgent` loop (`orchestrator/`: its turns, its delegate calls);
-  the delegate Agent as a tool (`delegates/`: the adapter, its own tool loop); Step persistence (`steps/steps.ts`) and the ids that name them
-  (`steps/stepId.ts`); `runLimits.ts`, `tokenTally.ts`, `runModels.ts`, `runErrors.ts` (`isRunFatal`), `toolResults.ts`, `steps/turns.ts`, `ownFailure.ts`; the Brief, the findings the Output
+  the delegate Agent as a tool (`delegates/`: the adapter, its own tool loop); Step persistence (`steps/execute.ts`) and the ids that name them
+  (`steps/ids.ts`); `limits.ts`, `tokenTally.ts`, `models.ts`, `errors.ts` (`isRunFatal`), `toolResults.ts`, `steps/turns.ts`, `ownFailure.ts`; the Brief, the findings the Output
   Agent reads, the mapping from the graph's stream to reply stream events, the Postgres checkpointer (its own `langgraph` schema, set
-  up at boot), the Agent catalog loader (`catalog/catalog.ts`: schema, `AGENTS` and `DELEGATES`; `catalog/hash.ts`: the hash, `node:crypto`
+  up at boot), the Agent catalog loader (`catalog/agents.ts`: schema, `AGENTS` and `DELEGATES`; `catalog/hash.ts`: the hash, `node:crypto`
   only so the root stamp script can load it), the `AgentDefinition` types inferred from it, and the Run, Step and waiting-Run ports with their repositories (`stores/`).
 - `agents/` — the Agent catalog data only: one `<name>.json` per Agent (Model, prompt, tool grants, parameters; a
   delegate also its `description`). The Session's Model never applies to an Agent.
 - `agentIo/` — what an Intake, Output or Orchestrator Agent takes in and gives back: its output schema and
   human-message builder, one file each. The delegates have none: they take a plain task.
 - `tools/` — tool definitions only, one file each (`webSearch.ts`, `webFetch.ts`): the LangChain tool, its
-  Zod arguments and its config. `worker.ts` builds them into the Run's `Toolbox`; `runs/delegates/delegateTool.ts` gives
+  Zod arguments and its config. `worker.ts` builds them into the Run's `Toolbox`; `runs/delegates/tool.ts` gives
   a delegate the ones its definition grants, in its own capped loop.
 - `web/` — the web layer the tools call: the Tavily client (Search and Extract, `requireTavily`), `WebToolError` and `withTimeoutSignal` (a timeout joined to the caller's signal).
 
@@ -123,11 +122,11 @@ latest assistant Message, so it and a server-side answer settle once: it enqueue
 
 ### The Agent catalog
 
-Each Agent's definition is static JSON in `agents/<name>.json`, parsed when `runs/catalog/catalog.ts` loads: an unknown Model,
+Each Agent's definition is static JSON in `agents/<name>.json`, parsed when `runs/catalog/agents.ts` loads: an unknown Model,
 tool or prompt, a name that does not match its file, a missing or extra Agent, or a Parameter its Model does not accept fails boot. The
 set is fixed (four Agents, three delegates), which keeps `AGENTS.output` and the like literally typed; `kind` decides the
 registry. Each file carries a `version` and a `hash` over its definition and its prompt's Markdown text. Edit an Agent or a
-prompt, then run `pnpm catalog:stamp` from the root: it re-stamps only stale files, and `runs/catalog/tests/catalog.test.ts`
+prompt, then run `pnpm catalog:stamp` from the root: it re-stamps only stale files, and `runs/catalog/tests/agents.test.ts`
 fails until you do. Intake Agents run on cheap Models and the Output Agent on a mid-tier one; the Orchestrator is on a strong
 Model because it decides what the Run does, and its only tools are the delegates, none of which is given another Agent. The
 `researcher` is the one Agent with the web. The hash only detects drift; nothing records it on a Run (ADR-0030 has the convention; [docs/catalogs.md](../../docs/catalogs.md) covers both catalogs and adding an Agent). Adding, changing or removing an Agent

@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { GENERIC_ERROR_MESSAGE } from '@nebula-chat/errors';
 import { estimateCost } from '@nebula-chat/contracts';
 import { liveChannel } from '@nebula-chat/redis';
-import { createKeyResolver } from '@worker/ownKeys/keyResolver';
+import { createKeyResolver } from '@worker/ownKeys/resolver';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
   cryptoFor,
@@ -10,14 +10,14 @@ import {
   generateKeyPair,
   memoryOwnKeys,
 } from '@worker/ownKeys/tests/ownKeyFakes';
-import type { OperatorKeys } from '@worker/ownKeys/keyResolver';
+import type { OperatorKeys } from '@worker/ownKeys/resolver';
 import type { StreamChat } from '@worker/directReplies/streamChat';
 import { createDirectReplyProcessor } from '@worker/jobs/directReply';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import { memoryPublisher } from '@worker/live/tests/liveFakes';
-import type { ReplyCache } from '@worker/directReplies/replyCache';
+import type { ReplyCache } from '@worker/directReplies/cache';
 import type { CallUsage } from '@worker/llm/callUsage';
-import type { ModelCallLedger } from '@worker/modelCalls/modelCallLedger';
+import type { ModelCallLedger } from '@worker/modelCalls/ledger';
 import {
   brokenLedger,
   failingModel,

@@ -1,6 +1,6 @@
 import { causeChain } from '@nebula-chat/errors';
 import { scrubSecrets } from '@nebula-chat/otel';
-import type { KeyResolver } from '@worker/ownKeys/keyResolver';
+import type { KeyResolver } from '@worker/ownKeys/resolver';
 
 /** Scrubs a provider error's text in place, `cause` chain included, so identity checks on it still hold. */
 export const scrubError = (error: unknown, keys: KeyResolver): void => {

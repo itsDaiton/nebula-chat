@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { WebToolError } from '@worker/web/webToolError';
+import { WebToolError } from '@worker/web/toolError';
 
 export type TavilyDeps = {
   /** Without one the request is keyless: Search and Extract still answer, rate-limited. */

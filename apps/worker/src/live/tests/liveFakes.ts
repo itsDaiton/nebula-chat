@@ -1,7 +1,7 @@
 import { parseLiveEvent } from '@nebula-chat/contracts';
 import type { LiveEvent } from '@nebula-chat/contracts';
 import { parseLiveMessage } from '@nebula-chat/redis';
-import type { LivePublisher } from '@worker/live/publishLiveEvent';
+import type { LivePublisher } from '@worker/live/publish';
 
 /** The Live channel in memory: what was published, and on which channel. `operations` logs each publish among other writes. */
 export const memoryPublisher = (operations: string[] = []) => {
