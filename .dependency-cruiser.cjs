@@ -16,6 +16,22 @@ const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
   },
 }));
 
+// Lib layers, lowest first (.claude/rules/libs-layers.md): a lib imports only from the layers under its own.
+const LIB_LAYERS = ['errors', 'contracts', 'otel', 'db|redis', 'auth'];
+
+// A built lib resolves to its dist/, an unbuilt one (as in CI) stays `@nebula-chat/<name>`.
+const lib = (names) => `^(?:libs|@nebula-chat)/(?:${names})(?:/|$)`;
+
+const libRules = LIB_LAYERS.flatMap((layer, index) =>
+  layer.split('|').map((name) => ({
+    name: `lib-${name}-not-above`,
+    comment: `libs/${name} must not import a lib of its own layer or a later one.`,
+    severity: 'error',
+    from: { path: `^libs/${name}/` },
+    to: { path: lib(LIB_LAYERS.slice(index).join('|')), pathNot: lib(name) },
+  })),
+);
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
@@ -38,6 +54,21 @@ module.exports = {
       severity: 'error',
       from: { path: '^libs/[^/]+/src/' },
       to: { path: '^apps/' },
+    },
+    {
+      name: 'client-cli-libs',
+      comment:
+        'The client and the CLI reach the system over HTTP, so they use only contracts and errors.',
+      severity: 'error',
+      from: { path: '^apps/(client|cli)/' },
+      to: { path: lib('otel|db|redis|auth') },
+    },
+    {
+      name: 'worker-not-auth',
+      comment: 'Only the server signs Users in; a job carries their ids.',
+      severity: 'error',
+      from: { path: '^apps/worker/' },
+      to: { path: lib('auth') },
     },
     {
       name: 'client-shared-not-modules',
@@ -205,10 +236,11 @@ module.exports = {
       to: { path: '^apps/client/src/modules/(?!auth/)' },
     },
     ...layerRules,
+    ...libRules,
   ],
   options: {
-    doNotFollow: { path: 'node_modules' },
-    exclude: { path: ['\\.gen\\.ts$', '/generated/', '^(apps|libs)/.*/dist/'] },
+    doNotFollow: { path: ['node_modules', '^(apps|libs)/[^/]+/dist/'] },
+    exclude: { path: ['\\.gen\\.ts$', '/generated/', '^apps/[^/]+/dist/'] },
     tsPreCompilationDeps: true,
     // Holds every app's `paths` alias, so one run covers all of them.
     tsConfig: { fileName: 'tsconfig.depcruise.json' },

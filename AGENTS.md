@@ -11,7 +11,7 @@ each package's own file — read the one you're about to touch:
 The server, client and worker keep their topic conventions (error handling, Drizzle, forms, env and so on) in
 path-scoped rules under [`.claude/rules/`](./.claude/rules/), one `<app>-<topic>.md` each. Claude Code loads a rule
 when it reads a matching file; each package's `AGENTS.md` links every rule for other agents. The shared libs have `libs-<topic>.md` rules
-the same way ([libs-contracts](./.claude/rules/libs-contracts.md): every value two processes agree on has one owner; [libs-auth](./.claude/rules/libs-auth.md): auth.ts is config only).
+the same way ([libs-contracts](./.claude/rules/libs-contracts.md): every value two processes agree on has one owner; [libs-layers](./.claude/rules/libs-layers.md): which lib and app may import which lib; [libs-auth](./.claude/rules/libs-auth.md): auth.ts is config only).
 
 Domain vocabulary: [GLOSSARY.md](./GLOSSARY.md). `docs/` is written for people (`docs/adr/` aside): for context
 read the code instead, and open one only to correct what your change made wrong.
@@ -94,7 +94,8 @@ records the rest.
 ## New lib under `libs/`
 
 In order: add `libs/<name>/.gitignore` (`dist/`, `node_modules/`); add the package to
-`release-please-config.json`; create the `lib:<name>` GitHub label. Give it exactly one `src/index.ts`.
+`release-please-config.json`; create the `lib:<name>` GitHub label;
+add it to `LIB_LAYERS` in `.dependency-cruiser.cjs` and to [libs-layers](./.claude/rules/libs-layers.md). Give it exactly one `src/index.ts`.
 
 ## Keep docs true
 
