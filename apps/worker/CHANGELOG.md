@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.7.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.7.0...nebula-chat-worker-v3.7.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **worker:** shorten file names the folder already explains ([#1556](https://github.com/itsDaiton/nebula-chat/issues/1556)) ([710aa1e](https://github.com/itsDaiton/nebula-chat/commit/710aa1e39007fe9d1206abc00c2676fbf22f4058))
+
 ## [3.7.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-worker-v3.6.4...nebula-chat-worker-v3.7.0) (2027-01-02)
 
 

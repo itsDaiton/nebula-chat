@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.14.2](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.14.1...nebula-chat-v10.14.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **worker:** shorten file names the folder already explains ([#1556](https://github.com/itsDaiton/nebula-chat/issues/1556)) ([710aa1e](https://github.com/itsDaiton/nebula-chat/commit/710aa1e39007fe9d1206abc00c2676fbf22f4058))
+
 ## [10.14.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.14.0...nebula-chat-v10.14.1) (2027-01-02)
 
 
