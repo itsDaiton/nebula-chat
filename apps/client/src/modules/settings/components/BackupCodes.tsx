@@ -3,7 +3,7 @@ import type { BackupCodesProps } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { useCopyToClipboard } from '@/shared/hooks/useCopyToClipboard';
-import { downloadText } from '@/shared/utils/downloadText';
+import { downloadText } from '@/modules/settings/utils/downloadText';
 
 const { twoFactor } = resources.settings.security;
 

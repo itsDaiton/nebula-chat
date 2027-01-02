@@ -4,7 +4,7 @@ import { InspectorRow } from '@/modules/inspector/components/InspectorRow';
 import { InspectorSection } from '@/modules/inspector/components/InspectorSection';
 import type { SessionParametersProps } from '@/modules/inspector/types/types';
 import { resources } from '@/resources';
-import { effortLabel } from '@/shared/utils/effortLabel';
+import { effortLabel } from '@/modules/inspector/utils/effortLabel';
 import { effortScale } from '@/shared/utils/effortScale';
 
 const { parameters: text } = resources;

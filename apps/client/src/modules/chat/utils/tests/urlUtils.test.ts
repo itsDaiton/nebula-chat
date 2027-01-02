@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSafeUrl } from '@/shared/utils/urlUtils';
+import { isSafeUrl } from '@/modules/chat/utils/urlUtils';
 
 describe('isSafeUrl', () => {
   it.each([

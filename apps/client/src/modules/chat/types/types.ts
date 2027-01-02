@@ -1,3 +1,4 @@
+import type { LanguageRegistration } from 'shiki/core';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { Run } from '@/libs/api/generated/model/run';
 import type { RunStatus } from '@/libs/api/generated/model/runStatus';
@@ -423,3 +424,10 @@ export type RetryableQuery = Pick<UseQueryResult, 'error' | 'isError' | 'refetch
 export type FailedSession = { sessionId: string | undefined; error: Error };
 
 export type ChatStartersSpaceProps = { isEmpty: boolean; hasSession: boolean };
+
+export type AllowedLanguage = {
+  names: string[];
+  load: () => Promise<{ default: LanguageRegistration[] }>;
+  /** Code that embeds other languages, which Shiki colours only if their grammars are loaded too. */
+  embeds?: RegExp;
+};

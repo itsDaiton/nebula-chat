@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeMarkdown } from '@/shared/utils/normalizeMarkdown';
+import { normalizeMarkdown } from '@/modules/chat/utils/normalizeMarkdown';
 
 describe('normalizeMarkdown', () => {
   it('leaves well-formed Markdown untouched', () => {

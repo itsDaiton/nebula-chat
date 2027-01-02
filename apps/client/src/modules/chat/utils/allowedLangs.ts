@@ -1,4 +1,4 @@
-import type { AllowedLanguage } from '@/shared/types/types';
+import type { AllowedLanguage } from '@/modules/chat/types/types';
 
 /** Every name a code block may highlight as. Each grammar is its own chunk, fetched by `load`. */
 export const allowedLangs: AllowedLanguage[] = [

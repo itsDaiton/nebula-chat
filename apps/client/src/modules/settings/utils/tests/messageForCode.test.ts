@@ -1,6 +1,6 @@
 import { AppError } from '@nebula-chat/errors';
 import { describe, expect, it } from 'vitest';
-import { messageForCode } from '@/shared/utils/messageForCode';
+import { messageForCode } from '@/modules/settings/utils/messageForCode';
 
 describe('messageForCode', () => {
   const table = { Forbidden: 'no', TooManyRequests: 'slow' };

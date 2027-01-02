@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { allowedLangs } from '@/shared/utils/allowedLangs';
-import { highlightCode } from '@/shared/utils/highlightCode';
+import { allowedLangs } from '@/modules/chat/utils/allowedLangs';
+import { highlightCode } from '@/modules/chat/utils/highlightCode';
 
 const KEYWORD = 'var(--shiki-token-keyword)';
 
@@ -66,7 +66,7 @@ describe('highlightCode', () => {
       .mockRejectedValueOnce(new TypeError('Failed to fetch'));
     vi.resetModules();
     vi.doMock('shiki/core', () => ({ ...core, createHighlighterCore }));
-    const fresh = await import('@/shared/utils/highlightCode');
+    const fresh = await import('@/modules/chat/utils/highlightCode');
 
     await expect(fresh.highlightCode('SELECT 1', 'sql')).rejects.toThrow('Failed to fetch');
     expect(await fresh.highlightCode('SELECT 1', 'sql')).toContain(KEYWORD);

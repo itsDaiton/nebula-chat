@@ -1,7 +1,7 @@
 import { MAX_PROFILE_IMAGE_BYTES, PROFILE_IMAGE_CONTENT_TYPES } from '@nebula-chat/contracts';
 import { AppError } from '@nebula-chat/errors';
 import { resources } from '@/resources';
-import { messageForCode } from '@/shared/utils/messageForCode';
+import { messageForCode } from '@/modules/settings/utils/messageForCode';
 
 const { errors } = resources.settings.profile.image;
 

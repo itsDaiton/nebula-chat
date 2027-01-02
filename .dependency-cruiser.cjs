@@ -182,6 +182,13 @@ module.exports = {
       to: { path: 'node_modules/@langchain/(openai|anthropic)/' },
     },
     {
+      name: 'worker-llm-under-replies',
+      comment: 'llm/ is the model layer the runners build on, so it imports none of them.',
+      severity: 'error',
+      from: { path: '^apps/worker/src/llm/', pathNot: '/tests/' },
+      to: { path: '^apps/worker/src/(replies|directReplies|runs)/' },
+    },
+    {
       name: 'worker-one-model-call-wrapper',
       comment:
         'Every model call goes through callModel, which takes the process-wide slot and opens the span.',

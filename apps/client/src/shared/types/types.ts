@@ -1,4 +1,3 @@
-import type { LanguageRegistration } from 'shiki/core';
 import type { Effort, ModelProvider } from '@nebula-chat/contracts';
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode, Ref } from 'react';
@@ -288,13 +287,6 @@ export type PendingSpinnerProps = {
 export type CopiedState = {
   copiedId: string | null;
   setCopiedId: (copiedId: string | null) => void;
-};
-
-export type AllowedLanguage = {
-  names: string[];
-  load: () => Promise<{ default: LanguageRegistration[] }>;
-  /** Code that embeds other languages, which Shiki colours only if their grammars are loaded too. */
-  embeds?: RegExp;
 };
 
 export type StarTone = 'plain' | 'teal' | 'rose';
