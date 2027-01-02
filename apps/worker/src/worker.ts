@@ -58,7 +58,8 @@ const start = async (): Promise<void> => {
     store: ownKeyRepository,
     crypto: ownKeyCrypto,
   });
-  const mockProvider = createMockProvider();
+  const mockProvider = createMockProvider(prompts);
+  const mock = { mode: env.MOCK_MODE, baseUrl: mockProvider.baseUrl };
   const retry = { attempts: env.RUN_JOB_ATTEMPTS, backoffMs: env.RUN_JOB_BACKOFF_MS };
 
   const timeoutQueue = boot.openQueue(CLARIFYING_QUESTION_TIMEOUT_QUEUE, {
@@ -89,7 +90,7 @@ const start = async (): Promise<void> => {
       streamChat,
       prompts,
       keys,
-      mock: { mode: env.MOCK_MODE, baseUrl: mockProvider.baseUrl },
+      mock,
       logger,
     }),
   });
@@ -118,10 +119,10 @@ const start = async (): Promise<void> => {
       prompts,
       keys,
       logger,
-      toolbox: runToolbox(),
+      toolbox: runToolbox,
       limits: runLimitsFromEnv(),
       runTimeoutMs: env.RUN_TIMEOUT_MS,
-      mockMode: env.MOCK_MODE,
+      mock,
     }),
   });
   boot.startWorker({

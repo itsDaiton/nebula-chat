@@ -1,5 +1,5 @@
 import { sessionRepository } from '@server/modules/session/repository';
-import { BadRequestError, ForbiddenError } from '@nebula-chat/errors';
+import { ForbiddenError } from '@nebula-chat/errors';
 import { snippetAround } from '@server/modules/session/snippet';
 import type {
   CreateSessionDTO,
@@ -29,10 +29,6 @@ export const sessionService = {
       throw new ForbiddenError('A Run requires a registered account.');
     }
     const mock = await mockSessionService.resolveForCreate(data.mock, user.isActingAdmin);
-    // Runs have no scripts yet (ADR-0046), and a Mock Session never calls a real provider.
-    if (mock && data.replyMode === 'run') {
-      throw new BadRequestError('A Mock Session cannot use Runs yet.');
-    }
     // sessions.userId is NOT NULL (ADR-0010 §2): the owner is the auth
     // session's user, resolved in the route handler — never trusted from the request body.
     const session = await sessionRepository.create({ ...data, mock }, user.id);

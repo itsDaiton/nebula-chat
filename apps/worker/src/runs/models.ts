@@ -8,3 +8,9 @@ export type RunModels = {
   /** A chat model: tool-calling for the Orchestrator, plain for a delegate, streaming for the Output Agent. */
   chat: (config: LLMConfig) => BaseChatModel;
 };
+
+/** The same models with every call sent to `baseUrl`, so no Agent can miss it. */
+export const modelsAt = (models: RunModels, baseUrl: string | undefined): RunModels => ({
+  structured: (request) => models.structured({ ...request, baseUrl }),
+  chat: (config) => models.chat({ ...config, baseUrl }),
+});

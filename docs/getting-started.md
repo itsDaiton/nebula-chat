@@ -56,8 +56,8 @@ Next time you only need `docker compose up -d` and `pnpm dev`. After pulling cha
 
 ## Without an LLM key
 
-Set `MOCK_MODE=only` in both `apps/server/.env` and `apps/worker/.env`. Every Direct reply then comes from a script, calls no provider and
-costs nothing. Runs have no scripts yet, so they are refused. Production does not start with this setting.
+Set `MOCK_MODE=only` in both `apps/server/.env` and `apps/worker/.env`. Every reply, Runs and their web searches included, then comes from a
+script, calls no provider and costs nothing. Production does not start with this setting.
 
 ## Without an email provider
 

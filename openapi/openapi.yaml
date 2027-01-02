@@ -3946,7 +3946,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
         '400':
-          description: Invalid request body, or a Mock Session with Runs
+          description: Invalid request body
           content:
             application/json:
               schema:

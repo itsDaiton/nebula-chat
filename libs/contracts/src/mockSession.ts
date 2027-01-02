@@ -15,6 +15,41 @@ export const MOCK_SCENARIOS = [
     replyMode: 'direct',
     prompt: 'Show me a normal reply',
   },
+  {
+    id: 'run',
+    label: 'Normal Run',
+    replyMode: 'run',
+    prompt: 'Show me a normal Run',
+  },
+  {
+    id: 'run-web',
+    label: 'Web research',
+    replyMode: 'run',
+    prompt: 'Show me a Run that searches the web',
+  },
+  {
+    id: 'run-question',
+    label: 'Clarifying question',
+    replyMode: 'run',
+    prompt: 'Show me a Run that asks me a question',
+  },
+  {
+    id: 'run-partial',
+    label: 'One failing Agent',
+    replyMode: 'run',
+    prompt: 'Show me a Run with a failing Agent',
+  },
+  {
+    id: 'run-failed',
+    label: 'Failed Run',
+    replyMode: 'run',
+    prompt: 'Show me a Run that fails',
+  },
 ] as const satisfies readonly { id: string; label: string; replyMode: ReplyMode; prompt: string }[];
 
-export type MockScenarioId = (typeof MOCK_SCENARIOS)[number]['id'];
+type MockScenario = (typeof MOCK_SCENARIOS)[number];
+
+export type MockScenarioId = MockScenario['id'];
+
+/** The scenarios one Reply mode plays. */
+export type MockScenarioIdIn<M extends ReplyMode> = Extract<MockScenario, { replyMode: M }>['id'];

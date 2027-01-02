@@ -5,6 +5,8 @@ export type TavilyDeps = {
   /** Without one the request is keyless: Search and Extract still answer, rate-limited. */
   apiKey: string | undefined;
   fetch: typeof globalThis.fetch;
+  /** The origin to call instead of Tavily's own: the fake, in a Mock Session (ADR-0046). */
+  baseUrl?: string | undefined;
   maxResults: number;
 };
 
@@ -18,8 +20,7 @@ export const requireTavily = (
   }
 };
 
-const TAVILY_SEARCH_URL = 'https://api.tavily.com/search';
-const TAVILY_EXTRACT_URL = 'https://api.tavily.com/extract';
+const TAVILY_URL = 'https://api.tavily.com';
 
 const tavilyResponseSchema = z.object({
   results: z.array(z.object({ title: z.string(), url: z.string(), content: z.string() })),
@@ -34,14 +35,14 @@ const extractResponseSchema = z.object({
 type SearchResult = { title: string; url: string; snippet: string };
 
 const post = async (
-  endpoint: string,
+  path: '/search' | '/extract',
   body: Record<string, unknown>,
-  { apiKey, fetch }: Pick<TavilyDeps, 'apiKey' | 'fetch'>,
+  { apiKey, fetch, baseUrl = TAVILY_URL }: Omit<TavilyDeps, 'maxResults'>,
   signal: AbortSignal,
 ): Promise<unknown> => {
   let response: Response;
   try {
-    response = await fetch(endpoint, {
+    response = await fetch(`${baseUrl}${path}`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
@@ -71,7 +72,7 @@ export const searchTavily = async (
 ): Promise<SearchResult[]> => {
   const parsed = tavilyResponseSchema.safeParse(
     await post(
-      TAVILY_SEARCH_URL,
+      '/search',
       { query, max_results: deps.maxResults, search_depth: 'basic' },
       deps,
       signal,
@@ -86,11 +87,11 @@ export const searchTavily = async (
 /** The main text of one page, extracted by Tavily; a page it could not read is `unsupported-content`. */
 export const extractTavily = async (
   url: string,
-  deps: Pick<TavilyDeps, 'apiKey' | 'fetch'>,
+  deps: Omit<TavilyDeps, 'maxResults'>,
   signal: AbortSignal,
 ): Promise<string> => {
   const parsed = extractResponseSchema.safeParse(
-    await post(TAVILY_EXTRACT_URL, { urls: [url], extract_depth: 'basic' }, deps, signal),
+    await post('/extract', { urls: [url], extract_depth: 'basic' }, deps, signal),
   );
   if (!parsed.success) {
     throw new WebToolError('provider-error', 'The search provider answered in an unknown shape.');

@@ -1,8 +1,9 @@
 import { get } from 'node:http';
 import { afterEach, describe, expect, it } from 'vitest';
+import { loadPrompts } from '@worker/llm/prompts';
 import { createMockProvider } from '@worker/mock/provider';
 
-const provider = createMockProvider();
+const provider = createMockProvider(loadPrompts());
 afterEach(() => provider.stop());
 
 describe('the mock provider', () => {
@@ -26,6 +27,6 @@ describe('the mock provider', () => {
   });
 
   it('stops without ever having started', async () => {
-    await expect(createMockProvider().stop()).resolves.toBeUndefined();
+    await expect(createMockProvider(loadPrompts()).stop()).resolves.toBeUndefined();
   });
 });

@@ -26,7 +26,7 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       body: createSessionSchema,
       response: {
         201: jsonResponse('Session created successfully', sessionResponseSchema),
-        400: jsonResponse('Invalid request body, or a Mock Session with Runs', errorEnvelopeSchema),
+        400: jsonResponse('Invalid request body', errorEnvelopeSchema),
         403: jsonResponse(
           'A Guest asked for a Run Session, or the caller may not start a Mock Session',
           errorEnvelopeSchema,

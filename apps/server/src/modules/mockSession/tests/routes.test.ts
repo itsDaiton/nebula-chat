@@ -90,6 +90,31 @@ const SCENARIOS = [
     replyMode: 'direct',
     prompt: 'Show me a normal reply',
   },
+  { id: 'run', label: 'Normal Run', replyMode: 'run', prompt: 'Show me a normal Run' },
+  {
+    id: 'run-web',
+    label: 'Web research',
+    replyMode: 'run',
+    prompt: 'Show me a Run that searches the web',
+  },
+  {
+    id: 'run-question',
+    label: 'Clarifying question',
+    replyMode: 'run',
+    prompt: 'Show me a Run that asks me a question',
+  },
+  {
+    id: 'run-partial',
+    label: 'One failing Agent',
+    replyMode: 'run',
+    prompt: 'Show me a Run with a failing Agent',
+  },
+  {
+    id: 'run-failed',
+    label: 'Failed Run',
+    replyMode: 'run',
+    prompt: 'Show me a Run that fails',
+  },
 ];
 
 describe('with MOCK_MODE off', () => {
@@ -161,13 +186,13 @@ describe('with MOCK_MODE only', () => {
   );
 });
 
-it('refuses a Mock Session with Runs, which have no scripts yet', async () => {
+it('creates a Mock Session with Runs', async () => {
   as(adminSession(), 'admin');
 
   const res = await createSession({ mock: true, replyMode: 'run' });
 
-  expect(res.statusCode).toBe(400);
-  expect(create).not.toHaveBeenCalled();
+  expect(res.statusCode).toBe(201);
+  expect(res.json()).toMatchObject({ mock: true, replyMode: 'run' });
 });
 
 it('answers the options only to a signed-in caller', async () => {

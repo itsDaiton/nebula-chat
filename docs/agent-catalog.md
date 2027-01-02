@@ -8,6 +8,8 @@ be in the [Model catalog](./model-catalog.md).
 
 The Orchestrator also has `askUser`: one Clarifying question per call and per turn, asked again only after reading the answer.
 
+In a Mock Session every Agent answers from a script in `apps/worker/src/mock/`, so a new Agent needs one too.
+
 <!-- catalog:start -->
 
 | Agent          | Kind     | Label                   | Model           | Prompt            | Tools                     | Effort | Temperature | Max output |
