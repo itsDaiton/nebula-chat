@@ -16,6 +16,8 @@ export type ModelCallSubject = {
   parameters: ModelParameters;
   /** The call ran on the User's Own key; absent means the Operator key. */
   ownKey?: boolean;
+  /** Answered by a Mock Session's script, so it cost nothing; absent means a real call. */
+  mock?: boolean;
 };
 
 /** What links a Direct reply's call to the assistant Message it produced. */

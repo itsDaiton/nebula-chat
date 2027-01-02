@@ -53,6 +53,7 @@ const aChatSession = (id: string, title: string) => ({
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  mock: false,
   parameters: {},
 });
 
@@ -229,6 +230,7 @@ describe('ChatPage', () => {
           archivedAt: null,
           messageCount: 0,
           replyMode: 'direct' as const,
+          mock: false,
           parameters: {},
         };
       }),
@@ -493,10 +495,12 @@ describe('ChatPage', () => {
         getCreateSessionMockHandler({
           ...aChatSession(SESSION_ID, 'keep BullMQ?'),
           replyMode: 'run',
+          mock: false,
         }),
         getGetSessionMockHandler({
           ...aChatSession(SESSION_ID, 'keep BullMQ?'),
           replyMode: 'run',
+          mock: false,
           activeStreamId: null,
           activeRunId: null,
           waitingRun: null,
@@ -814,6 +818,7 @@ describe('ChatPage', () => {
         getGetSessionMockHandler({
           ...aChatSession(SESSION_ID, 'Chat'),
           replyMode: 'run',
+          mock: false,
           activeStreamId: STREAM_ID,
           activeRunId: RUN_ID,
           waitingRun: null,
@@ -850,6 +855,7 @@ describe('ChatPage', () => {
         getGetSessionMockHandler({
           ...aChatSession(SESSION_ID, 'Trip'),
           replyMode: 'run',
+          mock: false,
           activeStreamId: null,
           activeRunId: null,
           waitingRun: waiting
@@ -1103,6 +1109,7 @@ describe('ChatPage', () => {
           archivedAt: '2026-06-16T11:00:00.000Z',
           messageCount: 0,
           replyMode: 'direct' as const,
+          mock: false,
           activeStreamId: null,
           activeRunId: null,
           waitingRun: null,

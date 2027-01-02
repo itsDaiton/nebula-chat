@@ -1,6 +1,6 @@
 import type { MessageStore } from '@worker/messages/messageStore';
 
-export type StoredSession = { id: string; model: string };
+export type StoredSession = { id: string; model: string; mock: boolean };
 
 /** Where a Direct reply reads its Session and history and persists its answer: Postgres in production. */
 export type DirectReplyStore = MessageStore & {

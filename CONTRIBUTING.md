@@ -21,7 +21,8 @@ pnpm db:migrate
 pnpm dev
 ```
 
-You need no API key to work on anything but the replies themselves, and none to run the tests.
+You need no API key to run the tests, or to work on anything but real replies: `MOCK_MODE=only`
+([setup](./docs/getting-started.md#without-an-llm-key)) answers Direct replies from a script.
 
 ## Find your way around
 

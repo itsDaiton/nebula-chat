@@ -25,6 +25,8 @@ export interface SessionSearchResult {
   messageCount: number;
   /** The Session's Reply mode: `direct` for Direct replies or `run` for Runs (Registered users only); fixed at creation */
   replyMode: SessionSearchResultReplyMode;
+  /** Whether the Session was created as a Mock Session */
+  mock: boolean;
   parameters: Parameters;
   /** Text around the first match in one of the Session’s Messages, ellipsised where cut; absent when only the title matched */
   snippet?: string;

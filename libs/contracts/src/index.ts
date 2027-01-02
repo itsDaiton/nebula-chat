@@ -70,6 +70,7 @@ export type { MessageRole, UserRole } from './roles';
 export {
   OWN_KEY_PROVIDERS,
   OWN_KEY_STATUSES,
+  REPLY_MODES,
   RUN_END_STATUSES,
   RUN_STATUSES,
   STEP_PHASES,
@@ -99,6 +100,8 @@ export {
   SOCIAL_PROVIDERS,
 } from './limits';
 export type { SocialProvider } from './limits';
+export { MOCK_MODES, MOCK_SCENARIOS } from './mockSession';
+export type { MockMode, MockScenarioId } from './mockSession';
 export { AUTH_ERROR_CODES } from './authCodes';
 export { WORKER_PRESENCE_CHANNEL } from './workerPresence';
 export { formatBanNotice, parseBanNotice } from './banNotice';

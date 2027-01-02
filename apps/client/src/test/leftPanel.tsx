@@ -29,6 +29,7 @@ const aListedSession = (id: string, title: string, msAgo: number) => ({
   archivedAt: null,
   messageCount: 0,
   replyMode: 'direct' as const,
+  mock: false,
   parameters: {},
 });
 
@@ -50,6 +51,7 @@ const serveSessions = () =>
       archivedAt: null,
       messageCount: 0,
       replyMode: 'direct' as const,
+      mock: false,
       parameters: {},
       activeStreamId: null,
       activeRunId: null,
@@ -72,6 +74,7 @@ export const serveArchive = (onRequest: (id: string) => void = () => {}) =>
         archivedAt: '2026-06-16T11:00:00.000Z',
         messageCount: 0,
         replyMode: 'direct' as const,
+        mock: false,
         parameters: {},
       });
     }),

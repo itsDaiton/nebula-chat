@@ -10,6 +10,8 @@ type ClientOptions = {
   model: string;
   parameters: ResolvedParameters;
   streaming: boolean;
+  /** The origin to call instead of the provider's own: the fake, for a mock reply (ADR-0046). */
+  baseUrl?: string | undefined;
 };
 
 type ProviderEntry = {
@@ -44,9 +46,16 @@ const anthropicReasoning = (
 export const PROVIDERS: Record<ModelProvider, ProviderEntry> = {
   openai: {
     envName: 'OPENAI_API_KEY',
-    createClient: ({ apiKey, model, parameters: { effort, temperature, maxOutput }, streaming }) =>
+    createClient: ({
+      apiKey,
+      model,
+      parameters: { effort, temperature, maxOutput },
+      streaming,
+      baseUrl,
+    }) =>
       new ChatOpenAI({
         apiKey,
+        ...(baseUrl && { configuration: { baseURL: `${baseUrl}/v1` } }),
         modelName: model,
         useResponsesApi: true,
         // Sends `store: false`: the Responses API, unlike Chat Completions, keeps every reply unless told not to.
@@ -67,9 +76,10 @@ export const PROVIDERS: Record<ModelProvider, ProviderEntry> = {
   },
   anthropic: {
     envName: 'ANTHROPIC_API_KEY',
-    createClient: ({ apiKey, model, parameters: { effort, temperature, maxOutput } }) =>
+    createClient: ({ apiKey, model, parameters: { effort, temperature, maxOutput }, baseUrl }) =>
       new ChatAnthropic({
         anthropicApiKey: apiKey,
+        ...(baseUrl && { anthropicApiUrl: baseUrl }),
         modelName: model,
         maxTokens: maxOutput,
         // Always: the SDK refuses an unstreamed call whose max output could take it past ten minutes.

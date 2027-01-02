@@ -30,6 +30,7 @@ const openSessionWith = (replyMode: SessionDetailReplyMode) => {
       archivedAt: null,
       messageCount: 2,
       replyMode,
+      mock: false,
       parameters: {},
       activeStreamId: null,
       activeRunId: null,

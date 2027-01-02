@@ -1,6 +1,5 @@
 import { z } from 'zod';
-import { parametersSchema, SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
-import { REPLY_MODES } from '@nebula-chat/db';
+import { parametersSchema, REPLY_MODES, SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
 import { paginationConfig } from '@server/config/pagination.config';
 import { isoDateTimeSchema } from '@server/utils/time/isoDate';
 import { pageSchema } from '@server/utils/query/pagination';
@@ -20,6 +19,12 @@ const sessionTitleSchema = z.string().trim().min(1).max(SESSION_TITLE_MAX_LENGTH
 export const createSessionSchema = z.object({
   title: sessionTitleSchema,
   replyMode: replyModeSchema.default('direct'),
+  mock: z
+    .boolean()
+    .default(false)
+    .describe(
+      'Start a Mock Session, whose replies come from a script and cost nothing; fixed at creation. Refused unless `GET /api/mock-session` says the caller may',
+    ),
 });
 
 export const renameSessionSchema = z.object({
@@ -39,6 +44,7 @@ export const sessionResponseSchema = z
       .describe('When the owner archived it; null while active'),
     messageCount: z.number().int().describe('How many Messages the Session holds'),
     replyMode: replyModeSchema,
+    mock: z.boolean().describe('Whether the Session was created as a Mock Session'),
     parameters: parametersSchema.meta({
       id: 'Parameters',
       description:

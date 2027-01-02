@@ -1,5 +1,5 @@
 import { and, eq } from 'drizzle-orm';
-import { runs } from '@nebula-chat/db';
+import { runs, sessions } from '@nebula-chat/db';
 import { db } from '@worker/db';
 import { messageRepository } from '@worker/messages/messageRepository';
 import type { RunStore } from '@worker/runs/stores/runStore';
@@ -9,8 +9,9 @@ export const runRepository: RunStore = {
   ...messageRepository,
   async findRun(runId, userId) {
     const [row] = await db
-      .select({ id: runs.id })
+      .select({ id: runs.id, mock: sessions.mock })
       .from(runs)
+      .innerJoin(sessions, eq(runs.sessionId, sessions.id))
       .where(and(eq(runs.id, runId), eq(runs.userId, userId)));
     return row ?? null;
   },

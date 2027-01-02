@@ -280,3 +280,25 @@ describe('envSchema API_DOCS_ENABLED', () => {
     expect(parse({ API_DOCS_ENABLED: 'maybe' }).success).toBe(false);
   });
 });
+
+describe('envSchema MOCK_MODE', () => {
+  it('is off unless set', () => {
+    expect(parse({}).data?.MOCK_MODE).toBe('off');
+  });
+
+  const production = { NODE_ENV: 'production', BETTER_AUTH_URL: 'https://api.example.com' };
+
+  it.each([
+    ['production', production],
+    ['a Render service', { NODE_ENV: 'development', RENDER: 'true' }],
+  ])('refuses only in %s, saying why', (_where, deployment) => {
+    expect(parse({ ...deployment, MOCK_MODE: 'only' }).error?.message).toContain(
+      'refused in production',
+    );
+    expect(parse({ ...deployment, MOCK_MODE: 'admin' }).success).toBe(true);
+  });
+
+  it('accepts only in development', () => {
+    expect(parse({ MOCK_MODE: 'only' }).data?.MOCK_MODE).toBe('only');
+  });
+});

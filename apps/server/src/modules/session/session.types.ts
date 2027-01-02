@@ -11,5 +11,9 @@ export type SessionIdParams = z.infer<typeof sessionIdParamsSchema>;
 
 export type ListSessionsQuery = z.infer<typeof listSessionsQuerySchema>;
 
-/** Who is creating a Session: a Guest (`isAnonymous`) may not start a Run Session. */
-export type SessionOwner = { id: string; isAnonymous?: boolean | null | undefined };
+/** Who is creating a Session: a Guest (`isAnonymous`) may not start a Run Session, and only an acting Admin may ask for a mock one. */
+export type SessionOwner = {
+  id: string;
+  isAnonymous?: boolean | null | undefined;
+  isActingAdmin: () => Promise<boolean>;
+};

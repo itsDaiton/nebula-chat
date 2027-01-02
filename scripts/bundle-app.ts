@@ -16,7 +16,14 @@ const SRC = resolve('dist/src');
 const OUT = resolve(SRC, 'bundle');
 
 // Native or wasm code, packages that read files beside themselves, and the two that OpenTelemetry patches as Node requires them.
-const EXTERNAL = ['@fastify/swagger-ui', 'ioredis', 'pg', 'sharp', 'tiktoken'];
+const EXTERNAL = [
+  '@copilotkit/aimock',
+  '@fastify/swagger-ui',
+  'ioredis',
+  'pg',
+  'sharp',
+  'tiktoken',
+];
 
 // What env.ts requires, pointing nowhere: loading the modules must never see the deployment's own values.
 const PLACEHOLDER_ENV = {

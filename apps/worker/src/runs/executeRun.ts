@@ -1,8 +1,9 @@
 import type { BaseCheckpointSaver, StateSnapshot } from '@langchain/langgraph';
-import type { RunJob } from '@nebula-chat/contracts';
-import { NotFoundError } from '@nebula-chat/errors';
+import type { MockMode, RunJob } from '@nebula-chat/contracts';
+import { ForbiddenError, NotFoundError } from '@nebula-chat/errors';
 import type { LivePublisher } from '@worker/live/publishLiveEvent';
 import { loadConversation } from '@worker/messages/loadConversation';
+import { isMockReply } from '@worker/mock/reply';
 import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
 import { executeReply } from '@worker/replies/executeReply';
 import type { ReplyStreamWriter } from '@worker/replies/replyStream';
@@ -31,6 +32,7 @@ export type RunDeps = Pick<
   /** Postgres in production, in memory in tests; the Run's id is the thread. */
   checkpointer: BaseCheckpointSaver;
   runTimeoutMs: number;
+  mockMode: MockMode;
   /** Schedules the delayed job that ends the Run's wait for an answer. */
   scheduleQuestionTimeout: (
     runId: string,
@@ -55,6 +57,13 @@ const threadStateOf = (
   if (next.length === 0) return { type: 'finished' };
   const asking = tasks.some((task) => task.interrupts.length > 0);
   return { type: 'pending', input: asking && resume ? resumeInput(resume, recent) : null };
+};
+
+// Runs have no scripts yet (ADR-0046), and a Mock Session must never reach a real provider.
+const assertNotMock = (mode: MockMode, run: { mock: boolean }): void => {
+  if (isMockReply(mode, run)) {
+    throw new ForbiddenError('A Mock Session cannot start a Run yet. Use Direct replies.');
+  }
 };
 
 /** Executes one Run as its graph, streaming Step events and the answer, then ends the stream with the Run's status. */
@@ -92,8 +101,10 @@ export const executeRun = async (
       canRetry: !finalAttempt,
     },
     async ({ events, signal, checkCancelled, cancellable, complete }) => {
-      if (!(await runs.findRun(runId, userId))) throw new NotFoundError('Run', runId);
+      const found = await runs.findRun(runId, userId);
+      if (!found) throw new NotFoundError('Run', runId);
       isFound = true;
+      assertNotMock(deps.mockMode, found);
       const conversation = await loadConversation(runs, sessionId, job.messageId);
       await runs.markRunning(runId, deps.limits.tokenBudget);
       const graph = createRunGraph({

@@ -74,6 +74,7 @@ beforeEach(() => {
         archivedAt: null,
         messageCount: 0,
         replyMode: 'direct' as const,
+        mock: false,
         parameters: {},
       })),
     ),
@@ -177,6 +178,7 @@ describe('useChatStream — send, then subscribe', () => {
           archivedAt: null,
           messageCount: 0,
           replyMode: 'direct' as const,
+          mock: false,
           parameters: {},
         };
       }),

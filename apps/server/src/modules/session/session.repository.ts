@@ -19,6 +19,7 @@ const sessionColumns = {
   archivedAt: sessions.archivedAt,
   messageCount,
   replyMode: sessions.replyMode,
+  mock: sessions.mock,
   parameters: sessions.parameters,
 };
 
@@ -27,9 +28,12 @@ const archivedFilter = (archived: boolean) =>
   archived ? isNotNull(sessions.archivedAt) : isNull(sessions.archivedAt);
 
 export const sessionRepository = {
-  async create({ title, replyMode }: CreateSessionDTO, userId: string) {
+  async create({ title, replyMode, mock }: CreateSessionDTO, userId: string) {
     return onlyRow(
-      await db.insert(sessions).values({ title, replyMode, userId }).returning(sessionColumns),
+      await db
+        .insert(sessions)
+        .values({ title, replyMode, mock, userId })
+        .returning(sessionColumns),
     );
   },
   // Every read is owner-scoped (ADR-0010 §2): another user's session reads as absent (a 404, never a 403 that leaks it).

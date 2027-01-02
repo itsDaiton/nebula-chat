@@ -134,7 +134,10 @@ const run = (
   models: RunModels,
   data: unknown = payload,
   overrides: Partial<
-    Pick<RunDeps, 'stream' | 'runTimeoutMs' | 'cancelPollMs' | 'steps' | 'runs' | 'keys'>
+    Pick<
+      RunDeps,
+      'stream' | 'runTimeoutMs' | 'cancelPollMs' | 'steps' | 'runs' | 'keys' | 'mockMode'
+    >
   > & {
     limits?: Partial<RunLimits>;
     /** BullMQ's view of the job: tries made before this one, and how many it gets in all. */
@@ -156,6 +159,7 @@ const run = (
     toolbox: fakeToolbox(searches),
     runTimeoutMs: 60_000,
     cancelPollMs: 10_000,
+    mockMode: 'off',
     scheduleQuestionTimeout: async (runId, questionMessageId) => {
       scheduledTimeouts.push({ runId, questionMessageId });
     },
@@ -1728,5 +1732,27 @@ describe('a Run on an Own key', () => {
       checkpointed.chatCalls.map((c) => c.messages),
     ];
     for (const surface of surfaces) expect(JSON.stringify(surface)).not.toContain(OWN);
+  });
+});
+
+describe('a Run in a Mock Session', () => {
+  it.each([
+    ['admin', true, 'Forbidden'],
+    ['only', false, 'Forbidden'],
+    ['off', true, 'Conflict'],
+  ] as const)('fails without calling a model, with MOCK_MODE %s', async (mockMode, mock, error) => {
+    Object.assign(db.runs.get(RUN_ID)!, { mock });
+    const models = happyModels();
+
+    await run(models.models, payload, { mockMode, attempts: 3 });
+
+    expect(models.chatCalls).toEqual([]);
+    expect(models.agentCalls).toEqual([]);
+    expect(steps()).toEqual([]);
+    expect(streamed()).toMatchObject([
+      { type: 'error', error },
+      { type: 'run-finished', status: 'failed' },
+      { type: 'end' },
+    ]);
   });
 });

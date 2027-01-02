@@ -16,7 +16,7 @@ Three quarters of that boot was Node finding, reading and compiling thousands of
 1. **`pnpm bundle` runs after `build`, on Render only.** `scripts/bundle-app.ts` bundles the compiled app into
    `dist/src/bundle/`. Local dev, tests and `pnpm start` keep the plain build.
 2. **What cannot be bundled stays a package:** native and wasm code (`sharp`, `tiktoken`), `@fastify/swagger-ui`, which serves
-   files from its own folder, and `pg` and `ioredis`, which OpenTelemetry patches as Node requires them. The bundle resolves
+   files from its own folder, `@copilotkit/aimock`, which reads its version from there, and `pg` and `ioredis`, which OpenTelemetry patches as Node requires them. The bundle resolves
    them from the app, so the app declares them, at the libs' version through the pnpm catalog.
 3. **The same step fills the compile cache by loading modules, never by booting.** It loads what the entry file imports, not
    the entry file, in a process that gets placeholder settings instead of the deployment's and exits if anything connects.

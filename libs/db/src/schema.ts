@@ -19,6 +19,7 @@ import {
   MESSAGE_ROLES,
   OWN_KEY_PROVIDERS,
   OWN_KEY_STATUSES,
+  REPLY_MODES,
   RUN_STATUSES,
   STEP_PHASES,
   STEP_STATUSES,
@@ -135,8 +136,6 @@ export const deviceCode = pgTable('device_code', {
 });
 
 // The domain Session (GLOSSARY.md), not better-auth's `session` table above.
-export const REPLY_MODES = ['direct', 'run'] as const;
-
 export const sessions = pgTable(
   'sessions',
   {
@@ -150,6 +149,8 @@ export const sessions = pgTable(
     parameters: jsonb('parameters').$type<ModelParameters>().notNull().default({}),
     // Fixed with the first Message (Reply mode, GLOSSARY.md, ADR-0035).
     replyMode: text('reply_mode', { enum: REPLY_MODES }).notNull().default('direct'),
+    // Answers from a script instead of an LLM (Mock Session, GLOSSARY.md, ADR-0046); set when the Session is created.
+    mock: boolean('mock').notNull().default(false),
     // Set while the owner has put the Session away (an Archived Session, GLOSSARY.md).
     archivedAt: timestamp('archived_at'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -305,6 +306,8 @@ export const modelCalls = pgTable(
     cached: boolean('cached').notNull().default(false),
     // The call ran on the User's Own key, not the Operator key.
     ownKey: boolean('own_key').notNull().default(false),
+    // Made in a Mock Session: answered by a script, no cost.
+    mock: boolean('mock').notNull().default(false),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (t) => [

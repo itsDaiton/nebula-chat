@@ -12,6 +12,7 @@ import {
   searchSessionsQuerySchema,
 } from '@server/modules/session/session.validation';
 import { sessionService } from '@server/modules/session/session.service';
+import { isActingAdmin } from '@server/plugins/authGate/gates';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
 import { jsonResponse } from '@server/utils/http/jsonResponse';
 
@@ -25,16 +26,20 @@ const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => 
       body: createSessionSchema,
       response: {
         201: jsonResponse('Session created successfully', sessionResponseSchema),
-        400: jsonResponse('Invalid request body', errorEnvelopeSchema),
-        403: jsonResponse('A Guest asked for a Run Session', errorEnvelopeSchema),
+        400: jsonResponse('Invalid request body, or a Mock Session with Runs', errorEnvelopeSchema),
+        403: jsonResponse(
+          'A Guest asked for a Run Session, or the caller may not start a Mock Session',
+          errorEnvelopeSchema,
+        ),
         429: jsonResponse('Rate limit exceeded', errorEnvelopeSchema),
       },
     },
     config: { access: 'user', rateLimit: { max: 30, timeWindow: '1 minute' } },
-    handler: async (req, reply) =>
-      reply
-        .status(201)
-        .send(await sessionService.createSession(req.body, getSessionData(req).user, req.log)),
+    handler: async (req, reply) => {
+      const { id, isAnonymous } = getSessionData(req).user;
+      const owner = { id, isAnonymous, isActingAdmin: () => isActingAdmin(req) };
+      return reply.status(201).send(await sessionService.createSession(req.body, owner, req.log));
+    },
   });
 
   app.get('/search', {
