@@ -6,7 +6,7 @@ import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/crea
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
 import type { SendMessageBody } from '@/libs/api/generated/model/sendMessageBody';
 import { createSession } from '@/libs/api/generated/sessions/sessions';
-import { invalidateAfterSend } from '@/modules/chat/streaming/invalidations';
+import { invalidateAfterSend } from '@/shared/utils/invalidations';
 import { wakeWorker } from '@/shared/utils/wakeWorker';
 import { resources } from '@/resources';
 

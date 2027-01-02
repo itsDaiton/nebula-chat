@@ -1,6 +1,6 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
-import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
-import type { PaletteAction } from '@/modules/commandPalette/types/types';
+import { usePaletteStore } from '@/shared/stores/usePaletteStore';
+import type { PaletteAction } from '@/shared/types/types';
 
 const isVisible = ({ visible }: PaletteAction) => visible !== false;
 
@@ -8,7 +8,7 @@ const isVisible = ({ visible }: PaletteAction) => visible !== false;
 export const useRegisterPaletteActions = (actions: PaletteAction[]) => {
   const latest = useRef(actions);
   latest.current = actions;
-  const register = useCommandPaletteStore((state) => state.register);
+  const register = usePaletteStore((state) => state.register);
   const visibleIds = actions
     .filter(isVisible)
     .map((action) => action.id)

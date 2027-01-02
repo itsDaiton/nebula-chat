@@ -16,6 +16,29 @@ const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
   },
 }));
 
+// Client module layers, lowest first (.claude/rules/client-modules.md): a module imports only from the layers under its own.
+const CLIENT_LAYERS = [
+  'auth|runs',
+  'sessions',
+  'commandPalette|settings|device|live',
+  'chat',
+  'inspector',
+  'admin',
+];
+
+const clientModuleRules = CLIENT_LAYERS.flatMap((layer, index) =>
+  layer.split('|').map((name) => ({
+    name: `client-${name}-not-above`,
+    comment: `modules/${name} must not import a module of its own layer or a later one; what both need goes to shared/.`,
+    severity: 'error',
+    from: { path: `^apps/client/src/modules/${name}/`, pathNot: '/tests/' },
+    to: {
+      path: `^apps/client/src/modules/(${CLIENT_LAYERS.slice(index).join('|')})/`,
+      pathNot: `^apps/client/src/modules/${name}/`,
+    },
+  })),
+);
+
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
   forbidden: [
@@ -51,18 +74,20 @@ module.exports = {
       to: { path: '^apps/client/src/modules/' },
     },
     {
-      name: 'client-runs-imports-no-module',
-      comment:
-        'Run presentation sits under chat, the Inspector and admin, so it imports none of them.',
+      name: 'client-module-has-a-layer',
+      comment: 'A new module takes its place in CLIENT_LAYERS.',
       severity: 'error',
-      from: { path: '^apps/client/src/modules/runs/' },
-      to: { path: '^apps/client/src/modules/(?!runs/)' },
+      from: {
+        path: '^apps/client/src/modules/',
+        pathNot: `^apps/client/src/modules/(${CLIENT_LAYERS.join('|')})/`,
+      },
+      to: {},
     },
     {
       name: 'client-no-cross-module-utils',
       comment:
         "Another module's utils/ are its internals: `runs` and `auth` publish theirs, anything else a second module needs moves to shared/.",
-      severity: 'warn',
+      severity: 'error',
       from: { path: '^apps/client/src/modules/([^/]+)/' },
       to: {
         path: '^apps/client/src/modules/.*/utils/[^/]+$',
@@ -196,15 +221,8 @@ module.exports = {
       },
       to: { path: '^apps/worker/src/llm/concurrencyLimiter\\.ts$' },
     },
-    {
-      name: 'client-auth-imports-no-module',
-      comment:
-        'A per-user store registers its reset with onIdentityChange instead of auth importing it.',
-      severity: 'error',
-      from: { path: '^apps/client/src/modules/auth/', pathNot: '/tests/' },
-      to: { path: '^apps/client/src/modules/(?!auth/)' },
-    },
     ...layerRules,
+    ...clientModuleRules,
   ],
   options: {
     doNotFollow: { path: 'node_modules' },

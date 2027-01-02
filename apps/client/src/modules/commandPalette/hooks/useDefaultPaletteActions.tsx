@@ -1,5 +1,5 @@
 import { MoonIcon, SunIcon } from 'lucide-react';
-import { useRegisterPaletteActions } from '@/modules/commandPalette/hooks/useRegisterPaletteActions';
+import { useRegisterPaletteActions } from '@/shared/hooks/useRegisterPaletteActions';
 import { resources } from '@/resources';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useShortcut } from '@/shared/hooks/useShortcut';

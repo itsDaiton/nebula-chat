@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useRestoreSession } from '@/libs/api/generated/sessions/sessions';
-import { invalidateSession } from '@/modules/chat/streaming/invalidations';
+import { invalidateSession } from '@/shared/utils/invalidations';
 
 /** Restores an archived Session; the left panel's lists and the Session itself refetch. The caller says "restored". */
 export const useSessionRestore = () => {

@@ -1,3 +1,4 @@
+import type { Message } from '@/libs/api/generated/model/message';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { Run } from '@/libs/api/generated/model/run';
 import type { RunStatus } from '@/libs/api/generated/model/runStatus';
@@ -261,6 +262,8 @@ export type ChatMessageListProps = {
   readOnly?: boolean;
 };
 
+export type SavedThreadProps = { messages: Message[] };
+
 export type ChatThreadProps = Pick<ChatMessageListProps, 'isStreaming' | 'onRegenerate'> & {
   sessionId: string | undefined;
   isEmpty: boolean;
@@ -370,8 +373,6 @@ export type CodeBlockProps = {
   code: string;
   language: string;
 };
-
-export type RunThrottle = { timer: ReturnType<typeof setTimeout>; queued: boolean };
 
 export type RunCardInput = {
   live?: RunProgress;

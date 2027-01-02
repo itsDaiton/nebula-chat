@@ -4,7 +4,7 @@ import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
 import { leaveReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import type { ChatMessage, ChatStreamState, LoadedChat } from '@/modules/chat/types/types';
-import { findLastModel } from '@/modules/chat/utils/findLastModel';
+import { findLastModel } from '@/shared/utils/findLastModel';
 import { focusComposer } from '@/modules/chat/utils/focusComposer';
 import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
 

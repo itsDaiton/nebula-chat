@@ -7,7 +7,7 @@ import {
   invalidateCompletedStream,
   invalidateRun,
   invalidateRunThrottled,
-} from '@/modules/chat/streaming/invalidations';
+} from '@/shared/utils/invalidations';
 import { paceTokens } from '@/modules/chat/streaming/paceTokens';
 import { parseFrame } from '@/modules/chat/streaming/parseFrame';
 import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/offerSettingsForInvalidKey';

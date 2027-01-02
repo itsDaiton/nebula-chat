@@ -21,12 +21,14 @@ import {
 } from '@/shared/components/ui/command';
 import { KeyHintsFooter } from '@/shared/components/KeyHintsFooter';
 import { Kbd } from '@/shared/components/ui/kbd';
+import { usePaletteStore } from '@/shared/stores/usePaletteStore';
 import { useSearchStore } from '@/shared/stores/useSearchStore';
 
 /** The Ctrl/⌘ K dialog: Sessions found through the API, then every action the modules registered. */
 export const CommandPalette = () => {
   const { isOpen: isSearchOpen, close: closeSearch } = useSearchStore();
-  const { actions, query, pickedRow, setQuery, clearQuery, pickRow } = useCommandPaletteStore();
+  const { actions } = usePaletteStore();
+  const { query, pickedRow, setQuery, clearQuery, pickRow } = useCommandPaletteStore();
   const sessions = usePaletteSessions();
   const navigate = useNavigate();
 
