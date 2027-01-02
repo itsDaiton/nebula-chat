@@ -79,8 +79,11 @@ records the rest.
 
 - `type`, never `interface`.
 - `const` arrow functions, never `function` declarations.
-- Short file names, one or two words where possible: a folder carries the context, so a name never repeats it (`twoFactor/BackupStep.tsx`).
-  Group related files in a folder rather than lengthening names. Components are PascalCase, server files `name.layer.ts`, everything else camelCase; kebab-case only in shadcn `ui/` files, client routes and scripts.
+- **File names are short, one or two words where possible.** A folder carries the context, so a name never repeats it, and related
+  files share a subfolder rather than a longer name. kebab-case is only for shadcn `ui/` files, client routes and scripts.
+  - Client: PascalCase components (`twoFactor/BackupStep.tsx`), `useX` hooks, lowercase or camelCase stores (`stores/favorites.ts`).
+  - Server: `name.layer.ts` (`chat/allowance/spend.service.ts`).
+  - Worker, CLI and libs: camelCase with no suffix (`runs/stores/waitingStore.ts`, `jobs/questionTimeout.ts`).
 - No barrel `index.ts` in apps. The only exceptions are generated files and the single `src/index.ts`
   public surface of each `libs/*` package.
 - No relative imports: `@/*` in the client, `@server/*` in the server, `@worker/*` in the worker.
