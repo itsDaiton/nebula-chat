@@ -1,4 +1,4 @@
-import { ShortcutKeys } from '@/shared/components/ShortcutKeys';
+import { ShortcutKeys } from '@/shared/components/shortcuts/ShortcutKeys';
 import type { NavigationRowProps } from '@/modules/sessions/types/types';
 import { cn } from '@/shared/utils/cn';
 

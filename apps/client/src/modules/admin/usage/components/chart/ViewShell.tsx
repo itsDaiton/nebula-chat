@@ -1,7 +1,7 @@
 import { DataFootnote } from '@/modules/admin/usage/components/chart/DataFootnote';
 import { useUsageTableStore } from '@/modules/admin/usage/stores/table';
 import type { ViewShellProps } from '@/modules/admin/usage/types/types';
-import { SkeletonList } from '@/shared/components/SkeletonList';
+import { SkeletonList } from '@/shared/components/states/SkeletonList';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 import { cn } from '@/shared/utils/cn';
 

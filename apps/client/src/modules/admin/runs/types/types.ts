@@ -1,4 +1,4 @@
-import type { runsSearchSchema } from '@/modules/admin/runs/utils/runsSearch';
+import type { runsSearchSchema } from '@/modules/admin/runs/utils/search';
 import type { z } from 'zod';
 
 /** What the Runs table's URL holds: filters, sort, the page cursor and the open Run. */

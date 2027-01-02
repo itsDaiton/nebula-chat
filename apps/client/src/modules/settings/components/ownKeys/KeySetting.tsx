@@ -7,7 +7,7 @@ import { KeyFacts } from '@/modules/settings/components/ownKeys/KeyFacts';
 import { useOwnKeyMutationOptions } from '@/modules/settings/hooks/useOwnKeys';
 import type { KeySettingProps, OwnKeyValues } from '@/modules/settings/types/types';
 import { useOwnKeyEditStore } from '@/modules/settings/stores/keyEdit';
-import { ownKeySchema } from '@/modules/settings/utils/settingsSchemas';
+import { ownKeySchema } from '@/modules/settings/utils/schemas';
 import { ownKeyErrorMessage } from '@/modules/settings/utils/ownKeys';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';

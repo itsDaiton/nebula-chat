@@ -1,5 +1,5 @@
 import type { ToggleChipProps } from '@/modules/admin/shared/types/types';
-import { chipChrome } from '@/modules/admin/shared/utils/chipChrome';
+import { chipChrome } from '@/modules/admin/shared/utils/filters/chipChrome';
 import { cn } from '@/shared/utils/cn';
 
 export const ToggleChip = ({

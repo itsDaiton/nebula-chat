@@ -1,6 +1,6 @@
 import { WorkflowIcon } from 'lucide-react';
 import type { RankedRowProps } from '@/modules/admin/usage/types/types';
-import { ProviderLogo } from '@/shared/components/ProviderLogo';
+import { ProviderLogo } from '@/shared/components/brand/ProviderLogo';
 
 /** A row's mark: the Provider's logo, a Run's or Agent's icon, or an empty column for Other. */
 export const RankIcon = ({ row }: Pick<RankedRowProps, 'row'>) => (

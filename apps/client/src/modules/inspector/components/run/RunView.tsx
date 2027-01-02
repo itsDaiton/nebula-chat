@@ -2,7 +2,7 @@ import { RunBrief } from '@/modules/inspector/components/run/RunBrief';
 import { RunEndNotice } from '@/modules/runs/components/RunEndNotice';
 import { RunHeader } from '@/modules/inspector/components/run/RunHeader';
 import { StepDetail } from '@/modules/inspector/components/run/StepDetail';
-import { RunSteps } from '@/modules/runs/components/RunSteps';
+import { RunSteps } from '@/modules/runs/components/steps/RunSteps';
 import { useRun } from '@/modules/runs/hooks/useRun';
 import type { RunViewProps } from '@/modules/inspector/types/types';
 import { isRunEnded } from '@/modules/runs/utils/isRunEnded';

@@ -1,6 +1,6 @@
 import type { AuthLayoutProps } from '@/modules/auth/types/types';
-import { Nebula } from '@/shared/components/Nebula';
-import { NebulaLogo } from '@/shared/components/NebulaLogo';
+import { Nebula } from '@/shared/components/brand/Nebula';
+import { NebulaLogo } from '@/shared/components/brand/NebulaLogo';
 import { cn } from '@/shared/utils/cn';
 
 // The canvas fill keeps stars out from behind text that sits outside the card.

@@ -11,11 +11,11 @@ import {
   PromptInputActions,
   PromptInputTextarea,
 } from '@/modules/chat/components/composer/PromptInput';
-import { useKeyboardHandler } from '@/modules/chat/hooks/useKeyboardHandler';
-import { useModel } from '@/modules/chat/hooks/useModel';
-import { useComposerBlock } from '@/modules/chat/hooks/useModelBlock';
-import { useRunMode } from '@/modules/chat/hooks/useRunMode';
-import { useTextareaAutoResize } from '@/modules/chat/hooks/useTextareaAutoResize';
+import { useKeyboardHandler } from '@/modules/chat/hooks/composer/useKeyboardHandler';
+import { useModel } from '@/modules/chat/hooks/model/useModel';
+import { useComposerBlock } from '@/modules/chat/hooks/model/useModelBlock';
+import { useRunMode } from '@/modules/chat/hooks/run/useRunMode';
+import { useTextareaAutoResize } from '@/modules/chat/hooks/composer/useTextareaAutoResize';
 import { useMessageStore } from '@/modules/chat/stores/message';
 import type { ChatInputProps } from '@/modules/chat/types/types';
 import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';

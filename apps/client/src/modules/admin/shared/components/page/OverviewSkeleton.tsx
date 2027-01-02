@@ -1,5 +1,5 @@
 import { Figures } from '@/modules/admin/shared/components/figures/Figures';
-import { SkeletonList } from '@/shared/components/SkeletonList';
+import { SkeletonList } from '@/shared/components/states/SkeletonList';
 import { Skeleton } from '@/shared/components/ui/skeleton';
 
 // Shared by the Overview's first load and the admin pending shell, which lands on the Overview.

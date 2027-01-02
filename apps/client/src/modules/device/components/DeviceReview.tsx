@@ -1,12 +1,12 @@
 import { CardSkeleton } from '@/shared/components/form/CardSkeleton';
 import { CardStatus } from '@/shared/components/form/CardStatus';
-import { DeviceRequestCard } from '@/modules/device/components/DeviceRequestCard';
+import { DeviceRequestCard } from '@/modules/device/components/RequestCard';
 import { DeviceUnavailable } from '@/modules/device/components/DeviceUnavailable';
 import { useDeviceDecision } from '@/modules/device/hooks/useDeviceDecision';
 import { useDeviceRequest } from '@/modules/device/hooks/useDeviceRequest';
 import { useSecondsLeft } from '@/modules/device/hooks/useSecondsLeft';
 import type { DeviceReviewProps } from '@/modules/device/types/types';
-import { serverRefusal } from '@/modules/device/utils/deviceRefusal';
+import { serverRefusal } from '@/modules/device/utils/refusal';
 import { resources } from '@/resources';
 
 const { device } = resources;

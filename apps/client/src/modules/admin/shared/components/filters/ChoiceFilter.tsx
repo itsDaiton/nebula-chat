@@ -1,6 +1,6 @@
 import { FilterChip } from '@/modules/admin/shared/components/filters/FilterChip';
 import type { ChoiceFilterProps } from '@/modules/admin/shared/types/types';
-import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
+import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filters/chipTrigger';
 import { resources } from '@/resources';
 import {
   DropdownMenu,

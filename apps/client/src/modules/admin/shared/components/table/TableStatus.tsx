@@ -1,7 +1,7 @@
 import { TableSkeleton } from '@/modules/admin/shared/components/table/TableSkeleton';
 import type { TableStatusProps } from '@/modules/admin/shared/types/types';
-import { ErrorState } from '@/shared/components/ErrorState';
-import { StateMessage } from '@/shared/components/StateMessage';
+import { ErrorState } from '@/shared/components/states/ErrorState';
+import { StateMessage } from '@/shared/components/states/StateMessage';
 
 /** What an admin table shows in place of its rows: loading, a failed load with a retry, or empty. */
 export const TableStatus = ({ query, icon, text }: TableStatusProps) => {

@@ -4,10 +4,10 @@ import type { RunDetailPanelProps, RunsSearch } from '@/modules/admin/runs/types
 import { RunFacts } from '@/modules/admin/runs/components/RunFacts';
 import { DetailEmpty } from '@/modules/admin/shared/components/page/DetailEmpty';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
-import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import { adminRoute } from '@/modules/admin/shared/utils/route';
 import { RunView } from '@/modules/inspector/components/run/RunView';
 import { resources } from '@/resources';
-import { Notice } from '@/shared/components/Notice';
+import { Notice } from '@/shared/components/states/Notice';
 import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
 
 const route = getRouteApi('/_app/admin/runs');

@@ -1,5 +1,5 @@
 import type { SettingsSection } from '@/modules/settings/types/types';
-import { SETTINGS_INDEX } from '@/modules/settings/utils/settingsSections';
+import { SETTINGS_INDEX } from '@/modules/settings/utils/sections';
 
 /** The indexed settings whose name or keywords hold the query, limited to the sections the user can open. */
 export const searchSettings = (sections: SettingsSection[], query: string) => {

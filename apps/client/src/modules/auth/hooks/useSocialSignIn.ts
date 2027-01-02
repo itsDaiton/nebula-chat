@@ -4,8 +4,8 @@ import type { SocialProvider } from '@nebula-chat/contracts';
 import {
   socialSignInCallbackUrl,
   socialSignInErrorCallbackUrl,
-} from '@/modules/auth/utils/authCallbackUrl';
-import { runAuthRequest } from '@/modules/auth/utils/runAuthRequest';
+} from '@/modules/auth/utils/callbackUrl';
+import { runAuthRequest } from '@/modules/auth/utils/runRequest';
 
 /**
  * Starts a social sign-in; better-auth's client then leaves for the provider. Its callback signs

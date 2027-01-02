@@ -8,7 +8,7 @@ import { useSettingsPreload } from '@/modules/settings/hooks/useSettingsPreload'
 import type { SettingsSectionId } from '@/modules/settings/types/types';
 import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 import { searchSettings } from '@/modules/settings/utils/searchSettings';
-import { SETTINGS_SECTIONS } from '@/modules/settings/utils/settingsSections';
+import { SETTINGS_SECTIONS } from '@/modules/settings/utils/sections';
 import { resources } from '@/resources';
 import {
   Dialog,

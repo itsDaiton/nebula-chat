@@ -1,4 +1,4 @@
-import { levelColor } from '@/modules/chat/utils/contextLevel';
+import { levelColor } from '@/modules/chat/utils/composer/contextLevel';
 import type { ContextRingProps } from '@/modules/chat/types/types';
 import { cn } from '@/shared/utils/cn';
 

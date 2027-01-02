@@ -1,5 +1,5 @@
 import { ArrowUpIcon } from 'lucide-react';
-import { FILLED_BUTTON } from '@/modules/chat/utils/filledButton';
+import { FILLED_BUTTON } from '@/modules/chat/utils/composer/filledButton';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 import { cn } from '@/shared/utils/cn';

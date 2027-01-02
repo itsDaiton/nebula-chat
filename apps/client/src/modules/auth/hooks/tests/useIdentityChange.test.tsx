@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
+import { authQueryKeys } from '@/libs/auth/utils/queryKeys';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
 import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';

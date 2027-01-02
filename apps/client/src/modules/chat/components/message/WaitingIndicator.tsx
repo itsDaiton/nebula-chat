@@ -1,5 +1,5 @@
 import { LoaderCircleIcon } from 'lucide-react';
-import { useWaitingPhrase } from '@/modules/chat/hooks/useWaitingPhrase';
+import { useWaitingPhrase } from '@/modules/chat/hooks/run/useWaitingPhrase';
 import { resources } from '@/resources';
 
 export const WaitingIndicator = () => {

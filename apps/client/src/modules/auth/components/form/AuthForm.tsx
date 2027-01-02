@@ -8,7 +8,7 @@ import { CardStatus } from '@/shared/components/form/CardStatus';
 import { useAuthMutation } from '@/modules/auth/hooks/useAuthMutation';
 import { usePasswordVisibilityStore } from '@/modules/auth/stores/visibility';
 import type { AuthFormProps } from '@/modules/auth/types/types';
-import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
+import { AuthRequestError } from '@/modules/auth/utils/requestError';
 import { setServerError } from '@/shared/utils/setServerError';
 
 /** One auth form — sign-in, sign-up, forgot, reset or change password — as its config describes it. */

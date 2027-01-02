@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { getGetSpendAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
 import { getListOwnKeysQueryKey } from '@/libs/api/generated/own-keys/own-keys';
 import { getListOwnKeysMockHandler } from '@/libs/api/generated/own-keys/own-keys.msw';
-import { sessionBootstrapOptions } from '@/modules/auth/utils/sessionBootstrap';
+import { sessionBootstrapOptions } from '@/modules/auth/utils/session/bootstrap';
 import { Starters } from '@/modules/chat/components/thread/Starters';
 import { useMessageStore } from '@/modules/chat/stores/message';
 import { resources } from '@/resources';

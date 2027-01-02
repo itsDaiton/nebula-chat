@@ -339,7 +339,7 @@ export default [
       'apps/client/src/libs/api/streamClient.ts',
       'apps/client/src/routing/router.ts',
       // A form schema's helper types stay beside it: types.ts derives its form values from the schema.
-      'apps/client/src/**/utils/*Schemas.ts',
+      'apps/client/src/**/utils/schemas.ts',
     ],
     rules: {
       'no-restricted-syntax': ['error', ...CLIENT_SYNTAX, ...NO_INLINE_TEXT, NO_TYPE_ALIAS],

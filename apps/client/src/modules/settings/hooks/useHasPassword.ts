@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AppError, errorCodeForStatus } from '@nebula-chat/errors';
 import { authClient } from '@/libs/auth/client';
-import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
+import { authQueryKeys } from '@/libs/auth/utils/queryKeys';
 import { resources } from '@/resources';
 
 const useCredentialAccount = <T>(

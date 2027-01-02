@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearch } from '@tanstack/react-router';
 import type { RunFactsProps } from '@/modules/admin/runs/types/types';
-import { runQueryOptions } from '@/modules/admin/runs/utils/runQueryOptions';
+import { runQueryOptions } from '@/modules/admin/runs/utils/queries';
 import { Facts } from '@/modules/admin/shared/components/page/Facts';
 import { OwnerLink } from '@/modules/admin/shared/components/table/OwnerLink';
 import { useRun } from '@/modules/runs/hooks/useRun';

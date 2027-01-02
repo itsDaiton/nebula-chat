@@ -4,8 +4,8 @@ import { AuthForm } from '@/modules/auth/components/form/AuthForm';
 import { AuthLayout } from '@/modules/auth/components/page/AuthLayout';
 import { CardStatus } from '@/shared/components/form/CardStatus';
 import { BackLink } from '@/modules/auth/components/page/BackLink';
-import { AuthRequestError } from '@/modules/auth/utils/authRequestError';
-import { resetPasswordForm } from '@/modules/auth/utils/authForms';
+import { AuthRequestError } from '@/modules/auth/utils/requestError';
+import { resetPasswordForm } from '@/modules/auth/utils/forms';
 import { resources } from '@/resources';
 import { buttonVariants } from '@/shared/components/ui/button';
 

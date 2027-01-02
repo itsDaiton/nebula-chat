@@ -1,6 +1,6 @@
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import type { z } from 'zod';
-import type { auditSearchSchema } from '@/modules/admin/audit/utils/auditSearch';
+import type { auditSearchSchema } from '@/modules/admin/audit/utils/search';
 
 export type AuditDetailPanelProps = { onClose: () => void };
 

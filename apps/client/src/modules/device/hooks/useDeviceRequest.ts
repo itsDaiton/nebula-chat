@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { authClient } from '@/libs/auth/client';
-import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
-import { runAuthRequest } from '@/modules/auth/utils/runAuthRequest';
+import { authQueryKeys } from '@/libs/auth/utils/queryKeys';
+import { runAuthRequest } from '@/modules/auth/utils/runRequest';
 import type { DeviceRequest } from '@/modules/device/types/types';
 
 /** The device code behind `userCode`; reading it claims the code for this Admin. */

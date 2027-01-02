@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { authClient } from '@/libs/auth/client';
 import { notifySessionChanged } from '@/libs/auth/utils/notifySessionChanged';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
-import { runAuthRequest } from '@/modules/auth/utils/runAuthRequest';
+import { runAuthRequest } from '@/modules/auth/utils/runRequest';
 
 /** Trades a Pending-deletion sign-in's restore token for a session, ending the Pending deletion. */
 export const useRestoreAccount = () => {

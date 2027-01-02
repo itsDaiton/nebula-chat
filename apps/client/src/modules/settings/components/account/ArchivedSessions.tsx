@@ -9,7 +9,7 @@ import { useSessionRestore } from '@/modules/sessions/hooks/useSessionRestore';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import { FieldError } from '@/shared/components/ui/field';
-import { SkeletonList } from '@/shared/components/SkeletonList';
+import { SkeletonList } from '@/shared/components/states/SkeletonList';
 import { formatRelativeTime } from '@/shared/utils/format/relativeTime';
 import { useNow } from '@/shared/hooks/useNow';
 

@@ -1,8 +1,8 @@
 import { DayTable } from '@/modules/admin/usage/components/table/DayTable';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { UsageTableProps } from '@/modules/admin/usage/types/types';
-import { dayTotals, displayValue, usageSeriesLabel } from '@/modules/admin/usage/utils/usageData';
-import { formatSeriesValue } from '@/modules/admin/usage/utils/usageFormat';
+import { dayTotals, displayValue, usageSeriesLabel } from '@/modules/admin/usage/utils/data';
+import { formatSeriesValue } from '@/modules/admin/usage/utils/format';
 import { resources } from '@/resources';
 
 const text = resources.admin.usage;

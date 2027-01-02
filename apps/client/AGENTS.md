@@ -63,7 +63,7 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   clients await `sessionReady()` first; only `ensureSession` and the catalog's first try go past it. In the shell the User
   can be unknown (`useAuth().user` is null, neither Guest nor Registered): show nothing meant for either. While nothing answers, the bootstrap
   keeps trying for about two minutes; if it gives up, a toast says so and the shell and its draft stay.
-- **Admin guard.** `routes/_app/admin/route.tsx` runs `requireTwoFactorAdmin` (`modules/admin/shared/utils/adminGuard.ts`):
+- **Admin guard.** `routes/_app/admin/route.tsx` runs `requireTwoFactorAdmin` (`modules/admin/shared/utils/guard.ts`):
   an Admin whose auth session passed 2FA gets `AdminLayout`; an Admin without it is redirected to `/` with Settings
   open on Security; everyone else gets the not-found page. Admin pages render inside `AppShell` through its
   `renderLeftPanel`, `renderRightPanel` and `hideRightPanel` slots, and a table page opens a row through
@@ -80,7 +80,7 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   and `optionalSearchDay` fall back to absent, `optionalSearchError` to an unrecognised code (still an error),
   `optionalSearchEnum(values)` and `optionalSearchEnumList(values)` to absent for a value outside the list. TanStack
   JSON-parses each value (`?token=123` arrives as a number); the text builders turn a scalar back into text. The schema
-  lives in its module (`modules/<module>/utils/<name>Search.ts`), the route file only passes it as `validateSearch`, the
+  lives in its module (`modules/<module>/utils/search.ts`), the route file only passes it as `validateSearch`, the
   page's search type is `z.infer` of it, and an enum list derives from the module's own list (`SETTINGS_SECTIONS`, the
   generated Orval enums), never a hand copy. A page reads them with
   `getRouteApi('<route id>').useSearch()` (and writes them with that API's `useNavigate`), never by

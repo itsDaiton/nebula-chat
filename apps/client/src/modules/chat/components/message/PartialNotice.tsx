@@ -1,5 +1,5 @@
 import type { PartialNoticeProps } from '@/modules/chat/types/types';
-import { runCardView } from '@/modules/chat/utils/runCardView';
+import { runCardView } from '@/modules/chat/utils/run/cardView';
 import { RunEndNotice } from '@/modules/runs/components/RunEndNotice';
 import { useRun } from '@/modules/runs/hooks/useRun';
 

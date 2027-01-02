@@ -3,7 +3,7 @@ import { KeySetting } from '@/modules/settings/components/ownKeys/KeySetting';
 import { SettingsGroup } from '@/modules/settings/components/dialog/SettingsGroup';
 import { useOwnKeys } from '@/modules/settings/hooks/useOwnKeys';
 import { resources } from '@/resources';
-import { SkeletonList } from '@/shared/components/SkeletonList';
+import { SkeletonList } from '@/shared/components/states/SkeletonList';
 import { FieldError } from '@/shared/components/ui/field';
 
 const { off, loading, loadFailed } = resources.settings.ownKeys;

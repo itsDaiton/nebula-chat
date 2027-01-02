@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { ComposerBar } from '@/modules/chat/components/composer/ComposerBar';
-import { useAllowance } from '@/modules/chat/hooks/useAllowance';
+import { useAllowance } from '@/modules/chat/hooks/composer/useAllowance';
 import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 import type { ComposerNoticeProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';

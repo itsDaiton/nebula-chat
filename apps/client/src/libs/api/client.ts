@@ -2,7 +2,7 @@ import axios, { type AxiosRequestConfig, type AxiosResponse } from 'axios';
 import type { AppError } from '@nebula-chat/errors';
 import { toAppError } from '@/libs/api/utils/toAppError';
 import { sessionReady } from '@/libs/auth/utils/sessionGate';
-import { SERVER_CONFIG } from '@/shared/config/serverConfig';
+import { SERVER_CONFIG } from '@/shared/config/server';
 
 export const axiosInstance = axios.create({
   baseURL: SERVER_CONFIG.BASE_URL,

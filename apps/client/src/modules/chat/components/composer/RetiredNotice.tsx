@@ -1,7 +1,7 @@
 import { InfoIcon } from 'lucide-react';
-import { useComposerBlock } from '@/modules/chat/hooks/useModelBlock';
-import { MODEL_BLOCK_TEXT } from '@/modules/chat/utils/modelBlockText';
-import { Notice } from '@/shared/components/Notice';
+import { useComposerBlock } from '@/modules/chat/hooks/model/useModelBlock';
+import { MODEL_BLOCK_TEXT } from '@/modules/chat/utils/model/blockText';
+import { Notice } from '@/shared/components/states/Notice';
 
 /** Above the composer while the picked Model takes no sends; the send button becomes Choose Model. */
 export const RetiredNotice = () => {

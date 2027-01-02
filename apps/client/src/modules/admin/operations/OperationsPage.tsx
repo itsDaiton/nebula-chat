@@ -7,8 +7,8 @@ import { useOperations } from '@/modules/admin/operations/hooks/useOperations';
 import { formatClockTime } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
-import { SkeletonList } from '@/shared/components/SkeletonList';
-import { StateMessage } from '@/shared/components/StateMessage';
+import { SkeletonList } from '@/shared/components/states/SkeletonList';
+import { StateMessage } from '@/shared/components/states/StateMessage';
 
 const text = resources.admin.operations;
 

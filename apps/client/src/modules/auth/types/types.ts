@@ -9,8 +9,8 @@ import type {
   signInSchema,
   signUpSchema,
   totpCodeSchema,
-} from '@/modules/auth/utils/authSchemas';
-import type { authSearchSchema } from '@/modules/auth/utils/authSearch';
+} from '@/modules/auth/utils/schemas';
+import type { authSearchSchema } from '@/modules/auth/utils/search';
 
 /** The fields the admin and two-factor plugins add to the user once the server enables them. */
 type UserPluginFields = { role?: string | null; twoFactorEnabled?: boolean | null };

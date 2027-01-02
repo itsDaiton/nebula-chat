@@ -1,8 +1,8 @@
 import { AppError } from '@nebula-chat/errors';
 import { useMutation } from '@tanstack/react-query';
 import { authClient } from '@/libs/auth/client';
-import { refreshSessionPastCache } from '@/modules/auth/utils/refreshSessionPastCache';
-import { runAuthRequest } from '@/modules/auth/utils/runAuthRequest';
+import { refreshSessionPastCache } from '@/modules/auth/utils/session/refresh';
+import { runAuthRequest } from '@/modules/auth/utils/runRequest';
 import { resources } from '@/resources';
 
 // Errors show inline in the setting, so the global mutation handler stays quiet.

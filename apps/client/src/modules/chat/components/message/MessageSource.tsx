@@ -1,7 +1,7 @@
 import { MetaSeparator } from '@/modules/chat/components/message/MetaSeparator';
 import type { MessageSourceProps } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
-import { ProviderLogo } from '@/shared/components/ProviderLogo';
+import { ProviderLogo } from '@/shared/components/brand/ProviderLogo';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 
 /** What answered: a Run, or a Model beside its provider's logo; nothing for an older reply that carries neither. */

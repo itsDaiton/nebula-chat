@@ -1,6 +1,6 @@
 import { Figure } from '@/modules/admin/shared/components/figures/Figure';
 import { Figures } from '@/modules/admin/shared/components/figures/Figures';
-import { usageTiles } from '@/modules/admin/usage/utils/usageTiles';
+import { usageTiles } from '@/modules/admin/usage/utils/tiles';
 import type { UsageTilesProps } from '@/modules/admin/usage/types/types';
 import { resources } from '@/resources';
 

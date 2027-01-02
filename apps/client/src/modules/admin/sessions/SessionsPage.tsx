@@ -4,9 +4,9 @@ import { DataTable } from '@/modules/admin/shared/components/table/DataTable';
 import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { SessionFilters } from '@/modules/admin/sessions/components/SessionFilters';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
-import { sessionColumns } from '@/modules/admin/sessions/utils/sessionColumns';
-import { sessionQueryOptions } from '@/modules/admin/sessions/utils/sessionQueryOptions';
-import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import { sessionColumns } from '@/modules/admin/sessions/utils/columns';
+import { sessionQueryOptions } from '@/modules/admin/sessions/utils/queries';
+import { adminRoute } from '@/modules/admin/shared/utils/route';
 import type { SessionsSearch } from '@/modules/admin/sessions/types/types';
 import { resources } from '@/resources';
 

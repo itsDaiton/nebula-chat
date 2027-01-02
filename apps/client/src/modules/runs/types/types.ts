@@ -59,13 +59,13 @@ export type RunStatusTextProps = Pick<RunStatusBadgeProps, 'status' | 'withDot'>
 
 export type StepClockProps = { startedAt: string };
 
-export type RunStepRowProps = {
+export type StepRowProps = {
   step: RunStep;
   /** The Run is still going, so a Step without an end is running rather than cut short. */
   isLive: boolean;
 };
 
-export type RunStepRailsProps = {
+export type StepRailsProps = {
   depth: number;
   /** The depths whose line runs on to a Step further down. */
   rails: number[];
@@ -79,16 +79,16 @@ type StepOptions<T extends RunStep> = {
 
 export type RunStepProps<T extends RunStep> = StepRow<T> & StepOptions<T> & { rails: number[] };
 
-export type RunStepListProps<T extends RunStep> = StepOptions<T> & { rows: StepRow<T>[] };
+export type StepListProps<T extends RunStep> = StepOptions<T> & { rows: StepRow<T>[] };
 
-export type RunStepGroupProps<T extends RunStep> = StepOptions<T> & { group: StepGroup<T> };
+export type StepGroupProps<T extends RunStep> = StepOptions<T> & { group: StepGroup<T> };
 
 export type RunStepsProps<T extends RunStep> = StepOptions<T> & {
   steps: T[];
   className?: string;
 };
 
-export type StepStatusIconProps = {
+export type StepIconProps = {
   status: StepStatus;
 };
 

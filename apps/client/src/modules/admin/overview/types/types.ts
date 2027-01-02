@@ -1,5 +1,5 @@
 import type { AdminOverview } from '@/libs/api/generated/model/adminOverview';
-import type { OVERVIEW_FIGURES } from '@/modules/admin/overview/utils/overviewSearch';
+import type { OVERVIEW_FIGURES } from '@/modules/admin/overview/utils/search';
 import type { KpiDelta } from '@/modules/admin/shared/types/types';
 
 export type OverviewFigureId = (typeof OVERVIEW_FIGURES)[number];

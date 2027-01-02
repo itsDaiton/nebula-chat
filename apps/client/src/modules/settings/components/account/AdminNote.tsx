@@ -1,7 +1,7 @@
 import { ShieldIcon } from 'lucide-react';
 import type { AdminNoteProps } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
-import { Notice } from '@/shared/components/Notice';
+import { Notice } from '@/shared/components/states/Notice';
 
 const { adminNotice, adminVerifyNotice } = resources.settings.security;
 

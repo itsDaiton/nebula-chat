@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
-import { settingsSearchSchema } from '@/modules/settings/utils/settingsSearch';
+import { settingsSearchSchema } from '@/modules/settings/utils/search';
 
 // Settings is a dialog, not a page: an old link lands on `/` with the dialog open, on `?section=` if given.
 export const Route = createFileRoute('/_app/settings')({

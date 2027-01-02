@@ -2,7 +2,7 @@ import { Facts } from '@/modules/admin/shared/components/page/Facts';
 import { LastActive } from '@/modules/admin/shared/components/table/LastActive';
 import type { SessionFactsProps } from '@/modules/admin/sessions/types/types';
 import { resources } from '@/resources';
-import { ProviderLogo } from '@/shared/components/ProviderLogo';
+import { ProviderLogo } from '@/shared/components/brand/ProviderLogo';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { formatDateTime } from '@/shared/utils/format/date';
 import { formatCount } from '@/shared/utils/format/number';

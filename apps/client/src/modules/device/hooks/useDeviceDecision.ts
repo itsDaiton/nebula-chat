@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { authClient } from '@/libs/auth/client';
-import { runAuthRequest } from '@/modules/auth/utils/runAuthRequest';
+import { runAuthRequest } from '@/modules/auth/utils/runRequest';
 import type { DeviceDecision } from '@/modules/device/types/types';
 
 /** Approves or denies the device code; the CLI's next poll sees the answer. */

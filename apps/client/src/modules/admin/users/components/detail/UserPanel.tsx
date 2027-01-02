@@ -4,7 +4,7 @@ import { useAdminUser } from '@/modules/admin/shared/hooks/useAdminUser';
 import { UserDetail } from '@/modules/admin/users/components/detail/UserDetail';
 import type { UserPanelProps, UsersSearch } from '@/modules/admin/users/types/types';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
-import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import { adminRoute } from '@/modules/admin/shared/utils/route';
 import { resources } from '@/resources';
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar';
 import { PanelCloseButton } from '@/shared/components/PanelCloseButton';

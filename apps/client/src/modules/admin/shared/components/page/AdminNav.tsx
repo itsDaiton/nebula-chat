@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { ArrowLeftIcon } from 'lucide-react';
 import { NavItem } from '@/modules/admin/shared/components/page/NavItem';
 import type { AdminNavProps } from '@/modules/admin/shared/types/types';
-import { adminNavigation } from '@/modules/admin/shared/utils/adminNavigation';
+import { adminNavigation } from '@/modules/admin/shared/utils/navigation';
 import { resources } from '@/resources';
 
 /** The left panel of the admin dashboard: the way back to chat, then every admin page. */

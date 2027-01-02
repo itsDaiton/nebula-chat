@@ -1,6 +1,6 @@
 import { RankIcon } from '@/modules/admin/usage/components/table/RankIcon';
 import type { RankedRowProps } from '@/modules/admin/usage/types/types';
-import { isPinnableKind } from '@/modules/admin/usage/utils/usagePin';
+import { isPinnableKind } from '@/modules/admin/usage/utils/pin';
 import { formatPercent } from '@/shared/utils/format/percent';
 import { resources } from '@/resources';
 import { ShareBar } from '@/shared/components/charts/ShareBar';

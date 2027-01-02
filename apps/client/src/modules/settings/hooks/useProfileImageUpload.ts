@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { uploadProfileImage } from '@/libs/api/generated/profile-image/profile-image';
-import { refreshSessionPastCache } from '@/modules/auth/utils/refreshSessionPastCache';
+import { refreshSessionPastCache } from '@/modules/auth/utils/session/refresh';
 import { rejectProfileImageFile } from '@/modules/settings/utils/profileImage';
 
 /** Uploads a picked file as the user's Profile image; a file the server would refuse is never sent. */

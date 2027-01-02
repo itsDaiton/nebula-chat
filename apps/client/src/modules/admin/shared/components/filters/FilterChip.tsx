@@ -1,6 +1,6 @@
 import { XIcon } from 'lucide-react';
 import type { FilterChipProps } from '@/modules/admin/shared/types/types';
-import { chipChrome } from '@/modules/admin/shared/utils/chipChrome';
+import { chipChrome } from '@/modules/admin/shared/utils/filters/chipChrome';
 
 /** One filter in the toolbar: its trigger as `children`, and a × beside it while it holds a value. */
 export const FilterChip = ({

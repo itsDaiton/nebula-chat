@@ -4,7 +4,7 @@ import { FilterChip } from '@/modules/admin/shared/components/filters/FilterChip
 import type { DateFilterProps } from '@/modules/admin/shared/types/types';
 import { localDayKey } from '@/shared/utils/dayKey';
 import { formatUtcDay } from '@/shared/utils/format/date';
-import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
+import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filters/chipTrigger';
 import { resources } from '@/resources';
 import { Calendar } from '@/shared/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover';

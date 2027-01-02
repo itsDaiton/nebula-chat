@@ -1,20 +1,20 @@
 import { GetAdminOverviewRange } from '@/libs/api/generated/model/getAdminOverviewRange';
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
-import { LatestAuditEntries } from '@/modules/admin/overview/components/LatestAuditEntries';
+import { LatestEntries } from '@/modules/admin/overview/components/LatestEntries';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
-import { ADMIN_DEFAULT_RANGE } from '@/modules/admin/shared/utils/adminDefaults';
+import { ADMIN_DEFAULT_RANGE } from '@/modules/admin/shared/utils/defaults';
 import { Figure } from '@/modules/admin/shared/components/figures/Figure';
 import { Figures } from '@/modules/admin/shared/components/figures/Figures';
 import { OverviewHero } from '@/modules/admin/overview/components/OverviewHero';
 import { OverviewSkeleton } from '@/modules/admin/shared/components/page/OverviewSkeleton';
 import type { OverviewFigureId } from '@/modules/admin/overview/types/types';
-import { overviewFigures } from '@/modules/admin/overview/utils/overviewKpis';
-import { OVERVIEW_FIGURES } from '@/modules/admin/overview/utils/overviewSearch';
-import { overviewQueryOptions } from '@/modules/admin/overview/utils/overviewQueryOptions';
+import { overviewFigures } from '@/modules/admin/overview/utils/kpis';
+import { OVERVIEW_FIGURES } from '@/modules/admin/overview/utils/search';
+import { overviewQueryOptions } from '@/modules/admin/overview/utils/queries';
 import { resources } from '@/resources';
-import { ErrorState } from '@/shared/components/ErrorState';
+import { ErrorState } from '@/shared/components/states/ErrorState';
 import { cn } from '@/shared/utils/cn';
 
 const route = getRouteApi('/_app/admin/');
@@ -81,7 +81,7 @@ export const OverviewPage = () => {
           </Figures>
         </section>
       )}
-      <LatestAuditEntries />
+      <LatestEntries />
     </div>
   );
 };

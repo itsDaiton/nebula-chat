@@ -1,7 +1,7 @@
 import { useListUsers } from '@/libs/api/generated/admin/admin';
 import type { AdminUserDetail } from '@/libs/api/generated/model/adminUserDetail';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { userActionRules } from '@/modules/admin/users/utils/userActionRules';
+import { userActionRules } from '@/modules/admin/users/utils/actionRules';
 
 /** The disabled state of each action for this User; the last-Admin check mirrors the server: another Admin who is not banned, Pending-deletion included. */
 export const useUserActionRules = (user: AdminUserDetail) => {

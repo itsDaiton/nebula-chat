@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { useReconnect } from '@/modules/auth/hooks/useReconnect';
-import { pickStarters } from '@/modules/chat/utils/pickStarters';
-import { useComposerWall } from '@/modules/chat/hooks/useComposerWall';
-import { useStarterFill } from '@/modules/chat/hooks/useStarterFill';
+import { pickStarters } from '@/modules/chat/utils/empty/pickStarters';
+import { useComposerWall } from '@/modules/chat/hooks/composer/useComposerWall';
+import { useStarterFill } from '@/modules/chat/hooks/composer/useStarterFill';
 import { resources } from '@/resources';
 
 const ICONS = {

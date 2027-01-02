@@ -1,6 +1,6 @@
 import { TriangleAlertIcon } from 'lucide-react';
 import { resources } from '@/resources';
-import { StateMessage } from '@/shared/components/StateMessage';
+import { StateMessage } from '@/shared/components/states/StateMessage';
 import { Button } from '@/shared/components/ui/button';
 
 const { sessionFailed: text } = resources.auth;

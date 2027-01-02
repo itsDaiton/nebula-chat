@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import type { ChartCardProps } from '@/modules/admin/usage/types/types';
-import { toChartData, toChartSeries } from '@/modules/admin/usage/utils/usageData';
-import { formatSeriesValue } from '@/modules/admin/usage/utils/usageFormat';
+import { toChartData, toChartSeries } from '@/modules/admin/usage/utils/data';
+import { formatSeriesValue } from '@/modules/admin/usage/utils/format';
 import { formatUtcDay } from '@/shared/utils/format/date';
 import { resources } from '@/resources';
 import { StackedAreaChart } from '@/shared/components/charts/StackedAreaChart';

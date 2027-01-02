@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const config = vi.hoisted(() => ({ WORKER_URL: 'https://worker.example.com' }));
-vi.mock('@/shared/config/serverConfig', () => ({ SERVER_CONFIG: config }));
+vi.mock('@/shared/config/server', () => ({ SERVER_CONFIG: config }));
 
 import { wakeWorker } from '@/shared/utils/wakeWorker';
 

@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { FollowReplyOptions, ReplyEnd, SseFrame } from '@/modules/chat/types/types';
 import { useChatStreamStore } from '@/modules/chat/stores/stream';
-import { applyStreamEvent } from '@/modules/chat/streaming/applyStreamEvent';
+import { applyStreamEvent } from '@/modules/chat/streaming/applyEvent';
 import { followStream } from '@/modules/chat/streaming/followStream';
 import {
   invalidateCompletedStream,
@@ -9,9 +9,9 @@ import {
   invalidateRunThrottled,
 } from '@/shared/utils/invalidations';
 import { paceTokens } from '@/modules/chat/streaming/paceTokens';
-import { parseFrame } from '@/modules/chat/streaming/parseFrame';
-import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/offerSettingsForInvalidKey';
-import { showSavedReply, showSavedReplyMeta } from '@/modules/chat/streaming/showSavedReply';
+import { parseFrame } from '@/modules/chat/streaming/parse/frame';
+import { offerSettingsForInvalidKey } from '@/modules/chat/streaming/errors/offerSettings';
+import { showSavedReply, showSavedReplyMeta } from '@/modules/chat/streaming/reply/showSaved';
 
 const applyFrame = (queryClient: QueryClient, frame: SseFrame): ReplyEnd | null => {
   const { history, setHistory } = useChatStreamStore.getState();

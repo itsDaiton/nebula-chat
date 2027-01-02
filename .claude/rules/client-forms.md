@@ -8,13 +8,13 @@ paths:
 
 Forms use [react-hook-form](https://react-hook-form.com) with a [zod](https://zod.dev) schema through
 `zodResolver`. `AuthForm` in `modules/auth/components/` is the reference: sign-in, sign-up, forgot and
-reset, change password and delete account are one component fed its configs (`auth/utils/authForms.ts`; the Settings ones in `settings/utils/settingsForms.ts`), not copies —
+reset, change password and delete account are one component fed its configs (`auth/utils/forms.ts`; the Settings ones in `settings/utils/forms.ts`), not copies —
 variants of a form differ by config. A config with a `successMessage` replaces the form with it once
 submitted; one without clears its fields and calls `onSuccess` (the change-password form stays on `/settings`
 and toasts). `header` trims the form's own heading where the page already labels it: `description` under a
 dialog's title, `none` inside a labelled settings row or where the field's own label asks for it (delete account).
 
-- **The schema is the source of truth.** It lives in the owning module's `utils/` (`authSchemas.ts`), its
+- **The schema is the source of truth.** It lives in the owning module's `utils/` (`schemas.ts`), its
   messages come from `resources.ts`, and the form's value type is `z.infer<typeof schema>` in
   `types/types.ts` — never a hand-written duplicate.
 - `useForm({ resolver: zodResolver(schema), mode: 'onTouched' })`: a field validates on first blur, then
@@ -22,7 +22,7 @@ dialog's title, `none` inside a labelled settings row or where the field's own l
   browser's own bubbles never pre-empt the schema.
 - **A field checked against another** (a confirmation, new ≠ current) sets `comparedWith` in its field
   config, so it re-validates once touched as that other field changes; the rule itself is an object
-  refinement in the schema (`compareFields` in `authSchemas.ts`), which zod otherwise skips while any field
+  refinement in the schema (`compareFields` in `schemas.ts`), which zod otherwise skips while any field
   is invalid.
 - **Errors render under their field.** Wrap each input in `Field` (`data-invalid={…}`) with its message in
   shadcn's `FieldError`, wired by `useFieldIds(hasError)` (`shared/hooks/useFieldIds.ts`: a unique `id`, `errorId` and
@@ -37,7 +37,7 @@ dialog's title, `none` inside a labelled settings row or where the field's own l
 - **Password masking resets itself.** A password `AuthField` masks the fields again when it unmounts; callers
   never call `hidePassword()` before a link or a swap, only a form that stays after success does.
 - **A sign-in can stop short of a session.** `onSuccess` receives better-auth's result and `onError` the
-  `AuthRequestError`; `utils/authOutcome.ts` reads either as an outcome (2FA challenge, Pending deletion,
+  `AuthRequestError`; `utils/outcome.ts` reads either as an outcome (2FA challenge, Pending deletion,
   banned), and `AuthPage` swaps the form for it through `useAuthPageStore`. The 2FA code form
   (`CodeForm`) is its own react-hook-form form: an OTP input and a checkbox don't fit `AuthForm`'s configs.
 - Field values belong to react-hook-form — never mirror them into a Zustand store (the 2FA setup code is a

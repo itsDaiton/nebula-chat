@@ -2,8 +2,8 @@ import type { Effort } from '@nebula-chat/contracts';
 import { LockIcon } from 'lucide-react';
 import { useId } from 'react';
 import { LockedEfforts } from '@/modules/chat/components/model/LockedEfforts';
-import { useEffortScale } from '@/modules/chat/hooks/useEffortScale';
-import { useModel } from '@/modules/chat/hooks/useModel';
+import { useEffortScale } from '@/modules/chat/hooks/model/useEffortScale';
+import { useModel } from '@/modules/chat/hooks/model/useModel';
 import { resources } from '@/resources';
 import { Button } from '@/shared/components/ui/button';
 import {

@@ -5,8 +5,8 @@ import { ToggleChip } from '@/modules/admin/shared/components/filters/ToggleChip
 import { DateFilter } from '@/modules/admin/shared/components/filters/DateFilter';
 import { OwnerFilter } from '@/modules/admin/shared/components/filters/OwnerFilter';
 import type { RunFiltersProps } from '@/modules/admin/runs/types/types';
-import { DEFAULT_RUN_ORDER, DEFAULT_RUN_SORT } from '@/modules/admin/runs/utils/runQueryOptions';
-import { toggleChoice } from '@/modules/admin/shared/utils/toggleChoice';
+import { DEFAULT_RUN_ORDER, DEFAULT_RUN_SORT } from '@/modules/admin/runs/utils/queries';
+import { toggleChoice } from '@/modules/admin/shared/utils/filters/toggleChoice';
 import { resources } from '@/resources';
 
 const { columns } = resources.admin.runs;

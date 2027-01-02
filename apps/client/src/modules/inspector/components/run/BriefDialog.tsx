@@ -1,7 +1,7 @@
 import { FullContentDialog } from '@/modules/inspector/components/FullContentDialog';
 import { StepIo } from '@/modules/inspector/components/run/StepIo';
 import type { BriefDialogProps } from '@/modules/inspector/types/types';
-import { stepLabel } from '@/modules/runs/utils/stepLabel';
+import { stepLabel } from '@/modules/runs/utils/steps/label';
 import { resources } from '@/resources';
 
 const { run: text } = resources.inspector;

@@ -1,5 +1,5 @@
 import type { AdminSessionDetail } from '@/libs/api/generated/model/adminSessionDetail';
-import type { sessionsSearchSchema } from '@/modules/admin/sessions/utils/sessionsSearch';
+import type { sessionsSearchSchema } from '@/modules/admin/sessions/utils/search';
 import type { z } from 'zod';
 
 /** What the Sessions table's URL holds, and what the open transcript carries so going back keeps it. */

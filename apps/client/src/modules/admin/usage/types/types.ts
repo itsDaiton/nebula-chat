@@ -3,7 +3,7 @@ import type {
   usageSearchSchema,
   USAGE_TABS,
   USAGE_VIEWS,
-} from '@/modules/admin/usage/utils/usageSearch';
+} from '@/modules/admin/usage/utils/search';
 import type { z } from 'zod';
 import type { ModelProvider } from '@nebula-chat/contracts';
 import type { UsageSeries } from '@/libs/api/generated/model/usageSeries';

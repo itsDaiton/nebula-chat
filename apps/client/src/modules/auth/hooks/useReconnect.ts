@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { reconnect } from '@/modules/auth/utils/reconnect';
-import { sessionBootstrapOptions } from '@/modules/auth/utils/sessionBootstrap';
+import { reconnect } from '@/modules/auth/utils/session/reconnect';
+import { sessionBootstrapOptions } from '@/modules/auth/utils/session/bootstrap';
 
 /** Whether the chat is open without a session because none could be had, and the way to try again. */
 export const useReconnect = () => {

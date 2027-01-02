@@ -6,9 +6,9 @@ import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
 import { AuditFilters } from '@/modules/admin/audit/components/AuditFilters';
 import { useAdminTableSearch } from '@/modules/admin/shared/hooks/useAdminTableSearch';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
-import { auditColumns } from '@/modules/admin/audit/utils/auditColumns';
-import { auditQueryOptions } from '@/modules/admin/audit/utils/auditQueryOptions';
-import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import { auditColumns } from '@/modules/admin/audit/utils/columns';
+import { auditQueryOptions } from '@/modules/admin/audit/utils/queries';
+import { adminRoute } from '@/modules/admin/shared/utils/route';
 import type { AuditSearch } from '@/modules/admin/audit/types/types';
 import { resources } from '@/resources';
 

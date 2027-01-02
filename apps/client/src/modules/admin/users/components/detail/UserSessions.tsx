@@ -3,7 +3,7 @@ import { ChevronRightIcon, MessageSquareIcon } from 'lucide-react';
 import { useListUserSessions } from '@/libs/api/generated/admin/admin';
 import type { UserSessionsProps } from '@/modules/admin/users/types/types';
 import { resources } from '@/resources';
-import { SkeletonList } from '@/shared/components/SkeletonList';
+import { SkeletonList } from '@/shared/components/states/SkeletonList';
 
 const SESSIONS_SHOWN = 10;
 const { detail: text } = resources.admin.users;

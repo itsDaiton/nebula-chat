@@ -6,8 +6,8 @@ import { OrDivider } from '@/modules/auth/components/form/OrDivider';
 import { SocialSignIn } from '@/modules/auth/components/social/SocialSignIn';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
 import { useAuthPageStore } from '@/modules/auth/stores/page';
-import { authOutcomeOf, secondFactorOutcome } from '@/modules/auth/utils/authOutcome';
-import { SIGN_IN_FORM } from '@/modules/auth/utils/authForms';
+import { authOutcomeOf, secondFactorOutcome } from '@/modules/auth/utils/outcome';
+import { SIGN_IN_FORM } from '@/modules/auth/utils/forms';
 import { resources } from '@/resources';
 
 const { signIn, forms } = resources.auth;

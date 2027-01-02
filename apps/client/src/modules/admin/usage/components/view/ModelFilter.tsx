@@ -1,9 +1,9 @@
 import { ListFilterIcon } from 'lucide-react';
 import { FilterChip } from '@/modules/admin/shared/components/filters/FilterChip';
 import type { ModelFilterProps } from '@/modules/admin/usage/types/types';
-import { toggleChoice } from '@/modules/admin/shared/utils/toggleChoice';
-import { withRetiredChoices } from '@/modules/admin/shared/utils/withRetiredChoices';
-import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
+import { toggleChoice } from '@/modules/admin/shared/utils/filters/toggleChoice';
+import { withRetiredChoices } from '@/modules/admin/shared/utils/filters/retiredChoices';
+import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filters/chipTrigger';
 import { useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { resources } from '@/resources';
 import {

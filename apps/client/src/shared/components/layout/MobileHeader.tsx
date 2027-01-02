@@ -1,6 +1,6 @@
 import { MenuIcon, PanelRightIcon, SearchIcon } from 'lucide-react';
 import { resources } from '@/resources';
-import { NebulaLogo } from '@/shared/components/NebulaLogo';
+import { NebulaLogo } from '@/shared/components/brand/NebulaLogo';
 import { HeaderTitle } from '@/shared/components/layout/HeaderTitle';
 import { IconAction } from '@/shared/components/layout/IconAction';
 import { SHORTCUTS } from '@/shared/config/shortcuts';

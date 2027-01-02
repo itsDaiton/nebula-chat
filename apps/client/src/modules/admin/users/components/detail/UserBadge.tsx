@@ -1,5 +1,5 @@
 import type { UserBadgeProps } from '@/modules/admin/users/types/types';
-import { USER_STATUS_BADGE } from '@/modules/admin/users/utils/userStatusBadge';
+import { USER_STATUS_BADGE } from '@/modules/admin/users/utils/statusBadge';
 import { resources } from '@/resources';
 import { Badge } from '@/shared/components/ui/badge';
 import { cn } from '@/shared/utils/cn';

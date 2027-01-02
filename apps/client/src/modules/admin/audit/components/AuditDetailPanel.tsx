@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { getRouteApi, useSearch } from '@tanstack/react-router';
 import { AuditDetail } from '@/modules/admin/audit/components/AuditDetail';
 import type { AuditDetailPanelProps, AuditSearch } from '@/modules/admin/audit/types/types';
-import { auditQueryOptions } from '@/modules/admin/audit/utils/auditQueryOptions';
+import { auditQueryOptions } from '@/modules/admin/audit/utils/queries';
 import { DetailEmpty } from '@/modules/admin/shared/components/page/DetailEmpty';
 import { useUrlSelection } from '@/modules/admin/shared/hooks/useUrlSelection';
-import { adminRoute } from '@/modules/admin/shared/utils/adminRoute';
+import { adminRoute } from '@/modules/admin/shared/utils/route';
 import { resources } from '@/resources';
 import { PanelCloseButton } from '@/shared/components/PanelCloseButton';
 

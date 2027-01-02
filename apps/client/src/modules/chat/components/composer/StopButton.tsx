@@ -1,6 +1,6 @@
 import { SquareIcon } from 'lucide-react';
-import { stopReply } from '@/modules/chat/streaming/replyControls';
-import { FILLED_BUTTON } from '@/modules/chat/utils/filledButton';
+import { stopReply } from '@/modules/chat/streaming/reply/controls';
+import { FILLED_BUTTON } from '@/modules/chat/utils/composer/filledButton';
 import { resources } from '@/resources';
 import { IconButton } from '@/shared/components/ui/icon-button';
 
