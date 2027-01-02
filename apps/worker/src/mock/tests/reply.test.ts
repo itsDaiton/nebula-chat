@@ -12,8 +12,8 @@ import {
 import { memoryPublisher } from '@worker/live/tests/liveFakes';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import { createMockProvider } from '@worker/mock/provider';
-import { createKeyResolver } from '@worker/ownKeys/keyResolver';
-import type { KeyResolverFactory } from '@worker/ownKeys/keyResolver';
+import { createKeyResolver } from '@worker/ownKeys/resolver';
+import type { KeyResolverFactory } from '@worker/ownKeys/resolver';
 import {
   cryptoFor,
   encryptOwnKey,

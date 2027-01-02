@@ -5,7 +5,7 @@ paths:
   - 'apps/server/src/modules/live/**'
   - 'apps/worker/src/redis.ts'
   - 'apps/worker/src/live/**'
-  - 'apps/worker/src/replies/replyStream.ts'
+  - 'apps/worker/src/replies/stream.ts'
   - 'apps/server/src/queue/**'
   - 'apps/server/src/plugins/redis.plugin.ts'
   - 'libs/redis/**'
@@ -32,7 +32,7 @@ Redis access is provided by the **`@nebula-chat/redis`** lib, registered by
   - **Resume and cancel** (NEB-355): `saveActive` / `findActive` keep each Session's in-flight reply for
     `GET /api/sessions/:id`'s `activeStreamId`; `isExpired` reads the worker's ended flag against the stream's existence,
     so an expired stream 404s while a queued one waits; `requestCancel` raises the stream's cancel flag for the worker.
-  - Event-typed helpers (`endStream`, `watchForCancel`, `createEventQueue`) stay in the worker's `replies/replyStream.ts`:
+  - Event-typed helpers (`endStream`, `watchForCancel`, `createEventQueue`) stay in the worker's `replies/stream.ts`:
     the lib knows payload strings, not `@nebula-chat/contracts` events.
 - **The job queues** (`src/queue/`): `queues.ts` builds each BullMQ `Queue` on `redis.dedicatedConnection()` on
   first use, so nothing that only builds the app (the OpenAPI script, route tests) opens a connection. One file

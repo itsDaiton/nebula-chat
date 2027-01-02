@@ -7,6 +7,6 @@ Two checked-in catalogs say what the platform may run: the Models (`libs/contrac
 After editing one, run `pnpm catalog:stamp`. It gives each changed file a new version and hash and rewrites the tables in
 [model-catalog.md](./model-catalog.md) and [agent-catalog.md](./agent-catalog.md). Without it tests and CI fail.
 
-A new Agent also needs its name in `runs/catalog/catalog.ts` and `llm/prompts.ts`; the types and the loader say what is missing.
+A new Agent also needs its name in `runs/catalog/agents.ts` and `llm/prompts.ts`; the types and the loader say what is missing.
 
 Leave a Model's parameter out when its provider rejects it ([ADR-0041](./adr/0041-models-declare-their-parameters.md)).

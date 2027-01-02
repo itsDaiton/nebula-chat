@@ -2,7 +2,7 @@ import { tool } from '@langchain/core/tools';
 import type { ToolRunnableConfig } from '@langchain/core/tools';
 import { z } from 'zod';
 import { extractTavily, requireTavily } from '@worker/web/tavily';
-import { WebToolError, withDeadline } from '@worker/web/webToolError';
+import { WebToolError, withDeadline } from '@worker/web/toolError';
 
 export type WebFetchDeps = {
   /** Tavily's key; without it the tool extracts keyless where allowed, else answers as not configured. */

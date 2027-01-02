@@ -1,7 +1,7 @@
 import type { OwnKeyProvider, OwnKeyStatus } from '@nebula-chat/contracts';
 import { constants, generateKeyPairSync, publicEncrypt } from 'node:crypto';
-import { createOwnKeyCrypto } from '@worker/ownKeys/ownKeyCrypto';
-import type { OwnKeyStore, StoredOwnKey } from '@worker/ownKeys/ownKeyStore';
+import { createOwnKeyCrypto } from '@worker/ownKeys/crypto';
+import type { OwnKeyStore, StoredOwnKey } from '@worker/ownKeys/store';
 
 export type TestKeyPair = { publicKey: string; privateKey: string };
 

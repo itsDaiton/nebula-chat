@@ -2,7 +2,7 @@ import { tool } from '@langchain/core/tools';
 import type { ToolRunnableConfig } from '@langchain/core/tools';
 import { z } from 'zod';
 import { requireTavily, searchTavily } from '@worker/web/tavily';
-import { withDeadline } from '@worker/web/webToolError';
+import { withDeadline } from '@worker/web/toolError';
 
 export type WebSearchDeps = {
   /** Tavily's key; without it the tool searches keyless where allowed, else answers as not configured. */

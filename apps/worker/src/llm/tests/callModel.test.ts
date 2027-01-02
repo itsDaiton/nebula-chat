@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { captureSpans } from '@nebula-chat/otel/testing';
 import { callModel } from '@worker/llm/callModel';
-import { llmConcurrencyLimiter } from '@worker/llm/concurrencyLimiter';
+import { llmConcurrencyLimiter } from '@worker/llm/limiter';
 
 const spans = captureSpans();
 afterAll(() => spans.stop());

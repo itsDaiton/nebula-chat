@@ -7,7 +7,7 @@ import type { ReplyStreamEvent } from '@nebula-chat/contracts';
 import { TooManyRequestsError } from '@nebula-chat/errors';
 import { captureLogger, captureSpans, eventLines, LEVEL } from '@nebula-chat/otel/testing';
 import { liveChannel } from '@nebula-chat/redis';
-import { createKeyResolver } from '@worker/ownKeys/keyResolver';
+import { createKeyResolver } from '@worker/ownKeys/resolver';
 import { operatorKeyResolver } from '@worker/llm/tests/keyFakes';
 import {
   cryptoFor,
@@ -28,11 +28,11 @@ import {
   scriptedModels,
 } from '@worker/jobs/tests/runFakes';
 import type { DelegateTurn, OrchestratorScript } from '@worker/jobs/tests/runFakes';
-import type { RunDeps } from '@worker/runs/executeRun';
-import type { RunStore } from '@worker/runs/stores/runStore';
-import type { RunLimits } from '@worker/runs/runLimits';
-import type { RunModels } from '@worker/runs/runModels';
-import type { StepStore } from '@worker/runs/stores/stepStore';
+import type { RunDeps } from '@worker/runs/execute';
+import type { RunStore } from '@worker/runs/stores/run/store';
+import type { RunLimits } from '@worker/runs/limits';
+import type { RunModels } from '@worker/runs/models';
+import type { StepStore } from '@worker/runs/stores/step/store';
 import { webFetchTool } from '@worker/tools/webFetch';
 import { webSearchTool } from '@worker/tools/webSearch';
 

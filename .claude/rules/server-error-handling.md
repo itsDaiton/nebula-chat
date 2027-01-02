@@ -5,7 +5,7 @@ paths:
   - 'libs/errors/**'
   - 'apps/cli/src/api/**'
   - 'apps/cli/src/commands/**'
-  - 'apps/worker/src/**/executeRun.ts'
+  - 'apps/worker/src/runs/execute.ts'
 ---
 
 # Error Handling

@@ -1,7 +1,7 @@
 import { PURGE_QUEUE, purgeJobSchema } from '@nebula-chat/contracts';
 import { defineProcessor } from '@worker/jobs/defineProcessor';
-import { executePurge } from '@worker/purge/executePurge';
-import type { PurgeDeps } from '@worker/purge/executePurge';
+import { executePurge } from '@worker/purge/execute';
+import type { PurgeDeps } from '@worker/purge/execute';
 
 // Throws when a User could not be Purged so BullMQ retries; the rest are already erased.
 export const createPurgeProcessor = defineProcessor<typeof purgeJobSchema, PurgeDeps>({

@@ -162,12 +162,15 @@ module.exports = {
     {
       name: 'worker-repository-implements-a-port',
       comment:
-        'A worker repository implements a port (*Store.ts, modelCallLedger.ts) and never imports a runner.',
+        'A worker repository implements a port (store.ts, modelCalls/ledger.ts) and never imports a runner.',
       severity: 'error',
-      from: { path: '^apps/worker/src/.+Repository\\.ts$', pathNot: '/tests/' },
+      from: { path: '^apps/worker/src/.+/repository\\.ts$', pathNot: '/tests/' },
       to: {
         path: '^apps/worker/src/',
-        pathNot: ['(Store|modelCallLedger|messageRepository)\\.ts$', '^apps/worker/src/db\\.ts$'],
+        pathNot: [
+          '(/store|modelCalls/ledger|messages/repository)\\.ts$',
+          '^apps/worker/src/db\\.ts$',
+        ],
       },
     },
     {
@@ -178,7 +181,7 @@ module.exports = {
       from: { path: '^apps/worker/src/(directReplies|runs)/', pathNot: '/tests/' },
       to: {
         path: '^apps/worker/src/(directReplies|runs)/',
-        pathNot: ['^apps/worker/src/$1/', 'directReplyStore\\.ts$'],
+        pathNot: ['^apps/worker/src/$1/', 'directReplies/store\\.ts$'],
       },
     },
     {
@@ -223,9 +226,9 @@ module.exports = {
     },
     {
       name: 'worker-queries-in-repositories',
-      comment: 'A Drizzle query lives in the *Repository.ts that implements its port.',
+      comment: 'A Drizzle query lives in the repository.ts that implements its port.',
       severity: 'error',
-      from: { path: '^apps/worker/src/', pathNot: ['Repository\\.ts$', '/tests/'] },
+      from: { path: '^apps/worker/src/', pathNot: ['/repository\\.ts$', '/tests/'] },
       to: { path: 'node_modules/drizzle-orm/' },
     },
     {
@@ -258,7 +261,7 @@ module.exports = {
           '/tests/',
         ],
       },
-      to: { path: '^apps/worker/src/llm/concurrencyLimiter\\.ts$' },
+      to: { path: '^apps/worker/src/llm/limiter\\.ts$' },
     },
     ...layerRules,
     ...libRules,

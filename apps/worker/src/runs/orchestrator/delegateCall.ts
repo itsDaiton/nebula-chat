@@ -6,10 +6,10 @@ import type { CallUsage } from '@worker/llm/callUsage';
 import type { DelegateDefinition } from '@worker/runs/catalog/definition';
 import type { LoopOutcome, OrchestratorDeps } from '@worker/runs/orchestrator/deps';
 import { trackOwnFailure } from '@worker/runs/ownFailure';
-import { isRunFatal } from '@worker/runs/runErrors';
-import { nearBudget } from '@worker/runs/runLimits';
-import { delegateStepId, turnStepId } from '@worker/runs/steps/stepId';
-import { executeModelStep } from '@worker/runs/steps/steps';
+import { isRunFatal } from '@worker/runs/errors';
+import { nearBudget } from '@worker/runs/limits';
+import { delegateStepId, turnStepId } from '@worker/runs/steps/ids';
+import { executeModelStep } from '@worker/runs/steps/execute';
 import { errorToolMessage } from '@worker/runs/toolResults';
 import { turnsIn } from '@worker/runs/steps/turns';
 
