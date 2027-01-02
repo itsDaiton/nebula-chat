@@ -128,7 +128,7 @@ const NO_FOCUSED_TESTS = {
 
 const NO_MOCKED_SERVICE = {
   selector:
-    'CallExpression[callee.object.name="vi"][callee.property.name=/^(mock|doMock)$/] > Literal[value=/\\.service$/]',
+    'CallExpression[callee.object.name="vi"][callee.property.name=/^(mock|doMock)$/] > Literal[value=/^@server.+\\bservice$/]',
   message:
     'Mock the repository or the queue, the nearest boundary to an external system; a mocked service tests nothing.',
 };

@@ -1,7 +1,7 @@
 ---
 paths:
-  - 'apps/server/src/**/*.routes.ts'
-  - 'apps/server/src/plugins/authGate.plugin.ts'
+  - 'apps/server/src/**/routes.ts'
+  - 'apps/server/src/plugins/authGate/plugin.ts'
   - 'apps/server/src/plugins/authGate/**'
 ---
 
@@ -29,5 +29,5 @@ Every route declares exactly one level in `config: { access: '…' }` ([ADR-0036
   responses, the sentence closing its description ("Requires an Admin…") and its "Access: …" line all come from
   the level (`plugins/authGate/accessLevel.ts`); never write them by hand. A route declares only its own responses (400,
   404, 429, a route-specific 403), and an entry it does declare for a status wins over the level's.
-- **Rate limits.** `/api/internal/*` and `/api/admin/*` each share one bucket per IP, set in `plugins/privilegedRoutes.plugin.ts` as an instance `onRequest` hook. It runs ahead of the gate's route hook, so a wrong operator token still counts. Session creation and sending set `config.rateLimit` on the route, which runs after the gate.
+- **Rate limits.** `/api/internal/*` and `/api/admin/*` each share one bucket per IP, set in `plugins/privilegedRoutes.ts` as an instance `onRequest` hook. It runs ahead of the gate's route hook, so a wrong operator token still counts. Session creation and sending set `config.rateLimit` on the route, which runs after the gate.
 - **Rate-limit numbers** live in [rate-limits.md](../../docs/rate-limits.md), which a limit change updates. All key on `CF-Connecting-IP`.

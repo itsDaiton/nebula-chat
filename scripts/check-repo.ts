@@ -41,13 +41,13 @@ const testsBesideTheirSource: Check = (files) =>
     )
     .map((file) => `${file}: a test lives in a tests/ folder beside its source`);
 
-const workerFilesCarryNoLayer: Check = (files) =>
+const backendFilesAreCamelCase: Check = (files) =>
   files
-    .filter((file) => /^apps\/worker\/src\/.*\.ts$/.test(file) && !/\/tests?\//.test(file))
-    .filter((file) => basename(file, '.ts').includes('.'))
+    .filter((file) => /^(apps\/(server|worker|cli)|libs\/[^/]+)\/src\/.*\.tsx?$/.test(file))
+    .filter((file) => !/\/(tests?|generated|scripts)\//.test(file))
+    .filter((file) => !/^[a-z][a-zA-Z0-9]*\.tsx?$/.test(basename(file)))
     .map(
-      (file) =>
-        `${file}: worker files are camelCase with no layer suffix; the folder says what they are`,
+      (file) => `${file}: file names are camelCase with no suffix; the folder says what they are`,
     );
 
 const envKeys = (path: string): string[] =>
@@ -158,7 +158,7 @@ const CHECKS: Record<string, Check> = {
   noBarrels,
   libsAreReleased,
   testsBesideTheirSource,
-  workerFilesCarryNoLayer,
+  backendFilesAreCamelCase,
   envIsDocumented,
   linksResolve,
   codeCitesLiveDocs,

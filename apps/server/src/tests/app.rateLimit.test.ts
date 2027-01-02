@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createTestApp } from '@server/test/app';
 import { registeredSession } from '@server/test/session';
 
-vi.mock('@server/modules/session/session.repository', () => ({
+vi.mock('@server/modules/session/repository', () => ({
   sessionRepository: { create: vi.fn() },
 }));
 vi.mock('@server/db', () => ({ db: {}, closeDb: vi.fn(async () => undefined) }));
@@ -16,7 +16,7 @@ vi.mock('@server/redis', () => ({
 }));
 
 import { auth } from '@server/auth';
-import { sessionRepository } from '@server/modules/session/session.repository';
+import { sessionRepository } from '@server/modules/session/repository';
 
 const mockedGetSession = vi.mocked(auth.api.getSession);
 

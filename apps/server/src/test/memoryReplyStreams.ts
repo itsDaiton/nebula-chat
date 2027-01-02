@@ -1,7 +1,7 @@
 import { serializeReplyStreamEvent } from '@nebula-chat/contracts';
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
 import type { ReplyStreamReader, StreamEntry } from '@nebula-chat/redis';
-import type { streamRepository } from '@server/modules/stream/stream.repository';
+import type { streamRepository } from '@server/modules/stream/repository';
 
 // The server's `streamRepository` in memory. A read with nothing new spends one of
 // `timeouts` (an empty block) or else waits for the next append, as `XREAD … BLOCK` does.

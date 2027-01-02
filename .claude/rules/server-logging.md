@@ -4,8 +4,8 @@ paths:
   - 'apps/server/src/logger.ts'
   - 'apps/worker/src/logger.ts'
   - 'apps/server/src/server.ts'
-  - 'apps/server/src/**/*.hook.ts'
-  - 'apps/server/src/**/*.service.ts'
+  - 'apps/server/src/**/hook.ts'
+  - 'apps/server/src/**/service.ts'
   - 'libs/otel/**'
 ---
 

@@ -1,0 +1,19 @@
+import type { z } from 'zod';
+import type { OwnKeyProvider, OwnKeyStatus } from '@nebula-chat/contracts';
+import type { ownKeyListSchema, ownKeySchema } from '@server/modules/ownKey/validation';
+
+/** What a User may read of a stored key: never the key or its ciphertext. */
+export type OwnKeyDTO = z.input<typeof ownKeySchema>;
+
+export type OwnKeyListDTO = z.input<typeof ownKeyListSchema>;
+
+/** A stored key as the repository reads it: the ciphertext is never selected. */
+export type OwnKeyRow = {
+  id: string;
+  provider: OwnKeyProvider;
+  lastFour: string;
+  status: OwnKeyStatus;
+  updatedAt: Date;
+};
+
+export type StoredOwnKey = { ciphertext: string; keyVersion: number; lastFour: string };

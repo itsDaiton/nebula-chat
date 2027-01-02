@@ -1,0 +1,175 @@
+import { RUN_END_STATUSES } from '@nebula-chat/contracts';
+import { usageRepository } from '@server/modules/admin/usage/repository';
+import type {
+  UsageAgentDetailQuery,
+  UsageAudience,
+  UsageDetailQuery,
+  UsageRow,
+  UsageRunSeriesQuery,
+  UsageSeriesQuery,
+  UsageTotals,
+  UsageTotalsQuery,
+} from '@server/modules/admin/usage/types';
+import { ratio, sum } from '@server/utils/stats';
+import { daysOf, firstDay, lastDay, zeroFill } from '@server/utils/time/utcDays';
+
+const TOP_MODELS = 8;
+
+const seriesRows = (
+  metric: UsageSeriesQuery['metric'],
+  days: string[],
+  audience: UsageAudience,
+  models?: string[],
+): Promise<UsageRow[]> => {
+  const [from, to] = [firstDay(days), lastDay(days)];
+  return metric === 'prompts'
+    ? usageRepository.promptsByDay(from, to, audience, models)
+    : usageRepository.callsByDay(metric, from, to, audience, models);
+};
+
+const valuesOf = (rows: UsageRow[], days: string[]) => {
+  const byKey = new Map<string, Map<string, number>>();
+  for (const { day, key, value } of rows) {
+    const perDay = byKey.get(key) ?? new Map<string, number>();
+    perDay.set(day, (perDay.get(day) ?? 0) + value);
+    byKey.set(key, perDay);
+  }
+  return new Map([...byKey].map(([key, perDay]) => [key, zeroFill(perDay, days)] as const));
+};
+
+export const usageService = {
+  async getSeries({ metric, range, audience, models }: UsageSeriesQuery, now = new Date()) {
+    const days = daysOf(range, now);
+    const byKey = valuesOf(await seriesRows(metric, days, audience, models), days);
+
+    const entries = [...byKey].map(([key, values]) => ({ key, values, total: sum(values) }));
+    const ranked = entries
+      .filter(({ key }) => key !== 'run')
+      .sort((a, b) => b.total - a.total || a.key.localeCompare(b.key));
+    const kept = ranked.slice(0, TOP_MODELS);
+    const rest = ranked.slice(TOP_MODELS);
+
+    const run = entries.find(({ key }) => key === 'run');
+    const series = [
+      ...(run ? [{ ...run, kind: 'run' as const, members: [] }] : []),
+      ...kept.map((entry) => ({ ...entry, kind: 'model' as const, members: [] })),
+      ...(rest.length > 0
+        ? [
+            {
+              key: 'other',
+              kind: 'other' as const,
+              values: days.map((_, i) => sum(rest.map((entry) => entry.values[i] ?? 0))),
+              total: sum(rest.map((entry) => entry.total)),
+              members: rest,
+            },
+          ]
+        : []),
+    ].sort((a, b) => b.total - a.total);
+
+    return { metric, range, days, series };
+  },
+  async getDetail({ model, day, range, audience }: UsageDetailQuery, now = new Date()) {
+    const days = daysOf(range, now);
+    const [stats, rows] = await Promise.all([
+      usageRepository.dayStats(model, day, audience),
+      seriesRows('prompts', days, audience, [model]),
+    ]);
+    const trend = valuesOf(rows, days).get(model) ?? days.map(() => 0);
+
+    return {
+      model,
+      day,
+      prompts: trend[days.indexOf(day)] ?? 0,
+      ...stats,
+      trend,
+    };
+  },
+  async getRunSeries({ range, audience }: UsageRunSeriesQuery, now = new Date()) {
+    const days = daysOf(range, now);
+    const [from, to] = [firstDay(days), lastDay(days)];
+    const [runRows, agentRows] = await Promise.all([
+      usageRepository.runsByDay(from, to, audience),
+      usageRepository.agentCallsByDay(from, to, audience),
+    ]);
+
+    const byOutcome = valuesOf(runRows, days);
+    const outcomes = RUN_END_STATUSES.map((outcome) => {
+      const values = byOutcome.get(outcome) ?? days.map(() => 0);
+      return { outcome, total: sum(values), values };
+    });
+
+    const spend = valuesOf(
+      agentRows.map(({ day, key, spend: value }) => ({ day, key, value })),
+      days,
+    );
+    const tokens = valuesOf(
+      agentRows.map(({ day, key, tokens: value }) => ({ day, key, value })),
+      days,
+    );
+    const agents = [...spend]
+      .map(([key, spendValues]) => {
+        const tokenValues = tokens.get(key) ?? days.map(() => 0);
+        return {
+          key,
+          spendTotal: sum(spendValues),
+          tokensTotal: sum(tokenValues),
+          spend: spendValues,
+          tokens: tokenValues,
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.spendTotal - a.spendTotal ||
+          b.tokensTotal - a.tokensTotal ||
+          a.key.localeCompare(b.key),
+      );
+
+    return { range, days, outcomes, agents };
+  },
+  async getAgentDetail({ agent, day, range, audience }: UsageAgentDetailQuery, now = new Date()) {
+    const days = daysOf(range, now);
+    const [stats, rows] = await Promise.all([
+      usageRepository.agentDayStats(agent, day, audience),
+      usageRepository.agentTrendByDay(agent, firstDay(days), lastDay(days), audience),
+    ]);
+
+    return { agent, day, ...stats, trend: valuesOf(rows, days).get(agent) ?? days.map(() => 0) };
+  },
+  async getTotals({ range, audience }: UsageTotalsQuery, now = new Date()) {
+    const days = daysOf(range, now);
+    const previousDays = daysOf(range, now, days.length);
+    const [current, previous] = await Promise.all([
+      usageRepository.totals(firstDay(days), lastDay(days), audience),
+      usageRepository.totals(firstDay(previousDays), lastDay(previousDays), audience),
+    ]);
+    const pair = (key: 'prompts' | 'tokens' | 'spend' | 'activeUsers' | 'runs') => ({
+      total: current[key],
+      previousTotal: previous[key],
+    });
+
+    const average = (of: (totals: UsageTotals) => number | null) => ({
+      value: of(current),
+      previousValue: of(previous),
+    });
+
+    return {
+      range,
+      prompts: pair('prompts'),
+      tokens: pair('tokens'),
+      spend: pair('spend'),
+      activeUsers: pair('activeUsers'),
+      runs: pair('runs'),
+      runAverages: {
+        stepsPerRun: average((t) => ratio(t.runSteps, t.runs)),
+        callsPerRun: average((t) => ratio(t.runCalls, t.runs)),
+        tokensPerRun: average((t) => ratio(t.runTokens, t.runs)),
+        costPerRun: average((t) => ratio(t.runSpend, t.runs)),
+        durationMs: average((t) => t.runDurationMs),
+      },
+      cacheHitRate: {
+        rate: ratio(current.cacheReplays, current.calls),
+        previousRate: ratio(previous.cacheReplays, previous.calls),
+      },
+    };
+  },
+};

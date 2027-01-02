@@ -10,7 +10,7 @@ import { requestPath } from '@server/utils/http/requestPath';
  * and remaining framework faults are stamped `fastify.log` via `logEvent`. A class because Fastify takes only a `LogController` instance.
  */
 class StampedLogController extends LogController {
-  // Reached only if `errors/error.handler.ts` itself throws. Same rule as the
+  // Reached only if `errors/handler.ts` itself throws. Same rule as the
   // handler: classify always, write a line only for a 5xx.
   override defaultErrorLog(error: Error, request: FastifyRequest, reply: FastifyReply): void {
     const errorType = errorCodeForStatus(reply.statusCode);
