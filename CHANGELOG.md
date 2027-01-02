@@ -1,5 +1,14 @@
 # Changelog
 
+## [10.13.12](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.11...nebula-chat-v10.13.12) (2027-01-02)
+
+
+### Bug Fixes
+
+* group and shorten auth and contracts file names ([#1551](https://github.com/itsDaiton/nebula-chat/issues/1551)) ([b58fe46](https://github.com/itsDaiton/nebula-chat/commit/b58fe4612e66e6d5dff1f900cfdf9272cfb2e64c))
+* **server:** group and shorten helper file names ([#1549](https://github.com/itsDaiton/nebula-chat/issues/1549)) ([8648295](https://github.com/itsDaiton/nebula-chat/commit/8648295cc5ec9ddac33bf9d6467e4c4b93aa9fb9))
+* **worker:** group the Run files into folders ([#1550](https://github.com/itsDaiton/nebula-chat/issues/1550)) ([7f30410](https://github.com/itsDaiton/nebula-chat/commit/7f30410c3a906990c6acd0993c49f4aa079f45d3))
+
 ## [10.13.11](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-v10.13.10...nebula-chat-v10.13.11) (2027-01-02)
 
 
