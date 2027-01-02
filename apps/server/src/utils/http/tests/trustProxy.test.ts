@@ -6,7 +6,7 @@ const mockEnv = vi.hoisted(() => ({}) as { TRUST_PROXY?: string });
 
 vi.mock('@server/env', () => ({ env: mockEnv }));
 
-import { resolveTrustProxy } from '@server/utils/trustProxy';
+import { resolveTrustProxy } from '@server/utils/http/trustProxy';
 
 /** Applies the resolved predicate the way @fastify/proxy-addr walks the XFF chain. */
 const trustsHop = (trust: ReturnType<typeof resolveTrustProxy>, hop: number) =>

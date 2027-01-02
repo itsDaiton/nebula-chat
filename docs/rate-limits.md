@@ -1,6 +1,6 @@
 # Rate limits
 
-The numbers live in code: `rateLimit` options and `privilegedRoutes.plugin.ts` in the server, `perUserLimit.hook.ts` users, and
+The numbers live in code: `rateLimit` options and `privilegedRoutes.plugin.ts` in the server, `userLimit.hook.ts` users, and
 `AUTH_RATE_LIMIT_RULES` in `libs/auth/src/auth.ts` (better-auth's defaults cover its other paths). What the code does not say:
 
 - **The key is `CF-Connecting-IP`.** It can be trusted only while every request passes an edge that sets it, as Render's does:

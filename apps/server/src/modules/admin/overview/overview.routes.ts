@@ -5,7 +5,7 @@ import {
   overviewSchema,
 } from '@server/modules/admin/overview/overview.validation';
 import { adminOverviewService } from '@server/modules/admin/overview/overview.service';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const adminOverviewRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {

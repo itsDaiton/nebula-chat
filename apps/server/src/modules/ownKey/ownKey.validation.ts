@@ -6,7 +6,7 @@ import {
   OWN_KEY_STATUSES,
   modelProviderSchema,
 } from '@nebula-chat/contracts';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
 
 // RSA-OAEP with SHA-256 under a 4096-bit key carries at most 446 bytes, so a key must stay well below that.
 export const ownKeyParamsSchema = z.object({ provider: modelProviderSchema });

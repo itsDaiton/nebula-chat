@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { NotFoundError } from '@nebula-chat/errors';
 import { logEvent } from '@nebula-chat/otel';
-import { deleteUnusedProfileImage } from '@server/modules/profileImage/profileImage.fileDeletion';
-import { toProfileImage } from '@server/modules/profileImage/profileImage.processing';
+import { deleteUnusedProfileImage } from '@server/modules/profileImage/files/files.deletion';
+import { toProfileImage } from '@server/modules/profileImage/files/files.processing';
 import { profileImageRepository } from '@server/modules/profileImage/profileImage.repository';
 import type {
   ProfileImageDTO,
@@ -10,7 +10,7 @@ import type {
   ProfileImageStore,
 } from '@server/modules/profileImage/profileImage.types';
 import { profileImageStore } from '@server/profileImageStore';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 
 /** What an upload gets while uploads are switched off. */
 export const uploadsOffError = () => new NotFoundError('Profile image storage');

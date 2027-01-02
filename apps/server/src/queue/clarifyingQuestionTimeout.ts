@@ -5,7 +5,7 @@ import {
 import { logEvent } from '@nebula-chat/otel';
 import { queue } from '@server/queue/queues';
 import { pingWorker } from '@server/queue/workerPing';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 
 // The job may already be active or gone, which means the wait has ended: nothing to remove or promote.
 // BullMQ reports that race as an error naming a lock or a state; any other failure is logged, never swallowed.

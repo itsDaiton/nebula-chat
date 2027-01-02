@@ -3,7 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { DayCount, OverviewCounts } from '@server/modules/admin/overview/overview.types';
 import { operatorSpend, rawCallColumns } from '@server/modules/modelCall/modelCall.spend';
 import { rowsOf } from '@server/utils/query/rows';
-import { inDays } from '@server/utils/utcDays';
+import { inDays } from '@server/utils/time/utcDays';
 
 const countsByDay = (query: SQL): Promise<DayCount[]> => rowsOf<DayCount>(query);
 

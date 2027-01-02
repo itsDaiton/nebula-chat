@@ -13,7 +13,7 @@ import {
   rawCallColumns,
 } from '@server/modules/modelCall/modelCall.spend';
 import { rowsOf } from '@server/utils/query/rows';
-import { inDays } from '@server/utils/utcDays';
+import { inDays } from '@server/utils/time/utcDays';
 
 const audienceFilter = (audience: UsageAudience) => {
   if (audience === 'guests') return sql`u.id is not null and coalesce(u.is_anonymous, false)`;

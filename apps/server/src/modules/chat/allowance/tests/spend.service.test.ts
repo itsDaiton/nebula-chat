@@ -5,7 +5,7 @@ vi.mock('@server/modules/modelCall/modelCall.repository', () => ({
   modelCallRepository: { sumCostUsd: vi.fn() },
 }));
 
-import { spendAllowanceService } from '@server/modules/chat/chat.spendAllowance.service';
+import { spendAllowanceService } from '@server/modules/chat/allowance/spend.service';
 import { modelCallRepository } from '@server/modules/modelCall/modelCall.repository';
 
 const mockedSum = vi.mocked(modelCallRepository.sumCostUsd);

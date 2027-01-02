@@ -7,7 +7,7 @@ import {
   grantAdminSchema,
 } from '@server/modules/admin/admins/admins.validation';
 import { adminsService } from '@server/modules/admin/admins/admins.service';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 // Built per route: the spec generator emits an empty schema for a response object it has already seen.
 const noSuchEmail = () =>

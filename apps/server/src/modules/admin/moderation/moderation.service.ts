@@ -4,7 +4,7 @@ import {
   NotEligibleForAdminError,
   ValidationError,
 } from '@nebula-chat/errors';
-import { adminApi } from '@server/modules/admin/moderation/moderation.betterAuthAdmin';
+import { adminApi } from '@server/modules/admin/moderation/moderation.auth';
 import { adminModerationRepository } from '@server/modules/admin/moderation/moderation.repository';
 import type { BanUserDTO, SetRoleDTO } from '@server/modules/admin/moderation/moderation.types';
 import { adminBlock } from '@server/modules/admin/users/users.eligibility';
@@ -12,7 +12,7 @@ import { isBannedNow } from '@server/modules/admin/users/users.status';
 import { auditService } from '@server/modules/audit/audit.service';
 import { liveService } from '@server/modules/live/live.service';
 import { runService } from '@server/modules/run/run.service';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 import { orNotFound } from '@server/utils/orNotFound';
 
 type ModerationTarget = NonNullable<

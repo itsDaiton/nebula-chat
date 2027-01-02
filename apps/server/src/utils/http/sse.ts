@@ -1,6 +1,6 @@
 import type { FastifyReply } from 'fastify';
 import type { ReplyStreamEvent } from '@nebula-chat/contracts';
-import { forwardReplyHeaders } from '@server/utils/forwardReplyHeaders';
+import { forwardReplyHeaders } from '@server/utils/http/replyHeaders';
 
 // One SSE event named by the event's `type`, its data the rest of it. `id` is the stream entry id,
 // so a reconnecting client can say where it got to.

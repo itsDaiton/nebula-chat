@@ -9,7 +9,7 @@ import {
   userPageSchema,
 } from '@server/modules/admin/users/users.validation';
 import { adminUsersService } from '@server/modules/admin/users/users.service';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const adminUsersRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {

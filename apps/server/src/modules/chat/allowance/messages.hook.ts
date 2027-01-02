@@ -1,6 +1,6 @@
 import type { FastifyRequest, preHandlerAsyncHookHandler } from 'fastify';
 import { MessageAllowanceReachedError } from '@nebula-chat/errors';
-import { messageAllowanceService } from '@server/modules/chat/chat.messageAllowance.service';
+import { messageAllowanceService } from '@server/modules/chat/allowance/messages.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
 
 /**

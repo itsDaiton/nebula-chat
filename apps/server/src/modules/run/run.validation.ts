@@ -6,7 +6,7 @@ import {
   stepPayloadSchemas,
 } from '@nebula-chat/contracts';
 import { errorEnvelopeSchema } from '@nebula-chat/errors';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
 import { idParams } from '@server/utils/query/idParams';
 
 export const runIdParamsSchema = idParams('runId');

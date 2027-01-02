@@ -1,7 +1,7 @@
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
-import { keysetAfter, pageSchema, slicePage } from '@server/utils/pagination';
+import { keysetAfter, pageSchema, slicePage } from '@server/utils/query/pagination';
 import { z } from 'zod';
 
 const ID_A = '3b3d9780-0986-47cb-b5a7-2c497950aa14';

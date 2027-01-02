@@ -3,7 +3,7 @@ import {
   profileImageService,
   uploadsOffError,
 } from '@server/modules/profileImage/profileImage.service';
-import { perUserLimit } from '@server/utils/perUserLimit.hook';
+import { perUserLimit } from '@server/utils/http/userLimit.hook';
 
 // Each upload costs image processing and a stored file.
 export const profileImageUploadLimitHook = perUserLimit({

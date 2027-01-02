@@ -5,7 +5,7 @@ import type { DirectReplyJob, ResolvedParameters } from '@nebula-chat/contracts'
 import { ConflictError, ModelRetiredError, PayloadTooLargeError } from '@nebula-chat/errors';
 import type { DbTransaction } from '@nebula-chat/db';
 import { db } from '@server/db';
-import { isMetered } from '@server/modules/chat/chat.messageAllowance.service';
+import { isMetered } from '@server/modules/chat/allowance/messages.service';
 import { parametersForReply } from '@server/modules/chat/chat.parameters';
 import type { ChatUser, SendMessageDTO, SentMessage } from '@server/modules/chat/chat.types';
 import { liveService } from '@server/modules/live/live.service';
@@ -20,7 +20,7 @@ import { enqueueDirectReply } from '@server/queue/directReply';
 import { enqueueRun } from '@server/queue/run';
 import { exceedsTokens } from '@server/utils/exceedsTokens';
 import { orNotFound } from '@server/utils/orNotFound';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 
 const MAX_PROMPT_TOKENS = 2000;
 

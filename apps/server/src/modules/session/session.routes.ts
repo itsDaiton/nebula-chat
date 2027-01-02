@@ -13,7 +13,7 @@ import {
 } from '@server/modules/session/session.validation';
 import { sessionService } from '@server/modules/session/session.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const sessionRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.post('', {

@@ -9,7 +9,7 @@ import {
   lastDay,
   rangeQuery,
   zeroFill,
-} from '@server/utils/utcDays';
+} from '@server/utils/time/utcDays';
 
 const NOW = new Date('2026-03-10T15:30:00.000Z');
 

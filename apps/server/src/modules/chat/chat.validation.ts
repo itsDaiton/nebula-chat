@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { modelIdSchema, parametersSchema } from '@nebula-chat/contracts';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
 import { idParams } from '@server/utils/query/idParams';
 
 export const sendMessageParamsSchema = idParams('sessionId');
