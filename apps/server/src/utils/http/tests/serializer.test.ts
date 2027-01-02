@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { lazySerializerCompiler } from '@server/utils/lazySerializerCompiler';
+import { lazySerializerCompiler } from '@server/utils/http/serializer';
 
 const compile = (schema: z.ZodType) =>
   lazySerializerCompiler({ schema, method: 'GET', url: '/things' });

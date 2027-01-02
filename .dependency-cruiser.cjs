@@ -33,9 +33,9 @@ const layerRules = LAYERS.slice(0, -1).map((layer, index) => ({
   name: `server-${layer.replace('|', '-')}-not-above`,
   comment: `A ${layer} file must not import a later layer.`,
   severity: 'error',
-  from: { path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${layer})\\.ts$` },
+  from: { path: `^apps/server/src/modules/.+\\.(${layer})\\.ts$` },
   to: {
-    path: `^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
+    path: `^apps/server/src/modules/.+\\.(${LAYERS.slice(index + 1).join('|')})\\.ts$`,
   },
 }));
 
@@ -155,7 +155,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/server/src/modules/admin/([^/]+)/', pathNot: '/tests/' },
       to: {
-        path: '^apps/server/src/modules/admin/[^/]+/[^/]+\\.(repository|service|routes)\\.ts$',
+        path: '^apps/server/src/modules/admin/.+\\.(repository|service|routes)\\.ts$',
         pathNot: '^apps/server/src/modules/admin/$1/',
       },
     },
@@ -188,7 +188,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^apps/server/src/modules/(?:admin/)?([^/]+)/', pathNot: '/tests/' },
       to: {
-        path: '^apps/server/src/modules/(?:admin/)?[^/]+/[^/]+\\.repository\\.ts$',
+        path: '^apps/server/src/modules/.+\\.repository\\.ts$',
         pathNot: '^apps/server/src/modules/(?:admin/)?$1/',
       },
     },

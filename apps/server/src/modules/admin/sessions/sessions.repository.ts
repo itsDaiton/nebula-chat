@@ -3,7 +3,7 @@ import { sessions, users } from '@nebula-chat/db';
 import { db } from '@server/db';
 import { adminSessionColumns } from '@server/modules/admin/sessions/sessions.columns';
 import type { SessionFilters } from '@server/modules/admin/sessions/sessions.types';
-import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
+import { directionOf, keysetAfter, slicePage } from '@server/utils/query/pagination';
 import { containsPattern } from '@server/utils/query/search';
 
 export const adminSessionsRepository = {

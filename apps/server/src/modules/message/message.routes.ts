@@ -8,7 +8,7 @@ import {
 } from '@server/modules/message/message.validation';
 import { messageService } from '@server/modules/message/message.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const messageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('/:messageId', {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { withDeadline } from '@server/utils/withDeadline';
+import { withDeadline } from '@server/utils/time/deadline';
 
 describe('withDeadline', () => {
   afterEach(() => {

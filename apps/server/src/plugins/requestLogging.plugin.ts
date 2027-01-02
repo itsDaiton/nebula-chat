@@ -1,7 +1,7 @@
 import fp from 'fastify-plugin';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import { recordedErrorType } from '@server/errors/requestErrorType';
-import { requestPath } from '@server/utils/requestPath';
+import { requestPath } from '@server/utils/http/requestPath';
 
 /**
  * One `info` `http.request.completed` per request (plus `http.request.received` at `debug`), replacing Fastify's own pair.

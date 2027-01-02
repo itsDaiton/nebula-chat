@@ -3,7 +3,7 @@ import type { FastifyBaseLogger, FastifyReply, FastifyRequest } from 'fastify';
 import { errorCodeForStatus } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import { recordErrorType } from '@server/errors/requestErrorType';
-import { requestPath } from '@server/utils/requestPath';
+import { requestPath } from '@server/utils/http/requestPath';
 
 /**
  * Fastify's hook for its own log lines: request lines are off (`requestLogging.plugin.ts` replaces them), the request id is `http.request.id`,

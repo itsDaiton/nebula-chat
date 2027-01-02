@@ -10,7 +10,7 @@ import { liveService } from '@server/modules/live/live.service';
 import { runService } from '@server/modules/run/run.service';
 import { streamService } from '@server/modules/stream/stream.service';
 import { orNotFound } from '@server/utils/orNotFound';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 
 // Every open tab of the User refetches it, this one included.
 const publishChanged = (userId: string, sessionId: string, logger: RequestLogger) =>

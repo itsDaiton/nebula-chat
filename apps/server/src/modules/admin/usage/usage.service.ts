@@ -11,7 +11,7 @@ import type {
   UsageTotalsQuery,
 } from '@server/modules/admin/usage/usage.types';
 import { ratio, sum } from '@server/utils/stats';
-import { daysOf, firstDay, lastDay, zeroFill } from '@server/utils/utcDays';
+import { daysOf, firstDay, lastDay, zeroFill } from '@server/utils/time/utcDays';
 
 const TOP_MODELS = 8;
 

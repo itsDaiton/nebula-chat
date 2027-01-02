@@ -9,7 +9,7 @@ import {
 } from '@server/modules/ownKey/ownKey.validation';
 import { ownKeyService } from '@server/modules/ownKey/ownKey.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const ownKeyRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {

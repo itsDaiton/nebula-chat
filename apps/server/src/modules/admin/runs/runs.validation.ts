@@ -1,7 +1,7 @@
 import { RUN_STATUSES } from '@nebula-chat/contracts';
 import { z } from 'zod';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
-import { pageSchema } from '@server/utils/pagination';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
+import { pageSchema } from '@server/utils/query/pagination';
 import { cursorQuery, limitQuery } from '@server/utils/query/limit';
 import { orderQuery } from '@server/utils/query/order';
 import { repeatedQuery } from '@server/utils/query/repeated';

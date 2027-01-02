@@ -5,7 +5,7 @@ import type {
   preHandlerAsyncHookHandler,
 } from 'fastify';
 import { SpendAllowanceReachedError } from '@nebula-chat/errors';
-import { spendAllowanceService } from '@server/modules/chat/chat.spendAllowance.service';
+import { spendAllowanceService } from '@server/modules/chat/allowance/spend.service';
 import type { SendMessageRoute } from '@server/modules/chat/chat.types';
 import { replyProvidersOf, selectOwnKeys } from '@server/modules/ownKey/ownKey.selection';
 import { runService } from '@server/modules/run/run.service';

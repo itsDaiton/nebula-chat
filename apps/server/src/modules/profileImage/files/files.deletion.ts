@@ -1,7 +1,7 @@
 import type { OnUserDeleted } from '@nebula-chat/auth';
 import { logEvent } from '@nebula-chat/otel';
 import type { ProfileImageStore } from '@server/modules/profileImage/profileImage.types';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 
 // Imports nothing that imports `@server/auth`, so the auth singleton can use it without a cycle.
 

@@ -3,7 +3,7 @@ import { INTERNAL_ERROR_ENVELOPE, NotFoundError } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import { streamRepository } from '@server/modules/stream/stream.repository';
 import type { StreamLogger } from '@server/modules/stream/stream.types';
-import { SSE_KEEP_ALIVE, sseEvent } from '@server/utils/sse';
+import { SSE_KEEP_ALIVE, sseEvent } from '@server/utils/http/sse';
 
 export const streamService = {
   /** Records who may read the reply and names it as the Session's latest, ahead of its job. */

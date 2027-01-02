@@ -8,7 +8,7 @@ vi.mock('@server/plugins/authGate/sessionData', () => ({
   getSessionData: () => ({ user: { id: 'user-1' } }),
 }));
 
-import { perUserLimit } from '@server/utils/perUserLimit.hook';
+import { perUserLimit } from '@server/utils/http/userLimit.hook';
 
 const hook = perUserLimit({ key: 'things', limit: 2, action: 'make', subject: 'things' });
 const run = () => hook.call({} as never, {} as FastifyRequest, {} as never);

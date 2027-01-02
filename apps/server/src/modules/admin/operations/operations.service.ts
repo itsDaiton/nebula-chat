@@ -1,7 +1,7 @@
 import { WORKER_PRESENCE_CHANNEL } from '@nebula-chat/contracts';
 import { ServiceUnavailableError } from '@nebula-chat/errors';
 import { redis } from '@server/redis';
-import { withDeadline } from '@server/utils/withDeadline';
+import { withDeadline } from '@server/utils/time/deadline';
 import { adminOperationsRepository } from '@server/modules/admin/operations/operations.repository';
 
 // BullMQ and the subscriber queue commands while Redis is down, so the read is cut off, not awaited.

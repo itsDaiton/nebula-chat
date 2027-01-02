@@ -3,8 +3,8 @@ paths:
   - 'apps/server/src/**/*.repository.ts'
   - 'apps/server/src/db.ts'
   - 'apps/server/src/utils/query/**'
-  - 'apps/server/src/utils/pagination.ts'
-  - 'apps/server/src/utils/utcDays.ts'
+  - 'apps/server/src/utils/query/pagination.ts'
+  - 'apps/server/src/utils/time/utcDays.ts'
   - 'apps/server/src/modules/modelCall/**'
   - 'libs/db/**'
 ---
@@ -24,8 +24,8 @@ Schema lives at `libs/db/src/schema.ts` (`@nebula-chat/db`). The domain tables a
   looks each one up per deleted row. `libs/db/src/tests/schema.test.ts` fails on a new one without.
 - Lists are keyset-paginated on a row's `id`: select `limit + 1` rows, compare with `keysetAfter` (a row-value
   compare against the cursor row in SQL, so no timestamp passes through JS), and cut the page with `slicePage`
-  (`utils/pagination`). A cursor that matches no row gives an empty page.
-- UTC-day ranges, day lists, zero-filling and the SQL day bound (`inDays`) come from `utils/utcDays`; a feature
+  (`utils/query/pagination`). A cursor that matches no row gives an empty page.
+- UTC-day ranges, day lists, zero-filling and the SQL day bound (`inDays`) come from `utils/time/utcDays`; a feature
   never redoes the day maths.
 - A Model call's cost is summed only through `modules/modelCall/modelCall.spend.ts`: `operatorSpend` (and
   `operatorCostPerCall`) leave Own-key calls out, for the Spend allowance and the admin Overview, Usage and Runs;

@@ -2,7 +2,7 @@ import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
 import type { FastifyReply } from 'fastify';
 import { describe, expect, it } from 'vitest';
-import { setSseHeaders } from '@server/utils/sse';
+import { setSseHeaders } from '@server/utils/http/sse';
 
 // A real raw response behind a reply that holds `pending` as its buffered headers.
 const createReply = (pending: Record<string, string> = {}) => {

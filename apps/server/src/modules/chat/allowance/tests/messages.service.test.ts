@@ -7,7 +7,7 @@ vi.mock('@server/modules/message/message.repository', () => ({
   messageRepository: { countPromptsByOwner: vi.fn() },
 }));
 
-import { messageAllowanceService } from '@server/modules/chat/chat.messageAllowance.service';
+import { messageAllowanceService } from '@server/modules/chat/allowance/messages.service';
 import { messageRepository } from '@server/modules/message/message.repository';
 
 const mockedCount = vi.mocked(messageRepository.countPromptsByOwner);

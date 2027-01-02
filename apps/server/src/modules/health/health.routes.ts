@@ -1,7 +1,7 @@
 import type { FastifyPluginCallbackZodOpenApi } from 'fastify-zod-openapi';
 import { apiRootSchema, healthSchema } from '@server/modules/health/health.validation';
 import { neverShed } from '@server/plugins/underPressure.plugin';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 // Public: the health and root probes answer anyone, so a load balancer needs no credentials.
 const healthRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {

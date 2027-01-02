@@ -5,7 +5,7 @@ import { ownKeyRepository } from '@server/modules/ownKey/ownKey.repository';
 import type { OwnKeyDTO, OwnKeyListDTO, OwnKeyRow } from '@server/modules/ownKey/ownKey.types';
 import { ownKeyConfig } from '@server/ownKeyConfig';
 import { enqueueOwnKeyValidation } from '@server/queue/ownKeyValidation';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 
 const toDTO = ({ provider, lastFour, status, updatedAt }: OwnKeyRow): OwnKeyDTO => ({
   provider,

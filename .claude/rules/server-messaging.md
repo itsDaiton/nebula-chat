@@ -11,7 +11,7 @@ The server does no LLM work and holds no LLM keys (ADR-0013): it persists the us
 reply for the worker, and relays the reply stream (ADR-0014). Specifics worth knowing:
 
 - `POST /api/sessions/:sessionId/messages` answers `202 { messageId, streamId }`. Its chain is rate limit
-  (10/60 s per IP) → the `user` gate (onRequest, before the body) → body validation → `chat.messageAllowance.hook`
+  (10/60 s per IP) → the `user` gate (onRequest, before the body) → body validation → `allowance/messages.hook`
   (403 `MessageAllowanceReached` before anything is persisted) → `chatService.sendMessage`.
 - `sendMessage` holds the Message to **2 000** prompt tokens (413), persists it in a transaction, records the
   stream owner in Redis, enqueues IDs and a Direct reply's Parameters, never Message content (checked against `@nebula-chat/contracts`), and pings the worker's

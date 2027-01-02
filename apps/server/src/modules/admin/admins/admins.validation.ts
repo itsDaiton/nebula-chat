@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { paginationConfig } from '@server/config/pagination.config';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
 
 // Lowercased, as better-auth stores every email.
 const emailSchema = z.email().transform((email) => email.toLowerCase());

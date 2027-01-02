@@ -9,7 +9,7 @@ import { startHeartbeat } from '@server/modules/live/live.heartbeat';
 import { createLiveHub } from '@server/modules/live/live.hub';
 import { openLiveSockets } from '@server/modules/live/live.metrics';
 import { redis } from '@server/redis';
-import type { RequestLogger } from '@server/utils/requestLogger';
+import type { RequestLogger } from '@server/utils/http/requestLogger';
 
 // The next handshake re-checks auth (ADR-0040).
 const MAX_LIFETIME_MS = 60 * 60 * 1000;

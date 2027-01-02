@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { paginationConfig } from '@server/config/pagination.config';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
 import { idParams } from '@server/utils/query/idParams';
 
 export const messageIdParamsSchema = idParams('messageId');

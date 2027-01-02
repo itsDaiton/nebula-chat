@@ -9,7 +9,7 @@ import {
   statusFilters,
 } from '@server/modules/admin/users/users.status';
 import type { UserFilters } from '@server/modules/admin/users/users.types';
-import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
+import { directionOf, keysetAfter, slicePage } from '@server/utils/query/pagination';
 import { containsPattern } from '@server/utils/query/search';
 
 const userSummaryColumns = {

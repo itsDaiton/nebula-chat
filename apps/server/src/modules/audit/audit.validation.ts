@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { AUDIT_ACTIONS, AUDIT_ACTOR_TYPES } from '@nebula-chat/db';
 import type { AuditAction } from '@nebula-chat/db';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
-import { pageSchema } from '@server/utils/pagination';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
+import { pageSchema } from '@server/utils/query/pagination';
 import { cursorQuery, limitQuery } from '@server/utils/query/limit';
 import { orderQuery } from '@server/utils/query/order';
 import { isoTimeQuery } from '@server/utils/query/time';

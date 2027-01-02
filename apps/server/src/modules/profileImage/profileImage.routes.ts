@@ -12,7 +12,7 @@ import {
 } from '@server/modules/profileImage/profileImage.validation';
 import { profileImageService } from '@server/modules/profileImage/profileImage.service';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const profileImageRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   // Scoped to this plugin: an upload is the raw image bytes, and any other body type is a 415.

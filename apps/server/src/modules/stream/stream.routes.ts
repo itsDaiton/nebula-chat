@@ -9,8 +9,8 @@ import {
   streamParamsSchema,
 } from '@server/modules/stream/stream.validation';
 import { getSessionData } from '@server/plugins/authGate/sessionData';
-import { jsonResponse } from '@server/utils/jsonResponse';
-import { setSseHeaders } from '@server/utils/sse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
+import { setSseHeaders } from '@server/utils/http/sse';
 
 const streamRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('/:streamId', {

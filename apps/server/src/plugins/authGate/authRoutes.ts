@@ -4,7 +4,7 @@ import { ERROR_STATUS, INTERNAL_ERROR_ENVELOPE, NotFoundError } from '@nebula-ch
 import { auth } from '@server/auth';
 import { logRequestFailed } from '@server/errors/error.handler';
 import { recordErrorType } from '@server/errors/requestErrorType';
-import { forwardReplyHeaders } from '@server/utils/forwardReplyHeaders';
+import { forwardReplyHeaders } from '@server/utils/http/replyHeaders';
 
 /**
  * Logs and ends a hijacked auth request whose handler threw: the hijack bypasses

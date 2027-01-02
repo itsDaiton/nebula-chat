@@ -4,7 +4,7 @@ import {
   LATEST_FAILED_JOBS,
 } from '@server/modules/admin/operations/operations.limits';
 import { PRODUCED_QUEUES } from '@server/queue/producedQueues';
-import { isoDateTimeSchema } from '@server/utils/isoDateTimeSchema';
+import { isoDateTimeSchema } from '@server/utils/time/isoDate';
 
 const queueNameSchema = z.enum(PRODUCED_QUEUES).meta({ id: 'OperationsQueueName' });
 

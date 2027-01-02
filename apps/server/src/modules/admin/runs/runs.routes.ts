@@ -5,7 +5,7 @@ import {
   listRunsQuerySchema,
 } from '@server/modules/admin/runs/runs.validation';
 import { adminRunsService } from '@server/modules/admin/runs/runs.service';
-import { jsonResponse } from '@server/utils/jsonResponse';
+import { jsonResponse } from '@server/utils/http/jsonResponse';
 
 const adminRunsRoutes: FastifyPluginCallbackZodOpenApi = (app, _options, done) => {
   app.get('', {

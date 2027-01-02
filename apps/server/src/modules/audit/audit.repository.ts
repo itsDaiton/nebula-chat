@@ -3,7 +3,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { auditEntries, users } from '@nebula-chat/db';
 import { db } from '@server/db';
 import type { AuditEntryInput, AuditFilters, AuditOrder } from '@server/modules/audit/audit.types';
-import { directionOf, keysetAfter, slicePage } from '@server/utils/pagination';
+import { directionOf, keysetAfter, slicePage } from '@server/utils/query/pagination';
 import { inTimeRange } from '@server/utils/query/time';
 import { whenDefined } from '@server/utils/query/whenDefined';
 

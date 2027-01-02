@@ -11,7 +11,7 @@ import {
 import type { ErrorCode } from '@nebula-chat/errors';
 import { componentLogger, logEvent } from '@nebula-chat/otel';
 import { recordErrorType } from '@server/errors/requestErrorType';
-import { requestPath } from '@server/utils/requestPath';
+import { requestPath } from '@server/utils/http/requestPath';
 
 // PostgreSQL constraint violations give the client a safe message; the driver error rides along as the AppError's `cause`.
 const PG_ERRORS: Readonly<Record<string, (cause: Error) => AppError>> = {

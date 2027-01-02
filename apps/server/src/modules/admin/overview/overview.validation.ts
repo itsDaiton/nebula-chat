@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_RANGE_DAYS, RANGES, rangeQuery } from '@server/utils/utcDays';
+import { MAX_RANGE_DAYS, RANGES, rangeQuery } from '@server/utils/time/utcDays';
 
 export const overviewQuerySchema = z.object({ range: rangeQuery });
 

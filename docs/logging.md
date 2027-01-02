@@ -111,7 +111,7 @@ the same rules: `@worker/logger` outside a job, the job's bound child inside one
 - **The Session is `nebula.session.id`.** OTel's `session.id` means a browsing session.
 - **Never:** Message content, prompts, completions, tokens, emails, names, cookies, `Authorization` headers, API keys. Redaction is a
   second line of defence and cannot see inside a value: a route with a token in its path adds a pattern to
-  [`requestPath.ts`](../apps/server/src/utils/requestPath.ts), and free text from a provider goes through `scrubSecrets`.
+  [`requestPath.ts`](../apps/server/src/utils/http/requestPath.ts), and free text from a provider goes through `scrubSecrets`.
 - **Never add `pino-http` or a Fastify logger plugin:** it logs every request twice under two request ids.
 - The `libs/db` migration scripts, `generate-openapi.ts` and the browser stay outside Pino on purpose.
 
