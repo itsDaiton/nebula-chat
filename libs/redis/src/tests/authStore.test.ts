@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createAuthStore } from '../authStore';
 import type { AuthStore, AuthStoreConnection } from '../authStore';
-import { createConnector } from '../connector';
-import type { LazyConnection } from '../connector';
+import { createConnector } from '../connection/connector';
+import type { LazyConnection } from '../connection/connector';
 
 type Connection = AuthStoreConnection & LazyConnection;
 type FakeConnection = Connection & { store: Map<string, string> };

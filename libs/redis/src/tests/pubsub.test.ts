@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createConnector } from '../connector';
+import { createConnector } from '../connection/connector';
 import { createPubSub } from '../pubsub';
 import type { PublishConnection, SubscribeConnection } from '../pubsub';
 

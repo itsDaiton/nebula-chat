@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { paginationConfig } from '@server/config/pagination.config';
+import { paginationConfig } from '@server/config/pagination';
 
 const { defaultLimit, maxLimit } = paginationConfig;
 

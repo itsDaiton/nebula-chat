@@ -1,6 +1,6 @@
 ---
 paths:
-  - 'apps/server/src/**/*.repository.ts'
+  - 'apps/server/src/**/repository.ts'
   - 'apps/server/src/db.ts'
   - 'apps/server/src/utils/query/**'
   - 'apps/server/src/utils/query/pagination.ts'
@@ -15,7 +15,7 @@ Schema lives at `libs/db/src/schema.ts` (`@nebula-chat/db`). The domain tables a
 
 **Rules:**
 
-- All Drizzle queries go in `*.repository.ts` files — never in services or routes.
+- All Drizzle queries go in `repository.ts` files — never in services or routes.
 - The DB client is created in `src/db.ts` via `createDbClient` from `@nebula-chat/db`. Always import `db` from `@server/db`.
 - The server keeps 4 connections open while idle (`keptConnections`). Supabase's session pooler allows 15 by default, shared by
   the server, the worker, migrations and both sides of a deploy, so raise it only within that.
@@ -27,7 +27,7 @@ Schema lives at `libs/db/src/schema.ts` (`@nebula-chat/db`). The domain tables a
   (`utils/query/pagination`). A cursor that matches no row gives an empty page.
 - UTC-day ranges, day lists, zero-filling and the SQL day bound (`inDays`) come from `utils/time/utcDays`; a feature
   never redoes the day maths.
-- A Model call's cost is summed only through `modules/modelCall/modelCall.spend.ts`: `operatorSpend` (and
+- A Model call's cost is summed only through `modules/modelCall/spend.ts`: `operatorSpend` (and
   `operatorCostPerCall`) leave Own-key calls out, for the Spend allowance and the admin Overview, Usage and Runs;
   `messageCost` counts every call, for a Message's meta. Never write `sum(cost_usd)` in a query.
 - A `from`/`to` filter is `inTimeRange`, and a search pattern comes from `containsPattern`, which escapes `%`, `_`

@@ -1,6 +1,6 @@
-import type { LogEventName } from './events';
-import { logEvent } from './logEvent';
-import type { Logger } from './logger';
+import type { LogEventName } from './logging/eventNames';
+import { logEvent } from './logging/event';
+import type { Logger } from './logging/logger';
 
 export type ShutdownOptions = {
   logger: Logger;

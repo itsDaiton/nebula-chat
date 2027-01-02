@@ -1,5 +1,5 @@
 import { InvalidArgumentError, Option, type Command } from 'commander';
-import type { ApiTarget } from '@cli/api/apiFetch';
+import type { ApiTarget } from '@cli/api/fetch';
 import { adminError } from '@cli/api/errors';
 import { adminTarget } from '@cli/api/target';
 import { getUser, listUsers } from '@cli/api/generated/admin/admin';

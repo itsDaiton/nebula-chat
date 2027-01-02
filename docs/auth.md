@@ -229,7 +229,7 @@ _streaming_; a capped Guest can still read their own sessions and messages.
 
 The allowance is application logic, not better-auth's rate limiter. It is enforced in
 the chat-send `preHandler`
-[`messages.hook.ts`](../apps/server/src/modules/chat/allowance/messages.hook.ts),
+[`messages/hook.ts`](../apps/server/src/modules/chat/allowance/messages/hook.ts),
 which runs after `requireAuthentication` (so the session is attached) and before the
 handler, so a capped Guest is rejected before the Message is stored or a reply is queued:
 
@@ -256,7 +256,7 @@ flowchart TD
 ```
 
 The metered decision and the count live in one function,
-[`getMessageAllowance`](../apps/server/src/modules/chat/allowance/messages.service.ts),
+[`getMessageAllowance`](../apps/server/src/modules/chat/allowance/messages/service.ts),
 which both the hook and the read endpoint below call, so what the client displays and what
 the server enforces cannot drift.
 
@@ -287,7 +287,7 @@ override and runs none of the send-path hooks, so it never spends the allowance.
 ### Spend allowance
 
 A verified Registered user is not Metered, so a second hook,
-[`spend.hook.ts`](../apps/server/src/modules/chat/allowance/spend.hook.ts),
+[`spend/hook.ts`](../apps/server/src/modules/chat/allowance/spend/hook.ts),
 runs after the Message allowance one. `getSpendAllowance` sums the User's ledger
 `cost_usd` over the current UTC month and compares it with `SPEND_ALLOWANCE_USD`; at the
 budget the send is refused with 403 `SpendAllowanceReached`, whose message names the reset
@@ -506,7 +506,7 @@ session, clears the cookie and answers `{ success: true, message: "User deleted"
 Nothing is deleted: the User, their Sessions and Messages stay for the 30 days before the Purge. A `token` in the body is
 refused, since better-auth would honour one with a hard delete.
 
-`user.deleteUser`'s `beforeDelete`/`afterDelete` hooks ([`userDeletion.ts`](../libs/auth/src/accountDeletion/userDeletion.ts)) and the
+`user.deleteUser`'s `beforeDelete`/`afterDelete` hooks ([`hooks.ts`](../libs/auth/src/accountDeletion/hooks.ts)) and the
 server's `onUserDeleted` callback (the Profile image file) are not reached by this endpoint any more; they stay for the Purge.
 
 ### Pending deletion: sign-in, restore and sign-up

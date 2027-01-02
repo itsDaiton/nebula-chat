@@ -7,12 +7,12 @@ import {
 import { telemetryEnvShape } from '@nebula-chat/otel';
 import { blankAsUnset } from '@server/env/blankAsUnset';
 import { operatorTokenSchema } from '@server/env/operatorToken';
-import { checkOwnKeyPair, ownKeyPublicKeySchema } from '@server/env/ownKeyPublicKey';
+import { checkOwnKeyPair, ownKeyPublicKeySchema } from '@server/env/ownKey';
 import {
   checkProfileImageStorage,
   storageSettingSchema,
   supabaseUrlSchema,
-} from '@server/env/profileImageStorage';
+} from '@server/env/imageStorage';
 import { checkSocialProviderPairs, oauthCredentialSchema } from '@server/env/socialProviders';
 
 // CORS and better-auth match the browser's `Origin` header exactly, so keep only scheme://host:port.

@@ -7,9 +7,9 @@ import {
   signOut,
   type AuthSessionUser,
 } from '@cli/api/auth';
-import type { ApiTarget } from '@cli/api/apiFetch';
+import type { ApiTarget } from '@cli/api/fetch';
 import { adminTarget, targetFor } from '@cli/api/target';
-import type { CliProfile } from '@cli/config/config';
+import type { CliProfile } from '@cli/config/load';
 import type { Context } from '@cli/context';
 import { AuthError } from '@cli/errors';
 

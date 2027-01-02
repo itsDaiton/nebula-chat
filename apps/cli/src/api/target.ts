@@ -1,5 +1,5 @@
-import type { ApiTarget } from '@cli/api/apiFetch';
-import type { CliProfile } from '@cli/config/config';
+import type { ApiTarget } from '@cli/api/fetch';
+import type { CliProfile } from '@cli/config/load';
 import type { Context } from '@cli/context';
 import { AuthError } from '@cli/errors';
 
