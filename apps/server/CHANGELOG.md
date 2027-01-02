@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.6.1](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.6.0...nebula-chat-server-v6.6.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **server:** name files by folder, in camelCase like the worker ([#1555](https://github.com/itsDaiton/nebula-chat/issues/1555)) ([5947403](https://github.com/itsDaiton/nebula-chat/commit/59474032343917b617b1f501f5d92c322154198d))
+
 ## [6.6.0](https://github.com/itsDaiton/nebula-chat/compare/nebula-chat-server-v6.5.3...nebula-chat-server-v6.6.0) (2027-01-02)
 
 
