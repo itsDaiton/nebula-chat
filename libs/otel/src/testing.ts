@@ -8,10 +8,10 @@ import {
 import type { ReadableSpan } from '@opentelemetry/sdk-trace';
 import pino from 'pino';
 import type { DestinationStream } from 'pino';
-import type { LogEventName } from './events';
-import { createLogger } from './logger';
-import type { CreateLoggerOptions, Logger } from './logger';
-import type { LogLevel } from './logLevels';
+import type { LogEventName } from './logging/eventNames';
+import { createLogger } from './logging/logger';
+import type { CreateLoggerOptions, Logger } from './logging/logger';
+import type { LogLevel } from './logging/levels';
 
 /** One parsed JSON log line, as a reader of the logs would see it. */
 export type LogLine = Record<string, unknown> & { level: number; msg: string };

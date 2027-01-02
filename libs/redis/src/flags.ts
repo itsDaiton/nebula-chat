@@ -1,4 +1,4 @@
-import { afterConnect } from './connector';
+import { afterConnect } from './connection/connector';
 import type { Connect } from './types';
 
 /** The subset of the ioredis client the flags primitive raises and checks flags with. */

@@ -15,7 +15,7 @@ The rules that bite:
 
 - **Every line goes through `logEvent(logger, level, event, attributes, msg)`** from `@nebula-chat/otel`,
   or through a stamped adapter. An event name or attribute key missing from the catalogue
-  (`libs/otel/src/events.ts`, `libs/otel/src/attributes.ts`) is a compile error — add it there.
+  (`libs/otel/src/logging/eventNames.ts`, `libs/otel/src/logging/attributes.ts`) is a compile error — add it there.
 - **An app builds its logger with `createServiceLogger(service, env)`; otel never reads `process.env`.**
   BullMQ consumer spans go through `withJobSpan`.
 - **Inside a request, log through `req.log`.** It carries `http.request.id`, and the User once a gate has

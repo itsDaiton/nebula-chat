@@ -44,7 +44,7 @@ Redis access is provided by the **`@nebula-chat/redis`** lib, registered by
   connection waits out an outage, so the admin service cuts the read off at a deadline and answers `Unavailable`.
 
 The connection is lazy with no offline queue, so a command sent before it is ready is rejected. Every lib primitive
-therefore opens it itself (`afterConnect` in `libs/redis/src/connector.ts`), and an app never writes `await redis.connect()` or
+therefore opens it itself (`afterConnect` in `libs/redis/src/connection/connector.ts`), and an app never writes `await redis.connect()` or
 a raw `redis.connection` command before one. `server.ts` still calls `redis.connect()` at startup without awaiting it
 (a failure logs `redis.connect.failed` while ioredis keeps retrying).
 

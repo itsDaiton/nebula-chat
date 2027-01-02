@@ -34,7 +34,7 @@ subclass that matches the situation, imported from `@nebula-chat/errors`:
 | `ServiceUnavailableError`      | 503         | `Unavailable`             | Redis did not answer a read that needs it   |
 | `MissingConfigurationError`    | 500         | `Internal`                | Required env var not set                    |
 
-The code decides the status: `ERROR_CODES` (`libs/errors/src/errorCodes.ts`) holds each code's status and fixed message, and the enum, `ERROR_STATUS` and `ERROR_MESSAGE` derive from it, so they cannot disagree.
+The code decides the status: `ERROR_CODES` (`libs/errors/src/codes.ts`) holds each code's status and fixed message, and the enum, `ERROR_STATUS` and `ERROR_MESSAGE` derive from it, so they cannot disagree.
 
 Throw from the service layer; the `errorHandler` exported from `errors/error.handler.ts` and registered in
 `buildApp()` catches everything and answers with the shared **error envelope**:

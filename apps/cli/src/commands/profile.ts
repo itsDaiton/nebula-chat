@@ -1,5 +1,5 @@
 import { type Command, InvalidArgumentError } from 'commander';
-import { loadConfig, profileSummary, resolveProfile, serverUrlSchema } from '@cli/config/config';
+import { loadConfig, profileSummary, resolveProfile, serverUrlSchema } from '@cli/config/load';
 import type { Context } from '@cli/context';
 import { savePrivateJson } from '@cli/files/privateJson';
 

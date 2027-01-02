@@ -4,9 +4,9 @@ import { bearer } from 'better-auth/plugins';
 import { AUTH_ERROR_CODES } from '@nebula-chat/contracts';
 import { findAdminRefusal } from './admin/refusal';
 import type { AdminCandidate } from './admin/refusal';
-import { AUTH_PATHS } from './betterAuthInternals';
-import type { HookContext } from './betterAuthInternals';
-import { markSessionTwoFactorVerified } from './twoFactorSession';
+import { AUTH_PATHS } from './internals';
+import type { HookContext } from './internals';
+import { markSessionTwoFactorVerified } from './twoFactor';
 
 /** How long an approved CLI login lasts, however it is used: a 2FA-blessed Admin token must not outlive a work day. */
 const CLI_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
