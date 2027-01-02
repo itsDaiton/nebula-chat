@@ -1,5 +1,5 @@
 import type { AdminRouteApi } from '@/modules/admin/shared/types/types';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 
 /** A row opened in the right panel through `selected` in the URL, so a link opens the same detail. */
 export const useUrlSelection = <TSearch extends { selected?: string }>(

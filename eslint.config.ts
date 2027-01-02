@@ -496,7 +496,9 @@ export default [
   },
   {
     // shadcn-style families, one per file like those in `ui/`.
-    files: ['apps/client/src/modules/chat/components/{markdown-content,prompt-input}.tsx'],
+    files: [
+      'apps/client/src/modules/chat/components/{message/MarkdownContent,composer/PromptInput}.tsx',
+    ],
     rules: { 'nebula/one-component-per-file': 'off' },
   },
   {

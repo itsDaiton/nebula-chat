@@ -73,7 +73,7 @@ export type RunCardToggleProps = { isExpanded: boolean; onToggle: () => void };
 
 export type RunElapsedProps = { startedAt: string };
 
-export type PartialAnswerNoticeProps = Pick<RunCardProps, 'runId' | 'live'>;
+export type PartialNoticeProps = Pick<RunCardProps, 'runId' | 'live'>;
 
 export type RunCardState = {
   /** The User's choice per Run id; a Run without one is open while it streams. */
@@ -100,7 +100,7 @@ export type LoadedChat = {
 
 export type ComposerNoticeProps = { className?: string };
 
-export type StoppedReplyNoteProps = {
+export type StoppedNoteProps = {
   onRetry?: () => void;
   /** False when it was stopped before any text, so the note follows the prompt. */
   hasReply: boolean;
@@ -181,7 +181,7 @@ export type StreamCursor = {
   retries: number;
 };
 
-export type ChatEmptyStateProps = {
+export type EmptyStateProps = {
   sessionId: string | undefined;
 };
 
@@ -230,7 +230,7 @@ export type LearnedBlocksState = {
   learnBlock: (modelId: string, reason: 'retired' | 'premium') => void;
 };
 
-export type ModelOptionRowProps = {
+export type ModelOptionProps = {
   model: Model;
   // Keeps the row's cmdk value unique when the same Model is listed in two groups.
   valuePrefix: string;
@@ -249,12 +249,12 @@ export type ModelSelectProps = {
   onModelChange: (model: string) => void;
 };
 
-export type LockedEffortItemsProps = {
+export type LockedEffortsProps = {
   /** What the locked levels are described by. */
   noteId: string;
 };
 
-export type ChatMessageListProps = {
+export type MessageListProps = {
   history: ChatMessage[];
   isStreaming: boolean;
   /** The newest reply was stopped by the User, so a note follows the thread. */
@@ -265,7 +265,7 @@ export type ChatMessageListProps = {
 
 export type SavedThreadProps = { messages: Message[] };
 
-export type ChatThreadProps = Pick<ChatMessageListProps, 'isStreaming' | 'onRegenerate'> & {
+export type ChatThreadProps = Pick<MessageListProps, 'isStreaming' | 'onRegenerate'> & {
   sessionId: string | undefined;
   isEmpty: boolean;
   /** The routed Session is still loading, so the store holds the one before it. */
@@ -396,15 +396,15 @@ export type AnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & ExtraProps;
 
 export type CodeElementProps = { className?: string; children?: ReactNode };
 
-export type FavoriteModelButtonProps = {
+export type FavoriteButtonProps = {
   model: Model;
   isFavorite: boolean;
   onToggleFavorite: (modelId: string) => void;
 };
 
-export type SelectedModelLabelProps = { modelId: string };
+export type ModelLabelProps = { modelId: string };
 
-export type ChatComposerProps = ChatInputProps & {
+export type ComposerProps = ChatInputProps & {
   /** Set on an archived Session, which reads but takes no sends. */
   archivedSessionId: string | undefined;
 };
@@ -424,7 +424,7 @@ export type RetryableQuery = Pick<UseQueryResult, 'error' | 'isError' | 'refetch
 /** The Session on screen and why it couldn't load. */
 export type FailedSession = { sessionId: string | undefined; error: Error };
 
-export type ChatStartersSpaceProps = { isEmpty: boolean; hasSession: boolean };
+export type StartersSpaceProps = { isEmpty: boolean; hasSession: boolean };
 
 export type AllowedLanguage = {
   names: string[];

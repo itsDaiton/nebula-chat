@@ -1,0 +1,78 @@
+import { LockIcon } from 'lucide-react';
+import { formatCompactTokens } from '@/shared/utils/format/tokens';
+import { HighlightedText } from '@/shared/components/HighlightedText';
+import { FavoriteButton } from '@/modules/chat/components/model/FavoriteButton';
+import type { ModelOptionProps } from '@/modules/chat/types/types';
+import { MODEL_BLOCK_TEXT } from '@/modules/chat/utils/modelBlockText';
+import { RetiredBadge } from '@/modules/chat/components/model/RetiredBadge';
+import { ProviderLogo, providerNames } from '@/shared/components/ProviderLogo';
+import { CommandItem } from '@/shared/components/ui/command';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';
+import { cn } from '@/shared/utils/cn';
+
+export const ModelOption = ({
+  model,
+  valuePrefix,
+  isSelected,
+  isFavorite,
+  block,
+  query,
+  onSelect,
+  onToggleFavorite,
+}: ModelOptionProps) => {
+  const isRetired = block === 'retired';
+  const isLocked = block !== null && !isRetired;
+  const content = (
+    <>
+      <span aria-hidden="true" className={cn(block && 'opacity-45')}>
+        <ProviderLogo provider={model.provider} />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-sm leading-tight">
+          <HighlightedText text={model.label} query={query} />
+        </span>
+        <span className="truncate text-2xs text-faint">{model.id}</span>
+      </span>
+      {isRetired && <RetiredBadge />}
+      {isLocked && <LockIcon aria-hidden="true" className="size-3.5 text-faint" />}
+      {!block && (
+        <>
+          <FavoriteButton
+            model={model}
+            isFavorite={isFavorite}
+            onToggleFavorite={onToggleFavorite}
+          />
+          <span className="w-8 shrink-0 text-right text-2xs text-muted-foreground tabular-nums">
+            {formatCompactTokens(model.contextWindow)}
+          </span>
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <CommandItem
+      value={`${valuePrefix}${model.id}`}
+      keywords={[model.label, providerNames[model.provider]]}
+      data-checked={isSelected}
+      disabled={isRetired}
+      // Not `disabled` (cmdk owns aria-disabled, and it drops pointer events): the tooltip saying what unlocks it needs them.
+      data-locked={isLocked || undefined}
+      onSelect={() => {
+        if (!block) onSelect(model.id);
+      }}
+      className="h-[42px] gap-2.5 rounded-md px-2.5 data-[disabled=true]:text-faint data-[disabled=true]:opacity-100 data-[locked=true]:cursor-default data-[locked=true]:text-faint data-[locked=true]:data-[selected=true]:text-faint"
+    >
+      {isLocked ? (
+        <Tooltip>
+          <TooltipTrigger render={<span className="flex min-w-0 flex-1 items-center gap-2.5" />}>
+            {content}
+          </TooltipTrigger>
+          <TooltipContent side="left">{MODEL_BLOCK_TEXT[block]}</TooltipContent>
+        </Tooltip>
+      ) : (
+        content
+      )}
+    </CommandItem>
+  );
+};

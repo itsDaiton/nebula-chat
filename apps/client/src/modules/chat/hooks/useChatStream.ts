@@ -9,8 +9,8 @@ import type {
   ResumeStreamOptions,
   SendOptions,
 } from '@/modules/chat/types/types';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useMessageStore } from '@/modules/chat/stores/message';
 import { followReply } from '@/modules/chat/streaming/followReply';
 import { invalidateLeftReply, invalidateSessionList } from '@/shared/utils/invalidations';
 import { createChatSession, postMessage } from '@/modules/chat/streaming/postMessage';
@@ -31,8 +31,8 @@ import {
   replyErrorMessage,
   returnLeftSend,
 } from '@/modules/chat/streaming/sendErrors';
-import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { useInspectorStore } from '@/modules/runs/stores/inspector';
+import { usePanelStore } from '@/shared/stores/panel';
 
 const chat = useChatStreamStore.getState;
 

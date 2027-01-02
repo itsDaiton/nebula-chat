@@ -1,9 +1,9 @@
 import { ListAllRunsStatusItem } from '@/libs/api/generated/model/listAllRunsStatusItem';
-import { AdminSortMenu } from '@/modules/admin/shared/components/AdminSortMenu';
-import { AdminToolbar } from '@/modules/admin/shared/components/AdminToolbar';
-import { AdminToggleChip } from '@/modules/admin/shared/components/AdminToggleChip';
-import { AdminDateFilter } from '@/modules/admin/shared/components/AdminDateFilter';
-import { AdminOwnerFilter } from '@/modules/admin/shared/components/AdminOwnerFilter';
+import { SortMenu } from '@/modules/admin/shared/components/table/SortMenu';
+import { Toolbar } from '@/modules/admin/shared/components/filters/Toolbar';
+import { ToggleChip } from '@/modules/admin/shared/components/filters/ToggleChip';
+import { DateFilter } from '@/modules/admin/shared/components/filters/DateFilter';
+import { OwnerFilter } from '@/modules/admin/shared/components/filters/OwnerFilter';
 import type { RunFiltersProps } from '@/modules/admin/runs/types/types';
 import { DEFAULT_RUN_ORDER, DEFAULT_RUN_SORT } from '@/modules/admin/runs/utils/runQueryOptions';
 import { toggleChoice } from '@/modules/admin/shared/utils/toggleChoice';
@@ -23,26 +23,26 @@ export const RunFilters = ({ search, onChange }: RunFiltersProps) => {
   const chosen = search.status ?? [];
 
   return (
-    <AdminToolbar label={resources.admin.runs.filters}>
+    <Toolbar label={resources.admin.runs.filters}>
       {statuses.map((status) => (
-        <AdminToggleChip
+        <ToggleChip
           key={status}
           active={chosen.includes(status)}
           onClick={() => onChange({ status: toggleChoice(chosen, status) })}
         >
           {resources.runs.status[status]}
-        </AdminToggleChip>
+        </ToggleChip>
       ))}
       {search.user && (
-        <AdminOwnerFilter userId={search.user} onClear={() => onChange({ user: undefined })} />
+        <OwnerFilter userId={search.user} onClear={() => onChange({ user: undefined })} />
       )}
-      <AdminDateFilter from={search.from} to={search.to} onChange={onChange} />
-      <AdminSortMenu
+      <DateFilter from={search.from} to={search.to} onChange={onChange} />
+      <SortMenu
         options={sortOptions}
         sort={search.sort ?? DEFAULT_RUN_SORT}
         dir={search.dir ?? DEFAULT_RUN_ORDER}
         onChange={onChange}
       />
-    </AdminToolbar>
+    </Toolbar>
   );
 };

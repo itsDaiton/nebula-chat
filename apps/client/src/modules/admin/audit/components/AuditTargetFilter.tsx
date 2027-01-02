@@ -1,7 +1,7 @@
 import { ListFilterIcon } from 'lucide-react';
 import type { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { useRef } from 'react';
-import { AdminFilterChip } from '@/modules/admin/shared/components/AdminFilterChip';
+import { FilterChip } from '@/modules/admin/shared/components/filters/FilterChip';
 import type { AuditTargetFilterProps } from '@/modules/admin/audit/types/types';
 import { FILTER_CHIP_TRIGGER } from '@/modules/admin/shared/utils/filterChipTrigger';
 import { resources } from '@/resources';
@@ -15,7 +15,7 @@ export const AuditTargetFilter = ({ value, onChange }: AuditTargetFilterProps) =
   const popover = useRef<PopoverPrimitive.Root.Actions>(null);
 
   return (
-    <AdminFilterChip
+    <FilterChip
       active={value !== undefined}
       dashed
       clearLabel={text.clear(text.target)}
@@ -46,6 +46,6 @@ export const AuditTargetFilter = ({ value, onChange }: AuditTargetFilterProps) =
           </form>
         </PopoverContent>
       </Popover>
-    </AdminFilterChip>
+    </FilterChip>
   );
 };

@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRegisterPaletteActions } from '@/shared/hooks/useRegisterPaletteActions';
-import { usePaletteStore } from '@/shared/stores/usePaletteStore';
+import { usePaletteStore } from '@/shared/stores/palette';
 import type { PaletteAction } from '@/shared/types/types';
 
 const anAction = (overrides: Partial<PaletteAction> = {}): PaletteAction => ({

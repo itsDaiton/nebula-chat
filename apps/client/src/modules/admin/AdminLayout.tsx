@@ -1,11 +1,11 @@
 import { Outlet, useMatch, useRouterState } from '@tanstack/react-router';
 import type { ComponentType } from 'react';
-import { AdminNav } from '@/modules/admin/shared/components/AdminNav';
+import { AdminNav } from '@/modules/admin/shared/components/page/AdminNav';
 import { AuditDetailPanel } from '@/modules/admin/audit/components/AuditDetailPanel';
 import { RunDetailPanel } from '@/modules/admin/runs/components/RunDetailPanel';
 import { SessionMetaPanel } from '@/modules/admin/sessions/components/SessionMetaPanel';
-import { UsageDetailPanel } from '@/modules/admin/usage/components/UsageDetailPanel';
-import { UserDetailPanel } from '@/modules/admin/users/components/UserDetailPanel';
+import { DetailPanel } from '@/modules/admin/usage/components/detail/DetailPanel';
+import { UserPanel } from '@/modules/admin/users/components/detail/UserPanel';
 import { AppShell } from '@/shared/components/layout/AppShell';
 import type { AdminPanelProps } from '@/modules/admin/shared/types/types';
 
@@ -13,8 +13,8 @@ import type { AdminPanelProps } from '@/modules/admin/shared/types/types';
 const panels: Record<string, ComponentType<AdminPanelProps>> = {
   '/admin/audit': AuditDetailPanel,
   '/admin/runs': RunDetailPanel,
-  '/admin/usage': UsageDetailPanel,
-  '/admin/users': UserDetailPanel,
+  '/admin/usage': DetailPanel,
+  '/admin/users': UserPanel,
 };
 
 /** The admin dashboard inside the redesigned shell: its navigation on the left, a row's detail on the right. */

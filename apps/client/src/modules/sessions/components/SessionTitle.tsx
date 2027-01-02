@@ -1,7 +1,7 @@
 import { SESSION_TITLE_MAX_LENGTH } from '@nebula-chat/contracts';
 import { useCallback, useId, useRef } from 'react';
 import { useSessionRename } from '@/modules/sessions/hooks/useSessionRename';
-import { useSessionTitleEditStore } from '@/modules/sessions/stores/useSessionTitleEditStore';
+import { useSessionTitleEditStore } from '@/modules/sessions/stores/titleEdit';
 import { cn } from '@/shared/utils/cn';
 import { resources } from '@/resources';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip';

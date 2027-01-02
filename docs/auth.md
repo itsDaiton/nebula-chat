@@ -317,7 +317,7 @@ the generated `ErrorCode`. A new chat also reads the allowance before it creates
 a capped Guest never leaves an empty Session behind.
 
 A Metered user (a Guest, or an unverified Registered user) sees the allowance before the
-wall: `MessageAllowanceCounter`, directly above the chat input, reads "N of M messages
+wall: `AllowanceCounter`, directly above the chat input, reads "N of M messages
 left" from `useAllowance`, which reads `useGetMessageAllowance`. The query runs only
 for a Metered user, so a verified Registered user makes no request and sees nothing. While it
 loads, or if it fails, the counter renders nothing and is not toasted (`meta.inlineError`):
@@ -459,7 +459,7 @@ email as verified **and** the local user's `emailVerified` is true. `createAuth`
 not required to sign in ([ADR-0021](./adr/0021-resend-for-transactional-auth-email.md)),
 an unverified email/password Registered user hits `account_not_linked`. Their way through:
 sign in with the password, verify the email (the verification banner's
-`ResendVerificationButton` resends the link if needed), then continue with Google or GitHub.
+`ResendButton` resends the link if needed), then continue with Google or GitHub.
 The next social sign-in links automatically; there is no separate linking step.
 
 A test runs the social callback's linking step against an unverified

@@ -67,9 +67,9 @@ coverage and knip. A route file only wires a page: the component lives in `modul
   an Admin whose auth session passed 2FA gets `AdminLayout`; an Admin without it is redirected to `/` with Settings
   open on Security; everyone else gets the not-found page. Admin pages render inside `AppShell` through its
   `renderLeftPanel`, `renderRightPanel` and `hideRightPanel` slots, and a table page opens a row through
-  `useUrlSelection` (`selected` in the URL). A page's table is `AdminDataTable` (TanStack Table v9, server paged, virtualized).
-  The Audit log (`/admin/audit`) and Users (`/admin/users`) page keep their open row in the URL (`selected`), read by `AuditDetailPanel` and `UserDetailPanel`.
-  The Model usage page (`/admin/usage`) keeps every choice in the URL (`metric`, `range`, `view`, `models`, `audience`, `pinned`); its right panel is `UsageDetailPanel` (a Model's day, or an Agent's on the `runs` metric tab), and the day it shows comes from `useUsageHoverStore`, set by the chart.
+  `useUrlSelection` (`selected` in the URL). A page's table is `DataTable` (TanStack Table v9, server paged, virtualized).
+  The Audit log (`/admin/audit`) and Users (`/admin/users`) page keep their open row in the URL (`selected`), read by `AuditDetailPanel` and `UserPanel`.
+  The Model usage page (`/admin/usage`) keeps every choice in the URL (`metric`, `range`, `view`, `models`, `audience`, `pinned`); its right panel is `DetailPanel` (a Model's day, or an Agent's on the `runs` metric tab), and the day it shows comes from `useUsageHoverStore`, set by the chart.
   The Runs page (`/admin/runs`) keeps its filters, sort, cursor and open Run in the URL (`status`, `user`, `from`, `to`, `sort`, `dir`, `cursor`, `selected`); its right panel is `RunDetailPanel`, which renders `RunView` with `audited`, so each opening is a fresh read and writes a `run.read` entry.
   The Operations page (`/admin/operations`) shows worker liveness and waiting and failed totals in tiles, then the Queues and Latest failed jobs (each linking to its Run); it reloads only on Refresh.
   The Sessions page (`/admin/sessions`) opens a transcript at `/admin/sessions/$sessionId` (`sessions_.$sessionId.tsx`, outside the table's route; not `$id`, which the shell header reads as a chat Session) that carries the table's search back; its right panel is `SessionMetaPanel`, and the one audited read goes through `useSessionRead`.

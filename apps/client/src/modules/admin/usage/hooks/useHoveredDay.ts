@@ -1,4 +1,4 @@
-import { useUsageHoverStore } from '@/modules/admin/usage/stores/useUsageHoverStore';
+import { useUsageHoverStore } from '@/modules/admin/usage/stores/hover';
 
 /** The hovered day of a series, else its latest: the chart, ranked list and right panel all read the same one. */
 export const useHoveredDay = (days: string[] | undefined) => {

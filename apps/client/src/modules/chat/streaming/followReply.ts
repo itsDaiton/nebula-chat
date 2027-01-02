@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { FollowReplyOptions, ReplyEnd, SseFrame } from '@/modules/chat/types/types';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { applyStreamEvent } from '@/modules/chat/streaming/applyStreamEvent';
 import { followStream } from '@/modules/chat/streaming/followStream';
 import {

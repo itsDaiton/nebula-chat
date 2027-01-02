@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { beginReply, isLatestReader, stopReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
 import type { ReplyState } from '@/modules/chat/types/types';

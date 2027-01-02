@@ -8,7 +8,7 @@ import {
 } from '@/libs/api/generated/admin/admin.msw';
 import type { AdminOverview } from '@/libs/api/generated/model/adminOverview';
 import { resources } from '@/resources';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { aSession, mockGetSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { server } from '@/test/msw';

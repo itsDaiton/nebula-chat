@@ -1,7 +1,7 @@
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { useModel } from '@/modules/chat/hooks/useModel';
 import { useRunMode } from '@/modules/chat/hooks/useRunMode';
-import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksStore';
+import { useLearnedBlocksStore } from '@/modules/chat/stores/blocks';
 import type { ModelBlock } from '@/modules/chat/types/types';
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 

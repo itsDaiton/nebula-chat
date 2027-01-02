@@ -1,8 +1,8 @@
 import { Link, getRouteApi } from '@tanstack/react-router';
 import { CardSkeleton } from '@/shared/components/form/CardSkeleton';
-import { AuthLayout } from '@/modules/auth/components/AuthLayout';
+import { AuthLayout } from '@/modules/auth/components/page/AuthLayout';
 import { CardStatus } from '@/shared/components/form/CardStatus';
-import { ResendVerificationButton } from '@/modules/auth/components/ResendVerificationButton';
+import { ResendButton } from '@/modules/auth/components/page/ResendButton';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { resources } from '@/resources';
 import { buttonVariants } from '@/shared/components/ui/button';
@@ -40,7 +40,7 @@ export const VerifyEmailPage = () => {
   return (
     <AuthLayout>
       <CardStatus {...outcome}>
-        {needsEmailVerification && <ResendVerificationButton variant="default" block />}
+        {needsEmailVerification && <ResendButton variant="default" block />}
         <Link
           to="/"
           className={buttonVariants({

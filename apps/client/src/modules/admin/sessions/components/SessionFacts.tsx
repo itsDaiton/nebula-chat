@@ -1,5 +1,5 @@
-import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
-import { AdminLastActive } from '@/modules/admin/shared/components/AdminLastActive';
+import { Facts } from '@/modules/admin/shared/components/page/Facts';
+import { LastActive } from '@/modules/admin/shared/components/table/LastActive';
 import type { SessionFactsProps } from '@/modules/admin/sessions/types/types';
 import { resources } from '@/resources';
 import { ProviderLogo } from '@/shared/components/ProviderLogo';
@@ -16,7 +16,7 @@ export const SessionFacts = ({ session }: SessionFactsProps) => {
   return (
     <section aria-label={text.session}>
       <h3 className="mb-2.5 text-xs font-medium text-muted-foreground">{text.session}</h3>
-      <AdminFacts
+      <Facts
         facts={[
           [text.title, session.title],
           [
@@ -28,7 +28,7 @@ export const SessionFacts = ({ session }: SessionFactsProps) => {
           ],
           [text.messages, formatCount(session.messageCount)],
           [text.created, formatDateTime(session.createdAt)],
-          [text.lastActivity, <AdminLastActive key="last" at={session.updatedAt} long />],
+          [text.lastActivity, <LastActive key="last" at={session.updatedAt} long />],
           [text.archived, session.archived ? yes : no],
         ]}
       />

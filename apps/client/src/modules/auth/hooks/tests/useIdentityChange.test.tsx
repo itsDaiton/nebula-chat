@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { authQueryKeys } from '@/libs/auth/utils/authQueryKeys';
 import { useIdentityChange } from '@/modules/auth/hooks/useIdentityChange';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 import { createTestQueryClient } from '@/test/render';
 import { renderInRouter } from '@/test/renderRoute';
 

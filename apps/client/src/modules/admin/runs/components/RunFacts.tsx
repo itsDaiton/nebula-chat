@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useSearch } from '@tanstack/react-router';
 import type { RunFactsProps } from '@/modules/admin/runs/types/types';
 import { runQueryOptions } from '@/modules/admin/runs/utils/runQueryOptions';
-import { AdminFacts } from '@/modules/admin/shared/components/AdminFacts';
-import { AdminOwnerLink } from '@/modules/admin/shared/components/AdminOwnerLink';
+import { Facts } from '@/modules/admin/shared/components/page/Facts';
+import { OwnerLink } from '@/modules/admin/shared/components/table/OwnerLink';
 import { useRun } from '@/modules/runs/hooks/useRun';
 import { resources } from '@/resources';
 import { orDash } from '@/shared/utils/format/dash';
@@ -25,7 +25,7 @@ export const RunFacts = ({ runId }: RunFactsProps) => {
   const facts: [string, React.ReactNode][] = [];
   if (row) {
     facts.push(
-      [text.owner, <AdminOwnerLink key="owner" owner={row.owner} className={link} />],
+      [text.owner, <OwnerLink key="owner" owner={row.owner} className={link} />],
       [
         text.session,
         <Link
@@ -46,7 +46,7 @@ export const RunFacts = ({ runId }: RunFactsProps) => {
 
   return (
     <div className="px-3.5 pt-3.5 pb-2">
-      <AdminFacts facts={facts} />
+      <Facts facts={facts} />
     </div>
   );
 };

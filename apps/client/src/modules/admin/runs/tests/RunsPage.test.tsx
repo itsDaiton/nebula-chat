@@ -5,7 +5,7 @@ import { getListAllRunsMockHandler } from '@/libs/api/generated/admin/admin.msw'
 import { getGetRunMockHandler } from '@/libs/api/generated/runs/runs.msw';
 import type { AdminRunListItem } from '@/libs/api/generated/model/adminRunListItem';
 import { resources } from '@/resources';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { aSession, mockGetSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';
 import { API_ROUTE, mockApiError } from '@/test/api';

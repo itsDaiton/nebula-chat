@@ -64,14 +64,14 @@ State is split by **kind** ([ADR-0012](../../docs/adr/0012-adopt-tanstack-query-
   contracts' `resolveParameters`) and a new pick drops the rest, so no send is refused for a stale value. `useModelBlock` names why a Model takes no sends as one `ModelBlock`: `retired`, or for a Premium model
   `sign-up` (a Guest) or `verify` (an unverified user). It reads the catalog and what a 410 `ModelRetired` or 403 `ModelNotAllowed`
   taught this tab (`useLearnedBlocksStore`, since the browser may keep the catalog an hour). While the picked Model is blocked,
-  `RetiredModelNotice` sits above a Direct composer and `ChooseModelButton` replaces send; its picker row is greyed out, not picked.
+  `RetiredNotice` sits above a Direct composer and `ChooseModel` replaces send; its picker row is greyed out, not picked.
   `useAllowance` is the one read of either allowance (`left` or `spent`, messages for a Metered user, spend for a verified one); a send refused
   at one sets `allowanceReached`, so the wall shows on a stale read. The wall takes the composer's place (`useComposerWall`).
   `useChatSession` selects the newest Run of the Session on screen (or none) when it changes. A Run that failed, or was cancelled
   before it wrote anything, saved no Message: its prompt carries `unansweredRunId`, which `mapSessionMessages` turns into an empty reply for its card.
   A `run-waiting` frame puts the Clarifying question on the trailing assistant Message, under the saved
   question Message's id. Whether a Run is waiting is server state: `useWaitingRun` reads the Session's
-  `waitingRun` and hides it while a reply is in flight; `AnswerHintRow` cancels it on its question stream (`cancelledRunId`
+  `waitingRun` and hides it while a reply is in flight; `AnswerHint` cancels it on its question stream (`cancelledRunId`
   hides it until the worker has settled the Run). An accepted send invalidates the Session, since it may have
   been the answer.
 
@@ -130,7 +130,8 @@ session, mints a Guest via `signIn.anonymous()`; every request waits for it at t
 
 ## Folder rules
 
-- Zustand stores go in `/stores/` under the owning module or `shared/stores/` if global.
+- Zustand stores go in `/stores/` under the owning module or `shared/stores/` if global. The file is one short lowercase
+  name without `use` or `Store` (`favorites.ts`, `runCard.ts`); the hook inside keeps its full name (`useFavoriteModelsStore`).
 - Hooks (query wrappers and hooks that consume stores) go in `/hooks/`.
 - One store file per concern. A store holds no API calls and does no work at module load; a query hook
   fetches on mount.
@@ -154,7 +155,7 @@ export const usePanelStore = create<PanelState>((set) => ({
 }));
 ```
 
-A plain open/close/toggle flag is `createToggleStore()` (`shared/stores/createToggleStore.ts`), never another hand-written copy: `useDrawerStore` and `useSearchStore` are one line each.
+A plain open/close/toggle flag is `createToggleStore()` (`shared/stores/toggle.ts`), never another hand-written copy: `useDrawerStore` and `useSearchStore` are one line each.
 
 Inside an action, read current state with `get()` rather than a value closed over earlier.
 

@@ -7,9 +7,9 @@ import { getListMessagesQueryKey } from '@/libs/api/generated/messages/messages'
 import { getListMessagesMockHandler } from '@/libs/api/generated/messages/messages.msw';
 import { getGetRunQueryKey } from '@/libs/api/generated/runs/runs';
 import type { ChatMessage } from '@/modules/chat/types/types';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { followReply } from '@/modules/chat/streaming/followReply';
-import { useAppearanceStore } from '@/shared/stores/useAppearanceStore';
+import { useAppearanceStore } from '@/shared/stores/appearance';
 import { API_ROUTE } from '@/test/api';
 import { mockOpenReplyStream, mockReplyStream, sseFrame, stepUuid } from '@/test/chat';
 import { server } from '@/test/msw';

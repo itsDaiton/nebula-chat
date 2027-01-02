@@ -1,5 +1,5 @@
 import { useRouterState } from '@tanstack/react-router';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 
 /** Whether the chat on screen has no Session yet: the first message makes one, though the route only follows once its reply ends. */
 export const useIsNewChat = () => {

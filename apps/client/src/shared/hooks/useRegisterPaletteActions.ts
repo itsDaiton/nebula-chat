@@ -1,5 +1,5 @@
 import { useCallback, useRef, useSyncExternalStore } from 'react';
-import { usePaletteStore } from '@/shared/stores/usePaletteStore';
+import { usePaletteStore } from '@/shared/stores/palette';
 import type { PaletteAction } from '@/shared/types/types';
 
 const isVisible = ({ visible }: PaletteAction) => visible !== false;

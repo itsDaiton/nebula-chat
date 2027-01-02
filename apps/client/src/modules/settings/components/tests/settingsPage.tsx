@@ -1,9 +1,9 @@
 import { screen } from '@testing-library/react';
 import { getGetProfileImageSettingsMockHandler } from '@/libs/api/generated/profile-image/profile-image.msw';
-import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
-import { usePasswordChangeStore } from '@/modules/settings/stores/usePasswordChangeStore';
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
-import { useTwoFactorSetupStore } from '@/modules/settings/stores/useTwoFactorSetupStore';
+import { usePasswordVisibilityStore } from '@/modules/auth/stores/visibility';
+import { usePasswordChangeStore } from '@/modules/settings/stores/password';
+import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
+import { useTwoFactorSetupStore } from '@/modules/settings/stores/twoFactor';
 import type { SettingsSectionId } from '@/modules/settings/types/types';
 import { resources } from '@/resources';
 import { serveChatPage } from '@/test/chat';

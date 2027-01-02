@@ -11,14 +11,14 @@ import {
   getListSessionsMockHandler,
 } from '@/libs/api/generated/sessions/sessions.msw';
 import { getGetMessageAllowanceMockHandler } from '@/libs/api/generated/chat/chat.msw';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
 import { IDLE_REPLY } from '@/modules/chat/streaming/replyState';
-import { useRunModeStore } from '@/modules/chat/stores/useRunModeStore';
-import { useModelStore } from '@/modules/chat/stores/useModelStore';
-import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
+import { useRunModeStore } from '@/modules/chat/stores/runMode';
+import { useModelStore } from '@/modules/chat/stores/model';
+import { useInspectorStore } from '@/modules/runs/stores/inspector';
 import { resources } from '@/resources';
 import { DASH } from '@/shared/utils/format/dash';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { aSession, holdSession, mockGetSession } from '@/test/auth';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { effortCatalog } from '@/test/models';

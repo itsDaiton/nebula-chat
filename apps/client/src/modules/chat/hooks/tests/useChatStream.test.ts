@@ -14,13 +14,13 @@ import {
   getSendMessageMockHandler,
 } from '@/libs/api/generated/chat/chat.msw';
 import { useChatStream } from '@/modules/chat/hooks/useChatStream';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
-import { useInspectorStore } from '@/modules/runs/stores/useInspectorStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useMessageStore } from '@/modules/chat/stores/message';
+import { useInspectorStore } from '@/modules/runs/stores/inspector';
 import { stopReply } from '@/modules/chat/streaming/replyControls';
 import { IDLE_REPLY, isReplyInFlight } from '@/modules/chat/streaming/replyState';
 import { syncRoutedChat } from '@/modules/chat/utils/syncRoutedChat';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { aMeteredAllowance } from '@/test/allowance';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { mockReplyStream, sseFrame as frame } from '@/test/chat';

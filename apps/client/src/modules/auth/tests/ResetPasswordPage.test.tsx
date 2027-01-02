@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { usePasswordVisibilityStore } from '@/modules/auth/stores/usePasswordVisibilityStore';
+import { usePasswordVisibilityStore } from '@/modules/auth/stores/visibility';
 import { toast as sonner } from 'sonner';
 import { resources } from '@/resources';
 import { API_ROUTE, mockApiError } from '@/test/api';

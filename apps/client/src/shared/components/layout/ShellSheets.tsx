@@ -2,8 +2,8 @@ import { resources } from '@/resources';
 import { AccountFooter } from '@/shared/components/layout/AccountFooter';
 import { PanelTop } from '@/shared/components/layout/PanelTop';
 import { Sheet, SheetContent, SheetHandle, SheetTitle } from '@/shared/components/ui/sheet';
-import { useDrawerStore } from '@/shared/stores/useDrawerStore';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { useDrawerStore } from '@/shared/stores/drawer';
+import { usePanelStore } from '@/shared/stores/panel';
 import type { ShellSheetsProps } from '@/shared/types/types';
 
 /** The small layout's side panels: the left one as a drawer, the right one as a bottom sheet. */

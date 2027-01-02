@@ -10,7 +10,7 @@ import {
 import { useAuth } from '@/modules/auth/hooks/useAuth';
 import { useReconnect } from '@/modules/auth/hooks/useReconnect';
 import { useSignOut } from '@/modules/auth/hooks/useSignOut';
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 import { resources } from '@/resources';
 import { AccountUnavailable } from '@/shared/components/layout/AccountUnavailable';
 import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';

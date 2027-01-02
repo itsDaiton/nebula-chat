@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useKeyboardHandler } from '@/modules/chat/hooks/useKeyboardHandler';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
+import { useSearchStore } from '@/shared/stores/search';
 
 const pressKey = (key: string, init: Partial<KeyboardEventInit> = {}, target?: EventTarget) => {
   act(() => {

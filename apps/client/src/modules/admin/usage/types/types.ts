@@ -41,13 +41,13 @@ export type UsageTotalsParams = Pick<UsageParams, 'range' | 'audience'>;
 
 export type UsageToolbarProps = { params: UsageParams; onChange: (search: UsageSearch) => void };
 
-export type UsageModelFilterProps = {
+export type ModelFilterProps = {
   selected: string[] | undefined;
   metric: UsageParams['metric'];
   onChange: (models: string[] | undefined) => void;
 };
 
-export type UsageAudienceFilterProps = {
+export type AudienceFilterProps = {
   audience: GetModelUsageSeriesAudience;
   onChange: (audience: GetModelUsageSeriesAudience) => void;
 };
@@ -82,7 +82,7 @@ export type UsageRankRow = {
   tooltip?: string;
 };
 
-export type UsageChartCardProps = {
+export type ChartCardProps = {
   params: UsageModelParams;
   series: UsageSeries;
   hoverIndex: number | null;
@@ -91,7 +91,7 @@ export type UsageChartCardProps = {
   highlighted: string | null;
 };
 
-export type UsageRankedListProps = {
+export type RankedListProps = {
   rows: UsageRankRow[];
   onOpenRuns?: () => void;
   dayLabel: string;
@@ -101,7 +101,7 @@ export type UsageRankedListProps = {
   onPin: (key: string) => void;
 };
 
-export type UsageRankedRowProps = {
+export type RankedRowProps = {
   row: UsageRankRow;
   /** The largest share in the list, which fills its bar. */
   topShare: number;
@@ -116,13 +116,13 @@ export type UsageRankedRowProps = {
 export type UsageViewContent =
   null | 'empty' | { note: string; chart: ReactNode; table: ReactNode };
 
-export type UsageViewShellProps = {
+export type ViewShellProps = {
   text: { dataLabel: string; loading: string; loadFailed: string; empty: string };
   query: { isPending: boolean; isError: boolean; isPlaceholderData: boolean };
   content: UsageViewContent;
 };
 
-export type UsageDayTableProps = {
+export type DayTableProps = {
   caption: string;
   days: readonly string[];
   columns: { key: string; label: string; cell: (dayIndex: number) => string }[];
@@ -134,7 +134,7 @@ export type UsageTableProps = {
   view: UsageView;
 };
 
-export type UsageDetailBodyProps = {
+export type DetailBodyProps = {
   detail: Pick<
     UsageDetail,
     | 'inputPerCall'
@@ -150,34 +150,34 @@ export type UsageDetailBodyProps = {
   trendLabel: string;
 };
 
-export type UsageRunsViewProps = {
+export type RunsViewProps = {
   params: UsageRunsParams;
   onPin: (key: string) => void;
 };
 
-export type UsageModelsViewProps = {
+export type ModelsViewProps = {
   params: UsageModelParams;
   onPin: (key: string) => void;
   onOpenRuns: () => void;
 };
 
-export type UsageRunsChartCardProps = {
+export type RunsChartCardProps = {
   series: UsageRunSeries;
   hoverIndex: number | null;
   onHoverIndexChange: (index: number | null) => void;
 };
 
-export type UsageDataFootnoteProps = { note: string; asTable: boolean; onToggle: () => void };
+export type DataFootnoteProps = { note: string; asTable: boolean; onToggle: () => void };
 
-export type UsageRunsTableProps = { series: UsageRunSeries };
+export type RunsTableProps = { series: UsageRunSeries };
 
 export type UsageHoverState = { day: string | null; setDay: (day: string | null) => void };
 
 export type UsageTableState = { asTable: boolean; toggle: () => void };
 
-export type UsageDetailPanelProps = { onClose: () => void };
+export type DetailPanelProps = { onClose: () => void };
 
-export type UsageDetailShellProps = {
+export type DetailShellProps = {
   text: Record<'close' | 'empty' | 'loading' | 'loadFailed' | 'count' | 'trendLabel', string>;
   icon?: ReactNode;
   /** Empty while there is no Model or Agent to show. */
@@ -186,10 +186,10 @@ export type UsageDetailShellProps = {
   day: string | null;
   isLoading: boolean;
   isError: boolean;
-  detail: (UsageDetailBodyProps['detail'] & { count: number }) | undefined;
+  detail: (DetailBodyProps['detail'] & { count: number }) | undefined;
   onClose: () => void;
 };
 
-export type UsageModelDetailPanelProps = { params: UsageModelParams; onClose: () => void };
+export type ModelPanelProps = { params: UsageModelParams; onClose: () => void };
 
-export type UsageAgentDetailPanelProps = { params: UsageRunsParams; onClose: () => void };
+export type AgentPanelProps = { params: UsageRunsParams; onClose: () => void };

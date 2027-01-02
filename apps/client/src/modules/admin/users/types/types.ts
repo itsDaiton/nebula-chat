@@ -21,19 +21,19 @@ export type UserStatusChip = { status: ListUsersStatusItem; label: string; dashe
 
 export type UserPhoneRowProps = { user: AdminUserSummary };
 
-export type UserStatusBadgeProps = {
+export type UserBadgeProps = {
   status: AdminUserSummaryStatus;
   /** On a side panel, whose ground needs the darker fill to show a badge. */
   onPanel?: boolean;
 };
 
-export type UserDetailPanelProps = { onClose: () => void };
+export type UserPanelProps = { onClose: () => void };
 
 export type UserDetailProps = { user: AdminUserDetail };
 
-export type UserBanNoticeProps = { ban: NonNullable<AdminUserDetail['ban']> };
+export type BanNoticeProps = { ban: NonNullable<AdminUserDetail['ban']> };
 
-export type UserSessionsListProps = { userId: string };
+export type UserSessionsProps = { userId: string };
 
 /** The reason an action is off, or undefined while it is allowed. */
 export type UserActionRules = Record<'role' | 'ban' | 'restore', string | undefined>;
@@ -42,14 +42,14 @@ export type UserActionContext = { lastAdmin: boolean; self: boolean };
 
 export type UserActionsProps = { user: AdminUserDetail };
 
-export type UserActionButtonProps = {
+export type ActionButtonProps = {
   label: string;
   icon: ReactNode;
   disabledReason?: string;
   onClick: () => void;
 };
 
-export type UserConfirmDialogProps = {
+export type ConfirmDialogProps = {
   open: boolean;
   onClose: () => void;
   title: string;

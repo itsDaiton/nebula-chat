@@ -9,7 +9,7 @@ import { useAdminPaletteActions } from '@/modules/admin/shared/hooks/useAdminPal
 import { useIsNewChat } from '@/modules/chat/hooks/useIsNewChat';
 import { useChatPaletteActions } from '@/modules/chat/hooks/useChatPaletteActions';
 import { useSessionPaletteActions } from '@/modules/sessions/hooks/useSessionPaletteActions';
-import { SettingsDialog } from '@/modules/settings/components/SettingsDialog';
+import { SettingsDialog } from '@/modules/settings/components/dialog/SettingsDialog';
 import { useSettingsPaletteActions } from '@/modules/settings/hooks/useSettingsPaletteActions';
 import { AppHeader } from '@/shared/components/layout/AppHeader';
 import { MobileHeader } from '@/shared/components/layout/MobileHeader';
@@ -17,7 +17,7 @@ import { LeftPanel } from '@/shared/components/layout/LeftPanel';
 import { RightPanel } from '@/shared/components/layout/RightPanel';
 import { PanelTop } from '@/shared/components/layout/PanelTop';
 import { ShellSheets } from '@/shared/components/layout/ShellSheets';
-import { useSearchStore } from '@/shared/stores/useSearchStore';
+import { useSearchStore } from '@/shared/stores/search';
 import { SHORTCUTS } from '@/shared/config/shortcuts';
 import { useEscape } from '@/shared/hooks/useEscape';
 import { useShellPanels } from '@/shared/hooks/useShellPanels';

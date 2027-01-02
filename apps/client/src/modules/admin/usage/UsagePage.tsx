@@ -1,10 +1,10 @@
 import { getRouteApi } from '@tanstack/react-router';
-import { AdminFigures } from '@/modules/admin/shared/components/AdminFigures';
-import { AdminPageTitle } from '@/modules/admin/shared/components/AdminPageTitle';
-import { UsageModelsView } from '@/modules/admin/usage/components/UsageModelsView';
-import { UsageRunsView } from '@/modules/admin/usage/components/UsageRunsView';
-import { UsageTiles } from '@/modules/admin/usage/components/UsageTiles';
-import { UsageToolbar } from '@/modules/admin/usage/components/UsageToolbar';
+import { Figures } from '@/modules/admin/shared/components/figures/Figures';
+import { PageTitle } from '@/modules/admin/shared/components/page/PageTitle';
+import { ModelsView } from '@/modules/admin/usage/components/view/ModelsView';
+import { RunsView } from '@/modules/admin/usage/components/view/RunsView';
+import { UsageTiles } from '@/modules/admin/usage/components/chart/UsageTiles';
+import { UsageToolbar } from '@/modules/admin/usage/components/view/UsageToolbar';
 import { useUsageTotals } from '@/modules/admin/usage/hooks/useUsageTotals';
 import type { UsageSearch } from '@/modules/admin/usage/types/types';
 import { resolveUsageSearch } from '@/modules/admin/usage/utils/usageParams';
@@ -12,7 +12,7 @@ import { switchDropsPin } from '@/modules/admin/usage/utils/usagePin';
 import { resources } from '@/resources';
 import { SkeletonList } from '@/shared/components/SkeletonList';
 import { FieldError } from '@/shared/components/ui/field';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { cn } from '@/shared/utils/cn';
 
 const route = getRouteApi('/_app/admin/usage');
@@ -47,7 +47,7 @@ export const UsagePage = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <AdminPageTitle>{text.title}</AdminPageTitle>
+      <PageTitle>{text.title}</PageTitle>
       <UsageToolbar params={params} onChange={change} />
       <section
         aria-label={text.tilesLabel}
@@ -58,18 +58,18 @@ export const UsagePage = () => {
         {!totalsFailed &&
           (totalsPending ? (
             <output aria-label={text.tilesLoading}>
-              <AdminFigures>
+              <Figures>
                 <SkeletonList count={6} className="h-[94px] rounded-lg" />
-              </AdminFigures>
+              </Figures>
             </output>
           ) : (
             <UsageTiles totals={totals} tab={params.metric} />
           ))}
       </section>
       {params.metric === 'runs' ? (
-        <UsageRunsView params={params} onPin={pin} />
+        <RunsView params={params} onPin={pin} />
       ) : (
-        <UsageModelsView
+        <ModelsView
           params={params}
           onPin={pin}
           onOpenRuns={() => change({ metric: 'runs', pinned: undefined })}

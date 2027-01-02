@@ -1,5 +1,5 @@
 import { toast } from 'sonner';
-import { useSettingsDialogStore } from '@/modules/settings/stores/useSettingsDialogStore';
+import { useSettingsDialogStore } from '@/modules/settings/stores/dialog';
 import { resources } from '@/resources';
 
 /** A reply that failed on the User's own key gets a way to Settings, where the key is replaced. */

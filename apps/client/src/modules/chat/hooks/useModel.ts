@@ -1,6 +1,6 @@
 import { findModel, useModelCatalog } from '@/shared/hooks/useModelCatalog';
 import { useAuth } from '@/modules/auth/hooks/useAuth';
-import { useModelStore } from '@/modules/chat/stores/useModelStore';
+import { useModelStore } from '@/modules/chat/stores/model';
 import { acceptedParameters } from '@/modules/chat/utils/acceptedParameters';
 
 /** The Model picked for the next reply, and the Parameters set for it that it takes. */

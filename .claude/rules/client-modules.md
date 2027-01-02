@@ -23,7 +23,7 @@ A concept has one owning place. A piece a second module needs moves to `shared/`
   (`CLIENT_LAYERS` in `.dependency-cruiser.cjs`, where a new module takes its place). Every module lists its palette actions through
   `shared/hooks/useRegisterPaletteActions.ts` and names what a write makes stale in `shared/utils/invalidations.ts`. `auth` imports no other module: a per-user store registers its reset with
   `onIdentityChange` (`auth/utils/identityReset.ts`) instead of `useIdentityChange` importing it, and a feature that
-  belongs to Settings, chat or Admin lives there (`settings/utils/settingsForms.ts`, chat's `EmailVerificationPrompt`,
+  belongs to Settings, chat or Admin lives there (`settings/utils/settingsForms.ts`, chat's `VerifyEmailPrompt`,
   `useAdminPaletteActions`). Card-page pieces (`FormAlert`, `CardHeading`, `CardStatus` (the one result card), `OutcomeIcon`, `CardSkeleton`) are in
   `shared/components/form/`.
 - **Another module's `utils/` is its internals.** Only `runs` and `auth` publish theirs; a util a second module needs moves to `shared/`. `deps:check` fails on a cross-module `utils/` import (`client-no-cross-module-utils`).

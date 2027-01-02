@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useHoveredDay } from '@/modules/admin/usage/hooks/useHoveredDay';
-import { useUsageHoverStore } from '@/modules/admin/usage/stores/useUsageHoverStore';
+import { useUsageHoverStore } from '@/modules/admin/usage/stores/hover';
 
 const days = ['2026-10-01', '2026-10-02', '2026-10-03'];
 

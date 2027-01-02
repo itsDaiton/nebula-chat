@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getListAuditEntriesMockHandler } from '@/libs/api/generated/admin/admin.msw';
 import type { AuditEntry } from '@/libs/api/generated/model/auditEntry';
 import { resources } from '@/resources';
-import { usePanelStore } from '@/shared/stores/usePanelStore';
+import { usePanelStore } from '@/shared/stores/panel';
 import { API_ROUTE, mockApiError } from '@/test/api';
 import { aSession, mockGetSession } from '@/test/auth';
 import { serveChatPage } from '@/test/chat';

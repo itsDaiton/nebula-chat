@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { ESLint } from 'eslint';
 
 // Real paths, so each case runs under the config block, tsconfig and exemptions that file really gets.
-const COMPONENT = 'apps/client/src/modules/chat/components/ChatContainer.tsx';
+const COMPONENT = 'apps/client/src/modules/chat/components/thread/ChatContainer.tsx';
 const HOOK = 'apps/client/src/modules/chat/hooks/useChatStream.ts';
 const CLIENT_TEST = 'apps/client/src/modules/chat/streaming/tests/sendErrors.test.ts';
 const SERVICE = 'apps/server/src/modules/session/session.service.ts';

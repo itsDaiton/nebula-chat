@@ -1,7 +1,7 @@
 import { useCursorPaging } from '@/modules/admin/shared/hooks/useCursorPaging';
 import type { AdminRouteApi } from '@/modules/admin/shared/types/types';
 
-/** A table page's search in the URL: `change` restarts from the first page, `paging` feeds `AdminDataTable`. */
+/** A table page's search in the URL: `change` restarts from the first page, `paging` feeds `DataTable`. */
 export const useAdminTableSearch = <TSearch extends { cursor?: string }>(
   route: AdminRouteApi<TSearch>,
   // A page whose open row must not outlive a filter or page change (the Audit log) sets this false.

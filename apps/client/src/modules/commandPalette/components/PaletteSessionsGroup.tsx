@@ -1,6 +1,6 @@
 import { MessageSquareIcon } from 'lucide-react';
 import { HighlightedText } from '@/shared/components/HighlightedText';
-import { useCommandPaletteStore } from '@/modules/commandPalette/stores/useCommandPaletteStore';
+import { useCommandPaletteStore } from '@/modules/commandPalette/stores/search';
 import type { PaletteSessionsGroupProps } from '@/modules/commandPalette/types/types';
 import { resources } from '@/resources';
 import { CommandGroup, CommandItem } from '@/shared/components/ui/command';

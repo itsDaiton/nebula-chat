@@ -52,7 +52,7 @@ export type BriefPart = {
   text: string;
 };
 
-export type RunBriefDialogProps = {
+export type BriefDialogProps = {
   parts: BriefPart[];
 };
 
@@ -67,7 +67,7 @@ export type StepIoProps = {
   kind?: 'code' | 'prose' | 'error';
 };
 
-export type StepModelNameProps = {
+export type StepModelProps = {
   model: string;
 };
 

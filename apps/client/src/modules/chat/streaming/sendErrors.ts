@@ -4,9 +4,9 @@ import { toast } from 'sonner';
 import type { CreateSessionBodyReplyMode } from '@/libs/api/generated/model/createSessionBodyReplyMode';
 import { ErrorCode } from '@/libs/api/generated/model/errorCode';
 import { invalidateMessageAllowance, invalidateSpendAllowance } from '@/shared/utils/invalidations';
-import { useChatStreamStore } from '@/modules/chat/stores/useChatStreamStore';
-import { useLearnedBlocksStore } from '@/modules/chat/stores/useLearnedBlocksStore';
-import { useMessageStore } from '@/modules/chat/stores/useMessageStore';
+import { useChatStreamStore } from '@/modules/chat/stores/stream';
+import { useLearnedBlocksStore } from '@/modules/chat/stores/blocks';
+import { useMessageStore } from '@/modules/chat/stores/message';
 import type { SendOptions } from '@/modules/chat/types/types';
 import { resources } from '@/resources';
 
